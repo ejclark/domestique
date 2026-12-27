@@ -10,7 +10,8 @@
       "also": ["tools/local"],
       "unwalked": {
         "body": "the body sheet opens after a workout; read by strength's own pictures (docs/strength-scores.csv)",
-        "gear": "a settings sheet; the page audit reads it"
+        "gear": "a settings sheet; the page audit reads it",
+        "position": "opens only from the split squat's how-to: tools/lifter3d/position.mjs walks it on GitHub, by tap and by voice, and a person looks at the pictures"
       },
       "note": "One easy day by voice: about four of the lifts, ended early on purpose. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
     },

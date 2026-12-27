@@ -25,11 +25,11 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Clips on. Stand close to the bench end, bend your knees, back flat, grab the outer angles palms down, stand tall.',
+  setup: 'Clips on. Load on the floor. At the bench end: bend your knees, back flat, grab the outer angles palms down, stand tall.',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright, knuckles up, wrists straight. Elbows close to your sides.',
   down: 'lower slowly until your arms are straight. Stop the set while you could still do 2-3 more good reps.',
-  finish: 'Bar to your thighs. Step close to the bench end, bend your knees, back flat, bar close, and set it back on the pad.',
+  finish: 'Bar to your thighs. At the bench end, bend your knees, back flat, bar close, set it on the pad. Plates off on the floor.',
   mistake: { fault: 'Wrists bend down', fix: 'wrists straight; bending? Remove one plate pair', parts: ['hands'] },
   tooHeavy: 'your wrists bend down or you lean back: one pair of plates lighter.',
   supports: [],

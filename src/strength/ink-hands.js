@@ -7,7 +7,7 @@
  *   up    the thumb side: fingers come round from under, the thumb over them
  *   down  the little-finger side: one curled finger, no thumb
  *   in    the back of the hand: knuckles, and the thumb over the front edge
- *   cup   the back of a hand laid under a dumbbell's top end
+ *   cup   the back of a hand laid under a dumbbell's top end; half: a shelf half under a wide plate, the handle free
  *   flat  a hand laid on the floor, the pad or a plate
  *   open  nothing held
  */
@@ -79,6 +79,21 @@ const cupped = (j, side, tone, mark) => {
   ];
 };
 
+/** A shelf for a dumbbell's top end: half of the palm flat under the plate, the fingertips up round its front edge, the thumb up its side. Nothing reaches the handle: a dialed one has room for one hand. */
+const shelf = (j, side, tone, mark) => {
+  const s = j[side];
+  const { d, n } = along(s.elbow, s.wrist, j.face);
+  const to = turned(mark.deg); // down the handle
+  const f = mul([to[1], -to[0]], j.face); // ahead of the chest
+  const at = (down, front) => add(s.wrist, add(mul(to, down * mark.scale), mul(f, front * mark.scale)));
+  const arm = (out, front) => add(s.wrist, add(mul(d, out), mul(n, front)));
+  const palm = smooth([arm(-6, -2.6), at(2, -5), at(2.4, 2), at(2.2, 9.6), at(-3.6, 10.8), at(-3.4, 13.8), at(4, 13.6), at(7, 9.6), at(7.4, 2), at(6.4, -3.6), arm(-6, 2.6)], 4, true);
+  return [
+    ...lay(tone)(palm, tone),
+    ...(tone === 'body' ? digit(smooth([at(4.4, -2.6), at(0.6, -0.8), at(-4.4, 0)], 5), 3.4, tone) : []),
+  ];
+};
+
 /** Flat on what is under it: the floor, the pad, a plate. The fingers point where the forearm heads, or ahead of a straight-down arm. */
 const flat = (j, side, tone) => {
   const s = j[side];
@@ -114,13 +129,15 @@ const REACH = 11.6;
  * round a bench leg or a post), bar, band, load (what is in it: [] for nothing),
  * tone: 'body' | 'far' | 'ghost' }.
  */
-export function hand(j, side, { grip = 'open', load = [], bar = false, band = false, tone = 'body' } = {}) {
+export function hand(j, side, { grip = 'open', half = false, load = [], bar = false, band = false, tone = 'body' } = {}) {
   const mark = markOf(load);
   const held = band || (bar && tone !== 'body') || (load.length > 0 && !(mark && !mark.onHips && len(sub(mark.at, j[side].wrist)) > REACH));
   if (grip === 'hold') return palmIn(j, side, tone, null);
   if (grip === 'flat') return flat(j, side, tone);
+  if (half && !held) return []; // the other palm is behind the plate
   if (grip === 'cup' && !held && tone !== 'body') return palmIn(j, side, tone, null); // the other palm, behind the dumbbell's end
   if (grip === 'open' || !held) return open(j, side, tone);
+  if (half && mark) return shelf(j, side, tone, mark);
   if (mark?.cup || grip === 'cup') return mark ? cupped(j, side, tone, mark) : open(j, side, tone);
   if (grip === 'up') return palmUp(j, side, tone);
   if (grip === 'in') return palmIn(j, side, tone, mark);

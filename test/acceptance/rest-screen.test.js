@@ -46,7 +46,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
   $('start').click();
   await advance(16000);
-  for (let n = 0; n < 3 && $('live').dataset.screen !== 'set'; n++) { await say('ready'); await advance(8000); } // the coach may have its one question first
+  for (let n = 0; n < 4 && $('live').dataset.screen !== 'set'; n++) { await say('ready'); await advance(8000); } // the coach may have its questions first; what hurts it asks twice
   for (let set = 1; set <= 3; set++) {
     await advance(20000);
     if (set === 3) await say('what weight');
@@ -59,13 +59,18 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   assert.match(text('next'), new RegExp(`^New lift: ${SHORT}`));
   assert.match(text('next'), /10 reps × \d+(\.\d+)? lb each hand/);
   assert.equal($('stage').hidden, false, 'the lift that is coming, from the first second');
+  const under = () => text('next'), first = under();
   const { right, why } = mainLesson('db-bench'); // the figure stands still in this page: a mistake is never shown as a still
   const listed = () => [...$('steps').children].map((li) => li.textContent);
   const seen = [];
   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
   assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
-  assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+  assert.equal(under(), first, 'what stands under the weight is there from the first second: a line that comes later reads as a new screen, and pushes the bench down');
+  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: arms over your face'], 'then clean reps, and its three short steps to read, to the end of the rest');
   assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
+  assert.equal($('steps').dataset.list, 'true', 'all three up at once');
+  assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
+  assert.match($('next').children.find((n) => n.className === 'st-hold').textContent, /Palms face your feet/, 'how to hold them, under the weight they pick up');
   assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
   assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
 });
@@ -82,7 +87,7 @@ test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as p
   assert.equal(text('options'), 'Done', 'what is put right is kept: nothing to throw away');
   await say('done');
   assert.deepEqual([$('ask').hidden, $('set-was').hidden, text('options')], [true, false, 'Options'], 'and the button can be said');
-  assert.match(text('set-was'), /^Last setSquat13 reps/, 'the bench press comes next, so it says whose numbers these are');
+  assert.match(text('set-was'), /^Last setSquat\d+\? reps/, 'the bench press comes next, so it says whose numbers these are; it was over in half its time and nobody said how many');
   await say('fix last set');
 });
 
@@ -110,7 +115,7 @@ test('Q: "Did it freeze?" While it waits for them there is no number, one thing 
 });
 
 test('a clock that stands still never shows a number, whatever it stands still for', () => {
-  for (const v of [{ paused: true }, { waiting: true, gate: true }, { waiting: true, gate: true, named: true }, { waiting: true, gate: false }]) assert.match(heldWord(v), /^\D+$/);
+  for (const v of [{ paused: true }, { waiting: true, gate: true }, { waiting: true, gate: false }]) assert.match(heldWord(v), /^\D+$/);
   assert.equal(heldWord({ waiting: false, gate: true }), '');
   assert.equal(waitLine({ gate: true, waiting: true }), '', 'the clock\'s place says it');
 });

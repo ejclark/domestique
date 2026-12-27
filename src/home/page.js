@@ -13,6 +13,7 @@ import { handOver, signInByWindow } from './laptop.js';
 import { leaveOut, putBack } from '../strength/leave-out.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
+import { cameFrom, goBack } from './return.js';
 
 const GOOGLE = 'https://accounts.google.com/gsi/client';
 /** Taps this soon after the question opens are the second half of the tap that opened it. */
@@ -46,6 +47,9 @@ const LEFT = {
   out: ['You’re signed out', 'New rides and lifts stay on this phone until you sign in again.'],
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };
+
+/** Whatever becomes of a sign-in on the laptop. */
+const SAFE = 'Your workouts are safe on this laptop.';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** How many are named before the rest is a number. */
@@ -82,7 +86,7 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
   const line = off ? 'Copying is off. New lifts stay on this laptop only.' : homeLine(mark, now, only.length);
   return `<h1 tabindex="-1">Your lifts reach your phone</h1><p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p><p>Your lifts go to ${to}.</p>${say(copied && state === 'copied' && !only.length ? roundLine(copied) : said)}
     ${why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
-    ${why && round.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : `<p><a href="strength.html">Back to Lifting</a>. After a workout, keep the page and Terminal open until the start screen says “Synced”, a few seconds.${counts.lift ? '' : ' There are no lifts here yet.'}</p>`}
+    ${why && round.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : `<a class="dv-go" href="strength.html">Back to Lifting</a><p>After a workout, keep the page and Terminal open until the start screen says “Synced”, a few seconds.${counts.lift ? '' : ' There are no lifts here yet.'}</p>`}
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${LAPTOP_GOES}</details>
     <div class="dv-ends"><button data-do="other" type="button">Use another account…</button><button data-do="out" type="button">Sign out on this laptop</button></div>`;
 }
@@ -97,6 +101,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
   const say = (text = said) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
+  if (where.startAgain) return `${title('Start Lifting again to sign in')}<p>In Terminal, press Control and C, then start it again. Sign in is on the first screen.</p><p>${SAFE}</p>`;
   if (!where.home) return `${title('Not open yet')}<p>Your rides and lifts are saved on this device only.</p>`;
   if (where.door) return laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, where, lifts, counts });
   if (!me && LEFT[at]) {
@@ -208,6 +213,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   door(root);
 } else if (root) {
   applyTheme();
+  const from = cameFrom() || (WHERE.door ? 'strength.html' : ''); // the laptop has one app to go back to
   const s = { where: WHERE, said: '', at: '', round: null, copied: null };
   let sureAt = 0;
   let turn = 0;
@@ -242,7 +248,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
       root.querySelector('h1').focus({ preventScroll: true }); // another screen: a screen reader starts at its title
     }
     const at = document.getElementById('dv-google');
-    if (at) googleButton(at, WHERE.google, async (card) => { s.said = await takeCard(card, { home: WHERE.home, storage: phone }); if (!s.said) return copy(); return draw(); }).catch(() => { document.getElementById('dv-said').textContent = 'Google’s sign-in didn’t load. Check the connection and open this page again.'; });
+    if (at) googleButton(at, WHERE.google, async (card) => { s.said = await takeCard(card, { home: WHERE.home, storage: phone }); if (!s.said) return signedNow(); return draw(); }).catch(() => { document.getElementById('dv-said').textContent = 'Google’s sign-in didn’t load. Check the connection and open this page again.'; });
   };
   const copy = async () => {
     [s.at, s.round, s.copied, s.said] = ['', null, null, 'Copying…'];
@@ -255,6 +261,8 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     [s.said, s.copied] = ['', r.did === 'all' ? r : null];
     return draw();
   };
+  /** Just signed in: back to where it began, which copies and says so by itself (follow.js). Opened by itself, this page does both. */
+  const signedNow = () => (from ? goBack(from) : copy());
   const go = async (how) => {
     s.said = await leave(how, { home: WHERE.home, storage: phone, tried });
     tried = how === 'delete' && Boolean(s.said);
@@ -268,11 +276,11 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     if (what === 'copy') return void copy();
     if (what === 'window') {
       const by = signInByWindow({ where: WHERE, storage: phone }); // in the tap itself, or the browser blocks it
-      s.said = 'Finish signing in, in the small window.';
+      s.said = `Finish signing in, in the small window. ${SAFE}`; // Google says no in its own window, and this page never hears of it
       draw();
       const said = await by;
-      if (said === '') return void copy();
-      s.said = said ?? '';
+      if (said === '') return void signedNow();
+      s.said = `${said ?? 'Not signed in: the small window closed first.'} ${SAFE}`;
       return void draw();
     }
     if (what === 'sure') [s.at, sureAt] = ['sure', Infinity];

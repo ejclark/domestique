@@ -135,3 +135,9 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
   .st-did-facts .st-cell:first-child .st-n { font-size: 40px; }
   .st-saved { margin: 2px 0 0; }
 }
+
+/* On a phone the report's Copy shares the row with Done: under it, it was past the foot of the screen, and two who looked for a way to send their notes saw none (Dec 26) */
+@media (orientation: portrait) and (max-width: 599px) {
+  .st-lift #summary > #sum-copy:not([hidden]) { display: inline-block; width: calc(50% - 7px); min-height: 60px; margin: 8px 0 6px; padding: 4px 8px; vertical-align: bottom; font-size: 17px; line-height: 1.2; text-wrap: balance; }
+  .st-lift #summary > #again:has(+ #sum-copy:not([hidden])) { display: inline-block; width: calc(50% - 7px); margin-right: 8px; vertical-align: bottom; }
+}

@@ -3,7 +3,7 @@ export default {
   id: 'ez-reverse-curl',
   job: 'Bend the elbows with the palms down: less biceps, more work for the forearm and for the muscles that hold the wrist straight.',
   phases: {
-    in: 'Bar on the end of the bench. Close to it, knees bent, back flat, palms down on the outer bends. Stand tall.',
+    in: 'Load the bar on the floor, then lay it across the end of the bench. Close to it, knees bent, back flat, palms down on the outer bends. Stand tall.',
     start: 'Arms long, bar on the front of the thighs, palms facing the thighs, knuckles in line with the forearm.',
     up: 'Only the elbows bend. The upper arms stay by the ribs and the body stays still.',
     top: 'Bar near the upper chest, knuckles up, wrists still straight, elbows by the sides.',

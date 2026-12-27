@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Which pulls you in?</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:#12172a;color:#eef2fb;font:600 20px/1.2 Manrope,system-ui,sans-serif;display:flex;flex-direction:column}
+h1{margin:0;padding:2vh 2vw 1vh;font-size:clamp(24px,3vw,54px);line-height:1.05}
+#all{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:1vw;padding:1vh 2vw 2vh}
+#all a{position:relative;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;color:inherit}
+img{max-width:100%;max-height:100%;display:block}
+#all b{position:absolute;left:1vw;top:1vh;font-size:clamp(28px,3.4vw,64px);text-shadow:0 0 12px #000,0 0 4px #000}
+#one{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 2vw 2vh}
+[hidden]{display:none!important}
+</style></head><body><h1 id="q"></h1><div id="all"></div><div id="one" hidden><img id="big" alt=""></div>
+<script>{
+const $=i=>document.getElementById(i);
+$('all').innerHTML=[1,2,3,4,5,6].map(n=>`<a href="#n-${n}"><img src="${n}.png" alt="Design ${n}"><b>${n}</b></a>`).join('');
+const show=()=>{const m=/^#n-([1-6])$/.exec(location.hash);$('all').hidden=!!m;$('one').hidden=!m;$('q').textContent=m?'Number '+m[1]:'Which one pulls you in first?';if(m)$('big').src=m[1]+'.png';};
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{if(/^[1-6]$/.test(e.key))location.hash='n-'+e.key;else if(e.key==='0'||e.key==='Escape')location.hash='all';});
+show();
+}</script></body></html>

@@ -78,14 +78,14 @@
 2:34  I SAY: coach, done
 2:35  ON SCREEN NOW: Done by 3:35 | Rest | 0:45 | Squat set 2 of 3 13 reps No weight | [Last set 13 reps Fix: “coach, I got 8”]
 2:35  IT SAYS: Rest 45.
-2:37  ON SCREEN NOW (new): [Last set 13 reps]
-2:37  GONE AGAIN: "[Last set 13 reps Fix: “coach, I got 8”]" after 1.3 s
+2:36  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options”
+2:37  ON SCREEN NOW (new): Last set: did you get all 13? “Coach, yes” or “coach, I got 8” | [Last set 13 reps]
+2:37  GONE AGAIN: "Say “coach, ready” to go now, or “coach, options”" after 0.5 s, "[Last set 13 reps Fix: “coach, I got 8”]" after 1.3 s
 2:37  IT SAYS: Did you get them all?
-2:37  ON SCREEN NOW (new): Last set: did you get all 13? “Coach, yes” or “coach, I got 8”
 2:39  PICTURE 15.png: the coach asks something
 2:40  I SAY: coach, yes
 2:41  ON SCREEN NOW (new): Say “coach, ready” to go now, or “coach, options” | [Last set 13 reps Fix: “coach, I got 8”]
-2:41  GONE AGAIN: "Last set: did you get all 13? “Coach, yes” or “coach, I got 8”" after 4.3 s, "[Last set 13 reps]" after 4.8 s
+2:41  GONE AGAIN: "Last set: did you get all 13? “Coach, yes” or “coach, I got 8”" after 4.8 s, "[Last set 13 reps]" after 4.8 s
 2:43  ON SCREEN NOW (new): Rep 1
 2:45  PICTURE 16.png: the rest
 2:47  ON SCREEN NOW (new): Rep 2
@@ -127,7 +127,7 @@
 7:40  I SAY: coach, done
 7:41  ON SCREEN NOW: Done by 3:37 | Rest | 1:30 | Squat | [Last set Squat 13 reps Fix: “coach, I got 8”] | Chest, triceps
 7:41  IT SAYS: Rest 90. Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other.
-7:41  ON SCREEN NOW (new): Palms face your feet.
+7:42  ON SCREEN NOW (new): Palms face your feet.
 7:43  ON SCREEN NOW (new): Bench press Warm-up 10 reps 8 lb Bench
 7:43  GONE AGAIN: "Squat" after 1.8 s
 7:48  PICTURE 23.png: the rest
@@ -163,9 +163,9 @@
 9:44  I SAY: coach, done
 9:45  ON SCREEN NOW: Done by 3:37 | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb
 9:45  IT SAYS: Weights to your chest, then knees up, sit up. Rest 60. Put the 8s down. Dial both dumbbells to 20 pounds. Check the plates are locked.
-9:45  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
+9:46  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
 9:51  ON SCREEN NOW (new): Check the plates are locked.
-9:51  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.5 s
+9:51  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s
 9:52  PICTURE 26.png: the rest
 10:09  ON SCREEN NOW (new): Rep 1
 10:33  ON SCREEN NOW (new): Say “coach, ready”
@@ -188,7 +188,7 @@
 11:21  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
 11:22  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
 11:27  ON SCREEN NOW (new): Last set: did you get all 10? “Coach, yes” or “coach, I got 8” | [Last set 10 reps · 20 lb]
-11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5.3 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
+11:27  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s, "[Last set 10 reps · 20 lb Fix: “coach, I got 8”]" after 6 s
 11:27  IT SAYS: Did you get them all?
 11:28  PICTURE 28.png: the rest
 11:51  ON SCREEN NOW (new): Last set: how many more could you have done? “Coach, two left”, or say nothing

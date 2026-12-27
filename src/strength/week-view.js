@@ -43,7 +43,7 @@ function columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }) 
     const face = faceOf(workout, minutesOf(workout));
     return { kind: 'day', ...d, ...face, ...(d.done && { minutes: tookOf(did(d.id)) }), act: actOf(d), now: false, ...more };
   };
-  if (!cells.length) return week.map((d, k) => card(d, { when: d.done ? WEEKDAYS[dowOf(did(d.id).at)] : `Workout ${k + 1}`, state: d.done ? 'done ✓' : d.today ? 'next up' : '' }));
+  if (!cells.length) return week.map((d, k) => card(d, { when: d.done ? WEEKDAYS[dowOf(did(d.id).at)] : `Workout ${k + 1}`, state: d.done ? 'done' : d.today ? 'next up' : '' }));
   const left = new Set(week.map((d) => d.id));
   const take = (id, more) => { left.delete(id); return card(week.find((d) => d.id === id), more); };
   const out = cells.flatMap((c, n) => {
@@ -57,8 +57,8 @@ function columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }) 
     }
     if (c.state === 'plan') return [take(c.id, { when, now: today, state: today ? 'today' : c.from === null ? '' : `moved from ${WEEKDAYS[c.from]}` })];
     const both = week.filter((d) => d.done && d.id !== c.id && left.has(d.id) && !cells.some((x) => x.id === d.id && x.state === 'done') && dayAt(did(d.id).at) === c.at); // two in one day: both were done
-    const own = left.has(c.id) ? take(c.id, { when, now: today, state: 'done ✓' }) : { kind: 'did', when, now: today, name, state: 'done ✓' };
-    return [...both.map((d) => take(d.id, { when, now: today, state: 'done ✓' })), own];
+    const own = left.has(c.id) ? take(c.id, { when, now: today, state: 'done' }) : { kind: 'did', when, now: today, name, state: 'done' };
+    return [...both.map((d) => take(d.id, { when, now: today, state: 'done' })), own];
   });
   return [...out, ...[...left].map((id) => take(id, { when: 'Next week', state: '' })), ...(coming && !left.has(coming.id) && coming.done ? [card({ ...coming, done: false }, { when: `Next ${WEEKDAYS[dowOf(planned.at)]}`, state: '' })] : [])];
 }
@@ -77,7 +77,7 @@ export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras
     calendar: cal,
     outside: 'Extras, not in the plan',
     extras: extras.map((x) => ({ kind: 'extra', id: x.id, on: x.on, when: about[x.id][0], name: DAYS[x.id].name, line: about[x.id][1], ex: DAYS[x.id].items[x.id === EASY ? 1 : 0].ex, minutes: `${x.minutes} min`, act: actOf(x) })),
-    rule: cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`,
+    rule: `${cal ? 'Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped.' : `Do them in this order, with a day off after each: ${SPLITS[week.length].week.join(', ')} works well.`} Hard rides on the days between.`,
     change: `${swapIn === 1 ? 'Next week' : `In ${swapIn} weeks`} a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing.`,
   };
 }

@@ -83,10 +83,10 @@ test('ceiling rung 2: at the top of the widened range, lower over 3 s, back to t
 });
 
 test('ceiling rung 3: with slow lowering topped too, move to the harder lift at a guessed start', () => {
-  const it = { ...bench, high: 20, tempo: true };
+  const it = { ...bench, ex: 'rdl', high: 20, tempo: true };
   const n = nextTime(it, top(it), kit);
   assert.equal(n.stage, 'harder');
-  assert.equal(n.to, 'ez-floor-press');
+  assert.equal(n.to, 'ez-rdl');
   assert.equal(n.toLoad, 'ez');
   assert.equal(n.weight, 90, '2 × 52.5 × 0.9 = 94.5, down to a total the plates can make');
   assert.equal(nextTime({ ...it, ex: 'rfe-split-squat' }, top(it), kit).to, 'rfe-1half', 'split squats go to 1½ reps, same dumbbells');
@@ -126,10 +126,10 @@ test('liftUpdates: ceiling rungs are kept (widened top, tempo, added sets) and a
   assert.equal(liftUpdates(w1, nextForWorkout(w1, log(bench), kit))['db-bench'].high, 20);
   const it2 = { ...bench, high: 20, slotHigh: 12 };
   assert.equal(liftUpdates({ items: [it2] }, nextForWorkout({ items: [it2] }, log(it2), kit))['db-bench'].tempo, true);
-  const it3 = { ...bench, high: 20, slotHigh: 12, tempo: true };
+  const it3 = { ...bench, ex: 'rdl', high: 20, slotHigh: 12, tempo: true };
   const up3 = liftUpdates({ items: [it3] }, nextForWorkout({ items: [it3] }, log(it3), kit));
-  assert.equal(up3['db-bench'].to, 'ez-floor-press');
-  assert.deepEqual(up3['ez-floor-press'], { weight: 90, reps: 8, tempo: false, guess: true, last: 'harder' });
+  assert.equal(up3.rdl.to, 'ez-rdl');
+  assert.deepEqual(up3['ez-rdl'], { weight: 90, reps: 8, tempo: false, guess: true, last: 'harder' });
   const raise = { ex: 'lateral-raise', sets: 3, low: 12, high: 20, reps: 16, weight: 52.5, tempo: true };
   assert.equal(liftUpdates({ items: [raise] }, nextForWorkout({ items: [raise] }, log(raise), kit))['lateral-raise'].addSets, 1);
 });

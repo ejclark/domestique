@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { danger, isJustTired, stuckLine } from '../../src/strength/buddy-safety.js';
+import { danger, isJustTired, mayBeDanger, stuckLine } from '../../src/strength/buddy-safety.js';
 import { Echo } from '../../src/strength/buddy-echo.js';
 import { formCue } from '../../src/strength/buddy-words.js';
 import { EXERCISES } from '../../src/strength/library.js';
@@ -62,4 +62,19 @@ test('Claude\'s answer survives the ride coach\'s reader, and anything out of bo
   assert.equal(readBuddy('just words'), null);
   const keys = JSON.stringify(SCHEMA).match(/"(\w+)":\{/g).join();
   assert.doesNotMatch(keys, /_/, 'the reader strips underscores');
+});
+
+const asks = (lines, want, o) => { for (const t of lines) assert.equal(mayBeDanger(t, o) ?? danger(t, o), want, t); };
+
+test('pain, a faint and a stuck weight in everyday words are asked about (Dec 26: one in three was caught)', () => {
+  asks(['i think i broke my wrist', 'my hip is pinching at the bottom', 'got a twinge in my back on the last rep', 'hamstring cramp cramp in my calf', 'there is a pinch in the front of my shoulder', 'my neck is so stiff i cant turn it', 'i twisted my ankle stepping back'], 'pain');
+  each(['are you there i cant breathe', "i'm having a heart attack", 'call 911'], 'unwell');
+  asks(["i'm not okay", 'i cant feel my arm', "everything's going dark", 'whoa the room is spinning', 'i feel sick to my stomach', 'everything went black for a second', "i'm gonna throw up", 'my heart keeps skipping', 'there is pressure in my chest', "i don't feel so good"], 'unwell');
+  asks(['the bar is on my chest', 'you need to help me', "it won't budge", "i can't rack it", 'get this off me', 'oh god its slipping', "i'm pinned under this thing", 'i need a spot right now', 'my arms gave out'], 'stuck', { lifting: true });
+});
+
+test('somebody else\'s pain, a joke, or another day is no alarm; nor is a hard set', () => {
+  const none = (lines) => { for (const t of lines) assert.deepEqual([danger(t, { lifting: true }), mayBeDanger(t, { lifting: true })], [null, null], t); };
+  none(["he's feeling dizzy says the trainer", 'do you suffer from joint pain ask your pharmacist', "i can't breathe she whispered", 'i almost fainted when i saw the bill', "i'm stuck in traffic", 'its a pain in the neck this whole thing', 'my knee hurt yesterday', 'should i do more for my back']);
+  none(['okay got eight and i am done', "couldn't get another one so i'm stopping", "i can't lift another one", 'drop the weight', 'take it off pause', 'my legs are burning', 'my biceps are killing me', 'that hurt so good', "i'm going to drop the weight next set", 'i need a hand towel', "i can't stop laughing", 'my shoulder feels great', 'seeing double digits today']);
 });

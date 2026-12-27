@@ -40,7 +40,7 @@ test('somewhere else: what to change next time, in the words the next lesson use
 test('heard: the longest place wins, an answer is only an answer, and the rest means what it always means', () => {
   for (const [ex, text, id] of [['db-hip-thrust', 'back of my thighs', 'back-thigh'], ['db-hip-thrust', 'front of my thighs', 'front-thigh'], ['db-hip-thrust', 'my lower back', 'low-back'], ['reverse-lunge', 'the back leg', 'back-leg'], ['reverse-lunge', 'my knee', 'knee'], ['calf-raise', 'in my calves', 'calf'], ['reverse-crunch', 'my hip flexors', 'hips']]) assert.equal(spotIn(ex, text)?.id, id, text);
   const { q } = ask('db-hip-thrust');
-  for (const text of ['in my glutes', 'mostly the back of my thighs', 'um I think my butt', 'not sure', 'my hamstrings a little', 'skip']) assert.ok(q.mine(text), text);
+  for (const text of ['in my glutes', 'mostly the back of my thighs', 'um I think my butt', 'not sure', 'my hamstrings a little', 'skip', 'no', 'nothing']) assert.ok(q.mine(text), text);
   for (const text of ['ready', 'how long do I rest', 'make it 30', 'my glutes are the reason I bought this bench', 'my back is killing me stop', 'show me again']) assert.ok(!q.mine(text), text);
 });
 
@@ -116,7 +116,7 @@ test('asked once, after the last set of a lift taught today, and never over anot
   for (let k = 0; k < 3; k++) { g.done(); g.tick(2); assert.equal(g.questions.length, 0, `after set ${k + 1} of 4`); g.l.events(g.session.skipRest(g.t)); }
   while (g.session.next?.ex === 'db-hip-thrust') { g.done(); g.l.events(g.session.skipRest(g.t)); }
   g.done();
-  g.tick(3, false);
+  g.tick(23, false);
   assert.equal(g.questions.length, 0, 'something else is being asked');
   g.tick(1);
   assert.deepEqual([g.questions.length, g.questions[0].ex], [1, 'db-hip-thrust']);
@@ -129,7 +129,7 @@ test('not after a lift they know, and not again today once one went by', () => {
   const g = friday();
   g.l.seen.add('db-hip-thrust').add('calf-raise');
   saveFelt(g.storage, { at: AT - 1, ex: 'calf-raise', where: null });
-  const last = (ex) => { while (g.session.step.ex !== ex || g.session.next?.ex === ex) { g.done(); g.tick(1); g.questions.at(-1)?.close(); g.l.events(g.session.skipRest(g.t)); } g.done(); g.tick(2); };
+  const last = (ex) => { while (g.session.step.ex !== ex || g.session.next?.ex === ex) { g.done(); g.tick(1); g.questions.at(-1)?.close(); g.l.events(g.session.skipRest(g.t)); } g.done(); g.tick(22); };
   last('db-hip-thrust');
   assert.equal(g.questions.length, 1, 'the first of the day still asks');
   g.questions[0].close();
@@ -196,11 +196,18 @@ test('the question about the set just done has the screen first, for a few secon
   const g = friday(undefined, () => up);
   g.done();
   const rf = { t: 0, film: g.l.film({ ex: 'calf-raise', before: true, room: 18 }) };
-  rf.t = g.l.move(rf, 0.1);
-  assert.deepEqual([rf.t, g.l.on(rf)], [0, false]);
+  const first = rf.film.says[0].t;
+  const go = () => { for (let k = 0; k < 300; k++) rf.t = g.l.move(rf, 0.1); };
+  go();
+  assert.ok(rf.t > first - 0.2 && rf.t < first, 'the figure goes over to the next lift, and waits there');
+  assert.deepEqual([rf.said, g.l.on(rf)], [undefined, false]);
   up = false;
+  g.t += 5000;
+  go();
+  assert.deepEqual([rf.said, g.l.on(rf)], [undefined, false], 'answered, and still landing: ten seconds after a warm-up');
+  g.t += 6000;
   rf.t = g.l.move(rf, 0.1);
-  assert.deepEqual([rf.t > 0, g.l.on(rf)], [true, true]);
+  assert.deepEqual([rf.said, g.l.on(rf)], [1, true]);
   up = true;
   g.t += 9000;
   assert.equal(g.l.on(rf), true);

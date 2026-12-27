@@ -13,17 +13,17 @@ const line = (c) => [c.when, c.name, c.state].filter(Boolean).join(' ');
 
 test('Q: "I missed Thursday. What now?" The day is struck, says where it went, and the one after it moved too', () => {
   const w = week(at(5), [did('l4a', 2), did('u4a', 1)]);
-  assert.deepEqual(w.columns.map(line), ['Mon Upper 1 done ✓', 'Tue Lower 1 done ✓', 'Wed Rest', 'Thu Upper 2 missed, now Fri', 'Fri Upper 2 today', 'Sat Lower 2 moved from Fri', 'Sun Rest']);
-  assert.equal(w.sub, '2 of 4 done. Next: Upper 2, today.');
+  assert.deepEqual(w.columns.map(line), ['Mon Bench and rows done', 'Tue Thighs and calves done', 'Wed Rest', 'Thu Incline and curls missed, now Fri', 'Fri Incline and curls today', 'Sat Hips and core moved from Fri', 'Sun Rest']);
+  assert.equal(w.sub, '2 of 4 done. Next: Incline and curls, today.');
   const [mon, , , , fri, sat] = w.columns;
   assert.deepEqual([mon.minutes, mon.act, fri.act, sat.act], ['36 min', 'Do it again ›', 'Go to Start ›', 'Do it today ›']);
 });
 
 test('Q: "All four are done. Which one is lit?" Next week\'s first, on a card of its own; Monday\'s stays done', () => {
   const w = week(at(6), [did('l4b', 5), did('u4b', 4), did('l4a', 2), did('u4a', 1)]);
-  assert.equal(line(w.columns.at(-1)), 'Next Mon Upper 1');
+  assert.equal(line(w.columns.at(-1)), 'Next Mon Bench and rows');
   assert.deepEqual(w.columns.filter((c) => c.on).map((c) => c.when), ['Next Mon']);
-  assert.equal(w.sub, 'All 4 done. Next: Upper 1, Monday.');
+  assert.equal(w.sub, 'All 4 done. Next: Bench and rows, Monday.');
 });
 
 test('every workout of the split is there to pick, whatever the week was: two in one day, an easy day on a plan day, days with no room left', () => {
@@ -40,10 +40,10 @@ test('Q: "Can I look at 3 days without losing my week?" Back to 4 on the same sc
   await import('../../src/strength/main.js');
   const next = () => byId['settings-next'].textContent;
   byId['settings-row'].click();
-  assert.match(next(), /^Upper 2, today, /);
+  assert.match(next(), /^Incline and curls, today, /);
   byId.days.children[1].click();
   assert.match(next(), /^Day A, today, /);
   byId.days.children[2].click();
-  assert.match(next(), /^Upper 2, today, /);
+  assert.match(next(), /^Incline and curls, today, /);
   assert.equal(JSON.parse(storage.get(KEY)).planAt, at(1));
 });

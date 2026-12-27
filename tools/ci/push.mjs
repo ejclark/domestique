@@ -121,6 +121,11 @@ function cleanTest(root, unread) {
     rmSync(dirname(dir), { recursive: true, force: true });
   }
 }
+/** Each failing test with what it says of why: its name alone left a test that fails now and then without a cause (Dec 26). @param {string} out what npm test printed */
+export function whyRed(out) {
+  const blocks = out.split(/\n(?=\s*(?:not )?ok \d+ )/).filter((b) => /^\s*not ok \d+ /.test(b) && !/^.*# TODO/.test(b.split('\n')[0]));
+  return blocks.slice(0, 6).map((b) => b.split('\n').slice(0, 24).join('\n')).join('\n') || out.split('\n').slice(-20).join('\n');
+}
 const dirname = (p) => p.replace(/\/[^/]+$/, '');
 
 /**
@@ -215,7 +220,8 @@ function main({ dry, draft }) {
   try {
     console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
   } catch (e) {
-    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
+    const all = String(e.stdout || e.message);
+    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${whyRed(all)}`);
     return 1;
   }
   try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).

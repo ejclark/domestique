@@ -47,7 +47,7 @@ test('between two sets of a lift nothing is taught; the partner lift gets its ow
   await say('ready');
   assert.equal(shown.slice(from).some((s) => s.tone), false);
   await set(); // hip thrust 1: the calf raise is next, after 18 seconds
-  await wait(34);
+  await wait(52);
   assert.equal(screen(), 'rest', 'a lift to set up waits for them');
   assert.deepEqual(shown.slice(from).filter((s) => s.tone).map((s) => s.tone), ['wrong', 'right', 'why']);
   await say('ready');
@@ -63,7 +63,7 @@ test('after its last set: where they felt it, by voice; the answer comes back in
   await wait(20);
   if (screen() === 'rest') await say('ready');
   await set(); // calf raise 2: the last
-  await wait(9);
+  await wait(23);
   assert.match($('ask-box').textContent, /^One-leg calf raise: felt where\?CalfThighHeel or ankleNot sure$/);
   await say('mostly my thigh');
   await wait(4);
@@ -74,7 +74,7 @@ test('after its last set: where they felt it, by voice; the answer comes back in
 
 test('the lower back: the pain question with the place filled in, then the day fits it', async () => {
   for (let k = 0; k < 2; k++) { if (screen() === 'rest') { await say('ready'); if (screen() === 'rest') await say('ready'); } await set(); await wait(2); }
-  await wait(8);
+  await wait(21);
   assert.match($('ask-box').textContent, /^Hip thrust: felt where\?/);
   await say('in my lower back');
   await wait(3);
