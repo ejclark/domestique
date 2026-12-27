@@ -1,0 +1,4 @@
+FAIL  no buttons while the microphone works, and back at once when it dies  4364 ms  rest, options: cut off: fix last set, stop, end workout; 1 did not load, first 404 http://127.0.0.1:37945/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":11899,"results":[{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":false,"ms":4364,"why":"rest, options: cut off: fix last set, stop, end workout; 1 did not load, first 404 http://127.0.0.1:37945/favicon.ico","errors":[]}]}
+(node:2615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
