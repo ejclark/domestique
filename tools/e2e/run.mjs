@@ -35,6 +35,7 @@
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
@@ -62,6 +63,7 @@ import { laptopScenario, looksScenario } from './laptop.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
+import { liftMicScenario } from './lift-mic.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
@@ -979,6 +981,7 @@ export const SCENARIOS = [
   liftsAcrossScenario,
   bigScreenScenario,
   liftFrameScenario,
+  liftMicScenario,
   liftMotionScenario,
   liftHandsScenario,
   liftReloadScenario,
