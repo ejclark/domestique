@@ -27,7 +27,7 @@ export const SET_CUES = {
   ],
   'db-bench': [
     { say: 'Beside mid-chest', from: 'Beside mid-chest', spot: 'chest' },
-    { say: 'Wrist over elbow', from: 'Wrist over elbow', spot: 'forearm' },
+    { say: 'Feet flat', from: 'Feet flat', spot: 'foot' }, // not the wrist over the elbow: from straight above, one hides the other
     { say: 'Elbows halfway out', from: 'Elbows halfway out', spot: 'elbow' },
   ],
   'incline-press': [
