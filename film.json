@@ -1,0 +1,31 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0053",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Heels down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0053",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
