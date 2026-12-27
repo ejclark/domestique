@@ -55,8 +55,9 @@ const MIN_REST_FIG = 60;
 const FITS = `{ const look = ${LOOK}; if (/^(set|rest)/.test(look.screen) && look.words.length > ${MOST_WORDS}) (window.__tight ??= []).push(look.lift + ', ' + look.screen + ': ' + look.words.length + ' words: ' + look.words.join(' '));
   const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
   const page = document.documentElement.scrollHeight - innerHeight; // what the page adds under the workout counts too (lesson 152)
-  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
-    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, ' + (live.scrollWidth - live.clientWidth) + ' px wide, picture ' + fig + ' px)'); }`;
+  const strip = $('buddy-bar'), room = strip && !strip.hidden && getComputedStyle($('done')).position === 'absolute' ? strip.getBoundingClientRect().bottom - live.getBoundingClientRect().bottom : 0; // on a phone the buttons stand in the microphone's strip, under the workout (lift-strip.css)
+  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + room + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
+    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight - room, page) + ' px over, ' + (live.scrollWidth - live.clientWidth) + ' px wide, picture ' + fig + ' px)'); }`;
 
 /** The phone on its side: its 412 px less Android's status bar (28) and Chrome's address bar (56). */
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };

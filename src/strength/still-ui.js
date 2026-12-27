@@ -49,7 +49,7 @@ export const notesWord = (n) => (n === 1 ? '1 note' : `${n} notes`);
 export const endWords = (v, day = '', say = '', notes = null) => ({
   title: 'End here?',
   sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}${say ? ` ${say}` : ''}`,
-  go: ['End workout', notes === null || !v.setsDone ? keptWord(v.setsDone) : `${keptWord(v.setsDone)}. Next, copy your report${notes ? `, with your ${notesWord(notes)} in it` : ''}`],
+  go: ['End workout', notes === null || !v.setsDone ? keptWord(v.setsDone) : `${keptWord(v.setsDone)}. Next, copy your report${notes ? ` with ${notesWord(notes)} in it` : ''}`],
   stay: ['Keep going', ''],
 });
 

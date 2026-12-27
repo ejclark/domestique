@@ -133,7 +133,7 @@ export const liftStopScenario = {
       await shot(`${what}-1`);
       await press('#finish'); await shot(`${what}-2`);
       const words = await p.evaluate(`document.getElementById('sure-go').textContent`);
-      must(/kept\. Next, copy your report, with your 1 note in it/.test(words), `${what}: ending says "${words}"`);
+      must(/kept\. Next, copy your report with 1 note in it/.test(words), `${what}: ending says "${words}"`);
       await press('#sure-go'); await run(2500); await shot(`${what}-3`);
       await press('#sum-copy'); await shot(`${what}-4`);
       must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: the note isn't in what was copied`);
