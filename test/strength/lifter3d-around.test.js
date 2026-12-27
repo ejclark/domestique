@@ -62,3 +62,13 @@ test('the pace line (a try, off by itself): broad where the weight goes slowly, 
   const { widths } = await import('../../src/lifter3d/drawn.js'), w = widths((k) => 0.05 + 0.6 * Math.sin(Math.PI * k)), turns = w.filter((x, i) => i && i < 40 && Math.sign(w[i + 1] - x) * Math.sign(x - w[i - 1]) < 0).length;
   assert.ok(w[0] > 1.8 * w[20] && w[40] > 1.8 * w[20]); assert.equal(turns, 1); assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) / 41 - 0.03) < 1e-9);
 });
+test('from square beside him the picture can be read as a ruler: what is level in the room is level in the picture, within a centimetre', async () => {
+  const { lensAt, LENS } = await import('../../src/lifter3d/around.js'), { camera } = await import('../../src/lifter3d/swing.js');
+  assert.equal(Math.round(lensAt(0, 3, 90)), LENS.side); assert.equal(Math.round(lensAt(180, 3, 90)), LENS.side); assert.equal(Math.round(lensAt(38, 5, 90)), LENS.usual); assert.equal(Math.round(lensAt(90, 8, 90)), LENS.usual); assert.equal(Math.round(lensAt(0, 78, 90)), LENS.usual);
+  const off = (fov) => { const c = camera({ at: [0.45, 0.6, 0], round: 0, up: 3, tall: 1.6, fov }), across = (p) => (p[0] - 0.45) * (c.from[2] / (c.from[2] - p[2])); return Math.abs(across([0.76, 0.3, 0.4]) - across([0.76, 0.45, -0.02])); }; // the weight's own plane, and his other hand's
+  assert.ok(off(LENS.side) < 0.0125, `${off(LENS.side)}`); assert.ok(off(LENS.usual) > 0.035, 'and the usual lens moves the one past the other');
+});
+test('two ticks on a row: one where the weight starts, one where it stops, each only while the weight is there', () => {
+  const hand = makeHand('row', { pen: (k) => [0.5 - 0.26 * k, 0.3 + 0.33 * k, 0.4], front: (k) => [0.71 - 0.26 * k, 0.3 + 0.33 * k, 0.4], good: () => null }), upright = (l) => l.filter((s) => s.pts.length > 4 && s.pts.every((p) => Math.abs(p[0] - s.pts[0][0]) < 1e-9)).map((s) => s.pts[0][0].toFixed(3));
+  let v; for (let i = 0; i < 20; i++) v = hand.at({ k: 0, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.722']); for (let i = 0; i < 20; i++) v = hand.at({ k: 0.5, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), []); for (let i = 0; i < 20; i++) v = hand.at({ k: 1, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.462']);
+});

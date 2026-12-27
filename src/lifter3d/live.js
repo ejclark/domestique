@@ -22,8 +22,10 @@ import { TOURS, tourOf } from './tour.js';
 import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
 import { along, drawCross, drawSaid, drawStop, TURNS } from './tour-marks.js';
 import { clamp, mix, smooth } from './maths.js';
-import { makeAround, closeTo, placeOf } from './around.js';
+import { makeAround, closeTo, placeOf, lensAt, LENS } from './around.js';
 import { makeHand } from './drawn.js';
+import { DIAL } from './dial-stack.js';
+import { bellSize } from './gear.js';
 import { makeChalk } from './chalk.js';
 
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
@@ -97,12 +99,12 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
   /** Where they have turned him to (around.js): all of him, or nearer to what the lift is about. Worked out again only when it moves. */
   const ownSeat = (id, l, { round, up, near }, at) => {
     const key = [round.toFixed(1), up.toFixed(1), near.toFixed(3), at.width, at.height, ...at.room].join(); if (l.own_?.key === key) return l.own_.seat;
-    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up }, all = frameOf(view, inPicture(keptOf(id, l), at.room[4]), at);
+    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l)) }, all = frameOf(view, inPicture(keptOf(id, l), at.room[4]), at);
     let seat_ = all; if (near > 0) { seat_ = between(all, frameOf(view, l.parts, at), Math.min(near, 1)); seat_.tall *= 0.72 ** Math.max(0, near - 1); }
     l.own_ = { key, seat: seat_ }; return seat_;
   };
   /** What the lift itself shows, where a camera in front of him stands, and the side it is learned from. learns: how far the camera is over there, 0..1. */
-  const mainOf = (id) => (SPOTS[id] ?? PLAIN).main, frontOf = (l) => (l.front ??= facingOf(l.solved(0)).front), openOf = (id) => (OPENS[id] ? { ...placeOf(OPENS[id], mainOf(id), frontOf(lifts[id])), near: 0 } : null);
+  const mainOf = (id) => (SPOTS[id] ?? PLAIN).main, frontOf = (l) => (l.front ??= facingOf(l.solved(0)).front), openOf = (id) => (OPENS[id] ? { ...placeOf(OPENS[id], mainOf(id), frontOf(lifts[id])), near: 0, fov: LENS.side } : null);
   let learns = 0;
   const homeOf = (id) => (learns > 0.5 ? openOf(id) : mainOf(id));
   /** The lift's second at an end of its rep. */
@@ -146,9 +148,11 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { pen: (k) => penOf(l, k), good: (k) => held(l, k, null), speed: pace ? (k) => speedOf(l, k) : null })) : l.hand);
+  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { pen: (k) => penOf(l, k), good: (k) => held(l, k, null), front: (k) => frontAt(l, k), speed: pace ? (k) => speedOf(l, k) : null })) : l.hand);
   /** The middle of what he holds, at k of the rep. */
   const penOf = (l, k) => { const sec = secondAt(k, false, l.clock, l.own), s = l.solved(sec); return [...(l.gear(s, sec).bell?.at ?? s.grip.R.at)]; };
+  /** The end of the weight on the side his head is, at k of the rep. */
+  const frontAt = (l, k) => { const sec = secondAt(k, false, l.clock, l.own), s = l.solved(sec), { at, axis } = l.gear(s, sec).bell ?? { at: s.grip.R.at, axis: s.grip.R.axis ?? [1, 0, 0] }, way = Math.sign(axis[0] * (s.joints.crown[0] - s.joints.hips[0])) || 1, half = small ? bellSize(weight ?? 8).half : DIAL.half; return at.map((v, i) => v + axis[i] * way * half); };
   /** How fast what he holds goes on the way out at k, metres a second, by the lift's own clock. */
   const speedOf = (l, k) => { const [a, b] = [Math.max(0, k - 0.02), Math.min(1, k + 0.02)], [p, q] = [penOf(l, a), penOf(l, b)]; return Math.hypot(...p.map((x, i) => x - q[i])) / Math.max(1e-3, secondAt(b, false, l.clock, l.own) - secondAt(a, false, l.clock, l.own)); };
   const goingBack = (l, sec) => { const s = sec % l.own.reduce((a, b) => a + b, 0); return s > l.own[0] + l.own[1] / 2 && s < l.own[0] + l.own[1] + l.own[2] + l.own[3] / 2; };

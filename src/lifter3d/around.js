@@ -36,6 +36,11 @@ export function placeOf(name, home, front) {
   return { side: { round: near, up: 3 }, other: { round: near + 180, up: 3 }, front: { round: front, up: 8 }, behind: { round: front + 180, up: 8 }, above: { round: home.round, up: 78 } }[name] ?? null;
 }
 
+/** Degrees the picture takes in: as everywhere, and from square beside him. He reads that view as a ruler (Eric, Dec 27), and through the usual lens a weight that is nearer the camera than his other hand looks level with fingers it is 5 cm short of; from far away through a long lens it doesn't. */
+export const LENS = { usual: 28, side: 7 };
+/** The lens for a direction: the long one only near square on to his side. @param {number} round @param {number} up @param {number} front */
+export const lensAt = (round, up, front) => { const off = Math.min(Math.abs(short(round, front - 90)), Math.abs(short(round, front + 90))) + Math.max(0, up - 6), u = clamp((off - 3) / 22), k = 1 - u * u * (3 - 2 * u); return 2 * Math.atan(Math.exp(mix(Math.log(Math.tan((LENS.usual * Math.PI) / 360)), Math.log(Math.tan((LENS.side * Math.PI) / 360)), k))) * (180 / Math.PI); };
+
 export function makeAround() {
   const all = new Map();
   /** The state of a lift's camera, made when it is first moved: it starts where the camera is. */
