@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keepAwake } from '../../tools/local/awake.mjs';
+import { freePort } from './free-port.js';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -22,7 +23,7 @@ function mac() {
   writeFileSync(join(at, 'mac.mjs'), "Object.defineProperty(process, 'platform', { value: 'darwin' });\n");
   const calls = () => (existsSync(join(at, 'calls')) ? readFileSync(join(at, 'calls'), 'utf8').trim().split('\n').map((l) => [Number(l.split(' ')[0]), l.split(' ').slice(1).join(' ')]) : []);
   const gym = async (cwd = REPO, ...more) => {
-    const port = 20000 + Math.floor(Math.random() * 10000);
+    const port = await freePort();
     const run = spawn(process.execPath, ['tools/local/serve.mjs', '--no-claude', '--practice', '--port', String(port), ...more], { cwd, detached: true, env: { ...process.env, HOME: at, PATH: `${join(at, 'bin')}:${process.env.PATH}`, NODE_OPTIONS: `--import=${join(at, 'mac.mjs')}` } });
     let out = '';
     for (const s of [run.stdout, run.stderr]) s.on('data', (d) => { out += d; });

@@ -23,6 +23,7 @@ import { claudeArgs, createClaude, detail, planEnv, reason } from '../../tools/l
 import { createKeeper } from '../../tools/local/keep.mjs';
 import { coachReady } from '../../tools/local/ready.mjs';
 import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn } from '../../tools/local/serve.mjs';
+import { freePort } from './free-port.js';
 
 const bin = fileURLToPath(new URL('./pretend-claude.mjs', import.meta.url));
 const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
@@ -31,7 +32,7 @@ const folder = () => mkdtempSync(join(tmpdir(), 'lifts-'));
 
 /** A server on a port of its own, and a way to ask it anything, headers and all. */
 async function serve(o = {}) {
-  const port = 20000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const keeper = createKeeper(folder());
   const local = createLocal({ port, keeper, ask: async (turn) => ({ text: JSON.stringify({ say: `Heard ${turn.said}`, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 5, claudeMs: 3 } }), ...o });
   await local.listen();
@@ -390,7 +391,7 @@ test('Q: The update that comes in as I start it is an update of this very progra
   writeFileSync(file, readFileSync(file, 'utf8').replace('Leave this window open.', 'The new one. Leave this window open.'));
   git(one, 'commit', '-qam', 'the new one');
   git(one, 'push', '-q', origin, 'gym');
-  const port = 20000 + Math.floor(Math.random() * 10000);
+  const port = await freePort();
   const run = spawn(process.execPath, ['tools/local/serve.mjs', '--follow', '--no-claude', '--practice', '--port', String(port)], { cwd: two, env: { ...process.env, HOME: at }, detached: true });
   let out = '';
   try {

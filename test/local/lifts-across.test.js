@@ -19,6 +19,7 @@ import { leaveOut, putBack } from '../../src/strength/leave-out.js';
 import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
 import { DOOR, PORT, PRACTICE_PORT, createLocal } from '../../tools/local/serve.mjs';
+import { freePort } from './free-port.js';
 
 const T = Date.parse('2026-12-28T15:00:00Z');
 const DAY = 86400000;
@@ -37,7 +38,7 @@ async function laptop(h, o = {}) {
   // The server has to know its port beforehand, and the other test files open ports at the same time: a taken one is passed over.
   let port, local;
   for (let i = 0; !local; i += 1) {
-    port = 20000 + Math.floor(Math.random() * 12000);
+    port = await freePort();
     const one = make(port);
     await one.listen().then(() => { local = one; }, (e) => { if (e.code !== 'EADDRINUSE' || i > 20) throw e; });
   }

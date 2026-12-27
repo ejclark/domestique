@@ -43,6 +43,7 @@
   #summary[data-scene="true"] .st-recap { --pic: 90px; }
   #summary[data-scene="true"] .st-recap[data-rows="3"] { --pic: 106px; }
   #summary[data-scene="true"] .st-recap:is([data-rows="1"], [data-rows="2"]) { --pic: 112px; }
+  #summary[data-scene="true"] .st-recap .st-tile-dose { white-space: normal; } /* "12, 12, 11, 10" goes on under itself: in one line it ran under the next picture, and took the name and the weight with it */
   #summary[data-scene="true"] .st-recap .st-tile-dose b { font-size: 21px; }
   #summary[data-scene="true"] .st-recap .st-tile-load { --tall: 20px; }
 }
