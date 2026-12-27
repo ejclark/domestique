@@ -21,6 +21,9 @@ owner still finds himself makes the critics better.
 Cost, lifting: whole reading about 260k tokens, recheck about 150k. Ride: whole about 430k, a changed screen about 190k, changed words about 100k. Every
 fourth change a whole one again, so finish a batch of small changes first and judge it once.
 
+A point on the lifting page that comes back after a release can't be answered in words again (ADR 0113): fix it, or `critic.mjs answer <id> <n> --ask
+"<one question for the owner>"` and put that question in your hand-back. His decision, in generic words: `--his "<it>"`.
+
 A false alarm is mostly our own rig (what the walk picks, taps or how its made-up rider starts): look at the picture and the code before you act.
 
 ## Before a clip, picture or page goes on his TV (ADR 0090)
