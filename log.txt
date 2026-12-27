@@ -1,0 +1,10 @@
+pass  the first program (Dec 19)  69923 ms  {"wentOn":false,"sets":12}
+pass  the first gym buddy (Dec 22)  93815 ms  {"wentOn":false,"sets":12}
+pass  the first to keep an open lift (Dec 22)  109766 ms  {"wentOn":true,"sets":22}
+pass  the first with a row for each lift (Dec 22)  113470 ms  {"wentOn":true,"sets":22}
+pass  the clock coach (Dec 24)  115502 ms  {"wentOn":true,"sets":22}
+pass  the corrected lifts (Dec 24)  109570 ms  {"wentOn":true,"sets":22}
+pass  the laptop version (Dec 24)  58907 ms  {"wentOn":true,"sets":22}
+pass  the laptop version that hears no name (Dec 26)  48658 ms  {"wentOn":true,"sets":22}
+(node:2730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
