@@ -49,7 +49,7 @@ test('zone dial spans -135 to 135 degrees and clamps', () => {
 
 test('heart-rate zones follow threshold heart rate when the rider knows it', async () => {
   const { applyHrThreshold, HR_ZONES, zoneIndex } = await import('../src/zones.js');
-  // Eric: 173-175 bpm held for 90 minutes; pulls back at 180-185
+  // a long ride held a beat or two over threshold is Z4; well past it is Z5
   assert.equal(applyHrThreshold(173, 190), true);
   assert.equal(zoneIndex(174, 190, HR_ZONES), 3); // Z4 threshold, not Z5
   assert.equal(zoneIndex(182, 190, HR_ZONES), 3);
@@ -68,7 +68,7 @@ test('workout heart-rate guides keep their place in the zones when the zones fol
   assert.equal(hrShare(0.85), 0.85); // %-of-max zones: unchanged
   const step = PLANS.threshold.steps.find((s) => s.kind === 'work');
   assert.deepEqual(bandOf(step, 'hr', 190), [156, 171]);
-  applyHrThreshold(173, 190); // Eric: threshold 173
+  applyHrThreshold(173, 190);
   const [lo, hi] = bandOf(step, 'hr', 190);
   assert.ok(lo >= 160 && hi <= 184 && hi > lo, `${lo}-${hi}`); // now around his Z4 (164-183)
   const vo2 = PLANS.vo2.steps.find((s) => s.kind === 'work');

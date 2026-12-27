@@ -21,13 +21,13 @@ test('the last four calendar quarters, oldest first, the newest cut at today, wi
 test('bests per quarter are matched by curve id, read from watts, and a quarter without rides holds nothing', () => {
   const q = quarters(NOW);
   const json = { list: [
-    { id: q[1].id, secs: [60, 600, 1200, 3600], watts: [340, 240, 214, 186], values: [1, 1, 1, 1] },
+    { id: q[1].id, secs: [60, 600, 1200, 3600], watts: [330, 245, 210, 183], values: [1, 1, 1, 1] },
     { id: q[0].id, secs: [60, 1200], watts: [300, 200] },
     { id: q[2].id, secs: [60, 600, 1200], watts: [320, 230, 205] },
   ] };
   const h = parseHistory(json, q);
   assert.deepEqual(h[0], { label: 'Jan–Mar 2026', bests: { 60: 300, 600: null, 1200: 200, 3600: null } });
-  assert.deepEqual(h[1].bests, { 60: 340, 600: 240, 1200: 214, 3600: 186 });
+  assert.deepEqual(h[1].bests, { 60: 330, 600: 245, 1200: 210, 3600: 183 });
   assert.deepEqual(h[3].bests, { 60: null, 600: null, 1200: null, 3600: null });
   assert.equal(historyEmpty(h), false);
   assert.equal(historyEmpty(parseHistory({ list: [] }, q)), true);
@@ -40,29 +40,29 @@ test('bests per quarter are matched by curve id, read from watts, and a quarter 
 test('rows show the change from the last quarter that had a ride, and skip empty quarters', () => {
   const rows = historyRows([
     { label: 'A', bests: { 60: 300, 600: null, 1200: 200, 3600: null } },
-    { label: 'B', bests: { 60: 340, 600: 240, 1200: 214, 3600: 186 } },
+    { label: 'B', bests: { 60: 330, 600: 245, 1200: 210, 3600: 183 } },
     { label: 'C', bests: { 60: null, 600: null, 1200: null, 3600: null } },
     { label: 'D', bests: { 60: 320, 600: 230, 1200: 205, 3600: null } },
   ]);
   assert.deepEqual(rows.map((r) => r.name), ['1 min', '10 min', '20 min', '1 hour']);
-  assert.deepEqual(rows[0].cells.map((c) => [c.w, c.change]), [[300, null], [340, 40], [null, null], [320, -20]]);
-  assert.deepEqual(rows[1].cells.map((c) => c.change), [null, null, null, -10]);
+  assert.deepEqual(rows[0].cells.map((c) => [c.w, c.change]), [[300, null], [330, 30], [null, null], [320, -10]]);
+  assert.deepEqual(rows[1].cells.map((c) => c.change), [null, null, null, -15]);
 });
 
 test('estimated FTP after each readable ride, oldest first; Strava-only rides and rides without it are left out', () => {
   const acts = [
-    { start_date_local: '2026-09-11T17:00:00', source: 'GARMIN_CONNECT', icu_rolling_ftp: 171.6 },
-    { start_date_local: '2026-04-12T12:46:00', source: 'GARMIN_CONNECT', icu_rolling_ftp: 186 },
+    { start_date_local: '2026-09-04T09:00:00', source: 'GARMIN_CONNECT', icu_rolling_ftp: 168.6 },
+    { start_date_local: '2026-04-09T09:00:00', source: 'GARMIN_CONNECT', icu_rolling_ftp: 183 },
     { start_date_local: '2026-01-10T12:00:00', source: 'STRAVA', icu_rolling_ftp: 199 },
     { start_date_local: '2026-05-01T12:00:00', source: 'GARMIN_CONNECT' },
   ];
-  assert.deepEqual(eftpPoints(acts), [{ day: '2026-04-12', w: 186 }, { day: '2026-09-11', w: 172 }]);
+  assert.deepEqual(eftpPoints(acts), [{ day: '2026-04-09', w: 183 }, { day: '2026-09-04', w: 169 }]);
 });
 
 test('the headline names the peak, where it stands after the last ride with power, and the gap to the FTP setting', () => {
-  const pts = [{ day: '2026-03-21', w: 170 }, { day: '2026-04-12', w: 186 }, { day: '2026-09-11', w: 172 }];
-  assert.equal(eftpWords(pts, 200).text, 'Estimated FTP peaked at 186 W on Apr 12 and was 172 W after your last ride with power, on Sep 11. Your FTP setting is 200 W, 28 W above that estimate.');
-  assert.equal(eftpWords(pts, 175).text, 'Estimated FTP peaked at 186 W on Apr 12 and was 172 W after your last ride with power, on Sep 11.');
-  assert.equal(eftpWords([{ day: '2026-04-12', w: 186 }], null).text, 'Estimated FTP peaked at 186 W on Apr 12 and that is where it stands.');
+  const pts = [{ day: '2026-03-14', w: 166 }, { day: '2026-04-09', w: 183 }, { day: '2026-09-04', w: 169 }];
+  assert.equal(eftpWords(pts, 200).text, 'Estimated FTP peaked at 183 W on Apr 9 and was 169 W after your last ride with power, on Sep 4. Your FTP setting is 200 W, 31 W above that estimate.');
+  assert.equal(eftpWords(pts, 175).text, 'Estimated FTP peaked at 183 W on Apr 9 and was 169 W after your last ride with power, on Sep 4.');
+  assert.equal(eftpWords([{ day: '2026-04-09', w: 183 }], null).text, 'Estimated FTP peaked at 183 W on Apr 9 and that is where it stands.');
   assert.match(eftpWords([], 200).text, /No estimated FTP yet/);
 });

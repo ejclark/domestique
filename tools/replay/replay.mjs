@@ -20,6 +20,7 @@
 import { freeStartLine } from '../../src/bookends.js';
 import { installFakeDom, memoryStorage } from './fake-dom.mjs';
 import { Rider, askedWatts, logReadings, wattsAt } from './riders.mjs';
+import { LTHR_OF_MAX } from '../../src/heart-model.js';
 import { Coach, DEFAULT_BAND } from '../../src/coach.js';
 import { Director, speechMs } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
@@ -43,7 +44,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  * @property {boolean} [quick] the 4-minute demo version of the plan
  * @property {number} [ftp] @property {number} [maxHr]
  * @property {number|null} [lthr] threshold heart rate: the rider's heart is anchored to it, and the coach knows it
- *   (near max then sits past it, heart-guard.js); default the owner's ratio to max (173 of 190), null for a
+ *   (near max then sits past it, heart-guard.js); default LTHR_OF_MAX (src/heart-model.js) of max, null for a
  *   rider who never set one (the coach then has none; the rider's heart still uses the ratio)
  * @property {{driftPct?: number, hrShift?: number}} [heart] a rider whose heart runs hotter than their line (riders.mjs)
  * @property {number} [cueSec] status cue spacing on a steady ride; 0, off, as the app starts
@@ -59,7 +60,7 @@ const START = Date.UTC(2026, 0, 1, 12);
  */
 export function replay(o = {}) {
   const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 0, seed = 7 } = o;
-  const lthr = o.lthr === undefined ? Math.round((maxHr * 173) / 190) : o.lthr; // the owner's ratio when unset
+  const lthr = o.lthr === undefined ? Math.round(maxHr * LTHR_OF_MAX) : o.lthr;
   const restoreDom = installFakeDom();
   const realNow = Date.now;
   let vt = START;

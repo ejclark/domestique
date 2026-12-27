@@ -18,16 +18,15 @@ export const REST_HR = 60;
  * Cardiac drift: heart rate creeping up at the same power, as a share of the
  * settled heart rate per hour. TrainingPeaks' decoupling article (sources.js
  * decoupling): first half against second half under 5% is strong aerobic
- * endurance; 2% an hour (about 3.5 bpm an hour at 173) is a fit rider, as
- * the owner holds 173-175 at threshold for 90 minutes.
+ * endurance; 2% an hour (about 3.5 bpm an hour at 175) is a fit rider.
  */
 export const DRIFT_PCT_PER_HOUR = 2;
 
 /** Seconds heart rate takes to close about 63% of a gap to a new effort: 95% in 75 s (it answers in 90-120 s, TrainerRoad). */
 export const LAG_SEC = 25;
 
-/** Threshold heart rate as a share of max when the rider never set one: the owner's 173 of 190. */
-export const LTHR_OF_MAX = 173 / 190;
+/** Threshold heart rate as a share of max when the rider never set one: our own starting guess. */
+export const LTHR_OF_MAX = 0.91;
 
 /**
  * The heart rate a rider settles at for a power, before drift: a straight
@@ -35,7 +34,7 @@ export const LTHR_OF_MAX = 173 / 190;
  * levels (sources.js power-levels) pair each level with an average heart
  * rate as a share of threshold: level 2 (56-75% FTP) 69-83%, level 3
  * (76-90%) 84-94%, level 4 (91-105%) 95-105%, level 5 (106-120%) over 106%.
- * With threshold 173 at FTP 200 this line gives 77%, 89%, 99% and 108% at
+ * With threshold at 0.91 of a 190 max, this line gives 77%, 89%, 99% and 108% at
  * those levels' middles, inside every band.
  * @param {number} watts
  * @param {{ftp: number, lthr: number, restHr?: number}} body
