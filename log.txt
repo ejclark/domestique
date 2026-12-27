@@ -1,0 +1,11 @@
+asked {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","up":false,"box":[0,0,0,0],"words":""}
+down {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","up":true,"box":[84,400,422,366],"words":""}
+buttons {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","up":true,"box":[84,336,422,258],"words":""}
+held {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","up":true,"box":[84,336,422,258],"words":""}
+front {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","up":true,"box":[84,336,422,258],"words":""}
+front-later {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","up":true,"box":[84,336,697,258],"words":"knee under hip"}
+second {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","up":true,"box":[84,400,422,366],"words":""}
+gone {"screen":"set","count":"follow","reps":"5 / 8 reps first side × 10 lb each hand","up":false,"box":[0,0,0,0],"words":""}
+the same set in both tabs, to the last moment | errors: [] | after it: null
+(node:2435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
