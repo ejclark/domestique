@@ -46,6 +46,10 @@ for a first verdict, three for a fix. One picture at a time:
 **Never merge the two scores.** Realness alone punishes the drawn part for being drawn; charm alone hides a fake world. Go on when the new one is
 first for four of five, and no stroke is called something you didn't mean. Helpers start with project notes in view, so report them as not fully blind.
 
+**What this page adds, tested once:** two fresh helpers with the same kit and sources drew one terrace, one with this page and one without. Two viewers split
+on the place (a tie), and both found the wind of the one with it more at home (7 and 6 of 10 against 4 and 5). So the sources and the kit carry the place; read
+this page for the drawn layer, the order and the test.
+
 ## Stop and change course
 - **Same fault twice:** stop tuning. Swap the starting point (another photo, a scan, a simulation), not the numbers.
 - **A new viewer names a thing you didn't draw** (eye, laser, burn hole): that is a shape fault. Change the shape, not its strength.
@@ -56,6 +60,7 @@ first for four of five, and no stroke is called something you didn't mean. Helpe
 |---|---|
 | "laser", "searchlight", "headless" | one straight bright cone touching the head; strokes all one width, all full white |
 | "it's an eye", "a face", "a fingerprint" | closed rings round a dot in the sky: use open spirals and leave the middle empty |
+| "strands of hair", "a net", "fishing line" | many thin parallel strokes in one tight bundle: open the gaps, vary the width, let the place show between |
 | "screen glitch", "rain", "hyphens" | level dashes, evenly spread, no curve, same length |
 | "a sticker on the mountain" | strokes one white everywhere, not tinted by the sky behind, not dimmed over land |
 | "it doesn't shelter anyone" | strokes crossing the riders who are supposed to be in calm air |
