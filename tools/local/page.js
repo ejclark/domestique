@@ -135,11 +135,6 @@ async function copy() {
   }
 }
 
-// On a laptop the start screen is one screen that doesn't scroll, and the way to sign in is at the page's foot (strength-start.css): here it stands beside the app's name
-document.head.append(Object.assign(document.createElement('style'), { textContent: `@media (orientation: landscape) { html:has(.st-lift #pick:not([hidden], [data-more="true"], [data-open="true"])) body.st-lift > p[data-home] {
-  position: fixed; top: 14px; left: 140px; z-index: 5; width: auto; margin: 0;
-  & a { min-height: 40px; padding: 2px 9px; gap: 6px; } & svg { width: 20px; } & a[data-state="out"] svg { display: none; }
-} }` }));
 if (practice) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
   tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
