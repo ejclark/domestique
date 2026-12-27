@@ -28,11 +28,8 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
   Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
 - **One body, no parts** (Dec 25). Each near limb is one outline, hip to toe and shoulder to hand (`solid()`); a knee or elbow is told by its shape
   and a crease, never by a ring. The owner had read the rings as prosthetics.
-- **Three colors say three things.** Green (`work`) is a muscle working, whole and in its own shape (`ink-muscle.js`), dim to bright with its
-  load. Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
-- **The load comes from the pose, not a clock** (`load.js`): the weight's lever about the joint against the longest in the rep, a quarter less
-  while lowering. Solid as mechanics; for a barbell, Elliott 1989 watched the lever shrink all the way up. Lowering dimmer rests on one small dumbbell study.
-  No source we found measures a dumbbell press by joint angle. Where the lever says nothing (bands, hip lifts, triceps in a press) it stays steady.
+- **A working muscle has no color** (Eric, Dec 26: one even tone, at work or not; ADR 0096 says it for the 3D body). The green patches this
+  figure had, brighter with the load, are gone, and with them `ink-muscle.js` and `load.js`. Red is a joint at risk, in a lesson only. Lime is a mark reached. The headband and shorts share a quiet gray-blue.
 - **The feet camera stands low** (36°), so up is up the screen; from higher up a press read as going toward the head.
 
 ## Consequences

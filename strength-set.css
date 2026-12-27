@@ -172,8 +172,8 @@
   .st-lift #live[data-into="true"]:not([hidden]) { grid-template-rows: var(--head) 20px calc(0.92 * var(--num)) 20px minmax(0, 1fr) auto 28px; }
 }
 
-/* What the next lift works, small, in the free corner under the last set: the parts in the figure's own muscle color (figure.js work), the rest plain */
-.st-works { --works: var(--fig-work, #3ddc5a); display: none; margin: 0; pointer-events: none; }
+/* What the next lift works, small, in the free corner under the last set: the parts in a green of its own, the rest plain. A chart: the lifter himself never wears it (ADR 0096) */
+.st-works { --works: #3ddc5a; display: none; margin: 0; pointer-events: none; }
 .st-works-pic { display: flex; gap: 4px; height: 100%; }
 .st-works .st-bm { width: auto; height: 100%; }
 .st-works .st-bm [data-tone="none"] { fill: color-mix(in srgb, var(--muted) 55%, var(--bg)); }

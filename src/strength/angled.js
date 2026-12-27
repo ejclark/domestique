@@ -14,7 +14,6 @@ import { smooth } from './anatomy.js';
 import { brush, press, path } from './ink-brush.js';
 import { wake } from './ink-cloth.js';
 import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
-import { loadOf, glow, LATELY } from './load.js';
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
@@ -172,26 +171,14 @@ function headOf(cam, j) {
   ];
 }
 
-/** One chest muscle as an outline on the trunk; upper: only the part under the collarbone. */
-function chest(cam, B, o, upper = false) {
-  const p = upper ? [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [117.4, 0.86], [115.8, 0.5], [116.8, 0.09]] : [[122.5, 0.12], [124.5, 0.45], [122, 0.8], [116, 0.86], [109.5, 0.78], [106.8, 0.46], [108.6, 0.13], [115, 0.07]];
-  return smooth(p.map(([x, s]) => cam.at(B.at(skin(x, o * s)))), 4, true);
-}
-
-function trunkOf(cam, j, muscles, load, show = 1, upper = false, hue = 'work') {
+function trunkOf(cam, j) {
   const B = onBody(j);
   const slices = TRUNK.map(([x, w, h, y]) => ring(cam, B.at([x, y, 0]), [0, 0, w], B.thick(h)));
   const line = (pts, w, peak = 0.4) => path(brush(smooth(pts.map(([x, s]) => cam.at(B.at(skin(x, s)))), 5), press(w, peak)), 'bg');
   // only what faces you: from the side the far half of the chest is out of sight
   const both = (f) => [-1, 1].filter((o) => cam.depth(B.at(skin(110, o * 0.55))) < cam.depth(B.at([110, 128.6, 0]))).flatMap(f);
-  const works = muscles.includes('chest') && show > 0.01;
   return [
     ...solid(joined(slices), 'body'),
-    ...(works ? both((o) => [
-      path(chest(cam, B, o), 'bg', show < 1 ? { o: show } : {}),
-      path(chest(cam, B, o), hue, { o: (upper ? 0.24 + 0.26 * load : glow(load)) * show }), // one color, only brighter as the load builds
-      ...(upper ? [path(chest(cam, B, o, true), hue, { o: (0.3 + 0.7 * load) * show })] : []), // a tipped-up bench asks most of the upper chest
-    ]) : []),
     ...both((o) => [
       line([[107.4, o * 0.1], [105.6, o * 0.45], [109, o * 0.86]], 2),
       line([[101, o * 0.28], [94, o * 0.34], [87, o * 0.24]], 1.4),
@@ -289,11 +276,11 @@ function armInk(cam, A) {
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
  * @param {object} move @param {number|string} at the moment: 0..1 of the way down, or a card's name
- * @param {{sec?:number, phase?:(s:number)=>number, stand?:object, marks?:Function, beside?:Function, under?:Function, tint?:object, gate?:boolean}} when
- *   only: 'body' leaves out the bench, the floor and the frame; arms: (o) => { shoulder, elbow, wrist } to place the arms, with tip for an empty hand or axis (and fade) for a dumbbell; muscle: 0..1, how much of the working muscle shows;
- *   for a moving picture: the second, and where the rep is at a second; stand: another place for the camera; marks, beside and under: more to draw, over the lifter, between the body and the arms, or on the floor; tint: { c, o } a wash over the upper arms; gate: the marks at the height to reach
+ * @param {{sec?:number, phase?:(s:number)=>number, stand?:object, marks?:Function, beside?:Function, under?:Function, gate?:boolean}} when
+ *   only: 'body' leaves out the bench, the floor and the frame; arms: (o) => { shoulder, elbow, wrist } to place the arms, with tip for an empty hand or axis (and fade) for a dumbbell;
+ *   for a moving picture: the second, and where the rep is at a second; stand: another place for the camera; marks, beside and under: more to draw, over the lifter, between the body and the arms, or on the floor; gate: the marks at the height to reach
  */
-export function angledView(move, at, { sec = null, phase = null, stand = {}, marks = null, beside = null, under = null, tint = null, gate = true, only = null, arms = null, muscle = 1, hue = 'work' } = {}) {
+export function angledView(move, at, { sec = null, phase = null, stand = {}, marks = null, beside = null, under = null, gate = true, only = null, arms = null } = {}) {
   const told = move.angled;
   const j = jointsOf(move, at);
   if (!told || !(j.near.z || arms)) return null;
@@ -302,7 +289,6 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
   const aside = from.round > 40; // seen more from the side than from the feet: the far arm and leg go behind the body
   const when = phase ?? ((s) => repPhase(move.tempo, s, move.starts));
   const low = jointsOf(move, 'bottom');
-  const before = sec === null ? null : jointsOf(move, when(sec - LATELY));
   const there = !arms && Math.abs(low.near.wrist[1] - j.near.wrist[1]) < 1.5;
   const side = (o) => {
     if (arms) {
@@ -321,12 +307,12 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
     const trail = sec === null ? [] : [-9.7, 9.7].flatMap((d) => wake((s) => { const w = armOf(jointsOf(move, when(s)), o).wrist; return cam.at([w[0] - 2.4, w[1] - 2.6, w[2] + d]); }, sec, 'body', { span: 0.8, reach: 9, wide: 11 }));
     const W = armOf(low, o).wrist; // where the weight comes down to: a mark each side of it, lime when it is there
     const mark = (a, b) => ({ k: 'line', pts: [cam.at([W[0], W[1], o * (Math.abs(W[2]) + a)]), cam.at([W[0], W[1], o * (Math.abs(W[2]) + b)])], w: 3, c: there ? 'lime' : 'cyan' });
-    return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...trail, ...armInk(cam, A), ...(tint?.o ? [path(hull([...ball(cam, between(A.shoulder, A.elbow, 0.12), 6), ...ball(cam, between(A.shoulder, A.elbow, 0.5), 5.6), ...ball(cam, A.elbow, 4.3)]), tint.c, { o: tint.o })] : []), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
+    return [...(!gate || from.round > 70 ? [] : [mark(17.5, 25)]), ...trail, ...armInk(cam, A), ...B.behind, ...((told.turn > 45) !== aside ? [...fist(cam, hold, o), ...B.front] : [...B.front, ...fist(cam, hold, o)])];
   };
   const body = [
     ...(aside ? [...side(-1), ...legOf(cam, j, -1)] : []),
     ...headOf(cam, j),
-    ...trunkOf(cam, j, move.muscles, arms ? 0 : loadOf(move, 'chest', j, before), muscle, told.upper, hue),
+    ...trunkOf(cam, j),
     ...(beside ? beside({ cam, j, armOf: (o) => armOf(j, o) }) : []),
     ...(aside ? [...legOf(cam, j, 1), ...waistOf(cam, j, from), ...side(1)] : [...side(-1), ...side(1), ...legOf(cam, j, -1), ...legOf(cam, j, 1), ...waistOf(cam, j, from)]),
   ];

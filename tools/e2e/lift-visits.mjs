@@ -35,6 +35,18 @@ export const liftVisitsScenario = {
     await p.tap('a[href$="strength.html"]');
     await lands('from the front door');
     await refresh(); await lands('after a refresh');
+    const { width, height } = await p.evaluate('({ width: innerWidth, height: innerHeight })');
+    for (const [name, w, h, mobile] of [['a phone', 412, 785, true], ['a phone on its side', 785, 360, true], ['a laptop', 1512, 860, false], ['a TV', 1920, 1080, false]]) { // each name on one line, inside its tile (Eric, Dec 27)
+      await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+      await p.evaluate('new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))');
+      const bad = await p.evaluate(`[...document.querySelectorAll('#left-menu li')].flatMap((li) => {
+        const b = li.querySelector('.st-tile-name b'), r = document.createRange(); r.selectNodeContents(b);
+        const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, over = Math.round(r.getBoundingClientRect().right - li.getBoundingClientRect().right), px = parseFloat(getComputedStyle(b).fontSize);
+        return [lines > 1 && b.textContent + ' is on ' + lines + ' lines', over > 0 && b.textContent + ' runs ' + over + ' px out', px < 14 && b.textContent + ' is ' + px.toFixed(1) + ' px small'].filter(Boolean);
+      })`);
+      must(!bad.length, `on ${name}: ${bad.slice(0, 3).join(', ')}`);
+    }
+    await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
     await p.go('about:blank'); await p.go(`${base}strength.html`); await lands('by a bookmark');
 
     const kept = `localStorage.getItem('${KEY}')`, was = await p.evaluate(kept);

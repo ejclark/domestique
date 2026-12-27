@@ -8,7 +8,7 @@ import { buildSteps } from '../../src/strength/planner.js';
 import { missedDay, planWeek, dayAt } from '../../src/strength/week-plan.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
 import { closesAt, goOn, restOf, stillOpen, whole, wholeRows } from '../../src/strength/visits.js';
-import { leftWords, menuOf, openWord, restWords } from '../../src/strength/visits-ui.js';
+import { leftWords, menuOf, openWord, restWords, wholeDay } from '../../src/strength/visits-ui.js';
 import { endWords } from '../../src/strength/still-ui.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { forTheRoad, pack, sync } from '../../src/home/sync.js';
@@ -16,6 +16,9 @@ import { memoryRows, records } from '../../src/saved.js';
 import { keepLift, takeIn } from '../../src/strength/lift-rows.js';
 import { lastTime } from '../../src/strength/last-time.js';
 import { liftsView, progressView } from '../../src/strength/finish-line.js';
+import { resultLine } from '../../src/strength/finish/line.js';
+import { summaryView } from '../../src/strength/render.js';
+import { summarize } from '../../src/strength/summary.js';
 
 const H = 3600000, MON = new Date(2027, 0, 11).getTime(), at = MON + 7 * H; // a made-up Monday, 7 AM
 const setsOf = (did) => Object.entries(did).flatMap(([ex, n]) => Array.from({ length: n }, (_, k) => ({ kind: 'work', ex, set: k + 1, reps: 10, weight: 20, rir: 2 })));
@@ -196,4 +199,17 @@ test('Q: "What does it say?" How many are left and until when, the lifts bright 
   assert.match(endWords({ setsDone: 8, setsTotal: 19 }, 'Bench and rows', '', null, 'through tomorrow').sub, /The rest stays open through tomorrow\./);
   assert.doesNotMatch(JSON.stringify([words, end, menu]), /only|miss|fail|didn|skip|incomplete|behind|early/i);
   assert.ok(open.left.every((x) => EXERCISES[x.item.ex]) && dayAt(now) === MON);
+});
+
+test('Q: "All eight are ticked, and it says 7 sets in 18 minutes?" The end counts the whole workout, over every visit', () => {
+  const was = go(at, 'u4a', two), rest = { ...was, items: was.items.slice(2) };
+  const now = { ...go(at + 5 * H, 'u4a', { 'close-press': 4, 'hammer-curl': 4, 'lateral-raise': 3 }, { partOf: at }), items: rest.items };
+  const last = summarize({ name: was.name, items: rest.items }, now.log, kit, { startedAt: now.at, endedAt: now.at + 21 * 60000, setsPlanned: 11 });
+  const day = wholeDay([was, now], last, kit), vm = summaryView(day, { dayId: 'u4a' });
+  assert.equal(resultLine(day), '19 sets in 31 minutes');
+  assert.deepEqual([vm.title, vm.facts[0], vm.facts[2]], [`${was.name} done`, '19 sets', '31 min']);
+  assert.equal(vm.lifts.length, 5, 'each of them under Details');
+  assert.deepEqual(day.lifts.slice(2).map((l) => l.nextText), last.lifts.map((l) => l.nextText), 'next time is as it was saved');
+  const early = wholeDay([was, { ...now, log: setsOf({ 'close-press': 2 }) }], summarize({ name: was.name, items: rest.items }, setsOf({ 'close-press': 2 }), kit, { startedAt: now.at, endedAt: now.at + 9 * 60000, setsPlanned: 11 }), kit);
+  assert.equal(summaryView(early, { dayId: 'u4a' }).facts[0], '10 of 19 sets', 'stopped once more: so far, of the whole');
 });

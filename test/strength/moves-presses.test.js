@@ -15,9 +15,8 @@ const J = (id, card) => jointsOf(MOVES[id], card);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const has = (id) => Boolean(MOVES[id]);
 
-test('presses: the working muscle shows green on the Start, Bottom and Up cards only', () => {
+test('presses: no lime on the set-up, the way out or the Don\'t', () => {
   for (const id of ['incline-press', 'seated-ohp', 'skull-crusher', 'triceps', 'ez-floor-press', 'floor-press', 'ohp', 'ez-ohp', 'close-press', 'kickback'].filter(has)) {
-    for (const c of repCards(MOVES[id])) assert.ok(scene(MOVES[id], c).some((p) => p.c === 'work'), `${id} ${c}`);
     for (const c of ['setup', 'finish', 'mistake'].filter((c) => cardsOf(MOVES[id]).includes(c))) assert.ok(!scene(MOVES[id], c).some((p) => ['work', 'lime'].includes(p.c)), `${id} ${c}: no lime`);
   }
 });
