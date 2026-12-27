@@ -18,6 +18,7 @@
 .st-recap .st-lift-card .st-note { color: var(--text); font: 700 15px/1.2 var(--font-num); }
 .st-recap .st-lift-card .st-note.st-went-up { color: var(--ok); }
 /* The weight and the reps wait for a tap, in the place where the news stands */
+.st-recap .st-tile-words { max-height: 74px; } /* the picture's height: what a tap brings up moves no row */
 .st-recap li:not([data-open="true"]) :is(.st-tile-load, .st-tile-dose), .st-recap li[data-open="true"] .st-note { display: none; }
 /* Done has its tick on the picture; skipped steps back and says so, with nothing beside it that it should have been */
 .st-recap [data-did="true"] .st-tile-pic::before, .st-recap [data-did="true"] .st-tile-pic::after { content: ''; position: absolute; z-index: 1; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); }
@@ -48,6 +49,7 @@
   #summary[data-scene="true"] .st-recap[data-rows="3"] { --pic: 106px; }
   #summary[data-scene="true"] .st-recap:is([data-rows="1"], [data-rows="2"]) { --pic: 112px; }
   #summary[data-scene="true"] .st-recap .st-tile-dose { white-space: normal; } /* "12, 12, 11, 10" goes on under itself: in one line it ran under the next picture, and took the name and the weight with it */
+  #summary[data-scene="true"] .st-recap .st-tile-words { max-height: var(--pic); }
   .st-lift #summary[data-scene="true"] .st-recap .st-tile-name { font-size: 19px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { width: var(--left); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-weights { max-width: var(--left); }

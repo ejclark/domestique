@@ -37,6 +37,7 @@
 .st-tile-words { display: grid; gap: 3px; justify-items: start; min-width: 0; }
 .st-tile-name { color: var(--strong); font: 700 22px/1.12 var(--font-num); letter-spacing: -0.01em; text-wrap: balance; }
 .st-tile-name b { font: inherit; }
+.st-whole { white-space: nowrap; }
 .st-ptag { margin-right: 7px; color: var(--mark-cyan); }
 .st-tile-dose { white-space: nowrap; }
 .st-tile-dose { color: var(--muted); font: 600 15px/1.25 var(--font-num); }
