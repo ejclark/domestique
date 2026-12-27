@@ -33,7 +33,9 @@ hold no trained muscle ("tube arms", "boyish"). None passed for a photograph. So
 - The skin of a hand is redder at knuckles and fingertips, paler in the palm; a hand darker than its arm reads as stuck on.
 - Close each finger on the handle by its own three joints (MHR: about 65, 85 and 45 degrees on a 29 mm handle), then lay the thumb over the first two
   fingers. A thumb standing up, or an empty hand poking out under a weight, was noticed each time.
-- MHR's hands do close into a real fist, so they are the ones to copy from when ours fail. Not tried yet: MHR hands on our wrists.
+- MHR's hands do close into a real fist, so they are the ones to copy from when ours fail. MHR's hand sits well on our wrist: cut ours off 4 cm above it and ease one skin onto the other over that stretch.
+- The scan-built hand is smooth like a glove. It needs knuckle bumps, cords and veins on the back, short creases over each finger joint, one deep crease
+  under it, and nails with a groove round them, all placed from the hand's own joints. Then it holds up from half a meter.
 - Hanging at the sides, palms face the thighs. Palms ahead with loose fingers read as not holding the weight.
 
 ## Women
