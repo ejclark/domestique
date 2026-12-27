@@ -50,6 +50,7 @@ test('Q: "It’s evening. How do I go on?" One button: only what is left, a ques
   mock.timers.tick(20000);
   assert.equal(JSON.stringify(value()), was, 'later writes nothing down');
   assert.equal(text('start'), 'Carry on Bench and rows', 'the big button goes on with it, and says so');
+  assert.deepEqual([$('start').classList.contains('st-early'), $('start').classList.contains('st-left')], [false, false], 'in full color, and not in the look of the reps left, which spilled its words out on a phone');
   assert.match(text('start-day'), /^Start .+ instead$/, 'the plan’s own next workout is one button down');
   assert.equal($('start-day').hidden, false);
   assert.equal($('done-by').hidden, true, 'that time was the other workout’s');

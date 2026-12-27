@@ -201,7 +201,8 @@ const startsLeft = (open) => Boolean(open && later && !store.data.pick && $('pic
 function drawStart(open) {
   const [word, name] = open ? leftWords(open, { now: Date.now(), minutes: 0 }).start : ['Start', vm.start.replace(/^Start/, '')];
   $('start').replaceChildren(word, el('span', { textContent: name }));
-  $('start').classList.toggle('st-left', Boolean(open));
+  $('start').classList.toggle('st-goes-on', Boolean(open));
+  $('start').classList.toggle('st-early', Boolean(!open && vm.today.rest)); // the next workout before its day is the quiet one, what is left of this one isn't
   $('start-day').hidden = !open;
   $('start-day').textContent = `${vm.start} instead`;
   $('done-by').hidden = Boolean(open); // it says when the plan's own workout would be over
@@ -259,7 +260,6 @@ function drawPick() {
   $('today-next').textContent = rest?.next ?? '';
   $('today-meta').textContent = vm.today.meta;
   $('today-gear').textContent = vm.today.gear;
-  $('start').classList.toggle('st-early', Boolean(rest));
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;

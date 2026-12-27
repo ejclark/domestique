@@ -3,6 +3,7 @@
    muscle, its bench and its weight on its own row. Along the foot the next seven days. Everything else waits behind "Plan and settings", as lift-start.css
    lays it out. A phone keeps that one, upright or on its side: this one is drawn for 864 by 491. */
 .st-day-map, .st-day-side, .st-day-week, #day-more { display: none; }
+.st-lift #start-day { margin: 10px 0 6px; }
 .st-day-body { display: flex; justify-content: center; }
 .st-day-fig { display: block; }
 .st-day-fig img { display: block; }
@@ -27,7 +28,8 @@
     & .st-today::after { display: none; } /* one bright thing on the left: Start */
     & .st-today[data-long="true"] .st-part:not(:first-child, :last-of-type) { font-size: 35px; line-height: 1.05; white-space: normal; text-wrap: balance; }
     & #start { margin-top: 16px; min-height: 66px; font-size: 25px; padding: 0 8px; }
-    & #start:not(.st-early, .st-left) span { display: none; } /* the day's name is right above it */
+    & #start.st-goes-on { font-size: 20px; }
+    & #start:not(.st-early, .st-goes-on) span { display: none; } /* the day's name is right above it */
     & :is(#buddy-row, #left-row, #easy-row, #bonus-row) { min-height: 0; margin-top: 5px; padding-block: 3px; border-bottom: 0; }
     & #buddy-row { border: 0; }
     & :is(#buddy-row, #left-row, #easy-row, #bonus-row) b { font-size: 15px; line-height: 1.25; }

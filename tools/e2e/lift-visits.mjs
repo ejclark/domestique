@@ -55,6 +55,8 @@ export const liftVisitsScenario = {
     must(/left in .* Open (today|through tomorrow)$/.test(at.row) && !at.over && !at.live && at.above, `Later: ${JSON.stringify(at)}`);
     must(await p.evaluate(kept) === was, 'Later wrote something down');
     const big = await p.evaluate(`document.getElementById('start').innerText.replace(/\\s+/g, ' ').trim()`);
+    const spills = await p.evaluate(`['start', 'start-day'].filter((id) => { const b = document.getElementById(id); return b.checkVisibility() && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1); }).join()`);
+    must(!spills, `after Later the words spill out of ${spills}`);
     must(/^Carry on \S/.test(big), `after Later the big button says: ${big}`); // it began another workout, with the unfinished one a line above it
     await p.tap('#left-row'); await p.waitFor(shown('left-title'), 'back from the row');
     await p.tap('#left-later'); await refresh(); await lands('opened again after Later');
