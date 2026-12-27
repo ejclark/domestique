@@ -1,0 +1,3 @@
+a made-up page, slow: 6 of 6 opened, ready after 5.5 to 6.4 s, the middle one 6.0 s; 0 stuck
+(node:2668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
