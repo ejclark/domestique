@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/home/stand-shots.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 12
+}
