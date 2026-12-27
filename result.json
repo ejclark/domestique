@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/reps.mjs",
+  "{out}",
+  "1:0-6",
+  "--lift",
+  "db-bench",
+  "--fps",
+  "2"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 766
+}
