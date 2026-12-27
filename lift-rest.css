@@ -46,15 +46,17 @@
   #live#live :is(.st-next-target, .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
   #live#live :is(.st-next-target, .st-target) .st-load-mark { order: 1; width: auto; }
   #live#live :is(.st-next-target, .st-target) .st-load-mark > svg, #live#live .st-load-mark::before, #live#live .st-load-mark[data-note="each hand"]::after { display: none; }
-  #live#live .st-bench { display: none; } /* the words say it: "Back to 30, seat to 10" */
-  #live#live .st-bench-box { display: block; order: 3; }
-  #live#live .st-bench-box > .st-off, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
+  #live#live .st-bench { display: none; }
+  #live#live .st-bench-say { display: block; order: 3; }
+  #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; }
+  #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
-  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
+  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-say) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
 
   /* Beside him, in the lifts that give him all the height (lift-frame.css), there is no width for one line: they stack */
   #live#live[data-tall="true"] :is(.st-next-target, .st-target) { display: block; height: 0; }
   #live#live[data-tall="true"] :is(.st-next-target, .st-target) > .st-cell { display: block; line-height: 27px; }
+  #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin-top: 73px; line-height: 27px; }
 
   /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 29px; width: 433px; max-width: none; height: auto; margin: 34px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }

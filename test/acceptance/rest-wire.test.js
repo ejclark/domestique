@@ -90,3 +90,9 @@ test('Q: "Will it stay put?" One layout for the whole rest and for what stands b
   assert.match(sheet, /\.st-wire \{ display: none; \}/, 'on a phone there is no room for the line');
   assert.ok(PACE.swing > 1);
 });
+
+test('Q: "How should the bench stand?" Beside the weight and the reps, short: "bench flat", "back 30, seat 10"', async () => {
+  const { benchChange } = await import('../../src/strength/bench-set.js');
+  const says = [[{ ex: 'db-bench' }], [{ ex: 'incline-press' }]].map((steps) => benchChange(steps, 0).say); assert.deepEqual(says, ['Bench flat.', 'Back to 30. Seat to 10.']);
+  assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
+});
