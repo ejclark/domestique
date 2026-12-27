@@ -57,11 +57,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (opt('--moment') === 'start') { await p.evaluate(`document.getElementById('again').click()`); await wait(500); }
     const { data } = await p.shot({ format: 'png' }), file = join(out, `${opt('--moment', 'finish')}-day${day}-${size}${theme === 'day' ? '-day' : ''}${hard.length ? '-hard' : ''}${away.length ? '-away' : ''}.png`);
     writeFileSync(file, Buffer.from(data, 'base64'));
+    const seen = JSON.parse(await p.evaluate(`JSON.stringify((() => {
+      const at = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom }; }, hit = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
+      const not = document.getElementById('sum-not'), me = at(not), done = at(document.getElementById('again')), words = document.createRange(); words.selectNodeContents(document.getElementById('sum-title'));
+      const under = [['the name', at(words)], ...[...document.querySelectorAll('#sum-climb svg text')].filter((t) => t.getClientRects().length).map((t) => [t.textContent, at(t)])].filter(([, b]) => hit(me, b)).map(([t]) => t);
+      return { shown: !not.hidden, inView: scrollY === 0 && me.y >= 0 && me.x >= 0 && me.b <= innerHeight && me.r <= innerWidth, doneInView: done.b <= innerHeight, fromDone: Math.round(Math.max(me.y - done.b, done.y - me.b)), over: under, box: me };
+    })())`));
+    if (opt('--moment', 'finish') === 'finish' && size !== 'tv' && !(seen.shown && seen.inView && seen.doneInView && seen.fromDone > 60 && !seen.over.length)) { console.error('the quiet button is out of sight, over other words, or by Done', JSON.stringify(seen)); process.exitCode = 1; }
+    console.log('the quiet button', JSON.stringify(seen));
     const box = await p.evaluate(`JSON.stringify({ tall: document.documentElement.scrollHeight, high: innerHeight, on: document.getElementById('again').getBoundingClientRect().bottom, wide: document.documentElement.scrollWidth - innerWidth })`);
     console.log(file, box);
   } finally {
     await stop();
     site.close?.();
   }
-  process.exit(0);
+  process.exit();
 }
