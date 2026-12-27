@@ -1,18 +1,25 @@
 /** The 3D lifter is one man in one skin, measured on the drawn picture (ADR 0096): the work changes no color on him, face, arms, chest and legs match, and no view makes him another man. */
+import { execFile } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const TOOL = fileURLToPath(new URL('../lifter3d/skin.mjs', import.meta.url));
 export const LIFTS = ['bodyweight-squat', 'db-bench', 'row', 'incline-press', 'curl', 'push-up'];
+
 export const oneSkinScenario = {
   name: 'one skin on the lifter, working or not, from every side',
-  long: true, // each lift is drawn six times with no graphics card
-  here: true, // the page is a tool's own, not on the live site
-  async run(_, base) {
-    // a browser of its own: the walks' one has no way to draw in 3D (--disable-gpu), this one draws on the processor
-    const { open } = await import('../lifter3d/film.mjs');
-    const tab = await open(`${base}tools/lifter3d/swing.html?lift=curl&words=0`, 480, 480);
-    let said;
+  here: true, // it draws this checkout, in a browser of its own that can draw in 3D: the one the other checks share sees the flat figure
+  long: true,
+  async run() { // a process of its own, as release-shots.mjs: the drawing tool reads the e2e runner, which is reading this
+    const dir = mkdtempSync(join(tmpdir(), 'skin-')), out = join(dir, 'skin.json');
     try {
-      said = JSON.parse(await tab.run(`import('/tools/lifter3d/skin-page.js').then((m) => m.skins(${JSON.stringify(LIFTS)})).then(JSON.stringify)`));
-    } finally { await tab.close(); }
-    if (said.wrong.length) throw new Error(said.wrong.join('; '));
-    return Object.fromEntries(said.lifts.map((l) => [l.id, l.lit.map((v) => Math.round(v)).join()]));
+      await promisify(execFile)(process.execPath, [TOOL, out, LIFTS.join()]).catch((e) => { throw new Error(e.stderr?.split('\n').find((l) => /Error/.test(l)) ?? e.message); });
+      const { wrong, lifts } = JSON.parse(readFileSync(out, 'utf8'));
+      if (wrong.length || lifts.length !== LIFTS.length) throw new Error(wrong.join('; ') || `${lifts.length} lifts drawn, not ${LIFTS.length}`);
+      return Object.fromEntries(lifts.map((l) => [l.id, l.lit.map((v) => Math.round(v)).join()]));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   },
 };
