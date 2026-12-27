@@ -5,7 +5,7 @@ export const oneSkinScenario = {
   long: true, // each lift is drawn six times with no graphics card
   here: true, // the page is a tool's own, not on the live site
   async run(p, base) {
-    await p.go(`${base}apps.html`); // any page of ours that draws no lifter itself: with no graphics card one drawing at a time is enough
+    await p.go(`${base}index.html`); // any page of ours that draws no lifter itself: with no graphics card one drawing at a time is enough
     await p.waitFor(`document.readyState === 'complete'`, 'a page', 60000);
     const said = JSON.parse(await p.evaluate(`import('/tools/lifter3d/skin-page.js').then((m) => m.skins(${JSON.stringify(LIFTS)})).then(JSON.stringify)`));
     if (said.wrong.length) throw new Error(said.wrong.join('; '));
