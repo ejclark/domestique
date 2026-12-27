@@ -10,8 +10,8 @@ const j = (s, d, name) => s.joints[d][name];
 /** How far his toes are turned out in the squats, degrees (lifts/bodyweight-squat.js TOES). */
 const OUT = 16;
 /** On the floor by a shoe, this far along it from under the ankle and this far to its outside; 0: under the middle of it. */
-const sole = (s, d, along, aside = 0, turned = OUT) => {
-  const { ahead, left } = facingOf(s), out = mul(left, sign(d) * Math.sign(left[2])), [c, n] = [Math.cos(rad(turned)), Math.sin(rad(turned))];
+const sole = (s, d, along, aside = 0) => {
+  const { ahead, left } = facingOf(s), out = mul(left, sign(d) * Math.sign(left[2])), [c, n] = [Math.cos(rad(OUT)), Math.sin(rad(OUT))];
   const p = add(j(s, d, 'ankle'), add(mul(add(mul(ahead, c), mul(out, n)), along), mul(add(mul(ahead, -n), mul(out, c)), aside)));
   return [p[0], 0.004, p[2]];
 };
@@ -24,9 +24,9 @@ const under = (s, p, [from, to], nearer) => {
 
 const mid = (p, q, u) => add(mul(p, 1 - u), mul(q, u));
 const PRESS = {
-  chest: { at: (s) => mid(s.grip.R.at, s.grip.L.at, 0.5), line: (s) => [mid(s.grip.R.at, s.grip.L.at, 0.22), mid(s.grip.R.at, s.grip.L.at, 0.78)] },
+  chest: { at: (s) => mid(s.grip.R.at, s.grip.L.at, 0.5), line: (s) => [mid(s.grip.R.at, s.grip.L.at, 0.34), mid(s.grip.R.at, s.grip.L.at, 0.66)] }, // on his chest only: from weight to weight it was a barbell
   forearm: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'elbow'), j(s, 'R', 'wrist')] },
-  foot: { at: (s) => sole(s, 'R', 0.06, 0.03), line: (s) => [sole(s, 'R', -0.07, 0.085, 0), sole(s, 'R', 0.2, 0.085, 0)] },
+  blades: { at: (s) => mid(j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder'), 0.5), line: (s) => [j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')] },
   elbow: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')] },
 };
 /**
@@ -41,7 +41,7 @@ export const SET_SPOTS = {
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), add(sole(s, 'L', 0.185), [0, 0.056, 0])] },
     thigh: { at: (s) => add(mul(j(s, 'R', 'knee'), 0.71), mul(j(s, 'R', 'hip'), 0.29)), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
   },
-  /* Seen from high over his feet, his head at the top (Eric's rule for a press). The line between the weights crosses the part of his chest they should be beside; the others are on the arm, and beside a shoe. */
+  /* Seen from high over his feet, his head at the top (Eric's rule for a press). The line between the weights crosses the part of his chest they should be beside; the others are across his shoulders and on the arm. */
   'db-bench': PRESS, 'incline-press': PRESS,
   /* From behind his working side. The pull's way and how high the elbow goes are in chalk already (drawn.js), so neither is drawn here. */
   row: {
