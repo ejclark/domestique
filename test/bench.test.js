@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ASK_AFTER, fold, isLifting, load, ownLines, picked, question, sit, text, tryRow } from '../tools/loop/bench.mjs';
+import { ASK_AFTER, fold, isLifting, load, ownLines, picked, question, sit, spotCheck, text, tryRow } from '../tools/loop/bench.mjs';
 import { loadLenses, route, text as say } from '../tools/loop/reviewers.mjs';
 import { alike, ASKED, HIS, repeats, settled } from '../tools/critic/repeat.mjs';
 
@@ -22,8 +22,9 @@ test('Q: a lifting change, nothing special: does the builder still grade itself?
 });
 
 test('Q: the ride, or both at once: every check stays', () => {
-  for (const f of [['src/coach.js', 'ride.html'], ['strength-set.css', 'styles.css'], ['docs/ideas.md']]) assert.ok(go(f).every((x) => !x.bench && !x.spot), f.join());
+  for (const f of [['src/coach.js', 'ride.html'], ['strength-set.css', 'styles.css'], ['docs/ideas.md']]) assert.ok(go(f).every((x) => !x.bench), f.join());
   assert.equal(isLifting(['test/strength/a.test.js', 'docs/strength.md']), false, 'tests and words alone say nothing about lifting');
+  for (const f of ['.claude/skills/review/lenses.json', 'CLAUDE.md']) assert.equal(isLifting(['strength-set.css', f]), false, `${f} is shared`);
 });
 
 test('Q: saved lifts, sign-in, private details: who looks? A fresh reader, whichever way the change shows it', () => {
@@ -32,6 +33,20 @@ test('Q: saved lifts, sign-in, private details: who looks? A fresh reader, which
   assert.equal(lens(go(['src/strength/new-thing.js'], { lines: ["localStorage.setItem('x', y)"] }), 'data').bench, undefined);
   assert.ok(lens(go(['src/strength/hurt-private.js']), 'security-privacy').independent.length);
   assert.ok(lens(go(['src/strength/x.js'], { lines: ['await fetch(url)'] }), 'security-privacy').independent.length);
+});
+
+test('Q: the check is back, or retired, or a shared file rides along: do the guards still hold? Always', () => {
+  const gone = [{ ...items[0], state: 'back' }, { ...items[0], state: 'retired' }];
+  for (const f of ['store.js', 'leave-out.js', 'open-lift.js', 'watch-icu.js', 'buddy-plan.js', 'hurt.js']) {
+    const fresh = (r) => r.some((x) => x.independent.includes(`src/strength/${f}`));
+    for (const it of [items, [gone[0]], [gone[1]], []]) assert.ok(fresh(go([`src/strength/${f}`], { items: it })), f);
+    assert.ok(fresh(go([`src/strength/${f}`, 'styles.css'])), `${f} beside a shared file`);
+  }
+});
+
+test('Q: lines that save, send or warn in other words', () => {
+  const lens = (l) => go(['src/strength/x.js'], { lines: [l] }).filter((x) => x.independent.length).map((x) => x.id).join();
+  for (const [l, id] of [["storage.setItem('a', b)", 'data'], ['await rows.put({ discarded: now })', 'data'], ["const API = 'https://elsewhere.example'", 'security-privacy'], ['hurtAsk(row)', 'product'], ["paint('green')", ''], ['the number of reps', '']]) assert.equal(lens(l), id, l);
 });
 
 test('Q: pain and safety: is anything switched off? Nothing, and a fresh reader comes on top', () => {
@@ -58,8 +73,9 @@ test('Q: one in ten: does code pick, evenly, and always the same?', () => {
   const n = keys.filter(picked).length;
   assert.ok(n > 320 && n < 480, `${n} of 4000`);
   assert.equal(picked(yes), true); assert.equal(picked(null), false);
-  const r = go(['strength-set.css'], { key: yes });
-  assert.ok(r.every((x) => x.spot && !x.bench)); assert.match(say(r), /one lifting change in ten/);
+  assert.ok(go(['strength-set.css'], { key: yes }).every((x) => !x.bench));
+  assert.match(spotCheck(['src/strength/render.js'], yes, items).join('\n'), /one lifting change in ten.*\n- self-review: r/, 'also when no checklist is due');
+  assert.deepEqual([spotCheck(['src/strength/render.js'], no, items), spotCheck(['src/coach.js'], yes, items)], [[], []]);
 });
 
 test('Q: a miss it would have caught: is it back by itself? Yes, and the walk with it', () => {
@@ -100,8 +116,10 @@ test('Q: the same complaint after a release: can it be waved off again? Not in t
   assert.equal(repeats({ what: name }, words, old(words), new Set()), '', 'the same release: the answer still holds');
 });
 
-test('Q: he was asked, or has decided: is he asked twice? No', () => {
-  for (const a of [`${ASKED} name it there as well?`, `${HIS} the rest is enough.`]) { assert.ok(settled(a)); assert.equal(repeats({ what: name }, words, old(a), new Set(['K-1 2'])), ''); }
+test('Q: he has decided: does it rest? Yes. Only asked: for one release', () => {
+  assert.ok(settled(`${HIS} the rest is enough.`)); assert.equal(repeats({ what: name }, words, old(`${HIS} the rest is enough.`), new Set(['K-1 2'])), '');
+  const asked = old(`${ASKED} name it there as well?`);
+  assert.equal(repeats({ what: name }, words, asked, new Set()), ''); assert.equal(repeats({ what: name }, words, asked, new Set(['K-1 2'])), 'K-1, point 2', 'asked, released, never settled: words are not enough');
   assert.equal(alike('no', 'no'), 0, 'two short words say nothing');
 });
 

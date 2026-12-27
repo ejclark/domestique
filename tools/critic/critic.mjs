@@ -258,7 +258,7 @@ function record({ root, ledger, page, at }) {
   copyFileSync(join(dir, 'heard.txt'), join(ledger, `metrics/critic/${id}.txt`));
   const { readers, stand, ...kept } = job;
   add(ledger, { id, ...kept, at, readers: Object.keys(readers), found: count, stops });
-  const out = shippedOf(ledger);
+  const out = asks(page) ? shippedOf(ledger) : new Set();
   for (const st of stops.filter((x) => x.was)) { // an answer given before holds for the release it was given for, and after that only when the owner was asked
     const of = rows.find((x) => x.id === job.of), old = of?.answers[st.was];
     if (old && !(asks(page) && out.has(`${of.id} ${st.was}`) && !settled(old))) add(ledger, { id, stop: st.n, answer: old, at });

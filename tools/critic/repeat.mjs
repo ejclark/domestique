@@ -2,14 +2,14 @@
  * A complaint that comes back after a release (ADR 0113). A critic said the lifting page doesn't name the lift
  * just before a set; two rechecks found it still there, our tool copied the first answer onto both, and then the owner couldn't tell which lift he was on. So on a
  * page with "repeats": "ask" (tools/critic/screens.json) an answer in words is good for the release it was given for. The same point
- * again is fixed, or it is put to the owner as one question, once; after that it rests.
+ * again is fixed, or it is put to the owner as one question; his decision, once written down, rests.
  */
 import { execFileSync } from 'node:child_process';
 import { receipts } from './gate.mjs';
 
 export const ASKED = 'Asked the owner:', HIS = 'The owner decided:';
-/** He was asked, or has decided: this one may be carried on. @param {string} [answer] */
-export const settled = (answer = '') => answer.startsWith(ASKED) || answer.startsWith(HIS);
+/** Only his decision rests for good. A question to him holds for one release, as any answer does. @param {string} [answer] */
+export const settled = (answer = '') => answer.startsWith(HIS);
 
 const stems = (t) => new Set((String(t).toLowerCase().match(/[a-z]{4,}/g) ?? []).map((w) => w.slice(0, 4)));
 /** How much of the shorter text's words the longer one has, 0 to 1. */
@@ -38,10 +38,11 @@ export function repeats(stop, why, rows, shipped) {
   return first;
 }
 
-/** Every answer that went out: what main's own ledger holds. Nothing known (no git, no main): nothing went out. @param {string} root */
+/** Every answer that went out: what main's own ledger holds, looked up afresh. No main to look at: it says so, since guessing would switch the rule off. @param {string} root */
 export function shippedOf(root) {
+  try { execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: root, stdio: 'ignore', timeout: 20_000 }); } catch { /* offline: what is here has to do */ }
   try {
     const text = execFileSync('git', ['show', 'origin/main:metrics/critic.jsonl'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }).toString();
     return new Set(receipts(text).flatMap((r) => Object.keys(r.answers).map((n) => `${r.id} ${n}`)));
-  } catch { return new Set(); }
+  } catch { throw new Error('Can\'t see what went out: there is no origin/main here. Run: git fetch origin main'); }
 }

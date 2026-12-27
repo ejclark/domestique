@@ -25,14 +25,14 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const FILE = fileURLToPath(new URL('../../metrics/bench.jsonl', import.meta.url));
 
 /** Files that ride along with any change and don't say what it is about. */
-const ALONG = /^(test|docs|metrics)\/|^[^/]+\.md$|^\.claude\//;
+const ALONG = /^(test|docs|metrics)\/|^(?!CLAUDE)[^/]+\.md$/;
 const LIFTING = /^(src\/(strength|lifter3d)\/|strength[^/]*\.(html|css)$|lift[^/]*\.css$|tools\/(lifter3d|season|strength|finish|local|lesson)\/)/;
 
 /** What a check on the bench must never leave unguarded. The lens is the checklist the fresh reader takes. */
 export const GUARDS = [
-  { lens: 'data', what: 'saved data', file: /^(src\/strength\/(store|settle|lift-rows|watch-save|watch-match|body-log|buddy-log)\.js|src\/strength\/finish\/.*(save|store|keep)|tools\/local\/(keep|serve)\.mjs)/, line: /localStorage|indexedDB|sessionStorage|\bstore\.(save|set|put|add|remove|delete|clear)\w*\(|\bsaved?[A-Z]\w*\(/ },
-  { lens: 'security-privacy', what: 'sign-in and private details', file: /(sign|account|auth|private|claude|buddy|buddy-report|ask-lift)\.m?js$|\/[^/]*(sign-|account|private|claude)[^/]*\.m?js$/i, line: /fetch\(|(api[_-]?key|secret|token|password|bearer)/i },
-  { lens: 'product', what: 'pain and safety', file: /^src\/strength\/(.*(hurt|torn|safety|limits|felt)[^/]*|put-down|plates[^/]*|next-load|progression|build-up|getin|kick-up)\.js$/, line: /\b(pain(s|ful)?|hurts?|sharp|dizzy|dizziness|faint(ed|ing)?|numb|911|injur\w+|doctor|stop at once)\b/i },
+  { lens: 'data', what: 'saved data', file: /^(src\/strength\/(store|settle|lift-rows|leave-out|open-lift|watch-save|watch-match|body-log|buddy-log)\.js|src\/strength\/finish\/.*(save|store|keep)|tools\/local\/(keep|serve|page)\.m?js)/, line: /localStorage|indexedDB|sessionStorage|\.(setItem|getItem|removeItem)\(|\brows\.(put|delete|clear)\(|\bsettleLift\(|\bstore\.(save|set|put|add|remove|delete|clear)\w*\(|\bsaved?[A-Z]\w*\(/ },
+  { lens: 'security-privacy', what: 'sign-in and private details', file: /(^|\/)(sign|account|auth|private|claude|buddy|buddy-report|ask-lift|watch-icu)\.m?js$|\/[^/]*(sign-|account|private|claude)[^/]*\.m?js$/i, line: /fetch\(|https?:\/\/|authHeader|(api[_-]?key|secret|token|password|bearer)/i },
+  { lens: 'product', what: 'pain and safety', file: /^src\/strength\/(.*(hurt|torn|safety|limits|felt)[^/]*|put-down|plates[^/]*|next-load|progression|build-up|buddy-plan|getin|kick-up)\.js$/, line: /\b(pain(?!t)|hurt|injur|dizz|sharp\b|numb\b|faint(ed|ing)?\b|911\b|doctor\b|stop at once)/i },
 ];
 
 /** Is this change about lifting and nothing else? One ride or shared file and it isn't: those keep every check. @param {string[]} files */
@@ -70,7 +70,7 @@ export const benched = (id, items = load()) => items.some((x) => x.id === id && 
  * @param {{files: string[], lines?: string[], key?: string|null, items?: object[], lenses?: {id: string, name: string}[]}} o
  */
 export function sit(routed, { files, lines = [], key = null, items = load(), lenses = [] }) {
-  if (!isLifting(files) || !benched('self-review', items)) return routed;
+  if (!files.some((f) => LIFTING.test(f))) return routed;
   const out = routed.map((r) => ({ ...r }));
   let pain = false;
   for (const g of GUARDS) {
@@ -83,9 +83,14 @@ export function sit(routed, { files, lines = [], key = null, items = load(), len
     if (had) had.independent = [...new Set([...had.independent, ...on])];
     else out.push({ id: g.lens, name: lenses.find((l) => l.id === g.lens)?.name ?? g.lens, why: `it touches ${g.what}`, files: hit, content: [], independent: on });
   }
-  const spot = picked(key);
-  return out.map((r) => (r.independent.length || pain ? r : spot ? { ...r, spot: true } : { ...r, bench: true }));
+  // The guards hold whatever the bench says and whatever else the change touches; only the builder's own walk can sit.
+  if (pain || !isLifting(files) || !benched('self-review', items) || picked(key)) return out;
+  return out.map((r) => (r.independent.length ? r : { ...r, bench: true }));
 }
+
+/** What the one change in ten runs on top, every benched check by name; empty for any other change. @param {string[]} files @param {string|null} key */
+export const spotCheck = (files, key, items = load()) => (isLifting(files) && picked(key) ? items.filter((x) => x.state === 'benched') : [])
+  .map((x, i) => `${i ? '' : 'This is the one lifting change in ten that gets what is on the bench as well. Does it find something? Log it either way.\n'}- ${x.id}: ${x.run}`);
 
 /** The question every new miss gets, or nothing when the bench is empty. */
 export function question(items = load()) {
