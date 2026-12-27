@@ -1,0 +1,1454 @@
+0:00  NEW SCREEN: Lifting | Split squat | 10lb | legs | 3 × 8-12 each side | each hand | One-arm row | 20lb | back | 3 × 8-12 each side | Bench press | 20lb | chest | 3 × 8-12 | each hand | Romanian deadlift | 15lb | legs | 3 × 8-12 | each hand | Leg extension | 10lb | legs | 3 × 12-15 | of plates | EZ curl | 30lb | arms | 3 × 10-12 | with the EZ bar | Lateral raise | 5lb | shoulders | 2 × 12-20 | each hand | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Day A | Mon | Day B | Tue | off | Wed | Day C | Thu | off | Fri | Day A | Sat | off
+0:01  LIFTER TAPS: Start Day A
+0:01  PICTURE: 01.png
+0:01  COACH SAYS: Day A.
+0:01  NEW SCREEN: Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle
+0:01  PICTURE: 02.png
+0:02  COACH SAYS: Anything hurting, not just tired? Say “no” or “my shoulder”.
+0:06  LIFTER SAYS: no
+0:06  SCREEN CHANGES: now shows: “no” (gone: Say “no” or “my shoulder”)
+0:07  COACH SAYS: If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.
+0:07  SCREEN CHANGES: now shows: What do you usually lift for 10 reps, in each hand? | Say “bench press 40” or “not sure” | Bench press | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light (gone: Anything hurting, not just tired? | “no” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle)
+0:18  LIFTER SAYS: bench thirty five and rows forty
+0:18  SCREEN CHANGES: now shows: “bench” (gone: Say “bench press 40” or “not sure”)
+0:19  SCREEN CHANGES: now shows: “bench thirty” | 30 (gone: “bench”)
+0:19  SCREEN CHANGES: now shows: “bench thirty five” | 35 (gone: “bench thirty” | 30)
+0:19  SCREEN CHANGES: now shows: “bench thirty five and” (gone: “bench thirty five”)
+0:20  SCREEN CHANGES: now shows: “bench thirty five and rows” (gone: “bench thirty five and”)
+0:20  SCREEN CHANGES: now shows: “bench thirty five and rows forty” | 40 (gone: “bench thirty five and rows”)
+0:20  SCREEN CHANGES: now shows: Got it. Say another lift, or “that’s all” | That’s all, start (gone: “bench thirty five and rows forty” | Not sure, start light)
+0:21  COACH SAYS: Bench press 35 each hand, One-arm row 40. Another lift? Or say that's all.
+0:32  COACH SAYS: First up, split squat, 5 pounds each hand. Check the plates are locked. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready.
+0:32  NEW SCREEN: Back | Done by 10:28 | End workout | Say “ready” | Split squat | 8 | reps | each side | × | 5 | lb | each hand | A dumbbell in each hand, arms hanging. Palms face your legs. | Check the plates are locked. | How to do it | Swap this lift | Skip this lift | SAY | ready | start | wait | more time | back | undo the last thing | note | stop the clock, tell me an idea | I'm ready
+0:33  PICTURE: 03.png
+0:42  COACH SAYS: No Claude key, so I run the sets and write down what you say.
+0:47  LIFTER SAYS: bench thirty five and rows forty
+0:48  SCREEN CHANGES: now shows:
+0:51  COACH SAYS: Bench press 35 each hand, One-arm row 40. First up, split squat, 5 pounds each hand. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready.
+0:51  SCREEN CHANGES: (gone: )
+1:02  COACH SAYS: Not this: chest folds over your thigh.
+1:04  SCREEN CHANGES: now shows:
+1:05  COACH SAYS: Like this: chest up, drop straight down.
+1:08  COACH SAYS: That is easier on your lower back.
+1:17  LIFTER SAYS: ready
+1:18  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 12 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 12 | All 8, and they should feel easy |  | 
+1:19  PICTURE: 04.png
+1:19  COACH SAYS: Warm-up 1 of 2, 8 reps each side. Say done.
+1:19  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 11 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 11 | All 8, and they should feel easy |  | 
+1:20  PICTURE: 05.png
+1:20  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 10 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 10 | All 8, and they should feel easy |  | 
+1:21  PICTURE: 06.png
+1:21  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 9 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 9 | All 8, and they should feel easy |  | 
+1:22  PICTURE: 07.png
+1:22  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 8 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 8 | All 8, and they should feel easy |  | 
+1:23  PICTURE: 08.png
+1:23  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 7 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 7 | All 8, and they should feel easy |  | 
+1:24  PICTURE: 09.png
+1:24  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 6 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 6 | All 8, and they should feel easy |  | 
+1:25  PICTURE: 10.png
+1:25  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 5 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 5 | All 8, and they should feel easy |  | 
+1:26  PICTURE: 11.png
+1:26  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 4 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 4 | All 8, and they should feel easy |  | 
+1:27  PICTURE: 12.png
+1:27  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 3 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 3 | All 8, and they should feel easy |  | 
+1:28  PICTURE: 13.png
+1:28  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 2 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 2 | All 8, and they should feel easy |  | 
+1:29  PICTURE: 14.png
+1:29  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · start in 1 | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | First side first, starts in | 1 | All 8, and they should feel easy |  | 
+1:30  PICTURE: 15.png
+1:30  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · count with me | Split squat | 0 | / 8 reps | first side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Go | All 8, and they should feel easy |  | 
+1:31  PICTURE: 16.png
+1:34  SCREEN CHANGES: now shows: 1 | 7 to go (gone: 0 | 8 to go | Go)
+1:38  SCREEN CHANGES: now shows: 2 | 6 to go (gone: 1 | 7 to go)
+1:42  SCREEN CHANGES: now shows: 3 | 5 to go (gone: 2 | 6 to go)
+1:46  SCREEN CHANGES: now shows: 4 | 4 to go (gone: 3 | 5 to go)
+1:50  SCREEN CHANGES: now shows: 3 to go (gone: 4 | 4 to go)
+1:54  SCREEN CHANGES: now shows: 6 | 2 to go (gone: 3 to go)
+1:58  SCREEN CHANGES: now shows: 7 | 1 to go (gone: 6 | 2 to go)
+2:02  SCREEN CHANGES: now shows: 8 | ​ (gone: 7 | 1 to go)
+2:02  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · now the other side, start in 5 | Split squat | 0 | / 8 reps | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Now the other side, starts in | 5 | All 8, and they should feel easy |  | 
+2:03  PICTURE: 17.png
+2:03  COACH SAYS: Other side.
+2:03  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · now the other side, start in 4 | Split squat | 0 | / 8 reps | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Now the other side, starts in | 4 | All 8, and they should feel easy |  | 
+2:04  PICTURE: 18.png
+2:04  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · now the other side, start in 3 | Split squat | 0 | / 8 reps | other side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Now the other side, starts in | 3 | All 8, and they should feel easy |  | 
+2:05  PICTURE: 19.png
+2:05  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · now the other side, start in 2 | Split squat | 0 | / 8 reps | other side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Now the other side, starts in | 2 | All 8, and they should feel easy |  | 
+2:06  PICTURE: 20.png
+2:06  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · now the other side, start in 1 | Split squat | 0 | / 8 reps | other side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Now the other side, starts in | 1 | All 8, and they should feel easy |  | 
+2:07  PICTURE: 21.png
+2:07  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · count with me | Split squat | 0 | / 8 reps | other side | × | 5 | lb | each hand | 8 to go | 5 lb each hand | 8 reps each side | Push through your front heel | Go | All 8, and they should feel easy |  | 
+2:08  PICTURE: 22.png
+2:11  SCREEN CHANGES: now shows: 1 | 7 to go (gone: 0 | 8 to go | Go)
+2:15  SCREEN CHANGES: now shows: 2 | 6 to go (gone: 1 | 7 to go)
+2:19  SCREEN CHANGES: now shows: 3 | 5 to go (gone: 2 | 6 to go)
+2:23  SCREEN CHANGES: now shows: 4 | 4 to go (gone: 3 | 5 to go)
+2:27  SCREEN CHANGES: now shows: 3 to go (gone: 4 | 4 to go)
+2:31  SCREEN CHANGES: now shows: 6 | At 8, say “done” | 2 to go (gone: 3 to go)
+2:35  SCREEN CHANGES: now shows: 7 | 1 to go (gone: 6 | 2 to go)
+2:39  SCREEN CHANGES: now shows: 8 | ​ (gone: 7 | 1 to go)
+2:39  NEW SCREEN: Back | Done by 10:28 | End workout | Warm-up | 1 of 2 · that's 8 | Split squat | 8 | / 8 reps | other side | × | 5 | lb | each hand | That’s it | ​ | 5 lb each hand | 8 reps each side |  | All 8, and they should feel easy |  | 
+2:40  PICTURE: 23.png
+2:44  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+3:00  SCREEN CHANGES: now shows: Options | Through? Set done
+3:00  COACH SAYS: That's 8. Say done.
+3:40  LIFTER SAYS: done
+3:41  NEW SCREEN: Back | Done by 10:28 | End workout | Rest |  |  | 
+3:42  PICTURE: 24.png
+3:42  COACH SAYS: Rest 45.
+3:42  SCREEN CHANGES: now shows: Done by 10:34 | 5 min behind | About 5 minutes behind | Shorter rests | done by 10:31 | Drop band pull-apart | done by 10:30 | Keep going | done by 10:34 (gone: Done by 10:28)
+3:51  COACH SAYS: Dial both to 7.5. Check the plates are locked.
+3:55  COACH SAYS: About 5 minutes behind. Say shorter rests, or drop the last lift, or keep going.
+4:14  NEW SCREEN: Back | Done by 10:34 | 5 min behind | End workout | About 5 minutes behind | Shorter rests | done by 10:31 | Drop band pull-apart | done by 10:30 | Keep going | done by 10:34 |  | 
+4:15  PICTURE: 25.png
+4:17  COACH SAYS: Warm-up. 5 reps each side. Say ready.
+4:55  LIFTER SAYS: ready
+4:55  NEW SCREEN: Back | Done by 10:34 | End workout | Warm-up | 2 of 2 · start in 12 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 12 | All 5, and they should feel easy | About 5 minutes behind | Shorter rests | done by 10:31 | Drop band pull-apart | done by 10:30 | Keep going | done by 10:34 |  | 
+4:56  PICTURE: 26.png
+4:56  SCREEN CHANGES: now shows: Done by 10:38 (gone: Done by 10:34 | About 5 minutes behind | Shorter rests | done by 10:31 | Drop band pull-apart | done by 10:30 | Keep going | done by 10:34)
+4:57  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 11 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 11 | All 5, and they should feel easy |  | 
+4:57  PICTURE: 27.png
+4:58  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 10 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 10 | All 5, and they should feel easy |  | 
+4:58  PICTURE: 28.png
+4:59  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 9 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 9 | All 5, and they should feel easy |  | 
+4:59  PICTURE: 29.png
+5:00  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 8 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 8 | All 5, and they should feel easy |  | 
+5:00  PICTURE: 30.png
+5:01  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 7 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 7 | All 5, and they should feel easy |  | 
+5:01  PICTURE: 31.png
+5:02  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 6 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 6 | All 5, and they should feel easy |  | 
+5:02  PICTURE: 32.png
+5:03  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 5 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 5 | All 5, and they should feel easy |  | 
+5:03  PICTURE: 33.png
+5:04  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 4 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 4 | All 5, and they should feel easy |  | 
+5:04  PICTURE: 34.png
+5:05  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 3 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 3 | All 5, and they should feel easy |  | 
+5:05  PICTURE: 35.png
+5:06  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 2 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 2 | All 5, and they should feel easy |  | 
+5:06  PICTURE: 36.png
+5:07  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · start in 1 | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | First side first, starts in | 1 | All 5, and they should feel easy |  | 
+5:07  PICTURE: 37.png
+5:08  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · count with me | Split squat | 0 | / 5 reps | first side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Go | All 5, and they should feel easy |  | 
+5:08  PICTURE: 38.png
+5:11  SCREEN CHANGES: now shows: 1 | 4 to go (gone: 0 | 5 to go | Go)
+5:15  SCREEN CHANGES: now shows: 2 | 3 to go (gone: 1 | 4 to go)
+5:19  SCREEN CHANGES: now shows: 3 | 2 to go (gone: 2 | 3 to go)
+5:23  SCREEN CHANGES: now shows: 4 | 1 to go (gone: 3 | 2 to go)
+5:27  SCREEN CHANGES: now shows: 5 | ​ (gone: 4 | 1 to go)
+5:28  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · now the other side, start in 5 | Split squat | 0 | / 5 reps | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Now the other side, starts in | 5 | All 5, and they should feel easy |  | 
+5:28  PICTURE: 39.png
+5:28  COACH SAYS: Other side.
+5:29  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · now the other side, start in 4 | Split squat | 0 | / 5 reps | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Now the other side, starts in | 4 | All 5, and they should feel easy |  | 
+5:29  PICTURE: 40.png
+5:30  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · now the other side, start in 3 | Split squat | 0 | / 5 reps | other side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Now the other side, starts in | 3 | All 5, and they should feel easy |  | 
+5:30  PICTURE: 41.png
+5:31  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · now the other side, start in 2 | Split squat | 0 | / 5 reps | other side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Now the other side, starts in | 2 | All 5, and they should feel easy |  | 
+5:31  PICTURE: 42.png
+5:32  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · now the other side, start in 1 | Split squat | 0 | / 5 reps | other side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Now the other side, starts in | 1 | All 5, and they should feel easy |  | 
+5:32  PICTURE: 43.png
+5:33  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · count with me | Split squat | 0 | / 5 reps | other side | × | 7.5 | lb | each hand | 5 to go | 7.5 lb each hand | 5 reps each side | Push through your front heel | Go | All 5, and they should feel easy |  | 
+5:33  PICTURE: 44.png
+5:36  SCREEN CHANGES: now shows: 1 | 4 to go (gone: 0 | 5 to go | Go)
+5:40  SCREEN CHANGES: now shows: 2 | 3 to go (gone: 1 | 4 to go)
+5:44  SCREEN CHANGES: now shows: 3 | At 5, say “done” | 2 to go (gone: 2 | 3 to go)
+5:48  SCREEN CHANGES: now shows: 4 | 1 to go (gone: 3 | 2 to go)
+5:52  SCREEN CHANGES: now shows: 5 | ​ (gone: 4 | 1 to go)
+5:53  NEW SCREEN: Back | Done by 10:38 | End workout | Warm-up | 2 of 2 · that's 5 | Split squat | 5 | / 5 reps | other side | × | 7.5 | lb | each hand | That’s it | ​ | 7.5 lb each hand | 5 reps each side |  | All 5, and they should feel easy |  | 
+5:53  PICTURE: 45.png
+5:58  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+6:13  SCREEN CHANGES: now shows: Options | Through? Set done
+6:13  COACH SAYS: That's 5. Through?
+7:26  SCREEN CHANGES: now shows: Still going?
+8:51  SCREEN CHANGES: now shows: Done by 10:40 (gone: Done by 10:38)
+9:13  LIFTER SAYS: done
+9:14  NEW SCREEN: Back | Done by 10:40 | 11 min behind | End workout | Rest | About 11 minutes behind | Shorter rests | done by 10:38 | Drop band pull-apart | done by 10:36 | Keep going | done by 10:40 |  | 
+9:14  PICTURE: 46.png
+9:15  COACH SAYS: Rest 45.
+9:15  SCREEN CHANGES: now shows: Done by 10:42 | 13 min behind (gone: Done by 10:40 | 11 min behind)
+9:24  COACH SAYS: Dial both to 10. Check the plates are locked.
+9:28  COACH SAYS: About 11 minutes behind. Say shorter rests, or drop the last lift, or keep going.
+9:47  NEW SCREEN: Back | Done by 10:42 | 13 min behind | End workout | About 11 minutes behind | Shorter rests | done by 10:38 | Drop band pull-apart | done by 10:36 | Keep going | done by 10:40 |  | 
+9:48  PICTURE: 47.png
+9:49  COACH SAYS: First real set. 10 reps each side. This weight's a guess. Go until 1 or 2 are left, then tell me your count. Say ready.
+10:27  LIFTER SAYS: ready
+10:28  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 12 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 12 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:29  PICTURE: 48.png
+10:29  COACH SAYS: 10 on one side, then switch.
+10:29  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 11 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 11 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:30  PICTURE: 49.png
+10:30  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 10 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 10 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:31  PICTURE: 50.png
+10:31  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 9 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 9 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:32  PICTURE: 51.png
+10:32  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 8 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 8 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:33  PICTURE: 52.png
+10:33  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 7 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 7 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:34  PICTURE: 53.png
+10:34  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 6 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 6 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:35  PICTURE: 54.png
+10:35  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 5 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 5 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:36  PICTURE: 55.png
+10:36  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 4 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 4 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:37  PICTURE: 56.png
+10:37  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 3 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 3 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:38  PICTURE: 57.png
+10:38  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 2 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 2 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:39  PICTURE: 58.png
+10:39  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · start in 1 | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 1 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:40  PICTURE: 59.png
+10:40  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · count with me | Split squat | 0 | / 10+ reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Go | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+10:41  PICTURE: 60.png
+10:44  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+10:48  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+10:52  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+10:56  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+11:00  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+11:04  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+11:08  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+11:12  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+11:16  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+11:20  SCREEN CHANGES: now shows: ​ (gone: 9 | 1 to go)
+11:20  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · now the other side, start in 5 | Split squat | 0 | / 10+ reps | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 5 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+11:21  PICTURE: 61.png
+11:21  COACH SAYS: Other side.
+11:21  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · now the other side, start in 4 | Split squat | 0 | / 10+ reps | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 4 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+11:22  PICTURE: 62.png
+11:22  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · now the other side, start in 3 | Split squat | 0 | / 10+ reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 3 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+11:23  PICTURE: 63.png
+11:23  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · now the other side, start in 2 | Split squat | 0 | / 10+ reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 2 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+11:24  PICTURE: 64.png
+11:24  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · now the other side, start in 1 | Split squat | 0 | / 10+ reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 1 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+11:25  PICTURE: 65.png
+11:25  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · count with me | Split squat | 0 | / 10+ reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Go | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+11:26  PICTURE: 66.png
+11:29  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+11:33  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+11:37  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+11:41  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+11:45  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+11:49  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+11:53  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+11:57  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+12:01  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+12:05  SCREEN CHANGES: now shows: ​ (gone: 9 | 1 to go)
+12:05  NEW SCREEN: Back | Done by 10:42 | End workout | Set 1 of 3 | · that's 10 | Split squat | 10 | / 10+ reps | other side | × | 10 | lb | each hand | That’s it | ​ | 10 lb each hand | 10 reps each side |  | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+12:06  PICTURE: 67.png
+12:10  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+12:25  SCREEN CHANGES: now shows: Options | Through? Set done
+12:26  COACH SAYS: That's 10. Through?
+12:27  SCREEN CHANGES: now shows: Done by 10:44 (gone: Done by 10:42)
+12:58  SCREEN CHANGES: now shows: Still going? (gone: Starting guess. After this set you can go lighter or heavier.)
+13:20  LIFTER SAYS: done
+13:21  NEW SCREEN: Back | Done by 10:44 | 15 min behind | End workout | Rest | Split squat | 10 reps |  |  |  |  |  |  | 
+13:22  PICTURE: 68.png
+13:22  COACH SAYS: Got it.
+13:41  COACH SAYS: Now one-arm row. Bench flat. Dial one to 40. Check the plates are locked. 10 right arm, then 10 left arm, then Done. Palm faces the bench. Say ready.
+13:50  SCREEN CHANGES: now shows: Done by 10:46 | 17 min behind (gone: Done by 10:44 | 15 min behind)
+13:52  SCREEN CHANGES: now shows: Chest swings up
+13:53  COACH SAYS: Not this: chest swings up.
+13:54  NEW SCREEN: Back | Done by 10:46 | 17 min behind | End workout | Chest swings up |  |  | 
+13:55  PICTURE: 69.png
+13:55  SCREEN CHANGES: (gone: Chest swings up)
+13:56  COACH SAYS: Like this: chest faces the floor.
+13:56  SCREEN CHANGES: now shows: Chest faces the floor
+13:59  COACH SAYS: One-arm row. 10 reps each side. Leave 1 or 2 in the tank. Say ready.
+14:05  COACH SAYS: Then your back pulls it, not a swing.
+14:05  SCREEN CHANGES: now shows: Then your back pulls it, not a swing. (gone: Chest faces the floor)
+14:08  LIFTER SAYS: two left
+14:09  SCREEN CHANGES: now shows: Breathe out as you pull | Elbow to your back pocket | Chest faces the floor | Avoid: chest swinging up (gone: Then your back pulls it, not a swing.)
+14:09  COACH SAYS: 2 left.
+14:09  SCREEN CHANGES: now shows: About 17 minutes behind | Shorter rests | done by 10:44 | Drop band pull-apart | done by 10:42 | Keep going | done by 10:47 (gone: Breathe out as you pull | Elbow to your back pocket | Chest faces the floor | Avoid: chest swinging up)
+14:11  COACH SAYS: About 17 minutes behind. Say shorter rests, or drop the last lift, or keep going.
+14:34  LIFTER SAYS: ready
+14:35  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 10 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. | About 17 minutes behind | Shorter rests | done by 10:44 | Drop band pull-apart | done by 10:42 | Keep going | done by 10:47 |  | 
+14:36  PICTURE: 70.png
+14:36  COACH SAYS: 10 on one side, then switch. Follow my count.
+14:36  SCREEN CHANGES: (gone: About 17 minutes behind | Shorter rests | done by 10:44 | Drop band pull-apart | done by 10:42 | Keep going | done by 10:47)
+14:36  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 9 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 9 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:37  PICTURE: 71.png
+14:37  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 8 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 8 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:38  PICTURE: 72.png
+14:38  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 7 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 7 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:39  PICTURE: 73.png
+14:39  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 6 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 6 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:40  PICTURE: 74.png
+14:40  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 5 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 5 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:41  PICTURE: 75.png
+14:41  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 4 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 4 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:42  PICTURE: 76.png
+14:42  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 3 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 3 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:43  PICTURE: 77.png
+14:43  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 2 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 2 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:44  PICTURE: 78.png
+14:44  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · start in 1 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 1 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:45  PICTURE: 79.png
+14:45  COACH SAYS: Go.
+14:45  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · count with me | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+14:46  PICTURE: 80.png
+14:49  COACH SAYS: 1.
+14:49  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+14:53  COACH SAYS: 2.
+14:53  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+14:57  COACH SAYS: 3.
+14:57  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+15:01  COACH SAYS: 4.
+15:01  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+15:05  COACH SAYS: 5.
+15:05  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+15:09  COACH SAYS: 6.
+15:09  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+15:13  COACH SAYS: 7.
+15:13  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+15:17  COACH SAYS: 8.
+15:17  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+15:21  COACH SAYS: 9.
+15:21  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+15:25  COACH SAYS: 10.
+15:25  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+15:25  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · now the left arm, start in 5 | Row | 0 | / 10 reps | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Now the left arm, starts in | 5 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+15:26  PICTURE: 81.png
+15:26  COACH SAYS: Left arm.
+15:26  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · now the left arm, start in 4 | Row | 0 | / 10 reps | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Now the left arm, starts in | 4 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+15:27  PICTURE: 82.png
+15:27  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · now the left arm, start in 3 | Row | 0 | / 10 reps | left arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Now the left arm, starts in | 3 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+15:28  PICTURE: 83.png
+15:28  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · now the left arm, start in 2 | Row | 0 | / 10 reps | left arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Now the left arm, starts in | 2 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+15:29  PICTURE: 84.png
+15:29  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · now the left arm, start in 1 | Row | 0 | / 10 reps | left arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Now the left arm, starts in | 1 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+15:30  PICTURE: 85.png
+15:30  COACH SAYS: Go.
+15:30  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · count with me | Row | 0 | / 10 reps | left arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+15:31  PICTURE: 86.png
+15:34  COACH SAYS: 1.
+15:34  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+15:38  COACH SAYS: 2.
+15:38  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+15:42  COACH SAYS: 3.
+15:42  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+15:46  COACH SAYS: 4.
+15:46  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+15:50  COACH SAYS: 5.
+15:50  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+15:54  COACH SAYS: 6.
+15:54  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+15:58  COACH SAYS: 7.
+15:58  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+16:02  COACH SAYS: 8.
+16:02  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+16:06  COACH SAYS: 9.
+16:06  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+16:10  COACH SAYS: 10.
+16:10  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+16:10  NEW SCREEN: Back | Done by 10:46 | End workout | Set 1 of 3 | · that's 10 | Row | 10 | / 10 reps | left arm | × | 40 | lb | dumbbell | That’s it | ​ | 40 lb dumbbell | 10 reps each side |  | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+16:11  PICTURE: 87.png
+16:15  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+16:30  SCREEN CHANGES: now shows: Options | Through? Set done
+16:31  COACH SAYS: That's 10. Through?
+17:05  SCREEN CHANGES: now shows: Still going? (gone: Starting guess. After this set you can go lighter or heavier.)
+17:09  SCREEN CHANGES: now shows: Done by 10:48 (gone: Done by 10:46)
+17:25  LIFTER SAYS: done
+17:26  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Rest | Row | 10 reps |  |  | 
+17:27  PICTURE: 88.png
+17:27  COACH SAYS: Rest 75.
+17:47  COACH SAYS: Then split squat. Check the plates are locked.
+17:50  SCREEN CHANGES: now shows: How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+ (gone: Row | 10 reps)
+17:50  COACH SAYS: How many more could you have done?
+17:54  LIFTER SAYS: two left
+17:56  SCREEN CHANGES: now shows: Row | 10 reps (gone: How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+)
+17:56  COACH SAYS: 2 left.
+18:31  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Get set | Row | 10 reps |  |  |  |  |  |  |  |  |  |  |  | 
+18:32  PICTURE: 89.png
+18:32  COACH SAYS: Split squat. 10 reps each side at 10.
+18:41  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 12 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 12 | Stop while you could still do 1 to 2 more good reps |  | 
+18:42  PICTURE: 90.png
+18:42  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 11 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 11 | Stop while you could still do 1 to 2 more good reps |  | 
+18:43  PICTURE: 91.png
+18:43  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 10 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+18:44  PICTURE: 92.png
+18:44  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 9 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+18:45  PICTURE: 93.png
+18:45  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 8 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+18:46  PICTURE: 94.png
+18:46  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 7 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+18:47  PICTURE: 95.png
+18:47  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 6 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+18:48  PICTURE: 96.png
+18:48  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 5 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+18:49  PICTURE: 97.png
+18:49  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 4 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+18:50  PICTURE: 98.png
+18:50  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 3 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+18:51  PICTURE: 99.png
+18:51  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 2 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+18:52  PICTURE: 100.png
+18:52  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 1 | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+18:53  PICTURE: 101.png
+18:53  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · count with me | Split squat | 0 | / 10 reps | first side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Go | Stop while you could still do 1 to 2 more good reps |  | 
+18:54  PICTURE: 102.png
+18:57  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+19:01  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+19:05  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+19:09  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+19:13  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+19:17  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+19:21  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+19:25  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+19:29  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+19:33  SCREEN CHANGES: now shows: ​ (gone: 9 | 1 to go)
+19:33  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · now the other side, start in 5 | Split squat | 0 | / 10 reps | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+19:34  PICTURE: 103.png
+19:34  COACH SAYS: Other side.
+19:34  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · now the other side, start in 4 | Split squat | 0 | / 10 reps | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+19:35  PICTURE: 104.png
+19:35  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · now the other side, start in 3 | Split squat | 0 | / 10 reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+19:36  PICTURE: 105.png
+19:36  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · now the other side, start in 2 | Split squat | 0 | / 10 reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+19:37  PICTURE: 106.png
+19:37  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · now the other side, start in 1 | Split squat | 0 | / 10 reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+19:38  PICTURE: 107.png
+19:38  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · count with me | Split squat | 0 | / 10 reps | other side | × | 10 | lb | each hand | 10 to go | 10 lb each hand | 10 reps each side | Push through your front heel | Go | Stop while you could still do 1 to 2 more good reps |  | 
+19:39  PICTURE: 108.png
+19:42  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+19:46  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+19:50  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+19:54  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+19:58  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+20:02  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+20:06  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+20:10  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+20:14  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+20:18  SCREEN CHANGES: now shows: ​ (gone: 9 | 1 to go)
+20:18  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · that's 10 | Split squat | 10 | / 10 reps | other side | × | 10 | lb | each hand | That’s it | ​ | 10 lb each hand | 10 reps each side |  | Stop while you could still do 1 to 2 more good reps |  | 
+20:19  PICTURE: 109.png
+20:23  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+20:39  SCREEN CHANGES: now shows: Options | Through? Set done
+20:39  COACH SAYS: That's 10. Through?
+21:11  SCREEN CHANGES: now shows: Still going?
+21:34  LIFTER SAYS: got seven
+21:35  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Rest | Split squat | 10 reps |  |  | 
+21:35  PICTURE: 110.png
+21:35  COACH SAYS: Got it.
+21:35  SCREEN CHANGES: now shows: 7 reps (gone: 10 reps)
+21:50  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Get set | Split squat | 7 reps |  |  | 
+21:51  PICTURE: 111.png
+21:55  COACH SAYS: Now one-arm row, 10 reps each side. Pull your elbow to your back pocket, close to your side. Check the plates are locked.
+22:06  LIFTER SAYS: that was too heavy
+22:06  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout |  |  | 
+22:07  PICTURE: 112.png
+22:08  COACH SAYS: Down to 8 pounds each hand for the next set.
+22:12  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Rest | Split squat | 7 reps |  |  | 
+22:13  PICTURE: 113.png
+22:14  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Get set | Split squat | 7 reps |  |  | 
+22:15  PICTURE: 114.png
+22:15  COACH SAYS: 10 seconds.
+22:24  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 10 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:25  PICTURE: 115.png
+22:25  COACH SAYS: I'll count you in.
+22:25  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 9 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 9 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:26  PICTURE: 116.png
+22:26  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 8 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 8 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:27  PICTURE: 117.png
+22:27  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 7 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 7 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:28  PICTURE: 118.png
+22:28  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 6 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 6 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:29  PICTURE: 119.png
+22:29  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 5 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 5 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:30  PICTURE: 120.png
+22:30  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 4 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 4 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:31  PICTURE: 121.png
+22:31  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 3 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 3 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:32  PICTURE: 122.png
+22:32  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 2 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 2 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:33  PICTURE: 123.png
+22:33  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · start in 1 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 1 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:34  PICTURE: 124.png
+22:34  NEW SCREEN: Back | Done by 10:48 | End workout | Set 2 of 3 | · count with me | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+22:35  PICTURE: 125.png
+22:35  COACH SAYS: Go.
+22:38  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+22:38  COACH SAYS: 1.
+22:39  LIFTER SAYS: done
+22:40  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Rest | 10? reps | Say “yes” or “I got 8” |  |  | 
+22:41  PICTURE: 126.png
+22:41  COACH SAYS: Put it back in its cradle. Rest 75.
+22:44  COACH SAYS: Did you get them all?
+22:44  SCREEN CHANGES: now shows: Last set: did you get all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer (gone: 10? reps | Say “yes” or “I got 8”)
+22:49  LIFTER SAYS: not now, I am lifting, ask me in half an hour
+22:54  COACH SAYS: Got it.
+23:00  COACH SAYS: Then split squat.
+23:08  SCREEN CHANGES: now shows: 10? reps | Say “yes” or “I got 8” (gone: Last set: did you get all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer)
+23:43  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout |  |  | 
+23:44  PICTURE: 127.png
+23:45  COACH SAYS: Split squat. 10 reps each side. Last set. Say ready.
+24:23  LIFTER SAYS: ready
+24:24  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 12 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 12 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:25  PICTURE: 128.png
+24:25  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 11 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 11 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:26  PICTURE: 129.png
+24:26  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 10 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 10 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:27  PICTURE: 130.png
+24:27  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 9 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 9 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:28  PICTURE: 131.png
+24:28  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 8 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 8 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:29  PICTURE: 132.png
+24:29  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 7 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 7 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:30  PICTURE: 133.png
+24:30  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 6 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 6 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:31  PICTURE: 134.png
+24:31  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 5 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 5 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:32  PICTURE: 135.png
+24:32  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 4 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 4 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:33  PICTURE: 136.png
+24:33  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 3 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 3 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:34  PICTURE: 137.png
+24:34  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 2 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 2 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:35  PICTURE: 138.png
+24:35  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 1 | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | First side first, starts in | 1 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:36  PICTURE: 139.png
+24:36  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · count with me | Split squat | 0 | / 10 reps | first side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Go | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+24:37  PICTURE: 140.png
+24:40  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+24:44  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+24:48  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+24:52  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+24:56  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+25:00  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+25:04  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+25:08  SCREEN CHANGES: now shows: 2 to go (gone: 7 | 3 to go)
+25:12  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 2 to go)
+25:16  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+25:17  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · now the other side, start in 5 | Split squat | 0 | / 10 reps | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 5 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+25:17  PICTURE: 141.png
+25:18  COACH SAYS: Other side.
+25:18  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · now the other side, start in 4 | Split squat | 0 | / 10 reps | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 4 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+25:18  PICTURE: 142.png
+25:19  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · now the other side, start in 3 | Split squat | 0 | / 10 reps | other side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 3 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+25:19  PICTURE: 143.png
+25:20  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · now the other side, start in 2 | Split squat | 0 | / 10 reps | other side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 2 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+25:20  PICTURE: 144.png
+25:21  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · now the other side, start in 1 | Split squat | 0 | / 10 reps | other side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Now the other side, starts in | 1 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+25:21  PICTURE: 145.png
+25:22  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · count with me | Split squat | 0 | / 10 reps | other side | × | 8 | lb | each hand | 10 to go | 8 lb each hand | 10 reps each side | Push through your front heel | Go | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+25:22  PICTURE: 146.png
+25:25  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+25:29  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+25:33  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+25:37  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+25:41  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+25:45  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+25:49  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+25:53  SCREEN CHANGES: now shows: 2 to go (gone: 7 | 3 to go)
+25:57  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 2 to go)
+26:01  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+26:02  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · that's 10 | Split squat | 10 | / 10 reps | other side | × | 8 | lb | each hand | That’s it | ​ | 8 lb each hand | 10 reps each side |  | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps |  | 
+26:03  PICTURE: 147.png
+26:07  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+26:22  SCREEN CHANGES: now shows: Options | Through? Set done
+26:23  COACH SAYS: That's 10. Through?
+26:54  SCREEN CHANGES: now shows: Still going?
+27:17  LIFTER SAYS: done
+27:18  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Rest | Split squat | 10 reps |  |  | 
+27:19  PICTURE: 148.png
+27:19  COACH SAYS: Put the 8s down.
+27:33  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Get set | Split squat | 10 reps |  |  | 
+27:33  PICTURE: 149.png
+27:38  COACH SAYS: Now one-arm row, 10 reps each side. Elbow by your back pocket, close to your side.
+27:48  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 10 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:49  PICTURE: 150.png
+27:49  COACH SAYS: I'll count you in.
+27:49  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 9 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 9 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:50  PICTURE: 151.png
+27:50  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 8 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 8 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:51  PICTURE: 152.png
+27:51  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 7 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 7 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:52  PICTURE: 153.png
+27:52  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 6 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 6 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:53  PICTURE: 154.png
+27:53  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 5 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 5 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:54  PICTURE: 155.png
+27:54  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 4 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 4 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:55  PICTURE: 156.png
+27:55  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 3 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 3 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:56  PICTURE: 157.png
+27:56  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 2 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 2 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:57  PICTURE: 158.png
+27:57  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · start in 1 | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 1 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:58  PICTURE: 159.png
+27:58  NEW SCREEN: Back | Done by 10:48 | End workout | Set 3 of 3 | · count with me | Row | 0 | / 10 reps | right arm | × | 40 | lb | dumbbell | 10 to go | 40 lb dumbbell | 10 reps each side | Chest faces the floor | Go | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+27:59  PICTURE: 160.png
+27:59  COACH SAYS: Go.
+28:02  COACH SAYS: 1.
+28:02  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+28:06  COACH SAYS: 2.
+28:06  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+28:10  COACH SAYS: 3.
+28:10  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+28:14  COACH SAYS: 4.
+28:14  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+28:16  LIFTER SAYS: done
+28:17  NEW SCREEN: Back | Done by 10:48 | 19 min behind | End workout | Rest | 10? reps | Say “yes” or “I got 8” |  |  | 
+28:18  PICTURE: 161.png
+28:18  COACH SAYS: Rest 75.
+28:18  SCREEN CHANGES: now shows: Done by 10:45 | 16 min behind (gone: Done by 10:48 | 19 min behind)
+28:19  COACH SAYS: Did you get them all?
+28:19  SCREEN CHANGES: now shows: Last set: did you get all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer (gone: 10? reps | Say “yes” or “I got 8”)
+28:22  LIFTER TAPS: Back
+28:23  COACH SAYS: Back to the set.
+28:23  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · superset B | Row | 10 | reps | each side | × | 40 | lb | dumbbell | ​ | 40 lb dumbbell | 10 reps each side | Chest faces the floor | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 1 to 2 more good reps |  | 
+28:23  PICTURE: 162.png
+29:18  SCREEN CHANGES: now shows: At 10 each side, say “done”
+29:38  LIFTER SAYS: done
+29:39  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Row | 10 reps |  |  | 
+29:39  PICTURE: 163.png
+29:40  COACH SAYS: Rest 75.
+29:59  SCREEN CHANGES: now shows: One-arm row: felt where? | Upper back | Arm | Lower back | Not sure (gone: Row | 10 reps)
+29:59  COACH SAYS: Bench press next. Dial both to 35. Check the plates are locked. Palms face your feet. Knees kick them up, one, then the other.
+30:09  COACH SAYS: Where did you feel the one-arm row most?
+30:26  SCREEN CHANGES: now shows: Row | 10 reps (gone: One-arm row: felt where? | Upper back | Arm | Lower back | Not sure)
+30:26  SCREEN CHANGES: now shows: Weights end over your face
+30:26  COACH SAYS: Not this: weights end over your face.
+30:29  SCREEN CHANGES: (gone: Weights end over your face)
+30:30  SCREEN CHANGES: now shows: Press up over your shoulders
+30:31  COACH SAYS: Like this: press up over your shoulders.
+30:34  SCREEN CHANGES: now shows: There your bones help hold the weight up. (gone: Press up over your shoulders)
+30:34  COACH SAYS: There your bones help hold the weight up.
+30:39  SCREEN CHANGES: now shows: Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: arms over your face (gone: There your bones help hold the weight up.)
+30:42  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Stay standing | Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: arms over your face |  |  | 
+30:43  PICTURE: 164.png
+30:44  COACH SAYS: Bench press. 10 reps. Leave 1 or 2 in the tank. Stay standing. Say ready.
+30:52  LIFTER SAYS: two left
+30:53  COACH SAYS: 2 left.
+31:22  LIFTER SAYS: ready
+31:23  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 15 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:23  PICTURE: 165.png
+31:24  COACH SAYS: I'll count you in.
+31:24  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 14 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 14 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:25  PICTURE: 166.png
+31:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 13 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 13 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:26  PICTURE: 167.png
+31:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 12 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 12 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:27  PICTURE: 168.png
+31:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 11 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 11 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:28  PICTURE: 169.png
+31:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 10 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 10 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:29  PICTURE: 170.png
+31:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 9 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 9 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:30  PICTURE: 171.png
+31:30  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 8 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 8 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:31  PICTURE: 172.png
+31:31  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 7 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 7 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:32  PICTURE: 173.png
+31:32  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 6 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 6 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:33  PICTURE: 174.png
+31:33  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 5 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 5 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:34  PICTURE: 175.png
+31:34  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 4 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 4 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:35  PICTURE: 176.png
+31:35  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 3 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 3 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:36  PICTURE: 177.png
+31:36  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 2 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 2 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:37  PICTURE: 178.png
+31:37  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 1 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 1 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:38  PICTURE: 179.png
+31:38  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · count with me | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Go | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+31:39  PICTURE: 180.png
+31:39  COACH SAYS: Go.
+31:42  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+31:42  COACH SAYS: 1.
+31:46  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+31:46  COACH SAYS: 2.
+31:50  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+31:50  COACH SAYS: 3.
+31:54  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+31:54  COACH SAYS: 4.
+31:58  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+31:58  COACH SAYS: 5.
+32:02  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+32:02  COACH SAYS: 6.
+32:06  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+32:06  COACH SAYS: 7.
+32:10  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+32:10  COACH SAYS: 8.
+32:14  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+32:14  COACH SAYS: 9.
+32:18  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+32:18  COACH SAYS: 10.
+32:18  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · that's 10 · Weights to your chest | Bench press | 10 | / 10 reps | × | 35 | lb | each hand | Weights to your chest | ​ | 35 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+32:19  PICTURE: 181.png
+32:19  COACH SAYS: Weights to your chest.
+32:20  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · that's 10 · Knees up, sit up | Bench press | 10 | / 10 reps | × | 35 | lb | each hand | Knees up, sit up | ​ | 35 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+32:20  PICTURE: 182.png
+32:20  COACH SAYS: Knees up, sit up.
+32:23  SCREEN CHANGES: now shows: Say “done” (gone: Knees up, sit up)
+32:38  SCREEN CHANGES: now shows: Options | Through? Set done
+32:39  COACH SAYS: That's 10. Through?
+32:53  SCREEN CHANGES: now shows: Still going? (gone: Starting guess. After this set you can go lighter or heavier.)
+33:00  LIFTER SAYS: done
+33:00  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Bench press | 10 reps |  |  | 
+33:01  PICTURE: 183.png
+33:01  COACH SAYS: Put both back in their cradles.
+33:09  LIFTER SAYS: how do I set the bench
+33:11  COACH SAYS: In one small study of beginners, incline grew the upper chest more and the rest of the chest about the same. You will lift less weight, so treat it as its own lift.
+33:24  COACH SAYS: Now Romanian deadlift. Get the fixed pair of 15s. A dumbbell in each hand, against your thighs. Palms face you. Say ready.
+33:33  COACH SAYS: Not this: knees bend into a squat.
+33:33  SCREEN CHANGES: now shows: Knees bend into a squat
+33:35  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Knees bend into a squat |  |  | 
+33:36  PICTURE: 184.png
+33:36  SCREEN CHANGES: (gone: Knees bend into a squat)
+33:37  COACH SAYS: Like this: push your hips back.
+33:37  SCREEN CHANGES: now shows: Push your hips back
+33:40  COACH SAYS: Then the backs of your thighs do the work.
+33:40  SCREEN CHANGES: now shows: Then the backs of your thighs do the work. (gone: Push your hips back)
+33:44  SCREEN CHANGES: now shows: Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back (gone: Then the backs of your thighs do the work.)
+34:16  LIFTER SAYS: ready
+34:16  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 12 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 12 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:17  PICTURE: 185.png
+34:17  COACH SAYS: Set 1 of 3, 10 reps. This weight's a guess. Go until 1 or 2 are left, then tell me your count.
+34:18  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 11 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 11 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:18  PICTURE: 186.png
+34:19  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 10 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 10 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:19  PICTURE: 187.png
+34:20  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 9 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 9 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:20  PICTURE: 188.png
+34:21  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 8 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 8 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:21  PICTURE: 189.png
+34:22  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 7 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 7 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:22  PICTURE: 190.png
+34:23  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 6 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 6 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:23  PICTURE: 191.png
+34:24  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 5 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 5 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:24  PICTURE: 192.png
+34:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 4 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 4 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:25  PICTURE: 193.png
+34:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 3 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 3 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:26  PICTURE: 194.png
+34:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 2 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 2 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:27  PICTURE: 195.png
+34:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · start in 1 | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Starts in | 1 | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:28  PICTURE: 196.png
+34:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 3 | · count with me | Romanian deadlift | 0 | / 10+ reps | × | 15 | lb | each hand | 10 to go | 15 lb each hand | 10 reps | Breathe out as you stand | Go | fixed pair: no dial | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+34:29  PICTURE: 197.png
+34:32  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+34:36  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+34:40  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+34:44  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+34:48  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+34:52  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+34:56  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+35:00  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+35:04  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+35:08  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+35:09  LIFTER SAYS: done
+35:09  LIFTER SAYS: what's next
+35:09  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Romanian deadlift | 10 reps |  |  |  |  |  |  | 
+35:10  PICTURE: 198.png
+35:10  COACH SAYS: Put the 15s down. Rest 75.
+35:10  COACH SAYS: Bench press, 35 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set 2 of 3, 10 reps.
+35:21  COACH SAYS: Put the 15s down. Rest 75.
+35:26  LIFTER SAYS: that was too light
+35:28  COACH SAYS: Up to 17.5 pounds each hand for the next set.
+35:32  COACH SAYS: How many did you get?
+35:32  SCREEN CHANGES: now shows: How many did you get? | Say “I got eight” | 9 | 10 | 11 | 12 | 13 | Other (gone: Romanian deadlift | 10 reps)
+36:15  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Get set | Romanian deadlift | 10 reps |  |  |  |  |  | 
+36:15  PICTURE: 199.png
+36:16  COACH SAYS: Bench press. 10 reps at 35.
+36:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 15 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps |  | 
+36:25  PICTURE: 200.png
+36:26  COACH SAYS: I'll count you in.
+36:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 14 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 14 | Stop while you could still do 1 to 2 more good reps |  | 
+36:26  PICTURE: 201.png
+36:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 13 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 13 | Stop while you could still do 1 to 2 more good reps |  | 
+36:28  PICTURE: 202.png
+36:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 12 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 12 | Stop while you could still do 1 to 2 more good reps |  | 
+36:28  PICTURE: 203.png
+36:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 11 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 11 | Stop while you could still do 1 to 2 more good reps |  | 
+36:30  PICTURE: 204.png
+36:30  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 10 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+36:31  PICTURE: 205.png
+36:31  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 9 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+36:32  PICTURE: 206.png
+36:32  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 8 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+36:33  PICTURE: 207.png
+36:33  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 7 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+36:33  PICTURE: 208.png
+36:34  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 6 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+36:35  PICTURE: 209.png
+36:35  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 5 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+36:36  PICTURE: 210.png
+36:36  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 4 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+36:37  PICTURE: 211.png
+36:37  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 3 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+36:38  PICTURE: 212.png
+36:38  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 2 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+36:39  PICTURE: 213.png
+36:39  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 1 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+36:40  PICTURE: 214.png
+36:40  COACH SAYS: Go.
+36:40  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · count with me | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Go | Stop while you could still do 1 to 2 more good reps |  | 
+36:41  PICTURE: 215.png
+36:44  COACH SAYS: 1.
+36:44  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+36:48  COACH SAYS: 2.
+36:48  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+36:52  COACH SAYS: 3.
+36:52  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+36:56  COACH SAYS: 4.
+36:56  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+37:00  COACH SAYS: 5.
+37:00  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+37:04  COACH SAYS: 6.
+37:04  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+37:08  COACH SAYS: 7.
+37:08  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+37:12  COACH SAYS: 8.
+37:12  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+37:16  COACH SAYS: 9.
+37:16  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+37:20  COACH SAYS: 10.
+37:20  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+37:20  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · that's 10 · Weights to your chest | Bench press | 10 | / 10 reps | × | 35 | lb | each hand | Weights to your chest | ​ | 35 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps |  | 
+37:21  PICTURE: 216.png
+37:21  COACH SAYS: Weights to your chest.
+37:22  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · that's 10 · Knees up, sit up | Bench press | 10 | / 10 reps | × | 35 | lb | each hand | Knees up, sit up | ​ | 35 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps |  | 
+37:22  PICTURE: 217.png
+37:23  COACH SAYS: Knees up, sit up.
+37:25  SCREEN CHANGES: now shows: Say “done” (gone: Knees up, sit up)
+37:40  SCREEN CHANGES: now shows: Options | Through? Set done
+37:41  COACH SAYS: That's 10. Through?
+37:55  SCREEN CHANGES: now shows: Still going?
+38:02  LIFTER SAYS: done
+38:03  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Bench press | 10 reps |  |  | 
+38:03  PICTURE: 218.png
+38:04  COACH SAYS: Got it.
+38:06  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout |  |  | 
+38:06  PICTURE: 219.png
+38:23  COACH SAYS: Now Romanian deadlift. Dial both to 17.5. Check the plates are locked. Say ready.
+38:46  LIFTER SAYS: ready
+38:46  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 12 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 12 | Stop while you could still do 1 to 2 more good reps |  | 
+38:47  PICTURE: 220.png
+38:47  COACH SAYS: Set 2 of 3, 10 reps.
+38:48  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 11 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 11 | Stop while you could still do 1 to 2 more good reps |  | 
+38:48  PICTURE: 221.png
+38:49  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 10 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+38:49  PICTURE: 222.png
+38:50  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 9 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+38:50  PICTURE: 223.png
+38:51  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 8 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+38:51  PICTURE: 224.png
+38:52  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 7 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+38:52  PICTURE: 225.png
+38:53  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 6 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+38:53  PICTURE: 226.png
+38:54  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 5 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+38:54  PICTURE: 227.png
+38:55  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 4 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+38:55  PICTURE: 228.png
+38:56  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 3 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+38:56  PICTURE: 229.png
+38:57  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 2 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+38:57  PICTURE: 230.png
+38:58  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · start in 1 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+38:58  PICTURE: 231.png
+38:59  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · count with me | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Go | Stop while you could still do 1 to 2 more good reps |  | 
+38:59  PICTURE: 232.png
+39:02  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+39:06  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+39:10  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+39:14  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+39:18  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+39:22  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+39:26  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+39:30  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+39:34  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+39:38  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+39:39  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 3 | · that's 10 | Romanian deadlift | 10 | / 10 reps | × | 17.5 | lb | each hand | That’s it | ​ | 17.5 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps |  | 
+39:39  PICTURE: 233.png
+39:44  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+39:59  SCREEN CHANGES: now shows: Options | Through? Set done
+39:59  COACH SAYS: That's 10. Through?
+40:05  SCREEN CHANGES: now shows: Done by 10:47 (gone: Done by 10:45)
+40:17  SCREEN CHANGES: now shows: Still going?
+40:19  LIFTER SAYS: done
+40:19  LIFTER SAYS: my tummy hurts
+40:20  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | Romanian deadlift | 10 reps |  |  | 
+40:20  PICTURE: 234.png
+40:20  COACH SAYS: Rest 75.
+40:22  COACH SAYS: Got it.
+40:23  COACH SAYS: Rest 75.
+40:24  LIFTER TAPS: Ready
+40:24  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 15 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps |  | 
+40:25  PICTURE: 235.png
+40:25  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 14 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 14 | Stop while you could still do 1 to 2 more good reps |  | 
+40:26  PICTURE: 236.png
+40:26  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 13 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 13 | Stop while you could still do 1 to 2 more good reps |  | 
+40:27  PICTURE: 237.png
+40:27  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 12 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 12 | Stop while you could still do 1 to 2 more good reps |  | 
+40:28  PICTURE: 238.png
+40:28  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 11 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 11 | Stop while you could still do 1 to 2 more good reps |  | 
+40:29  PICTURE: 239.png
+40:29  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 10 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+40:30  PICTURE: 240.png
+40:30  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 9 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+40:31  PICTURE: 241.png
+40:31  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 8 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+40:32  PICTURE: 242.png
+40:32  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 7 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+40:33  PICTURE: 243.png
+40:33  COACH SAYS: Now bench press. Set 3 of 3, 10 reps. I'll count you in.
+40:33  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 6 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+40:34  PICTURE: 244.png
+40:34  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 5 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+40:35  PICTURE: 245.png
+40:35  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 4 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+40:36  PICTURE: 246.png
+40:38  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 3 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+40:39  PICTURE: 247.png
+40:39  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 2 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+40:40  PICTURE: 248.png
+40:41  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 1 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+40:41  PICTURE: 249.png
+40:42  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · count with me | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Go | Stop while you could still do 1 to 2 more good reps |  | 
+40:42  PICTURE: 250.png
+40:43  COACH SAYS: Go.
+40:45  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+40:45  COACH SAYS: 1.
+40:49  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+40:49  COACH SAYS: 2.
+40:53  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+40:53  COACH SAYS: 3.
+40:57  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+40:57  COACH SAYS: 4.
+41:01  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+41:01  COACH SAYS: 5.
+41:05  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+41:05  COACH SAYS: 6.
+41:09  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+41:09  COACH SAYS: 7.
+41:13  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+41:13  COACH SAYS: 8.
+41:17  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+41:17  COACH SAYS: 9.
+41:21  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+41:21  COACH SAYS: 10.
+41:22  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · that's 10 · Weights to your chest | Bench press | 10 | / 10 reps | × | 35 | lb | each hand | Weights to your chest | ​ | 35 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps |  | 
+41:22  PICTURE: 251.png
+41:22  COACH SAYS: Weights to your chest.
+41:23  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · that's 10 · Knees up, sit up | Bench press | 10 | / 10 reps | × | 35 | lb | each hand | Knees up, sit up | ​ | 35 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps |  | 
+41:24  PICTURE: 252.png
+41:24  COACH SAYS: Knees up, sit up.
+41:27  SCREEN CHANGES: now shows: Say “done” (gone: Knees up, sit up)
+41:42  SCREEN CHANGES: now shows: Options | Through? Set done
+41:42  COACH SAYS: That's 10. Through?
+41:54  SCREEN CHANGES: now shows: Still going?
+42:03  LIFTER SAYS: I'm done
+42:04  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | Bench press | 10 reps |  |  | 
+42:05  PICTURE: 253.png
+42:05  COACH SAYS: Got it.
+42:10  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Get set | Bench press | 10 reps |  |  | 
+42:10  PICTURE: 254.png
+42:20  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 12 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 12 | Stop while you could still do 1 to 2 more good reps |  | 
+42:20  PICTURE: 255.png
+42:21  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 11 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 11 | Stop while you could still do 1 to 2 more good reps |  | 
+42:21  PICTURE: 256.png
+42:22  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 10 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+42:22  PICTURE: 257.png
+42:23  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 9 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+42:23  PICTURE: 258.png
+42:24  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 8 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+42:24  PICTURE: 259.png
+42:25  COACH SAYS: Now Romanian deadlift. Set 3 of 3, 10 reps.
+42:25  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 7 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+42:26  PICTURE: 260.png
+42:26  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 6 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+42:26  PICTURE: 261.png
+42:27  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 5 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+42:28  PICTURE: 262.png
+42:28  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 4 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+42:29  PICTURE: 263.png
+42:29  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 3 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+42:30  PICTURE: 264.png
+42:30  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 2 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+42:31  PICTURE: 265.png
+42:31  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · start in 1 | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+42:31  PICTURE: 266.png
+42:32  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · count with me | Romanian deadlift | 0 | / 10 reps | × | 17.5 | lb | each hand | 10 to go | 17.5 lb each hand | 10 reps | Breathe out as you stand | Go | Stop while you could still do 1 to 2 more good reps |  | 
+42:33  PICTURE: 267.png
+42:35  SCREEN CHANGES: now shows: 1 | 9 to go (gone: 0 | 10 to go | Go)
+42:39  SCREEN CHANGES: now shows: 2 | 8 to go (gone: 1 | 9 to go)
+42:43  SCREEN CHANGES: now shows: 3 | 7 to go (gone: 2 | 8 to go)
+42:47  SCREEN CHANGES: now shows: 4 | 6 to go (gone: 3 | 7 to go)
+42:51  SCREEN CHANGES: now shows: 5 | 5 to go (gone: 4 | 6 to go)
+42:55  SCREEN CHANGES: now shows: 6 | 4 to go (gone: 5 | 5 to go)
+42:59  SCREEN CHANGES: now shows: 7 | 3 to go (gone: 6 | 4 to go)
+43:03  SCREEN CHANGES: now shows: 8 | 2 to go (gone: 7 | 3 to go)
+43:07  SCREEN CHANGES: now shows: 9 | 1 to go (gone: 8 | 2 to go)
+43:11  SCREEN CHANGES: now shows: 10 | ​ (gone: 9 | 1 to go)
+43:12  NEW SCREEN: Back | Done by 10:47 | End workout | Set 3 of 3 | · that's 10 | Romanian deadlift | 10 | / 10 reps | × | 17.5 | lb | each hand | That’s it | ​ | 17.5 lb each hand | 10 reps |  | Stop while you could still do 1 to 2 more good reps |  | 
+43:13  PICTURE: 268.png
+43:17  SCREEN CHANGES: now shows: Say “done” (gone: That’s it)
+43:32  SCREEN CHANGES: now shows: Options | Through? Set done
+43:32  COACH SAYS: That's 10. Through?
+43:50  SCREEN CHANGES: now shows: Still going?
+43:52  LIFTER SAYS: done
+43:53  LOST IN THE MICROPHONE: done
+44:07  LIFTER THINKS: It did not hear me
+44:07  LIFTER TAPS: Through?
+Set done
+44:07  COACH SAYS: Put both back in their cradles. Rest 75.
+44:07  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | Breathe out as you lift | Hips stay on the pad | Stop just before knees lock | Avoid: hips lifting | Romanian deadlift | 10 reps |  |  | 
+44:08  PICTURE: 269.png
+44:27  COACH SAYS: Leg extension next, 10 pounds, a 5 on each peg. Back to 15. Seat down 15. Load 5 pounds on each peg. Hands on the side handles, beside your hips. Palms face in.
+44:40  COACH SAYS: How many were left on each?
+44:40  SCREEN CHANGES: now shows: Bench press: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+ (gone: Breathe out as you lift | Hips stay on the pad | Stop just before knees lock | Avoid: hips lifting | Romanian deadlift | 10 reps)
+45:00  SCREEN CHANGES: now shows: Breathe out as you lift | Hips stay on the pad | Stop just before knees lock | Avoid: hips lifting | Romanian deadlift | 10 reps (gone: Bench press: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+)
+45:10  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Breathe out as you lift | Hips stay on the pad | Stop just before knees lock | Avoid: hips lifting |  |  | 
+45:11  PICTURE: 270.png
+45:13  COACH SAYS: Leg extension. 14 reps. This weight's a guess. Go until 1 or 2 are left, then tell me your count. Say ready.
+45:51  LIFTER SAYS: ready
+45:51  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 10 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 10 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:52  PICTURE: 271.png
+45:52  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 9 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 9 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:53  PICTURE: 272.png
+45:53  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 8 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 8 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:54  PICTURE: 273.png
+45:55  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 7 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 7 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:55  PICTURE: 274.png
+45:56  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 6 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 6 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:56  PICTURE: 275.png
+45:57  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 5 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 5 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:57  PICTURE: 276.png
+45:58  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 4 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 4 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:58  PICTURE: 277.png
+45:59  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 3 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 3 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+45:59  PICTURE: 278.png
+46:00  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 2 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 2 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+46:00  PICTURE: 279.png
+46:01  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 1 | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 1 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+46:01  PICTURE: 280.png
+46:02  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · count with me | Leg extension | 0 | / 14+ reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Go | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+46:02  PICTURE: 281.png
+46:05  SCREEN CHANGES: now shows: 1 | 13 to go (gone: 0 | 14 to go | Go)
+46:09  SCREEN CHANGES: now shows: 2 | 12 to go (gone: 1 | 13 to go)
+46:13  SCREEN CHANGES: now shows: 3 | 11 to go (gone: 2 | 12 to go)
+46:17  SCREEN CHANGES: now shows: 4 | 10 to go (gone: 3 | 11 to go)
+46:21  SCREEN CHANGES: now shows: 5 | 9 to go (gone: 4 | 10 to go)
+46:25  SCREEN CHANGES: now shows: 6 | 8 to go (gone: 5 | 9 to go)
+46:29  SCREEN CHANGES: now shows: 7 | 7 to go (gone: 6 | 8 to go)
+46:33  SCREEN CHANGES: now shows: 8 | 6 to go (gone: 7 | 7 to go)
+46:37  SCREEN CHANGES: now shows: 9 | 5 to go (gone: 8 | 6 to go)
+46:41  SCREEN CHANGES: now shows: 4 to go (gone: 9 | 5 to go)
+46:45  SCREEN CHANGES: now shows: 11 | 3 to go (gone: 4 to go)
+46:49  SCREEN CHANGES: now shows: 12 | 2 to go (gone: 11 | 3 to go)
+46:53  SCREEN CHANGES: now shows: 13 | 1 to go (gone: 12 | 2 to go)
+46:56  LIFTER SAYS: done
+46:57  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | Breathe out as you curl | Stop near your shoulders | Only your forearms move | Avoid: leaning back to lift | 14? reps | Say “yes” or “I got 8” |  |  |  |  |  | 
+46:57  PICTURE: 282.png
+46:58  COACH SAYS: Put the bar down.
+46:59  SCREEN CHANGES: now shows: Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer (gone: Breathe out as you curl | Stop near your shoulders | Only your forearms move | Avoid: leaning back to lift | 14? reps | Say “yes” or “I got 8”)
+46:59  COACH SAYS: Did you get them all?
+47:00  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout |  |  |  |  | Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer |  |  | 
+47:00  PICTURE: 283.png
+47:17  COACH SAYS: Now EZ curl, 30 pounds total, a 5 on each side. Load the bar on the floor: 20 pounds empty bar + 5 each side. EZ bar, hands on the outer bends. Palms face forward. Say ready.
+47:23  SCREEN CHANGES: now shows: Breathe out as you curl | Stop near your shoulders | Only your forearms move | Avoid: leaning back to lift (gone: Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer)
+47:40  LIFTER SAYS: ready
+47:40  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 10 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 10 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:41  PICTURE: 284.png
+47:41  COACH SAYS: Set 1 of 3, 11 reps. This weight's a guess. Go until 1 or 2 are left, then tell me your count.
+47:42  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 9 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 9 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:42  PICTURE: 285.png
+47:43  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 8 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 8 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:43  PICTURE: 286.png
+47:44  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 7 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 7 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:44  PICTURE: 287.png
+47:45  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 6 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 6 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:45  PICTURE: 288.png
+47:46  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 5 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 5 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:46  PICTURE: 289.png
+47:47  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 4 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 4 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:47  PICTURE: 290.png
+47:50  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 3 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 3 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:50  PICTURE: 291.png
+47:51  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 2 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 2 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:51  PICTURE: 292.png
+47:52  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · start in 1 | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 1 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:52  PICTURE: 293.png
+47:53  NEW SCREEN: Back | Done by 10:47 | End workout | Set 1 of 3 | · count with me | EZ curl | 0 | / 11+ reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Go | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+47:53  PICTURE: 294.png
+47:56  SCREEN CHANGES: now shows: 1 | 10 to go (gone: 0 | 11 to go | Go)
+48:00  SCREEN CHANGES: now shows: 2 | 9 to go (gone: 1 | 10 to go)
+48:04  SCREEN CHANGES: now shows: 3 | 8 to go (gone: 2 | 9 to go)
+48:08  SCREEN CHANGES: now shows: 4 | 7 to go (gone: 3 | 8 to go)
+48:12  SCREEN CHANGES: now shows: 5 | 6 to go (gone: 4 | 7 to go)
+48:16  SCREEN CHANGES: now shows: 6 | 5 to go (gone: 5 | 6 to go)
+48:20  SCREEN CHANGES: now shows: 7 | 4 to go (gone: 6 | 5 to go)
+48:24  SCREEN CHANGES: now shows: 8 | 3 to go (gone: 7 | 4 to go)
+48:28  SCREEN CHANGES: now shows: 9 | 2 to go (gone: 8 | 3 to go)
+48:32  SCREEN CHANGES: now shows: 10 | 1 to go (gone: 9 | 2 to go)
+48:36  SCREEN CHANGES: now shows: 11 | ​ (gone: 10 | 1 to go)
+48:36  LIFTER SAYS: done
+48:37  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | EZ curl | 11 reps |  |  |  |  |  |  | 
+48:38  PICTURE: 295.png
+48:38  COACH SAYS: Put the bar down. Rest 75.
+48:57  COACH SAYS: Then leg extension.
+48:59  COACH SAYS: How many did you get?
+48:59  SCREEN CHANGES: now shows: How many did you get? | Say “I got eight” | 10 | 11 | 12 | 13 | 14 | Other (gone: EZ curl | 11 reps)
+49:03  LIFTER SAYS: two left
+49:04  COACH SAYS: 2 left.
+49:04  SCREEN CHANGES: now shows: EZ curl | 11 reps (gone: How many did you get? | Say “I got eight” | 10 | 11 | 12 | 13 | 14 | Other)
+49:42  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Get set | EZ curl | 11 reps |  |  |  |  |  |  |  |  |  |  |  | 
+49:43  PICTURE: 296.png
+49:43  COACH SAYS: Leg extension. 14 reps at 10.
+49:52  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 10 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 10 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:53  PICTURE: 297.png
+49:53  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 9 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 9 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:54  PICTURE: 298.png
+49:54  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 8 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 8 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:55  PICTURE: 299.png
+49:55  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 7 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 7 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:56  PICTURE: 300.png
+49:56  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 6 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 6 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:57  PICTURE: 301.png
+49:57  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 5 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 5 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:58  PICTURE: 302.png
+49:58  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 4 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 4 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+49:59  PICTURE: 303.png
+49:59  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 3 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 3 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+50:00  PICTURE: 304.png
+50:00  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 2 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 2 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+50:01  PICTURE: 305.png
+50:01  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 1 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 1 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+50:02  PICTURE: 306.png
+50:02  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · count with me | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Go | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+50:03  PICTURE: 307.png
+50:06  SCREEN CHANGES: now shows: 1 | 13 to go (gone: 0 | 14 to go | Go)
+50:10  SCREEN CHANGES: now shows: 2 | 12 to go (gone: 1 | 13 to go)
+50:14  SCREEN CHANGES: now shows: 3 | 11 to go (gone: 2 | 12 to go)
+50:18  SCREEN CHANGES: now shows: 4 | 10 to go (gone: 3 | 11 to go)
+50:22  SCREEN CHANGES: now shows: 5 | 9 to go (gone: 4 | 10 to go)
+50:26  SCREEN CHANGES: now shows: 6 | 8 to go (gone: 5 | 9 to go)
+50:30  SCREEN CHANGES: now shows: 7 | 7 to go (gone: 6 | 8 to go)
+50:34  SCREEN CHANGES: now shows: 8 | 6 to go (gone: 7 | 7 to go)
+50:38  SCREEN CHANGES: now shows: 9 | 5 to go (gone: 8 | 6 to go)
+50:42  SCREEN CHANGES: now shows: 4 to go (gone: 9 | 5 to go)
+50:46  SCREEN CHANGES: now shows: 11 | 3 to go (gone: 4 to go)
+50:50  SCREEN CHANGES: now shows: 12 | 2 to go (gone: 11 | 3 to go)
+50:54  SCREEN CHANGES: now shows: 13 | 1 to go (gone: 12 | 2 to go)
+50:57  LIFTER SAYS: done
+50:57  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | 14? reps | Say “yes” or “I got 8” |  |  | 
+50:58  PICTURE: 308.png
+50:58  COACH SAYS: Put the bar down.
+50:59  COACH SAYS: Did you get them all?
+50:59  SCREEN CHANGES: now shows: Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer (gone: 14? reps | Say “yes” or “I got 8”)
+51:00  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer |  |  | 
+51:01  PICTURE: 309.png
+51:02  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer |  |  | 
+51:02  PICTURE: 310.png
+51:03  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Get set | 14? reps | Say “yes” or “I got 8” |  |  | 
+51:04  PICTURE: 311.png
+51:13  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 10 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 10 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:14  PICTURE: 312.png
+51:14  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 9 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 9 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:15  PICTURE: 313.png
+51:16  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 8 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 8 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:16  PICTURE: 314.png
+51:17  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 7 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 7 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:17  PICTURE: 315.png
+51:18  COACH SAYS: Now EZ curl. Set 2 of 3, 11 reps.
+51:18  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 6 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 6 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:18  PICTURE: 316.png
+51:19  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 5 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 5 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:19  PICTURE: 317.png
+51:20  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 4 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 4 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:20  PICTURE: 318.png
+51:21  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 3 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 3 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:22  PICTURE: 319.png
+51:22  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 2 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 2 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:23  PICTURE: 320.png
+51:23  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · start in 1 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 1 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:24  PICTURE: 321.png
+51:24  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · count with me | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Go | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+51:25  PICTURE: 322.png
+51:28  SCREEN CHANGES: now shows: 1 | 10 to go (gone: 0 | 11 to go | Go)
+51:32  SCREEN CHANGES: now shows: 2 | 9 to go (gone: 1 | 10 to go)
+51:36  SCREEN CHANGES: now shows: 3 | 8 to go (gone: 2 | 9 to go)
+51:40  SCREEN CHANGES: now shows: 4 | 7 to go (gone: 3 | 8 to go)
+51:44  SCREEN CHANGES: now shows: 5 | 6 to go (gone: 4 | 7 to go)
+51:48  SCREEN CHANGES: now shows: 6 | 5 to go (gone: 5 | 6 to go)
+51:52  SCREEN CHANGES: now shows: 7 | 4 to go (gone: 6 | 5 to go)
+51:56  SCREEN CHANGES: now shows: 8 | 3 to go (gone: 7 | 4 to go)
+52:00  SCREEN CHANGES: now shows: 9 | 2 to go (gone: 8 | 3 to go)
+52:04  SCREEN CHANGES: now shows: 10 | 1 to go (gone: 9 | 2 to go)
+52:08  SCREEN CHANGES: now shows: 11 | ​ (gone: 10 | 1 to go)
+52:08  LIFTER SAYS: done
+52:08  NEW SCREEN: Back | Done by 10:47 | End workout | Set 2 of 3 | · that's 11 | EZ curl | 11 | / 11 reps | × | 30 | lb | total on the EZ bar | That’s it | ​ | 30 lb total on the EZ bar | 11 reps |  | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+52:09  PICTURE: 323.png
+52:09  COACH SAYS: Put the bar down. Rest 75.
+52:09  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Rest | EZ curl | 11 reps |  |  | 
+52:10  PICTURE: 324.png
+52:29  COACH SAYS: Then leg extension.
+52:30  COACH SAYS: How many were left on each?
+52:30  SCREEN CHANGES: now shows: Leg extension: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+ (gone: EZ curl | 11 reps)
+52:34  LIFTER SAYS: two left
+52:36  COACH SAYS: 2 left.
+52:51  SCREEN CHANGES: now shows: EZ curl | 11 reps (gone: Leg extension: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+)
+53:14  NEW SCREEN: Back | Done by 10:47 | 18 min behind | End workout | Get set | EZ curl | 11 reps |  |  |  |  |  |  |  |  |  |  |  | 
+53:15  PICTURE: 325.png
+53:15  COACH SAYS: Leg extension. 14 reps at 10. Last set.
+53:24  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 10 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 10 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:25  PICTURE: 326.png
+53:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 9 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 9 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:26  PICTURE: 327.png
+53:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 8 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 8 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:27  PICTURE: 328.png
+53:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 7 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 7 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:27  PICTURE: 329.png
+53:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 6 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 6 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:29  PICTURE: 330.png
+53:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 5 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 5 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:30  PICTURE: 331.png
+53:30  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 4 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 4 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:31  PICTURE: 332.png
+53:31  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 3 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 3 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:32  PICTURE: 333.png
+53:32  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 2 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 2 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:32  PICTURE: 334.png
+53:33  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 1 | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Starts in | 1 | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:34  PICTURE: 335.png
+53:34  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · count with me | Leg extension | 0 | / 14 reps | × | 10 | lb | of plates | 14 to go | 10 lb of plates | 14 reps | Stop just before knees lock | Go | 5 lb on each peg | Stop while you could still do 1 to 2 more good reps |  | 
+53:35  PICTURE: 336.png
+53:37  SCREEN CHANGES: now shows: 1 | 13 to go (gone: 0 | 14 to go | Go)
+53:41  SCREEN CHANGES: now shows: 2 | 12 to go (gone: 1 | 13 to go)
+53:45  SCREEN CHANGES: now shows: 3 | 11 to go (gone: 2 | 12 to go)
+53:49  SCREEN CHANGES: now shows: 4 | 10 to go (gone: 3 | 11 to go)
+53:53  SCREEN CHANGES: now shows: 5 | 9 to go (gone: 4 | 10 to go)
+53:57  SCREEN CHANGES: now shows: 6 | 8 to go (gone: 5 | 9 to go)
+54:01  SCREEN CHANGES: now shows: 7 | 7 to go (gone: 6 | 8 to go)
+54:05  SCREEN CHANGES: now shows: 8 | 6 to go (gone: 7 | 7 to go)
+54:09  SCREEN CHANGES: now shows: 9 | 5 to go (gone: 8 | 6 to go)
+54:13  SCREEN CHANGES: now shows: 4 to go (gone: 9 | 5 to go)
+54:17  SCREEN CHANGES: now shows: 11 | 3 to go (gone: 4 to go)
+54:21  SCREEN CHANGES: now shows: 12 | 2 to go (gone: 11 | 3 to go)
+54:25  SCREEN CHANGES: now shows: 13 | 1 to go (gone: 12 | 2 to go)
+54:28  LIFTER SAYS: done
+54:29  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | 14? reps | Say “yes” or “I got 8” |  |  | 
+54:30  PICTURE: 337.png
+54:30  COACH SAYS: Put the bar down.
+54:31  SCREEN CHANGES: now shows: Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer (gone: 14? reps | Say “yes” or “I got 8”)
+54:31  COACH SAYS: Did you get them all?
+54:32  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer |  |  | 
+54:33  PICTURE: 338.png
+54:33  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Last set: did you get all 14? | Say “yes” or “I got eight” | Yes, all 14 | No, fewer |  |  | 
+54:34  PICTURE: 339.png
+54:35  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Get set | 14? reps | Say “yes” or “I got 8” |  |  | 
+54:36  PICTURE: 340.png
+54:45  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 10 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 10 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:46  PICTURE: 341.png
+54:46  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 9 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 9 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:47  PICTURE: 342.png
+54:47  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 8 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 8 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:48  PICTURE: 343.png
+54:48  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 7 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 7 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:49  PICTURE: 344.png
+54:49  COACH SAYS: Now EZ curl. Set 3 of 3, 11 reps.
+54:49  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 6 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 6 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:50  PICTURE: 345.png
+54:50  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 5 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 5 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:51  PICTURE: 346.png
+54:51  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 4 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 4 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:52  PICTURE: 347.png
+54:53  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 3 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 3 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:54  PICTURE: 348.png
+54:54  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 2 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 2 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:55  PICTURE: 349.png
+54:55  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · start in 1 | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Starts in | 1 | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:56  PICTURE: 350.png
+54:56  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · count with me | EZ curl | 0 | / 11 reps | × | 30 | lb | total on the EZ bar | 11 to go | 30 lb total on the EZ bar | 11 reps | Only your forearms move | Go | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+54:57  PICTURE: 351.png
+55:00  SCREEN CHANGES: now shows: 1 | 10 to go (gone: 0 | 11 to go | Go)
+55:04  SCREEN CHANGES: now shows: 2 | 9 to go (gone: 1 | 10 to go)
+55:08  SCREEN CHANGES: now shows: 3 | 8 to go (gone: 2 | 9 to go)
+55:12  SCREEN CHANGES: now shows: 4 | 7 to go (gone: 3 | 8 to go)
+55:16  SCREEN CHANGES: now shows: 5 | 6 to go (gone: 4 | 7 to go)
+55:20  SCREEN CHANGES: now shows: 6 | 5 to go (gone: 5 | 6 to go)
+55:24  SCREEN CHANGES: now shows: 7 | 4 to go (gone: 6 | 5 to go)
+55:28  SCREEN CHANGES: now shows: 8 | 3 to go (gone: 7 | 4 to go)
+55:32  SCREEN CHANGES: now shows: 9 | 2 to go (gone: 8 | 3 to go)
+55:36  SCREEN CHANGES: now shows: 10 | 1 to go (gone: 9 | 2 to go)
+55:40  SCREEN CHANGES: now shows: 11 | ​ (gone: 10 | 1 to go)
+55:40  LIFTER SAYS: done
+55:40  NEW SCREEN: Back | Done by 10:45 | End workout | Set 3 of 3 | · that's 11 | EZ curl | 11 | / 11 reps | × | 30 | lb | total on the EZ bar | That’s it | ​ | 30 lb total on the EZ bar | 11 reps |  | 20 lb bar + 5 each side | Stop while you could still do 1 to 2 more good reps |  | 
+55:41  PICTURE: 352.png
+55:41  COACH SAYS: Put the bar down. Rest 75.
+55:41  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Breathe out as you lift | Keep your shoulders down | Stop at shoulder height | Avoid: shrugging up high | EZ curl | 11 reps |  |  | 
+55:42  PICTURE: 353.png
+56:01  COACH SAYS: Lateral raise next. Dial both dumbbells to 7.5 pounds. Check the plates are locked. A light dumbbell in each hand. Palms face your thighs.
+56:11  SCREEN CHANGES: now shows: Leg extension: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+ (gone: Breathe out as you lift | Keep your shoulders down | Stop at shoulder height | Avoid: shrugging up high | EZ curl | 11 reps)
+56:11  COACH SAYS: How many were left on each?
+56:15  LIFTER SAYS: two left
+56:16  COACH SAYS: 2 left.
+56:31  SCREEN CHANGES: now shows: Breathe out as you lift | Keep your shoulders down | Stop at shoulder height | Avoid: shrugging up high (gone: Leg extension: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+)
+56:44  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Breathe out as you lift | Keep your shoulders down | Stop at shoulder height | Avoid: shrugging up high |  |  | 
+56:45  PICTURE: 354.png
+56:47  COACH SAYS: Lateral raise. 16 reps. This weight's a guess. Go until 1 or 2 are left, then tell me your count. Say ready.
+57:24  LIFTER SAYS: ready
+57:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 10 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 10 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:26  PICTURE: 355.png
+57:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 9 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 9 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:27  PICTURE: 356.png
+57:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 8 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 8 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:28  PICTURE: 357.png
+57:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 7 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 7 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:29  PICTURE: 358.png
+57:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 6 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 6 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:30  PICTURE: 359.png
+57:30  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 5 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 5 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:31  PICTURE: 360.png
+57:31  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 4 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 4 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:32  PICTURE: 361.png
+57:32  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 3 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 3 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:33  PICTURE: 362.png
+57:33  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 2 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 2 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:34  PICTURE: 363.png
+57:34  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 1 | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 1 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:35  PICTURE: 364.png
+57:35  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · count with me | Lateral raise | 0 | / 16+ reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Go | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier. |  | 
+57:36  PICTURE: 365.png
+57:39  SCREEN CHANGES: now shows: 1 | 15 to go (gone: 0 | 16 to go | Go)
+57:43  SCREEN CHANGES: now shows: 2 | 14 to go (gone: 1 | 15 to go)
+57:47  SCREEN CHANGES: now shows: 3 | 13 to go (gone: 2 | 14 to go)
+57:51  SCREEN CHANGES: now shows: 4 | 12 to go (gone: 3 | 13 to go)
+57:55  SCREEN CHANGES: now shows: 5 | 11 to go (gone: 4 | 12 to go)
+57:59  SCREEN CHANGES: now shows: 6 | 10 to go (gone: 5 | 11 to go)
+58:03  SCREEN CHANGES: now shows: 7 | 9 to go (gone: 6 | 10 to go)
+58:07  SCREEN CHANGES: now shows: 8 | 8 to go (gone: 7 | 9 to go)
+58:11  SCREEN CHANGES: now shows: 9 | 7 to go (gone: 8 | 8 to go)
+58:15  SCREEN CHANGES: now shows: 10 | 6 to go (gone: 9 | 7 to go)
+58:19  SCREEN CHANGES: now shows: 11 | 5 to go (gone: 10 | 6 to go)
+58:23  SCREEN CHANGES: now shows: 12 | 4 to go (gone: 11 | 5 to go)
+58:27  SCREEN CHANGES: now shows: 13 | 3 to go (gone: 12 | 4 to go)
+58:31  SCREEN CHANGES: now shows: 14 | 2 to go (gone: 13 | 3 to go)
+58:35  SCREEN CHANGES: now shows: 15 | 1 to go (gone: 14 | 2 to go)
+58:36  LIFTER SAYS: done
+58:37  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Breathe out as you pull | Keep your shoulders down | Band touches your chest | Avoid: shoulders shrugging up | 16? reps | Say “yes” or “I got 8” |  |  |  |  |  | 
+58:38  PICTURE: 366.png
+58:38  COACH SAYS: Put both back in their cradles.
+58:40  COACH SAYS: Did you get them all?
+58:40  SCREEN CHANGES: now shows: Last set: did you get all 16? | Say “yes” or “I got eight” | Yes, all 16 | No, fewer (gone: Breathe out as you pull | Keep your shoulders down | Band touches your chest | Avoid: shoulders shrugging up | 16? reps | Say “yes” or “I got 8”)
+58:40  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout |  |  |  |  | Last set: did you get all 16? | Say “yes” or “I got eight” | Yes, all 16 | No, fewer |  |  | 
+58:41  PICTURE: 367.png
+58:57  COACH SAYS: Now pull-apart, the medium band. Get the medium band. The band itself, hands shoulder-width. Palms face the floor. Say ready.
+59:04  SCREEN CHANGES: now shows: Breathe out as you pull | Keep your shoulders down | Band touches your chest | Avoid: shoulders shrugging up (gone: Last set: did you get all 16? | Say “yes” or “I got eight” | Yes, all 16 | No, fewer)
+59:20  LIFTER SAYS: ready
+59:21  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 10 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+59:22  PICTURE: 368.png
+59:22  COACH SAYS: Set 1 of 2, 18 reps.
+59:22  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 9 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+59:23  PICTURE: 369.png
+59:23  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 8 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+59:24  PICTURE: 370.png
+59:24  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 7 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+59:25  PICTURE: 371.png
+59:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 6 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+59:26  PICTURE: 372.png
+59:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 5 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+59:27  PICTURE: 373.png
+59:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 4 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+59:28  PICTURE: 374.png
+59:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 3 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+59:29  PICTURE: 375.png
+59:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 2 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+59:30  PICTURE: 376.png
+59:30  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · start in 1 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+59:31  PICTURE: 377.png
+59:31  NEW SCREEN: Back | Done by 10:45 | End workout | Set 1 of 2 | · count with me | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Go | Stop while you could still do 1 to 2 more good reps |  | 
+59:32  PICTURE: 378.png
+59:35  SCREEN CHANGES: now shows: 1 | 17 to go (gone: 0 | 18 to go | Go)
+59:39  SCREEN CHANGES: now shows: 2 | 16 to go (gone: 1 | 17 to go)
+59:43  SCREEN CHANGES: now shows: 3 | 15 to go (gone: 2 | 16 to go)
+59:47  SCREEN CHANGES: now shows: 4 | 14 to go (gone: 3 | 15 to go)
+59:51  SCREEN CHANGES: now shows: 5 | 13 to go (gone: 4 | 14 to go)
+59:55  SCREEN CHANGES: now shows: 6 | 12 to go (gone: 5 | 13 to go)
+59:59  SCREEN CHANGES: now shows: 7 | 11 to go (gone: 6 | 12 to go)
+60:03  SCREEN CHANGES: now shows: 8 | 10 to go (gone: 7 | 11 to go)
+60:07  SCREEN CHANGES: now shows: 9 | 9 to go (gone: 8 | 10 to go)
+60:11  SCREEN CHANGES: now shows: 10 | 8 to go (gone: 9 | 9 to go)
+60:15  SCREEN CHANGES: now shows: 11 | 7 to go (gone: 10 | 8 to go)
+60:19  SCREEN CHANGES: now shows: 12 | 6 to go (gone: 11 | 7 to go)
+60:23  SCREEN CHANGES: now shows: 13 | 5 to go (gone: 12 | 6 to go)
+60:27  SCREEN CHANGES: now shows: 14 | 4 to go (gone: 13 | 5 to go)
+60:31  SCREEN CHANGES: now shows: 15 | 3 to go (gone: 14 | 4 to go)
+60:35  SCREEN CHANGES: now shows: 16 | 2 to go (gone: 15 | 3 to go)
+60:39  SCREEN CHANGES: now shows: 17 | 1 to go (gone: 16 | 2 to go)
+60:40  LIFTER SAYS: done
+60:40  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | 18? reps | Say “yes” or “I got 8” |  |  | 
+60:41  PICTURE: 379.png
+60:41  COACH SAYS: Put the band down. Rest 75.
+60:43  SCREEN CHANGES: now shows: Last set: did you get all 18? | Say “yes” or “I got eight” | Yes, all 18 | No, fewer (gone: 18? reps | Say “yes” or “I got 8”)
+60:44  COACH SAYS: Did you get them all?
+61:01  COACH SAYS: Then lateral raise.
+61:07  SCREEN CHANGES: now shows: 18? reps | Say “yes” or “I got 8” (gone: Last set: did you get all 18? | Say “yes” or “I got eight” | Yes, all 18 | No, fewer)
+61:46  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Get set | 18? reps | Say “yes” or “I got 8” |  |  | 
+61:46  PICTURE: 380.png
+61:47  COACH SAYS: Lateral raise. 16 reps at 7.5. Last set.
+61:56  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 10 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+61:56  PICTURE: 381.png
+61:57  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 9 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+61:57  PICTURE: 382.png
+61:58  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 8 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+61:58  PICTURE: 383.png
+61:59  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 7 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+61:59  PICTURE: 384.png
+62:00  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 6 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+62:00  PICTURE: 385.png
+62:01  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 5 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+62:02  PICTURE: 386.png
+62:02  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 4 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 4 | Stop while you could still do 1 to 2 more good reps |  | 
+62:02  PICTURE: 387.png
+62:03  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 3 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 3 | Stop while you could still do 1 to 2 more good reps |  | 
+62:04  PICTURE: 388.png
+62:04  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 2 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 2 | Stop while you could still do 1 to 2 more good reps |  | 
+62:05  PICTURE: 389.png
+62:05  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 1 | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Starts in | 1 | Stop while you could still do 1 to 2 more good reps |  | 
+62:06  PICTURE: 390.png
+62:06  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · count with me | Lateral raise | 0 | / 16 reps | × | 7.5 | lb | each hand | 16 to go | 7.5 lb each hand | 16 reps | Stop at shoulder height | Go | Stop while you could still do 1 to 2 more good reps |  | 
+62:07  PICTURE: 391.png
+62:09  SCREEN CHANGES: now shows: 1 | 15 to go (gone: 0 | 16 to go | Go)
+62:13  SCREEN CHANGES: now shows: 2 | 14 to go (gone: 1 | 15 to go)
+62:17  SCREEN CHANGES: now shows: 3 | 13 to go (gone: 2 | 14 to go)
+62:21  SCREEN CHANGES: now shows: 4 | 12 to go (gone: 3 | 13 to go)
+62:25  SCREEN CHANGES: now shows: 5 | 11 to go (gone: 4 | 12 to go)
+62:29  SCREEN CHANGES: now shows: 6 | 10 to go (gone: 5 | 11 to go)
+62:33  SCREEN CHANGES: now shows: 7 | 9 to go (gone: 6 | 10 to go)
+62:37  SCREEN CHANGES: now shows: 8 | 8 to go (gone: 7 | 9 to go)
+62:41  SCREEN CHANGES: now shows: 9 | 7 to go (gone: 8 | 8 to go)
+62:45  SCREEN CHANGES: now shows: 10 | 6 to go (gone: 9 | 7 to go)
+62:49  SCREEN CHANGES: now shows: 11 | 5 to go (gone: 10 | 6 to go)
+62:53  SCREEN CHANGES: now shows: 12 | 4 to go (gone: 11 | 5 to go)
+62:57  SCREEN CHANGES: now shows: 13 | 3 to go (gone: 12 | 4 to go)
+63:01  SCREEN CHANGES: now shows: 14 | 2 to go (gone: 13 | 3 to go)
+63:05  SCREEN CHANGES: now shows: 15 | 1 to go (gone: 14 | 2 to go)
+63:07  LIFTER SAYS: done
+63:08  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | 16? reps | Say “yes” or “I got 8” |  |  | 
+63:08  PICTURE: 392.png
+63:09  COACH SAYS: Put both back in their cradles.
+63:11  COACH SAYS: Did you get them all?
+63:11  SCREEN CHANGES: now shows: Last set: did you get all 16? | Say “yes” or “I got eight” | Yes, all 16 | No, fewer (gone: 16? reps | Say “yes” or “I got 8”)
+63:11  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Last set: did you get all 16? | Say “yes” or “I got eight” | Yes, all 16 | No, fewer |  |  | 
+63:12  PICTURE: 393.png
+63:13  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Rest | Last set: did you get all 16? | Say “yes” or “I got eight” | Yes, all 16 | No, fewer |  |  | 
+63:14  PICTURE: 394.png
+63:15  NEW SCREEN: Back | Done by 10:45 | 16 min behind | End workout | Get set | 16? reps | Say “yes” or “I got 8” |  |  | 
+63:15  PICTURE: 395.png
+63:25  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 10 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 10 | Stop while you could still do 1 to 2 more good reps |  | 
+63:25  PICTURE: 396.png
+63:26  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 9 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 9 | Stop while you could still do 1 to 2 more good reps |  | 
+63:26  PICTURE: 397.png
+63:27  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 8 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 8 | Stop while you could still do 1 to 2 more good reps |  | 
+63:27  PICTURE: 398.png
+63:28  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 7 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 7 | Stop while you could still do 1 to 2 more good reps |  | 
+63:28  PICTURE: 399.png
+63:29  COACH SAYS: Now pull-apart. Set 2 of 2, 18 reps.
+63:29  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 6 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 6 | Stop while you could still do 1 to 2 more good reps |  | 
+63:29  PICTURE: 400.png
+63:30  NEW SCREEN: Back | Done by 10:45 | End workout | Set 2 of 2 | · start in 5 | Pull-apart | 0 | / 18 reps | × | medium band | 18 to go | medium band | 18 reps | Band touches your chest | Starts in | 5 | Stop while you could still do 1 to 2 more good reps |  | 
+63:30  PICTURE: 401.png
