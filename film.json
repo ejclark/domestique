@@ -1,0 +1,3839 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s2-0000",
+   "n": 1,
+   "t": 4.04,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0001",
+   "n": 1,
+   "t": 4.08,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0002",
+   "n": 1,
+   "t": 4.13,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0003",
+   "n": 1,
+   "t": 4.17,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0004",
+   "n": 1,
+   "t": 4.21,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0005",
+   "n": 1,
+   "t": 4.25,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0006",
+   "n": 1,
+   "t": 4.29,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0007",
+   "n": 1,
+   "t": 4.33,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0008",
+   "n": 1,
+   "t": 4.38,
+   "cue": "Knees over your toes",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s2-0009",
+   "n": 1,
+   "t": 4.42,
+   "cue": "Knees over your toes",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s2-0010",
+   "n": 1,
+   "t": 4.46,
+   "cue": "Knees over your toes",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s2-0011",
+   "n": 1,
+   "t": 4.5,
+   "cue": "Knees over your toes",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s2-0012",
+   "n": 1,
+   "t": 4.54,
+   "cue": "Knees over your toes",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s2-0013",
+   "n": 1,
+   "t": 4.58,
+   "cue": "Knees over your toes",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s2-0014",
+   "n": 1,
+   "t": 4.63,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0015",
+   "n": 1,
+   "t": 4.67,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0016",
+   "n": 1,
+   "t": 4.71,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0017",
+   "n": 1,
+   "t": 4.75,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0018",
+   "n": 1,
+   "t": 4.79,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0019",
+   "n": 1,
+   "t": 4.83,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0020",
+   "n": 1,
+   "t": 4.88,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0021",
+   "n": 1,
+   "t": 4.92,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0022",
+   "n": 1,
+   "t": 4.96,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0023",
+   "n": 1,
+   "t": 5,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0024",
+   "n": 1,
+   "t": 5.04,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0025",
+   "n": 1,
+   "t": 5.08,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0026",
+   "n": 1,
+   "t": 5.13,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0027",
+   "n": 1,
+   "t": 5.17,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0028",
+   "n": 1,
+   "t": 5.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0029",
+   "n": 1,
+   "t": 5.25,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0030",
+   "n": 1,
+   "t": 5.29,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0031",
+   "n": 1,
+   "t": 5.33,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0032",
+   "n": 1,
+   "t": 5.38,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0033",
+   "n": 1,
+   "t": 5.42,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0034",
+   "n": 1,
+   "t": 5.46,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0035",
+   "n": 1,
+   "t": 5.5,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0036",
+   "n": 1,
+   "t": 5.54,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0037",
+   "n": 1,
+   "t": 5.58,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0038",
+   "n": 1,
+   "t": 5.63,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0039",
+   "n": 1,
+   "t": 5.67,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0040",
+   "n": 1,
+   "t": 5.71,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0041",
+   "n": 1,
+   "t": 5.75,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0042",
+   "n": 1,
+   "t": 5.79,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0043",
+   "n": 1,
+   "t": 5.83,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0044",
+   "n": 1,
+   "t": 5.88,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0045",
+   "n": 1,
+   "t": 5.92,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0046",
+   "n": 1,
+   "t": 5.96,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0047",
+   "n": 1,
+   "t": 6,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0048",
+   "n": 1,
+   "t": 6.04,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0049",
+   "n": 1,
+   "t": 6.08,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0050",
+   "n": 1,
+   "t": 6.13,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0051",
+   "n": 1,
+   "t": 6.17,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0053",
+   "n": 1,
+   "t": 6.25,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0054",
+   "n": 1,
+   "t": 6.29,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0055",
+   "n": 1,
+   "t": 6.33,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0056",
+   "n": 1,
+   "t": 6.38,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0057",
+   "n": 1,
+   "t": 6.42,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0058",
+   "n": 1,
+   "t": 6.46,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0059",
+   "n": 1,
+   "t": 6.5,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0060",
+   "n": 1,
+   "t": 6.54,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0061",
+   "n": 1,
+   "t": 6.58,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0062",
+   "n": 1,
+   "t": 6.63,
+   "cue": "Knees over your toes",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s2-0063",
+   "n": 1,
+   "t": 6.67,
+   "cue": "Knees over your toes",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s2-0064",
+   "n": 1,
+   "t": 6.71,
+   "cue": "Knees over your toes",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s2-0065",
+   "n": 1,
+   "t": 6.75,
+   "cue": "Knees over your toes",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s2-0066",
+   "n": 1,
+   "t": 6.79,
+   "cue": "Knees over your toes",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s2-0067",
+   "n": 1,
+   "t": 6.83,
+   "cue": "Knees over your toes",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s2-0068",
+   "n": 1,
+   "t": 6.88,
+   "cue": "Knees over your toes",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s2-0069",
+   "n": 1,
+   "t": 6.92,
+   "cue": "Knees over your toes",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s2-0070",
+   "n": 1,
+   "t": 6.96,
+   "cue": "Knees over your toes",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s2-0071",
+   "n": 1,
+   "t": 7,
+   "cue": "Knees over your toes",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s2-0072",
+   "n": 1,
+   "t": 7.04,
+   "cue": "Knees over your toes",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s2-0073",
+   "n": 1,
+   "t": 7.08,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0074",
+   "n": 1,
+   "t": 7.13,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0075",
+   "n": 1,
+   "t": 7.17,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0076",
+   "n": 1,
+   "t": 7.21,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0077",
+   "n": 1,
+   "t": 7.25,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0078",
+   "n": 1,
+   "t": 7.29,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0079",
+   "n": 1,
+   "t": 7.33,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0080",
+   "n": 1,
+   "t": 7.38,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0081",
+   "n": 1,
+   "t": 7.42,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0082",
+   "n": 1,
+   "t": 7.46,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0083",
+   "n": 2,
+   "t": 7.5,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0084",
+   "n": 2,
+   "t": 7.54,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0085",
+   "n": 2,
+   "t": 7.58,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0086",
+   "n": 2,
+   "t": 7.63,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0087",
+   "n": 2,
+   "t": 7.67,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0088",
+   "n": 2,
+   "t": 7.71,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0089",
+   "n": 2,
+   "t": 7.75,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0090",
+   "n": 2,
+   "t": 7.79,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0091",
+   "n": 2,
+   "t": 7.83,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0092",
+   "n": 2,
+   "t": 7.88,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0093",
+   "n": 2,
+   "t": 7.92,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0094",
+   "n": 2,
+   "t": 7.96,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0095",
+   "n": 2,
+   "t": 8,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0096",
+   "n": 2,
+   "t": 8.04,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0097",
+   "n": 2,
+   "t": 8.08,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0098",
+   "n": 2,
+   "t": 8.13,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0099",
+   "n": 2,
+   "t": 8.17,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0100",
+   "n": 2,
+   "t": 8.21,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0101",
+   "n": 2,
+   "t": 8.25,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0102",
+   "n": 2,
+   "t": 8.29,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0103",
+   "n": 2,
+   "t": 8.33,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0104",
+   "n": 2,
+   "t": 8.38,
+   "cue": "Knees over your toes",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s2-0105",
+   "n": 2,
+   "t": 8.42,
+   "cue": "Knees over your toes",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s2-0106",
+   "n": 2,
+   "t": 8.46,
+   "cue": "Knees over your toes",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s2-0107",
+   "n": 2,
+   "t": 8.5,
+   "cue": "Knees over your toes",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s2-0108",
+   "n": 2,
+   "t": 8.54,
+   "cue": "Knees over your toes",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s2-0109",
+   "n": 2,
+   "t": 8.58,
+   "cue": "Knees over your toes",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s2-0110",
+   "n": 2,
+   "t": 8.63,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0111",
+   "n": 2,
+   "t": 8.67,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0112",
+   "n": 2,
+   "t": 8.71,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0113",
+   "n": 2,
+   "t": 8.75,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0114",
+   "n": 2,
+   "t": 8.79,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0115",
+   "n": 2,
+   "t": 8.83,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0116",
+   "n": 2,
+   "t": 8.88,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0117",
+   "n": 2,
+   "t": 8.92,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0118",
+   "n": 2,
+   "t": 8.96,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0119",
+   "n": 2,
+   "t": 9,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0120",
+   "n": 2,
+   "t": 9.04,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0121",
+   "n": 2,
+   "t": 9.08,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0122",
+   "n": 2,
+   "t": 9.13,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0123",
+   "n": 2,
+   "t": 9.17,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0124",
+   "n": 2,
+   "t": 9.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0125",
+   "n": 2,
+   "t": 9.25,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0126",
+   "n": 2,
+   "t": 9.29,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0127",
+   "n": 2,
+   "t": 9.33,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0128",
+   "n": 2,
+   "t": 9.38,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0129",
+   "n": 2,
+   "t": 9.42,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0130",
+   "n": 2,
+   "t": 9.46,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0131",
+   "n": 2,
+   "t": 9.5,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0132",
+   "n": 2,
+   "t": 9.54,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0133",
+   "n": 2,
+   "t": 9.58,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0134",
+   "n": 2,
+   "t": 9.63,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0135",
+   "n": 2,
+   "t": 9.67,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0136",
+   "n": 2,
+   "t": 9.71,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0137",
+   "n": 2,
+   "t": 9.75,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0138",
+   "n": 2,
+   "t": 9.79,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0139",
+   "n": 2,
+   "t": 9.83,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0140",
+   "n": 2,
+   "t": 9.88,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0141",
+   "n": 2,
+   "t": 9.92,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0142",
+   "n": 2,
+   "t": 9.96,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0143",
+   "n": 2,
+   "t": 10,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0144",
+   "n": 2,
+   "t": 10.04,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0145",
+   "n": 2,
+   "t": 10.08,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0146",
+   "n": 2,
+   "t": 10.13,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0147",
+   "n": 2,
+   "t": 10.17,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0148",
+   "n": 2,
+   "t": 10.21,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0149",
+   "n": 2,
+   "t": 10.25,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0150",
+   "n": 2,
+   "t": 10.29,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0151",
+   "n": 2,
+   "t": 10.33,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0152",
+   "n": 2,
+   "t": 10.38,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0153",
+   "n": 2,
+   "t": 10.42,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0154",
+   "n": 2,
+   "t": 10.46,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0155",
+   "n": 2,
+   "t": 10.5,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0156",
+   "n": 2,
+   "t": 10.54,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0157",
+   "n": 2,
+   "t": 10.58,
+   "cue": "Knees over your toes",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0158",
+   "n": 2,
+   "t": 10.63,
+   "cue": "Knees over your toes",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s2-0159",
+   "n": 2,
+   "t": 10.67,
+   "cue": "Knees over your toes",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s2-0160",
+   "n": 2,
+   "t": 10.71,
+   "cue": "Knees over your toes",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s2-0161",
+   "n": 2,
+   "t": 10.75,
+   "cue": "Knees over your toes",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s2-0162",
+   "n": 2,
+   "t": 10.79,
+   "cue": "Knees over your toes",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s2-0163",
+   "n": 2,
+   "t": 10.83,
+   "cue": "Knees over your toes",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s2-0164",
+   "n": 2,
+   "t": 10.88,
+   "cue": "Knees over your toes",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s2-0165",
+   "n": 2,
+   "t": 10.92,
+   "cue": "Knees over your toes",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s2-0166",
+   "n": 2,
+   "t": 10.96,
+   "cue": "Knees over your toes",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s2-0167",
+   "n": 2,
+   "t": 11,
+   "cue": "Knees over your toes",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s2-0168",
+   "n": 2,
+   "t": 11.04,
+   "cue": "Knees over your toes",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s2-0169",
+   "n": 2,
+   "t": 11.08,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0170",
+   "n": 2,
+   "t": 11.13,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0171",
+   "n": 2,
+   "t": 11.17,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0172",
+   "n": 2,
+   "t": 11.21,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0173",
+   "n": 2,
+   "t": 11.25,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0174",
+   "n": 2,
+   "t": 11.29,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0175",
+   "n": 2,
+   "t": 11.33,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0176",
+   "n": 2,
+   "t": 11.38,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0177",
+   "n": 2,
+   "t": 11.42,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0178",
+   "n": 2,
+   "t": 11.46,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0179",
+   "n": 3,
+   "t": 11.5,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0180",
+   "n": 3,
+   "t": 11.54,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0181",
+   "n": 3,
+   "t": 11.58,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0182",
+   "n": 3,
+   "t": 11.63,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0183",
+   "n": 3,
+   "t": 11.67,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0184",
+   "n": 3,
+   "t": 11.71,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0185",
+   "n": 3,
+   "t": 11.75,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0186",
+   "n": 3,
+   "t": 11.79,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0187",
+   "n": 3,
+   "t": 11.83,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0188",
+   "n": 3,
+   "t": 11.88,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0189",
+   "n": 3,
+   "t": 11.92,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0190",
+   "n": 3,
+   "t": 11.96,
+   "cue": "Knees over your toes",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0000",
+   "n": 8,
+   "t": 32,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0001",
+   "n": 8,
+   "t": 32.04,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0002",
+   "n": 8,
+   "t": 32.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0003",
+   "n": 8,
+   "t": 32.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0004",
+   "n": 8,
+   "t": 32.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0005",
+   "n": 8,
+   "t": 32.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0006",
+   "n": 8,
+   "t": 32.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0007",
+   "n": 8,
+   "t": 32.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0008",
+   "n": 8,
+   "t": 32.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0009",
+   "n": 8,
+   "t": 32.38,
+   "cue": "Thighs level",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s3-0010",
+   "n": 8,
+   "t": 32.42,
+   "cue": "Thighs level",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s3-0011",
+   "n": 8,
+   "t": 32.46,
+   "cue": "Thighs level",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s3-0012",
+   "n": 8,
+   "t": 32.5,
+   "cue": "Thighs level",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s3-0013",
+   "n": 8,
+   "t": 32.54,
+   "cue": "Thighs level",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s3-0014",
+   "n": 8,
+   "t": 32.58,
+   "cue": "Thighs level",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s3-0015",
+   "n": 8,
+   "t": 32.63,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0016",
+   "n": 8,
+   "t": 32.67,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0017",
+   "n": 8,
+   "t": 32.71,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0018",
+   "n": 8,
+   "t": 32.75,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0019",
+   "n": 8,
+   "t": 32.79,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0020",
+   "n": 8,
+   "t": 32.83,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0021",
+   "n": 8,
+   "t": 32.88,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0022",
+   "n": 8,
+   "t": 32.92,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0023",
+   "n": 8,
+   "t": 32.96,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0024",
+   "n": 8,
+   "t": 33,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0025",
+   "n": 8,
+   "t": 33.04,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0026",
+   "n": 8,
+   "t": 33.08,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0027",
+   "n": 8,
+   "t": 33.13,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0028",
+   "n": 8,
+   "t": 33.17,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0029",
+   "n": 8,
+   "t": 33.21,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0030",
+   "n": 8,
+   "t": 33.25,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0031",
+   "n": 8,
+   "t": 33.29,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0032",
+   "n": 8,
+   "t": 33.33,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0033",
+   "n": 8,
+   "t": 33.38,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0034",
+   "n": 8,
+   "t": 33.42,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0035",
+   "n": 8,
+   "t": 33.46,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0036",
+   "n": 8,
+   "t": 33.5,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0037",
+   "n": 8,
+   "t": 33.54,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0038",
+   "n": 8,
+   "t": 33.58,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0039",
+   "n": 8,
+   "t": 33.63,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0040",
+   "n": 8,
+   "t": 33.67,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0041",
+   "n": 8,
+   "t": 33.71,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0042",
+   "n": 8,
+   "t": 33.75,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0043",
+   "n": 8,
+   "t": 33.79,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0044",
+   "n": 8,
+   "t": 33.83,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0045",
+   "n": 8,
+   "t": 33.88,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0046",
+   "n": 8,
+   "t": 33.92,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0047",
+   "n": 8,
+   "t": 33.96,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0048",
+   "n": 8,
+   "t": 34,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0049",
+   "n": 8,
+   "t": 34.04,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0050",
+   "n": 8,
+   "t": 34.08,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0051",
+   "n": 8,
+   "t": 34.13,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0052",
+   "n": 8,
+   "t": 34.17,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0053",
+   "n": 8,
+   "t": 34.21,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0054",
+   "n": 8,
+   "t": 34.25,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0055",
+   "n": 8,
+   "t": 34.29,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0056",
+   "n": 8,
+   "t": 34.33,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0057",
+   "n": 8,
+   "t": 34.38,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0058",
+   "n": 8,
+   "t": 34.42,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0059",
+   "n": 8,
+   "t": 34.46,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0060",
+   "n": 8,
+   "t": 34.5,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0061",
+   "n": 8,
+   "t": 34.54,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0062",
+   "n": 8,
+   "t": 34.58,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0063",
+   "n": 8,
+   "t": 34.63,
+   "cue": "Thighs level",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s3-0064",
+   "n": 8,
+   "t": 34.67,
+   "cue": "Thighs level",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s3-0065",
+   "n": 8,
+   "t": 34.71,
+   "cue": "Thighs level",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s3-0066",
+   "n": 8,
+   "t": 34.75,
+   "cue": "Thighs level",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s3-0067",
+   "n": 8,
+   "t": 34.79,
+   "cue": "Thighs level",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s3-0068",
+   "n": 8,
+   "t": 34.83,
+   "cue": "Thighs level",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s3-0069",
+   "n": 8,
+   "t": 34.88,
+   "cue": "Thighs level",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s3-0070",
+   "n": 8,
+   "t": 34.92,
+   "cue": "Thighs level",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s3-0071",
+   "n": 8,
+   "t": 34.96,
+   "cue": "Thighs level",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s3-0072",
+   "n": 8,
+   "t": 35,
+   "cue": "Thighs level",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s3-0073",
+   "n": 8,
+   "t": 35.04,
+   "cue": "Thighs level",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s3-0074",
+   "n": 8,
+   "t": 35.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0075",
+   "n": 8,
+   "t": 35.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0076",
+   "n": 8,
+   "t": 35.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0077",
+   "n": 8,
+   "t": 35.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0078",
+   "n": 8,
+   "t": 35.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0079",
+   "n": 8,
+   "t": 35.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0080",
+   "n": 8,
+   "t": 35.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0081",
+   "n": 8,
+   "t": 35.38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0082",
+   "n": 8,
+   "t": 35.42,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0083",
+   "n": 8,
+   "t": 35.46,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0084",
+   "n": 9,
+   "t": 35.5,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0085",
+   "n": 9,
+   "t": 35.54,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0086",
+   "n": 9,
+   "t": 35.58,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0087",
+   "n": 9,
+   "t": 35.63,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0088",
+   "n": 9,
+   "t": 35.67,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0089",
+   "n": 9,
+   "t": 35.71,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0090",
+   "n": 9,
+   "t": 35.75,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0091",
+   "n": 9,
+   "t": 35.79,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0092",
+   "n": 9,
+   "t": 35.83,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0093",
+   "n": 9,
+   "t": 35.88,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0094",
+   "n": 9,
+   "t": 35.92,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0095",
+   "n": 9,
+   "t": 35.96,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0096",
+   "n": 9,
+   "t": 36,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0097",
+   "n": 9,
+   "t": 36.04,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0098",
+   "n": 9,
+   "t": 36.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0099",
+   "n": 9,
+   "t": 36.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0100",
+   "n": 9,
+   "t": 36.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0101",
+   "n": 9,
+   "t": 36.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0102",
+   "n": 9,
+   "t": 36.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0103",
+   "n": 9,
+   "t": 36.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0104",
+   "n": 9,
+   "t": 36.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0105",
+   "n": 9,
+   "t": 36.38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0106",
+   "n": 9,
+   "t": 36.42,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0107",
+   "n": 9,
+   "t": 36.46,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0108",
+   "n": 9,
+   "t": 36.5,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0109",
+   "n": 9,
+   "t": 36.54,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0110",
+   "n": 9,
+   "t": 36.58,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0111",
+   "n": 9,
+   "t": 36.63,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0112",
+   "n": 9,
+   "t": 36.67,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0113",
+   "n": 9,
+   "t": 36.71,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0114",
+   "n": 9,
+   "t": 36.75,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0115",
+   "n": 9,
+   "t": 36.79,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0116",
+   "n": 9,
+   "t": 36.83,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0117",
+   "n": 9,
+   "t": 36.88,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0118",
+   "n": 9,
+   "t": 36.92,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0119",
+   "n": 9,
+   "t": 36.96,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0120",
+   "n": 9,
+   "t": 37,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0121",
+   "n": 9,
+   "t": 37.04,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0122",
+   "n": 9,
+   "t": 37.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0123",
+   "n": 9,
+   "t": 37.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0124",
+   "n": 9,
+   "t": 37.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0125",
+   "n": 9,
+   "t": 37.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0126",
+   "n": 9,
+   "t": 37.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0127",
+   "n": 9,
+   "t": 37.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0128",
+   "n": 9,
+   "t": 37.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0129",
+   "n": 9,
+   "t": 37.38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0130",
+   "n": 9,
+   "t": 37.42,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0131",
+   "n": 9,
+   "t": 37.46,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0132",
+   "n": 9,
+   "t": 37.5,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0133",
+   "n": 9,
+   "t": 37.54,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0134",
+   "n": 9,
+   "t": 37.58,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0135",
+   "n": 9,
+   "t": 37.63,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0136",
+   "n": 9,
+   "t": 37.67,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0137",
+   "n": 9,
+   "t": 37.71,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0138",
+   "n": 9,
+   "t": 37.75,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0139",
+   "n": 9,
+   "t": 37.79,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0140",
+   "n": 9,
+   "t": 37.83,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0141",
+   "n": 9,
+   "t": 37.88,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0142",
+   "n": 9,
+   "t": 37.92,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0143",
+   "n": 9,
+   "t": 37.96,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0144",
+   "n": 9,
+   "t": 38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0145",
+   "n": 9,
+   "t": 38.04,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0146",
+   "n": 9,
+   "t": 38.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0147",
+   "n": 9,
+   "t": 38.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0148",
+   "n": 9,
+   "t": 38.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0149",
+   "n": 9,
+   "t": 38.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0150",
+   "n": 9,
+   "t": 38.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0151",
+   "n": 9,
+   "t": 38.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0152",
+   "n": 9,
+   "t": 38.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0153",
+   "n": 9,
+   "t": 38.38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0154",
+   "n": 9,
+   "t": 38.42,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0155",
+   "n": 9,
+   "t": 38.46,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0156",
+   "n": 9,
+   "t": 38.5,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0157",
+   "n": 9,
+   "t": 38.54,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0158",
+   "n": 9,
+   "t": 38.58,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0159",
+   "n": 9,
+   "t": 38.63,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0160",
+   "n": 9,
+   "t": 38.67,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0161",
+   "n": 9,
+   "t": 38.71,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0162",
+   "n": 9,
+   "t": 38.75,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0163",
+   "n": 9,
+   "t": 38.79,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0164",
+   "n": 9,
+   "t": 38.83,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0165",
+   "n": 9,
+   "t": 38.88,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0166",
+   "n": 9,
+   "t": 38.92,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0167",
+   "n": 9,
+   "t": 38.96,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0168",
+   "n": 9,
+   "t": 39,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0169",
+   "n": 9,
+   "t": 39.04,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0170",
+   "n": 9,
+   "t": 39.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0171",
+   "n": 9,
+   "t": 39.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0172",
+   "n": 9,
+   "t": 39.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0173",
+   "n": 9,
+   "t": 39.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0174",
+   "n": 9,
+   "t": 39.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0175",
+   "n": 9,
+   "t": 39.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0176",
+   "n": 9,
+   "t": 39.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0177",
+   "n": 9,
+   "t": 39.38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0178",
+   "n": 9,
+   "t": 39.42,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0179",
+   "n": 9,
+   "t": 39.46,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0180",
+   "n": 10,
+   "t": 39.5,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0181",
+   "n": 10,
+   "t": 39.54,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0182",
+   "n": 10,
+   "t": 39.58,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0183",
+   "n": 10,
+   "t": 39.63,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0184",
+   "n": 10,
+   "t": 39.67,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0185",
+   "n": 10,
+   "t": 39.71,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0186",
+   "n": 10,
+   "t": 39.75,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0187",
+   "n": 10,
+   "t": 39.79,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0188",
+   "n": 10,
+   "t": 39.83,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0189",
+   "n": 10,
+   "t": 39.88,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0190",
+   "n": 10,
+   "t": 39.92,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0191",
+   "n": 10,
+   "t": 39.96,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0192",
+   "n": 10,
+   "t": 40,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0193",
+   "n": 10,
+   "t": 40.04,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0194",
+   "n": 10,
+   "t": 40.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0195",
+   "n": 10,
+   "t": 40.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0196",
+   "n": 10,
+   "t": 40.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0197",
+   "n": 10,
+   "t": 40.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0198",
+   "n": 10,
+   "t": 40.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0199",
+   "n": 10,
+   "t": 40.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0200",
+   "n": 10,
+   "t": 40.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0201",
+   "n": 10,
+   "t": 40.38,
+   "cue": "Thighs level",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s3-0202",
+   "n": 10,
+   "t": 40.42,
+   "cue": "Thighs level",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s3-0203",
+   "n": 10,
+   "t": 40.46,
+   "cue": "Thighs level",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s3-0204",
+   "n": 10,
+   "t": 40.5,
+   "cue": "Thighs level",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s3-0205",
+   "n": 10,
+   "t": 40.54,
+   "cue": "Thighs level",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s3-0206",
+   "n": 10,
+   "t": 40.58,
+   "cue": "Thighs level",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s3-0207",
+   "n": 10,
+   "t": 40.63,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0208",
+   "n": 10,
+   "t": 40.67,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0209",
+   "n": 10,
+   "t": 40.71,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0210",
+   "n": 10,
+   "t": 40.75,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0211",
+   "n": 10,
+   "t": 40.79,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0212",
+   "n": 10,
+   "t": 40.83,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0213",
+   "n": 10,
+   "t": 40.88,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0214",
+   "n": 10,
+   "t": 40.92,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0215",
+   "n": 10,
+   "t": 40.96,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0216",
+   "n": 10,
+   "t": 41,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0217",
+   "n": 10,
+   "t": 41.04,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0218",
+   "n": 10,
+   "t": 41.08,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0219",
+   "n": 10,
+   "t": 41.13,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0220",
+   "n": 10,
+   "t": 41.17,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0221",
+   "n": 10,
+   "t": 41.21,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0222",
+   "n": 10,
+   "t": 41.25,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0223",
+   "n": 10,
+   "t": 41.29,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0224",
+   "n": 10,
+   "t": 41.33,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0225",
+   "n": 10,
+   "t": 41.38,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0226",
+   "n": 10,
+   "t": 41.42,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0227",
+   "n": 10,
+   "t": 41.46,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0228",
+   "n": 10,
+   "t": 41.5,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0229",
+   "n": 10,
+   "t": 41.54,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0230",
+   "n": 10,
+   "t": 41.58,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0231",
+   "n": 10,
+   "t": 41.63,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0232",
+   "n": 10,
+   "t": 41.67,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0233",
+   "n": 10,
+   "t": 41.71,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0234",
+   "n": 10,
+   "t": 41.75,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0235",
+   "n": 10,
+   "t": 41.79,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0236",
+   "n": 10,
+   "t": 41.83,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0237",
+   "n": 10,
+   "t": 41.88,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0238",
+   "n": 10,
+   "t": 41.92,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0239",
+   "n": 10,
+   "t": 41.96,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0240",
+   "n": 10,
+   "t": 42,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0241",
+   "n": 10,
+   "t": 42.04,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0242",
+   "n": 10,
+   "t": 42.08,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0243",
+   "n": 10,
+   "t": 42.13,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0244",
+   "n": 10,
+   "t": 42.17,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0245",
+   "n": 10,
+   "t": 42.21,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0246",
+   "n": 10,
+   "t": 42.25,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0247",
+   "n": 10,
+   "t": 42.29,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0248",
+   "n": 10,
+   "t": 42.33,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0249",
+   "n": 10,
+   "t": 42.38,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0250",
+   "n": 10,
+   "t": 42.42,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0251",
+   "n": 10,
+   "t": 42.46,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0252",
+   "n": 10,
+   "t": 42.5,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0253",
+   "n": 10,
+   "t": 42.54,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0254",
+   "n": 10,
+   "t": 42.58,
+   "cue": "Thighs level",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0255",
+   "n": 10,
+   "t": 42.63,
+   "cue": "Thighs level",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s3-0256",
+   "n": 10,
+   "t": 42.67,
+   "cue": "Thighs level",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s3-0257",
+   "n": 10,
+   "t": 42.71,
+   "cue": "Thighs level",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s3-0258",
+   "n": 10,
+   "t": 42.75,
+   "cue": "Thighs level",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s3-0259",
+   "n": 10,
+   "t": 42.79,
+   "cue": "Thighs level",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s3-0260",
+   "n": 10,
+   "t": 42.83,
+   "cue": "Thighs level",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s3-0261",
+   "n": 10,
+   "t": 42.88,
+   "cue": "Thighs level",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s3-0262",
+   "n": 10,
+   "t": 42.92,
+   "cue": "Thighs level",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s3-0263",
+   "n": 10,
+   "t": 42.96,
+   "cue": "Thighs level",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s3-0264",
+   "n": 10,
+   "t": 43,
+   "cue": "Thighs level",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s3-0265",
+   "n": 10,
+   "t": 43.04,
+   "cue": "Thighs level",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s3-0266",
+   "n": 10,
+   "t": 43.08,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0267",
+   "n": 10,
+   "t": 43.13,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0268",
+   "n": 10,
+   "t": 43.17,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0269",
+   "n": 10,
+   "t": 43.21,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0270",
+   "n": 10,
+   "t": 43.25,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0271",
+   "n": 10,
+   "t": 43.29,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0272",
+   "n": 10,
+   "t": 43.33,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0273",
+   "n": 10,
+   "t": 43.38,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0274",
+   "n": 10,
+   "t": 43.42,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0275",
+   "n": 10,
+   "t": 43.46,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0276",
+   "n": 11,
+   "t": 43.5,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0277",
+   "n": 11,
+   "t": 43.54,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0278",
+   "n": 11,
+   "t": 43.58,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0279",
+   "n": 11,
+   "t": 43.63,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0280",
+   "n": 11,
+   "t": 43.67,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0281",
+   "n": 11,
+   "t": 43.71,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0282",
+   "n": 11,
+   "t": 43.75,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0283",
+   "n": 11,
+   "t": 43.79,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0284",
+   "n": 11,
+   "t": 43.83,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0285",
+   "n": 11,
+   "t": 43.88,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0286",
+   "n": 11,
+   "t": 43.92,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0287",
+   "n": 11,
+   "t": 43.96,
+   "cue": "Thighs level",
+   "lit": 0,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
