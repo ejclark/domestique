@@ -1,0 +1,4 @@
+FAIL  lifts from the laptop, on the phone  5769 ms  the way to sign in can't be seen, or lies over something: {"in":false,"over":[]}
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":12145,"results":[{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":false,"ms":5769,"why":"the way to sign in can't be seen, or lies over something: {\"in\":false,\"over\":[]}","errors":[]}]}
+(node:2670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
