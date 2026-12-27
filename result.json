@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "index.html,ride.html,today.html,dinner.html",
+  "--size",
+  "phone,tv"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 29
+}
