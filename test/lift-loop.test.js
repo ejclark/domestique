@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { whoPlays, wordAt, loopKey, hasLoop } from '../src/lift-loop.js';
 import { LOOPS } from '../src/lifter3d/loops/index.js';
 import { FILMS, roundOf, stale, wordsOf } from '../tools/lifter3d/loops.mjs';
+import { anglesOf, seenFrom } from '../tools/lifter3d/angles.js';
+import { PACE } from '../src/lifter3d/around.js';
 import { makeHand } from '../src/lifter3d/drawn.js';
 
 const one = (o = {}) => ({ seen: true, lead: false, touched: 0, rested: false, ...o });
@@ -47,4 +49,15 @@ test('every film is there, light enough for a phone, and shows the lift as it is
   assert.deepEqual(Object.keys(LOOPS), Object.keys(FILMS));
   for (const k of Object.keys(LOOPS)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${k}.mp4`, import.meta.url)); assert.ok(b.length < 900_000, `${k}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k}: begins at once`); }
   assert.ok(hasLoop('row') && hasLoop('split-squat', { view: 'front' }) && !hasLoop('curl')); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
+});
+
+test('a round from two sides: the camera moves only while he stands still, and the round closes', () => {
+  const tempo = { down: 2, up: 1, hold: 0.5 }, a = anglesOf(tempo, ['front', 'side']), moves = 3.5;
+  assert.equal(a.sec, 2 * a.rep); assert.ok(a.sec < 10, 'a view that was missed comes round in seconds');
+  const turns = a.turns(4 * a.rep); assert.deepEqual(turns.slice(0, 4).map((x) => x.name), ['front', 'side', 'front', 'side']);
+  for (const { at } of turns.slice(1)) { const into = at % a.rep; assert.ok(into >= moves && into + PACE.go <= a.rep + 1e-9, 'the way round fits in the stand'); }
+  for (let t = 0; t < a.rep; t += 0.05) { assert.ok(a.repAt(t + 0.05) > a.repAt(t)); assert.ok(Math.abs(a.repAt(t + a.sec) - a.repAt(t) - 8) < 1e-6); }
+  assert.ok(Math.abs(a.repAt(a.rep) - 4) < 1e-6);
+  const [front, side] = seenFrom(tempo, ['front', 'side'], 2.2), says = (t) => [front, side].map((w) => wordAt(w, t, a.sec));
+  assert.deepEqual(says(0), [1, 0], 'it begins from the front'); assert.deepEqual(says(a.rep), [0, 1]); assert.deepEqual(says(moves + PACE.go / 2 + 0.05 - 2.2), [0, 0], 'no name on the way');
 });

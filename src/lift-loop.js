@@ -2,7 +2,7 @@
  * A lift going round for ever: one contained part, the same wherever a lift is shown (Eric, Dec 27: "animated into infinite loops, a component type ... a nice
  * contained organism"). He does the rep at a set's own pace and it ends exactly where it began, so nobody can say where the round starts.
  *
- *   <lift-loop lift="row"></lift-loop>      attributes: view="front"; plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   <lift-loop lift="row"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side; plain: no chalk; lead: the one that matters on this page (today's first lift)
  *   hasLoop('row')                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
@@ -17,7 +17,8 @@
  */
 import { LOOPS } from './lifter3d/loops/index.js';
 
-export const loopKey = ({ lift, view = null, plain = false }) => [lift, view, plain && 'plain'].filter(Boolean).join('-');
+export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
+  [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(LOOPS[loopKey({ lift, ...o })]);
 const file = (key, end) => new URL(`./lifter3d/loops/${key}.${end}`, import.meta.url).href;
 
@@ -48,8 +49,8 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     const key = loopKey({ lift: this.getAttribute('lift'), view: this.getAttribute('view'), plain: this.hasAttribute('plain') }); this.is_ = LOOPS[key]; this.key = key; if (!this.is_) return;
     this.asks.lead = this.hasAttribute('lead');
     this.still = Object.assign(new Image(1080, 1080), { src: file(key, 'webp'), alt: this.is_.says, decoding: 'async' });
-    this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; });
-    this.replaceChildren(this.still, ...this.words); this.say(0); this.dataset.state = 'still';
+    this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; }); this.called = (this.is_.views ?? []).map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text, className: 'view' }); n.setAttribute('aria-hidden', 'true'); return n; });
+    this.replaceChildren(this.still, ...this.words, ...this.called); this.say(0); this.dataset.state = 'still';
     if (!this.wired) {
       this.wired = true; const touch = (on) => { Object.assign(this.asks, { touched: on ? performance.now() : 0, rested: false }); settle(); };
       this.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && touch(true)); this.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && touch(false));
@@ -58,7 +59,7 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     page.all.add(this); eye().observe(this);
   }
   disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
-  say(t) { this.is_.words.forEach((w, i) => { this.words[i].style.opacity = wordAt(w, t, this.is_.sec); }); }
+  say(t) { [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
   load() {
     return (this.coming ??= fetch(file(this.key, 'mp4')).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => {

@@ -16,6 +16,7 @@ import { moveFor } from '../../src/strength/technique.js';
 import { MARKS } from '../../src/lifter3d/drawn.js';
 import { SPOTS, OPENS } from '../../src/lifter3d/spots.js';
 import { names } from './stills.mjs';
+import { anglesOf, seenFrom, STANDS } from './angles.js';
 
 export const SIZE = 1080, FPS = 60;
 const HOLD = 0.5, LB = 20, DIR = fileURLToPath(new URL('../../src/lifter3d/loops/', import.meta.url));
@@ -27,12 +28,19 @@ export const FILMS = {
   'split-squat-front': { lift: 'split-squat', view: 'front', says: 'Split squat, from the front, going round: each foot stays under its own hip.' },
   'split-squat-plain': { lift: 'split-squat', plain: true, says: 'Split squat, going round.' },
 };
+/** Tried, and not kept yet: filmed by name, and no test asks for them. */
+export const TRIALS = {
+  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
+};
+const filmOf = (key) => FILMS[key] ?? TRIALS[key];
 /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. */
-export function roundOf(lift) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: down + up + 2 * HOLD, from: (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
+export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
+/** What a view is called on the picture. */
+const CALLED = { front: 'From the front', side: 'From the side' };
 /** What a film shows, as a short name: another name, another film. */
 async function nameOf(keys) {
   const poses = await names([...new Set(keys.map((k) => FILMS[k].lift))]);
-  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift), f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], MARKS[f.lift]], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
+  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], MARKS[f.lift]], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
 }
 export async function stale() { const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), now = await nameOf(Object.keys(FILMS)); return Object.keys(FILMS).filter((k) => LOOPS[k]?.shows !== now[k] || ['mp4', 'webp'].some((e) => !existsSync(join(DIR, `${k}.${e}`)))); }
 
@@ -40,8 +48,8 @@ async function shoot(keys, out) {
   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
   try {
     for (const key of keys) {
-      const f = FILMS[key], { sec, from } = roundOf(f.lift), n = sec * FPS, dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
-      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}`, SIZE, SIZE);
+      const f = filmOf(key), { sec, from } = roundOf(f.lift, f.angles), n = Math.round(sec * FPS), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
+      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
       try { for (let i = 0; i <= n; i++) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push(p.said); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
       writeFileSync(join(dir, 'words.json'), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
     }
@@ -65,11 +73,11 @@ async function join_(from) {
   const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), keys = readdirSync(from).filter((k) => FILMS[k]), shows = await nameOf(keys), all = { ...LOOPS }; mkdirSync(DIR, { recursive: true });
   for (const key of keys) {
     // both ends of the film are kept near the picture itself (zones), or the grain of the dark room would blink once a round
-    const f = FILMS[key], { sec } = roundOf(f.lift), n = sec * FPS, dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), seam = apart(pic(n), pic(0)), step = apart(pic(1), pic(0)), most = apart(pic(n / 4 + 1), pic(n / 4));
+    const f = FILMS[key], { sec, from: begins } = roundOf(f.lift, f.angles), n = Math.round(sec * FPS), dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), seam = apart(pic(n), pic(0)), step = apart(pic(1), pic(0)), most = apart(pic((n >> 2) + 1), pic(n >> 2));
     console.log(`${key}: seam ${seam}, a step at rest ${step}, a step on the move ${most}`); if (seam > Math.max(step * 2, 0.15)) throw new Error(`${key}: the round doesn't close`);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'crop=iw-8:ih-8:4:0,scale=iw+8:ih+8:flags=lanczos:out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(DIR, `${key}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]); // out of the film itself: the same colors, so nothing changes as it begins
-    all[key] = { sec, says: f.says, words: wordsOf(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')).slice(0, n)), shows: shows[key] };
+    all[key] = { sec, says: f.says, words: wordsOf(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')).slice(0, n)), ...(f.angles && { views: seenFrom({ ...moveFor(f.lift).tempo, hold: HOLD }, f.angles, begins).map(({ view, ...when }) => ({ text: CALLED[view], ...when })) }), shows: shows[key] };
   }
   writeFileSync(join(DIR, 'index.js'), `/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */\nexport const LOOPS = ${JSON.stringify(Object.fromEntries(Object.keys(FILMS).filter((k) => all[k]).map((k) => [k, all[k]])), null, 1)};\n`);
 }

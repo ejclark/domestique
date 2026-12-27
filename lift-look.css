@@ -9,7 +9,7 @@
 .st-look-now { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; margin: 0; padding: 6px 12px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--strong); font: 600 15px/1.2 var(--font-text); white-space: nowrap; pointer-events: none; }
 @media (min-width: 1200px) { .st-look-now, .st-lift .st-look-to { font-size: 18px; } }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) { /* one under the other at the left end of his place, narrow, the same for every lift: over the middle of it they lay on his head; wider or farther in, on a bench press's dumbbells; farther out, on the steps of a rest */
-  .st-look, .st-look-now { left: -13px; right: auto; translate: none; }
+  .st-look, .st-look-now { left: -16px; right: auto; translate: none; }
   .st-look { flex-direction: column; gap: 4px; }
   .st-lift .st-look-to { padding: 0 8px; font-size: 15px; }
 }
