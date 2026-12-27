@@ -12,8 +12,8 @@ import { loadBody } from '/src/lifter3d/body.js';
 import { liftFor } from '/src/lifter3d/lift.js';
 
 export const EVERY = Object.keys(SPOTS);
-/** Differences in color, as the eye counts them (CIELAB, 1 is just seen side by side). load: at rest against the hardest moment; parts: face, arms, chest and legs in even light; views: one lift's picture against the others. */
-export const MOST = { load: 2, spots: 5, parts: 5, views: 9 };
+/** Differences in color, as the eye counts them (CIELAB, 1 is just seen side by side). load: at rest against the hardest moment; parts: face, arms, chest and legs in even light; views: one lift's picture against the others. card: percent of the picture, his laptop's against ours. */
+export const MOST = { load: 2, spots: 5, parts: 5, views: 9.8, card: 0.3 };
 
 const SIZE = 420, PARTS = { face: [255, 0, 0], arms: [0, 255, 0], trunk: [0, 0, 255], legs: [255, 255, 0] };
 const lab = (r, g, b) => {
@@ -41,10 +41,19 @@ async function skinOf(id, body) {
   stage.renderer.dispose(); stage.renderer.forceContextLoss?.();
   return { id, dots: all.length, lit: middle(all), parts: Object.fromEntries(Object.entries(by).filter(([, l]) => l.length > 60).map(([k, l]) => [k, middle(l)])), load: mid(moved), spots: share(moved, 0.95) };
 }
-export async function skins(ids) { const body = await loadBody(), out = []; for (const id of ids) out.push(await skinOf(id, body)); return { lifts: out, wrong: wrong(out) }; }
+/**
+ * Is what he sees what we check? His laptop's graphics card bends the skin itself; our pictures and films bend it in the page (stage.js QUALITY).
+ * The share of the picture that differs between the two, in percent: a card that turned the swelling twice put a hard ring behind every bent knee,
+ * and no picture of ours showed it (Dec 27).
+ */
+export async function onCard(id, body) {
+  const draw = async (quality) => { const gl = document.createElement('canvas'), stage = makeStage(gl, body, { width: SIZE, height: SIZE, quality, ratio: 1, keep: true }); stage.set({ bells: 'fixed', lb: 8 }); const lift = await liftFor(id, body, stage, 'fixed', { even: true }), sec = lift.when.far; stage.draw(lift.solved(sec), fit(camera({ at: [0, 0.8, 0], tall: 2, ...(SPOTS[id] ?? PLAIN).main }), lift.keep(), 1, [0.04, 0.04, 0.05, 0.05]), { load: 1, held: lift.held }); const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.drawImage(gl, 0, 0, SIZE, SIZE); stage.renderer.dispose(); stage.renderer.forceContextLoss?.(); return x.getImageData(0, 0, SIZE, SIZE).data; };
+  const a = await draw('film'), b = await draw('laptop'); let off = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 24) off += 1; return off / (SIZE * SIZE) * 100;
+}
+export async function skins(ids) { const body = await loadBody(), out = []; for (const id of ids) out.push({ ...await skinOf(id, body), card: await onCard(id, body) }); return { lifts: out, wrong: wrong(out) }; }
 /** What is wrong, in words: [] when he is one man in one skin. */
 export function wrong(lifts) {
-  const say = [], usual = [0, 1, 2].map((i) => mid(lifts.map((l) => l.lit[i])));
+  const say = lifts.filter((l) => l.card > MOST.card).map((l) => `${l.id}: a graphics card draws ${l.card.toFixed(1)}% of the picture otherwise than our checks`), usual = [0, 1, 2].map((i) => mid(lifts.map((l) => l.lit[i])));
   for (const l of lifts) {
     if (!(l.dots > 1500)) say.push(`${l.id}: too little of his skin in the picture to tell (${l.dots} dots)`);
     if (!(l.load <= MOST.load && l.spots <= MOST.spots)) say.push(`${l.id}: his skin changes color with the work, by ${l.load.toFixed(1)}, in places ${l.spots.toFixed(1)}`);

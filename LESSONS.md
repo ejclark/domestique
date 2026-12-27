@@ -28,7 +28,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
 - Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
+- Test the shortest real case as his screen draws it, both modes live, his window, server, day, cold, done wrong [4, 10, 159, 162, 170, 189]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome, all layers, or each writer of a field; find a line by what it is [21, 52, 187]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
@@ -55,7 +55,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
 - ls before creating a file; after mutating or stash pop, git status; fan-out scratch: /tmp/<variant>/; public repo: invented data [48, 61, 77, 78, 110]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
+- Run the full method every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
@@ -802,3 +802,6 @@ at the top, then up again, in nearly every lift. The curl's own file was clean, 
 ## 188. "He looks like he's sunburned", then two skin colors (Dec 26 and 27, Eric on the lifter)
 Muscles washed in red read as sore, and the back's patches as a face. The next version lit the muscle and darkened the rest of him: worse, two skin colors on one man. Four fresh viewers in a row had said it ("a paler man", "two different
 skins") and each time only "did they find the muscle?" was counted. Rule: a figure is first asked what a stranger could take it for, and an answer about skin, race, injury or body stops the version, however well it does its job. A person's skin is never a gauge.
+
+## 189. Our checks drew his knee another way than his screen did (Dec 27, Eric's bent knee)
+Eric saw a hard ring and a deep notch behind the lifter's bent knee. His laptop's graphics card bends the skin itself; our pictures and films bend it in the page, and only the card's way turned the swelling twice, so every picture we judged was free of the ring. Rule: when a picture has two ways of being drawn, one check draws both and compares; judge the one he sees.
