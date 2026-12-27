@@ -1,0 +1,13 @@
+rdl-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+rdl rest {"there":3,"points":507,"words":[],"near":151,"wide":21}
+rdl-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+rdl set {"there":3,"points":507,"words":[],"near":134,"wide":21}
+lateral-raise-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+lateral-raise rest {"there":3,"points":507,"words":[],"near":125,"wide":21}
+lateral-raise-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+lateral-raise set {"there":3,"points":507,"words":[],"near":25,"wide":21}
+ohp-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+ohp rest {"there":3,"points":511,"words":[],"near":140,"wide":21}
+ohp-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+ohp set {"there":3,"points":511,"words":[],"near":140,"wide":21}
+errors: []
