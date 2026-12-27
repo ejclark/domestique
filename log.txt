@@ -1,0 +1,8 @@
+{"ms":null,"took":95997,"stuck":{"at":"https://127.0.0.1:37397/strength.html","state":"complete","title":"made up","text":"made up","clock":30296,"files":3,"waiting":[],"waits":0,"failed":[{"url":"https://127.0.0.1:37397/m0.js","why":"net::ERR_CERT_VERIFIER_CHANGED"}],"quiet":29376,"frozen":false,"later":null,"afterReload":5174}}
+a made-up page, slow: 59 of 60 opened, ready after 5.6 to 7.1 s, the middle one 6.3 s; 1 stuck
+(node:2434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2434) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2434) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2434) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2434) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
