@@ -1,0 +1,114 @@
+[
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "Rides beside you. Speaks when it counts.",
+  "colour": "rgb(62, 74, 99)",
+  "px": 13,
+  "box": [
+   14,
+   68,
+   270,
+   18
+  ],
+  "contrast": 7.84
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "A demo ride runs on made-up sensor data. It is not saved to ",
+  "colour": "rgb(62, 74, 99)",
+  "px": 13,
+  "box": [
+   14,
+   369,
+   357,
+   36
+  ],
+  "contrast": 8.2
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "Bike coach",
+  "colour": "rgb(5, 11, 24)",
+  "px": 26,
+  "box": [
+   66,
+   25,
+   132,
+   34
+  ],
+  "contrast": 17.08
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "Menu",
+  "colour": "rgb(5, 11, 24)",
+  "px": 13,
+  "box": [
+   363,
+   47,
+   35,
+   18
+  ],
+  "contrast": 17.26
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "What would you like to do?",
+  "colour": "rgb(5, 11, 24)",
+  "px": 20,
+  "box": [
+   14,
+   114,
+   256,
+   27
+  ],
+  "contrast": 17.65
+ },
+ {
+  "at": "index.html",
+  "size": "phone",
+  "words": "It started with a bike coach. Now there are more.",
+  "colour": "rgb(5, 11, 24)",
+  "px": 16,
+  "box": [
+   16,
+   145,
+   365,
+   22
+  ],
+  "contrast": 17.89
+ },
+ {
+  "at": "index.html",
+  "size": "phone",
+  "words": "Domestique",
+  "colour": "rgb(0, 0, 0)",
+  "px": 20,
+  "box": [
+   56,
+   27,
+   116,
+   26
+  ],
+  "contrast": 18.16
+ },
+ {
+  "at": "index.html",
+  "size": "phone",
+  "words": "Pick an app, or see them work together",
+  "colour": "rgb(0, 0, 0)",
+  "px": 28,
+  "box": [
+   16,
+   77,
+   260,
+   66
+  ],
+  "contrast": 18.95
+ }
+]

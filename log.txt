@@ -1,0 +1,3 @@
+{"errors":[],"lowest":[["ride.html","phone","Rides beside you. Speaks when it counts.",7.84],["ride.html","phone","A demo ride runs on made-up sensor data. It is not saved to ",8.2],["ride.html","phone","Bike coach",17.08],["ride.html","phone","Menu",17.26],["ride.html","phone","What would you like to do?",17.65],["index.html","phone","It started with a bike coach. Now there are more.",17.89],["index.html","phone","Domestique",18.16],["index.html","phone","Pick an app, or see them work together",18.95]]}
+(node:2420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
