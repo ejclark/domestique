@@ -429,6 +429,17 @@ test('"Am I signed in?" First thing on the page; a copy that worked needs no but
   assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
 });
 
+/** Eric, Dec 26: "It gives the illusion that I'm already signed in". Google's button showed his name while he wasn't. */
+test('"Am I signed in here?" Signed out, the page says no and that nothing is copied, before Google’s button, which names nobody', () => {
+  const html = page({ me: null });
+  assert.ok(html.indexOf('You’re not signed in') < html.indexOf('Nothing is being copied') && html.indexOf('Nothing is being copied') < html.indexOf('dv-google'));
+  assert.doesNotMatch(html, /You’re signed in/);
+  assert.match(html, /data-in="out"/);
+  assert.match(page(), /data-in="in"/);
+  const src = readFileSync(new URL('../src/home/page.js', import.meta.url), 'utf8');
+  assert.ok(Number(/PLAIN_PX = (\d+)/.exec(src)[1]) < 200 && /renderButton\([^)]*width: PLAIN_PX/.test(src), 'from 200 px up Google writes a name and an address on it');
+});
+
 test('"Can a ride stay on this phone only?" One switch, said where it shows; signed out has none', () => {
   assert.match(page(), /role="switch" data-do="auto" checked/);
   const off = page({ off: true });
@@ -438,8 +449,9 @@ test('"Can a ride stay on this phone only?" One switch, said where it shows; sig
   assert.doesNotMatch(page({ me: null }), /role="switch"/);
 });
 
-test('a device that was signed out says that at the door, not "By invite" as to a stranger', () => {
-  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Signed out');
+test('a device that was signed out says what that means at the door, not "By invite" as to a stranger', () => {
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Nothing is copied');
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { some: true }).note, 'Nothing is copied', 'nor to someone whose rides are only here');
   assert.equal(homeWay({ home: HOME }, null, {}, null, T).note, 'By invite');
 });
 

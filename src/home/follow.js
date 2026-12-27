@@ -32,12 +32,12 @@ export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !o
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
  * @param {{home: string|null, door?: string, place?: string}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
- * @param {{off?: boolean, was?: boolean}} [o] off: copying is switched off; was: someone was signed in here before
+ * @param {{off?: boolean, was?: boolean, some?: boolean}} [o] off: copying is switched off; was: someone was signed in here before; some: there are rides or lifts here
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
  */
-export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false } = {}) {
+export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false, some = false } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  if (!me) return { state: 'out', title: 'Sign in', note: was || some ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'You';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   const did = round && round.at >= (mark.at ?? 0) ? round.did : ''; // this page's own may end within the same millisecond; another page's round may have ended well since
@@ -123,9 +123,9 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
 const busyNowCheap = (doc, storage) => Boolean(storage.getItem(K.liftOpen)) || (doc.documentElement?.dataset.ready === 'strength' && doc.getElementById('live')?.hidden === false);
 
 /** Fill the page's place for it. @param {{did: string, at: number}} [o.round] as in homeWay */
-export function drawWay({ doc = document, storage = phone, where = WHERE, round } = {}) {
+export function drawWay({ doc = document, storage = phone, where = WHERE, round, some = false } = {}) {
   const me = signedIn(storage);
-  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)) });
+  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)), some });
   for (const at of doc.querySelectorAll('[data-home]')) {
     at.hidden = !way;
     at.innerHTML = way ? wayHtml(way) : '';
@@ -138,9 +138,10 @@ if (globalThis.document?.querySelector && WHERE.home) {
   let timer = null;
   let round = null;
   let again = false; // something was saved or discarded while a round was going
+  let some = false; // is there anything here that a copy would keep? Looked at only while nobody is signed in
   const draw = (did) => {
     if (did) round = { did, at: Date.now() };
-    drawWay({ round });
+    drawWay({ round, some });
     if (did && did !== 'nothing') dispatchEvent(new CustomEvent('domestique:round', { detail: round })); // the account page says it too
   };
   const soon = () => {
@@ -157,6 +158,10 @@ if (globalThis.document?.querySelector && WHERE.home) {
   };
   draw();
   soon();
+  if (!signedIn(phone)) {
+    Promise.all((WHERE.kinds ?? ['ride', 'lift']).map((k) => records(k)?.ids().catch(() => []) ?? []))
+      .then((all) => { some = all.some((ids) => ids.length > 0); if (some) draw(); }).catch(() => {});
+  }
   addEventListener('domestique:kept', (e) => { if (!e.detail?.came) { doubt(phone); draw('kept'); soon(); } }); // one that came from the home needn't go back
   addEventListener('pageshow', (e) => { if (e.persisted) { draw(); soon(); } }); // back from signing in, or out
   addEventListener('storage', (e) => { if (HOME_KEYS.includes(e.key)) draw(); }); // signed in or out in another tab
