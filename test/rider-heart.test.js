@@ -12,17 +12,17 @@ import { Rider, heartAt, wattsAt, easeTo, EASE_HOLD_SEC } from '../tools/replay/
 import { replay, contradiction } from '../tools/replay/replay.mjs';
 import { nearMaxBpm } from '../src/heart-guard.js';
 
-const owner = { ftp: 200, lthr: 173, restHr: 60 };
+const rider200 = { ftp: 200, lthr: 173, restHr: 60 };
 
 test('heart rate at each Coggan power level falls inside that level\'s heart-rate band (% of threshold)', () => {
   // [share of FTP at the level's middle, low and high % of threshold heart rate]
   const levels = [[0.655, 69, 83], [0.83, 84, 94], [0.98, 95, 105], [1.13, 106, Infinity]];
   for (const [k, lo, hi] of levels) {
-    const pct = (heartAt(k * owner.ftp, owner) / owner.lthr) * 100;
+    const pct = (heartAt(k * rider200.ftp, rider200) / rider200.lthr) * 100;
     assert.ok(pct >= lo && pct <= hi, `${k * 100}% FTP gives ${pct.toFixed(1)}% of threshold, outside ${lo}-${hi}`);
   }
-  assert.equal(heartAt(200, owner), 173); // threshold heart rate at FTP, by construction
-  assert.equal(Math.round(wattsAt(heartAt(150, owner), owner)), 150);
+  assert.equal(heartAt(200, rider200), 173); // threshold heart rate at FTP, by construction
+  assert.equal(Math.round(wattsAt(heartAt(150, rider200), rider200)), 150);
   // anchored per rider: a 300 W rider with threshold 160 reaches 160 at 300 W, not at 200
   assert.equal(heartAt(300, { ftp: 300, lthr: 160, restHr: 55 }), 160);
 });

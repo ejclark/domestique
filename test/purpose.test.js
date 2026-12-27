@@ -12,7 +12,7 @@ const day = Date.UTC(2026, 11, 12, 15);
 
 test('an easy heart-rate band is an easy ride; a band at threshold is a steady one', () => {
   assert.equal(purposeKind({ aim: aim('hr', 120, 140, 1, 0, 0), maxHr: 190, ftp: 200 }), 'easy');
-  assert.equal(purposeKind({ aim: aim('hr', 173, 175, 1, 0, 0), maxHr: 190, ftp: 200 }), 'steady');
+  assert.equal(purposeKind({ aim: aim('hr', 170, 176, 1, 0, 0), maxHr: 190, ftp: 200 }), 'steady');
   assert.equal(purposeKind({ aim: aim('power', 110, 150, 1, 0, 0), maxHr: 190, ftp: 200 }), 'easy');
   assert.equal(purposeKind({ aim: aim('power', 170, 190, 1, 0, 0), maxHr: 190, ftp: 200 }), 'steady');
   assert.equal(purposeKind({ checks: [{ watts: 220, band: [212, 240] }], maxHr: 190, ftp: 200 }), 'intervals');
@@ -33,8 +33,8 @@ test('easy ride: says whether heart rate stayed down, and against your own last 
 });
 
 test('steady ride at threshold: time held in the band, by power or heart rate', () => {
-  const p = ridePurpose({ aim: aim('hr', 173, 175, 58, 27, 5), maxHr: 190, ftp: 200 });
-  assert.equal(p.headline, 'Steady ride: held your 173–175 bpm band for 64% of the ride; under it 30%, over it 6%.');
+  const p = ridePurpose({ aim: aim('hr', 170, 176, 58, 27, 5), maxHr: 190, ftp: 200 });
+  assert.equal(p.headline, 'Steady ride: held your 170–176 bpm band for 64% of the ride; under it 30%, over it 6%.');
   const w = ridePurpose({ aim: aim('power', 170, 190, 10, 30, 0), maxHr: 190, ftp: 200 });
   assert.equal(w.headline, 'Steady ride: mostly under your 170–190 W band, 75% of the ride; in it 25%.');
 });
@@ -82,8 +82,8 @@ test('easy and steady: every way the shares can fall, and growth up, down or the
   assert.equal(p(aim('hr', 120, 140, 10, 30, 0)).headline, 'Easier than your band: heart rate under your 120–140 bpm band for 75% of the ride, in it 25%.');
   assert.equal(p(aim('hr', 120, 140, 30, 30, 0)).headline, 'Easy ride: heart rate in your 120–140 bpm band for 50% of the ride, under it 50%.');
   assert.equal(p(aim('power', 110, 150, 60, 0, 0)).headline, 'Easy ride: power in your 110–150 W band for 100% of the ride.');
-  assert.equal(p(aim('hr', 173, 175, 20, 20, 20)).headline, 'Steady ride: held your 173–175 bpm band for 34% of the ride; under it 33%, over it 33%.'); // shares add up to 100
-  assert.equal(p(aim('hr', 173, 175, 10, 10, 40)).headline, 'Steady ride: mostly over your 173–175 bpm band, 66% of the ride; in it 17%, under it 17%.');
+  assert.equal(p(aim('hr', 170, 176, 20, 20, 20)).headline, 'Steady ride: held your 170–176 bpm band for 34% of the ride; under it 33%, over it 33%.'); // shares add up to 100
+  assert.equal(p(aim('hr', 170, 176, 10, 10, 40)).headline, 'Steady ride: mostly over your 170–176 bpm band, 66% of the ride; in it 17%, under it 17%.');
   const was = (share, mode = 'hr', kind = 'easy', at = day) => ({ at, purpose: { kind, mode, share } });
   assert.equal(p(aim('hr', 120, 140, 30, 0, 30), [was(72)]).growth, 'Down from 72% in band on Dec 12.');
   assert.equal(p(aim('hr', 120, 140, 30, 0, 30), [was(51)]).growth, 'The same share in band as on Dec 12.');

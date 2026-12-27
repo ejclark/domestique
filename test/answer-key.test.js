@@ -34,7 +34,7 @@ test('heart rate zones by threshold heart rate: Coggan (68/84/95/106% of thresho
   const key = [[67, 1], [68.5, 2], [83, 2], [84.5, 3], [94, 3], [95.5, 4], [105, 4], [106.5, 5]];
   for (const [bpm, z] of key) assert.equal(zoneIndex(bpm, 200, HR_ZONES) + 1, z, `${bpm} bpm`);
   assert.equal(hrGuideCap(), 0.53); // the VO2 guide stops at the Z5 start
-  applyHrThreshold(173, 190); // Eric: 1.06 x 173 = 183.4, under 0.99 x 190
+  applyHrThreshold(173, 190); // 1.06 x 173 = 183.4, under 0.99 x 190
   assert.equal(zoneIndex(183, 190, HR_ZONES) + 1, 4);
   assert.equal(zoneIndex(184, 190, HR_ZONES) + 1, 5);
   applyHrThreshold(185, 190); // 1.06 x 185 = 196, past max: capped at 99% of max (188.1)
