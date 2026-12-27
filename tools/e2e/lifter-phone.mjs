@@ -18,7 +18,7 @@ export const lifterPhoneScenario = {
 /** His file comes only when it is let through; the screen counts a second as ten, so nobody waits out the wait. */
 const LATE = `{ const f = fetch, held = []; window.fetch = (u, ...a) => (String(u).includes('body.bin') ? new Promise((ok) => held.push(ok)).then(() => f(u, ...a)) : f(u, ...a)); window.let = () => held.forEach((ok) => ok());
   const raf = requestAnimationFrame.bind(window); window.quick = 1; let real = 0, shown = 0; window.requestAnimationFrame = (g) => raf((t) => { if (t !== real) { shown += (t - real) * window.quick; real = t; } g(shown); }); }`;
-const CARD = `{ const p = WebGL2RenderingContext.prototype, was = p.getParameter; p.getParameter = function (x) { return x === 37446 ? 'A Fast Card' : was.call(this, x); }; for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) p[f] = () => {};
+const CARD = `{ const p = WebGL2RenderingContext.prototype, was = p.getParameter; p.getParameter = function (x) { return x === 37446 ? 'A Fast Card' : was.call(this, x); }; for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'readPixels']) p[f] = () => {};
   const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return g.call(this, k, o && { ...o, failIfMajorPerformanceCaveat: false }); }; }`;
 export const lifterSwapScenario = {
   name: 'the flat figure is never swapped for the 3D one while it is being read',
@@ -32,7 +32,7 @@ export const lifterSwapScenario = {
     await p.evaluate(`import('/src/strength/technique-ui.js').then((m) => { document.getElementById('pick').hidden = true; document.getElementById('live').hidden = false; document.getElementById('stage').hidden = false; window.show = (id) => m.showDemo(id); show('bodyweight-squat'); })`);
     await until('.st-coming', 'the sign that he is on his way');
     await p.evaluate('window.quick = 20'); await until('svg', 'the flat figure, once he takes too long'); await p.evaluate('window.quick = 1; window.let()');
-    await p.waitFor(`import('/src/strength/in3d.js').then((m) => m.has('bodyweight-squat'))`, 'him to be ready');
+    await p.waitFor(`import('/src/strength/in3d.js').then((m) => m.has('bodyweight-squat'))`, 'him to be ready', 60000); // the gate runs several pages at once on a machine with no graphics card
     await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
     const kept = await shows(); if (kept !== 'flat') throw new Error(`the flat figure was being read, and ${kept} took its place`);
     await p.evaluate(`show('bodyweight-squat|next')`); await until('.st-3d', 'him, on the next screen');
