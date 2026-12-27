@@ -20,7 +20,7 @@ import { POWER_ZONES, POWER_RPE } from './zones.js';
  * hr-zones); with a threshold heart rate set, it must also be past Friel's
  * zone 5a (100-102% of threshold, sources.js friel-hr-zones), above the
  * effort you can hold for an hour (threshold-hour), so a steady ride at
- * threshold (Eric's 173-175 on 173) isn't flagged.
+ * threshold, a beat or two over it, isn't flagged.
  * @param {{hr?: number, lthr?: number}|null} anchors
  * @returns {number|null} bpm, or null with no max set
  */
@@ -42,7 +42,7 @@ export function nearMaxBpm(anchors, stepTop = null) {
  * work alternated "ease to 150 W" and "push" about every minute.
  * Why 4 bpm: Friel's zone 5a, the band between threshold and near max, is
  * 100-102% of threshold heart rate (sources.js friel-hr-zones), about
- * 3.5 bpm at 173, so 4 bpm under the line puts heart rate back under
+ * 3.5 bpm at 175, so 4 bpm under the line puts heart rate back under
  * threshold, the effort the rider can hold for an hour, before the band
  * comes back; with no threshold set it is about 2% of a 190 max, more than
  * a strap's beat-to-beat wobble. A heart that hovers just under the line

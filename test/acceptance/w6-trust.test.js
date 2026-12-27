@@ -18,7 +18,7 @@ const answerTo = (text, q) => {
   return lines[lines.indexOf(q) + 1] ?? '';
 };
 
-test('F-16: the owner set 200 W but Settings kept no date. Is my FTP mine? A: no claim either way, and nothing says "set in Settings"', () => {
+test('F-16: a rider set FTP but Settings kept no date. Is my FTP mine? A: no claim either way, and nothing says "set in Settings"', () => {
   const s = screen({ ride: 'pushing', profile: 'owner' });
   assert.doesNotMatch(s, /not yours|starting value|set in Settings|Check your settings/);
   // the FTP check, the one place that speaks to it, says what is known: no date, and the app's own start is also 200 W
