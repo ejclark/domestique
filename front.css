@@ -7,7 +7,7 @@
 .ap-scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .ap-scene::after { content: ''; position: absolute; inset: 0; background:
   linear-gradient(to top, var(--bg), transparent 34%),
-  linear-gradient(105deg, color-mix(in srgb, var(--bg) 72%, transparent) 20%, transparent 92%) top / 100% 46% no-repeat; }
+  radial-gradient(105% 50% at 0 8%, color-mix(in srgb, var(--bg) 78%, transparent) 30%, transparent); }
 :root:not([data-theme="day"]) .ap #apps { padding-top: 45vw; } /* the house stands between the words and the first tile */
 :root:not([data-theme="day"]) .ap #open:not(:empty) + #apps { padding-top: calc(45vw - 70px); } /* what was left open comes first, over the water */
 :root:not([data-theme="day"]) .ap-lead { color: var(--strong); }
