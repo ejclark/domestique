@@ -1,5 +1,11 @@
 [
   {
+    "sha": "db597ee",
+    "at": "2026-12-27T10:44:55.345Z",
+    "run": "52096712467",
+    "note": "Don't call still legs a sensor that stays away. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "eb447a0",
     "at": "2026-12-27T10:06:50.883Z",
     "run": "52092355727",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T19:33:19.382Z",
     "run": "51836796760",
     "note": "Give the lifting page a coach that counts and a lifter in 3D; Never signal a Claude Code that did not start. Look at screens: strength, strength (night), apps, apps (night)."
-  },
-  {
-    "sha": "ff22894",
-    "at": "2026-12-25T18:22:55.691Z",
-    "run": "51828265070",
-    "note": "Ship no lifting or ride screen a critic hasn't read; Say a paused ride plainly, and let the coach say less. Look at screens: demo-end, demo-end (night), workout, workout (night), group, group (night); voice: 509 spoken lines differ in 16 rides (voice-diff.md)."
   }
 ]
