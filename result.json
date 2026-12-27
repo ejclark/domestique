@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/rehearse/laptop-sign-in.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 81
+}
