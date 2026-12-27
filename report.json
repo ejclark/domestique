@@ -1,0 +1,474 @@
+[
+ {
+  "name": "plain",
+  "who": "does everything right",
+  "minutes": 33.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 910,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 86,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": []
+ },
+ {
+  "name": "pauser",
+  "who": "pauses by voice at five different moments, a minute each",
+  "minutes": 38.2,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 4,
+  "wrote": [],
+  "time": {
+   "lift": 874,
+   "rest": 922,
+   "questions": 46,
+   "setUp": 49,
+   "countIn": 270,
+   "putDown": 95,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "gap",
+    "s": 293.5,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "misspeaks",
+  "who": "says a wrong number and puts it right",
+  "minutes": 33.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 910,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 86,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "kept",
+    "s": 697.8,
+    "what": "Dumbbell bench press, set 2: 15 lb in the hands, 35 kept"
+   },
+   {
+    "kind": "kept",
+    "s": 697.8,
+    "what": "the set says 35 lb, and I have 15 in my hands: that is what it told me in the rest"
+   },
+   {
+    "kind": "kept",
+    "s": 834,
+    "what": "Dumbbell bench press, set 3: 15 lb in the hands, 35 kept"
+   },
+   {
+    "kind": "kept",
+    "s": 834,
+    "what": "the set says 35 lb, and I have 15 in my hands: that is what it told me in the rest"
+   }
+  ]
+ },
+ {
+  "name": "sleeper",
+  "who": "the laptop sleeps in a rest, again in a set, and the page is opened again near the end",
+  "minutes": 44.7,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 1219,
+   "rest": 922,
+   "questions": 46,
+   "setUp": 155,
+   "countIn": 210,
+   "putDown": 95,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "down",
+    "s": 1319,
+    "what": "Dumbbell bench press: the last rep is up, and nothing says how to get the weights down"
+   },
+   {
+    "kind": "gap",
+    "s": 703,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "early",
+  "who": "stops short of the reps, does not always say so, and ends the workout early",
+  "minutes": 17.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 315,
+   "rest": 502,
+   "questions": 46,
+   "setUp": 5,
+   "countIn": 124,
+   "putDown": 79,
+   "end": 0
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 86.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 685.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 294,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "warm",
+    "s": 373.8,
+    "what": "Dumbbell bench press, warm-up 1: 3 reps done, 8 kept"
+   },
+   {
+    "kind": "warm",
+    "s": 440.8,
+    "what": "Dumbbell bench press, warm-up 2: 3 reps done, 5 kept"
+   }
+  ]
+ },
+ {
+  "name": "more",
+  "who": "goes on past the number and says so",
+  "minutes": 32,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 655,
+   "rest": 930,
+   "questions": 46,
+   "setUp": 33,
+   "countIn": 120,
+   "putDown": 102,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "warm",
+    "s": 378.3,
+    "what": "Dumbbell bench press, warm-up 1: 9 reps done, 8 kept"
+   },
+   {
+    "kind": "warm",
+    "s": 453.8,
+    "what": "Dumbbell bench press, warm-up 2: 8 reps done, 5 kept"
+   }
+  ]
+ },
+ {
+  "name": "silent",
+  "who": "the microphone is on and hears nothing",
+  "minutes": 41.7,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 17,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 733,
+   "rest": 946,
+   "questions": 118,
+   "setUp": 2,
+   "countIn": 193,
+   "putDown": 451,
+   "end": 54
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "hand",
+    "s": 40.3,
+    "what": "it does not hear me: I walked over and pressed No"
+   },
+   {
+    "kind": "hand",
+    "s": 70.3,
+    "what": "I walked over and pressed Not sure, start light"
+   },
+   {
+    "kind": "hand",
+    "s": 117.3,
+    "what": "it did not take “ready” three times: I walked over and pressed I'm ready"
+   },
+   {
+    "kind": "hand",
+    "s": 211.8,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 341.3,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 470.8,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 648.8,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 796.3,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 958.8,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1121.3,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1354.3,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1576.8,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1754.3,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1916.8,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2079.3,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2267,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2441.5,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "deaf",
+    "s": 99.3,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "deaf",
+    "s": 108.3,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "deaf",
+    "s": 193.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 202.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 323.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 332.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 452.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 461.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 630.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 639.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 778.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 787.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 940.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 949.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1103.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1112.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1336.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1345.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1558.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1567.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1736.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1745.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1898.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1907.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2061.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2070.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2249,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2258,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2423.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2432.5,
+    "what": "said again: “done”"
+   }
+  ]
+ }
+]
