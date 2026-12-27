@@ -2,7 +2,7 @@
  * The wire: one live line from where something is known to what it is about. It knows nothing of lifts or rests: points in, light out.
  *   route(points, r)  a line through the points, its corners rounded by r. @returns {{at(s), length, pts}}
  *   drawRail(x, route, o)  the way it can go, asleep
- *   drawWire(x, route, { from, to, color, power, width, bare })  the live stretch, from and to in px along it; bare: the last px of the way with no glow round them
+ *   drawWire(x, route, { from, to, color, power, width, bare, edge })  the live stretch, from and to in px along it; bare: the last px of the way with no glow round them, edge: the dark that keeps those apart from what they lie over
  *   drawLanding(x, [px, py], { color, power, ring, bare })  where it arrives: the light it throws (bare: none) and the ring that closes on the spot
  */
 export function route(points, r = 16) {
@@ -32,7 +32,7 @@ export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 }
   x.restore();
 }
 /** Light that falls off like light: a wide faint one, a near one, the body, the hot core. The head runs a little ahead, brighter. */
-export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0, bare = 0 } = {}) {
+export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0, bare = 0, edge = null } = {}) {
   if (to - from < 1 || power < 0.01) return;
   const pts = way.cut(from, to), hot = color.map((c) => c + (255 - c) * 0.72);
   x.save(); x.lineCap = x.lineJoin = 'round';
@@ -41,6 +41,7 @@ export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, 
   if (lit - from > 1) for (const [w, a] of [[width * 7, 0.035], [width * 4.4, 0.055], [width * 2.6, 0.12]]) line(x, bare ? way.cut(from, lit) : pts, rgba(color, a * power), w);
   x.lineCap = 'round';
   x.globalCompositeOperation = 'source-over';
+  if (edge && to > lit + 1) line(x, way.cut(Math.max(from, lit), to), rgba(edge, 0.7 * power), width + 2.4);
   line(x, pts, rgba(color.map((c) => c * 0.86), power), width);
   line(x, pts, rgba(hot, 0.85 * power), width * 0.36);
   if (head > 0.01) {
