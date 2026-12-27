@@ -1,0 +1,4 @@
+FAIL  ride bar, every view  1971 ms  focus overview: the bar moved as it split; 1 did not load, first net::ERR_CERT_VERIFIER_CHANGED https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":3075,"results":[{"name":"ride bar, every view","device":"pixel6","ok":false,"ms":1971,"why":"focus overview: the bar moved as it split; 1 did not load, first net::ERR_CERT_VERIFIER_CHANGED https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap","errors":[]}]}
+(node:2646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
