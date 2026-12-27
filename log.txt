@@ -1,0 +1,4 @@
+FAIL  any file of the lifting page lost once: it comes up, and Start starts  280001 ms  no end after 280 s; 1 did not load, first 404 http://127.0.0.1:34689/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":288576,"results":[{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"pixel6","ok":false,"ms":280001,"why":"no end after 280 s; 1 did not load, first 404 http://127.0.0.1:34689/favicon.ico","errors":[]}]}
+(node:2719) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
