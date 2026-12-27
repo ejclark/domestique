@@ -1,0 +1,6 @@
+pass  coach strip keeps every view clear (vo2, group)  29875 ms
+pass  coach strip keeps every view clear (steady, group)  28942 ms
+pass  coach strip keeps every view clear (vo2)  20792 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":38405,"results":[{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":29875,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":28942,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":20792,"detail":{"checked":18}}]}
+(node:2892) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
