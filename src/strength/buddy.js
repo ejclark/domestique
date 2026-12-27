@@ -131,6 +131,7 @@ export class Buddy {
     this.wantReps = false; // a number now is how many were done
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
+    this.owed = false; // and the page loaded again before that was answered
     this.lastKept = ''; // the number nobody gave, as it was said (leftAt)
     this.askedCount = false; // and it was for a count of reps
     this.inAll = false; // asked a second time, in words with one meaning (twoWays): 'soon', then 'asked'
@@ -248,6 +249,8 @@ export class Buddy {
   again(paused = null, calm = false, brief = null) {
     this.calm = calm || Boolean(paused);
     const s = this.session;
+    this.owed = s.quick; // "did you get them all?": once it hears
+    if (s.stillFrom !== null) return this.stillAgain(paused, brief);
     if (s.phase === 'checkin') return this.events([{ type: 'ask-last', step: s.step }]);
     if (s.phase === 'set') {
       this.events([{ type: 'go', step: s.step }]);
@@ -266,6 +269,18 @@ export class Buddy {
       return this.cue(() => (brief.gate ? `Updated. ${W.READY}` : 'Updated. Your rest is still running.'));
     }
     this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() })} ${W.READY}`, { ahead: true });
+  }
+
+  /** The page only loaded again, and the workout stood still before: it still does, and says how to go on. */
+  stillAgain(paused, brief) {
+    const s = this.session;
+    if (s.phase === 'set') this.events([{ type: 'go', step: s.step }]);
+    else if (s.phase === 'checkin') this.events([{ type: 'ask-last', step: s.step }]);
+    else this.events([{ type: 'rest-start', step: s.step, next: s.next, sec: s.restSec, ask: false, move: true }]);
+    for (const r of s.log) this.seen.add(r.ex); // set up already
+    if (s.phase === 'rest' && brief) this.rest.gate = brief.gate;
+    this.paused = paused;
+    this.events([{ type: 'still', step: s.step, asked: s.asked }]);
   }
 
   /** Session events (session.js), after the page has chimed and buzzed them. @param {object[]} evs */
@@ -479,6 +494,10 @@ export class Buddy {
   mic(s) {
     this.deaf.mic(s, this.now());
     this.canHear = !this.deaf.why && (s === 'listening' || (this.canHear && s === 'offline'));
+    if (this.canHear && this.owed) { // asked as the page went, or never
+      this.owed = false;
+      if (this.rest) this.rushed();
+    }
     if (s === 'listening') return;
     if (['blocked', 'no-mic', 'unsupported'].includes(s)) {
       if (this.rest) this.rest.gate = false; // nobody can say ready to a dead microphone

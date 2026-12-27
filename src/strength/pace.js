@@ -76,9 +76,10 @@ export class Pace {
     this.show(this.promise);
   }
 
-  /** Put a finish time on screen, if it is far enough from the one there. */
-  show(t) {
+  /** Put a finish time on screen, if it is far enough from the one there, or the minute it names is over. */
+  show(t, now = -Infinity) {
     if (Math.abs(t - this.shown) >= MOVE_MS) this.shown = toMinute(t);
+    else if (now - this.shown >= 60000) this.shown += MOVE_MS; // by no less than it ever moves
   }
 
   /** Look at where the workout is; learns from each stretch as it ends. */
@@ -93,7 +94,7 @@ export class Pace {
       else this.at = null;
     }
     const v = this.finish(session, now);
-    this.show(v);
+    this.show(v, now);
     if (phase !== 'rest') this.up = null;
   }
 
