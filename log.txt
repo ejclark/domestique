@@ -1,0 +1,5 @@
+FAIL  the 3D lifter stands soon on a slow phone, whatever day is picked  22764 ms  he stands after 22.3 s, the limit is 20.0 s
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":23608,"results":[{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"pixel6","ok":false,"ms":22764,"why":"he stands after 22.3 s, the limit is 20.0 s","errors":[]}]}
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
