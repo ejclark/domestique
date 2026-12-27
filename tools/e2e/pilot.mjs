@@ -23,6 +23,9 @@ const clean = async (p) => {
   check(!outside.length, `it asked ${outside[0]} for something`);
 };
 
+/** Where a rehearsal that got stuck stands. */
+const STOOD = `(() => { const $ = (id) => document.getElementById(id); return [location.hash, ...['pick', 'live', 'summary', 'still', 'sure', 'tech', 'ask-box'].filter((id) => !$(id).hidden), JSON.stringify($('live').dataset), $('clock').textContent, $('foot').textContent, $('steps').textContent, speechSynthesis.speaking ? 'still speaking' : ''].join(' ').slice(0, 700); })()`;
+
 export const liftScenario = {
   name: 'a whole lift, closed midway',
   long: true,
@@ -37,7 +40,7 @@ export const liftScenario = {
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
     const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`); // the marks along the top, one a set
-    check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done: ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
+    check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done (${await p.evaluate(STOOD)}${one.over ? ', the workout left the screen' : one.timedOut ? ', half an hour on' : ''}): ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 
     await open(p, `${page}?back`, ready); // the phone closed the page, with no warning

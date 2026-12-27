@@ -3,7 +3,7 @@
  * shows, and the way on is the same button with or without an answer. By tap here, by voice through the coach (buddy.js), and
  * both write the same answer. A set that ended too soon and never got its count is asked about first ("Bench press, set 1: 10?"). The answers stay on this phone (body-log.js).
  */
-import { HARD, rateHard } from '../body-log.js';
+import { HARD, rateHard, readBody } from '../body-log.js';
 import { finishView, nextWorkout } from './view.js';
 import { climbSvg } from './scene.js';
 import { likely } from '../buddy-asks.js';
@@ -135,7 +135,7 @@ export function wireFinish({ storage, rows, store, hosts }) {
      *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; first: what to say before an answer, null when nobody listens
      */
     async show(w) {
-      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, first: w.first ?? null, list: null, w };
+      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: readBody(storage).hard.find((e) => e.at === w.at)?.n ?? null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, first: w.first ?? null, list: null, w };
       const mine = shown, { climb, next } = hosts;
       climb.hidden = true;
       climb.innerHTML = '';
