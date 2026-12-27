@@ -1,0 +1,13 @@
+pass  the microphone on, off or gone: nothing on the lifting page moves #1  127731 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #2  114956 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #3  124520 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #4  123452 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #5  126136 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #6  125910 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #7  70380 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #8  63472 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #9  61677 ms  {"flips":18}
+pass  the microphone on, off or gone: nothing on the lifting page moves #10  61704 ms  {"flips":18}
+0 of 10 went wrong
+(node:2722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
