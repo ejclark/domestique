@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop,phone",
+  "--walk",
+  "finish,weeks-in,first-voice,first-touch"
+ ],
+ "code": 0,
+ "seconds": 98
+}
