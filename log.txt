@@ -1,0 +1,4 @@
+FAIL  every lifting screen at its own address: Back, refresh, links, a second tab  12351 ms  the arrow: wanted no hash and pick, got {"hash":"#workout","seen":"live","card":"","screen":"set","clock":"0:43","log":0,"saved":1}; 2 did not load, first 404 http://127.0.0.1:44151/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":13274,"results":[{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":false,"ms":12351,"why":"the arrow: wanted no hash and pick, got {\"hash\":\"#workout\",\"seen\":\"live\",\"card\":\"\",\"screen\":\"set\",\"clock\":\"0:43\",\"log\":0,\"saved\":1}; 2 did not load, first 404 http://127.0.0.1:44151/favicon.ico","errors":[]}]}
+(node:3072) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
