@@ -1,0 +1,5 @@
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  41414 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  44322 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":53172,"results":[{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":41414,"detail":{"looked":37,"sizes":7,"most":11}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":44322,"detail":{"looked":41,"sizes":7,"most":12}}]}
+(node:2606) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
