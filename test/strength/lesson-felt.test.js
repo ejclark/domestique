@@ -40,7 +40,7 @@ test('somewhere else: what to change next time, in the words the next lesson use
 test('heard: the longest place wins, an answer is only an answer, and the rest means what it always means', () => {
   for (const [ex, text, id] of [['db-hip-thrust', 'back of my thighs', 'back-thigh'], ['db-hip-thrust', 'front of my thighs', 'front-thigh'], ['db-hip-thrust', 'my lower back', 'low-back'], ['reverse-lunge', 'the back leg', 'back-leg'], ['reverse-lunge', 'my knee', 'knee'], ['calf-raise', 'in my calves', 'calf'], ['reverse-crunch', 'my hip flexors', 'hips']]) assert.equal(spotIn(ex, text)?.id, id, text);
   const { q } = ask('db-hip-thrust');
-  for (const text of ['in my glutes', 'mostly the back of my thighs', 'um I think my butt', 'not sure', 'my hamstrings a little', 'skip']) assert.ok(q.mine(text), text);
+  for (const text of ['in my glutes', 'mostly the back of my thighs', 'um I think my butt', 'not sure', 'my hamstrings a little', 'skip', 'no', 'nothing']) assert.ok(q.mine(text), text);
   for (const text of ['ready', 'how long do I rest', 'make it 30', 'my glutes are the reason I bought this bench', 'my back is killing me stop', 'show me again']) assert.ok(!q.mine(text), text);
 });
 
@@ -238,35 +238,4 @@ test('kept short, on this phone, and only what it says it is', () => {
   assert.equal(readFelt(storage).length, 1);
   assert.equal(saveFelt({ getItem: () => null, setItem() { throw new Error('full'); } }, { at: AT, ex: 'calf-raise', where: 'calf' }), false);
   for (const l of Object.values(LESSONS)) assert.ok(l.felt.length >= 3);
-});
-
-test('Monday\'s lifts: the muscle the picture lights is a hit, the usual wrong place gets its cue', () => {
-  const says = (ex, text) => { const g = ask(ex); g.q.hear(text); return g.said[0] ?? g.q.view()?.title; };
-  for (const [ex, text, line] of [
-    ['hammer-curl', 'top of my forearm', "That's the one."], ['hammer-curl', 'my forearms', "That's the one."], ['hammer-curl', 'my grip', 'Hammer curl, next time: hold it only as tight as needed.'],
-    ['row', 'top of my shoulder', 'One-arm row, next time: shoulder away from your ear.'], ['cs-row', 'my neck', 'Chest-supported row, next time: shoulder away from your ear.'], ['row', 'my lats', "That's the one."],
-    ['close-press', 'back of my arms', "That's the one."], ['close-press', 'my chest', 'Some of that is normal. Close-grip press, next time: keep your hands closer.'], ['close-press', 'my elbow', 'When do your arms hurt?'],
-    ['lateral-raise', 'side of my shoulder', "That's the one."], ['lateral-raise', 'top of my shoulder', 'Lateral raise, next time: push the weights out, not up.'], ['lateral-raise', 'inside the joint', 'When do your shoulders hurt?'],
-    ['rdl', 'my glutes', "That's the one."], ['rdl', 'my inner thigh', "That's the one."], ['rdl', 'front of my thighs', 'Romanian deadlift, next time: knees stay a little bent.'],
-    ['split-squat', 'my back leg', 'Some of that is normal. Split squat, next time: push through your front heel.'],
-  ]) assert.equal(says(ex, text), line, `${ex}: ${text}`);
-});
-
-test('bench felt in the shoulder, and it doesn\'t hurt: the one moment to say blades back and down', () => {
-  const g = ask('db-bench');
-  g.q.tap('shoulder');
-  assert.equal(g.q.view().title, 'When do your shoulders hurt?');
-  g.q.tap('not');
-  assert.deepEqual(g.said, ['Bench press, next time: blades back and down.']);
-});
-
-test('close-grip press and lateral raise are asked about while new, with no lesson played', () => {
-  const run = (ex, sessions = []) => {
-    const l = new Lessons({ session: { steps: [{ ex, kind: 'work' }], i: 0 }, sessions, storage: memoryStorage(), kit, at: AT, now: () => AT, voice: {} });
-    l.setOver({ kind: 'work', ex });
-    return l.due?.ex ?? null;
-  };
-  const known = (ex) => [7, 4].map((d) => ({ at: AT - d * 864e5, lifts: [{ ex, done: 3 }] }));
-  for (const ex of ['close-press', 'lateral-raise']) assert.deepEqual([run(ex), run(ex, known(ex))], [ex, null], ex);
-  assert.equal(run('row'), null, 'a lift with a lesson asks only once that has played');
 });

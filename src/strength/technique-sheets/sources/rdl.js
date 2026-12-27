@@ -70,11 +70,6 @@ export default {
     url: 'https://journal.iusca.org/index.php/Journal/article/view/284',
     says: '33 untrained young women, 10 weeks, 3 days a week. Leg press with stiff-leg deadlift grew the glutes 6.0 percent; the same plus barbell hip thrusts, 9.3 percent. The added lift was also added work. Abstract only; hamstrings not reported there.',
   },
-  'adductor-hip': {
-    who: 'Takizawa et al. 2018, Annals of Physical and Rehabilitation Medicine: the big inner thigh muscle at the hip', kind: 'load',
-    url: 'https://www.em-consulte.com/article/1227985/adductor-magnus-is-just-as-much-an-antigravity-mus',
-    says: 'A conference abstract. Ten healthy young men, squats with no weight, hip effort worked out with a model. Upright, the buttock and the big inner thigh muscle did much more than the hamstrings; leaning forward, two of the hamstrings joined in. A squat, not a hinge.',
-  },
   'deadlift-bar-drift': {
     who: 'Hancock et al. 2012, International Journal of Exercise Science: bar position in the deadlift', kind: 'motion',
     url: 'https://lonkilgore.com/journal/V26_Hancock_IJES_2012.pdf',

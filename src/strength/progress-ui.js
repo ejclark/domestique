@@ -4,11 +4,13 @@
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
 import { progressView, progressRow, dayOf, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { anyNotCounted, drawLast } from './not-counted-ui.js';
 import { readBody, saveTape, tapeFault } from './body-log.js';
 import { sourceFor } from './sources.js';
 import { weightText } from './words.js';
 import { EASE_WEEKS, buildWeek, isEased } from './build-up.js';
 import { tapeSvg } from './body-map.js';
+import { go, here, leave, onPlace, stateHere } from './places.js';
 
 export const HASH = '#progress';
 /** Measuring, over the progress screen: an address of its own too, so the phone's Back goes back to progress. */
@@ -91,15 +93,14 @@ const HOW = (from) => [
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
 ];
 
-/** @param {{store: import('./store.js').StrengthStore, rows: object|null, storage: Storage, canOpen: () => boolean}} o */
-export function wireProgress({ store, rows, storage, canOpen }) {
-  let pushed = false; // opened here, so Close can go back the way it came
-  let stepped = false; // the same for measuring, over it
-  let toPlan = false; // closing to change the plan: its settings come into view
+/** @param {{store: import('./store.js').StrengthStore, rows: object|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}} o notCounted: a lift isn't to count, or is after all */
+export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   let turn = 0;
 
   /** The row on the start screen: there once a workout is saved. */
-  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; };
+  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; if (!line) onlyThose(); };
+  /** No workout that counts so far, but one that was left out: the way to count it after all is still there. */
+  const onlyThose = async () => { if (anyNotCounted(await rows?.all().catch(() => []) ?? []) && !store.sessions.length) { $('progress-row').hidden = false; $('progress-sub').textContent = 'None counted so far'; } };
 
   async function drawSheet() {
     const mine = ++turn;
@@ -108,13 +109,14 @@ export function wireProgress({ store, rows, storage, canOpen }) {
       kept = (await rows?.all()) ?? [];
     } catch { /* storage blocked: what the page's own value holds still shows */ }
     if (mine !== turn) return; // drawn again meanwhile
-    const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.sessions.find((s) => s.at === r.at), ...r })); // finished a moment ago, its row not written yet
+    const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.data.sessions.find((s) => s.at === r.at), ...r })); // finished a moment ago, its row not written yet
     const now = Date.now();
     const v = progressView({ rows: [...waiting.filter((r) => !kept.some((k) => k.at === r.at)), ...kept], sessions: store.sessions, days: store.data.days, body: readBody(storage), now, keeps: Boolean(rows) });
     const light = isEased(store.data) && buildWeek({ ...store.data, now }) <= EASE_WEEKS; // fewer sets on purpose: nothing is short
     drawAnswer(v);
     drawWork(v);
     drawMore(v, light);
+    drawLast($('progress-last'), kept, async (id, on) => await notCounted(id, on) && (await drawSheet(), true));
     $('progress-why').replaceChildren(...HOW(v.from).map((t) => el('li', { textContent: t })));
     for (const part of ['arm', 'chest']) $(`tape-${part}-last`).textContent = v.tape[part] ? `Last: ${v.tape[part].last} in, ${dayWords(v.tape[part].to)}` : 'Your first one';
     drawSave();
@@ -131,7 +133,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     const w = v.workouts;
     const plan = w.plan && el('p', { className: 'st-pg-plan' }, w.plan);
     const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
-    change?.addEventListener('click', () => { if ($('settings-panel').hidden) $('settings-row').click(); toPlan = true; close(); });
+    change?.addEventListener('click', () => go('#settings'));
     const during = w.now >= 0 && w.now < w.weeks.length;
     $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
       el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), ` of ${w.goal} to reach`),
@@ -181,7 +183,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
   function face(measure) {
     if (measuring() === measure) return;
     $('tape-form').hidden = !measure;
-    for (const id of ['progress-body', 'progress-work', 'tape-box', 'progress-lifts', 'progress-more', 'progress-how']) $(id).hidden = measure;
+    for (const id of ['progress-body', 'progress-work', 'tape-box', 'progress-lifts', 'progress-more', 'progress-last', 'progress-how']) $(id).hidden = measure;
     $('progress-title').textContent = measure ? 'Measure' : 'Your progress';
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {
@@ -205,56 +207,33 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     return drawSheet();
   }
   function hide() {
-    pushed = false;
     if ($('progress-sheet').hidden) return;
     face(false);
     $('progress-sheet').hidden = true;
+    if (here()) return; // on to another screen, which shows itself
     $('pick').hidden = false;
     draw();
-    if (toPlan) $('settings-row').scrollIntoView?.({ block: 'start' });
-    toPlan = false;
   }
 
   /** What the address says, shown. @returns {Promise<void>|undefined} */
   function look() {
-    if (!globalThis.location) return;
-    const measure = location.hash === MEASURE;
-    if (!measure) stepped = false;
-    if (!measure && location.hash !== HASH) return hide();
+    const measure = here() === MEASURE;
+    if (!measure && here() !== HASH) return hide();
     const drawn = $('progress-sheet').hidden ? show() : drawSheet(); // up already: the saved rows may only now be in (main.js)
     if (!$('progress-sheet').hidden) face(measure); // hidden still: a workout is on
     return drawn;
   }
-  function open() {
-    if (!globalThis.location || location.hash === HASH) return show();
-    pushed = true;
-    location.hash = HASH; // hashchange shows it
-  }
-  function measure() {
-    if (!globalThis.location) return face(true);
-    stepped = true;
-    location.hash = MEASURE;
-  }
-  /** From measuring to progress. */
-  function back() {
-    if (!globalThis.location) return face(false);
-    if (stepped) { stepped = false; history.back(); return; }
-    globalThis.history?.replaceState?.(null, '', HASH);
-    look();
-  }
-  function close() {
-    if (pushed) { pushed = false; history.back(); return; } // hashchange hides it
-    globalThis.history?.replaceState?.(null, '', `${location.pathname}${location.search}`);
-    hide();
-  }
+  const open = () => go(HASH);
+  /** From measuring to progress, also for someone who came straight to measuring. */
+  const back = () => (stateHere()?.inside ? leave() : go(HASH, { replace: true }));
 
   $('progress-row').addEventListener('click', open);
-  $('progress-close').addEventListener('click', () => (measuring() ? back() : close()));
-  $('tape-open').addEventListener('click', measure);
+  $('progress-close').addEventListener('click', () => (measuring() ? back() : leave()));
+  $('tape-open').addEventListener('click', () => go(MEASURE));
   $('tape-save').addEventListener('click', save);
   $('tape-day').addEventListener('change', drawSave);
   $('tape-form').addEventListener('submit', (e) => { e.preventDefault(); save(); });
-  globalThis.addEventListener?.('hashchange', look);
+  onPlace(look);
   /** Lifts came in from another device while it was open. */
   const refresh = () => { if (!$('progress-sheet').hidden) drawSheet(); };
   return { draw, open, look, refresh };

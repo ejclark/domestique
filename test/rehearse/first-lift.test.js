@@ -14,6 +14,8 @@ const of = (sets, saved, more = {}) => faults({ sets, saved, stuck: false, error
 
 test('a right record is clean, and each way of being wrong is seen', () => {
   assert.deepEqual(of([did()], [kept()]), []);
+  assert.deepEqual(of([did({ lift: 'Squat' })], [kept({ ex: 'bodyweight-squat', name: 'Bodyweight squat' })]), [], 'the screen says its short name, the record its full one');
+  assert.deepEqual(of([did({ lift: 'Squat' })], [kept({ ex: 'db-bench', name: 'Dumbbell bench press' })]), ['lost', 'kept'], 'and another lift is not it');
   assert.deepEqual(of([did({ did: 3 })], [kept()]), ['kept'], 'reps he did not do');
   assert.deepEqual(of([did({ lb: 15 })], [kept()]), ['kept'], 'a weight he did not hold');
   assert.deepEqual(of([did()], []), ['lost'], 'a set gone');
@@ -40,8 +42,8 @@ test('weights nobody says how to put down, a silent change of arm and a second c
   const said = press('Weights to your chest. Knees up, sit up.', 150);
   assert.deepEqual(kinds([...said.slice(0, 3), { s: 53, who: 'SCREEN', came: ["Set 1 of 3 · that's 10 · Knees up, sit up"], is: 'set' }, ...said.slice(3)]), [], 'the second half of the way down is not a second last rep');
   const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm, start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
-  assert.deepEqual(kinds(row('10.', 12)), ['arm', 'arm']);
-  assert.deepEqual(kinds(row('Set it down. Now your left arm.', 20)), []);
+  assert.deepEqual(kinds(row('10.', 2)), ['arm', 'arm']);
+  assert.deepEqual(kinds(row('Left arm.', 5)), []);
 });
 
 test('a made-up lifter does the reps the set asks for, not the count it shows: "0 / 13 reps" is 13', () => {

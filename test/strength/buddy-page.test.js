@@ -61,12 +61,12 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
   startWell(mock);
-  await advance(19000);
+  await advance(24000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Check the plates are locked\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
+  assert.equal(text('buddy-state'), 'Say “ready” “wait” “back” “note”', 'the words that always work, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
@@ -78,7 +78,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
 
 test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
   /** A heavier warm-up waits for "I'm ready"; with rest left that only says the weights are set, and the button then skips the rest. */
-  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Skip rest') { await advance(750); $('skip').click(); } };
+  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Ready') { await advance(750); $('skip').click(); } };
   await advance(9000);
   await on(); // warm-up 1
   await advance(9000);

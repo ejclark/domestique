@@ -9,8 +9,9 @@ import { warmTo, warmWeight } from './planner.js';
 import { followSet, found, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
-import { isOffDay, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
+import { askedBack, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
+import { tried } from './step-back.js';
 
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
@@ -25,8 +26,33 @@ const MORE_MS = 5000;
 
 /** Methods of Buddy; `this` is the buddy. */
 export const commands = {
-  /** @returns {boolean} false: it isn't a command at this moment, so it is talk */
+  /** What they said or tapped, done, with a way back from it (step-back.js). @returns {boolean} false: it isn't a command at this moment, so it is talk */
   command(cmd, text) {
+    if (cmd.type === 'back' || cmd.type === 'undo') return this.back(cmd.type);
+    return tried(this.session, () => this.does(cmd, text));
+  },
+
+  /** "Back": the last thing undone, whatever it was. "I wasn't done" goes on back to that set. @param {'back'|'undo'} [type] */
+  back(type = 'back') {
+    if (type === 'back' && this.teach('view:back')) return true; // he had turned the lifter: that goes back first, not the set
+    const s = this.session;
+    const t = this.now();
+    if (type === 'undo' && (s.phase === 'set' || !s.log.length)) return false;
+    if (this.confirm || this.ending) { // a question was up: that is the last thing
+      Object.assign(this, { confirm: null, ending: 0 });
+    }
+    if (s.stillFrom !== null && s.asked) return this.play(s.carryOn(t)), true; // paused: that was the last thing
+    let evs = s.back(t);
+    for (let k = 0; type === 'undo' && k < 6 && !s.dropped && s.phase !== 'set' && !evs.some((e) => e.type === 'lift-back') && s.log.length; k += 1) evs = s.back(t);
+    if (!evs.length) return type === 'back' && (this.leave() || (this.reply('Nothing to undo yet.', { passing: true }), true));
+    Object.assign(this, { fewer: false, inAll: false, hurried: false, wantReps: false, wantUnit: null });
+    this.play(evs);
+    this.log.add('back', { to: evs[0].type, sets: s.log.length });
+    this.log.sets(s.log);
+    return true;
+  },
+
+  does(cmd, text) {
     const t = this.now();
     const s = this.session;
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
@@ -107,7 +133,7 @@ export const commands = {
         return true;
       case 'more':
         if (s.phase === 'rest') this.play(s.addRest(30, t));
-        else this.reply('Okay.');
+        else this.reply({ held: '10 more seconds.', slower: 'Slower.' }[s.phase === 'set' && s.stillFrom === null && this.count('wait')] ?? 'Okay.', { passing: true }); // before the first rep and between two arms it has more time; while it counts, it counts slower
         return true;
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
@@ -129,14 +155,23 @@ export const commands = {
       case 'slower':
       case 'faster':
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
+      case 'view': // the picture is the answer
+        return this.teach(`view:${cmd.view}`);
       case 'show':
-        return this.teach('show');
+      case 'step1':
+      case 'step2':
+      case 'step3':
+      case 'avoid':
+      case 'that':
+        return this.teach(cmd.type);
       case 'fixset':
       case 'options':
+      case 'words':
         return this.teach(cmd.type);
       case 'more-on-it': {
         const more = teachingFor((s.phase === 'rest' ? s.next : s.step).ex)?.more;
         if (!more) return false;
+        this.teach('that'); // and it is shown once more, while they rest
         this.reply(more);
         return true;
       }
@@ -225,10 +260,6 @@ export const commands = {
         if (s.phase === 'ready') this.reply(W.READY);
         else this.play(s.pause(t));
         return true;
-      case 'undo':
-        if (s.phase === 'set' || !s.log.length) return false;
-        this.play(s.undo(t));
-        return true;
       case 'finish':
         this.askEnd();
         this.reply(ENDING_LINE);
@@ -279,11 +310,13 @@ export const commands = {
 
   /**
    * "I wasn't done", a rep or two more, and to "How many did you get?" a small number: one more, one in all, or one left? Only
-   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left).
+   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left). The same when the
+   * count had got far past that number: "no" and then "two" after nine reps is what was left (chaos seed 310074 kept 2).
    */
   twoWays(n) {
     const s = this.session;
-    return Boolean(!this.inAll && s.phase !== 'set' && this.wantReps && this.askedCount && this.backIn === s.i && n * 2 < (this.lastWork()?.reps ?? 0));
+    if (this.inAll || s.phase === 'set' || !this.wantReps || n * 2 >= (this.lastWork()?.reps ?? 0)) return false;
+    return (this.askedCount && this.backIn === s.i) || ((this.askedCount || this.fewer) && s.quick && s.got >= n + 4);
   },
 
   /**
@@ -296,7 +329,7 @@ export const commands = {
     const n = this.checking ? parseHeard(text) : null;
     if (!this.check.asks && parseHeard(text)?.type === 'weight') return false; // on any later day "bench 40" is a weight for today (weightTo), with its limits
     const number = this.checking ? usualNumber(text) : null;
-    const said = usualIn(text) ?? (number ? { 'db-bench': number } : null); // a bare number: the one everybody knows
+    const said = usualIn(text) ?? (number ? { [this.usualOf ?? 'db-bench']: number } : null); // a bare number: the lift they just named, or the one everybody knows
     if (said) {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
       this.usual = { ...this.usual, ...told };
@@ -314,6 +347,12 @@ export const commands = {
       return true;
     }
     if (!this.checking) return false;
+    const lift = liftOnly(text);
+    if (lift) { // half an answer: ask for the other half, or they talk to a wall (Eric, Dec 26: three times)
+      this.usualOf = lift;
+      return this.reply('How many pounds?', { asks: true }), true;
+    }
+    if (askedBack(text)) return this.reply(W.CHECK_LINE, { asks: true }), true;
     const light = startsLight(text);
     const over = light || ['ready', 'skip', 'no', 'same'].includes(n?.type);
     if ((this.usual || this.check.picking?.()) && (over || thatsAll(text))) return this.usualDone(), true;
@@ -416,6 +455,18 @@ export const commands = {
     return true;
   },
 
+  /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param {number} more over 4 */
+  hadMore(more) {
+    const k = this.session.log.findLastIndex((r) => r.kind === 'work');
+    this.session.fix(k, { rir: 4 });
+    const row = this.session.log[k];
+    row.more = more;
+    this.tank = null;
+    this.log.sets(this.session.log);
+    const comes = this.session.steps.slice(this.session.i + 1).some((x) => x.ex === row.ex && x.kind === 'work');
+    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true })) || `${more} more. Heavier next time.`);
+  },
+
   /** Say a limit's question, if there is one. @returns {boolean} there was */
   limitSays(line) {
     if (line) this.reply(line);
@@ -431,11 +482,14 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, gear: withGear = true } = {}) {
+  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, sure = false, gear: withGear = true } = {}) {
     const row = this.lastWork();
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
-    const { to, why, code, could, by } = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
+    const may = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
+    const { why, code, could, by } = may;
+    const day = sure && may.to == null && code === 'plan' && !this.session.raised.has(row.ex); // sure: how many they had left says so, whatever day it is
+    const to = day ? could : may.to;
     this.log.add('weight', { lift: row.name, dir, from: row.weight, to, why: to == null ? why : null });
     const go = (lb) => {
       if (dir === 'heavier') this.raised.add(row.ex);
@@ -446,7 +500,7 @@ export const commands = {
       return aim;
     };
     const up = dir === 'heavier' ? to ?? could : null;
-    const limit = up != null && this.limits.ask({ ex: row.ex, to: up, row, no: to == null ? { code, by } : null, apply: (lb) => void go(lb) });
+    const limit = up != null && !day && this.limits.ask({ ex: row.ex, to: up, row, no: to == null ? { code, by } : null, apply: (lb) => void go(lb) });
     if (limit) return limit;
     if (to == null) return dir === 'lighter' ? said || null : `Staying at ${load(row.weight)}: ${why}.`;
     const aim = go(to);

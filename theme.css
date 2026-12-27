@@ -53,9 +53,7 @@
   --cadence: #c8d3e6;
   --mark-lime: #c6ff3d;
   --mark-cyan: #22d3ee;
-  --wire: #ff4fbe; /* the technique's light in a rest (lift-rest.css, src/strength/rest-wire.js) */
-  --wire-lit: #ff99d9;
-  --cue: #62dcf0; /* a set's one technique cue (src/strength/set-ring.js) */
+  --cue: #62dcf0; /* "do this": a step in a rest (lift-rest.css, src/strength/rest-wire.js), the one cue in a set (src/strength/set-ring.js) */
   --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
   --icon-bolt: #ffe680;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -105,8 +103,6 @@
   --cadence: #3e4a63;
   --mark-lime: #3a6e00;
   --mark-cyan: #006f84;
-  --wire: #b8147f;
-  --wire-lit: #9a0f6a;
   --cue: #006f84;
   --icon-heart: #d11a3a;
   --icon-bolt: #7d6a00;

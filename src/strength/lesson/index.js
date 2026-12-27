@@ -13,8 +13,6 @@ export const ON = [
   'db-hip-thrust', 'reverse-lunge', 'sl-rdl', 'reverse-crunch', 'calf-raise', 'calf-raise-bw',
   'db-bench', 'row', 'cs-row', 'curl', 'hammer-curl', 'split-squat', 'goblet-squat', 'rdl', 'leg-curl',
 ];
-/** Asked where they felt it while new, though nothing is taught: the words are ready (lines.js), no reader has read them yet. */
-export const FELT = ['close-press', 'lateral-raise'];
 /** It teaches by itself in this many workouts with the lift, and once more after this long away. Our own numbers. */
 export const TEACHES = 2;
 export const GAP_DAYS = 28;

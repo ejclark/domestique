@@ -4,7 +4,7 @@
  * picture can be trusted and says what every beginner in the judging round
  * was missing: set-up, how deep, the way up with its tempo, only the cues
  * that apply to each card, and a Don't card that names the fault and the
- * fix (and the looping demo shows the same working muscle). Geometry: limbs never stretch, hands and feet land where the pose
+ * fix. Geometry: limbs never stretch, hands and feet land where the pose
  * puts them, feet stand on the floor or the bench, and lift-specific
  * positions (bar over mid-foot, back knee near the floor, forearm upright).
  */
@@ -14,7 +14,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { cardOf, stepIndex, CARDS, CAP_LINES, CAP_CHARS, EM, FULL_H, PIC, safety, fullH, capLines, scene, cardSvg, caption, cueBox, describe, steps, title, wrap, poseOf, repPhase, cardsOf, farCard, jointsOf, toCard } from '../../src/strength/card.js';
 import { frontPart } from '../../src/strength/figure-views.js';
-import { PARTS, PALETTE, SEG, THICK, FLOOR, joints, partPoint } from '../../src/strength/figure.js';
+import { angledView } from '../../src/strength/angled.js';
+import { PARTS, PALETTE, SEG, THICK, FLOOR, joints, partPoint, worn } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
 
 const ids = Object.keys(MOVES).sort();
@@ -157,24 +158,21 @@ test('the Don\'t card names the fault in its title, says the fix in a few words,
   assert.ok(MOVES['db-bench'].cards.mistake.behind, 'the bench Don\'t ghosts the right spot behind the wrong path');
 });
 
-test('green marks only muscles the library says the lift works, never on the set-up', () => {
-  for (const id of ids) {
-    const ex = EXERCISES[id];
-    for (const m of MOVES[id].muscles) assert.ok([...ex.muscles, ...ex.also].includes(m), `${id}: ${m}`);
-    assert.ok(scene(MOVES[id], farCard(MOVES[id])).some((p) => p.c === 'work'), `${id} ${farCard(MOVES[id])} shows the working muscle`);
-    assert.ok(!scene(MOVES[id], 'setup').some((p) => ['work', 'lime'].includes(p.c)), `${id} set-up has no lime`);
-    if (MOVES[id].cards.finish) assert.ok(!scene(MOVES[id], 'finish').some((p) => ['work', 'lime'].includes(p.c)), `${id} finish has no lime`);
-  }
-});
-
-test('the looping demo shows the same working muscles as the still cards it passes through (calves, delts, arms, back)', () => {
-  const lime = (m, id, mode) => scene(m, id, { mode }).filter((p) => p.c === 'work');
+// The owner's rule for every figure, the flat one too: no color on a working muscle, ever, one even tone (LESSONS 198, 210).
+test('nothing colors a working muscle: at work he is the same figure as at rest', () => {
+  const PLAIN = ['body', 'far', 'bg', 'ghost', 'kit', 'panel', 'rule', 'none', 'mood', 'ink', 'sub', 'text']; // him, his clothes, his gear and the room
+  const speck = (p) => p.k === 'line' || p.k === 'text' || p.k === 'arrow' || (p.k === 'circle' && p.r <= 3); // where to go and how far: thin marks beside him, too small to be a patch
+  const patches = (list) => list.filter((p) => p.works || p.c === 'work' || (!PLAIN.includes(p.c) && !speck(p))).map((p) => `${p.k} in ${p.c}`);
   for (const id of ids) {
     const m = MOVES[id];
-    assert.equal(lime(m, 0, 'demo').length, lime(m, 'start', 'full').length, `${id}: demo at the start`);
-    assert.equal(lime(m, 1, 'demo').length, lime(m, farCard(m), 'full').length, `${id}: demo at the ${farCard(m)}`);
-    assert.equal(lime(m, farCard(m), 'demo').length, lime(m, farCard(m), 'full').length, `${id}: the still demo (reduced motion)`);
-    assert.ok(lime(m, 0.5, 'demo').length > 0, `${id}: mid-rep`);
+    for (const name of m.muscles) assert.ok([...EXERCISES[id].muscles, ...EXERCISES[id].also].includes(name), `${id}: ${name}`);
+    for (const mode of ['demo', 'still', 'full']) for (const at of [0, 0.25, 0.5, 0.75, 1, ...Object.keys(m.cards).filter((c) => c !== 'mistake')]) {
+      if (typeof at === 'number' && mode !== 'demo') continue;
+      const inside = scene(m, at, { mode }).filter((p) => !(p.k === 'circle' && p.c === 'none') && p.c !== 'cyan'); // cyan is the plan: arrows and rings, never on the body
+      assert.deepEqual(patches(inside), [], `${id} ${at} ${mode}`);
+    }
+    for (const at of [0, 0.5, 1]) assert.deepEqual(patches((angledView(m, at, { sec: 0.5 }) ?? []).filter((p) => p.c !== 'cyan')), [], `${id} from the feet, ${at}`);
+    for (const name of [...EXERCISES[id].muscles, ...EXERCISES[id].also]) assert.deepEqual(worn().muscle(jointsOf(m, 0.5), name, 'lime'), [], `${id}: ${name} asks for no paint`);
   }
 });
 

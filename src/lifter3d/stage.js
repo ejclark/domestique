@@ -62,7 +62,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     weight.set(want);
     // what always stands in the same place: the ends of the bench
     const out = (x, z) => { const t = bench.rotation.y, c = Math.cos(t), n = Math.sin(t); return [bench.position.x + x * c + z * n, bench.position.z - x * n + z * c]; }, across = [Math.sin(bench.rotation.y), Math.cos(bench.rotation.y)];
-    still = bench.visible ? [{ at: out(-0.222, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.8, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
+    still = bench.visible ? [{ at: out(BENCH.feet.seat[0], 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(BENCH.feet.back[0], 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
   };
   set({ bench: {} });
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
@@ -87,7 +87,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const mirrored = (yes) => { if (turned !== yes) bench.userData.mirrored?.(yes); turned = yes; };
   /** The canvas has another size from now on. */
   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
-  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
+  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
   const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null } = {}) => {
     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
     lifter.pose(solved);

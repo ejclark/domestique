@@ -30,21 +30,16 @@ export const STAYS = 0.11;
 /** A share under this only braces: it tightens and is never tinted. */
 export const TINTED = 0.4;
 
-/** How short each kind of muscle is in this pose, 0 stretched to 1 bunched up, on one side; a part named whole goes before its kind. */
+/** How short each kind of muscle is in this pose, 0 stretched to 1 bunched up, on one side. */
 export function shortness(rig, solved, s) {
   const J = solved.joints[s], o = sign(s), chest = qinv(solved.bones[rig.at.spine01].q), hips = qinv(solved.bones[rig.at.root].q);
   const [out, up, front] = turn(chest, unit(sub(J.elbow, J.shoulder))), arm = between([out, up, front], [0, -1, 0]), bend = between(sub(J.elbow, J.shoulder), sub(J.wrist, J.elbow));
   const thigh = turn(hips, unit(sub(J.knee, J.hip))), fold = between([0, thigh[1], thigh[2]], [0, -1, 0]) * (thigh[2] < 0 ? -1 : 1), knee = between(sub(J.knee, J.hip), sub(J.ankle, J.knee));
-  const toesUp = 90 - between(turn(solved.bones[rig.at[`foot.${s}`]].q, [0, 0, 1]), sub(J.knee, J.ankle));
   const flexed = clamp(bend / 125), raised = clamp(arm / 120);
   return {
     biceps: flexed, brachialis: flexed, brachioradialis: flexed, triceps: 1 - flexed, grip: 0.6,
-    chest: clamp((front * 0.8 - out * o * 0.55 + 0.55) / 1.3), delt: raised, lats: clamp(1.1 - arm / 140), traps: 0.4 + 0.4 * raised,
-    // an arm in front and one behind are as far from hanging: only which way it points tells the back of the shoulder from the front. In a row these two are long with the arm down in front and full with the elbow back
-    'delt-rear': 0.47 - 0.17 * front, 'traps-middle': 0.55 - 0.17 * front, cuff: 0.5, erectors: 0.5, abs: 0.5, obliques: 0.5,
-    glute: clamp(1 - fold / 110), quad: clamp(1 - knee / 125), adductors: 0.5,
-    // these three cross two joints, so both count: a hinge stretches the hamstrings though the knee stays still, and the ankle is what works the calf. The slopes follow a bone model's muscle lengths over five leg lifts (the legs study of Dec 26, `myo_sim`); where they start is ours
-    ham: clamp(0.35 + knee / 150 - fold / 130), 'quad-front': clamp(0.55 + fold / 200 - knee / 150), calf: clamp(0.45 - toesUp / 50 + knee / 250),
+    chest: clamp((front * 0.8 - out * o * 0.55 + 0.55) / 1.3), delt: raised, lats: clamp(1.1 - arm / 140), traps: 0.4 + 0.4 * raised, cuff: 0.5, erectors: 0.5, abs: 0.5, obliques: 0.5,
+    glute: clamp(1 - fold / 110), quad: clamp(1 - knee / 125), ham: clamp(knee / 120), adductors: 0.5, calf: 0.55,
   };
 }
 /**
@@ -60,7 +55,7 @@ export function effort(rig, solved, { share = {}, side = null, load = 0, levels 
     const short = shortness(rig, solved, s), works = !side || side === s;
     NAMES.forEach((name, n) => {
       const own = works ? share[name] ?? 0 : 0, told = levels[name], given = told?.[s] ?? (typeof told === 'number' ? told : null), i = (k * NAMES.length + n) * 4;
-      const tense = clamp(given ?? own * (own < TINTED ? 0.5 + 0.5 * load : load)), t = kind(name), g = short[name] ?? short[t] ?? 0.5;
+      const tense = clamp(given ?? own * (own < TINTED ? 0.5 + 0.5 * load : load)), t = kind(name), g = short[t] ?? 0.5;
       out[i] = own < TINTED ? 0 : (BELOW[name] ?? 1) * own ** 1.7 * TONE(clamp(given === null ? load : given / own));
       out[i] = Math.max(out[i], (BELOW[name] ?? 1) * STAYS * clamp(worked[name] ?? 0) ** 0.7);
       out[i + 1] = tense; out[i + 2] = (BELLY[t] ?? 0) * (0.45 * tense + 0.75 * g * Math.sqrt(tense)); out[i + 3] = 1 + 0.9 * g * tense;

@@ -71,7 +71,7 @@ test('Q: I stopped after a few sets. Does it say I finished, and are the lifts I
   assert.deepEqual([endWords({ setsDone: 3, setsTotal: 20 }, 'Incline and curls').sub, endWords({ setsDone: 12, setsTotal: 20 }, 'Incline and curls').sub, endWords({ setsDone: 3, setsTotal: 20 }).sub],
     ['3 of 20 sets done. Under half, so Incline and curls is still to do.', '12 of 20 sets done. The other 8 are skipped.', '3 of 20 sets done. The other 17 are skipped.']);
   const all = sum(log, 4);
-  assert.deepEqual([all.title, all.facts[0]], ['Test done', '4 sets']);
+  assert.deepEqual([all.title, all.facts[0]], ['Done for today', '4 sets'], 'one lift was skipped, so not the whole day');
   assert.equal(sum([], 6).title, 'Test, not started');
 });
 

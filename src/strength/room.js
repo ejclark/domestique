@@ -12,11 +12,13 @@
 import { normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
-import { UNWELL_ASK, danger, mayBeDanger, onlyHard, stuckWay } from './buddy-safety.js';
+import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, stuckWay } from './buddy-safety.js';
 import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
 import { aboutLife, aboutLifting, elsewhere, gymTalk, meantFor, namesLifting, only, surelyLifting, yesNo } from './plain-talk.js';
+import { unhappy } from './note.js';
+import { notCountedIn } from './not-counted.js';
 import { isPrivate } from './private.js';
 import { setMs } from './session.js';
 import { TO_WHOM } from './to-whom.js';
@@ -33,9 +35,13 @@ export const ASK_LINE = 'Was that for me?';
 const DUE_LINES = { done: 'Set done?', ready: 'Ready to go?' };
 /** With nobody else about, it can only have been for the coach: what isn't sure is what they meant. */
 const QUIET_LINES = { ...DUE_LINES, skip: 'Skip the rest?', skiplift: 'Drop that lift?', pause: 'Pause?', chat: 'Was that for me?' };
+/** "Back", in the middle of a set. */
+const BACK_LINE = 'Back to the rest?';
+/** This long into a set the first reps may be in (ms, our own number). */
+const BEGUN_MS = 15000;
 /** The question may have to wait for the line the coach is saying. */
 const UNSAID_MS = 12000;
-const ASKED = /^(Was that for me|Set done|Ready to go|Skip the rest|Drop that lift|Pause)\b.*\?$|(Was that you|Did something hurt)\?$/;
+const ASKED = /^(Was that for me|Set done|Ready to go|Skip the rest|Drop that lift|Pause|Back to the rest)\b.*\?$|(Was that you|Did something hurt)\?$/;
 /** A yes to that question: short, and nothing else in it. */
 const CLEAN_YES = /^((oh|uh|um|ok|okay|sorry) )?(yes|yeah|yep|yup|yes it (was|is)|(it|that) was|sure( was)?|mhm|uh huh|for you)( (it was|it is|that was|for you|coach|please|sir|maam|yes|yeah|yep|done|ready|im (done|ready)))?$/;
 /** To "Was that you?" and "Did something hurt?": whatever begins like a yes. */
@@ -74,6 +80,8 @@ export const HALF = 0.5;
 const GOT = /\b(only|just|got|did|could|managed|made|stopped)\b/;
 /** Says it is over, in so many words. */
 const SAYS_DONE = /\b(done|finished|through|complete)\b/;
+/** "Ready", and nothing else, to "anything hurting?": it is for the coach, and no answer (hurt-ask.js eager). */
+const SAYS_GO = /^(im |i am |ok |okay )*(ready|lets go|start)$/;
 /** "Put the weights down": a class says that too. */
 const BIDS = /^((good|great|okay|ok|and|now|alright) )*(put|set|drop|bring|rack)\b/;
 /** A line scoring this much sounds like that, said to a trainer (to-whom.js), and is asked about. Each question nobody takes up adds to it: this room's talk sounds like that. */
@@ -82,7 +90,7 @@ const NOBODYS = 0.7;
 /** Asking what comes next, whoever else is talking: about 1 in 200 of others' lines scores this, and all it does is say the next set. */
 const ASKS_NEXT = 1.3;
 /** What a wrong guess costs little: said again, shown, or a little more rest. */
-const LIGHT = ['again', 'repeat', 'show', 'options', 'fixset', 'more-on-it', 'known', 'gotit', 'recount', 'countoff', 'slower', 'faster', 'chat', 'down', 'same', 'more', 'closer', 'further', 'pounds', 'reps'];
+const LIGHT = ['again', 'repeat', 'show', 'options', 'fixset', 'more-on-it', 'known', 'gotit', 'recount', 'countoff', 'slower', 'faster', 'chat', 'down', 'same', 'more', 'closer', 'further', 'pounds', 'reps', 'view'];
 
 /** Said to nobody in particular unless something was asked: never wondered about. */
 const SETTLED = ['yes', 'no', 'quiet', 'done', 'number'];
@@ -184,7 +192,7 @@ export const room = {
     const coach = (cmd = null) => ({ to: 'coach', cmd });
     if (this.turn && (!busy || t - this.wordsAt < GOING_ON_MS || this.turn.texts.join(' ').split(' ').length <= 2)) return { ...coach(), unsure: Boolean(this.turn.unsure) };
     if (this.answering(text, t)) return coach(this.readsAs(text) ?? parseHeard(text));
-    if (this.hurt?.open && at === 'ready') return !busy && (danger(text) || sayHurt(normal(text)) || (sayGreat(normal(text)) && /^(no|nope|nah|nothing|im|i)\b/.test(normal(text)))) ? coach() : { to: 'other' }; // it takes any line for its answer
+    if (this.hurt?.open && at === 'ready') return !busy && (danger(text) || sayHurt(normal(text)) || (sayGreat(normal(text)) && /^(no|nope|nah|nothing|im|i)\b/.test(normal(text))) || SAYS_GO.test(normal(text))) ? coach() : { to: 'other' }; // it takes any line for its answer
     if (at === 'ready' && !busy && ((this.check?.asks && usualIn(text)) || isOffDay(text))) return coach();
     if (isFeedback(text) && (!busy || /^(\w+ ){0,7}(feedback|note)\b/.test(normal(text)))) return coach();
     if (this.mode === 'wrap') {
@@ -194,12 +202,17 @@ export const room = {
       return { to: busy || elsewhere(text) ? 'other' : 'ask' };
     }
     if (this.aboutPain(text) && (!busy || t - (this.spokeAt ?? -Infinity) < 2 * YES_MS)) return coach();
+    if (this.toldWhy(t) && isDialogue(text)) return coach(this.readsAs(text));
+    if (!busy && unhappy(text)) return coach();
     const cmd = this.readsAs(text);
+    if (cmd?.type === 'back' && this.turned()) return coach(cmd); // he had turned the lifter: only that goes back, so there is nothing to ask
+    if (cmd?.type === 'back' && at === 'set' && t - (this.session.setAt ?? this.setAt) > BEGUN_MS) return { to: 'ask', cmd, line: BACK_LINE }; // some reps are in: one word could be about the lift
     if (busy && (!cmd || cmd.type === 'again') && this.asksNext(text, t)) return coach({ type: 'again', plain: true });
     if (cmd) {
       const said = this.weigh(cmd, text, { t, busy, at });
       return said.to === 'other' && busy && !SETTLED.includes(cmd.type) && !this.tooSoon(cmd, text, t) && (at !== 'set' || cmd.type === 'again') && this.soundsLike('talk', text) ? { to: 'ask', cmd } : said;
     }
+    if (!busy && at !== 'set' && this.technique?.answer(text)) return coach(); // how a lift is done, and there is an answer
     const company = t - (this.otherAt ?? -Infinity) < COMPANY_MS;
     const question = ASKS.test(normal(text));
     const surely = !busy && surelyLifting(text) && !company;
@@ -279,7 +292,8 @@ export const room = {
     const wide = mayBeDanger(text, { lifting });
     if (wide || onlyHard(text) || this.readsAs(text)?.type === 'swap') return wide; // "something else instead"
     if (lifting && this.setIsDue(this.now(), HALF) && scoreOf(text, TO_WHOM.done) > Math.max(scoreOf(text, TO_WHOM.stuck), scoreOf(text, TO_WHOM.hurt))) return null; // "dropped them, that's it"
-    if (lifting && this.soundsLike('stuck', text)) return 'stuck';
+    if (aboutApp(text)) return null;
+    if (lifting && overThem(this.session.step.ex) && this.soundsLike('stuck', text)) return 'stuck';
     if (!this.soundsLike('hurt', text) || aboutLife(text)) return null;
     return /\b(head|dizz\w*|breath\w*|air|heart|chest|sick|black|spin\w*|see|seeing|vision|eyes|faint\w*|throat|light|blood|sugar|sweat\w*|stomach|pass|weird|funny)\b/.test(normal(text)) ? 'unwell' : 'pain';
   },
@@ -380,7 +394,7 @@ export const room = {
   /** The question that is still open. It belongs to its moment: with the set or the rest over, or another question asked, a "yes" is for something else. */
   wondering() {
     const w = this.wonder;
-    if (w && (w.when !== `${this.session.phase}${this.session.i}` || (this.askedAt ?? -Infinity) > w.t)) this.wonder = null;
+    if (w && (w.when !== `${this.session.phase}${this.session.i}` || ((this.askedAt ?? -Infinity) > w.t && !(this.askedFrom <= w.t && this.askedAt - this.askedFrom < 6000)))) this.wonder = null; // askedFrom: they spoke over a question that was already being said
     return this.wonder;
   },
 
@@ -460,6 +474,7 @@ export const room = {
       if (cmd?.type === 'done' && cmd.reps == null && n >= this.session.step.reps / 2 && n <= this.session.step.reps + FAR_OVER) cmd.reps = n; // "coach, twelve and they're racked"
       return { text: line, cmd, named: true };
     }
+    if (this.turn?.note && !['unwell'].includes(alarm(text, { lifting: false }))) return { text, cmd: null }; // a note is open: all of it is theirs until they say done
     const lifting = this.session.phase === 'set';
     const settled = this.settledBy(text, t);
     if (settled === 'no') return { act: 'not theirs' };
@@ -470,6 +485,7 @@ export const room = {
     if (risk && !(risk === 'stuck' && this.wonder && this.busy(t))) return { text, cmd: null }; // the plain words for it count at once, whoever is talking: stopping for a film costs a word, going on past pain costs more
     const maybe = risk ?? this.mayBeHurt(text);
     if (maybe) return this.askIfHurt(maybe, text, t, Boolean(mayBeDanger(text, { lifting })));
+    if (this.mode === 'wrap' && this.how?.not && notCountedIn(text) !== null) return { text, cmd: null }; // nobody says that to a friend
     const { to, cmd = null, line, unsure = false } = this.whoFor(text, t);
     if (!cmd && isPrivate(text) && !isFeedback(text) && this.turn?.kind !== 'feedback') return this.overheard(text, t), null; // whoever it was for: not asked about, kept or sent
     if (to === 'coach') {

@@ -4,6 +4,9 @@
  * from the clock's bar under the lit words to the very joint they name (../strength/rest-wire.js), so the camera brings that joint to the line's side.
  * Two slow rounds, then one plain rep at the lift's own speed in the set's own view, without a word. Then he stands ready until they go.
  *
+ * A step tapped or asked for (Eric, Dec 26: "see and target the individual steps ... or what to avoid"): the camera goes to it, it plays, and the walk goes on
+ * from there. After the steps stands AVOID, the lift's one mistake: he does it right, then lets it go wrong, then right again. It is never part of the walk by itself.
+ *
  * Data only here, and a clock: nothing draws, nothing loads three.js. live.js poses him and says where the joints are in the picture.
  *
  * A step: { say: the words, as the list has them (a test holds them to it), view: { round, up } (swing.js), at: where in the rep he waits, move: seconds to
@@ -83,17 +86,47 @@ export const ROUNDS = {
     { say: 'Stop near your shoulders', view: CURL, at: 1, move: 0, hold: 3.4, home: 1.8, spot: (s) => j(s, 'R', 'shoulder'), mark: gap, grow: 'hold' },
   ],
 };
+/** How far out his upper arm is, on the side it is drawn on: past the 45 degrees it should keep, which stay there as a guide. */
+const tooWide = ({ s, good }) => {
+  const S = j(good, 'R', 'shoulder'), ribs = unit(sub(good.joints.hips, good.joints.neck)), arm = unit(sub(j(good, 'R', 'elbow'), S)), way = unit(sub(j(s, 'R', 'elbow'), j(s, 'R', 'shoulder')));
+  return { guide: [[S, add(S, mul(arm, 0.42))]], line: [[S, add(S, mul(ribs, 0.36))], [j(s, 'R', 'shoulder'), add(j(s, 'R', 'shoulder'), mul(way, 0.42))]] };
+};
+/** Where the knees should be, over the toes, and where they are. */
+const caving = ({ s, good }) => ({ guide: knees({ s: good, good }).line, line: knees({ s, good }).line });
+/** Level across his shoulders as they should be, and as they are. */
+const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')]] });
+/** Where the upper arm hangs, and where it has gone. */
+const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
+const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold' });
+/** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
+export const AVOID = {
+  'db-bench': wide(68),
+  'incline-press': wide(50),
+  'bodyweight-squat': { say: 'Knees caving in', view: { round: 98, up: 6 }, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'knee'), mark: caving, grow: 'hold' },
+  row: { say: 'Chest twisting open', view: ROW, at: 1, move: 2.1, hold: 5.2, spot: (s) => j(s, 'R', 'shoulder'), mark: twisted, grow: 'hold' },
+  curl: { say: 'Elbows swinging', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
+};
+/** Every part of the walk by its number: the steps, then the mistake. */
+export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];
+/** Seconds: him right, on his way to wrong or back, and wrong, once he is where the mistake shows. */
+export const DRIFT = { right: 0.9, way: 0.8, wrong: 2.4 };
+const driftAt = (s) => Math.min(ease((s - DRIFT.right) / DRIFT.way), 1 - ease((s - DRIFT.right - DRIFT.way - DRIFT.wrong) / DRIFT.way));
+
 /** The step that matters most, for a rest between two sets of the same lift: the one the camera's lesson shows wrong and right (tour.js). */
 const MOST = { 'db-bench': 1, 'incline-press': 1, 'bodyweight-squat': 1, row: 1, curl: 1 };
 
 const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
 const sameView = (a, b) => a.view.round === b.view.round && a.view.up === b.view.up;
 /** Which steps share a place to look from: the first of them is its name. */
-export const seatOfStep = (ex, n) => ROUNDS[ex].findIndex((s) => sameView(s, ROUNDS[ex][n]));
+export const seatOfStep = (ex, n) => { const all = partsOf(ex); return all.findIndex((s) => sameView(s, all[n])); };
 
-function beatsOf(ex, rounds, only) {
-  const all = ROUNDS[ex], list = Array.from({ length: rounds }, () => (only ? [MOST[ex]] : all.map((_, n) => n))).flat(), beats = [];
-  let t = 0, k = 0;
+/** Where in the rep a step begins: where the one before it left him. */
+const beginsAt = (ex, n) => { const { move, at, blades: b } = partsOf(ex)[n]; return move && !b ? 1 - at : at; };
+
+/** list: the parts to play, one after the other; only: one alone, there and back; at: where in the rep he is when it begins */
+function beatsOf(ex, list, only, at = 0) {
+  const all = partsOf(ex), beats = [];
+  let t = 0, k = at;
   const push = (sec, b) => { if (sec > 0) beats.push({ from: t, to: t + sec, k0: k, k1: k, step: -1, go: 1, ...b }); t += sec; };
   list.forEach((n, i) => {
     const s = all[n], here = seatOfStep(ex, n), next = list[i + 1], sec = s.move + s.hold + (s.home ?? 0);
@@ -102,8 +135,8 @@ function beatsOf(ex, rounds, only) {
       push(sec, { k1: s.at, cam: [here, here], step: n, u0: 0, whole: sec, moved: s.move, home: s.home ?? 0 }); k = s.home ? 0 : s.at;
     }
     if (alone && k) { push(alone, { k1: 0, cam: [here, here] }); k = 0; }
-    const to = next === undefined ? 'set' : seatOfStep(ex, next);
-    if (to !== here) push(PACE.swing, { cam: [here, to] });
+    const to = next === undefined ? 'set' : seatOfStep(ex, next), needs = next === undefined ? 0 : beginsAt(ex, next);
+    if (to !== here || k !== needs) { push(PACE.swing, { cam: [here, to], k1: needs }); k = needs; }
   });
   return { beats, sec: t, first: seatOfStep(ex, list[0]) };
 }
@@ -111,8 +144,20 @@ function beatsOf(ex, rounds, only) {
 /** Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean}} o one: only that step */
 export function roundsOf(ex, { room = Infinity, one = false } = {}) {
   if (!ROUNDS[ex]) return null;
-  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const b = beatsOf(ex, rounds, only); if (b.sec <= room) return clockOf(ex, b, { rounds, only }); }
+  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [MOST[ex]] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return clockOf(ex, b, { rounds, only }); }
   return null;
+}
+
+/**
+ * From wherever he is to part n, and on from there: the steps that follow it, round and round, for as long as the room lasts, and n itself whatever there is.
+ * @param {string} ex @param {number} n which of partsOf @param {{room?: number, from?: object}} o room: seconds, the way there not counted; from: the moment he is in now (at(t)), or none: the set's own view
+ */
+export function jumpTo(ex, n, { room = Infinity, from = null } = {}) {
+  if (!ROUNDS[ex]?.[n] && n !== ROUNDS[ex]?.length) return null;
+  const count = ROUNDS[ex].length, list = [n], begin = beginsAt(ex, n);
+  let b = beatsOf(ex, list, false, begin);
+  for (let next = n >= count - 1 ? 0 : n + 1; Number.isFinite(room) && list.length < 3 * count; next = (next + 1) % count) { const more = beatsOf(ex, [...list, next], false, begin); if (more.sec > room) break; list.push(next); b = more; }
+  return clockOf(ex, b, { rounds: 1, only: false, from: from ?? { k: 0, blades: 1, cam: ['set', 'set'], go: 1 }, begin });
 }
 
 /**
@@ -121,21 +166,24 @@ export function roundsOf(ex, { room = Infinity, one = false } = {}) {
  *   sec: seconds into a plain rep; blades: 0 loose .. 1 set; go: the camera's way; step: the one that is lit, -1 none; u: seconds it has been, whole: of how many; done: how many steps of this round are behind him;
  *   share: how far he has moved in it, there: seconds he has been where he waits
  */
-function clockOf(ex, { beats, sec, first }, { rounds, only }) {
-  const all = ROUNDS[ex], starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
+function clockOf(ex, { beats, sec, first }, { rounds, only, from = null, begin = 0 }) {
+  const all = partsOf(ex), starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
   const bladesAt = (t) => { if (!starts.length) return 1; const s = starts.filter((x) => x - PACE.swing <= t).at(-1); if (s === undefined) return 1; const u = t - s; return u < 0.5 ? 1 - ease((u + (s ? PACE.swing : 0)) / (s ? PACE.swing : 0.5)) : ease((u - 0.8) / 1.1); };
-  const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0 };
-  const behind = (t) => { const last = beats.filter((x) => x.step >= 0 && x.to <= t).at(-1); return only || !last ? 0 : last.step + 1; };
+  const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0, drift: 0 };
+  /** How many steps of the list have been shown one after the other, from its first: what was jumped over was not. */
+  const behind = (t) => { if (only) return 0; let n = 0; for (const x of beats) { if (x.step < 0 || x.to > t) continue; n = x.step === 0 ? 1 : x.step === n && n ? n + 1 : 0; } return n; };
+  const before = (b) => { const n = behind(b.from + 1e-6); return n === b.step ? n : 0; };
   return {
-    ex, sec, rounds, only, steps: all.map((s) => s.say),
+    ex, sec, rounds, only, steps: ROUNDS[ex].map((s) => s.say), avoid: AVOID[ex].say, jump: (n, o) => jumpTo(ex, n, o),
     at(t) {
+      if (from && t < 0) { const u = clamp((t + PACE.swing) / PACE.swing); return { ...still, k: mix(from.k, begin, ease(u)), back: begin < from.k, blades: mix(from.blades ?? 1, all[beats[0].step].blades ? 0 : 1, ease(u)), cam: [from.go < 1 ? [...from.cam, from.go] : from.cam[1], first], go: u, drift: (from.drift ?? 0) * (1 - ease(u * 2)), to: beats[0].step }; }
       if (t < 0) return { ...still, blades: 1, cam: ['set', first], go: clamp((t + PACE.swing) / PACE.swing) };
       if (t >= sec) return { ...still, blades: 1, cam: ['set', 'set'], sec: t - sec };
       const b = beats.find((x) => t < x.to), s = t - b.from;
       if (b.step < 0) { const u = s / (b.to - b.from); return { ...still, k: mix(b.k0, b.k1, ease(u)), back: b.k1 < b.k0, blades: bladesAt(t), cam: b.cam, go: b.cam[0] === b.cam[1] ? 1 : u, done: behind(t) }; }
       const u = b.u0 + s, len = b.to - b.from, moves = b.k1 !== b.k0, move = b.moved ?? len, home = b.home ?? 0, gone = home ? ease((s - (len - home)) / home) : 0;
       const out = moves ? ease(s / (all[b.step].move || len)) : 1, own = all[b.step].blades ? ease((u - 0.8) / 1.1) : out;
-      return { k: moves ? mix(mix(b.k0, b.k1, out), 0, gone) : mix(b.k0, 0, gone), back: (moves && b.k1 < b.k0) || gone > 0, blades: bladesAt(t), cam: b.cam, go: 1, step: b.step, done: only ? 0 : b.step, u, whole: b.whole, share: moves || all[b.step].blades ? own * (1 - gone) : 1 - gone, there: b.u0 ? s : Math.max(0, s - move) };
+      return { k: moves ? mix(mix(b.k0, b.k1, out), 0, gone) : mix(b.k0, 0, gone), back: (moves && b.k1 < b.k0) || gone > 0, blades: bladesAt(t), cam: b.cam, go: 1, step: b.step, done: before(b), u, drift: b.step === ROUNDS[ex].length ? driftAt(Math.max(0, s - move)) : 0, whole: b.whole, share: moves || all[b.step].blades ? own * (1 - gone) : 1 - gone, there: b.u0 ? s : Math.max(0, s - move) };
     },
   };
 }

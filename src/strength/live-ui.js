@@ -103,13 +103,21 @@ export const isWaiting = (v) => ['watch', 'lead', 'switch'].includes(v?.state);
 export function countWords(v, step, since = 0) {
   const [name, of] = step.kind === 'warmup' ? ['Warm-up', ` ${step.set} of ${step.of}`] : [`Set ${step.set} of ${step.of}`, ''];
   if (!v || ['off', 'own'].includes(v.state)) return [name, `${of}${step.pair ? ` · superset ${step.pair}` : ''}`];
-  if (isWaiting(v)) return [name, `${of} · ${v.state === 'switch' ? `now the ${sideName(step, v.side)}, ` : ''}start in ${v.left}`];
+  if (isWaiting(v)) return [name, `${of} · ${v.side > 1 ? `now the ${sideName(step, v.side)}, ` : ''}start in ${v.left}`];
   if (v.state === 'finished') return [name, `${of} · that's ${v.of}${putsDown(step.ex) ? ` · ${downStep(since)}` : ''}`]; // how a press comes down, the step the figure is doing
   return [name, `${of} · count with me`];
 }
 
-/** That line, with only its word seen. */
-export function drawLabel(host, [word, rest]) {
+/** Second to the reps done: how many are still to come, "8 to go"; '' where nothing counts, and once they are done. @returns {string} */
+export function toGo(v) {
+  if (!v || ['off', 'own', 'finished'].includes(v.state)) return '';
+  const left = v.of - (v.state === 'switch' ? 0 : v.n);
+  return left > 0 ? `${left} to go` : '';
+}
+
+/** That line, with only its word seen, after the lift's name: quiet, over the reps, there when it is looked for (Eric, Dec 27; strength-set.css). */
+export function drawLabel(host, [word, rest], name = '') {
+  if (host.dataset.lift !== name) host.dataset.lift = name;
   if (host.children.length !== 2 || host.textContent !== word + rest) host.replaceChildren(el('b', '', word), el('span', 'st-off', rest)); // other screens write there too
 }
 
@@ -238,7 +246,7 @@ const NAME_LETTERS = 15;
 /** Long for one line there: a size smaller (strength-set.css). */
 const isLong = (name) => String(name.length > NAME_LETTERS);
 /** How many letters it has, without its note: on a laptop's rest it gets as large as they allow (lift-rest.css). */
-const letters = (host, name) => host.setAttribute?.('style', `--n: ${name.replace(/ \(.*/, '').length}`);
+const letters = (host, name) => { const n = `--n: ${name.replace(/ \(.*/, '').length}`; if (host.getAttribute?.('style') !== n) host.setAttribute?.('style', n); };
 
 /** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
 export function drawName(host, name) {
@@ -256,8 +264,9 @@ function nameKid(tag, className, step) {
   return kid;
 }
 
-/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] */
-export function drawUnder(step, cue = '') {
+/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] @param {string} [left] how many are to go */
+export function drawUnder(step, cue = '', left = '') {
+  document.getElementById('set-togo').textContent = left || '\u200b'; // its place stays
   const what = document.getElementById('set-what'), said = document.getElementById('set-cue');
   what.hidden = !step;
   said.hidden = !step || !cue;
@@ -292,19 +301,25 @@ export function drawTank(host, step) {
 /** The rest left, as a line that gets shorter. part: seconds at its end that are for the technique (rounds-film.js): a tint of their own, lit once they have begun (lift-rest.css). */
 export const drawRest = (host, v, part = 0) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%; --part: ${(100 * Math.min(1, part / (v.restSec || 1))).toFixed(1)}%`);
 
-/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
-export function drawSteps(host, says, on = -1, list = false, done = 0) {
+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. avoid: the lift's one mistake, last on the list; under: a few more words for the one that is on. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
+export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid = '', under = '' } = {}) {
   host.hidden = !says.length;
   host.dataset.list = String(list);
   host.dataset.wait = 'false';
-  show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
-  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < done); });
+  show(host, `${list}|${[...says, avoid].join('|')}`, () => [...says, ...(avoid ? [avoid] : [])].map((s, k) => {
+    const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', `Avoid: ${s[0].toLowerCase()}${s.slice(1)}`);
+    if (list) Object.assign(li, { tabIndex: 0, role: 'button' }).dataset.part = k; // each is its own button: he goes there (part-film.js)
+    return li;
+  }));
+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < Math.min(done, says.length)); li.dataset.under = k === on ? under : ''; });
 }
 
 /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says */
-export function drawCanSay(host, says) {
+export function drawCanSay(host, says, first = false) {
+  host.dataset.first = String(first); // on their own before the first set, where there is room for them (lift-mic.css)
   host.hidden = !says.length;
-  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.map((s) => el('span', '', s))]);
+  const also = says.filter((s) => typeof s === 'string');
+  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.filter(Array.isArray).map(([word, does]) => el('span', 'st-say-row', el('b', '', word), el('small', '', does))), ...(also.length ? [el('span', 'st-say-also', also.join(' · '))] : [])]);
 }
 
 /** The bench as it should stand for the lift that comes: the picture says how, "flat" or its angle, and only the seat is left to tell. @param {object|null} bench bench-set.js */
@@ -315,7 +330,8 @@ function benchKid(bench) {
   const seat = /seat .*(?=\.$)/i.exec(bench.say)?.[0].toLowerCase();
   const seen = el('span', 'st-bench', el('b', '', 'Bench'), pic, ...(seat ? [el('span', '', seat)] : []));
   seen.setAttribute('aria-hidden', 'true');
-  return [seen, el('span', 'st-off', ` ${bench.say} `)];
+  const short = Object.assign(el('span', 'st-bench-say', bench.say.toLowerCase().replace(/ to /g, ' ').replace(/\. /g, ', ').replace(/\.$/, '')), { ariaHidden: 'true' }); short.dataset.flat = String(!bench.back && !bench.seat); // "bench flat", "back 30, seat 10": beside the reps, where the page is wide (lift-rest.css)
+  return [seen, short, el('span', 'st-off', ` ${bench.say} `)];
 }
 
 /**
@@ -339,12 +355,16 @@ function handled(pic, step, kit, from) {
   return pic;
 }
 
+/** Does what they did last time still fit after the weight and the reps, on a laptop's one line of 467 px? Their letters are 10.4 and 8 px wide, measured, and two gaps stand between. */
+const roomForLast = (held, last) => 10.4 * held.length + 8 * last.length + 48 <= 467;
+
 /** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
 export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = gearStep(from, step, kit);
   const { reps, load, tempo } = targetParts(step);
+  words.dataset.tight = String(!roomForLast(underName(step).join(''), last)); // no room beside them on one line: left out there, never cut (lift-rest.css)
   show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
     const none = step.load === 'body';
     const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
@@ -398,7 +418,7 @@ export function restFoot({ ms, voice = false, soon = false, first = false, wait 
   if (step) return list ? { say: '', hint: '', list: true, aside: step } : { say: step, hint: '', cue: true };
   if (soon && !gate) return { say: '', hint: '' };
   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, '“Two left”, or say nothing');
-  const turns = [...setup, ...(list ? [] : more)], now = turns[Math.floor(ms / TURN_MS) % turns.length] ?? '';
+  const turns = [...setup, ...(list ? [] : more)], now = turns.length ? turns[Math.floor(Math.max(0, ms) / TURN_MS) % turns.length] : '';
   if (list) return { say: '', hint: '', list: true, aside: now };
   if (now) return { say: now, hint: '' };
   if (theirs) return theirs;
@@ -416,6 +436,13 @@ export function drawClock(host, text, soon) {
 /** A set as it is kept: "10 reps · 20 lb"; "10? reps" while nobody has said so (session.js, unsure). @param {{reps: number, weight: number, unsure?: boolean}} row */
 export const didText = (row) => `${row.reps}${row.unsure ? '?' : ''} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
 
+/** How to put it right out loud; while nobody has said how many it was, that is still asked (data-ask), and stands there also where the correction doesn't. */
+function fixWord(row) {
+  const word = el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`);
+  word.dataset.ask = String(Boolean(row.unsure));
+  return word;
+}
+
 /**
  * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
  * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
@@ -429,7 +456,7 @@ export function drawKept(host, row, { hears = false, open = true, next = row?.ex
   const lift = row.ex && row.ex !== next ? shortName(row) : '';
   host.disabled = !open;
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
-  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`)] : [])]);
+  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [fixWord(row)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */

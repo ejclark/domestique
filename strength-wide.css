@@ -16,7 +16,7 @@
   .st-lift #live > .st-track { grid-area: auto; position: absolute; top: 19px; left: 252px; right: 120px; margin: 0; }
   .st-lift #live > .st-bar:has(> .st-tag:not([hidden])) ~ .st-track { left: 340px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 358px; }
-  .st-lift main:has(> #live:not([hidden])) > .st-buddy { position: absolute; z-index: 1; top: 8px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; gap: 10px; border-top: 0; }
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy { position: absolute; z-index: 2; /* over the empty bar, or a click on the microphone lands there */ top: 8px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; gap: 10px; border-top: 0; }
   .st-lift main > .st-buddy .st-buddy-text { text-align: right; }
   .st-lift main > .st-buddy .st-buddy-text b { font-size: 13px; line-height: 1.2; font-weight: 600; text-wrap: balance; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .st-lift main:has(> #live:not([hidden])) > .st-buddy .st-buddy-text span { display: none; } /* what is said between them is in the rest, by the clock; never over a set */
@@ -96,7 +96,6 @@
 
   /* "How to do it": every card whole, side by side */
   .st-lift .st-sheet-bar h1 { font-size: 20px; }
-  .st-lift[data-sheet] #tech-meta { display: none; }
   .st-lift .st-tech-cards { grid-auto-columns: calc((100 * var(--dvh) - 84px) * 0.727); }
   .st-lift .st-sheet-foot { position: static; }
   .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */

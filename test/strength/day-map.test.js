@@ -1,7 +1,7 @@
 /** The start screen's day at a glance (src/strength/day-map.js): what today works, every lift, and the next seven days. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { areasOf, benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from '../../src/strength/day-map.js';
 import { DAYS, EASY, SPLITS } from '../../src/strength/program.js';
 import { pickLine } from '../../src/strength/buddy-ui.js';

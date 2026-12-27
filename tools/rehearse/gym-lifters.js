@@ -248,7 +248,7 @@ export async function live(o) {
       const setUp = (isNew ? p.setUp : p.handy) + (p.away[g.k] ?? 0);
       if (s >= setUp && !g.ready) { g.ready = true; note('LIFTER', `I am set for ${String(nextLift).replace(/\s+/g, ' ').slice(0, 90)}`); }
       g.hands = g.want ?? nextLb; // what the screen or the coach last said goes on the dumbbells
-      const waits = [$('wait'), $('skip'), $('clock')].some((e) => shown(e) && /ready/i.test(e.textContent));
+      const waits = [$('wait'), $('skip'), $('clock')].some((e) => shown(e) && (e.id === 'skip' ? /I.m ready/ : /ready/i).test(e.textContent));
       if (g.ready && waits) { g.want = null; tell('ready', setUp, 'ready', 'skip'); }
     }
   }

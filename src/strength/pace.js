@@ -9,7 +9,7 @@
  * finish time; it comes back only after slipping a lot more. No rest gets shorter unless they choose it.
  */
 import { paceOf, switchSec } from './count.js';
-import { getInRest } from './session.js';
+import { getInRest, spaced } from './session.js';
 
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
@@ -31,7 +31,7 @@ const MOST = { set: 30, rest: 30, change: 60 };
 const PLAN_WEIGHT = 2;
 
 /** One set from the clock's zero to "done". */
-export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + s.reps * rep * (s.side ? 2 : 1) + (s.side ? Math.max(getIn + 2, s.own ? 0 : switchSec(s.ex)) : 0) + RACK; };
+export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + s.reps * rep * (s.side ? 2 : 1) + (s.side ? switchSec(s.ex) : 0) + RACK; };
 /** A rest as planned: up to where its set comes on, and the set's own time has the getting in. */
 const restOf = (from, next) => from.restSec - getInRest(from, next, (s) => paceOf(s).getIn);
 const isChange = (from, next) => Boolean(from && next && from.ex !== next.ex && next.set === 1 && next.pair !== 'B');
@@ -103,9 +103,10 @@ export class Pace {
     this.show(this.promise);
   }
 
-  /** Put a finish time on screen, if it is far enough from the one there. */
-  show(t) {
+  /** Put a finish time on screen, if it is far enough from the one there, or the minute it names is over. */
+  show(t, now = -Infinity) {
     if (Math.abs(t - this.shown) >= MOVE_MS) this.shown = toMinute(t);
+    else if (now - this.shown >= 60000) this.shown += MOVE_MS; // by no less than it ever moves
   }
 
   /** Look at where the workout is; learns from each stretch as it ends. */
@@ -120,7 +121,7 @@ export class Pace {
       else this.at = null;
     }
     const v = this.finish(session, now);
-    this.show(v);
+    this.show(v, now);
     if (phase !== 'rest') this.up = null;
   }
 
@@ -236,6 +237,5 @@ const shortRests = ({ steps, i }) => steps.map((s, k) => (k > i && s.restSec > S
 function withoutLast({ steps, i }) {
   const last = steps.at(-1);
   if (!last || steps.slice(0, i + 2).some((s) => s.ex === last.ex)) return null;
-  const left = steps.filter((s) => s.ex !== last.ex);
-  return { lift: last, steps: [...left.slice(0, -1), { ...left.at(-1), restSec: 0 }] };
+  return { lift: last, steps: spaced(steps.filter((s) => s.ex !== last.ex)) }; // it may have been half of a pair
 }

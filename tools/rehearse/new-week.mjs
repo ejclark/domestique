@@ -3,7 +3,8 @@
  * A made-up lifter's first week of the four short days, on a phone that already lifts: the version that is live saves an easy
  * day, this one opens on it, and every day is walked from Start to saved by buttons, upright and on its side, one by voice.
  * Then the bad moments: they drift off, the phone sleeps, the page closes, a day is missed, they stop early. Each walk looks
- * at every screen for a button off the page. Not in the gate: run it after a change to the days, the calendar or what is saved.
+ * at every screen for a button off the page. And the week before it, on a laptop: a full-body day put down on the weekend, in an
+ * older version, four days picked in the settings, and then the Monday. Not in the gate: run it after a change to the days, the calendar or what is saved.
  *
  *   CHROME=/path/to/chrome node tools/rehearse/new-week.mjs [--only <words>] [--shots dir] [--live <sha>] [--monday 2030-01-07]
  *   ... --plant weights|calendar|saved|layout     # break it on purpose in a copy: must come out red
@@ -92,7 +93,7 @@ async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
       await r.run(800);
       for (let k = 0; k < 6 && !seen('set-was') && !seen('ask'); k += 1) await r.run(800); // a lesson or a new lift may stand there first
       if (seen('set-was')) tap('set-was'); // silence means as planned; this lifter says
-      if (seen('ask')) { if (seen('undo')) look('undo'); $('rir-row').children[left].click(); }
+      if (seen('ask')) { if (seen('leave')) look('leave'); $('rir-row').children[left].click(); }
       await r.run(700);
       if (plan[n]?.sleep) { r.sleep(plan[n].sleep); await r.run(1500); }
     } else {
@@ -179,9 +180,109 @@ async function week(l, { shots = '' } = {}) {
   return took;
 }
 
+const LAPTOP = { width: 1512, height: 860, deviceScaleFactor: 1, mobile: false };
+/** An older version, whose saved workouts this one has to carry on. */
+const OLDER = 'd8185f1a7855e28684da69abf1f3b1e93efeeb3b';
+/** Saturday, three days a week: a workout put down after its first lifts, in that version. Then this version, at the same address. @returns what was saved */
+async function putDown(l) {
+  await l.p.send('Emulation.setDeviceMetricsOverride', LAPTOP);
+  l.show(versionOf(OLDER));
+  await l.open(at(-2, 19), held({ days: 3, planAt: at(-2, 0), startAt: at(-2, 0) }));
+  await l.start();
+  await l.p.evaluate(`(${byButtons})({ stopAt: 9 })`); // not looked at: it is an old version
+  await l.p.evaluate(`(async () => { const press = async (id) => { document.getElementById(id).click(); await rehearsal.run(1500); }; await press('finish'); if (document.getElementById('sure-go')?.checkVisibility()) await press('sure-go'); await rehearsal.run(3000); })()`);
+  const was = await l.saved();
+  check(was.sessions.length === 1 && was.sessions[0].dayId === 'f3a' && was.sessions[0].setsDone > 3 && was.sessions[0].setsDone < was.sessions[0].setsPlanned, `the Saturday kept ${JSON.stringify(was.sessions).slice(0, 300)}`);
+  l.show(page);
+  return { store: was, rows: await l.rows() };
+}
+/** Four days a week, in the plan settings, by their buttons. */
+async function pickFour(l) {
+  await l.p.evaluate(`document.getElementById('left-later')?.checkVisibility() && document.getElementById('left-later').click()`);
+  await l.p.evaluate('rehearsal.run(500)');
+  await l.p.tap('#settings-row');
+  await l.p.evaluate('rehearsal.run(800)');
+  await l.p.evaluate(`[...document.querySelectorAll('#days button')].find((b) => /^4/.test(b.textContent)).click()`);
+  await l.p.evaluate('rehearsal.run(800)');
+  const next = await l.text('settings-next');
+  await l.p.tap('#settings-close');
+  await new Promise((ok) => setTimeout(ok, 300));
+  await l.p.evaluate('rehearsal.run(800)');
+  return next;
+}
+/** What the first screen offers. */
+const offered = (l) => l.p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), t = (id) => document.getElementById(id).textContent; return { left: see('left-over'), row: see('left-row'), open: see('open-lift'), easy: see('easy-row'), start: see('start') && t('start'), title: t('left-title'), moved: t('left-moved'), today: t('today-title'), next: t('today-next') }; })()`);
+/** The Monday: it opens on Bench and rows, offers nothing of the Saturday, goes to its end and leaves the Saturday's saved sets as they were. */
+async function monday(l, before, shots) {
+  const goes = (await l.saved()).sessions, rows = await l.rows();
+  await l.open(at(0));
+  const o = await offered(l);
+  await l.shot(`${shots}-monday`);
+  check(/^Today, Monday · Bench and rows/.test(o.today) && o.start, `Monday opens on ${JSON.stringify(o)}`);
+  check(!o.left && !o.row && !o.open && !o.easy, `Monday still offers the Saturday's: ${JSON.stringify(o)}`);
+  const plan = await l.text('plan'), row = before.store.lifts.row;
+  check(row && !row.guess && plan.includes(`${row.weight} lb`), `Monday's row does not start from the ${row?.weight} lb of the Saturday: ${plan.slice(0, 500)}`);
+  await l.start();
+  await l.shot(`${shots}-monday-set`);
+  const w = await l.walk();
+  if (!w.over) await l.shot(`${shots}-monday-stuck`);
+  check(w.over, `Monday never ended (${w.sets} sets)`);
+  await l.p.evaluate('rehearsal.run(3000)');
+  await l.shot(`${shots}-monday-end`);
+  const now = (await l.saved()).sessions, [s] = now;
+  check(s.dayId === 'u4a' && !s.partOf && s.setsDone === s.setsPlanned && s.setsDone > 9, `Monday saved ${s.setsDone} of ${s.setsPlanned} sets as ${s.dayId}, part of ${s.partOf}`);
+  check(JSON.stringify(now.slice(1)) === JSON.stringify(goes), 'Monday changed what was saved before it');
+  for (const r of rows) check((await l.rows()).some((x) => JSON.stringify(x.log) === JSON.stringify(r.log)), 'Monday changed a saved set');
+  check((await l.rows()).length === rows.length + 1, 'Monday has no row of its own');
+  await l.open(at(1));
+  const next = await offered(l);
+  check(/^Today, Tuesday · Thighs and calves/.test(next.today) && !next.left && !next.row, `Tuesday opens on ${JSON.stringify(next)}`);
+  return { sets: s.setsDone, minutes: s.minutes, row: row.weight };
+}
+
 const page = checkout(opt('--plant'));
 const live = () => versionOf(opt('--live') ?? 'origin/main');
 const scenarios = [
+  scenario('put down on Saturday and left open, four days picked on Sunday, then Monday', page, async (l) => {
+    const before = await putDown(l);
+    await l.open(at(-1, 10));
+    await l.p.waitFor(`document.getElementById('left-over').checkVisibility()`, 'what is left of the Saturday, first on Sunday'); // once the saved sets are read
+    const sunday = await offered(l);
+    await l.shot('open-sunday');
+    check(sunday.left, `on Sunday what is left does not come first: ${JSON.stringify(sunday)}`);
+    const next = await pickFour(l);
+    await l.shot('open-sunday-four');
+    const four = await offered(l);
+    check(four.left || four.row, `with four days picked, what is left is gone on Sunday: ${JSON.stringify(four)}`);
+    check(/Bench and rows, tomorrow/.test(next) && !/Easy/.test(four.start) && !four.easy, `the day after a lift, Sunday sends him to ${next}: ${JSON.stringify(four)}`);
+    check((await l.saved()).days === 4 && (await l.saved()).planAt === at(0, 0), `the plan of four begins ${new Date((await l.saved()).planAt)}`);
+    return { sunday: sunday.title, next, four, ...(await monday(l, before, 'open')) };
+  }),
+  scenario('put down on Saturday, finished on Sunday, four days picked after it, then Monday', page, async (l) => {
+    const before = await putDown(l);
+    await l.open(at(-1, 10));
+    await l.p.evaluate(`document.getElementById('left-go').click()`);
+    await l.p.evaluate('rehearsal.run(1000)');
+    if (await l.p.evaluate(`document.querySelector('#ask-box button')?.checkVisibility() ?? false`)) await l.p.tap('#ask-box button');
+    await l.p.evaluate('rehearsal.run(2500)');
+    check((await l.walk()).over, 'the Sunday go never ended');
+    await l.p.evaluate('rehearsal.run(2000)');
+    const [second, first] = (await l.saved()).sessions;
+    check(second.partOf === first.at && second.setsDone + first.setsDone === first.setsPlanned, `the two goes kept ${first.setsDone} and ${second.setsDone} of ${first.setsPlanned}`);
+    await l.open(at(-1, 14));
+    await pickFour(l);
+    const four = await offered(l);
+    check(!four.left && !four.row, `it is all done, and Sunday still offers ${JSON.stringify(four)}`);
+    return { goes: [first.setsDone, second.setsDone], ...(await monday(l, before, 'finished')) };
+  }),
+  scenario('put down on Saturday, four days picked on Monday morning', page, async (l) => {
+    const before = await putDown(l);
+    await l.open(at(0, 6));
+    const three = await offered(l);
+    check(!three.left && !three.row, `on Monday it still offers ${JSON.stringify(three)}`);
+    await pickFour(l);
+    return { three: three.today, ...(await monday(l, before, 'late')) };
+  }),
   scenario('last week’s phone, then the whole week by buttons', page, async (l) => {
     l.show(live());
     await l.open(at(-4, 20), { ...held(), days: 3, planAt: undefined, sessions: [], lifts: {}, usual: { at: at(-4, 19), weights: { 'db-bench': 25 } } });

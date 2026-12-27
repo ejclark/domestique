@@ -4,7 +4,7 @@
  * moves on between two pictures it really drew. It never goes back, never goes further than an ordinary slow picture's worth,
  * and what it missed is never made up.
  *
- * Six checks share the machine, and GitHub's differ by half in speed: slowed four times on top of that, a page there drew four
+ * It runs by itself (`alone`), but GitHub's machines differ by half in speed: slowed four times on top of that, a page there drew four
  * pictures a second, where the figure keeps the pace by rule (figure-clock.js), and this failed with nothing wrong (Dec 25).
  * So it is the page that is held slow, not the processor: the slowing is let go while pictures hardly come, and put back after.
  */
@@ -72,13 +72,14 @@ export function jumps(seen, from = 0) {
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
-    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
+    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits and steps up to it: ${seen.slice(Math.max(1, k - 8), k + 1).map(([t, , c], n, all) => `${Math.round(t - seen[Math.max(0, k - all.length + n)][0])}/${Math.round((c - seen[Math.max(0, k - all.length + n)][2]) * 1000)}`).join(' ')})`);
   }
   return { bad, most, pictures: seen.length - from };
 }
 
 export const liftMotionScenario = {
   name: 'every moving figure: never back, never a jump, on a slow computer',
+  alone: true, // it watches time: nothing runs beside it (run.mjs turns)
   long: true,
   async run(p, base) {
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });

@@ -44,6 +44,6 @@ export default {
     'the back pad on its 75 degree notch, so he sits upright with his back on it; the trial above leaned further back, which this gives up for a seat that reads as sitting',
     'the seat one notch up, 10 degrees: on a flat seat this high, a lifter this tall has the feet in the floor when the knees are at a right angle',
     'the knees reach about 12 cm past the short seat, the lever turns exactly about them, and the roller stays at one place just over the feet',
-    'the green grows toward the top, where this plain lever pulls hardest. The screen swaps in the real attachment, whose plates pull hardest half way (leg-lifts.js)',
+    'the green grows toward the top, where a hanging weight pulls hardest (our reading of a swinging lever, in the sheet)',
   ],
 };

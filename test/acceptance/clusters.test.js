@@ -191,7 +191,7 @@ test('Q: How far has my heart come down in this rest? From the hard part\'s own 
   assert.match(hrClusterSvg(hrCluster(r)), /down<\/text><text class="cl-v"[^>]*>29/);
 });
 
-// Eric, Dec 22, on his phone: "the big 183 number for the heart rate is off centered because it gets pushed by the label of BPM".
+// Eric, Dec 22, on his phone: the big number for the heart rate "is off centered because it gets pushed by the label of BPM".
 test('Q: What is the big number, and does it stand in the middle? Digits alone on the centre, a heart or a bolt above', () => {
   const at = (r) => [[powerClusterSvg(powerCluster(r)), 'W'], [hrClusterSvg(hrCluster(r)), 'bpm'], [dialClusterSvg(hrCluster(r), { other: { text: '', rpm: '' } }), 'bpm']];
   const spots = new Set();

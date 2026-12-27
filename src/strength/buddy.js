@@ -15,7 +15,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, GOES_UNDER, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS } from './put-down.js';
-import { parseHeard, isFeedback, isFeedbackEnd, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
+import { parseHeard, isFeedback, isFeedbackEnd, isNote, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { danger, mayBeDanger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
 import { HALF, room, roomLine } from './room.js';
@@ -27,6 +27,8 @@ import { weightLine } from './buddy-plan.js';
 import { commands } from './buddy-commands.js';
 import { hurt } from './buddy-hurt.js';
 import { asks } from './buddy-asks.js';
+import { note } from './note.js';
+import { tried } from './step-back.js';
 import { torn } from './torn.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
@@ -40,6 +42,7 @@ import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
 import { ASK_LINE, hardIn } from './finish/hard.js';
+import { WORDS, notCountedIn } from './not-counted.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -56,6 +59,9 @@ export const TOO_SOON_MS = 8000;
 /** A quiet lifter gets one easy opener this long after the question, on every other long rest. */
 /** The clock keeps this much rest in hand while they talk or set up, for at most this long in one rest. */
 export const HOLD_SEC = 12;
+/** The microphone goes on moving this long after the last sound that came in as words, and says it left a line alone for this long (ms, our own numbers). */
+const SOUND_MS = 900;
+const PASSED_MS = 5000;
 /** Room for the set's own line before the first rep. */
 const SET_LINE_MS = 6000;
 export const HOLD_MAX_MS = 180000;
@@ -86,6 +92,8 @@ const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
 /** In place of anything about what hurts before the workout: the report can be shared, and that answer stays on the phone (hurt-ask.js). */
 const OWN = '(what hurts: kept out of the report)';
 const DIRECT = /\b(buddy|coach|domestique)\b|^(what|whats|how|hows|should|can|could|is|am|do|does|which|where|why) /;
+/** A question about how a lift is done that no note answers, with no one else to ask. */
+const NO_NOTE = "I don't have a checked answer to that. I kept your question.";
 
 export class Buddy {
   /**
@@ -99,11 +107,12 @@ export class Buddy {
    *   guide: the guidelines a lift is still taught (teach.js), in place of its usual cues, or null
    *   lastTime: the same set last time, or null (last-time.js)
    *   handsUp: a set just over left the weights up over them (put-down.js); tellHurt: that a word stops a set when it hurts, '' when they know
+   *   technique: { asks, answer }: a question about how a lift is done, answered from the app's own notes (ask-lift.js), or null; turned: is the 3D lifter turned from his own side now (look-round.js)
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', check = null }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, counting, guide, lastTime, handsUp, tellHurt, check });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', technique = null, turned = () => false, check = null }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, leave, counting, guide, lastTime, handsUp, tellHurt, technique, turned, check });
     this.hurtLine = ''; // said once, in front of the first lift
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
@@ -144,8 +153,9 @@ export class Buddy {
     this.wantReps = false; // a number now is how many were done
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
+    this.owed = false; // and the page loaded again before that was answered
     this.lastKept = ''; // the number nobody gave, as it was said (leftAt)
-    this.bye = ''; // the goodbye, until it is said (goodbye)
+    this.bye = null; // the goodbye, until it is said (goodbye)
     this.askedCount = false; // and it was for a count of reps
     this.inAll = false; // asked a second time, in words with one meaning (twoWays): 'soon', then 'asked'
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
@@ -261,6 +271,8 @@ export class Buddy {
   again(paused = null, calm = false, brief = null) {
     this.calm = calm || Boolean(paused);
     const s = this.session;
+    this.owed = s.quick; // "did you get them all?": once it hears
+    if (s.stillFrom !== null) return this.stillAgain(paused, brief);
     if (s.phase === 'checkin') return this.events([{ type: 'ask-last', step: s.step }]);
     if (s.phase === 'set') {
       this.events([{ type: 'go', step: s.step }]);
@@ -268,17 +280,30 @@ export class Buddy {
       return this.cue(() => `${W.againLine(s.step, this.kit, this.guide(s.step, false))} ${this.sayDone()}`);
     }
     this.events([{ type: 'rest-start', step: s.step, next: s.next, sec: s.restSec, ask: false, move: true }]);
-    this.rest.gate = true; // the microphone isn't open yet; if it never opens, mic() lets the clock run
+    Object.assign(this.rest, { gate: true, land: 0, due: false }); // gate: the microphone isn't open yet; if it never opens, mic() lets the clock run. Nobody is landing: the line below is the rest's own
     this.queue = [];
     this.paused = paused;
     if (paused) return this.cue(() => W.STILL_LINE);
     for (const r of s.log) this.seen.add(r.ex); // set up already
     if (brief) {
       this.rest.gate = brief.gate;
+      if (brief.gate) s.hold(this.now(), HOLD_SEC); // the rest may be as good as over: then its last call comes once more, and the clock stands at it
       if (brief.answer) this.answer = { text: brief.answer, set: null };
       return this.cue(() => (brief.gate ? `Updated. ${W.READY}` : 'Updated. Your rest is still running.'));
     }
     this.cue(() => `${W.restLine({ sec: s.restSec, next: s.next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() })} ${W.READY}`, { ahead: true });
+  }
+
+  /** The page only loaded again, and the workout stood still before: it still does, and says how to go on. */
+  stillAgain(paused, brief) {
+    const s = this.session;
+    if (s.phase === 'set') this.events([{ type: 'go', step: s.step }]);
+    else if (s.phase === 'checkin') this.events([{ type: 'ask-last', step: s.step }]);
+    else this.events([{ type: 'rest-start', step: s.step, next: s.next, sec: s.restSec, ask: false, move: true }]);
+    for (const r of s.log) this.seen.add(r.ex); // set up already
+    if (s.phase === 'rest' && brief) this.rest.gate = brief.gate;
+    this.paused = paused;
+    this.events([{ type: 'still', step: s.step, asked: s.asked }]);
   }
 
   /** Session events (session.js), after the page has chimed and buzzed them. @param {object[]} evs */
@@ -324,7 +349,7 @@ export class Buddy {
       const gate = first || Boolean(dial);
       const changed = this.loads[next.ex] !== next.weight;
       this.loads[next.ex] = next.weight;
-      this.rest = { at: t, sec, gate, dial, ex: next.ex, told: '', headed: null, due: true, changed: gate || changed, move: next.ex !== step.ex, land: landMs(step), held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: (checksGuess(step) || finds(step) || step.open) && sec >= LONG_REST / 2 ? t + Math.max(BREATH_MS, landMs(step)) : null }; // silence means it went to plan (ADR 0077)
+      this.rest = { at: t, sec, gate, dial, ex: next.ex, told: '', headed: null, due: true, changed: gate || changed, move: next.ex !== step.ex, land: landMs(step), held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: step.kind === 'work' && !step.quiet && sec >= LONG_REST / 2 ? t + Math.max(BREATH_MS, landMs(step)) : null }; // silence means it went to plan (ADR 0077)
       this.queue = [];
       const down = this.handsUp(step) ? DOWN_SAY : '';
       if (down) this.rest.up = t + DOWN_MS;
@@ -368,16 +393,27 @@ export class Buddy {
       this.queue = [];
       this.answer = null;
       if (this.rest && !ev.asked) this.rest.gate = this.canHear; // whoever comes back says when
+      if (this.turn?.note) return; // it has just said go ahead
       if (ev.asked) this.reply(W.PAUSED_LINE);
       else if (!this.paused) this.cue(() => W.STILL_LINE);
     } else if (ev.type === 'on') {
       Object.assign(this, { queue: [], setAt: t, nudged: false });
-      this.reply('Carrying on.', { passing: true });
+      this.reply(this.onLine ?? 'Carrying on.', { passing: true });
+      this.onLine = null;
     } else if (ev.type === 'back') {
       this.queue = [];
       Object.assign(this, { setAt: t, nudged: false, wantReps: false });
       this.reply(W.againLine(ev.step, this.kit, this.guide(ev.step, false)), { passing: true });
     } else if (ev.type === 'rest-added') this.reply('30 more seconds.', { passing: true });
+    else if (ev.type === 'rest-back') { // it had begun too soon: they say when
+      const { next, step, sec } = ev;
+      this.queue = [];
+      this.rest = { at: t, sec, gate: this.canHear, dial: null, ex: next.ex, told: '', headed: null, due: false, changed: false, move: next.ex !== step.ex, land: 0, held: 0, heldAt: t, work: step.kind === 'work', long: false, askAt: null };
+      this.reply('Back to the rest.', { passing: true });
+    } else if (ev.type === 'ready-back') {
+      Object.assign(this, { rest: null, queue: [], wantReps: false });
+      this.reply('Back to the start.', { passing: true });
+    } else if (ev.type === 'put-back') this.reply('Undone.', { passing: true });
     else if (ev.type === 'undone') {
       this.backIn = this.session.i;
       this.rest = null;
@@ -516,6 +552,10 @@ export class Buddy {
   mic(s) {
     this.deaf.mic(s, this.now());
     this.canHear = !this.deaf.why && (s === 'listening' || (this.canHear && s === 'offline'));
+    if (this.canHear && this.owed) { // asked as the page went, or never
+      this.owed = false;
+      if (this.rest) this.rushed();
+    }
     if (s === 'listening') return;
     if (['blocked', 'no-mic', 'unsupported'].includes(s)) {
       if (this.rest) this.rest.gate = false; // nobody can say ready to a dead microphone
@@ -561,6 +601,8 @@ export class Buddy {
     if (this.lineAt === null || t - this.lineSeen > PARTIAL_MS) this.lineAt = t;
     this.lineSeen = t;
     const mine = this.echo.strip(text, { over });
+    if (mine && !(this.room && this.ownVoice(text, over, t, this.lineAt))) this.soundAt = t; // their voice, whoever it is meant for: the microphone moves with it (mic-look.js)
+    if (this.turn?.note) this.wordsAt = t;
     if (!mine || !isDialogue(mine) || (this.room && this.ownVoice(text, over, t, this.lineAt))) return;
     if ((this.hurt?.open || this.checking) && (this.forMe(mine) || (this.room && !this.busy(t)) || this.answering(mine, this.now()))) this.hearing = { text: afterName(mine) || mine, at: this.now() };
     if (!this.forMe(mine)) {
@@ -641,15 +683,20 @@ export class Buddy {
       return keep('echo'); // its own words from the speakers; theirs come before it has said them, or after it
     }
     if (!mine) return keep('echo');
-    const lifting = phase === 'set';
+    this.soundAt = t;
+    const lifting = phase === 'set' && !this.turn?.note; // with a note open they stand beside the weight, and tell what was a pain about the app
     let hint = null; // what the line says, where the room had to be weighed
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let theirs = null; // pain or a stuck weight, and they said it was them
     let named = !this.room && afterName(mine) !== null; // "coach" right before it: then even a number goes (private.js)
     if (this.room) {
       const said = this.forCoach(mine, t);
-      if (!said) return this.log.add('heard', { act: 'not for the coach' }); // someone else's talk: not even kept
+      if (!said) {
+        this.passed = { at: t, busy: this.busy(t) }; // the screen says so (mic-look.js), or they talk to nobody and never know
+        return this.log.add('heard', { act: 'not for the coach' }); // someone else's talk: not even kept
+      }
       if (said.act === 'name') return keep('name');
+      if (said.act === 'let go') this.passed = { at: t, busy: this.busy(t) };
       if (said.act) return this.log.add('heard', { act: said.act }); // asked whose it was: the words are kept only once they say it was theirs
       ({ text: mine, cmd: hint, risk: theirs = null, unsure = false, named = false } = said);
       if (hint?.type === 'answer') {
@@ -676,6 +723,10 @@ export class Buddy {
     if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback' || torn(mine))) {
       keep(risk);
       return this.danger(risk, mine);
+    }
+    if (this.turn?.note) {
+      this.last = { ...this.last, heard: mine, heardAt: t, saidIsNewer: false };
+      return keep(this.inNote(mine));
     }
     if (!isDialogue(mine, confidence) && !STOP.test(normal(mine)) && !(/^\d$/.test(normal(mine)) && !(confidence > 0 && confidence < MIN_CONFIDENCE))) return keep('noise'); // "2" is how Chrome may write "two"
     this.wordsAt = t;
@@ -704,9 +755,21 @@ export class Buddy {
     }
     if (this.rest) this.rest.talked = true;
     if (this.mode === 'wrap' && this.wrapAnswer(mine)) return keep('end');
-    if (isFeedback(mine) || this.mode === 'wrap') {
+    if (this.mode === 'lift' && isNote(mine) && !this.turn) {
+      keep('note');
+      return this.startNote(mine);
+    }
+    if (isFeedback(mine) || this.mode === 'wrap' || (this.toldWhy(t) && !hint && !parseHeard(mine))) {
+      this.askedWhy = null;
       keep('feedback');
+      if (this.askWhy(mine, t)) return;
       return this.startFeedback(mine);
+    }
+    const left = this.tankOf().length === 1 ? moreLeft(mine) : null; // 0 to 4 are commands by themselves
+    if (left && left.n > 4 && (left.named || !this.tank.quiet)) {
+      this.wordsAt = -Infinity;
+      tried(this.session, () => this.hadMore(left.n));
+      return keep('left');
     }
     if (phase === 'ready' && this.checked(mine)) return keep('check');
     let cmd = hint ?? (this.room ? null : parseHeard(mine) ?? wholeLine(mine, at));
@@ -724,9 +787,17 @@ export class Buddy {
       keep('feedback');
       return this.startFeedback(mine, true);
     }
+    if (this.askWhy(mine, t)) return keep('feedback');
     if (!named && isPrivate(mine)) { // nor kept: the record leaves with a tap
       if (!this.room) this.reply(PRIVATE_LINE);
       return this.log.add('heard', { act: 'private' });
+    }
+    const told = this.session.phase !== 'set' && !this.turn && this.technique?.asks(mine) ? this.technique.answer(mine) ?? (this.getKey() ? null : NO_NOTE) : null; // the rest is when he asks
+    if (told) {
+      this.wordsAt = -Infinity;
+      if (over) this.cutOff();
+      keep('technique', { note: told === NO_NOTE ? 'none' : 'found' });
+      return this.reply(told);
     }
     if (this.session.phase === 'set' && !this.turn && wordsIn(mine) < TALK_WORDS && !DIRECT.test(normal(mine))) {
       this.aside = [...this.aside, mine].slice(-6);
@@ -744,6 +815,8 @@ export class Buddy {
   /** Only an answer, just after the coach's own question: "two", "about three left", "yes". On a call it would come with more around it. */
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
+    if (this.checking && !this.hurt?.open && (liftOnly(text) || askedBack(text))) return true;
+    if (this.tankOf().length === 1) { const left = moreLeft(text); if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true; }
     if (this.checking && !this.hurt?.open && (startsLight(text) || (this.usual && thatsAll(text)) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (normal(text).split(' ').length > 4) return false;
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
@@ -998,6 +1071,7 @@ export class Buddy {
   speak(item, urgent = false) {
     if (this.room) item = { ...item, text: roomLine(item.text, this.toldWords) };
     this.saying = { ...item, at: this.now() };
+    if (item.kind === 'ask' || item.asks) this.askedFrom = this.now();
     if (item.kind === 'reply' && !item.passing) this.repliedAt = this.now() + speechMs(item.text);
     this.last = { ...this.last, said: item.text, saidIsNewer: true };
     if (!item.own && ((item.kind === 'reply' && !item.passing) || item.kind === 'safety')) this.answer = { text: item.text, asked: this.last.heardAt > (this.answer?.at ?? 0) ? this.last.heard : '', at: this.now(), set: this.session.phase === 'set' ? this.session.i : null };
@@ -1009,10 +1083,12 @@ export class Buddy {
   /** Ask how it went, or open an easy subject, when it's time. */
   start(t) {
     const r = this.rest;
+    if (this.wonder) return; // one question at a time: a yes to "Was that for me?" is for that one
+    if (this.whyDue && this.asksWhy(t)) return;
     if (!r || this.hush || this.paused || this.ending || this.hurt?.open || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
     if (this.hurried && !this.owes(t) && t >= this.quickBy && t - this.wordsAt > 3000) { // no answer: what is kept is said, and no second question about that set comes on top of it
       this.leftAt();
-      if (this.session.log.at(-1)?.byCount) r.askAt = null;
+      r.askAt = null; // how many it was comes before how hard it was, and nobody answered that
       return;
     }
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
@@ -1027,7 +1103,8 @@ export class Buddy {
         this.queue.push({ kind: 'ask', asks: true, line: () => W.FIND_LINE, ok: () => this.session.phase !== 'set', open: () => this.wantReps });
         return;
       }
-      if ((step.assume || step.quiet) && !checksGuess(step)) return; // they stop where they always do
+      if (step.quiet) return; // light on purpose: how much was left says nothing
+      if (!checksGuess(step) && !two && (step.set !== 1 || (this.room && this.busy(t)))) return void (this.tank = { at: t, rows: [this.session.log.length - 1], quiet: true }); // out loud once a lift, on the screen after every set (Eric, Dec 27: he had five or ten more in him, and nothing asked)
       const text = W.howLine(this.asked, two);
       this.asked += 1;
       const last = this.session.log.length - 1;
@@ -1050,7 +1127,8 @@ export class Buddy {
       this.heard(text, null, over);
       this.rescued = { text, at: t };
     }
-    if (this.turn && !this.partial && t - this.wordsAt >= (this.turn.kind !== 'feedback' ? TURN_MS : !this.turn.before && wordsIn(this.turn.texts.join(' ')) <= 2 ? 2 * TURN_MS : FEEDBACK_MS)) this.endTurn();
+    if (this.turn?.note) this.quietNote(t);
+    else if (this.turn && !this.partial && t - this.wordsAt >= (this.turn.kind !== 'feedback' ? TURN_MS : !this.turn.before && wordsIn(this.turn.texts.join(' ')) <= 2 ? 2 * TURN_MS : FEEDBACK_MS)) this.endTurn();
     if (this.session.phase === 'set' && this.answer && this.answer.set !== this.session.i) this.answer = null; // the next set began
     if (this.answer && this.answer.set !== null && this.session.phase !== 'set' && !this.limits.open) this.answer = null; // said during a set, and that set is over
     if (speaking && (this.saying?.kind === 'ask' || this.saying?.asks || this.saying?.own || (this.saying?.kind === 'reply' && this.limits.open))) this.askedAt = t;
@@ -1107,8 +1185,8 @@ export class Buddy {
     if (this.paused) return this.session.hold(t, HOLD_SEC);
     if (speaking) this.session.hold(t, 4); // our own call finishes before the last three seconds
     if (waiting) {
-      // the ten-second call comes once, then the clock stands until they say ready
-      this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= PAIR_MOVE ? HOLD_SEC - 3 : 0);
+      // the ten-second call comes once, then the clock stands until they say ready; a rest too short for that call stands from the start
+      this.session.hold(t, r.headed === this.session.i + 1 || r.sec <= PAIR_MOVE || !this.session.callsAhead ? HOLD_SEC - 3 : 0);
       if (!r.nudged && r.held > GATE_NUDGE_MS && !busy) {
         r.nudged = true;
         this.reply(W.READY, { passing: true });
@@ -1152,13 +1230,13 @@ export class Buddy {
 
   /**
    * The summary is on screen. How hard it was is asked first and the goodbye is the last thing they hear: a question after it takes it back (Dec 26).
-   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
-   * @param {string} [bye] the goodbye
+   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
+   * @param {(() => string)|null} [bye] the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line, how = null, bye = '') {
+  finished(line, how = null, bye = null) {
     this.how = how;
-    this.bye = how && this.canHear ? bye : '';
-    const all = [this.lastKept, line, this.bye ? '' : bye].filter(Boolean).join(' ');
+    this.bye = how && this.canHear ? bye : null;
+    const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
     this.lastKept = '';
     this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : W.WRAP_LINE}`.trim() : all), ok: () => true });
@@ -1167,12 +1245,17 @@ export class Buddy {
   /** The goodbye, once; after that only its first words. */
   goodbye() {
     const { bye } = this;
-    this.bye = '';
-    return bye || W.GOOD_WORK;
+    this.bye = null;
+    return bye?.() || W.GOOD_WORK;
   }
 
   /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
+    const not = this.how?.not ? notCountedIn(text) : null;
+    if (not !== null) { // nobody asks for it
+      this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
+      return true;
+    }
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? 'Got it.' : 'It isn\'t saved, there is no room.');
@@ -1234,6 +1317,9 @@ export class Buddy {
       ask: this.openAsk(), // the same question on the screen, with its answers to tap
       setAsk: this.setAsk(),
       ending: Boolean(this.ending),
+      note: this.turn?.note ? this.turn.texts.join('. ') : null, // a note is open, and what is in it so far
+      sounding: t - (this.soundAt ?? -Infinity) < SOUND_MS, // a voice is coming in, whoever it is for
+      passed: this.passed && t - this.passed.at < PASSED_MS && !(this.last.heardAt > this.passed.at) ? (this.passed.busy ? 'others' : 'theirs') : null, // heard, and left alone
       over: this.nudged && this.canHear && !this.deaf.why && !this.paused && this.session.stillFrom === null && this.session.phase === 'set', // counted through and no word yet: the word that ends it is on the screen
       gate: Boolean(this.rest?.gate) && this.session.phase === 'rest',
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),
@@ -1245,4 +1331,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, hurt, asks, room);
+Object.assign(Buddy.prototype, commands, hurt, asks, note, room);

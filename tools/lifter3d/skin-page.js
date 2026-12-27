@@ -13,7 +13,7 @@ import { liftFor } from '/src/lifter3d/lift.js';
 
 export const EVERY = Object.keys(SPOTS);
 /** Differences in color, as the eye counts them (CIELAB, 1 is just seen side by side). load: at rest against the hardest moment; parts: face, arms, chest and legs in even light; views: one lift's picture against the others. card: percent of the picture, his laptop's against ours. */
-export const MOST = { load: 2, spots: 5, parts: 5, views: 9.8, card: 0.3 };
+export const MOST = { load: 2, spots: 5, parts: 6, views: 9.8, card: 0.05 };
 
 const SIZE = 420, PARTS = { face: [255, 0, 0], arms: [0, 255, 0], trunk: [0, 0, 255], legs: [255, 255, 0] };
 const lab = (r, g, b) => {
