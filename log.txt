@@ -1,0 +1,4 @@
+pass  one frame for a whole workout: nothing changes places from set to set to the end  54769 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":61421,"results":[{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":true,"ms":54769,"detail":{"sets":688,"rests":58}}]}
+(node:2623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
