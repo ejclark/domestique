@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217]
+- New checks fail first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -915,3 +915,8 @@ stopped the set, as it did on the public site. Every test had a line with pain o
 ## 217. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
 The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
 Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
+
+## 218. A promised second go never came, because two rules met (Dec 27, the season replayed)
+A new weight that fell a rep or two short was to get a second go. Another rule lowers the weight by itself after a short set, so the next workout only saw the lighter one and took the raise back: over half of the raises lost. Each rule had a passing test; no test had both.
+Rule: when a rule reads what a set or a day ended on, test it with every other rule that can change that ending.
+And a limit in a check needs its source: "about 35 minutes" was our own comment, and it called fine workouts a fault for three days.

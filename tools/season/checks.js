@@ -51,8 +51,8 @@ export const CHECKS = [
     })) },
   { id: 'swap-too-heavy', says: 'a lift the program swapped in opened at a weight they could not lift even half the lowest reps with',
     find: (s, R, lifts) => Object.entries(lifts).flatMap(([ex, list]) => (list[0].slot !== ex && list[0].last !== 'harder' && list[0].sets[0].reps < list[0].low / 2 ? [{ ex, week: list[0].week, weight: list[0].weight, reps: list[0].sets[0].reps }] : [])) },
-  { id: 'never-comes-down', says: 'two workouts running opened at a weight that missed the lowest reps by three or more', app: true,
-    find: (s, R, lifts) => Object.entries(lifts).filter(([ex]) => loaded(R, ex)).flatMap(([ex, list]) => (runs(list.map((x, i) => x.sets[0].reps <= x.low - 3 && i > 0 && x.weight >= list[i - 1].weight && list[i - 1].sets[0].reps <= x.low - 3), Boolean, 1) ? [{ ex }] : [])) },
+  { id: 'never-comes-down', says: 'two workouts running opened at a weight that missed the lowest reps by three or more, with a lighter one to go to', app: true,
+    find: (s, R, lifts) => Object.entries(lifts).filter(([ex]) => loaded(R, ex)).flatMap(([ex, list]) => (runs(list.map((x, i) => x.sets[0].reps <= x.low - 3 && i > 0 && R.prevWeight(R.EXERCISES[ex], R.DEFAULT_KIT, x.weight) < x.weight && x.weight >= list[i - 1].weight && list[i - 1].sets[0].reps <= x.low - 3), Boolean, 1) ? [{ ex }] : [])) },
   { id: 'jumped', app: true, says: 'the weight asked for went up more than one step of the gear between two workouts',
     find: (s, R, lifts) => Object.entries(lifts).filter(([ex]) => loaded(R, ex)).flatMap(([ex, list]) => list.flatMap((x, i) => {
       if (!i || x.sinceEasy) return []; // the easy day in between moved it
@@ -83,10 +83,10 @@ export const CHECKS = [
     find: (s) => s.workouts.flatMap((w) => w.asked.filter((it) => it.sets > 5).map((it) => ({ ex: it.ex, week: w.week, sets: it.sets }))) },
   { id: 'easy-then-upper', app: true, says: 'Bench and rows was planned for the morning after the easy day, which is mostly chest and arms',
     find: (s) => s.calendar.filter((c, i) => c.did === 'u4a' && c.state === 'plan' && s.calendar[i - 1]?.did === 'easy').map((c) => ({ day: c.day })) },
-  { id: 'says-too-long', app: true, says: 'from the third week on the app itself announced a workout of more than 38 minutes, for a plan of about 35',
-    find: (s) => s.workouts.filter((w) => w.week >= 2 && !['bonus', 'easy'].includes(w.dayId) && w.says > 38).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.says })) },
-  { id: 'over-time', says: 'a workout from the third week on took more than 40 minutes',
-    find: (s) => s.workouts.filter((w) => w.week >= 2 && w.dayId !== 'bonus' && w.minutes > 40).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.minutes })) },
+  { id: 'says-too-long', app: true, says: 'from the third week on the app itself announced a workout of more than 60 minutes, for a plan of 30 to 60',
+    find: (s) => s.workouts.filter((w) => w.week >= 2 && !['bonus', 'easy'].includes(w.dayId) && w.says > 60).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.says })) },
+  { id: 'over-time', says: 'a workout from the third week on took more than 60 minutes',
+    find: (s) => s.workouts.filter((w) => w.week >= 2 && w.dayId !== 'bonus' && w.minutes > 60).map((w) => ({ dayId: w.dayId, week: w.week, minutes: w.minutes })) },
   { id: 'piled-up', app: true, says: 'two upper days or two lower days ran together, two workouts fell on one day, or a week asked for more than four',
     find: (s) => {
       const half = { u4a: 'u', u4b: 'u', l4a: 'l', l4b: 'l' };
