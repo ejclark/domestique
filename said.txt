@@ -1,0 +1,13 @@
+ohp-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+ohp rest {"there":3,"points":511,"corner":"right","near":114,"wide":26}
+ohp-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+ohp set {"there":3,"points":511,"corner":"right","near":114,"wide":26}
+row-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+row rest {"there":3,"points":507,"corner":"left","near":65,"wide":26}
+row-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps right arm × 10 lb dumbbell"}
+row set {"there":3,"points":507,"corner":"left","near":54,"wide":26}
+split-squat-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+split-squat rest {"there":3,"points":507,"corner":"right","near":121,"wide":26}
+split-squat-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand"}
+split-squat set {"there":3,"points":507,"corner":"right","near":186,"wide":26}
+errors: []
