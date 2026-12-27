@@ -4,6 +4,7 @@
  */
 import { worldSource } from '../rehearse/world.js';
 import { fresh } from './lift-mic.mjs';
+import { K } from '../../src/saved.js';
 
 /** px of the window two places may differ by: a hair of rounding in a zoomed page, and its letters twice that. */
 const SAME = 1.5;
@@ -54,10 +55,13 @@ export const liftFrameScenario = {
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
       if (width === 1512) { // the page loads again: the same end, its pictures and its line in it (done-again.js)
+        await p.evaluate(`(() => { const d = JSON.parse(sessionStorage.getItem('${K.liftDone}')); d.log.filter((r) => r.kind === 'work').forEach((r, i) => { r.reps = 13 - i % 4; }); sessionStorage.setItem('${K.liftDone}', JSON.stringify(d)); })()`); // no two sets alike, as real ones are: "13, 12, 11"
         await p.send('Page.reload'); await new Promise((ok) => setTimeout(ok, 500));
         await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again'); await run(1500);
         const again = await p.evaluate(PLACES);
         must(again.screen === 'end' && again.menu && again.line === end.line, `loaded again, the end is another one: ${JSON.stringify([again.screen, again.menu, again.line, end.line])}`);
+        const out = await p.evaluate(`[...document.querySelectorAll('#sum-menu > li')].flatMap((li) => { const end = li.getBoundingClientRect().right + 1, r = document.createRange(); return [...li.querySelectorAll('.st-tile-name, .st-tile-dose, .st-tile-load')].filter((n) => { r.selectNodeContents(n); return Math.max(r.getBoundingClientRect().right, n.getBoundingClientRect().right) > end; }).map((n) => n.textContent.trim()); })`);
+        must(again.menu.b <= again.high && !out.length, `sets that differ don't fit on their tiles: ${JSON.stringify([out, again.menu, again.high])}`);
       }
     }
     return { sets, rests };
