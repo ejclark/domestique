@@ -1,0 +1,5380 @@
+{
+ "rows": [
+  {
+   "state": "body",
+   "size": "phone",
+   "moment": "You want to train one part of the body only.",
+   "picture": "phone/body.png",
+   "long": "phone/body.long.png",
+   "screens": 1.2,
+   "words": [
+    "Pick what to work",
+    "[Close]",
+    "[Shoulders]",
+    "[Arms]",
+    "[Core]",
+    "[Chest]",
+    "[Back muscles]",
+    "[Legs]",
+    "[Turn around]",
+    "Pick a part",
+    "Planned sets done in the last 7 days:",
+    "[Back 8 of 8 sets]",
+    "[Shoulders 12 of 12 sets]",
+    "[Chest 10 of 10 sets]",
+    "[Arms 23 of 23 sets]",
+    "[Core 3 of 3 sets]",
+    "[Legs 41 of 41 sets]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 19,
+      "letters": 0,
+      "box": [
+       116,
+       76,
+       296,
+       429
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back 8 of 8 sets",
+      "share": 5,
+      "letters": 16,
+      "box": [
+       16,
+       509,
+       396,
+       553
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders 12 of 12 sets",
+      "share": 5,
+      "letters": 16,
+      "box": [
+       16,
+       553,
+       396,
+       597
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest 10 of 10 sets",
+      "share": 5,
+      "letters": 16,
+      "box": [
+       16,
+       597,
+       396,
+       641
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms 23 of 23 sets",
+      "share": 5,
+      "letters": 16,
+      "box": [
+       16,
+       641,
+       396,
+       685
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core 3 of 3 sets",
+      "share": 5,
+      "letters": 16,
+      "box": [
+       16,
+       685,
+       396,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs 41 of 41 sets",
+      "share": 5,
+      "letters": 16,
+      "box": [
+       16,
+       729,
+       396,
+       773
+      ],
+      "cut": false
+     },
+     {
+      "what": "Pick a part",
+      "share": 3.3,
+      "letters": 24,
+      "box": [
+       16,
+       447,
+       396,
+       476
+      ],
+      "cut": false
+     },
+     {
+      "what": "Planned sets done in the last 7 days:",
+      "share": 2.4,
+      "letters": 15,
+      "box": [
+       16,
+       482,
+       396,
+       503
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       16,
+       105,
+       116,
+       157
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       16,
+       173,
+       116,
+       225
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       16,
+       243,
+       116,
+       295
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       296,
+       105,
+       396,
+       157
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back muscles",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       296,
+       173,
+       396,
+       225
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 27
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "body-picked",
+   "size": "phone",
+   "moment": "You picked your chest.",
+   "picture": "phone/body-picked.png",
+   "long": "phone/body-picked.long.png",
+   "screens": 1.2,
+   "words": [
+    "Pick what to work",
+    "[Close]",
+    "[Shoulders]",
+    "[Arms]",
+    "[Core]",
+    "[Chest]",
+    "[Back muscles]",
+    "[Legs]",
+    "[Turn around]",
+    "Chest",
+    "10 of 10 planned sets in the last 7 days.",
+    "[Dumbbell bench press Start, 10 min]",
+    "[Incline dumbbell press Start, 10 min]",
+    "[Start both, 20 min]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 19,
+      "letters": 0,
+      "box": [
+       116,
+       76,
+       296,
+       429
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Dumbbell bench press Start, 10 min",
+      "share": 15.3,
+      "letters": 17,
+      "box": [
+       16,
+       509,
+       201,
+       785
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Incline dumbbell press Start, 10 min",
+      "share": 15.3,
+      "letters": 17,
+      "box": [
+       211,
+       509,
+       396,
+       785
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest",
+      "share": 3.3,
+      "letters": 24,
+      "box": [
+       16,
+       447,
+       396,
+       476
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 of 10 planned sets in the last 7 days.",
+      "share": 2.4,
+      "letters": 15,
+      "box": [
+       16,
+       482,
+       396,
+       503
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start both, 20 min",
+      "share": 2,
+      "letters": 17,
+      "box": [
+       16,
+       795,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       16,
+       105,
+       116,
+       157
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       16,
+       173,
+       116,
+       225
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       16,
+       243,
+       116,
+       295
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       296,
+       105,
+       396,
+       157
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back muscles",
+      "share": 1.6,
+      "letters": 14,
+      "box": [
+       296,
+       173,
+       396,
+       225
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs",
+      "share": 1.6,
+      "letters": 16,
+      "box": [
+       296,
+       258,
+       396,
+       310
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Turn around",
+      "share": 1.4,
+      "letters": 14,
+      "box": [
+       288,
+       391,
+       396,
+       435
+      ],
+      "cut": false
+     },
+     {
+      "what": "Pick what to work",
+      "share": 1.3,
+      "letters": 22,
+      "box": [
+       16,
+       26,
+       197,
+       51
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 23
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "gear",
+   "size": "phone",
+   "moment": "You want to know what your equipment is called.",
+   "picture": "phone/gear.png",
+   "long": "phone/gear.long.png",
+   "screens": 1.1,
+   "words": [
+    "Your gear",
+    "[Close]",
+    "What each part is called, on 7 cards.",
+    "lift up turn dial, each end plates cradle 1 Adjustable dumbbells Dials: set both in the cradle, lift straight up. Shake-test: no plate moves. Never drop one: it breaks the dials.",
+    "8 lb 15 lb 2 Fixed dumbbells Fixed: a pair of 8 lb and a pair of 15 lb. No dial: pick the pair shown on the lift. (off to the side)",
+    "15° 30° 45° 60° 75° all the way up 85° flat 0° -15° 0° 10° 20° back pad seat 3 Bench notches Back pad: count up from flat (0°); the 2nd notch up is 30°. Seat: one notch up is 10°. (off to the side)",
+    "pegs: plates go here pivot lower roller upper roller handle 4 Leg attachment Pegs: a plate on each, clips on. Pivot: knee lines up here. Lower roller: extensions. Upper roller: curls. (off to the side)",
+    "A Extension: sit B Curl: face down on the high end, lower roller on the front of your shins head low, the upper roller just above your heels 5 Extension or curl Same lever: sit for extensions, face down for curls. Both: back to 15°, seat down 15°. (off to the side)",
+    "front view bar alone: about 20 lb, an estimate outer bends inner bends plates clip 6 EZ bar Outer bends: the wider grip; inner bends: closer. Clips: tight against the plates, each end. (off to the side)",
+    "medium (lighter) heavy (harder) handle 7 Bands Both bands: in each hand, hold one handle of each band, so they pull side by side. Handles: one on each end. (off to the side)",
+    "[The same in words]",
+    "[Back to the program]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 45.9,
+      "letters": 0,
+      "box": [
+       19,
+       103,
+       352,
+       564
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 6.1,
+      "letters": 0,
+      "box": [
+       367,
+       103,
+       412,
+       564
+      ],
+      "cut": true
+     },
+     {
+      "what": "button Back to the program",
+      "share": 5.6,
+      "letters": 17,
+      "box": [
+       16,
+       646,
+       396,
+       695
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sign in By invite",
+      "share": 4.8,
+      "letters": 16,
+      "box": [
+       16,
+       771,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "What each part is called, on 7 cards.",
+      "share": 2.5,
+      "letters": 15,
+      "box": [
+       16,
+       69,
+       396,
+       91
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your gear",
+      "share": 0.7,
+      "letters": 22,
+      "box": [
+       16,
+       26,
+       113,
+       51
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sign in",
+      "share": 0.3,
+      "letters": 16,
+      "box": [
+       63,
+       777,
+       116,
+       796
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 0.1,
+      "letters": 0,
+      "box": [
+       32,
+       787,
+       50,
+       804
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 30
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "measuring",
+   "size": "phone",
+   "moment": "You hold a tape measure and want to write down your arm and chest.",
+   "picture": "phone/measuring.png",
+   "words": [
+    "Measure",
+    "[Back]",
+    "[Last workouts]",
+    "Right arm",
+    "Halfway from shoulder to elbow. Let the arm hang.",
+    "in",
+    "Last: 11.15 in, Jan 15",
+    "Chest",
+    "Under the arms, across the nipples, level all round. Arms down.",
+    "in",
+    "Last: 33.25 in, Jan 15",
+    "Snug, not tight. Same time of day each time. One of the two is fine.",
+    "Day",
+    "[Save reading]",
+    "Stays on this device."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 24.4,
+      "letters": 0,
+      "box": [
+       24,
+       49,
+       211,
+       485
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 16,
+      "letters": 0,
+      "box": [
+       2,
+       241,
+       154,
+       594
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Save reading",
+      "share": 5.6,
+      "letters": 17,
+      "box": [
+       16,
+       592,
+       396,
+       641
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sign in By invite",
+      "share": 5.4,
+      "letters": 16,
+      "box": [
+       16,
+       736,
+       396,
+       784
+      ],
+      "cut": false
+     },
+     {
+      "what": "Snug, not tight. Same time of day each time. One of the two ",
+      "share": 4.6,
+      "letters": 15,
+      "box": [
+       16,
+       482,
+       396,
+       522
+      ],
+      "cut": false
+     },
+     {
+      "what": "Under the arms, across the nipples, level all round. Arms do",
+      "share": 4.4,
+      "letters": 15,
+      "box": [
+       154,
+       318,
+       396,
+       379
+      ],
+      "cut": false
+     },
+     {
+      "what": "Halfway from shoulder to elbow. Let the arm hang.",
+      "share": 2.9,
+      "letters": 15,
+      "box": [
+       154,
+       148,
+       396,
+       189
+      ],
+      "cut": false
+     },
+     {
+      "what": "Stays on this device.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       655,
+       396,
+       676
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm",
+      "share": 1.7,
+      "letters": 20,
+      "box": [
+       154,
+       122,
+       396,
+       146
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest",
+      "share": 1.7,
+      "letters": 20,
+      "box": [
+       154,
+       292,
+       396,
+       316
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last: 11.15 in, Jan 15",
+      "share": 1.5,
+      "letters": 15,
+      "box": [
+       154,
+       249,
+       396,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last: 33.25 in, Jan 15",
+      "share": 1.5,
+      "letters": 15,
+      "box": [
+       154,
+       439,
+       396,
+       459
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     },
+     {
+      "what": "Build dev",
+      "share": 1.1,
+      "letters": 12,
+      "box": [
+       16,
+       804,
+       396,
+       813
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 39
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress",
+   "size": "phone",
+   "moment": "You have trained for five weeks and want to know if it is working.",
+   "picture": "phone/progress.png",
+   "long": "phone/progress.long.png",
+   "screens": 2.2,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 10 of 10 lifts up.",
+    "4 weeks left, to Feb 28",
+    "Workouts, week 6 of 9",
+    "22 of 30 to reach",
+    "1 2 3 4 5 6 7 8 9",
+    "You can miss 6 and still reach 30.",
+    "Tape",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in",
+    "Last measured 20 days ago. An arm change under 0.3 in can be the tape, not you.",
+    "[Measure again]",
+    "Main lifts",
+    "10 of 10 up. First time, then your best lately.",
+    "Dumbbell bench press 20 → 25 lb",
+    "One-arm dumbbell row 20 → 30 lb",
+    "Close-grip dumbbell press 12.5 → 17.5 lb",
+    "Dumbbell squat 15 → 20 lb",
+    "Dumbbell Romanian deadlift 15 → 20 lb (below the screen)",
+    "Incline dumbbell press 15 → 20 lb (below the screen)",
+    "Chest-supported row 20 → 25 lb (below the screen)",
+    "Dumbbell hip thrust 25 → 35 lb (below the screen)",
+    "Reverse lunge 10 → 15 lb (below the screen)",
+    "Single-leg Romanian deadlift 15 → 25 lb (below the screen)",
+    "How hard it was (below the screen)",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "12 biceps ✓ (below the screen)",
+    "11 triceps ✓ (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[Last workouts] (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1 2 3 4 5 6 7 8 9",
+      "share": 10.2,
+      "letters": 16,
+      "box": [
+       16,
+       265,
+       396,
+       355
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       426,
+       396,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest Dec 24 to Jan 15 33 → 33.25 in",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       467,
+       396,
+       508
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press 20 → 25 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       676,
+       396,
+       717
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row 20 → 30 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       717,
+       396,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip dumbbell press 12.5 → 17.5 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       758,
+       396,
+       799
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last measured 20 days ago. An arm change under 0.3 in can be",
+      "share": 4.6,
+      "letters": 14,
+      "box": [
+       16,
+       512,
+       396,
+       553
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 of 30 to reach",
+      "share": 4.3,
+      "letters": 17,
+      "box": [
+       16,
+       219,
+       396,
+       257
+      ],
+      "cut": false
+     },
+     {
+      "what": "No workout missed, 10 of 10 lifts up.",
+      "share": 2.6,
+      "letters": 17,
+      "box": [
+       16,
+       124,
+       396,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "On track",
+      "share": 2.4,
+      "letters": 38,
+      "box": [
+       16,
+       67,
+       166,
+       120
+      ],
+      "cut": false
+     },
+     {
+      "what": "4 weeks left, to Feb 28",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       151,
+       396,
+       171
+      ],
+      "cut": false
+     },
+     {
+      "what": "You can miss 6 and still reach 30.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       361,
+       396,
+       381
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Measure again",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       16,
+       557,
+       170,
+       606
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 of 10 up. First time, then your best lately.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       650,
+       396,
+       670
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 42
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "settings",
+   "size": "phone",
+   "moment": "You want to change how the plan is set up.",
+   "picture": "phone/settings.png",
+   "long": "phone/settings.long.png",
+   "screens": 1.6,
+   "words": [
+    "Plan settings",
+    "Your next workout Incline and curls, today, about 42 min, 20 sets Changes count from here on. Past workouts and weights stay.",
+    "[Close]",
+    "Days a week",
+    "[2 days full body 59 min]",
+    "[3 days full body 49 min]",
+    "[4 days upper, lower 38 min]",
+    "Goal",
+    "[Build gain muscle]",
+    "[Lean out lose fat]",
+    "Build: the weight goes up each time you get all the reps.",
+    "Your weights",
+    "[What you usually lift › Nothing filled in: new lifts start light.]",
+    "Shorter or lighter",
+    "Shorter workouts Every workout from now on: main lifts only, about 23 min.",
+    "Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 12 min.",
+    "Lighter start Fewer sets in the first 2 weeks, and again after 2 weeks away. You are past them now.",
+    "During a workout (below the screen)",
+    "Count my reps The figure on the screen lifts with you and keeps the count. (below the screen)",
+    "Gym buddy Runs your sets by voice and talks with you between them. (below the screen)",
+    "To Google: the sound, to turn it into words. To Claude: what sounds meant for the coach, at times a line of a call or a film, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set. (below the screen)",
+    "Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu. (below the screen)",
+    "[Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "YOUR NEXT WORKOUT Incline and curls, today, about 42 min, 20",
+      "share": 14.2,
+      "letters": 16,
+      "box": [
+       16,
+       73,
+       396,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "button What you usually lift › Nothing filled in: new lifts start l",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       16,
+       518,
+       396,
+       577
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline and curls, today, about 42 min, 20 sets",
+      "share": 5.7,
+      "letters": 21,
+      "box": [
+       32,
+       99,
+       396,
+       151
+      ],
+      "cut": false
+     },
+     {
+      "what": "Build: the weight goes up each time you get all the reps.",
+      "share": 4.9,
+      "letters": 15,
+      "box": [
+       16,
+       433,
+       396,
+       476
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Build gain muscle",
+      "share": 3.6,
+      "letters": 15,
+      "box": [
+       16,
+       361,
+       203,
+       425
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Lean out lose fat",
+      "share": 3.6,
+      "letters": 15,
+      "box": [
+       209,
+       361,
+       396,
+       425
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 days full body 59 min",
+      "share": 2.8,
+      "letters": 15,
+      "box": [
+       16,
+       242,
+       139,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 days full body 49 min",
+      "share": 2.8,
+      "letters": 15,
+      "box": [
+       145,
+       242,
+       267,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 days upper, lower 38 min",
+      "share": 2.8,
+      "letters": 15,
+      "box": [
+       273,
+       242,
+       396,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "Shorter workouts",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       627,
+       396,
+       651
+      ],
+      "cut": false
+     },
+     {
+      "what": "Supersets",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       707,
+       396,
+       731
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lighter start",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       786,
+       396,
+       810
+      ],
+      "cut": false
+     },
+     {
+      "what": "DAYS A WEEK",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       216,
+       396,
+       234
+      ],
+      "cut": false
+     },
+     {
+      "what": "GOAL",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       335,
+       396,
+       353
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 45
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "start-regular",
+   "size": "phone",
+   "moment": "You have trained for five weeks. It is a training day and you want to start.",
+   "picture": "phone/start-regular.png",
+   "long": "phone/start-regular.long.png",
+   "screens": 2.9,
+   "words": [
+    "Lifting",
+    "Today, Thursday Incline and curls",
+    "Incline press, curls, back · 20 sets",
+    "About 42 min. Start now, done by 6:42.",
+    "Get out: bench, adjustable dumbbells, band.",
+    "[Start Incline and curls]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "[Today Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest]",
+    "6 lifts, in pairs: do A, then B, then rest 75 s. Change a guessed weight after set 1. Tap a lift to see how.",
+    "1A Incline press",
+    "[22.5 lb each]",
+    "4 × 10",
+    "1B Hammer curl",
+    "[12.5 lb each]",
+    "4 × 11",
+    "2A Supported row (below the screen)",
+    "[30 lb each] (below the screen)",
+    "4 × 10 (below the screen)",
+    "2B Lateral raise (below the screen)",
+    "[5 lb each] (below the screen)",
+    "3 × 16 (below the screen)",
+    "3A Kickback (below the screen)",
+    "[5 lb] (below the screen)",
+    "3 × 13 each side a guess (below the screen)",
+    "3B Pull-apart medium 2 × 18 (below the screen)",
+    "[Your progress › 22 of 30 workouts · lifts, tape] (below the screen)",
+    "[This week › 2 of 4 done · Incline and curls today] (below the screen)",
+    "[Plan settings › 4 days · Build · supersets] (below the screen)",
+    "[Pick what to work › Your week is even so far] (below the screen)",
+    "[How heavy, how hard] (below the screen)",
+    "[How the weights go up] (below the screen)",
+    "[Edit weights] (below the screen)",
+    "[Where these rules come from] (below the screen)",
+    "[I did Incline and curls without the coach] (below the screen)",
+    "[Your gear: what the cards call each part] (below the screen)",
+    "[Watch a 1-minute made-up workout] (below the screen)",
+    "Last: Thighs and calves, Feb 2, 15 sets in 36 min. (below the screen)",
+    "[Ride coach] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s ",
+      "share": 25,
+      "letters": 16,
+      "box": [
+       16,
+       592,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "TODAY, THURSDAY · Incline and curls ·",
+      "share": 16.3,
+      "letters": 34,
+      "box": [
+       16,
+       60,
+       396,
+       204
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1A Incline dumbbell press: 4 × 8-12 (aim 10) · 22.5 lb each ",
+      "share": 16.3,
+      "letters": 17,
+      "box": [
+       16,
+       593,
+       396,
+       737
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Incline and curls",
+      "share": 8.6,
+      "letters": 26,
+      "box": [
+       16,
+       304,
+       396,
+       380
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1B Hammer curl: 4 × 10-12 (aim 11) · 12.5 lb each hand",
+      "share": 8.6,
+      "letters": 17,
+      "box": [
+       16,
+       737,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 lifts, in pairs: do A, then B, then rest 75 s. Change a gu",
+      "share": 7.4,
+      "letters": 15,
+      "box": [
+       16,
+       519,
+       396,
+       584
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 6.8,
+      "letters": 16,
+      "box": [
+       16,
+       386,
+       396,
+       447
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Today Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thigh",
+      "share": 5.5,
+      "letters": 17,
+      "box": [
+       16,
+       453,
+       396,
+       501
+      ],
+      "cut": false
+     },
+     {
+      "what": "About 42 min. Start now, done by 6:42.",
+      "share": 2.7,
+      "letters": 18,
+      "box": [
+       16,
+       241,
+       396,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 lifts, in pairs: do A, then B, then rest 75 s.",
+      "share": 2.7,
+      "letters": 18,
+      "box": [
+       16,
+       519,
+       396,
+       542
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 22.5 lb each",
+      "share": 2.7,
+      "letters": 17,
+      "box": [
+       138,
+       625,
+       342,
+       669
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 12.5 lb each",
+      "share": 2.6,
+      "letters": 17,
+      "box": [
+       138,
+       769,
+       337,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline press, curls, back · 20 sets",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       212,
+       396,
+       233
+      ],
+      "cut": false
+     },
+     {
+      "what": "Get out: bench, adjustable dumbbells, band.",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       269,
+       396,
+       290
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "usual-later",
+   "size": "phone",
+   "moment": "You want to change what you usually lift.",
+   "picture": "phone/usual-later.png",
+   "words": [
+    "What do you usually lift?",
+    "[Back]",
+    "The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. A number here replaces the weight that lift is at now.",
+    "Dumbbell bench press lb in each hand",
+    "Incline dumbbell press lb in each hand",
+    "One-arm dumbbell row lb, one dumbbell",
+    "Dumbbell curl lb in each hand",
+    "Split squat lb in each hand",
+    "Romanian deadlift lb in each hand",
+    "When you stop a set, how many more could you do? It tells the coach how hard you train.",
+    "[Keep these]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "The pounds in each hand you can lift 10 times, with 1 or 2 m",
+      "share": 7.6,
+      "letters": 16,
+      "box": [
+       16,
+       92,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Keep these",
+      "share": 6.8,
+      "letters": 18,
+      "box": [
+       16,
+       743,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "What do you usually lift?",
+      "share": 5.6,
+      "letters": 30,
+      "box": [
+       16,
+       18,
+       298,
+       84
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.7,
+      "letters": 0,
+      "box": [
+       11,
+       162,
+       88,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.6,
+      "letters": 0,
+      "box": [
+       11,
+       244,
+       84,
+       316
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.4,
+      "letters": 0,
+      "box": [
+       17,
+       324,
+       87,
+       394
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.4,
+      "letters": 0,
+      "box": [
+       11,
+       479,
+       80,
+       549
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       27,
+       396,
+       76
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       10,
+       405,
+       77,
+       472
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       10,
+       559,
+       77,
+       626
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 74
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "visits-end",
+   "size": "phone",
+   "moment": "You do not want to do the rest of this workout at all.",
+   "picture": "phone/visits-end.png",
+   "words": [
+    "6 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 33 min]",
+    "[Later Open today]",
+    "[End this workout]",
+    "End this workout?",
+    "What you did is saved. The rest is no longer kept open.",
+    "[End it]",
+    "[Keep it open]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Carry on About 33 min",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       588,
+       396,
+       668
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Keep it open",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       639,
+       396,
+       719
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End it",
+      "share": 7.7,
+      "letters": 19,
+      "box": [
+       16,
+       729,
+       396,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Later Open today",
+      "share": 6.8,
+      "letters": 19,
+      "box": [
+       16,
+       678,
+       396,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "End this workout?",
+      "share": 6.7,
+      "letters": 46,
+      "box": [
+       16,
+       497,
+       396,
+       556
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 left",
+      "share": 6.1,
+      "letters": 53,
+      "box": [
+       16,
+       20,
+       396,
+       74
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       116,
+       396,
+       168
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.9,
+      "letters": 17,
+      "box": [
+       16,
+       116,
+       396,
+       168
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       174,
+       396,
+       226
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.9,
+      "letters": 17,
+      "box": [
+       16,
+       174,
+       396,
+       226
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       232,
+       396,
+       284
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       290,
+       396,
+       342
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       348,
+       396,
+       400
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       406,
+       396,
+       458
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-later",
+   "size": "phone",
+   "moment": "You want to do the rest later today.",
+   "picture": "phone/visits-later.png",
+   "long": "phone/visits-later.long.png",
+   "screens": 3.2,
+   "words": [
+    "Lifting",
+    "Today, Monday Day A",
+    "Day A: 6 sets in 18 min.",
+    "Next: Day B after a day off, about 46 min.",
+    "Hip thrust, incline press, shoulders · 22 sets",
+    "[6 lifts left in Day A › Open today]",
+    "[Start Day B early]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Next time: 8 lifts, in pairs: do A, then B, then rest 75 s. The weights are guesses: change them after set 1. Tap a lift to see how.",
+    "1A Hip thrust",
+    "[25 lb]",
+    "3 × 10",
+    "1B Supported row",
+    "[20 lb each]",
+    "3 × 10",
+    "2A Incline press (below the screen)",
+    "[15 lb each] (below the screen)",
+    "3 × 10 (below the screen)",
+    "2B Leg curl (below the screen)",
+    "[2.5 2.5 5 lb] (below the screen)",
+    "3 × 13 (below the screen)",
+    "3A Goblet squat (below the screen)",
+    "[25 lb] (below the screen)",
+    "3 × 13 (below the screen)",
+    "3B Seated press (below the screen)",
+    "[15 lb each] (below the screen)",
+    "3 × 10 (below the screen)",
+    "4A Kickback (below the screen)",
+    "[5 lb] (below the screen)",
+    "2 × 13 each side (below the screen)",
+    "4B Rear-delt fly 5 lb each 2 × 18 (below the screen)",
+    "[Your progress › 1 of 30 workouts · lifts, tape] (below the screen)",
+    "[This week › 1 of 3 done · Day B next] (below the screen)",
+    "[Plan settings › 3 days · Build · supersets] (below the screen)",
+    "[Pick what to work › Next to fill in: chest] (below the screen)",
+    "[How heavy, how hard] (below the screen)",
+    "[How the weights go up] (below the screen)",
+    "[Edit weights] (below the screen)",
+    "[Where these rules come from] (below the screen)",
+    "[I did Day B without the coach] (below the screen)",
+    "[Your gear: what the cards call each part] (below the screen)",
+    "[Watch a 1-minute made-up workout] (below the screen)",
+    "Last: Day A, Jan 4, 6 sets in 18 min. (below the screen)",
+    "[Ride coach] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s ",
+      "share": 25.4,
+      "letters": 16,
+      "box": [
+       16,
+       589,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1A Dumbbell hip thrust (back on the bench): 3 × 8-12 (aim 10",
+      "share": 16.3,
+      "letters": 17,
+      "box": [
+       16,
+       590,
+       396,
+       734
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next time: 8 lifts, in pairs: do A, then B, then rest 75 s. ",
+      "share": 10.1,
+      "letters": 15,
+      "box": [
+       16,
+       492,
+       396,
+       581
+      ],
+      "cut": false
+     },
+     {
+      "what": "TODAY, MONDAY · Day A",
+      "share": 10,
+      "letters": 34,
+      "box": [
+       16,
+       60,
+       396,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1B Chest-supported row (incline bench): 3 × 8-12 (aim 10) · ",
+      "share": 9,
+      "letters": 17,
+      "box": [
+       16,
+       734,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 6.8,
+      "letters": 16,
+      "box": [
+       16,
+       414,
+       396,
+       474
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 lifts left in Day A › Open today",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       16,
+       269,
+       396,
+       328
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day B early",
+      "share": 6.4,
+      "letters": 20,
+      "box": [
+       16,
+       352,
+       396,
+       408
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next: Day B after a day off, about 46 min.",
+      "share": 5.9,
+      "letters": 20,
+      "box": [
+       16,
+       185,
+       396,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next time: 8 lifts, in pairs: do A, then B, then rest 75 s.",
+      "share": 5.3,
+      "letters": 18,
+      "box": [
+       16,
+       492,
+       396,
+       539
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A: 6 sets in 18 min.",
+      "share": 2.7,
+      "letters": 18,
+      "box": [
+       16,
+       156,
+       396,
+       179
+      ],
+      "cut": false
+     },
+     {
+      "what": "Hip thrust, incline press, shoulders · 22 sets",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       239,
+       396,
+       261
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 20 lb each",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       138,
+       765,
+       314,
+       809
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 25 lb",
+      "share": 1.6,
+      "letters": 17,
+      "box": [
+       138,
+       621,
+       256,
+       665
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 25
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-left",
+   "size": "phone",
+   "moment": "You come back to the page some time later, with ten minutes to lift.",
+   "picture": "phone/visits-left.png",
+   "words": [
+    "6 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 33 min]",
+    "[Later Open today]",
+    "[End this workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Carry on About 33 min",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       588,
+       396,
+       668
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Later Open today",
+      "share": 6.8,
+      "letters": 19,
+      "box": [
+       16,
+       678,
+       396,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 left",
+      "share": 6.1,
+      "letters": 53,
+      "box": [
+       16,
+       20,
+       396,
+       74
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       116,
+       396,
+       168
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.9,
+      "letters": 17,
+      "box": [
+       16,
+       116,
+       396,
+       168
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       174,
+       396,
+       226
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.9,
+      "letters": 17,
+      "box": [
+       16,
+       174,
+       396,
+       226
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       232,
+       396,
+       284
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       290,
+       396,
+       342
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       348,
+       396,
+       400
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       406,
+       396,
+       458
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       464,
+       396,
+       516
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.9,
+      "letters": 16,
+      "box": [
+       16,
+       522,
+       396,
+       574
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A",
+      "share": 2.8,
+      "letters": 18,
+      "box": [
+       16,
+       78,
+       396,
+       102
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 23
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-on",
+   "size": "phone",
+   "moment": "You went on with the rest of the workout.",
+   "picture": "phone/visits-on.png",
+   "words": [
+    "[Back]",
+    "[End workout]",
+    "Anything hurting, not just tired?",
+    "[No]",
+    "[Back upper, lower]",
+    "[Shoulders neck]",
+    "[Chest ribs]",
+    "[Arms elbow, wrist]",
+    "[Core stomach, side]",
+    "[Legs hip, knee, ankle]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 15.6,
+      "letters": 0,
+      "box": [
+       30,
+       181,
+       180,
+       530
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 15.6,
+      "letters": 0,
+      "box": [
+       232,
+       181,
+       382,
+       530
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything hurting, not just tired?",
+      "share": 8,
+      "letters": 32,
+      "box": [
+       16,
+       62,
+       396,
+       132
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No",
+      "share": 7.3,
+      "letters": 21,
+      "box": [
+       16,
+       577,
+       396,
+       641
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back upper, lower",
+      "share": 2.3,
+      "letters": 21,
+      "box": [
+       16,
+       651,
+       136,
+       715
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders neck",
+      "share": 2.3,
+      "letters": 21,
+      "box": [
+       146,
+       651,
+       266,
+       715
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest ribs",
+      "share": 2.3,
+      "letters": 21,
+      "box": [
+       276,
+       651,
+       396,
+       715
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms elbow, wrist",
+      "share": 2.3,
+      "letters": 21,
+      "box": [
+       16,
+       725,
+       136,
+       789
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core stomach, side",
+      "share": 2.3,
+      "letters": 21,
+      "box": [
+       146,
+       725,
+       266,
+       789
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs hip, knee, ankle",
+      "share": 2.3,
+      "letters": 21,
+      "box": [
+       276,
+       725,
+       396,
+       789
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today.",
+    "Day A. Anything hurting, not just tired?"
+   ]
+  },
+  {
+   "state": "visits-stop",
+   "size": "phone",
+   "moment": "You did two lifts and have to go. The workout is put down.",
+   "picture": "phone/visits-stop.png",
+   "long": "phone/visits-stop.long.png",
+   "screens": 1.7,
+   "words": [
+    "Done for now",
+    "6 lifts left, open today.",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Still open Bench press and Romanian deadlift]",
+    "[Done]",
+    "[Don’t count this workout]",
+    "Saved on this device.",
+    "day one still to come Mar 7 Day one is in your climb starts here Where you start One-arm row 20 lb Split squat 10 lb (below the screen)",
+    "[Each lift today] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 7.6,
+      "letters": 0,
+      "box": [
+       25,
+       742,
+       387,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 6.8,
+      "letters": 26,
+      "box": [
+       16,
+       646,
+       396,
+       706
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done for now",
+      "share": 6.6,
+      "letters": 21,
+      "box": [
+       16,
+       20,
+       396,
+       78
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Still open Bench press and Romanian deadlift",
+      "share": 6.2,
+      "letters": 17,
+      "box": [
+       16,
+       583,
+       396,
+       638
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       125,
+       199,
+       199
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 4,
+      "letters": 17,
+      "box": [
+       16,
+       125,
+       199,
+       199
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       213,
+       125,
+       396,
+       199
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 4,
+      "letters": 17,
+      "box": [
+       213,
+       125,
+       396,
+       199
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       209,
+       199,
+       283
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       213,
+       209,
+       396,
+       283
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       293,
+       199,
+       367
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       213,
+       293,
+       396,
+       367
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       377,
+       199,
+       451
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       213,
+       377,
+       396,
+       451
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "week",
+   "size": "phone",
+   "moment": "You want to see this week and maybe pick another day.",
+   "picture": "phone/week.png",
+   "long": "phone/week.long.png",
+   "screens": 1.8,
+   "words": [
+    "This week",
+    "2 of 4 done. Next: Incline and curls, today.",
+    "[Close]",
+    "[Mon done ✓ Bench and rows Bench press One-arm row Close-grip press Curl Lean-away raise 36 min Do it again ›]",
+    "[Tue done ✓ Thighs and calves Dumbbell squat Leg curl Romanian deadlift Leg extension One-leg calf raise 36 min Do it again ›]",
+    "Wed Rest",
+    "[Thu today Incline and curls Incline press Hammer curl Chest-supported row Lateral raise Kickback Pull-apart 42 min Go to Start ›]",
+    "[Fri Hips and core Hip thrust One-leg calf raise Reverse lunge Reverse crunch Single-leg RDL 35 min Do it today ›]",
+    "Sat Rest Sun Rest Extras, not in the plan (below the screen)",
+    "[Any day Easy day Light. For a first lift, or after a break. 34 min Do it today ›] (below the screen)",
+    "[Spare day Bonus Core, shoulders, calves. No bench needed. 18 min Do it today ›] (below the screen)",
+    "Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped. Hard rides on the days between. (below the screen)",
+    "In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing. (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Tue done ✓ Thighs and calves Dumbbell squatLeg curlRomanian ",
+      "share": 18.7,
+      "letters": 17,
+      "box": [
+       16,
+       273,
+       396,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Thu today Incline and curls Incline pressHammer curlChest-su",
+      "share": 18.7,
+      "letters": 17,
+      "box": [
+       16,
+       487,
+       396,
+       652
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Mon done ✓ Bench and rows Bench pressOne-arm rowClose-grip p",
+      "share": 18,
+      "letters": 17,
+      "box": [
+       16,
+       106,
+       396,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Fri Hips and core Hip thrustOne-leg calf raiseReverse lungeR",
+      "share": 17.3,
+      "letters": 17,
+      "box": [
+       16,
+       660,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 of 4 done. Next: Incline and curls, today.",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       73,
+       396,
+       94
+      ],
+      "cut": false
+     },
+     {
+      "what": "This week",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       16,
+       22,
+       153,
+       55
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.3,
+      "letters": 17,
+      "box": [
+       308,
+       14,
+       396,
+       63
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "body",
+   "size": "tv",
+   "moment": "You want to train one part of the body only.",
+   "picture": "tv/body.png",
+   "long": "tv/body.long.png",
+   "screens": 1.2,
+   "words": [
+    "Pick what to work",
+    "[Close]",
+    "[Shoulders]",
+    "[Arms]",
+    "[Core]",
+    "[Chest]",
+    "[Back muscles]",
+    "[Legs]",
+    "[Turn around]",
+    "Pick a part",
+    "Planned sets done in the last 7 days:",
+    "[Back 8 of 8 sets]",
+    "[Shoulders 12 of 12 sets]",
+    "[Chest 10 of 10 sets]",
+    "[Arms 23 of 23 sets]",
+    "[Core 3 of 3 sets]",
+    "[Legs 41 of 41 sets]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 16.6,
+      "letters": 0,
+      "box": [
+       268,
+       159,
+       687,
+       980
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back 8 of 8 sets",
+      "share": 4.1,
+      "letters": 35,
+      "box": [
+       1000,
+       291,
+       1885,
+       388
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders 12 of 12 sets",
+      "share": 4.1,
+      "letters": 35,
+      "box": [
+       1000,
+       388,
+       1885,
+       484
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest 10 of 10 sets",
+      "share": 4.1,
+      "letters": 35,
+      "box": [
+       1000,
+       484,
+       1885,
+       581
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms 23 of 23 sets",
+      "share": 4.1,
+      "letters": 35,
+      "box": [
+       1000,
+       581,
+       1885,
+       678
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core 3 of 3 sets",
+      "share": 4.1,
+      "letters": 35,
+      "box": [
+       1000,
+       678,
+       1885,
+       775
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs 41 of 41 sets",
+      "share": 4.1,
+      "letters": 35,
+      "box": [
+       1000,
+       775,
+       1885,
+       872
+      ],
+      "cut": false
+     },
+     {
+      "what": "Pick a part",
+      "share": 2.7,
+      "letters": 52,
+      "box": [
+       1000,
+       156,
+       1885,
+       219
+      ],
+      "cut": false
+     },
+     {
+      "what": "Planned sets done in the last 7 days:",
+      "share": 1.9,
+      "letters": 34,
+      "box": [
+       1000,
+       224,
+       1885,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       35,
+       230,
+       268,
+       344
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       35,
+       388,
+       268,
+       502
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       35,
+       551,
+       268,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       687,
+       230,
+       920,
+       344
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back muscles",
+      "share": 1.3,
+      "letters": 31,
+      "box": [
+       687,
+       388,
+       920,
+       502
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 44
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "body-picked",
+   "size": "tv",
+   "moment": "You picked your chest.",
+   "picture": "tv/body-picked.png",
+   "long": "tv/body-picked.long.png",
+   "screens": 1.2,
+   "words": [
+    "Pick what to work",
+    "[Close]",
+    "[Shoulders]",
+    "[Arms]",
+    "[Core]",
+    "[Chest]",
+    "[Back muscles]",
+    "[Legs]",
+    "[Turn around]",
+    "Chest",
+    "10 of 10 planned sets in the last 7 days.",
+    "[Dumbbell bench press Start, 10 min]",
+    "[Incline dumbbell press Start, 10 min]",
+    "[Start both, 20 min]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 16.6,
+      "letters": 0,
+      "box": [
+       268,
+       159,
+       687,
+       980
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Dumbbell bench press Start, 10 min",
+      "share": 11.5,
+      "letters": 37,
+      "box": [
+       1000,
+       291,
+       1431,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Incline dumbbell press Start, 10 min",
+      "share": 11.5,
+      "letters": 37,
+      "box": [
+       1453,
+       291,
+       1885,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start both, 20 min",
+      "share": 4.9,
+      "letters": 37,
+      "box": [
+       1000,
+       865,
+       1885,
+       979
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest",
+      "share": 2.7,
+      "letters": 52,
+      "box": [
+       1000,
+       156,
+       1885,
+       219
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 of 10 planned sets in the last 7 days.",
+      "share": 1.9,
+      "letters": 34,
+      "box": [
+       1000,
+       224,
+       1885,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       35,
+       230,
+       268,
+       344
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       35,
+       388,
+       268,
+       502
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       35,
+       551,
+       268,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       687,
+       230,
+       920,
+       344
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back muscles",
+      "share": 1.3,
+      "letters": 31,
+      "box": [
+       687,
+       388,
+       920,
+       502
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       687,
+       585,
+       920,
+       700
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Turn around",
+      "share": 1.1,
+      "letters": 31,
+      "box": [
+       683,
+       897,
+       920,
+       994
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 38
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "gear",
+   "size": "tv",
+   "moment": "You want to know what your equipment is called.",
+   "picture": "tv/gear.png",
+   "long": "tv/gear.long.png",
+   "screens": 2,
+   "words": [
+    "Your gear",
+    "[Close]",
+    "What each part is called, on 7 cards.",
+    "lift up turn dial, each end plates cradle 1 Adjustable dumbbells Dials: set both in the cradle, lift straight up. Shake-test: no plate moves. Never drop one: it breaks the dials.",
+    "8 lb 15 lb 2 Fixed dumbbells Fixed: a pair of 8 lb and a pair of 15 lb. No dial: pick the pair shown on the lift.",
+    "15° 30° 45° 60° 75° all the way up 85° flat 0° -15° 0° 10° 20° back pad seat 3 Bench notches Back pad: count up from flat (0°); the 2nd notch up is 30°. Seat: one notch up is 10°.",
+    "pegs: plates go here pivot lower roller upper roller handle 4 Leg attachment Pegs: a plate on each, clips on. Pivot: knee lines up here. Lower roller: extensions. Upper roller: curls.",
+    "A Extension: sit B Curl: face down on the high end, lower roller on the front of your shins head low, the upper roller just above your heels 5 Extension or curl Same lever: sit for extensions, face down for curls. Both: back to 15°, seat down 15°.",
+    "front view bar alone: about 20 lb, an estimate outer bends inner bends plates clip 6 EZ bar Outer bends: the wider grip; inner bends: closer. Clips: tight against the plates, each end.",
+    "medium (lighter) heavy (harder) handle 7 Bands Both bands: in each hand, hold one handle of each band, so they pull side by side. Handles: one on each end.",
+    "[The same in words] (below the screen)",
+    "[Back to the program] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 12.8,
+      "letters": 0,
+      "box": [
+       39,
+       225,
+       478,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 12.8,
+      "letters": 0,
+      "box": [
+       506,
+       225,
+       946,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 12.8,
+      "letters": 0,
+      "box": [
+       974,
+       225,
+       1414,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 12.8,
+      "letters": 0,
+      "box": [
+       1442,
+       225,
+       1881,
+       831
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 4.7,
+      "letters": 0,
+      "box": [
+       39,
+       860,
+       478,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 4.7,
+      "letters": 0,
+      "box": [
+       506,
+       860,
+       946,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 4.7,
+      "letters": 0,
+      "box": [
+       974,
+       860,
+       1414,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "What each part is called, on 7 cards.",
+      "share": 4.3,
+      "letters": 33,
+      "box": [
+       35,
+       152,
+       1885,
+       200
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     },
+     {
+      "what": "Your gear",
+      "share": 0.5,
+      "letters": 44,
+      "box": [
+       35,
+       60,
+       230,
+       109
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 32
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "measuring",
+   "size": "tv",
+   "moment": "You hold a tape measure and want to write down your arm and chest.",
+   "picture": "tv/measuring.png",
+   "long": "tv/measuring.long.png",
+   "screens": 1.2,
+   "words": [
+    "Measure",
+    "[Back]",
+    "[Last workouts]",
+    "Right arm",
+    "Halfway from shoulder to elbow. Let the arm hang.",
+    "in",
+    "Last: 11.15 in, Jan 15",
+    "Chest",
+    "Under the arms, across the nipples, level all round. Arms down.",
+    "in",
+    "Last: 33.25 in, Jan 15",
+    "Snug, not tight. Same time of day each time. One of the two is fine.",
+    "Day",
+    "[Save reading]",
+    "Stays on this device."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 33.4,
+      "letters": 0,
+      "box": [
+       63,
+       15,
+       714,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 25.1,
+      "letters": 0,
+      "box": [
+       952,
+       91,
+       1479,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Save reading",
+      "share": 4.7,
+      "letters": 37,
+      "box": [
+       1000,
+       771,
+       1885,
+       880
+      ],
+      "cut": false
+     },
+     {
+      "what": "Snug, not tight. Same time of day each time. One of the two ",
+      "share": 4,
+      "letters": 33,
+      "box": [
+       35,
+       695,
+       1885,
+       740
+      ],
+      "cut": false
+     },
+     {
+      "what": "Under the arms, across the nipples, level all round. Arms do",
+      "share": 2.7,
+      "letters": 33,
+      "box": [
+       1461,
+       326,
+       1885,
+       460
+      ],
+      "cut": false
+     },
+     {
+      "what": "Stays on this device.",
+      "share": 1.9,
+      "letters": 31,
+      "box": [
+       1000,
+       911,
+       1885,
+       956
+      ],
+      "cut": false
+     },
+     {
+      "what": "Halfway from shoulder to elbow. Let the arm hang.",
+      "share": 1.8,
+      "letters": 33,
+      "box": [
+       497,
+       326,
+       920,
+       415
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm",
+      "share": 1.1,
+      "letters": 44,
+      "box": [
+       497,
+       269,
+       920,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest",
+      "share": 1.1,
+      "letters": 44,
+      "box": [
+       1461,
+       269,
+       1885,
+       322
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1691,
+       31,
+       1885,
+       139
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last: 11.15 in, Jan 15",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       497,
+       547,
+       920,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last: 33.25 in, Jan 15",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       1461,
+       591,
+       1885,
+       636
+      ],
+      "cut": false
+     },
+     {
+      "what": "Measure",
+      "share": 0.4,
+      "letters": 44,
+      "box": [
+       35,
+       60,
+       211,
+       109
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 28
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress",
+   "size": "tv",
+   "moment": "You have trained for five weeks and want to know if it is working.",
+   "picture": "tv/progress.png",
+   "long": "tv/progress.long.png",
+   "screens": 2,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 10 of 10 lifts up.",
+    "4 weeks left, to Feb 28",
+    "Workouts, week 6 of 9",
+    "22 of 30 to reach",
+    "1 2 3 4 5 6 7 8 9",
+    "You can miss 6 and still reach 30.",
+    "Tape",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in",
+    "Last measured 20 days ago. An arm change under 0.3 in can be the tape, not you.",
+    "[Measure again]",
+    "Main lifts",
+    "10 of 10 up. First time, then your best lately.",
+    "Dumbbell bench press 20 → 25 lb",
+    "One-arm dumbbell row 20 → 30 lb",
+    "Close-grip dumbbell press 12.5 → 17.5 lb",
+    "Dumbbell squat 15 → 20 lb",
+    "Dumbbell Romanian deadlift 15 → 20 lb",
+    "Incline dumbbell press 15 → 20 lb",
+    "Chest-supported row 20 → 25 lb",
+    "Dumbbell hip thrust 25 → 35 lb",
+    "Reverse lunge 10 → 15 lb",
+    "Single-leg Romanian deadlift 15 → 25 lb",
+    "How hard it was",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days",
+    "10 chest ✓ (below the screen)",
+    "12 biceps ✓ (below the screen)",
+    "11 triceps ✓ (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[Last workouts] (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1 2 3 4 5 6 7 8 9",
+      "share": 8.4,
+      "letters": 35,
+      "box": [
+       35,
+       438,
+       920,
+       636
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last measured 20 days ago. An arm change under 0.3 in can be",
+      "share": 3.8,
+      "letters": 30,
+      "box": [
+       35,
+       933,
+       920,
+       1022
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 of 30 to reach",
+      "share": 3.6,
+      "letters": 37,
+      "box": [
+       35,
+       337,
+       920,
+       421
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       35,
+       788,
+       920,
+       856
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest Dec 24 to Jan 15 33 → 33.25 in",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       35,
+       856,
+       920,
+       924
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press 20 → 25 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       343,
+       1885,
+       411
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row 20 → 30 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       411,
+       1885,
+       479
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip dumbbell press 12.5 → 17.5 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       479,
+       1885,
+       547
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell squat 15 → 20 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       547,
+       1885,
+       615
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift 15 → 20 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       615,
+       1885,
+       683
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline dumbbell press 15 → 20 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       683,
+       1885,
+       751
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest-supported row 20 → 25 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       751,
+       1885,
+       819
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell hip thrust 25 → 35 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       819,
+       1885,
+       887
+      ],
+      "cut": false
+     },
+     {
+      "what": "Reverse lunge 10 → 15 lb",
+      "share": 2.9,
+      "letters": 35,
+      "box": [
+       1000,
+       887,
+       1885,
+       955
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 37
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "settings",
+   "size": "tv",
+   "moment": "You want to change how the plan is set up.",
+   "picture": "tv/settings.png",
+   "long": "tv/settings.long.png",
+   "screens": 1.1,
+   "words": [
+    "Plan settings",
+    "Your next workout Incline and curls, today, about 42 min, 20 sets Changes count from here on. Past workouts and weights stay.",
+    "[Close]",
+    "Days a week",
+    "[2 days full body 59 min]",
+    "[3 days full body 49 min]",
+    "[4 days upper, lower 38 min]",
+    "Goal",
+    "[Build gain muscle]",
+    "[Lean out lose fat]",
+    "Build: the weight goes up each time you get all the reps.",
+    "Your weights",
+    "[What you usually lift › Nothing filled in: new lifts start light.]",
+    "Shorter or lighter",
+    "Shorter workouts Every workout from now on: main lifts only, about 23 min.",
+    "Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 12 min.",
+    "Lighter start Fewer sets in the first 2 weeks, and again after 2 weeks away. You are past them now.",
+    "During a workout",
+    "Count my reps The figure on the screen lifts with you and keeps the count.",
+    "Gym buddy Runs your sets by voice and talks with you between them.",
+    "To Google: the sound, to turn it into words. To Claude: what sounds meant for the coach, at times a line of a call or a film, and your sets. Stays here: the full record of what was said, and your answers about pain before the first set.",
+    "Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu.",
+    "[Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "YOUR NEXT WORKOUT Incline and curls, today, about 42 min, 20",
+      "share": 8.2,
+      "letters": 35,
+      "box": [
+       473,
+       22,
+       1621,
+       170
+      ],
+      "cut": false
+     },
+     {
+      "what": "To Google: the sound, to turn it into words. To Claude: what",
+      "share": 6.8,
+      "letters": 29,
+      "box": [
+       1409,
+       539,
+       1867,
+       848
+      ],
+      "cut": false
+     },
+     {
+      "what": "button What you usually lift › Nothing filled in: new lifts start l",
+      "share": 3.8,
+      "letters": 35,
+      "box": [
+       53,
+       787,
+       660,
+       915
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline and curls, today, about 42 min, 20 sets",
+      "share": 3.1,
+      "letters": 47,
+      "box": [
+       512,
+       65,
+       1621,
+       123
+      ],
+      "cut": false
+     },
+     {
+      "what": "Build: the weight goes up each time you get all the reps.",
+      "share": 2.6,
+      "letters": 30,
+      "box": [
+       53,
+       628,
+       660,
+       718
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Build gain muscle",
+      "share": 1.9,
+      "letters": 33,
+      "box": [
+       53,
+       479,
+       350,
+       611
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Lean out lose fat",
+      "share": 1.9,
+      "letters": 33,
+      "box": [
+       363,
+       479,
+       660,
+       611
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 days full body 59 min",
+      "share": 1.4,
+      "letters": 33,
+      "box": [
+       53,
+       248,
+       246,
+       401
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 days full body 49 min",
+      "share": 1.4,
+      "letters": 33,
+      "box": [
+       260,
+       248,
+       453,
+       401
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4 days upper, lower 38 min",
+      "share": 1.4,
+      "letters": 33,
+      "box": [
+       466,
+       248,
+       660,
+       401
+      ],
+      "cut": false
+     },
+     {
+      "what": "Plan settings",
+      "share": 1.2,
+      "letters": 61,
+      "box": [
+       53,
+       62,
+       420,
+       130
+      ],
+      "cut": false
+     },
+     {
+      "what": "DAYS A WEEK",
+      "share": 1.1,
+      "letters": 28,
+      "box": [
+       53,
+       192,
+       660,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "GOAL",
+      "share": 1.1,
+      "letters": 28,
+      "box": [
+       53,
+       423,
+       660,
+       461
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOUR WEIGHTS",
+      "share": 1.1,
+      "letters": 28,
+      "box": [
+       53,
+       740,
+       660,
+       778
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 54
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "start-regular",
+   "size": "tv",
+   "moment": "You have trained for five weeks. It is a training day and you want to start.",
+   "picture": "tv/start-regular.png",
+   "long": "tv/start-regular.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Thursday Incline and curls about 42 min",
+    "[Start]",
+    "[Plan and settings]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Incline press",
+    "[22.5 lb]",
+    "chest 4 × 8-12 each hand",
+    "Hammer curl",
+    "[12.5 lb]",
+    "arms 4 × 10-12 each hand",
+    "Chest-supported row",
+    "[30 lb]",
+    "back 4 × 8-12 each hand",
+    "Lateral raise",
+    "[5 lb]",
+    "shoulders 3 × 12-20 each hand",
+    "Kickback",
+    "[5 lb]",
+    "arms 3 × 10-15 each side",
+    "Pull-apart medium band shoulders 2 × 15-20",
+    "Today Incline and curls",
+    "Fri Hips and core",
+    "Sat off",
+    "Sun off",
+    "Mon Bench and rows",
+    "Tue Thighs and calves",
+    "Wed off",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Thursday · Incline and curls · about 42 min",
+      "share": 6.2,
+      "letters": 75,
+      "box": [
+       53,
+       163,
+       501,
+       451
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start",
+      "share": 3.1,
+      "letters": 55,
+      "box": [
+       53,
+       487,
+       501,
+       632
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline press 22.5lb chest 4 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 29,
+      "box": [
+       1355,
+       153,
+       1867,
+       254
+      ],
+      "cut": false
+     },
+     {
+      "what": "Hammer curl 12.5lb arms 4 × 10-12 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       254,
+       1867,
+       357
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest-supported row 30lb back 4 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       357,
+       1867,
+       460
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise 5lb shoulders 3 × 12-20 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       460,
+       1867,
+       563
+      ],
+      "cut": false
+     },
+     {
+      "what": "Kickback 5lb arms 3 × 10-15 each side",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       563,
+       1867,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "Pull-apart medium band shoulders 2 × 15-20",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       665,
+       1867,
+       768
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 2,
+      "letters": 32,
+      "box": [
+       53,
+       660,
+       501,
+       753
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri Hips and core",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       742,
+       921,
+       929,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat off",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       929,
+       921,
+       1117,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sun off",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1117,
+       921,
+       1305,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon Bench and rows",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1305,
+       921,
+       1492,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue Thighs and calves",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1492,
+       921,
+       1680,
+       1054
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 64
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "usual-later",
+   "size": "tv",
+   "moment": "You want to change what you usually lift.",
+   "picture": "tv/usual-later.png",
+   "words": [
+    "What do you usually lift?",
+    "[Back]",
+    "The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. A number here replaces the weight that lift is at now.",
+    "Dumbbell bench press lb in each hand",
+    "Incline dumbbell press lb in each hand",
+    "One-arm dumbbell row lb, one dumbbell",
+    "Dumbbell curl lb in each hand",
+    "Split squat lb in each hand",
+    "Romanian deadlift lb in each hand",
+    "When you stop a set, how many more could you do? It tells the coach how hard you train.",
+    "[Keep these]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Keep these",
+      "share": 10.4,
+      "letters": 40,
+      "box": [
+       53,
+       939,
+       1867,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "The pounds in each hand you can lift 10 times, with 1 or 2 m",
+      "share": 8.6,
+      "letters": 35,
+      "box": [
+       53,
+       139,
+       1867,
+       237
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.8,
+      "letters": 0,
+      "box": [
+       57,
+       263,
+       299,
+       504
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.8,
+      "letters": 0,
+      "box": [
+       663,
+       261,
+       906,
+       504
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.6,
+      "letters": 0,
+      "box": [
+       661,
+       550,
+       894,
+       783
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       45,
+       558,
+       270,
+       783
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       1269,
+       558,
+       1494,
+       783
+      ],
+      "cut": false
+     },
+     {
+      "what": "What do you usually lift?",
+      "share": 2.3,
+      "letters": 61,
+      "box": [
+       53,
+       42,
+       767,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.3,
+      "letters": 0,
+      "box": [
+       1299,
+       284,
+       1520,
+       504
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1674,
+       22,
+       1867,
+       130
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 62
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "visits-end",
+   "size": "tv",
+   "moment": "You do not want to do the rest of this workout at all.",
+   "picture": "tv/visits-end.png",
+   "words": [
+    "6 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 33 min]",
+    "[Later Open today]",
+    "[End this workout]",
+    "End this workout?",
+    "What you did is saved. The rest is no longer kept open.",
+    "[End it]",
+    "[Keep it open]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Keep it open",
+      "share": 10.5,
+      "letters": 57,
+      "box": [
+       344,
+       498,
+       1576,
+       674
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End it",
+      "share": 8.9,
+      "letters": 42,
+      "box": [
+       344,
+       696,
+       1576,
+       845
+      ],
+      "cut": false
+     },
+     {
+      "what": "End this workout?",
+      "share": 8,
+      "letters": 106,
+      "box": [
+       344,
+       239,
+       1576,
+       374
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on About 33 min",
+      "share": 5.3,
+      "letters": 57,
+      "box": [
+       66,
+       437,
+       689,
+       613
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       764,
+       88,
+       1110,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 4.7,
+      "letters": 38,
+      "box": [
+       764,
+       88,
+       1110,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1136,
+       88,
+       1482,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 4.7,
+      "letters": 38,
+      "box": [
+       1136,
+       88,
+       1482,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1508,
+       88,
+       1854,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       764,
+       390,
+       1110,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1136,
+       390,
+       1482,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1508,
+       390,
+       1854,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       764,
+       692,
+       1110,
+       975
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1136,
+       692,
+       1482,
+       975
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 39
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-later",
+   "size": "tv",
+   "moment": "You want to do the rest later today.",
+   "picture": "tv/visits-later.png",
+   "long": "tv/visits-later.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Monday Day A",
+    "Day A: 6 sets in 18 min.",
+    "Next: Day B after a day off, about 46 min.",
+    "[6 lifts left in Day A › Open today]",
+    "[Start Day B early]",
+    "[Plan and settings]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Hip thrust",
+    "[25 lb]",
+    "legs 3 × 8-12 one dumbbell",
+    "Chest-supported row",
+    "[20 lb]",
+    "back 3 × 8-12 each hand",
+    "Incline press",
+    "[15 lb]",
+    "chest 3 × 8-12 each hand",
+    "Leg curl",
+    "[5 lb]",
+    "legs 3 × 10-15 of plates",
+    "Goblet squat",
+    "[25 lb]",
+    "legs 3 × 10-15 one dumbbell",
+    "Seated press",
+    "[15 lb]",
+    "shoulders 3 × 8-12 each hand",
+    "Kickback",
+    "[5 lb]",
+    "arms 2 × 10-15 each side",
+    "Rear-delt fly 5 lb shoulders 2 × 15-20 each hand",
+    "Today Day A",
+    "Tue off",
+    "Wed Day B",
+    "Thu off",
+    "Fri Day C",
+    "Sat off",
+    "Sun off",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Monday · Day A",
+      "share": 3.5,
+      "letters": 75,
+      "box": [
+       53,
+       163,
+       501,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day B early",
+      "share": 3.2,
+      "letters": 55,
+      "box": [
+       53,
+       652,
+       501,
+       800
+      ],
+      "cut": false
+     },
+     {
+      "what": "Hip thrust 25lb legs 3 × 8-12 one dumbbell",
+      "share": 2.5,
+      "letters": 29,
+      "box": [
+       1355,
+       67,
+       1867,
+       168
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest-supported row 20lb back 3 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       168,
+       1867,
+       271
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline press 15lb chest 3 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       271,
+       1867,
+       374
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg curl 5lb legs 3 × 10-15 of plates",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       374,
+       1867,
+       477
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat 25lb legs 3 × 10-15 one dumbbell",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       477,
+       1867,
+       580
+      ],
+      "cut": false
+     },
+     {
+      "what": "Seated press 15lb shoulders 3 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       580,
+       1867,
+       683
+      ],
+      "cut": false
+     },
+     {
+      "what": "Kickback 5lb arms 2 × 10-15 each side",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       683,
+       1867,
+       786
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rear-delt fly 5lb shoulders 2 × 15-20 each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       1355,
+       786,
+       1867,
+       888
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next: Day B after a day off, about 46 min.",
+      "share": 2.2,
+      "letters": 39,
+      "box": [
+       53,
+       384,
+       501,
+       487
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 lifts left in Day A › Open today",
+      "share": 2,
+      "letters": 32,
+      "box": [
+       53,
+       503,
+       501,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 2,
+      "letters": 32,
+      "box": [
+       53,
+       829,
+       501,
+       921
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A: 6 sets in 18 min.",
+      "share": 1,
+      "letters": 35,
+      "box": [
+       53,
+       326,
+       501,
+       371
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 58
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-left",
+   "size": "tv",
+   "moment": "You come back to the page some time later, with ten minutes to lift.",
+   "picture": "tv/visits-left.png",
+   "words": [
+    "6 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 33 min]",
+    "[Later Open today]",
+    "[End this workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Carry on About 33 min",
+      "share": 5.3,
+      "letters": 57,
+      "box": [
+       66,
+       437,
+       689,
+       613
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       764,
+       88,
+       1110,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 4.7,
+      "letters": 38,
+      "box": [
+       764,
+       88,
+       1110,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1136,
+       88,
+       1482,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 4.7,
+      "letters": 38,
+      "box": [
+       1136,
+       88,
+       1482,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1508,
+       88,
+       1854,
+       370
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       764,
+       390,
+       1110,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1136,
+       390,
+       1482,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1508,
+       390,
+       1854,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       764,
+       692,
+       1110,
+       975
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1136,
+       692,
+       1482,
+       975
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 left",
+      "share": 4.2,
+      "letters": 141,
+      "box": [
+       66,
+       190,
+       689,
+       331
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Later Open today",
+      "share": 3.9,
+      "letters": 42,
+      "box": [
+       66,
+       635,
+       689,
+       766
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A",
+      "share": 1.6,
+      "letters": 40,
+      "box": [
+       66,
+       340,
+       689,
+       393
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 46
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-on",
+   "size": "tv",
+   "moment": "You went on with the rest of the workout.",
+   "picture": "tv/visits-on.png",
+   "words": [
+    "[Back]",
+    "[End workout]",
+    "Anything hurting, not just tired?",
+    "[No]",
+    "[Back upper, lower]",
+    "[Shoulders neck]",
+    "[Chest ribs]",
+    "[Arms elbow, wrist]",
+    "[Core stomach, side]",
+    "[Legs hip, knee, ankle]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 11.9,
+      "letters": 0,
+      "box": [
+       66,
+       199,
+       391,
+       956
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 11.9,
+      "letters": 0,
+      "box": [
+       504,
+       199,
+       829,
+       956
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything hurting, not just tired?",
+      "share": 7.8,
+      "letters": 79,
+      "box": [
+       917,
+       226,
+       1885,
+       393
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No",
+      "share": 6.6,
+      "letters": 39,
+      "box": [
+       917,
+       450,
+       1885,
+       590
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back upper, lower",
+      "share": 2.1,
+      "letters": 39,
+      "box": [
+       917,
+       617,
+       1222,
+       757
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders neck",
+      "share": 2.1,
+      "letters": 39,
+      "box": [
+       1248,
+       617,
+       1553,
+       757
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest ribs",
+      "share": 2.1,
+      "letters": 39,
+      "box": [
+       1580,
+       617,
+       1885,
+       757
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms elbow, wrist",
+      "share": 2.1,
+      "letters": 39,
+      "box": [
+       917,
+       784,
+       1222,
+       924
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core stomach, side",
+      "share": 2.1,
+      "letters": 39,
+      "box": [
+       1248,
+       784,
+       1553,
+       924
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs hip, knee, ankle",
+      "share": 2.1,
+      "letters": 39,
+      "box": [
+       1580,
+       784,
+       1885,
+       924
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 46
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today.",
+    "Day A. Anything hurting, not just tired?"
+   ]
+  },
+  {
+   "state": "visits-stop",
+   "size": "tv",
+   "moment": "You did two lifts and have to go. The workout is put down.",
+   "picture": "tv/visits-stop.png",
+   "words": [
+    "Done at 2:59",
+    "Done for now",
+    "6 sets in 18 minutes",
+    "6 lifts left, open today.",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Done]",
+    "[Details ›]",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "day one still to come Mar 7 Day one is in your climb starts here Where you start One-arm row 20 lb Split squat 10 lb (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       750,
+       128,
+       1111,
+       422
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 37,
+      "box": [
+       750,
+       128,
+       1111,
+       422
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1137,
+       128,
+       1498,
+       422
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 37,
+      "box": [
+       1137,
+       128,
+       1498,
+       422
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1524,
+       128,
+       1885,
+       422
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       750,
+       442,
+       1111,
+       737
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1137,
+       442,
+       1498,
+       737
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1524,
+       442,
+       1885,
+       737
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       750,
+       757,
+       1111,
+       1051
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1137,
+       757,
+       1498,
+       1051
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done for now",
+      "share": 2.1,
+      "letters": 72,
+      "box": [
+       106,
+       249,
+       686,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 sets in 18 minutes",
+      "share": 1.8,
+      "letters": 48,
+      "box": [
+       106,
+       354,
+       686,
+       417
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 lifts left, open today.",
+      "share": 1.6,
+      "letters": 44,
+      "box": [
+       106,
+       453,
+       686,
+       510
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 1.6,
+      "letters": 49,
+      "box": [
+       106,
+       705,
+       686,
+       763
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 52
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "week",
+   "size": "tv",
+   "moment": "You want to see this week and maybe pick another day.",
+   "picture": "tv/week.png",
+   "words": [
+    "This week",
+    "2 of 4 done. Next: Incline and curls, today.",
+    "[Close]",
+    "[Mon done ✓ Bench and rows Bench press One-arm row Close-grip press Curl Lean-away raise 36 min Do it again ›]",
+    "[Tue done ✓ Thighs and calves Dumbbell squat Leg curl Romanian deadlift Leg extension One-leg calf raise 36 min Do it again ›]",
+    "Wed Rest",
+    "[Thu today Incline and curls Incline press Hammer curl Chest-supported row Lateral raise Kickback Pull-apart 42 min Go to Start ›]",
+    "[Fri Hips and core Hip thrust One-leg calf raise Reverse lunge Reverse crunch Single-leg RDL 35 min Do it today ›]",
+    "Sat Rest Sun Rest Extras, not in the plan",
+    "[Any day Easy day Light. For a first lift, or after a break. 34 min Do it today ›]",
+    "[Spare day Bonus Core, shoulders, calves. No bench needed. 18 min Do it today ›]",
+    "Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped. Hard rides on the days between.",
+    "In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Tue done ✓ Thighs and calves Dumbbell squat Leg curl Romania",
+      "share": 10.5,
+      "letters": 37,
+      "box": [
+       425,
+       147,
+       780,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Fri Hips and core Hip thrust One-leg calf raise Reverse lung",
+      "share": 10.5,
+      "letters": 37,
+      "box": [
+       1284,
+       147,
+       1638,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Mon done ✓ Bench and rows Bench press One-arm row Close-grip",
+      "share": 10.4,
+      "letters": 37,
+      "box": [
+       53,
+       147,
+       407,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Thu today Incline and curls Incline press Hammer curl Chest-",
+      "share": 10.4,
+      "letters": 37,
+      "box": [
+       912,
+       147,
+       1266,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Any day Easy day Light. For a first lift, or after a break. ",
+      "share": 6.6,
+      "letters": 37,
+      "box": [
+       242,
+       797,
+       1046,
+       968
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Spare day Bonus Core, shoulders, calves. No bench needed. 18",
+      "share": 6.6,
+      "letters": 37,
+      "box": [
+       1063,
+       797,
+       1867,
+       968
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss a day and its workout moves to the next open one. What ",
+      "share": 3.3,
+      "letters": 29,
+      "box": [
+       53,
+       981,
+       929,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "In 5 weeks a few of the smaller lifts change for variety. Yo",
+      "share": 3.3,
+      "letters": 29,
+      "box": [
+       991,
+       981,
+       1867,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 of 4 done. Next: Incline and curls, today.",
+      "share": 2.9,
+      "letters": 38,
+      "box": [
+       387,
+       52,
+       1621,
+       100
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1674,
+       22,
+       1867,
+       130
+      ],
+      "cut": false
+     },
+     {
+      "what": "This week",
+      "share": 0.9,
+      "letters": 61,
+      "box": [
+       53,
+       42,
+       334,
+       110
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": []
+}
