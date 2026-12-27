@@ -47,7 +47,7 @@ export function kneelIn(body, lift) {
       arms[s] = !reach || !w ? h : { ...h, wrist: (S, a) => { const hang = h.wrist(S, a), to = sub(lerp(hang, w, reach), S), far = Math.max(len(sub(hang, S)), len(sub(w, S)) * (reach === 1)); return add(S, mul(unit(to), Math.min(len(to), far))); }, pole: (S, a) => lerp(h.pole(S, a), [0.02, 0, sign(s) * 0.05], reach), handle: unit(lerp(unit(h.handle), [1, 0, 0], reach)) };
     }
     const foot = onBall('R', back.x, STANCE.wide, back.heel, { toes: 3, height: back.up ?? 0 });
-    return { hips: hipsAt(hip, t.pelvis), ...t, blades: { back: mix(riding(breath).back, REACH.blades.back, sit), up: mix(riding(breath).up, REACH.blades.up, sit) }, arms, legs: { L: legTo('L', flat('L', 0, STANCE.wide, 6), { apart: 0.02 }), R: { ...foot, pole: lerp([-1, 0.35, -0.02], [-1, -0.6, -0.06], bend) } } };
+    return { hips: hipsAt(hip, t.pelvis), ...t, blades: { back: mix(riding(breath).back, REACH.blades.back, sit), up: mix(riding(breath).up, REACH.blades.up, sit) }, arms, legs: { L: legTo('L', flat('L', 0, STANCE.front, 6), { apart: 0.02 }), R: { ...foot, pole: lerp([-1, 0.35, -0.02], [-1, -0.6, -0.06], bend) } } };
   };
   /** Solved, with the hand anywhere between open and closed on a handle. */
   const him = (p, shut = 1) => {
