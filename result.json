@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "one frame"
+ ],
+ "code": 0,
+ "seconds": 57
+}
