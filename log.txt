@@ -1,0 +1,9 @@
+file:///home/runner/work/domestique/domestique/tool/tools/e2e/again.mjs:15
+  if (!only || !one) throw new Error(`no check is called "${only}"`);
+                           ^
+
+Error: no check is called "the finish: every"
+    at repeated (file:///home/runner/work/domestique/domestique/tool/tools/e2e/again.mjs:15:28)
+    at file:///home/runner/work/domestique/domestique/tool/tools/e2e/again.mjs:26:41
+
+Node.js v22.24.0

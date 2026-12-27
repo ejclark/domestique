@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/e2e/again.mjs",
+  "--only",
+  "the finish: every",
+  "--times",
+  "1",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "seconds": 0
+}
