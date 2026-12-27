@@ -1,0 +1,14 @@
+FAIL  the finish: every word whole, and "Don't count this workout" in view, over nothing  90358 ms  26 screens. mac, day 24: "Chest-supported row" is on 3 lines
+mac, day 24: "Chest-supported row" is on 3 lines
+tv, day 24: "Chest-supported row" is on 3 lines
+tv, day 24: "Chest-supported row" is on 3 lines
+phone, day 24: "Chest-supported row" is on 3 lines
+phone, day 24: "Chest-supported row" is on 3 lines
+side, day 24: "EZ overhead press" is on 3 lines
+side, day 24: "Chest-supported row" is on 3 lines
+side, day 24: "EZ overhead press" is on 3 lines
+side, day 24: "Chest-supported row" is on 3 lines
+side, day 24: "Bodyweight squat" runs 5 px out of its tile
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":99891,"results":[{"name":"the finish: every word whole, and \"Don't count this workout\" in view, over nothing","device":"pixel6","ok":false,"ms":90358,"why":"26 screens. mac, day 24: \"Chest-supported row\" is on 3 lines\nmac, day 24: \"Chest-supported row\" is on 3 lines\ntv, day 24: \"Chest-supported row\" is on 3 lines\ntv, day 24: \"Chest-supported row\" is on 3 lines\nphone, day 24: \"Chest-supported row\" is on 3 lines\nphone, day 24: \"Chest-supported row\" is on 3 lines\nside, day 24: \"EZ overhead press\" is on 3 lines\nside, day 24: \"Chest-supported row\" is on 3 lines\nside, day 24: \"EZ overhead press\" is on 3 lines\nside, day 24: \"Chest-supported row\" is on 3 lines\nside, day 24: \"Bodyweight squat\" runs 5 px out of its tile","errors":[]}]}
+(node:2646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
