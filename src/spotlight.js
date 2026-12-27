@@ -264,8 +264,8 @@ const SAY_AGAIN_MS = 180000;
 export const URGENT_AGAIN_MS = 30000;
 const URGENT_FALL_BPM = 3;
 /**
- * Said this often and still not acted on, a rider under 95% of max has heard it and chosen to be there (an hour at
- * 173 to 175 of 190 is the owner's usual ride): it comes back after 2 minutes, then every 5, while the screen keeps
+ * Said this often and still not acted on, a rider under 95% of max has heard it and chosen to be there (an hour
+ * at threshold can be the plan): it comes back after 2 minutes, then every 5, while the screen keeps
  * saying it. At every 30 s a 30-minute ride held 45 of them (rehearsal, Dec 22). From 95% up it stays at 30 s (F-49).
  * Design choices, not sourced numbers. A new spell starts from the top.
  */

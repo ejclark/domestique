@@ -6,7 +6,7 @@
  * - easy: a steady band in Z2 or lower; the point is keeping heart rate (or
  *   power) down, so the headline is the share of the ride in the band and
  *   how much went over it.
- * - steady: a steady band above Z2 (Eric's 173 to 175 bpm ride); the share
+ * - steady: a steady band above Z2 (a long ride at threshold); the share
  *   held in the band.
  * - intervals: a workout; how many intervals hit their target, and whether
  *   the last held up against the first (a fade can be a sign of tiring,
