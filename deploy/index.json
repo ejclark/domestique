@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d865fdf",
+    "at": "2026-12-27T21:54:44.309Z",
+    "run": "52176971328",
+    "note": "Put back the fix that shows the other past rides (#171). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "ba371c3",
     "at": "2026-12-27T21:16:24.196Z",
     "run": "52172278128",
@@ -112,11 +118,5 @@
     "at": "2026-12-26T05:28:16.475Z",
     "run": "51902817253",
     "note": "Teach every lift of the four-day week in 3D rests; Keep a lesson's word off his face; Teach the second lift of a pair in its short rest; +2 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9eccd51",
-    "at": "2026-12-26T04:58:06.886Z",
-    "run": "51899539844",
-    "note": "Put the rebuilt lifting screens on the page; Read the week, the settings and the ride page before they ship; Put the 3D lifter in the lift cards, and close his hands; +1 more. Look at screens: start, start (night), start-strap, start-strap (night), strength, strength (night), dinner-start, dinner-start (night), dinner-play, dinner-play (night), dinner-match, dinner-match (night), dinner-out, dinner-out (night)."
   }
 ]

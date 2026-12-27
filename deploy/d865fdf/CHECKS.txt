@@ -40,7 +40,7 @@ ok   front door
 ok   lifting page
 ok   lifting, body map
 NEW  lifting, an area
-     moves (high): heading or label "Core" moved 7 px up, and 2 more moved, y 243
+     moves (high): heading or label "Back muscles" moved 7 px down, and 2 more moved, y 172
 ok   what do you usually lift
 ok   lifting, anything hurting
 NEW  lifting, get ready
@@ -51,4 +51,4 @@ NEW  lifting, set done
      answers (high): nothing on screen shows that it was heard or tapped, whole screen
 ok   today
 ok   dinner
-37 screens in 21 s
+37 screens in 17 s
