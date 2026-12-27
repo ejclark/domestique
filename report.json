@@ -1,0 +1,359 @@
+[
+ {
+  "name": "beginner",
+  "who": "a beginner who reads nothing: goes only by the picture, the big number and the voice, and never says a word it did not teach",
+  "minutes": 34.4,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 733,
+   "rest": 925,
+   "questions": 81,
+   "setUp": 1,
+   "countIn": 193,
+   "putDown": 81,
+   "end": 48
+  },
+  "files": 1,
+  "errors": [],
+  "faults": []
+ },
+ {
+  "name": "talker",
+  "who": "talks over the coach, and to somebody else in the room",
+  "minutes": 34.5,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 920,
+   "questions": 55,
+   "setUp": 20,
+   "countIn": 209,
+   "putDown": 86,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 15.8,
+    "what": "said again: “no”"
+   },
+   {
+    "kind": "deaf",
+    "s": 54.3,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "twice",
+    "s": 1209.3,
+    "what": "One-arm dumbbell row: “rest 90” ran out, then 11 s more of counting in"
+   }
+  ]
+ },
+ {
+  "name": "floor",
+  "who": "cannot see the TV while lying down or bent over: hears only",
+  "minutes": 32,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 562,
+   "rest": 931,
+   "questions": 46,
+   "setUp": 41,
+   "countIn": 210,
+   "putDown": 95,
+   "end": 35
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "gap",
+    "s": 113.3,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "slow",
+  "who": "takes too long over everything",
+  "minutes": 48.6,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 940,
+   "rest": 978,
+   "questions": 151,
+   "setUp": 244,
+   "countIn": 375,
+   "putDown": 191,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "began",
+    "s": 288.8,
+    "what": "a set began and I was not ready"
+   },
+   {
+    "kind": "began",
+    "s": 426.5,
+    "what": "a set began and I was not ready"
+   },
+   {
+    "kind": "began",
+    "s": 1074.8,
+    "what": "a set began and I was not ready"
+   }
+  ]
+ },
+ {
+  "name": "offline",
+  "who": "the laptop loses the internet in the third set and gets it back nine minutes later",
+  "minutes": 36.2,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 4,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 745,
+   "rest": 943,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 192,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "hand",
+    "s": 347,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 517,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 629.5,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 762,
+    "what": "it did not take “done” three times: I walked over and pressed Set done"
+   },
+   {
+    "kind": "gap",
+    "s": 329,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 338,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 499,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 508,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 611.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 620.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 744,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 753,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "notes",
+  "who": "says what to change while lifting, and wants none of it to get in the way",
+  "minutes": 34,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [
+   {
+    "s": 171.3,
+    "said": "feedback the twelve on that screen looked odd",
+    "lift": "Bodyweight squat",
+    "set": "set 2",
+    "screen": "set"
+   },
+   {
+    "s": 472.8,
+    "said": "feedback eight more would have been fine",
+    "lift": "Dumbbell bench press",
+    "set": "warm-up 1",
+    "screen": "rest"
+   },
+   {
+    "s": 564.5,
+    "said": "feedback the drawing faces the wrong way",
+    "lift": "Dumbbell bench press",
+    "set": "set 1",
+    "screen": "set"
+   },
+   {
+    "s": 771,
+    "said": "feedback so I was thinking",
+    "lift": "Dumbbell bench press",
+    "set": "set 2",
+    "screen": "rest"
+   },
+   {
+    "s": 775,
+    "said": "the rest is sort of long here",
+    "lift": "Dumbbell bench press",
+    "set": "set 2",
+    "screen": "rest"
+   },
+   {
+    "s": 780.5,
+    "said": "and it could show me seven things at once",
+    "lift": "Dumbbell bench press",
+    "set": "set 2",
+    "screen": "rest"
+   },
+   {
+    "s": 786,
+    "said": "or ten I do not know",
+    "lift": "Dumbbell bench press",
+    "set": "set 2",
+    "screen": "rest"
+   },
+   {
+    "s": 792,
+    "said": "anyway that is the idea",
+    "lift": "Dumbbell bench press",
+    "set": "set 2",
+    "screen": "rest"
+   },
+   {
+    "s": 1004,
+    "said": "I do not like that picture",
+    "lift": "One-arm dumbbell row",
+    "set": "set 1",
+    "screen": "set"
+   },
+   {
+    "s": 1398.3,
+    "said": "take a note the voice is too loud when I lie down",
+    "lift": "Incline dumbbell press",
+    "set": "set 1",
+    "screen": "set"
+   },
+   {
+    "s": 1621.8,
+    "said": "I have an idea it could dim the lights",
+    "lift": "Incline dumbbell press",
+    "set": "set 2",
+    "screen": "rest"
+   }
+  ],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 178250,
+    "where": "during Bodyweight squat, set 2 of 3",
+    "text": "feedback the twelve on that screen looked odd"
+   },
+   {
+    "id": 2,
+    "ms": 479500,
+    "where": "after Dumbbell bench press, warm-up 1 of 2",
+    "text": "feedback eight more would have been fine"
+   },
+   {
+    "id": 3,
+    "ms": 571250,
+    "where": "during Dumbbell bench press, set 1 of 3",
+    "text": "feedback the drawing faces the wrong way"
+   },
+   {
+    "id": 4,
+    "ms": 798000,
+    "where": "after Dumbbell bench press, set 2 of 3",
+    "text": "feedback so I was thinking the rest is sort of long here and it could show me seven things at once or ten I do not know anyway that is the idea"
+   },
+   {
+    "id": 5,
+    "ms": 1406750,
+    "where": "during Incline dumbbell press, set 1 of 3",
+    "text": "take a note the voice is too loud when I lie down"
+   }
+  ],
+  "time": {
+   "lift": 745,
+   "rest": 910,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 95,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "note",
+    "s": 1621.8,
+    "what": "“I have an idea it could dim the lights” (rest) isn't in his notes"
+   },
+   {
+    "kind": "gap",
+    "s": 1098.5,
+    "what": "said again: “done”"
+   }
+  ]
+ }
+]
