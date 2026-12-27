@@ -1,0 +1,21 @@
+{
+ "base": "ba371c361823a8a34e8cbb7352a0d4a7d7b6a73c",
+ "prints": [
+  "14b76de89269e038",
+  "c23027e4662c5535"
+ ],
+ "near": [
+  "saved data"
+ ],
+ "screens": 387,
+ "changed": [],
+ "lines": [],
+ "codes": {
+  "01.png": "42bb21bc2a41801b",
+  "02.png": "a3a409fbfc5ca86c",
+  "03.png": "8295357f37845453",
+  "04.png": "79a6ee3c9655dca9",
+  "05.png": "75a916d6aeed126a",
+  "06.png": "ad03f3b0bb6c2088"
+ }
+}
