@@ -8,7 +8,7 @@
 .st-today .st-part:first-child { font: 700 13px/1.6 var(--font-text); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 .st-today .st-part:nth-child(5) { display: none; } /* its minutes stand in the line that says when it would be over */
 #pick:not([data-rest=""]) :is(.st-get, .st-done-by) { display: none; }
-#pick[data-rest="done"] .st-today .st-part:nth-child(3)::after { content: ' ✓'; color: var(--ok); }
+#pick[data-rest="done"] .st-today .st-part:nth-child(3)::after { content: ''; display: inline-block; width: 0.85em; height: 0.85em; margin-left: 0.22em; vertical-align: -0.06em; background: var(--ok); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
 .st-now > p:empty { display: none; }
 .st-did { margin: 0 0 6px; color: var(--ok); font: 700 18px/1.3 var(--font-text); }
 #pick[data-rest=""] .st-did { margin-top: 6px; color: var(--text); } /* only part of a workout: said, not ticked off */

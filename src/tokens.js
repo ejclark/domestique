@@ -33,6 +33,7 @@ export const KINDS = {
   mood: 'A product-line identity colour, on titles and a side rule only.',
   action: 'The fill of a button: what to press, never how it is going.',
   texture: "One app's own surface (lifting's chalk, dinner's cloth): it says whose page this is.",
+  sign: 'A shape with one meaning everywhere, drawn as a mask in a status colour: the brand changes it in one place.',
   effect: 'A glow, shadow or mask: depth and emphasis, never read on its own.',
   font: 'A font stack.',
 };
@@ -117,6 +118,9 @@ export const TOKENS = {
   go: { kind: 'action', job: 'The one button to press first on a screen, the same lime in every app, day and night; never an on-target signal.' },
   'on-go': { kind: 'on-fill', job: 'The words on the go button; not plain text on the page.', on: [{ on: 'go', need: 4.5, as: 'text' }] },
   chalk: { kind: 'texture', job: "Lifting's stroke of chalk, a mask under its titles and on its tile." },
+  'done-word': { kind: 'sign', job: 'Finished, on a picture: the word DONE through a stencil (done-mark.css).' },
+  'done-mark': { kind: 'sign', job: 'Finished, beside words: a check with the stencil\'s cut, where the word has no room.' },
+  'done-ground': { kind: 'effect', job: 'How dark the floor of a picture goes behind the word DONE, so a foot or a dumbbell never runs into a letter.' },
   weave: { kind: 'texture', job: "The thread of dinner's cloth and the rim of the first plate; the second plate brings its own.", on: [{ on: 'bg', need: 3, as: 'mark', themes: ['night'] }] },
   linen: { kind: 'texture', job: "What dinner's cloth is woven on." },
   'weave-soft': { kind: 'texture', job: "How strongly a square of dinner's cloth is dyed." },

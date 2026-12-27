@@ -4,6 +4,7 @@
  * it starts nothing. Words: week-view.js. Also the way a screen of this kind opens and closes, which Plan settings shares.
  */
 import { cardSvg, repBox } from './card.js';
+import { doneTick } from '../done-mark.js';
 import { moveFor } from './technique.js';
 import { go, here, leave, onPlace } from './places.js';
 
@@ -70,7 +71,7 @@ const words = (className, textContent) => (textContent ? el('span', { className,
 function column(c, onPick, pictures) {
   const press = ['day', 'extra'].includes(c.kind);
   const n = el(press ? 'button' : 'span', { className: 'st-wk' },
-    words('st-wk-when', c.when), words('st-wk-state', c.state), words('st-wk-name', c.name),
+    words('st-wk-when', c.when), c.state === 'done' ? el('span', { className: 'st-wk-state' }, 'done ', doneTick('')) : words('st-wk-state', c.state), words('st-wk-name', c.name),
     press && pictures ? stillOf(c.ex, 'st-wk-pic') : null,
     c.lifts ? el('span', { className: 'st-wk-lifts' }, ...c.lifts.map((l) => el('span', { textContent: l }))) : null,
     words('st-wk-line', c.line), words('st-wk-min', c.minutes), words('st-wk-act', c.act));
@@ -97,7 +98,7 @@ export function drawWeek(w, onPick) {
 export function drawStrip(strip) {
   $('strip').hidden = !strip.length;
   $('strip').replaceChildren(...strip.map((c) => {
-    const n = el('span', { className: 'st-day' }, el('b', { textContent: c.state === 'done' ? `${c.day} ✓` : c.day }), el('span', { textContent: c.half || 'Rest' }));
+    const n = el('span', { className: 'st-day' }, el('b', {}, c.day, ...(c.state === 'done' ? [' ', doneTick()] : [])), el('span', { textContent: c.half || 'Rest' }));
     n.dataset.state = c.state;
     if (c.today) n.dataset.today = 'true';
     return n;

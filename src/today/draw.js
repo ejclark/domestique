@@ -4,6 +4,7 @@
  */
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
+import { doneTickHtml } from '../done-mark.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -14,12 +15,11 @@ export const ICONS = {
   moon: '<path d="M40 29A17 17 0 1 1 19 8a14 14 0 0 0 21 21z" fill="currentColor"/>',
   case: '<rect x="6" y="15" width="36" height="26" rx="4"/><path d="M17 15v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M6 26h36M24 23v6"/>',
   heart: '<path d="M24 40S7 29 7 18a8.500 8.500 0 0 1 17-2 8.500 8.500 0 0 1 17 2c0 11-17 22-17 22z"/>',
-  tick: '<path d="M9 25l10 11 20-25" stroke-width="6"/>',
   next: '<path d="M18 9l15 15-15 15" stroke-width="5"/>',
   back: '<path d="M30 9L15 24l15 15" stroke-width="5"/>',
   dot: '<circle cx="24" cy="24" r="9" fill="currentColor"/>',
 };
-export const icon = (n, s = 24) => `<svg class="td-i" width="${s}" height="${s}" viewBox="0 0 48 48" ${n === 'tick' ? 'role="img" aria-label="Done"' : 'aria-hidden="true"'}>${ICONS[n] ?? ICONS.dot}</svg>`;
+export const icon = (n, s = 24) => n === 'tick' ? doneTickHtml(s) : `<svg class="td-i" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${ICONS[n] ?? ICONS.dot}</svg>`;
 
 /** Three ridges, for a day with nothing left to press. Our own drawing; tones from today.css. */
 const RIDGES = '<svg class="td-ridges" viewBox="0 0 412 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path data-r="1" d="M0 190L22 170 38 176 60 140 78 152 92 160 110 176 128 150 150 128 168 92 190 62 204 84 222 96 236 118 252 104 270 98 286 84 304 112 322 140 350 172 372 158 390 150 412 132V300H0z"/><path data-r="2" d="M0 232L30 238 58 252 92 268 118 246 138 226 160 204 184 222 206 240 230 260 262 236 290 214 320 184 344 208 372 226 394 244 412 252V300H0z"/><path data-r="3" d="M0 296L40 282 80 268 122 280 170 298 222 290 270 278 330 288 412 300z"/></svg>';

@@ -298,7 +298,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   $('again').click();
   assert.match(text('today-title'), /^Today, \w+day · Day A/);
   assert.match(text('today-did'), /^Done today: \d+ sets? of Day A, ended early\.$/, 'what was lifted is said, though the day is still due');
-  assert.doesNotMatch(text('week'), /done ✓/);
+  assert.doesNotMatch(text('week'), /done/);
   assert.equal($('easy-row').hidden, false, 'and the easy day is still offered');
   assert.equal($('guide').open, false, 'the rules fold away after the first workout');
 });
@@ -315,7 +315,7 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.match(text('today-next'), /^Next: Day B after a day off, about \d+ min\.$/);
   assert.equal(text('done-by'), '');
   assert.equal($('show-row').hidden, true);
-  assert.match(text('week'), /done ✓/);
+  assert.match(text('week'), /done/);
   assert.equal($('easy-row').hidden, true, 'a lift done: no longer away');
 });
 

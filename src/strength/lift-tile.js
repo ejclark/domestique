@@ -15,12 +15,12 @@ const el = (tag, className, ...kids) => {
 const quiet = (n) => { n.setAttribute('aria-hidden', 'true'); return n; };
 
 /**
- * @param {{id: string, name: string, tag?: string, dose?: string, each?: string, load?: {load: string, weight: number}|null, brief?: string, up?: boolean, said?: string}} l
- *   dose: the big number, "3 × 10"; brief: a word or two under it, nothing longer; up: that is good news; said: all of it in words, for a screen reader
+ * @param {{id: string, name: string, tag?: string, dose?: string, each?: string, load?: {load: string, weight: number}|null, brief?: string, up?: boolean, said?: string, did?: boolean}} l
+ *   dose: the big number, "3 × 10"; brief: a word or two under it, nothing longer; up: that is good news; said: all of it in words, for a screen reader; did: finished, and its picture says so (done-mark.css)
  * @param {object} kit @param {string} [as] the element it is
  */
 export function liftTile(l, kit, as = 'div') {
-  const move = moveFor(l.id), pic = el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
+  const move = moveFor(l.id), pic = el('span', `st-tile-pic${move ? '' : ' st-ph'}${l.did ? ' done-word' : ''}`, move ? '' : 'Picture coming');
   if (move) pic.innerHTML = stillPic(move);
   const [name, , where] = l.name.match(/^(.*?)( \((.*)\))?$/).slice(1);
   const load = !l.load ? null : l.load.load === 'body' ? el('span', 'st-tile-load', 'no weight') : el('span', 'st-tile-load');

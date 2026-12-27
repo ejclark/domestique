@@ -48,6 +48,14 @@ A piece with one variant that draws the whole picture (see `cluster.trace`
 in `src/part-templates.js`), `fidelity: 'bespoke'`, its full `reads` list,
 and every mock state. No slots required.
 
+## Done, one mark for every page
+Finished looks the same everywhere: the word DONE as if sprayed through a stencil on a picture (class `done-word`), a check with the
+stencil's cut beside words (`src/done-mark.js`). Both shapes are the brand's, `--done-word` and `--done-mark` in `theme.css`: change them
+there and every page follows. A page never writes a check of its own for it (`test/acceptance/done-mark.test.js`). On target, picked and
+"heard you" are other things and keep their own signs. How it was picked, three small rounds with simulated readers on Dec 27: a plain
+round check read as "selected" or as something to press for most of them; the word didn't, and read as done first. A chalk tally read as a
+pause button at two sets. Its weak spot: it covers part of a foot in the picture.
+
 ## Add a metric
 Add a spec to `SPECS` in `src/part-gauges.js`: id, title, the rider question,
 `reads` (keys from `DATA` in `src/parts.js`; add a key there first, with its

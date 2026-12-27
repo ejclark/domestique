@@ -450,7 +450,7 @@ export function toText(vm, { open = [] } = {}) {
     if (open.includes('week')) {
       const w = vm.weekScreen;
       push(`  ${w.title}. ${w.sub}`);
-      for (const c of w.columns) push(c.kind === 'day' ? `  [${c.on ? 'x' : ' '}] ${c.when} · ${c.name}${c.state ? ` · ${c.state}` : ''}${c.minutes ? ` · ${c.minutes}` : ''} · ${c.lifts.join(', ')} [${c.act}]` : `  ${c.when} · ${c.name}${c.state ? ` · ${c.state}` : ''}`);
+      for (const c of w.columns) push(c.kind === 'day' ? `  [${c.on ? 'x' : ' '}] ${c.when} · ${c.name}${c.state ? ` · ${c.state}${c.state === 'done' ? ' ✓' : ''}` : ''}${c.minutes ? ` · ${c.minutes}` : ''} · ${c.lifts.join(', ')} [${c.act}]` : `  ${c.when} · ${c.name}${c.state ? ` · ${c.state}${c.state === 'done' ? ' ✓' : ''}` : ''}`);
       push(`  ${w.outside}`);
       for (const x of w.extras) push(`  [${x.on ? 'x' : ' '}] ${x.when} · ${x.name} · ${x.minutes} · ${x.line} [${x.act}]`);
       push(`  ${w.rule}`);

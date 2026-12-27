@@ -59,6 +59,7 @@ import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom, saveSet } from './watch-save.js';
 import { programView, liveView, summaryView, SOON_SEC } from './render.js';
 import { benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from './day-map.js';
+import { doneTick } from '../done-mark.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
 import { drawStrip, drawWeek, wireSheet } from './week-ui.js';
@@ -237,7 +238,7 @@ function drawDay() {
   $('day-lifts').dataset.many = String(many);
   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
   $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, vm.today.rest ? doneToday : vm.today.id).map((d, k) => {
-    const n = el('li', {}, el('span', { textContent: d.day }), el('b', { textContent: d.name ? `${d.name}${!k && doneToday ? ' ✓' : ''}` : 'off' }));
+    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, d.name || 'off', ...(d.name && !k && doneToday ? [' ', doneTick()] : [])));
     n.dataset.on = String(Boolean(d.id));
     return n;
   }));
