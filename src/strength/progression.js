@@ -8,7 +8,8 @@
  * The last set of a lift is open (build-up.js): as many as they can, leaving their usual one or two. Two over the top there takes
  * the next step, whatever the first sets were asked for (the owner, Dec 24: "the natural organic point to get that feedback").
  * Every set under the bottom of the range starts one step lighter next time: with silence as the normal answer, nothing else would.
- * But a new weight that comes within two reps of it gets a second go. And where one step is a lot for a small muscle (a curl from 15
+ * But a new weight that comes within two reps of it gets a second go, judged by the sets done at it: a lighter set after a short one
+ * is the workout's own step, not a verdict (until Dec 27 it was read as one, and the second go never came). And where one step is a lot for a small muscle (a curl from 15
  * to 17.5 is a sixth more), the top has to be reached in two workouts running. Of a made-up season's raises one in seven came back
  * down, one in three on such lifts; with both it is one in twenty, and nobody ends lighter (tools/season).
  * A step up needs at least half the lift's sets done.
@@ -58,7 +59,7 @@ export function ceilingStage(item, ex) {
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, back?: boolean, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -73,6 +74,10 @@ export function nextTime(item, sets, kit) {
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
   const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.js)
+  const own = sets.filter((s) => s.weight === item.weight); // a new weight's own sets: after a short one the workout goes on a step lighter by itself, and that says nothing against it
+  if (half && item.last === 'up' && !item.light && from < item.weight && own.length && own.at(-1).reps < item.low && Math.max(...own.map((s) => s.reps)) >= item.low - NEAR) {
+    return { ...hold, weight: item.weight, reps: item.low, from: item.weight, why: 'near', back: true };
+  }
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };

@@ -117,3 +117,17 @@ test('Q: One step on a curl is a sixth heavier. Do I go up on one good day, and 
   const bench = { ex: 'db-bench', low: 8, high: 12, reps: 12, sets: 3, weight: 20 };
   assert.equal(nextTime(bench, did([12, 12, 12], 20), kit).action, 'up', 'the big lifts go up as before');
 });
+
+test('Q: "It went up, I got nine of ten, the coach took a step off for the rest. Did I lose the raise?" No: a new weight is judged by its own sets', () => {
+  const bench = { ex: 'db-bench', low: 8, high: 12, reps: 8, sets: 4, weight: 25, last: 'up' };
+  const did = (...sets) => sets.map(([weight, reps, rir = null]) => ({ weight, reps, rir }));
+  const next = (sets, item = bench) => nextTime(item, did(...sets), kit);
+  const short = next([[25, 7], [22.5, 10], [22.5, 9], [22.5, 9]]);
+  assert.deepEqual([short.action, short.weight, short.reps, short.why], ['hold', 25, 8, 'near'], 'one short, then the step off: a second go at it');
+  assert.match(nextText(short, EXERCISES['db-bench']), /^Back to 25 lb/, 'and it says so: 22.5 was the last thing in their hands');
+  assert.equal(next([[25, 9], [25, 7], [22.5, 9], [22.5, 9]]).weight, 25, 'made it, then a set fell short: still theirs');
+  assert.equal(next([[25, 5], [22.5, 9], [22.5, 9], [22.5, 9]]).weight, 22.5, 'three short is too heavy: it comes down');
+  assert.equal(next([[25, 7], [22.5, 10], [22.5, 9], [22.5, 9]], { ...bench, last: 'hold' }).weight, 22.5, 'one second go, not two');
+  assert.equal(next([[25, 9], [22.5, 9], [22.5, 9], [22.5, 9]]).weight, 22.5, 'made it and still took a lighter pair: their call stands');
+  assert.equal(next([[25, 7]], { ...bench, sets: 4 }).weight, 25, 'left after one set: nothing comes down');
+});
