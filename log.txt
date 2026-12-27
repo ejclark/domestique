@@ -1,0 +1,22 @@
+rdl-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+rdl rest {"there":3,"points":507,"corner":"right","near":79,"wide":21}
+rdl-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+rdl set {"there":3,"points":507,"corner":"right","near":67,"wide":21}
+lateral-raise-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+lateral-raise rest {"there":3,"points":507,"corner":"left","near":95,"wide":21}
+lateral-raise-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+lateral-raise set {"there":3,"points":507,"corner":"left","near":0,"wide":21}
+incline-press-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+incline-press rest {"there":3,"points":507,"corner":"left","near":17,"wide":21}
+incline-press-set-buttons: its own {"screen":"set","count":"follow","reps":"1 / 8 reps × 10 lb each hand"}
+incline-press set {"there":3,"points":507,"corner":"left","near":17,"wide":21}
+split-squat-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+split-squat rest {"there":3,"points":507,"corner":"right","near":89,"wide":21}
+split-squat-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand"}
+split-squat set {"there":3,"points":507,"corner":"right","near":143,"wide":21}
+(node:3144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+lateral-raise, set: the buttons lie on him or aren't there
+incline-press, rest: the buttons lie on him or aren't there
+incline-press, set: the buttons lie on him or aren't there
