@@ -1,0 +1,18 @@
+{"bodyweight-squat":0.308,"curl":0.122,"row":0.255}
+(node:2638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:fs:3100
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/tmp/frames-4guAxN/0.png' -> '/home/runner/work/domestique/domestique/out/x.png'
+    at copyFileSync (node:fs:3100:11)
+    at file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:84:12 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/tmp/frames-4guAxN/0.png',
+  dest: '/home/runner/work/domestique/domestique/out/x.png'
+}
+
+Node.js v22.24.0
