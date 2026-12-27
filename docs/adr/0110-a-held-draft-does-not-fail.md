@@ -30,3 +30,5 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 - A run started again from before the draft was marked ready still counts as the draft's: held, never `test`.
 - Known and older than this: a green `test` from before main moved stays on its commit, since the rule isn't "up to date". Marking ready
   runs it afresh; main's own run is strict too, so an unread page would stop there and not go live.
+- Tried on GitHub (pull request 157): a draft owing a reading with a broken browser part was red as `test`; its rerun ended held, and GitHub
+  called it blocked; marked ready it stayed blocked while the gate ran again, and that came back red for the missing reading.
