@@ -141,7 +141,10 @@ bait taken in 25; weakest on what is **missing** (22 of 32) and on jumps, which 
   maker says, text only, 93,000 tokens for all of them at once. Given the maker's page alone it put first what the owner had caught: a leg curl taught flat on a bench that declines 15 degrees.
 - **Helpers aren't blank.** They start with recent owner messages their session has read. A "found it first" score taken after that is worth nothing, so each helper now lists what it
   had heard. The one blind read, before his words arrived: 3 of 7 for sure, a fourth in part.
-- **Limits:** whoever wrote the questions had read all 52. One reading a file; matchers differ by about 4 of 30. Never caught: a number that dominates, an unfortunate likeness.
+- **Limits:** whoever wrote the questions had read all 52. One reading a file; matchers differ by about 4 of 30. Never caught: a number that dominates.
+- **What a stranger takes it for** (Dec 26): a before and after of the lifter reached the owner with a harmful likeness in it. Its reader had been asked only whether the muscle could be found. So one
+  question now comes first, alone: what could this be mistaken for, or whom could it offend (`tools/critic/likeness.mjs`)? First try: it stopped that picture and let three others through. The
+  three count; the catch doesn't, since the helper had heard what the owner said. A blind try is owed.
 
 ## Where the method comes from
 Anthropic's guides on evals and agents (one judge per quality, a held-out set, people check the judge, noise before gains; `node tools/kit/docs.mjs find evals`),

@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
+- Judge a view by its picture: a fresh reader, one question, likeness first; prompts draw what the page does [88, 107, 144, 151, 187]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
@@ -794,3 +794,7 @@ test passed. The first browser walk looked for its words and found them. Rule: a
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
+
+## 187. The right answer to the only question asked (Dec 26, a before and after of the lifter)
+A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it. Whoever is told
+what a picture is for sees that. Rule: before any other question, and with nothing else said, a stranger tells what a picture could be mistaken for and whom it could offend; a harmful likeness is never let through.

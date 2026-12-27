@@ -34,7 +34,9 @@ A false alarm is mostly our own rig (what the walk picks, taps or how its made-u
    Its muscles' chart or the skin's shader changed? `node tools/critic/muscles.mjs [--root <checkout>]`: free, is the color of biceps, triceps, front and back of the thigh on its own side of the bone (no other muscle). For a new look of the body give the second
    helper line that `clip.mjs --lift` prints, too (about 90k): place, outline, fibers. On trial: look at the picture before you act on it.
 7. Somebody waits for a draft? `node tools/critic/quick.mjs draft.html --role start|rest|end|set --needs <requirements>`: under a minute, worst three, no receipt.
-8. The TV tools ask `clip.mjs show`: it refuses what has no receipt. Changed the questions? Raise `VERSION` in `clips.mjs`, run `clip.mjs again`, count what now fails.
+8. Any new picture, icon, logo, silhouette or pose, wherever it goes? `node tools/critic/likeness.mjs a.png b.mp4`, one fresh helper, then `likeness.mjs read`: what could it be mistaken for, whom
+   could it offend? A yes there means another picture, never an explanation. `clip.mjs` asks this by itself. A lift's pose or camera changed? `poses.mjs` draws the whole way of it; read that with `--many`.
+9. The TV tools ask `clip.mjs show`: it refuses what has no receipt. Changed the questions? Raise `VERSION` in `clips.mjs`, run `clip.mjs again`, count what now fails.
 
 ## A new or changed screen
 Before you draw it: `docs/best-apps.md`, how the best apps handle that moment, with one question a gap for a cold reader.

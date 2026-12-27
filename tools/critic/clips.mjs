@@ -3,7 +3,7 @@
  * catches it has never seen, then keep it. The reader sees frames, never the clip; so the prompt sends it from frame to frame.
  * Scores of every version: docs/critics.md. Each way belongs to a layer: work on the first layer that still has faults.
  */
-export const VERSION = 4;
+export const VERSION = 5;
 const BLIND = "Read only the files named here, nothing else in this folder or on this machine. If you happen to know anything about this app's owner, the project or past complaints, leave it out: judge only what these pictures show.";
 
 export const SCENE = 'It plays on a TV in a home gym, about 3 metres away. The person watching is about to do this, or is doing it now, alone, and learns it from here. The maker wants it to look and move like a very good modern game.';
