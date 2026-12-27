@@ -4,13 +4,16 @@
  * Tried side by side on eleven things the owner said about six pictures: one reader with all seven ways had 8 of 11 for 118,000 tokens; seven readers with one
  * way and two remarks each had 6 for 780,000; the quick look (worst three) 2 of 8. What counts is how many remarks it may make, not how many readers.
  *
- *   node tools/critic/eyes.mjs a.png b.png ... [--split]      prints the line for a fresh helper (--split: seven of them, one way each)
+ * On the bench for lifting since Dec 27 (tools/loop/bench.mjs): it says why it is run, or it doesn't.
+ *
+ *   node tools/critic/eyes.mjs a.png b.png ... --why "<miss, spot check or: not lifting>" [--split]      prints the line for a fresh helper (--split: seven of them, one way each)
  *   node tools/critic/eyes.mjs merge [--most 6]              what was said, by picture, surest first
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { benched } from '../loop/bench.mjs';
 
 const DIR = join(process.env.CLIP_WORK ?? join(tmpdir(), 'domestique-clips'), 'eyes');
 
@@ -55,6 +58,8 @@ function main(argv) {
     const eyes = JSON.parse(readFileSync(join(DIR, 'eyes.json'), 'utf8')), got = Object.fromEntries(eyes.map((e) => [e, JSON.parse(readFileSync(join(DIR, `${e}.json`), 'utf8'))])), late = eyes.filter((e) => !Object.keys(got[e]).length);
     return [...Object.entries(merge(got)).map(([pic, list]) => `## ${pic}\n${list.slice(0, most).map((x) => `- ${x.sure} ${x.eye}: ${x.says} (${x.where})`).join('\n')}`), ...(late.length ? [`No answer yet: ${late.join(', ')}`] : []), ...eyes.filter((e) => got[e].knew?.length).map((e) => `(${e} had heard: ${got[e].knew.join('; ')})`)].join('\n');
   }
+  const w = argv.indexOf('--why'), why = w >= 0 ? argv.splice(w, 2)[1] : '';
+  if (!why && benched('taste-judges')) throw new Error('On the bench for lifting (tools/loop/bench.mjs): it guessed no better than clip.mjs. Say what it is for: --why "<a miss, the spot check, or: not lifting>"');
   const i = argv.indexOf('--split'), split = i >= 0 && Boolean(argv.splice(i, 1)), only = split ? Object.keys(EYES) : ['ALL'];
   if (!argv.length || !argv.every((f) => existsSync(f))) throw new Error('name pictures that are there (.png, .jpg)');
   rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true });
