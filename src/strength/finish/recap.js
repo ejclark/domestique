@@ -11,6 +11,9 @@ export function drawRecap(host, menu, kit) {
   host.hidden = !menu.length;
   host.dataset.rows = String(Math.ceil(menu.length / 2));
   host.setAttribute('style', `--longest: ${Math.max(1, ...menu.map((l) => tileName(l, menu).length))}`); // letters of the longest name: a sheet that wants every name on one line sizes them all by it
+  const across = menu.length > 4 ? 3 : 2; // on a laptop or a TV (lift-recap.css): as large as the day's lifts leave room for
+  host.dataset.across = String(across);
+  host.dataset.deep = String(Math.ceil(menu.length / across));
   const rows = [];
   const tap = (li) => () => rows.forEach((r) => { r.dataset.open = String(r === li && li.dataset.open !== 'true'); });
   host.replaceChildren(...menu.map((l) => {
@@ -18,7 +21,7 @@ export function drawRecap(host, menu, kit) {
     li.dataset.did = String(l.did);
     li.dataset.open = 'false';
     rows.push(li);
-    li.append(liftTile(l, kit, { day: menu, onTap: l.did ? tap(li) : null }));
+    li.append(liftTile(l, kit, { day: menu, near: true, onTap: l.did ? tap(li) : null }));
     return li;
   }));
 }

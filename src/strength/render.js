@@ -417,6 +417,7 @@ export function summaryView(sum, { demo = false, kept = true, dayId = null, next
     time: spentLine(sum),
     worked: sum.worked,
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || sameLine(sum.lifts),
+    same: !sum.upCount && !sum.downCount, // nothing changes next time: said in the details, not on the page itself
     menu: rest.menu ?? (sum.setsDone ? dayMenu(sum, beat) : []),
     lifts: sum.lifts.filter((l) => l.done).map((l) => ({ name: short(l.name), sets: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}`, reps: repsText(l.reps, l.unsure), each: EXERCISES[l.ex]?.side ? 'each side' : '', last: l.last, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.mark.to === 'same' && l.done < l.planned ? 'Same weight next time' : l.nextText, mark: l.mark })),
     left: rest.still ? '' : leftLine(sum, dayId),
