@@ -10,6 +10,7 @@
  *
  *   node tools/critic/gate.mjs          the pages that may not ship, and why; exit 1 when there are any
  *   node tools/critic/gate.mjs --json
+ *   node tools/critic/gate.mjs --owed   only the names of the pages that wait for a reading and for nothing else; always exit 0
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -106,12 +107,27 @@ export function check(root = ROOT) {
   return out;
 }
 
+/** The pages that lack a reading, by name: the one thing a held draft may owe (ADR 0110). @param {{page: string, unread?: boolean}[]} bad what check() gave */
+export const owed = (bad) => [...new Set(bad.filter((r) => r.unread === true).map((r) => r.page))];
+
+/**
+ * What still stops the tests once GitHub's workflow has said, in CRITIC_OWED, which pages a held draft owes a reading. Only a missing
+ * reading of a page named there waits; the same workflow then never gives that commit the check a merge asks for. Unset: everything stops.
+ * @param {{page: string, why: string, unread?: boolean}[]} bad @param {Record<string, string|undefined>} [env]
+ */
+export function stops(bad, env = process.env) {
+  const waits = (env.CRITIC_OWED ?? '').split(' ').filter(Boolean);
+  return bad.filter((r) => !(r.unread === true && waits.includes(r.page)));
+}
+
 /** Judging every save would cost more than it finds, so it's a wall only where something ships: in CI and in the push tool. */
 export const atTheDoor = (env = process.env) => Boolean(env.CI || env.CRITIC_GATE);
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const bad = check(relative(process.cwd(), ROOT) ? ROOT : process.cwd());
-  if (process.argv.includes('--json')) console.log(JSON.stringify(bad));
+  const names = process.argv.includes('--owed');
+  if (names) console.log(owed(bad).join(' '));
+  else if (process.argv.includes('--json')) console.log(JSON.stringify(bad));
   else console.log(bad.length ? bad.map((b) => `✗ ${b.why}`).join('\n') : 'The critics have looked at every judged page as it stands.');
-  process.exitCode = bad.length ? 1 : 0;
+  process.exitCode = bad.length && !names ? 1 : 0;
 }
