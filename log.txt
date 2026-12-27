@@ -1,0 +1,4 @@
+FAIL  every lifting screen: a dozen words, nothing cut, lifts still new  28886 ms  its options (rest , Squat): on top of each other: Say “ready” to go now, or “options” / end workout [1280x744 1512x860 2560x1080]; 1 did not load, first 404 http://127.0.0.1:43349/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":30090,"results":[{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":false,"ms":28886,"why":"its options (rest , Squat): on top of each other: Say “ready” to go now, or “options” / end workout [1280x744 1512x860 2560x1080]; 1 did not load, first 404 http://127.0.0.1:43349/favicon.ico","errors":[]}]}
+(node:3196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
