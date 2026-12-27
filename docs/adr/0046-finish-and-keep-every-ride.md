@@ -44,7 +44,8 @@ it. And then like write it over with a new ride".
 ## Consequences
 - A ride is on this phone only, in one place, until Save. That is where it was before; what changed is that nothing writes
   over it.
-- After the page closed, Resume and Save know the ride but not the workout it followed: it goes on as a free ride. Next.
+- After the page closed, Resume and Save know the ride but not the workout it followed: it goes on as a free ride. Next. (Resume since Dec 22, ADR 0052; Save since
+  Dec 26: the log's own place, laps and totals give the workout, its intervals and the time on target back, `workoutOf` in `src/ride-place.js`.)
 - Undo lasts until the next start or until the page closes; after a reload, Past rides can put the ride back for a week.
 - Records his earliest pilots set stay until he discards the rides that set them.
 - Later, when he wants comparisons: match Past rides to his Garmin rides by time and show the pair as one.
