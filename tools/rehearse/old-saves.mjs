@@ -180,6 +180,7 @@ async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
   const was = await p.evaluate(HELD);
   check(was.store.sessions.length === 1 && was.store.sessions[0].setsDone > 0, `the old version kept ${JSON.stringify(was.store.sessions).slice(0, 200)}`);
   const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
+  show(repo); // a version that keeps no last screen (doneAgain says null) has not been swapped yet
   const planned = was.rows[0].items, done = new Set(was.rows[0].log.filter((l) => l.kind === 'work').map((l) => l.ex));
   await open(evening + 12 * HOUR);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
