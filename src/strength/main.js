@@ -66,7 +66,7 @@ import { wireFinish } from './finish/page.js';
 import { openEnd, closeEnd } from './finish/scene-end.js';
 import { goodbye, resultLine } from './finish/line.js';
 import { nextWorkout } from './finish/view.js';
-import { framed } from './frame.js';
+import { framed, standsTall } from './frame.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, briefly, backLine, wasHere, isHere } from './open-lift.js';
 import { ringOn, noRing } from './cue-tag.js';
@@ -867,6 +867,7 @@ function draw() {
   const lesson = Boolean(film && run.film.t < film.sec);
   $('live').dataset.count = c?.state ?? '';
   $('live').dataset.lesson = String(lesson);
+  $('live').dataset.tall = String(standsTall(lift ?? v.step)); // one box for him in the rest before a set and in the set (lift-frame.css)
   const over = Boolean(film?.over?.(run.film.t)); // the lift just done is still on the screen: say that it is done, then what is next
   $('live').dataset.over = String(over);
   $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
@@ -1266,10 +1267,10 @@ function end() {
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const line = resultLine(sum, demo ? [] : againstLast(past, session.log, { at: sum.at, dayId, items: row?.items }), EXERCISES);
   const upNext = !demo && sum.setsDone ? goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())) : '';
-  const bye = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext || finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so one thing is said: what is next
+  const first = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext ? '' : finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so it is said only when nothing is next
   const rates = !demo && kept && sum.setsDone > 0;
-  if (run.buddy) buddy.finished(bye, rates ? { rate: finish.rate, rated: finish.rated } : null); // it stays on a little: how hard it was, and what should change next time
-  else speaker.say(bye, PRIORITY.step);
+  if (run.buddy) buddy.finished(first, rates ? { rate: finish.rate, rated: finish.rated } : null, upNext); // how hard it was, then the goodbye; it stays on a little for what should change next time
+  else speaker.say([first, upNext].filter(Boolean).join(' '), PRIORITY.step);
   buddy.drawReport();
   run = null;
   drawStill(null);

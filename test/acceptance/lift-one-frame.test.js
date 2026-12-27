@@ -6,7 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FRAME, lettersIn, underName } from '../../src/strength/frame.js';
+import { FRAME, cutAt, lettersIn, standsTall, underName } from '../../src/strength/frame.js';
+import { shortName } from '../../src/strength/buddy-words.js';
 import { goodbye, resultLine } from '../../src/strength/finish/line.js';
 import { againstLast } from '../../src/strength/last-time.js';
 import { fade, roomIn } from '../../src/strength/in3d.js';
@@ -21,9 +22,20 @@ test('Q: "What am I lifting, and how many?" The set says it under the name, in t
   assert.deepEqual(underName(step('row', { weight: 15, reps: 10 })), ['15 lb dumbbell', '10 reps each side']);
 });
 
-test('Q: "Why did he move?" He doesn’t: the set, the last question and the end give him one box, whatever the lift is called', () => {
+test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest, the set, the last question and the end give him the same one', () => {
   const boxes = [...css.matchAll(/> \.st-stage[^{]*\{ grid-area: ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(boxes, ['5 / 5 / -1 / 6', '5 / 5 / -1 / 6', '5 / 5 / 7 / 6']);
+  assert.deepEqual(boxes, ['var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / -1 / 6', 'var(--fr-him-from) / 5 / 7 / 6']);
+  assert.equal(standsTall(step('curl', { set: 2 })), standsTall(step('curl', { set: 1 })));
+  assert.equal(standsTall(null), false);
+});
+
+test('Q: "Can I see him from the bench?" In a squat he has all the height beside its name, and in a curl he stands near, cut at the thighs like the film', () => {
+  const tall = Object.keys(EXERCISES).filter((ex) => standsTall(step(ex)));
+  assert.deepEqual(tall.sort(), ['bodyweight-squat', 'curl']);
+  for (const ex of tall) assert.ok(shortName(step(ex)).length <= 5, `${ex}: its name would run behind his head`);
+  assert.ok(cutAt('curl') > 0.4 && cutAt('curl') < 0.7, 'between the knee and the hands hanging down');
+  assert.equal(cutAt('bodyweight-squat'), 0, '"Heels stay on the floor" has to be seen');
+  assert.equal(cutAt('row'), 0);
 });
 
 test('Q: "Why did the room jump?" The picture fills the frame wherever his box in it stands, and he is framed in his box', () => {

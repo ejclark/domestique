@@ -175,5 +175,6 @@ export const countLine = ({ reps: n, rir, next, beat = '' }, kit) => `${beat || 
 
 /** After the workout: the last chance to say what should change. */
 export const WRAP_LINE = 'Anything to change next time?';
+export const GOOD_WORK = 'Good work.';
 export const NO_KEY_LINE = 'No Claude key, so I run the sets and write down what you say.';
 export const DEAF_LINE = "I can't hear you. Use the buttons.";

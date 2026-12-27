@@ -5,10 +5,11 @@ import { gym } from '../buddy-gym.js';
 import { liveLine } from '../../../src/strength/buddy-ui.js';
 
 const ONE = { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 20 }] };
+const BYE = 'Good work. Tomorrow is bench and row.';
 /** One set done, and its answer: the coach is at its goodbye. */
 async function ended() {
   const did = { rated: [] }, g = gym({ workout: ONE }), { finished } = g.buddy;
-  g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: (n) => { did.rated.push(n); return { kept: true }; }, rated: () => did.rated.length > 0 });
+  g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: (n) => { did.rated.push(n); return { kept: true }; }, rated: () => did.rated.length > 0 }, BYE);
   await g.wait(12);
   await g.say('ready');
   await g.wait(50);
@@ -20,7 +21,7 @@ async function ended() {
   return { g, did };
 }
 
-test('it asks how hard it was, says the number back, and then what should change', async () => {
+test('it asks how hard it was, says the number back, and the goodbye is the last thing they hear; what should change is still asked on the screen and heard', async () => {
   const { g, did } = await ended();
   assert.match(g.last(), /^1 set in .* How hard was it, 1 to 10\?$/);
   assert.equal(liveLine(g.buddy.view(), 'listening').title, 'How hard, 1 to 10?', 'the screen asks what the voice asks');
@@ -28,12 +29,13 @@ test('it asks how hard it was, says the number back, and then what should change
   await g.say('um, about a seven');
   await g.wait(4);
   assert.deepEqual(did.rated, [7]);
-  assert.equal(g.last(), '7. Anything to change next time?');
+  assert.equal(g.last(), `7. ${BYE}`);
   assert.equal(liveLine(g.buddy.view(), 'listening').title, 'Anything to change next time?');
   await g.wait(4);
   await g.say('no, eight');
   await g.wait(4);
   assert.deepEqual(did.rated, [7, 8], 'a slip is put right by saying the right one');
+  assert.equal(g.last(), '8. Good work.', 'and tomorrow is not said twice');
 });
 
 test('what they would change goes where it always went, numbers and all; and no answer hangs up', async () => {
@@ -43,6 +45,21 @@ test('what they would change goes where it always went, numbers and all; and no 
   await g.wait(6);
   assert.deepEqual(did.rated, []);
   assert.match(g.log.workouts[0].feedback[0].text, /twenty seconds longer/);
-  await g.wait(30);
+  await g.wait(45);
+  assert.equal(g.last(), BYE);
   assert.equal(g.stopped, 1);
+});
+
+test('a tap on the number gets the goodbye too, and so does a no', async () => {
+  const tap = await ended();
+  await tap.g.wait(9);
+  tap.did.rated.push(6);
+  await tap.g.wait(3);
+  assert.equal(tap.g.last(), BYE);
+  const no = await ended();
+  await no.g.wait(9);
+  await no.g.say('no thanks');
+  await no.g.wait(8);
+  assert.equal(no.g.last(), BYE);
+  assert.equal(no.g.stopped, 1);
 });

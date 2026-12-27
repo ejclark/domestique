@@ -11,7 +11,7 @@
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
-import { framed } from './frame.js';
+import { cutAt, framed } from './frame.js';
 
 export const IN_3D = true;
 export const MOVED = [
@@ -160,7 +160,8 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     if (w < 2 || h < 2) return true;
     const how = roomIn(w, h, ...besides(host, at, mirrored));
     place(canvas, how, mirrored);
-    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: how.room };
+    const cut = how.tall > 1 ? cutAt(want.ex) : 0;
+    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
     live.draw(want, { ...shot, by, mirrored });
     return true;
   } catch (e) {

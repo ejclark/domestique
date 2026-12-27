@@ -132,6 +132,7 @@ export class Buddy {
     this.fewer = false; // they said the set was cut short: a small number can be the count
     this.hurried = false; // because the last set came too soon (rushed)
     this.lastKept = ''; // the number nobody gave, as it was said (leftAt)
+    this.bye = ''; // the goodbye, until it is said (goodbye)
     this.askedCount = false; // and it was for a count of reps
     this.inAll = false; // asked a second time, in words with one meaning (twoWays): 'soon', then 'asked'
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
@@ -1036,6 +1037,7 @@ export class Buddy {
   /** After the last word about the last set, finish; after the workout, one more chance to say what should change. */
   close(t) {
     if (this.mode === 'wrap') {
+      if (this.bye && (this.how?.rated?.() || t - this.wrapAt > WRAP_MS)) return this.reply(this.goodbye()); // answered by tap, or not at all
       if (t - this.wrapAt > WRAP_MS) this.stop();
       return;
     }
@@ -1060,13 +1062,25 @@ export class Buddy {
     if (this.hurried) this.leftAt();
   }
 
-  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean}}|null} [how] where "how hard was it" goes (finish/page.js); null: it isn't asked */
-  finished(line, how = null) {
+  /**
+   * The summary is on screen. How hard it was is asked first and the goodbye is the last thing they hear: a question after it takes it back (Dec 26).
+   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean}|null} [how] where "how hard was it" goes (finish/page.js); null: it isn't asked
+   * @param {string} [bye] the goodbye
+   */
+  finished(line, how = null, bye = '') {
     this.how = how;
-    const all = [this.lastKept, line].filter(Boolean).join(' ');
+    this.bye = how && this.canHear ? bye : '';
+    const all = [this.lastKept, line, this.bye ? '' : bye].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
     this.lastKept = '';
-    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : W.WRAP_LINE}` : all), ok: () => true });
+    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : W.WRAP_LINE}`.trim() : all), ok: () => true });
+  }
+
+  /** The goodbye, once; after that only its first words. */
+  goodbye() {
+    const { bye } = this;
+    this.bye = '';
+    return bye || W.GOOD_WORK;
   }
 
   /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
@@ -1074,12 +1088,12 @@ export class Buddy {
     const hard = this.how && hardIn(text);
     if (hard) {
       const { kept } = this.how.rate(hard);
-      this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${W.WRAP_LINE}`);
+      this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${this.goodbye()}`); // the screen goes on to ask what to change, and it is still heard
       return true;
     }
     const n = normal(text);
     if (!/^(no|nope|nah|nothing|im good|im done|were done|all good|thats (it|all)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
-    this.reply('Later.');
+    this.reply(this.bye ? this.goodbye() : 'Later.');
     this.leaving = true;
     this.wrapAt = -Infinity;
     this.wordsAt = -Infinity;

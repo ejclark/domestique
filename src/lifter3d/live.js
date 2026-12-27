@@ -7,6 +7,7 @@
  *   live.draw({ ex, lb, sec, tempo } | { ex, lb, k, back }, { width, height, room, by, mirrored })
  *     sec: seconds into the rep at the app's own tempo { down, up, hold }; or k: how far the rep is, 0..1, and back: true on the way home
  *     room: what to leave free beside him, shares of the picture [left, right, bottom, top]; by: ms since the last picture
+ *       and, for a lift that only his arms do, the height in the room under which he may be cut off, metres
  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
  */
 import { loadBody } from './body.js';
@@ -42,6 +43,8 @@ export function secondAt(k, back, clock, own) {
 
 /** Points along his arms, legs, trunk and head, and the weights in his hands. */
 const limbsOf = ({ joints: j, grip }) => [[j.crown, j.neck], ...[[0.13, 0], [0, 0.13]].map(([x, y]) => [j.head.map((v, i) => v - [x, y, 0][i]), j.head.map((v, i) => v + [x, y, 0][i])]), [j.neck, j.hips], ...['L', 'R'].flatMap((d) => { const { shoulder, elbow, wrist, hip, knee, ankle } = j[d], g = grip[d]; return [[shoulder, elbow], [elbow, wrist], [shoulder, hip], [hip, knee], [knee, ankle], [ankle, [ankle[0] - 0.18, ankle[1] - 0.06, ankle[2]]], [g.at.map((v, i) => v - 0.18 * g.axis[i]), g.at.map((v, i) => v + 0.18 * g.axis[i])]]; })].flatMap(([a, b]) => along(a, b));
+/** The points that have to be in the picture where he may be cut off at a height. */
+const inPicture = (all, from = 0) => (from ? all.filter((p) => p[1] >= from) : all);
 /** The points no farther along the floor than an arm's reach past him. */
 const near = (all, s) => { const x = [s.joints.crown, s.joints.L.ankle, s.joints.L.knee, s.joints.hips].map((p) => p[0]), [lo, hi] = [Math.min(...x) - 0.1, Math.max(...x) + 0.1]; return all.filter((p) => p[0] >= lo && p[0] <= hi); };
 /** Let the page do what waits: a tap, the count, a word. */
@@ -57,7 +60,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const seat = (id, place, { width: w, height: h, room }) => {
     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
     const tour = TOURS[id], stop = tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), stop ? pointsAt(l, stop) : l.keep(), w / h, room))); return l.seats.get(key);
+    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), w / h, room))); return l.seats.get(key);
   };
   /** The lift's second at an end of its rep. */
   const endOf = (l, k) => (k ? l.own[0] : 0);

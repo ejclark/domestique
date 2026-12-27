@@ -245,7 +245,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** The workout is about to be saved. */
     closing: () => buddy?.closing(),
     /** The workout is over and its summary is showing. @param {string} line */
-    finished: (line, how) => { buddy?.finished(line, how); drawBar(); },
+    finished: (line, how, bye) => { buddy?.finished(line, how, bye); drawBar(); },
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),

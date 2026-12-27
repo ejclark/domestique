@@ -9,6 +9,16 @@ export const FRAME = '(orientation: landscape) and (min-height: 421px), (orienta
 let asked = null;
 export const framed = () => Boolean((asked ??= globalThis.matchMedia?.(FRAME))?.matches);
 
+/**
+ * The lifts he stands straight up in beside their own name: it is short enough to leave his head free, so all the height there is can be his.
+ * Bent over a bench or lying on it he fills the width long before the height, and beside a longer name his head would be behind it.
+ */
+const BESIDE = new Set(['curl', 'bodyweight-squat']);
+/** Has he all the height? It goes by the lift alone, so the rest before a set and the set give him the same box. @param {{ex: string}|null} [step] */
+export const standsTall = (step) => BESIDE.has(step?.ex);
+/** The lifts that only his arms do, standing: nothing under this height in the room, metres, has to be seen, so he can stand near, as on the film Eric picked (Dec 26). */
+const ARMS = new Set(['curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl']);
+export const cutAt = (ex) => (ARMS.has(ex) ? 0.55 : 0);
 /** The name's length, for the sheet to size it by: one line, never cut off. */
 export const lettersIn = (name) => String(name.replace(/ \(.*\)$/, '').length);
 
