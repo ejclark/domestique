@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/rehearse/old-saves.mjs",
+  "--only",
+  "ended early",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "seconds": 13
+}

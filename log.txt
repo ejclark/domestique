@@ -1,0 +1,4 @@
+FAIL  ended early in the laptop version he first lifted on (Dec 26)  6436 ms  the old version kept [{"dayId":"f3a","name":"Day A","at":1798356935632,"coached":true,"minutes":3,"setsDone":2,"setsPlanned":22,"reps":14,"upCount":0,"spent":{"planned":51,"set":{"n":4,"each":-75},"rest":{"n":3,"each":-41; 1 did not load, first 404 http://127.0.0.1:38653/favicon.ico
+FAIL  ended early in the laptop version with the fixed frame (Dec 27)  8336 ms  the old version kept [{"dayId":"f3a","name":"Day A","at":1798356935594,"coached":true,"minutes":3,"setsDone":2,"setsPlanned":22,"reps":14,"upCount":0,"spent":{"planned":51,"set":{"n":4,"each":-75},"rest":{"n":3,"each":-41; 1 did not load, first 404 http://127.0.0.1:34223/favicon.ico
+(node:2448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
