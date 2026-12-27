@@ -29,7 +29,7 @@ test('is it slow? The words never wait: it comes last, is light, and leaves the 
 
 test('by day the page is plain: nothing shows and nothing is fetched', () => {
   assert.match(css, /^\s*\.ap-scene, \.ap-credit \{ display: none; \}/);
-  for (const [, sel] of css.matchAll(/([^{}]*)\{[^{}]*display: block; position/g)) assert.match(sel, /\[data-theme="night"\]/);
+  for (const [, sel] of css.matchAll(/([^{}]*)\{[^{}]*display: block; position/g)) assert.match(sel, /\[data-theme="x;
 });
 
 test('whose sky is it? The photo inside the picture is credited wherever the picture shows', () => {
