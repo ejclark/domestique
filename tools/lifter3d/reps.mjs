@@ -2,7 +2,7 @@
 /**
  * Films the set screen as it runs, 3D lifter and all: a made-up lifter does the easy day, and the reps that are asked for are photographed picture by picture, with the
  * clock turned by hand, so a slow machine makes the same film. Pictures only: ffmpeg joins them where there is one. Runs on GitHub's machine (docs/look.md):
- *   node tools/look/ask.mjs run tools/lifter3d/set-film.mjs "{out}" 1:0-14 [--size 1920x1080] [--fps 24] [--lift bodyweight-squat]
+ *   node tools/look/ask.mjs run tools/lifter3d/reps.mjs "{out}" 1:0-14 [--size 1920x1080] [--fps 24] [--lift bodyweight-squat]
  * 1:0-14   set 1 of the lift, from 0 reps done to 14; 2:1-3,3:8-12 for parts of other sets. --at 2.2 only this second of each rep, for a look before a film.
  * Leaves s<set>-<picture>.jpg and film.json: for every picture the number on the screen, the second of the rep, and how lit the cue is.
  */
