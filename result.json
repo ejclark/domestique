@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "tools/compare/start/joined/index.html,tools/compare/start/joined/pressed.html",
+  "--size",
+  "laptop,tv,phone"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 16
+}
