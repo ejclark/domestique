@@ -1,0 +1,4 @@
+FAIL  one frame for a whole workout: nothing changes places from set to set to the end  18659 ms  1512: the day's pictures don't stand whole on his side of the frame: {"x":609,"y":101.5,"r":1484,"b":700}
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":26024,"results":[{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":false,"ms":18659,"why":"1512: the day's pictures don't stand whole on his side of the frame: {\"x\":609,\"y\":101.5,\"r\":1484,\"b\":700}","errors":[]}]}
+(node:2732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
