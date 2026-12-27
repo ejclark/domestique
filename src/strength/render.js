@@ -381,7 +381,7 @@ const short = (name) => name.replace(/ \(.*/, '');
 function newsOf(l, beat) {
   if (beat) return { brief: beat.by === 'weight' ? `+${beat.more} lb` : `+${beat.more} rep${beat.more === 1 ? '' : 's'}`, up: true };
   if (l.done < l.planned) return { brief: `${l.done} of ${l.planned} sets` };
-  return l.low && l.reps.some((r, k) => r < l.low && !l.unsure[k]) ? { brief: `${l.reps.join(', ')} reps` } : {};
+  return l.low && l.reps.some((r, k) => r < l.low && !l.unsure[k]) ? { brief: `${l.reps.join(', ')} (aim ${l.low})` } : {}; // alone, "10, 8, 6 reps" read as a leftover (fresh viewer, Dec 27)
 }
 
 /** Reps as they were done: one side at a time, each one twice. For the eye; what is saved counts a side (summary.js). */
