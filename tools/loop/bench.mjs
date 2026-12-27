@@ -16,10 +16,12 @@
  */
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const EVERY = 10, ASK_AFTER = 10;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const FILE = fileURLToPath(new URL('../../metrics/bench.jsonl', import.meta.url));
 
 /** Files that ride along with any change and don't say what it is about. */
@@ -29,8 +31,8 @@ const LIFTING = /^(src\/(strength|lifter3d)\/|strength[^/]*\.(html|css)$|lift[^/
 /** What a check on the bench must never leave unguarded. The lens is the checklist the fresh reader takes. */
 export const GUARDS = [
   { lens: 'data', what: 'saved data', file: /^(src\/strength\/(store|settle|lift-rows|watch-save|watch-match|body-log|buddy-log)\.js|src\/strength\/finish\/.*(save|store|keep)|tools\/local\/(keep|serve)\.mjs)/, line: /localStorage|indexedDB|sessionStorage|\bstore\.(save|set|put|add|remove|delete|clear)\w*\(|\bsaved?[A-Z]\w*\(/ },
-  { lens: 'security-privacy', what: 'sign-in and private details', file: /(sign|account|auth|private|claude)[^/]*\.m?js$/i, line: /fetch\(|(api[_-]?key|secret|token|password|bearer)/i },
-  { lens: 'product', what: 'pain and safety', file: /^src\/strength\/(.*(hurt|torn|safety|limits)[^/]*|put-down|plates[^/]*)\.js$/, line: /(?!)/ },
+  { lens: 'security-privacy', what: 'sign-in and private details', file: /(sign|account|auth|private|claude|buddy|buddy-report|ask-lift)\.m?js$|\/[^/]*(sign-|account|private|claude)[^/]*\.m?js$/i, line: /fetch\(|(api[_-]?key|secret|token|password|bearer)/i },
+  { lens: 'product', what: 'pain and safety', file: /^src\/strength\/(.*(hurt|torn|safety|limits|felt)[^/]*|put-down|plates[^/]*|next-load|progression|build-up|getin|kick-up)\.js$/, line: /\b(pain(s|ful)?|hurts?|sharp|dizzy|dizziness|faint(ed|ing)?|numb|911|injur\w+|doctor|stop at once)\b/i },
 ];
 
 /** Is this change about lifting and nothing else? One ride or shared file and it isn't: those keep every check. @param {string[]} files */
@@ -65,15 +67,15 @@ export const benched = (id, items = load()) => items.some((x) => x.id === id && 
  * What the bench changes in the lenses a lifting change needs. The builder's own walk is off, unless this is the one in ten or the change
  * touches pain or safety; saved data, sign-in and private details go to a fresh reader, whom nothing here switches off.
  * @param {{id: string, name: string, why: string, files: string[], content: string[], independent: string[]}[]} routed
- * @param {{files: string[], added?: string[], key?: string|null, items?: object[], lenses?: {id: string, name: string}[]}} o
+ * @param {{files: string[], lines?: string[], key?: string|null, items?: object[], lenses?: {id: string, name: string}[]}} o
  */
-export function sit(routed, { files, added = [], key = null, items = load(), lenses = [] }) {
+export function sit(routed, { files, lines = [], key = null, items = load(), lenses = [] }) {
   if (!isLifting(files) || !benched('self-review', items)) return routed;
   const out = routed.map((r) => ({ ...r }));
   let pain = false;
   for (const g of GUARDS) {
     const hit = files.filter((f) => !ALONG.test(f) && g.file.test(f));
-    const line = added.some((l) => g.line.test(l));
+    const line = lines.some((l) => g.line.test(l));
     if (!hit.length && !line) continue;
     pain ||= g.what === 'pain and safety';
     const on = hit.length ? hit : [`a line about ${g.what}`];
@@ -107,9 +109,23 @@ export function tryRow({ miss, sha, caught, how }, items, now = new Date()) {
   return { miss, at: now.toISOString().slice(0, 10), sha, caught: ids, how };
 }
 
-const git = (args, cwd) => { try { return execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+const git = (args, cwd) => { try { return execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256e6 }).toString().trim(); } catch { return ''; } };
 /** A change's first commit: it stays the same however often main is merged in. @param {string} base @param {string} [head] @param {string} [cwd] */
-export const firstOf = (base, head = 'HEAD', cwd = fileURLToPath(new URL('../../', import.meta.url))) => git(['rev-list', '--first-parent', '--reverse', `${base}..${head}`], cwd).split('\n')[0] || null;
+export const firstOf = (base, head = 'HEAD', cwd = ROOT) => git(['rev-list', '--first-parent', '--reverse', `${base}..${head}`], cwd).split('\n')[0] || null;
+
+/**
+ * The lines a change puts in or takes out of the app's own code: no tests, words or ledgers, no comments. A guard taken out counts as much
+ * as one put in. Without a head: the working tree, new files whole.
+ * @param {string[]} files @param {string} base @param {string} [head] @param {string} [cwd]
+ */
+export function ownLines(files, base, head = '', cwd = ROOT) {
+  const own = files.filter((f) => !ALONG.test(f));
+  if (!own.length) return [];
+  const from = git(['merge-base', base, head || 'HEAD'], cwd) || base;
+  const out = git(['diff', '-U0', from, ...(head ? [head] : []), '--', ...own], cwd).split('\n').filter((l) => /^[+-](?![+-]{2} )/.test(l)).map((l) => l.slice(1));
+  if (!head) for (const f of git(['ls-files', '--others', '--exclude-standard', '--', ...own], cwd).split('\n').filter(Boolean)) try { out.push(...readFileSync(join(cwd, f), 'utf8').split('\n')); } catch { /* gone: nothing to read */ }
+  return out.filter((l) => !/^\s*(\*|\/\/|\/\*)/.test(l));
+}
 
 function main(a) {
   const opt = (f) => (a.includes(f) ? a[a.indexOf(f) + 1] : undefined);

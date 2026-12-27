@@ -18,7 +18,7 @@
 import { readFileSync, appendFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { firstOf, sit } from './bench.mjs';
+import { firstOf, ownLines, sit } from './bench.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const DIR = new URL('.claude/skills/review/', ROOT);
@@ -118,7 +118,7 @@ function main(argv) {
   const { files, added, created } = f.files
     ? { files: String(f.files).split(','), added: [], created: typeof f.created === 'string' ? f.created.split(',') : [] }
     : diffOf(base);
-  const routed = sit(route(files, added, registry, created), { files, added, key: f.files ? null : firstOf(base), lenses: registry.lenses });
+  const routed = sit(route(files, added, registry, created), { files, lines: f.files ? [] : ownLines(files, base), key: f.files ? null : firstOf(base), lenses: registry.lenses });
   if (f.json) return console.log(JSON.stringify({ files, reviewers: routed }, null, 2));
   console.log(text(routed));
   if (f.show) {

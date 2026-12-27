@@ -25,7 +25,7 @@ import { loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
 import { list } from './brief.mjs';
 import { LEDGER as ASKED, ON, baseOf, canLog, hold, latest, note as keep, pushed, readLedger, standIns } from './done.mjs';
 import { jsonl } from '../loop/next.mjs';
-import { firstOf, sit } from '../loop/bench.mjs';
+import { firstOf, ownLines, sit } from '../loop/bench.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const LOG_DIR = '/mnt/project-files/domestique/streams';
@@ -63,7 +63,7 @@ function lensesFor(sha, base) {
     const created = git(['diff', '--name-only', '--diff-filter=A', base, sha]).split('\n').filter(Boolean);
     const added = git(['diff', '-U0', base, sha]).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
     const registry = loadLenses();
-    return sit(route(files, added, registry, created), { files, added, key: firstOf(base, sha), lenses: registry.lenses });
+    return sit(route(files, added, registry, created), { files, lines: ownLines(files, base, sha), key: firstOf(base, sha), lenses: registry.lenses });
   } catch { return null; }
 }
 

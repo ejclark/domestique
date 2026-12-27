@@ -1,8 +1,11 @@
 /** The bench (ADR 0113): what sits, what wakes it, what it may never leave unguarded; and a complaint that comes back. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { ASK_AFTER, fold, isLifting, load, picked, question, sit, text, tryRow } from '../tools/loop/bench.mjs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ASK_AFTER, fold, isLifting, load, ownLines, picked, question, sit, text, tryRow } from '../tools/loop/bench.mjs';
 import { loadLenses, route, text as say } from '../tools/loop/reviewers.mjs';
 import { alike, ASKED, HIS, repeats, settled } from '../tools/critic/repeat.mjs';
 
@@ -26,9 +29,9 @@ test('Q: the ride, or both at once: every check stays', () => {
 test('Q: saved lifts, sign-in, private details: who looks? A fresh reader, whichever way the change shows it', () => {
   const lens = (r, id) => r.find((x) => x.id === id);
   assert.deepEqual(lens(go(['src/strength/store.js']), 'data').independent, ['src/strength/store.js']);
-  assert.equal(lens(go(['src/strength/new-thing.js'], { added: ["localStorage.setItem('x', y)"] }), 'data').bench, undefined);
+  assert.equal(lens(go(['src/strength/new-thing.js'], { lines: ["localStorage.setItem('x', y)"] }), 'data').bench, undefined);
   assert.ok(lens(go(['src/strength/hurt-private.js']), 'security-privacy').independent.length);
-  assert.ok(lens(go(['src/strength/x.js'], { added: ['await fetch(url)'] }), 'security-privacy').independent.length);
+  assert.ok(lens(go(['src/strength/x.js'], { lines: ['await fetch(url)'] }), 'security-privacy').independent.length);
 });
 
 test('Q: pain and safety: is anything switched off? Nothing, and a fresh reader comes on top', () => {
@@ -36,6 +39,19 @@ test('Q: pain and safety: is anything switched off? Nothing, and a fresh reader 
     const r = go([`src/strength/${f}`, 'strength-set.css']);
     assert.ok(r.every((x) => !x.bench), f); assert.ok(r.some((x) => x.independent.length), f);
   }
+});
+
+test('Q: a guard is taken out, or a safety line lands in an ordinary file: does somebody fresh look? Yes, both ways', () => {
+  const d = mkdtempSync(join(tmpdir(), 'bench-')), git = (...a) => execFileSync('git', a, { cwd: d, stdio: 'pipe' }).toString();
+  const put = (f, s) => { mkdirSync(join(d, f, '..'), { recursive: true }); writeFileSync(join(d, f), s); };
+  git('init', '-qb', 'main'); git('config', 'user.email', 'a@b.c'); git('config', 'user.name', 'a');
+  put('src/strength/main.js', "if (/sharp|dizzy/.test(said)) stopNow();\nshow(number);\n"); put('test/x.test.js', ''); git('add', '-A'); git('commit', '-qm', 'one');
+  put('src/strength/main.js', '// hurt is only a comment here\nshow(number);\n'); put('test/x.test.js', "'pain'\n"); put('src/strength/new.js', "localStorage.setItem('k', v);\n");
+  const files = ['src/strength/main.js', 'test/x.test.js', 'src/strength/new.js'], lines = ownLines(files, 'main', '', d);
+  assert.deepEqual(lines.sort(), ["if (/sharp|dizzy/.test(said)) stopNow();", "localStorage.setItem('k', v);", ''].sort(), 'out and in, no tests, no comments');
+  const r = go(files, { lines });
+  assert.ok(r.every((x) => !x.bench)); assert.deepEqual(r.filter((x) => x.independent.length).map((x) => x.id).sort(), ['data', 'product']);
+  assert.ok(go(['strength-set.css'], { lines: ['the number of reps'] }).every((x) => x.bench), '"number" is not numb');
 });
 
 test('Q: one in ten: does code pick, evenly, and always the same?', () => {
