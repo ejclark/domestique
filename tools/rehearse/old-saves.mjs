@@ -8,7 +8,7 @@
  *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mjs [--from <sha>] [--only <words>] [--plant]     # --from: also from this one, such as the version now on the laptop; --plant drops a saved lift: must come out red
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +36,7 @@ const PAST = [
   ['fced9b48387196380d5fbbd533005d28c147cbb2', 'the laptop version that hears no name (Dec 26)'],
   ['31bdc9ca185b5a1aad34be48e5d49f286512aeb4', 'the laptop version with the four days (Dec 26)'],
   ['d8185f1a7855e28684da69abf1f3b1e93efeeb3b', 'the laptop version he first lifted on (Dec 26)'],
+  ['1c5d355c9f26c7b79defa2e631d51975d52faa18', 'the laptop version with the fixed frame (Dec 27)'],
 ];
 if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
@@ -89,10 +90,31 @@ const HELD = `(async () => {
 /** The workouts whose words are kept: name, when, and how many lines. */
 const REPORTS = `(() => { const d = JSON.parse(localStorage.getItem('${K.buddyLog}') ?? '[]'); return (Array.isArray(d) ? d : d.workouts ?? []).map((w) => [w.name, w.at, w.lines.length, w.feedback.length]); })()`;
 
+/**
+ * "I finished, the update came in. Can I still see what I did?" His tab still shows the old version's last screen: he gives it the address #done and
+ * loads it once more, and this version shows that workout, a tile for every lift, and saves nothing for it. Versions that kept no such thing: null.
+ */
+async function doneAgain(p, update, page, name) {
+  if (!await p.evaluate(`Boolean(sessionStorage.getItem('${K.liftDone}'))`)) return null;
+  await p.evaluate('rehearsal.run(3000)');
+  const was = await p.evaluate(HELD);
+  update();
+  await p.evaluate(`location.hash = '#done'`);
+  await p.evaluate(`sessionStorage.setItem('rehearsal:clock', String(rehearsal.now() + 60000)); location.reload()`).catch(() => {}); // the page goes away under the call
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength' && document.getElementById('sum-menu') && window.rehearsal`, 'this version at #done');
+  await p.evaluate('rehearsal.run(1500)');
+  const got = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()); return { at: location.href.split('/').pop(), summary: see('summary'), title: document.getElementById('sum-title').textContent, line: document.getElementById('sum-line').textContent, tiles: [...document.getElementById('sum-menu').children].map((t) => t.innerText.replace(/\\s+/g, ' ')), errors: rehearsal.errors }; })()`);
+  if (opt('--out')) { const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); mkdirSync(opt('--out'), { recursive: true }); writeFileSync(join(opt('--out'), `done-again-${name.replace(/\W+/g, '-')}.png`), Buffer.from(data, 'base64')); }
+  check(got.at === 'strength.html#done' && got.summary && got.tiles.length > 0 && !got.errors.length, `the finished workout does not open after the update: ${JSON.stringify(got)}`);
+  check(same((await p.evaluate(HELD)).store.sessions, was.store.sessions), 'looking at it again changed what is saved');
+  return { title: got.title, line: got.line, tiles: got.tiles };
+}
+
 const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
   const link = join(folder(), 'at');
   const show = (dir) => { try { unlinkSync(link); } catch { /* the first */ } symlinkSync(dir, link); };
-  show(versionOf(sha));
+  const old = versionOf(sha);
+  show(old);
   const srv = await serve(link);
   let visit = 0;
   const open = async (time) => {
@@ -120,6 +142,8 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     await begin();
     const whole = await walk(1e9);
     check(whole.over, `the old version's workout never ended: ${JSON.stringify(whole)}`);
+    const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
+    show(old);
     await open(day + 48 * HOUR);
     await begin();
     const half = await walk(5);
@@ -154,7 +178,7 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     check(last.setsDone > 0 && (last.setsPlanned ?? last.setsDone) === last.setsDone, `the second lift kept ${last.setsDone} of ${last.setsPlanned} sets`);
     const errors = await p.evaluate('rehearsal.errors');
     check(!errors.length, `page error: ${errors[0]}`);
-    return { wentOn: waits, sets: last.setsDone, reports: said.length };
+    return { wentOn: waits, sets: last.setsDone, reports: said.length, again };
   } finally { srv.close(); }
 } });
 
