@@ -1,0 +1,174 @@
+anyone, seed 12
+
+0:00  TAPS: Start, on the laptop; from here on nobody touches it
+0:00  COACH: Easy day.
+0:00  SCREEN: End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle   (gone: )
+0:01  COACH: Anything hurting, not just tired? Say “no” or “my shoulder”.
+0:10  SAYS: no
+0:10  SCREEN: “no”   (gone: Say “no” or “my shoulder”)
+0:11  SCREEN: What do you usually lift for 10 reps, in each hand? | Say “bench press 40” or “not sure” | Bench press | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light   (gone: Anything hurting, not just tired? | “no” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle)
+0:11  COACH: If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.
+0:27  SAYS: rows twenty five and bench forty
+0:27  SCREEN: “rows”   (gone: Say “bench press 40” or “not sure”)
+0:28  SCREEN: “rows twenty” | 20   (gone: “rows”)
+0:28  SCREEN: “rows twenty five” | 25   (gone: “rows twenty” | 20)
+0:28  SCREEN: “rows twenty five and”   (gone: “rows twenty five”)
+0:29  SCREEN: “rows twenty five and bench”   (gone: “rows twenty five and”)
+0:29  SCREEN: “rows twenty five and bench forty” | 40   (gone: “rows twenty five and bench”)
+0:30  SCREEN: Got it. Say another lift, or “that’s all” | That’s all, start   (gone: “rows twenty five and bench forty” | Not sure, start light)
+0:30  COACH: One-arm row 25, Bench press 40 each hand. Another lift? Or say that's all.
+0:41  SCREEN: Done by 1:20 | Say “ready” | Squat | Thighs level with the floor | 13 | reps | × | No weight | Empty hands. Arms straight out in front. | How to do it | Skip this lift | I'm ready   (gone: What do you usually lift for 10 reps, in each hand? | Got it. Say another lift, or “that’s all” | Bench press | 40 | lb each hand | Incline press | lb each hand | Row | 25 | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | That’s all, start)
+0:41  COACH: First up, squat. Empty hands. Arms straight out in front. Say ready when you're set.
+0:41  SCREEN: Tell me more   (gone: How to do it)
+1:00  SCREEN: How to do it   (gone: Tell me more)
+1:23  SAYS: ready
+1:24  SCREEN: 0 of 13 sets · 0:00 | Set 1 of 3 | · start in 10 | Bodyweight squat | 0 | / 13 reps | Starts in | 10 | Stop while you could still do 1 to 2 more good reps   (gone: End workout | Say “ready” | Squat | Thighs level with the floor | 13 | reps | Empty hands. Arms straight out in front. | How to do it | Skip this lift | I'm ready)
+1:24  LIFTER: set 1 begins: Bodyweight squat, Set 1 of 3, 13 at no lb
+1:24  COACH: Set 1 of 3, 13 reps. Stop with 1 or 2 left. Say done.
+1:35  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+1:35  LIFTER: first rep
+1:39  SCREEN: 1   (gone: 0 | Go)
+2:20  SCREEN: 11 | At 13, say “done”   (gone: 10)
+2:28  LIFTER: last rep: 13 done (the screen counts 13)
+2:29  SCREEN: · that's 13 | That’s it   (gone: · count with me | At 13, say “done”)
+2:34  SCREEN: Say “done”   (gone: That’s it)
+2:36  SAYS: done
+2:37  SCREEN: 1 of 13 sets · 1:13 | REST | LAST SET | 13 reps | Fix: “I got 8”   (gone: 0 of 13 sets · m:ss | Set 1 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | Say “done” | Stop while you could still do 1 to 2 more good reps)
+2:37  COACH: Rest 45.
+2:53  LIFTER: I am set for SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight
+3:00  SCREEN: Rep 4
+3:02  SCREEN: GET SET | 0 | / 13 reps | × | No weight | Starts in | 20   (gone: REST | Rep 4 | LAST SET | 13 reps | Fix: “I got 8”)
+3:02  COACH: Same again. 13 reps.
+3:12  SCREEN: Set 2 of 3 | · start in 10 | Bodyweight squat | 10 | Stop while you could still do 1 to 2 more good reps   (gone: GET SET | 11)
+3:12  LIFTER: set 2 begins: Bodyweight squat, Set 2 of 3, 13 at no lb
+3:23  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+3:23  LIFTER: first rep
+3:27  SCREEN: 1   (gone: 0 | Go)
+4:08  SCREEN: 11 | At 13, say “done”   (gone: 10)
+4:16  LIFTER: last rep: 13 done (the screen counts 13)
+4:17  SCREEN: · that's 13 | That’s it   (gone: · count with me | At 13, say “done”)
+4:22  SCREEN: Say “done”   (gone: That’s it)
+4:24  SAYS: done
+4:25  SCREEN: 2 of 13 sets · 3:02 | REST | LAST SET | 13 reps | Fix: “I got 8”   (gone: 1 of 13 sets · m:ss | Set 2 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | Say “done” | Stop while you could still do 1 to 2 more good reps)
+4:25  COACH: Rest 45.
+4:41  LIFTER: I am set for SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight
+4:50  SCREEN: GET SET | 0 | / 13 reps | × | No weight | Starts in | 20   (gone: REST | LAST SET | 13 reps | Fix: “I got 8”)
+4:50  COACH: Same again. 13 reps. Last set.
+5:00  SCREEN: Set 3 of 3 | · start in 10 | Bodyweight squat | 10 | Stop while you could still do 1 to 2 more good reps   (gone: GET SET | 11)
+5:00  LIFTER: set 3 begins: Bodyweight squat, Set 3 of 3, 13 at no lb
+5:11  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+5:11  LIFTER: first rep
+5:16  SCREEN: 1   (gone: 0 | Go)
+6:05  LIFTER: last rep: 13 done (the screen counts 13)
+6:05  SCREEN: · that's 13 | That’s it   (gone: · count with me)
+6:10  SCREEN: Say “done”   (gone: That’s it)
+6:13  SAYS: done
+6:13  SCREEN: 3 of 13 sets · 4:50 | REST | LAST SET | Squat | 13 reps | Fix: “I got 8” | Chest, triceps   (gone: 2 of 13 sets · m:ss | Set 3 of 3 | · that's 13 | Bodyweight squat | 13 | / 13 reps | × | No weight | Say “done” | Stop while you could still do 1 to 2 more good reps)
+6:13  COACH: Rest 90. Bench press next. Bench flat. Warm-up first. Dial both to 20. Check the plates are locked. Palms face your feet. Knees kick them up, one, then the other.
+6:17  ROOM: the page is opened again
+6:18  TAPS: Resume
+6:18  COACH: Back in Easy day, where you left it.
+6:19  SCREEN: Done by 1:24 | 3 of 13 sets · 4:54 | REST | LAST SET | Squat | 13 reps | Fix: “I got 8” | Chest, triceps   (gone: )
+6:22  COACH: Updated. Check the plates are locked. Stay standing. Say ready when you're set.
+7:00  COACH: Not this: weights end over your face.
+7:31  SCREEN:    (gone: REST | LAST SET | Squat | 13 reps | Fix: “I got 8”)
+7:33  SCREEN: Rep 7
+7:33  COACH: Like this: press up over your shoulders.
+7:33  SCREEN:    (gone: Rep 7)
+7:36  COACH: Bench press. 8 reps. Tell me when you're set.
+7:42  LIFTER: I am set for NEW LIFT: Bench press , Warm-up 1 of 2 : 8 reps × 20 lb each hand 20 lb Bench Bench flat. 
+7:42  SAYS: ready
+7:42  SCREEN: Warm-up | 1 of 2 · start in 15 | Dumbbell bench press | 0 | / 8 reps | × | 20 | lb | each hand | Starts in | 15 | All 8, and they should feel easy   (gone: Chest, triceps)
+7:42  LIFTER: set 4 begins: Dumbbell bench press, Warm-up 1 of 2, 8 at 20 lb
+7:42  COACH: Follow my count.
+7:58  SCREEN: 1 of 2 · count with me | Go   (gone: 1 of 2 · START IN n | Starts in | 1)
+7:58  LIFTER: first rep
+7:58  COACH: Go.
+8:03  SCREEN: 1   (gone: 0 | Go)
+8:03  COACH: 1.
+8:07  COACH: 2.
+8:11  COACH: 3.
+8:15  COACH: 4.
+8:19  COACH: 5.
+8:23  COACH: 6.
+8:27  COACH: 7.
+8:31  COACH: 8.
+8:32  SCREEN: 1 of 2 · that's 8 · Weights to your chest | Weights to your chest   (gone: 1 of 2 · count with me)
+8:32  LIFTER: last rep: 9 done, not 8
+8:32  COACH: Weights to your chest.
+8:33  SCREEN: 1 of 2 · that's 8 · Knees up, sit up | Knees up, sit up   (gone: 1 of 2 · that's 8 · Weights to your chest | Weights to your chest)
+8:34  COACH: Knees up, sit up.
+8:37  SCREEN: Say “done”   (gone: Knees up, sit up)
+8:40  SAYS: done
+8:41  SCREEN: REST   (gone: Warm-up | 1 of 2 · that's 8 · Knees up, sit up | Dumbbell bench press | 8 | / 8 reps | × | 20 | lb | each hand | Say “done” | All 8, and they should feel easy)
+8:41  COACH: Rest 45. Dial both to 30. Check the plates are locked.
+9:00  SCREEN: Rep 1
+9:14  SCREEN:    (gone: REST)
+9:15  SCREEN: Rep 4   (gone: Rep 1)
+9:16  SCREEN:    (gone: Rep 4)
+9:16  COACH: Warm-up. 5 reps. Tell me when you're set.
+10:14  COACH: Tell me when you're set.
+12:39  SCREEN: 3 min behind
+14:39  SCREEN: 5 min behind   (gone: 3 min behind)
+15:26  COACH: Paused. Say carry on, or finish.
+15:46  SAYS: carry on
+15:47  SCREEN: REST   (gone: 5 min behind)
+15:48  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+15:55  SCREEN:    (gone: REST)
+18:39  SCREEN: 3 min behind
+20:39  SCREEN: 5 min behind   (gone: 3 min behind)
+21:47  COACH: Paused. Say carry on, or finish.
+22:07  SAYS: carry on
+22:08  SCREEN: REST   (gone: 5 min behind)
+22:09  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+22:16  SCREEN:    (gone: REST)
+26:39  SCREEN: 4 min behind
+28:08  COACH: Paused. Say carry on, or finish.
+28:28  SAYS: carry on
+28:29  SCREEN: REST   (gone: 4 min behind)
+28:30  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+28:37  SCREEN:    (gone: REST)
+32:39  SCREEN: 4 min behind
+34:30  COACH: Paused. Say carry on, or finish.
+34:50  SAYS: carry on
+34:51  SCREEN: REST   (gone: 4 min behind)
+34:52  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+34:59  SCREEN:    (gone: REST)
+37:39  SCREEN: 3 min behind
+39:39  SCREEN: 5 min behind   (gone: 3 min behind)
+40:51  COACH: Paused. Say carry on, or finish.
+41:11  SAYS: carry on
+41:12  SCREEN: REST   (gone: 5 min behind)
+41:13  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+41:20  SCREEN:    (gone: REST)
+45:39  SCREEN: 4 min behind
+47:12  COACH: Paused. Say carry on, or finish.
+47:32  SAYS: carry on
+47:33  SCREEN: REST   (gone: 4 min behind)
+47:34  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+47:41  SCREEN:    (gone: REST)
+51:39  SCREEN: 4 min behind
+53:33  COACH: Paused. Say carry on, or finish.
+53:53  SAYS: carry on
+53:54  SCREEN: REST   (gone: 4 min behind)
+53:55  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+54:02  SCREEN:    (gone: REST)
+56:39  SCREEN: 3 min behind
+58:39  SCREEN: 5 min behind   (gone: 3 min behind)
+59:55  COACH: Paused. Say carry on, or finish.
+60:15  SAYS: carry on
+60:16  SCREEN: REST   (gone: 5 min behind)
+60:17  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+60:24  SCREEN:    (gone: REST)
+64:39  SCREEN: 4 min behind
+66:16  COACH: Paused. Say carry on, or finish.
+66:36  SAYS: carry on
+66:37  SCREEN: REST   (gone: 4 min behind)
+66:38  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+66:45  SCREEN:    (gone: REST)
+70:39  SCREEN: 4 min behind
+72:37  COACH: Paused. Say carry on, or finish.
+72:57  SAYS: carry on
+72:58  SCREEN: REST   (gone: 4 min behind)
+72:59  COACH: Bench press, 30 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Tell me when you're set.
+73:06  SCREEN:    (gone: REST)
