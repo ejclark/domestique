@@ -94,3 +94,9 @@ test('Q: "Am I doing it wrong?" The cue is chalk, what they are working on: far 
   assert.ok(contrast(of('cue'), of('muted')) >= 3, 'the words light by getting brighter, and that has to show in gray too'); // the count has the same white: it is told from it by its place and four times the size
   assert.match(readFileSync(new URL('../../src/lifter3d/tour-marks.js', import.meta.url), 'utf8'), new RegExp(`const SAID = '${of('cue')}'`), 'words beside a mark are in its chalk');
 });
+
+test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, so the line stays the last one the rest taught; and a set keeps what it began with', () => {
+  const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const own = lifting && [^;]*shownOn3d\(v\.step\.ex\) \? setCueOf\(v\.step\) : null/);
+  assert.match(main, /if \(cueSet\.run !== run \|\| cueSet\.key !== key\) cueSet = \{ run, key, on: in3d\(ex\) \}/, 'asked once a set: he may come in the middle of one');
+});
