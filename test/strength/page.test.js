@@ -36,13 +36,13 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets');
   assert.match(text('done-by'), /^About 49 min\. Start now, done by \d+:\d\d\.$/);
   assert.match(text('plan-how'), /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses/);
-  assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1ASplit squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand3 × 10each side/);
+  assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand1ASplit squat3 × 10each side/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
   assert.match(text('effort'), /^How hard: stop each set while you could still do 2 to 3 more good reps/);
   assert.equal($('plan').childElementCount, 4, 'four pairs');
   assert.equal($('plan').all().filter((e) => e.dataset?.lift).length, 8);
-  assert.match(text('plan'), /1BOne-arm dumbbell row/);
+  assert.match(text('plan'), /1B One-arm dumbbell row: /);
   assert.equal($('show').hidden, true, 'the look round is by Start until the first workout');
   assert.doesNotMatch(text('plan'), /guess/, 'no per-line guess notes');
   assert.match(text('week-sub'), /Day A today/);
@@ -325,8 +325,8 @@ test('Equipment: unticking the bench swaps bench lifts; unticking leg curl swaps
   const bench = box('Adjustable bench');
   bench.checked = false;
   bench.change();
-  assert.match(text('plan'), /2ADumbbell floor press.*instead of Dumbbell bench press \(not in your kit\)/);
-  assert.doesNotMatch(text('plan'), /2ADumbbell bench press/);
+  assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your kit\)/);
+  assert.doesNotMatch(text('plan'), /2A Dumbbell bench press/);
   box('Adjustable bench').checked = true;
   box('Adjustable bench').change();
   find($('week'), 'Day B').click();

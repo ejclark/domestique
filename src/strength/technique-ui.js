@@ -41,15 +41,9 @@ const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 const DRY_MS = 700;
 
-/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): sets x reps and the weight, and a word or two at most. Tap opens the sheet, which has the whole note. */
-export function liftCard(l, kit) {
-  const move = moveFor(l.id);
-  const card = liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, move ? 'button' : 'div');
-  if (!move) return card;
-  card.type = 'button';
-  card.dataset.lift = l.id;
-  card.addEventListener('click', () => openSheet(l.id, { start: l.start, note: l.note }));
-  return card;
+/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens the sheet, which has the whole note. @param {{day: object[], aim: object|null}} o */
+export function liftCard(l, kit, { day, aim = null } = {}) {
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}`, ...(aim?.ask && { brief: aim.ask, up: false }) }, kit, { day, aim, onTap: () => openSheet(l.id, { start: l.start, note: l.note }) });
 }
 
 let playing = null; // { node, move, card, start, raf, t0 }

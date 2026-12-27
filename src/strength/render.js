@@ -377,6 +377,13 @@ function savedLine(sum, { demo, kept }) {
 const repsText = (reps, unsure = []) => (unsure.some(Boolean) ? reps.map((r, k) => `${r}${unsure[k] ? '?' : ''}`).join(', ') : reps.every((r) => r === reps[0]) ? `${reps.length} × ${reps[0]}` : reps.join(', '));
 const short = (name) => name.replace(/ \(.*/, '');
 
+/** What a done lift has to say in the list at the end, a few words or nothing: more than last time, or short of the plan. All its sets are a tap away. Eric, Dec 27: "I probably don't care as much ... how many reps I did". */
+function newsOf(l, beat) {
+  if (beat) return { brief: beat.by === 'weight' ? `+${beat.more} lb` : `+${beat.more} rep${beat.more === 1 ? '' : 's'}`, up: true };
+  if (l.done < l.planned) return { brief: `${l.done} of ${l.planned} sets` };
+  return l.low && l.reps.some((r, k) => r < l.low && !l.unsure[k]) ? { brief: `${l.reps.join(', ')} reps` } : {};
+}
+
 /** Reps as they were done: one side at a time, each one twice. For the eye; what is saved counts a side (summary.js). */
 const bothSides = (sum) => sum.lifts.reduce((n, l) => n + l.reps.reduce((a, r) => a + r, 0) * (EXERCISES[l.ex]?.side ? 2 : 1), 0);
 
@@ -394,9 +401,10 @@ function leftLine(sum, dayId) {
 /**
  * After the workout. @param {object} sum
  * @param {{demo?: boolean, kept?: boolean, dayId?: string|null, next?: string, due?: {id: string, when: string}|null}} [o] kept: it read back from the phone (store.js); if not, the lift is still open;
+ *   beat: by lift, how it beat its last time (last-time.js beats);
  *   next: the plan's next workout and its day, as the start screen has it now (programView after); due: the one still to do and when (programView due)
  */
-export function summaryView(sum, { demo = false, kept = true, dayId = null, next = '', due = null } = {}) {
+export function summaryView(sum, { demo = false, kept = true, dayId = null, next = '', due = null, beat = {} } = {}) {
   return {
     screen: 'summary',
     title: !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day
@@ -406,7 +414,7 @@ export function summaryView(sum, { demo = false, kept = true, dayId = null, next
     time: spentLine(sum),
     worked: sum.worked,
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || sameLine(sum.lifts),
-    menu: !sum.setsDone ? [] : sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), load: l.last, said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) })),
+    menu: !sum.setsDone ? [] : sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), load: l.last, ...newsOf(l, beat[l.ex]), said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) })),
     lifts: sum.lifts.filter((l) => l.done).map((l) => ({ name: short(l.name), sets: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}`, reps: repsText(l.reps, l.unsure), each: EXERCISES[l.ex]?.side ? 'each side' : '', last: l.last, rir: l.rir ? `left in the tank: ${l.rir}` : '', next: l.mark.to === 'same' && l.done < l.planned ? 'Same weight next time' : l.nextText, mark: l.mark })),
     left: leftLine(sum, dayId),
     next: sum.setsDone ? next : '',

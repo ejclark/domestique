@@ -52,11 +52,12 @@ function beforeSaved(now) {
 
 /** Day A of the plan, made up, its last set just in: did, the reps of each lift that was done (the others were skipped one by one); null: all of it. */
 function lastSetIn(now, did) {
-  const workout = resolveDay('f3a', { kit: DEFAULT_KIT }), at = now - 40 * 60000, reps = (it) => (did ? did[it.ex] ?? [] : Array(it.sets).fill(it.reps));
+  const workout = resolveDay('f3a', { kit: DEFAULT_KIT }), at = now - 40 * 60000, reps = (it) => (did ? did[it.ex] ?? [] : it.ex === 'ez-curl' ? [10, 8, 6] : Array(it.sets).fill(it.reps));
+  const last = did ? [] : [madeUpRow('f3a', now - 7 * 86400000, (it) => ({ weight: it.weight, reps: it.reps - ({ 'split-squat': 1, 'db-bench': 2 }[it.ex] ?? 0) }))].map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.reps}` })) })); // a week ago: two lifts have gone up since, the curl fell short today
   const steps = workout.items.flatMap((it) => reps(it).map((r, k) => ({ kind: 'work', ex: it.ex, name: EXERCISES[it.ex].name, load: EXERCISES[it.ex].load, set: k + 1, of: reps(it).length, reps: it.reps, weight: it.weight, restSec: 90 })));
   const log = workout.items.flatMap((it) => reps(it).map((r, k) => ({ kind: 'work', ex: it.ex, set: k + 1, reps: r, weight: it.weight, rir: 2 })));
   return {
-    [KEY]: { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [] },
+    [KEY]: { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: last },
     [K.liftOpen]: { savedAt: now - 20000, dayId: 'f3a', watch: false, paused: null, calm: false, gate: false, answer: '', pace: null, workout, session: { steps, phase: 'checkin', i: steps.length - 1, log, pending: null, startedAt: did ? now - 18 * 60000 : at, awayMs: 0, dropped: null, chosen: null, raised: [], limits: [], times: {}, stillFrom: null } },
   };
 }
@@ -521,11 +522,20 @@ export const WALKS = [
     { name: `recap-${name}`, now: FIRST, saved: lastSetIn(FIRST, did), async go(h, snap) { // what was lifted, in pictures (finish/recap.js)
       await h.tap('open-done'); await h.run(3);
       await snap(`recap-${name}`, moment);
+      await h.press('#sum-menu li:nth-of-type(2) .st-tile-go'); await h.run(1);
+      await snap(`recap-${name}-tapped`, 'The workout is over and you tapped the second lift.');
       await h.press('.st-hard-row button:nth-of-type(6)'); await h.run(1);
       await snap(`recap-${name}-answered`, 'The workout is over and you said how hard it was.');
       await h.tap('sum-next'); await h.run(1);
       await snap(`recap-${name}-next`, 'The workout is over and you tapped what comes next.');
     } })),
+  { name: 'day-list', now: FIRST, saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h, snap) { // the day before it starts: names, weights, and a weight changed on its tile (lift-tile.js, tile-weight.js)
+    await snap('day-list', 'You are about to lift and look at what is coming.');
+    await h.press('#plan .st-tile-set'); await h.run(1);
+    await snap('day-list-weight', 'You tapped the weight of the first lift.');
+    await h.press('#plan .st-tile-more'); await h.run(1); await h.press('#plan .st-tile-more'); await h.run(1);
+    await snap('day-list-big-step', 'You tapped + twice on the first lift.');
+  } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
     const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
