@@ -346,23 +346,23 @@ const stripProblem = (height) => `(async () => {
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
-  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  // the coach goes on by itself meanwhile, and may take its row away or put one up while this waits: then once more
-  const put = async (strip, answers) => {
-    for (let k = 0; k < 8; k += 1) {
-      document.getElementById('talk-canned').innerHTML = answers;
-      bar.dataset.strip = strip;
-      await still();
-      if (bar.dataset.strip === strip && document.getElementById('talk-canned').innerHTML === answers) return;
-    }
-  };
-  await put('quiet', was[1]);
-  const at = box(pause).top;
-  const away = look(false);
-  await put('answers', '<button>Trainer</button><button>Road</button><button>Not now</button>');
-  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
-  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
-  await still();
+  const canned = document.getElementById('talk-canned');
+  let away, up;
+  for (let go = 0; go < 5; go++) { // the ride goes on meanwhile: when the coach changes the strip itself in the middle of a look, that look says nothing, so look again
+    const was = [bar.dataset.strip, canned.innerHTML];
+    bar.dataset.strip = 'quiet';
+    await still();
+    const at = box(pause).top;
+    away = look(false);
+    let ours = bar.dataset.strip === 'quiet';
+    canned.innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+    bar.dataset.strip = 'answers';
+    await still();
+    up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+    ours = ours && bar.dataset.strip === 'answers';
+    if (ours) { [bar.dataset.strip, canned.innerHTML] = was; await still(); break; } // else the coach's own is on it now, and stays
+    if (go === 4) return 'the coach changed the strip during five looks in a row';
+  }
   return away || (up && 'with answers up: ' + up);
 })()`;
 

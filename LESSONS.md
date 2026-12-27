@@ -32,9 +32,9 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; red = broken, not "not yet"; slow: profile, await [35, 111, 123, 140, 153, 158, 171, 186, 187]
+- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
-- Mutate after logic edits; survivors first; git diff; alone [11, 18, 54, 120]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
 - Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185]
@@ -794,8 +794,3 @@ test passed. The first browser walk looked for its words and found them. Rule: a
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
-
-## 187. 178 failures in a night, and most said "not yet" (Dec 27, the owner's inbox)
-Drafts were allowed up before the critics had read them, but the release's check still failed on each push, and every look that answered "no" failed too. We wrote "red is
-expected here" in the docs; GitHub mailed him each one. Rule: before a check may be red on purpose, ask who gets told. Something owed is held under a name no merge can use;
-a failure is for what is broken. And count the mails by thread: 78 of them sat inside one line of his inbox.
