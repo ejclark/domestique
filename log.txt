@@ -1,0 +1,4 @@
+FAIL  paused, every view  55626 ms  overview: the target is not clear above the sign: [{"top":0,"bottom":0,"left":0,"right":0,"height":0},{"top":757,"bottom":829,"left":12,"right":400,"height":72}]
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":64495,"results":[{"name":"paused, every view","device":"pixel6","ok":false,"ms":55626,"why":"overview: the target is not clear above the sign: [{\"top\":0,\"bottom\":0,\"left\":0,\"right\":0,\"height\":0},{\"top\":757,\"bottom\":829,\"left\":12,\"right\":400,\"height\":72}]","errors":[]}]}
+(node:2443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
