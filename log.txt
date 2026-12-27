@@ -1,0 +1,18 @@
+{
+ "lift": {
+  "took": [
+   "rest-36-chalk",
+   "rest-36-light",
+   "rest-36-air",
+   "set-13"
+  ],
+  "state": {
+   "on": "any",
+   "ready": true,
+   "why": ""
+  },
+  "errors": []
+ }
+}
+(node:2421) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
