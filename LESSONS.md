@@ -68,7 +68,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
-- Script a step done twice; derived renders after first paint [66, 74]
+- Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
 - **1. Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -909,5 +909,5 @@ then couldn't tell which lift he was on. 52 of 83 answers on that page were for 
 the same point after that is fixed or asked once, never repeated.
 
 ## 216. "Should I stop?" hid the pain (Dec 27, a fresh reader of the first big release)
-Made for a room with other people in it, the ear for pain learned what isn't the lifter's: a question, a "we", "my wife". On the phone, where every line is theirs, "my knee hurts, should I stop" then no longer
-stopped the set, as it did on the public site. Every test had a line with pain or one to ignore, never both in one. Rule: whatever learns to ignore is tried on the lines the old version caught, with more words around them.
+Made for a room with other people in it, the ear for pain learned what isn't the lifter's: a question, a "we", "my wife", "no more". On the phone, where every line is theirs, "my knee hurts, should I stop" then no longer
+stopped the set, as it did on the public site. Every test had a line with pain or one to ignore, never both in one, and a second reader broke the first repair. Rule: what learns to ignore keeps the older, plainer ear beside it, and what that one hears is asked about at least.

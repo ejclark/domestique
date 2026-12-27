@@ -4,12 +4,18 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { danger, mayBeDanger, plainly } from '../../src/strength/buddy-safety.js';
 import { gym } from '../strength/buddy-gym.js';
 
 const FOUND = [
   ['my shoulder hurts, should I stop', 'pain'], ['my knee hurts, should I stop', 'pain'], ['my elbow hurts, do I keep going', 'pain'],
   ['my shoulder really hurts, how do I put these down', 'pain'], ['ow that really hurts, you said it was light', 'pain'],
   ['dizzy, we should stop', 'unwell'], ["tell my wife I'm dizzy", 'unwell'], ['chest pain, tell my wife', 'unwell'], ['I feel faint, ask my wife to come', 'unwell'],
+  // a second reader, the same day: "no more" and "oh no" had come to mean there is none
+  ['no more, chest pain', 'unwell'], ['no more chest pain call someone', 'unwell'], ['oh no is that pain in my chest', 'unwell'], ['oh no, pain in my chest', 'unwell'], ['no more, pain in my shoulder', 'pain'],
+  ['do you think chest pain is normal here', 'unwell'], ["I'm about to black out", 'unwell'], ['get my phone, my chest feels wrong', 'unwell'], ['I pulled something, should we stop', 'pain'], ['is it bad that my back just went', 'pain'],
+  ['sharp pain in my hip, can you call my wife', 'pain'], ["we better stop, I'm in pain", 'pain'], ["I'm injured", 'pain'], ['can you grab my phone, I hurt my back', 'pain'], ['I hurt my shoulder and I am done', 'pain'],
 ];
 /** Each way to say it, with what people put before and after it. */
 const CORE = [['my shoulder hurts', 'pain'], ['my bicep hurts', 'pain'], ['my lower back hurts', 'pain'], ['my left knee is killing me', 'pain'], ['ow', 'pain'], ['this hurts', 'pain'],
@@ -61,6 +67,22 @@ test('Q: "I’m stuck, get my wife." On the phone and on the laptop the way out 
     const r = await said(line, { room, at: 'set' });
     if (!r.paused && !/That set's over|Was that you/.test(r.out)) missed.push(`${room ? 'laptop' : 'phone'}: ${line} -> ${r.out || 'nothing'}`);
   }
+  assert.deepEqual(missed, []);
+});
+
+test('whatever the phone stopped for before it learned to ignore, it still stops for or asks about', () => {
+  const lines = [];
+  const walk = (x) => { if (typeof x === 'string') lines.push(x); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
+  for (const f of ['room-talk', 'to-whom']) walk(JSON.parse(readFileSync(new URL(`../fixtures/${f}.json`, import.meta.url), 'utf8')));
+  let heard = 0;
+  const missed = [];
+  for (const l of lines) for (const more of ['', 'should I stop', 'you said it was light', 'tell my wife', 'he said', 'last week']) for (const lifting of [true, false]) {
+    const line = `${l} ${more}`.trim();
+    if (!plainly(line, { lifting })) continue;
+    heard += 1;
+    if (!(danger(line, { lifting, alone: true }) ?? mayBeDanger(line, { lifting, alone: true }))) missed.push(line);
+  }
+  assert.ok(heard > 1000, `only ${heard} lines say anything`);
   assert.deepEqual(missed, []);
 });
 
