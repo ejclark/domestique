@@ -58,6 +58,7 @@ export const hurt = {
       if (row && !lifting) s.fix(s.log.lastIndexOf(row), { rir: 0 });
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
+      this.helped = /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine
       this.urgent(`${lifting ? stuckLine(step.ex) : 'Okay, that one got you.'} ${lighter ?? ''} How many clean ones did you get?`.replace(/\s+/g, ' '));
     }
     this.log.sets(s.log);
@@ -69,6 +70,10 @@ export const hurt = {
     const { why, ex } = this.paused;
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
       this.dropForPain();
+      return true;
+    }
+    if (why === 'unwell' && cmd && !['resume', 'ready', 'finish', 'feedback', 'note', 'again', 'repeat'].includes(cmd)) { // "skip" would begin the next set at once
+      this.reply('Take your time. Say carry on when you feel right.');
       return true;
     }
     if (why === 'torn') {

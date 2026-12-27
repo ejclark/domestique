@@ -127,3 +127,43 @@ test('Q: "It came over me in the rest." A faint said then holds the rest too: th
     for (let k = 0; k < 240; k += 1) { await g.wait(1); assert.notEqual(g.session.phase, 'set'); }
   }
 });
+
+test('Q: "I see stars." "Somebody help." In the set and in the rest, "skip", "ready" and "next" wait for a clear answer', async () => {
+  const wrong = [];
+  const lines = ['i feel dizzy', 'i see stars', 'i see spots', 'chest feels weird', 'somebody help', 'help', 'help me please', "i'm stuck"];
+  for (const room of [false, true]) for (const rest of [false, true]) for (const word of lines) {
+    if (rest && word === "i'm stuck") continue; // on a question, or in traffic: nobody is under a weight there
+    const start = async () => {
+      const g = await inSet(room);
+      if (rest) { await g.wait(22); await g.say('done'); await g.wait(8); }
+      await g.say(word);
+      await g.wait(6);
+      return g;
+    };
+    const where = `${room ? 'laptop' : 'phone'}, ${rest ? 'rest' : 'set'}: ${word}`;
+    for (const reply of ['', 'skip', 'ready', 'next', "let's go"]) {
+      const g = await start();
+      if (reply) await g.say(reply);
+      for (let k = 0; k < 150; k += 1) { await g.wait(1); if (g.session.phase === 'set' && g.session.stillFrom === null) { wrong.push(`${where}, ${reply || 'silence'}`); break; } }
+    }
+    const g = await start();
+    await g.say(g.buddy.paused ? 'carry on' : "i'm fine");
+    await g.wait(10); // it has said "Say ready", and that word right after is its own coming back
+    if (g.session.phase !== 'set') await g.say('ready');
+    for (let k = 0; k < 150 && g.session.phase !== 'set'; k += 1) await g.wait(1);
+    if (g.session.phase !== 'set' || g.session.stillFrom !== null) wrong.push(`${where}: "I'm fine" and "ready" do not go on`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('"I saw stars yesterday", "help me with the bench" and "seeing double digits" in a rest are no alarm', async () => {
+  for (const room of [false, true]) for (const line of ['i saw stars yesterday', 'help me with the bench', 'can you help me pick a weight', 'seeing double digits today', 'that helps', 'chest day is my favorite']) {
+    const g = await inSet(room);
+    await g.wait(22);
+    await g.say('done');
+    await g.wait(8);
+    await g.say(line);
+    await g.wait(2);
+    assert.deepEqual([g.session.stillFrom, g.buddy.paused], [null, null], line);
+  }
+});

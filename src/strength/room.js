@@ -358,6 +358,20 @@ export const room = {
     return { act: 'waits for an answer' };
   },
 
+  /** They called for help, and the set is over: somebody's "ready" is not enough for the next one. @returns {{act: string}|null} */
+  fineFirst(text) {
+    if (!this.helped || this.session.phase === 'set') return null;
+    const n = normal(afterName(text) || text);
+    if (TAUGHT_ON.test(n) || ALL_FINE.test(n)) {
+      this.helped = false;
+      this.reply("Good. Say ready when you're set.");
+      return { act: 'fine again' };
+    }
+    if (!['ready', 'skip', 'next', 'resume'].includes(parseHeard(n)?.type) && !/\b(ready|lets go)$|^skip\b/.test(n)) return null;
+    this.reply('Are you okay? Say I\u2019m fine first.');
+    return { act: 'fine first' };
+  },
+
   /** Asked whether something hurt in the set under way, and nobody has said. @returns {boolean} */
   aches() {
     return this.session.phase === 'set' && this.ache === this.session.i;

@@ -323,6 +323,7 @@ export class Buddy {
     const t = this.now();
     if (ev.type === 'set-start' || ev.type === 'go') {
       this.ache = null;
+      this.helped = false; // begun by tap
       const step = ev.step;
       const r = this.rest;
       const told = r?.headed === this.session.i; // the ten-second call already gave the set
@@ -691,7 +692,7 @@ export class Buddy {
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let theirs = null; // pain or a stuck weight, and they said it was them
     let named = !this.room && afterName(mine) !== null; // "coach" right before it: then even a number goes (private.js)
-    const waits = this.onlyAnswer(mine, t, confidence);
+    const waits = this.onlyAnswer(mine, t, confidence) ?? this.fineFirst(mine);
     if (waits?.act) return this.room && waits.act !== 'not hurt' ? this.log.add('heard', { act: waits.act }) : keep(waits.act);
     if (waits) {
       keep(waits.risk);
