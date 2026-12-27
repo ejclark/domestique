@@ -1,0 +1,22 @@
+[
+ {
+  "name": "all",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "all-bright",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all-bright",
+  "view": "set",
+  "ms": null
+ }
+]
