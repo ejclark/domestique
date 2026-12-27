@@ -419,13 +419,12 @@ export class Workout {
     return { pts: this.log.points(prev), at: step.ms - this.plan.left() };
   }
 
-  /** The interval's own target in words, "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
+  /** The interval's target as the screen has it, his own changes in it, in words: "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
   target() {
     const step = this.plan && !this.plan.done && !this.warned ? this.plan.current() : null;
     if (step?.kind !== 'work') return '';
-    const { mode, anchors } = this.coach;
-    const [lo, hi] = bandOf(step, mode, anchors[mode]);
-    return mode === 'hr' ? `under ${hi} beats` : `${lo} to ${hi} watts`;
+    const { mode, low, high } = this.coach;
+    return mode === 'hr' ? `under ${high} beats` : `${low} to ${high} watts`;
   }
 
   /** Target watts for the demo rider to follow, or null with no plan. */
