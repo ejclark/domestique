@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 188]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 188, 189]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
 - New input, word, view, page, switch reaches all callers [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
-- Trace new state to its readers, also hidden ones; saved = read back; rehearse whole, cut short, muted; one word saves an undone set; open ends name proof [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 187, 189]
+- Trace new state to its readers, also hidden ones; saved = read back; rehearse whole, cut short, muted; one word saves an undone set; open ends name proof [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 187, 190]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -804,6 +804,11 @@ A critic said the lifting page doesn't name the lift just before a set. Two rech
 then couldn't tell which lift he was on. 52 of 83 answers on that page were for a point already answered. Rule: an answer in words holds for the release it was given for;
 the same point after that is fixed or asked once, never repeated.
 
-## 189. Parked with a home, and nobody went back (Dec 27, two dozen tasks)
+## 189. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
+The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
+Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
+
+## 190. Parked with a home, and nobody went back (Dec 27, two dozen tasks)
 24 tasks were parked as built, each open end given a home in a list. Two days later 28 of 66 ends had been closed by other work and the cards
 still said open; a few homes were never made. Rule: an open end is written down with what would show it closed, and code looks again.
+Four of 23 then closed on code and files alone had a leftover only the end of the thread showed. Read that before anything is called ready.

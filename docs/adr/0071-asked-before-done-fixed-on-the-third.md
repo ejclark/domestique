@@ -49,3 +49,27 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
 ## Keep it or remove it
 By Jan 14, or after 20 readings if sooner, read `done.mjs --trend`: how many "held" led to a fix, and how many we called done that he came back
 about. Fewer than 1 in 5 readings leading to a fix: switch it off.
+
+## Added Dec 27: said twice, it reaches the next job by itself
+**Seen:** nothing was logged from Dec 23 to 27, and the count reported as if all were well. Sorted afterwards from our notes, 94 remarks in
+those days were about 46 things: about half were said more than once. The plain question had been answered five times, on pushes only; pictures and messages never got it.
+
+**Tried first, with no method:** a fresh helper turned 20 real remarks into lessons, and another judged 26 later pieces of work described in
+words (16 with a real miss, 10 fine). It stopped 15 of 16 (95%: 70 to 100%) and none of the 10 fine ones (0 to 31%), with and without the lessons. So no skill: what
+was missing is the asking and the logging. Weak spots: one run each, the helper could see our notes, and words show a fault plainer than a
+picture does. The lesson maker also turned two of four passing thoughts into lessons.
+
+**Decision**
+- Every brief now asks for the plain question on a picture, clip, screen or message too, from someone who didn't make it. That is what the
+  trial supports. Builders often can't start a helper: they then report that nobody has looked, and whoever shows it to him looks first.
+- **A bet, not shown by the trial:** each kind of miss has one `ask` in `metrics/repeats.json`. Brought up on two occasions in two days, it goes
+  into every brief by itself (`brief.mjs`), three at most. Remarks less than half an hour apart are one occasion. Said once it's a note, which
+  makes it less likely, not impossible, that a joke or a passing thought becomes a rule. The lines are our questions about a kind of miss, not his words.
+- `repeats.mjs`, and every brief on its error line, say so when nothing was logged for two days, when nothing is logged at all, or when a logged kind isn't registered.
+- On the record so far (245 remarks) the line for the right kind would have been in the brief for 62, an hour or more before he said it again.
+  That shows it would have been there, not that it would have helped, and the two days were picked on that same record.
+- What gets harder: someone has to log each remark the same day, and briefs carry up to three more lines. To hold the brief's length, some other lines were shortened.
+
+**Judged on Jan 14**, with `repeats.mjs --told`: each brief logs which kinds it carried (`loop/briefs.jsonl`, private). Before briefs carried any,
+12 of 16 such spikes came back within two days. With 15 or more counted, keep the lines if at most half came back; otherwise take them out.
+With fewer, say so and give it two more weeks. A spike also fades by itself, so this compares spikes with spikes, not with quiet kinds. Briefs written by hand don't count.
