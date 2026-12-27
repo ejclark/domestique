@@ -113,7 +113,7 @@ test('Q11 "What exactly do I do right now?" (coach) The lift, reps each side x w
 
 test('P-41 "How hard do I push this set?" Shown big on the set screen and said as each lift starts', () => {
   has('set', /^Big: Stop while you could still do 2 to 3 more good reps$/m);
-  assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 left.');
+  assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
 });
 
 test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {

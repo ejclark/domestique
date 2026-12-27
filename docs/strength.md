@@ -160,7 +160,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - **Next set's weight** (`next-load.js`): once the reps left are answered, the other weights ("Too heavy?" a step
   down, "Too easy?" a step up where the program allows it), each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
   the tank. Not for legs, bands or the leg attachment. Missing the low end picks the lighter one by itself.
-- **How to do it** and **Skip this lift** (two taps; Undo brings the lift back) sit on every set, and on a rest once the reps left are answered.
+- **How to do it** and **Skip this lift** (two taps; Back brings the lift back) sit on every set, and on a rest once the reps left are answered.
 - **No filler**: every spoken line is a fact or an instruction for the next thing to do, or it isn't said (first dry run, Dec 24, 2026; it had been a push, `drill.js`).
 
 ### The gym buddy (ADR 0038)
@@ -176,8 +176,10 @@ rest once there's breath. Talk over it any time.
   after the buddy said it is taken for the speaker, not the lifter.
 - **No name first, on the laptop too** (ADR 0100): its microphone hears calls, the TV and the coach's own voice, so each line is weighed by its words, the
   moment and the other talk in the room; alone in the room a question is just answered; in doubt it asks "Was that for me?". "Coach" in front settles it. `node tools/rehearse/room.mjs --runs 160` scores it in 15 s.
-- **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
-- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and End workout (it asks once, over the whole screen) all
+- **"Note"** (or "feedback ...") stops the clock and keeps every word until "done"; then the workout goes on (`note.js`). The summary (and later the start screen) has Copy report.
+- **"Back"** undoes the last thing, as often as wanted (`step-back.js`); **"wait"** gives more time; **"ready"** goes on. ADR 0108.
+- **The microphone shows what it heard** (`mic-look.js`): bars move with any voice, a tick for a line it took, an amber ? for one it left alone.
+- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest and End workout (it asks once, over the whole screen) all
   still work by hand.
 
 ### Knowing the limits (ADR 0081)

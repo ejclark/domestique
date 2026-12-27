@@ -297,6 +297,31 @@ export const WALKS = [
     await h.until(counts('switch'), 120); await h.run(1);
     await snap('moment-switch', 'You finished one arm. The other one is still to do.');
   } },
+  { name: 'voice-looks', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // what the microphone shows, and the four words (mic-look.js, note.js, step-back.js)
+    const coming = (t) => p.evaluate(`rehearsal.ear.coming(${JSON.stringify(t)}), rehearsal.run(250)`);
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light');
+    await h.until('!speechSynthesis.speaking', 30); await h.run(4);
+    await snap('voice-first', 'Before the first set. You wonder whether it can hear you, and what you can say.');
+    await coming('so the thing I');
+    await snap('voice-coming', 'You are talking right now.');
+    await h.say('so the thing I left in the car'); await h.run(0.5);
+    await snap('voice-left', 'You just said something, and nothing happened.');
+    await h.run(8); await h.say('what can I say'); await h.run(0.5);
+    await snap('voice-words', 'You asked "what can I say?"');
+    await h.run(12); await h.say('ready');
+    await h.until(counts('finished'), 90); await h.say('done'); await h.run(0.3);
+    await snap('voice-got', 'You said "done" after your set.');
+    await h.run(6); await h.say('note'); await h.run(1);
+    await snap('voice-note', 'You said "note" because you have an idea about the app.');
+    await h.say('the arm change could be a lot shorter'); await h.run(1);
+    await snap('voice-note-words', 'You are telling it your idea.');
+    await h.say('done'); await h.run(1);
+    await snap('voice-note-over', 'You said "done".');
+    await h.run(3); await h.say('back'); await h.run(1);
+    await snap('voice-back', 'You ended the set by mistake, and said "back".');
+  } },
   { name: 'asked', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)
     const asks = (re) => h.until(`!document.getElementById('ask-box').hidden && ${re}.test(document.querySelector('#ask-box .st-ask-line').textContent)`, 60);
     const must = async (what, ok) => { if (!await ok) throw new Error(`${what} never came up`); };

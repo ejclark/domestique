@@ -317,7 +317,7 @@ export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid =
 /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says */
 export function drawCanSay(host, says) {
   host.hidden = !says.length;
-  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.map((s) => el('span', '', s))]);
+  show(host, says.join('|'), () => [el('b', 'st-key', 'Say'), ...says.map((s) => (typeof s === 'string' ? el('span', '', s) : el('span', 'st-say-row', el('b', '', s[0]), el('small', '', s[1]))))]);
 }
 
 /** The bench as it should stand for the lift that comes: the picture says how, "flat" or its angle, and only the seat is left to tell. @param {object|null} bench bench-set.js */

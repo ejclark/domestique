@@ -16,8 +16,10 @@ export function handsFree({ phase, hears, touchedAt, now, open = false, asks = f
   return { free, buttons: !free || (asks && phase === 'set') || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
 }
 
-/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {string[]} */
+/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {(string|[string, string])[]} a pair: the word, and what it does */
 export function canSay({ phase, counting = false, canFix = false }) {
-  if (phase === 'rest') return ['ready', 'more rest', 'step two', 'what should I avoid', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
-  return ['done', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
+  const four = [['ready', { ready: 'start', rest: 'go now' }[phase] ?? 'count me in again'], ['wait', phase === 'rest' ? '30 s more' : 'more time'], ['back', 'undo the last thing'], ['note', 'stop the clock, tell me an idea']]; // the ones that always work, and what each does
+  if (phase === 'ready') return [...four, 'swap', 'skip this lift', 'go easy'];
+  if (phase === 'rest') return [...four, 'step two', 'what should I avoid', 'skip this lift', ...(canFix ? ['fix last set'] : []), 'stop', 'end workout'];
+  return [['done', 'set over'], ...four, 'stop', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
 }

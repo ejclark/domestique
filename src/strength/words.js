@@ -197,7 +197,7 @@ const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes`
  * @returns {{say?: string, p: 'step'|'choice'|'info', chime?: string, buzz?: string}|null}
  */
 /** How close to stop, said once a lift, and again when a set goes to the limit; not where they always stop. */
-const closeText = (step) => (step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.` : step.kind === 'work' && !step.assume && (step.set === 1 || step.rir[0] === 0) ? `Stop with ${step.rir[0]} ${step.rir[1] - step.rir[0] > 1 ? 'to' : 'or'} ${step.rir[1]} left.` : '');
+const closeText = (step) => (step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.` : step.kind === 'work' && !step.assume && (step.set === 1 || step.rir[0] === 0) ? `Leave ${step.rir[0]} ${step.rir[1] - step.rir[0] > 1 ? 'to' : 'or'} ${step.rir[1]} in the tank.` : '');
 export function speechFor(ev) {
   switch (ev.type) {
     case 'set-start':
@@ -224,6 +224,12 @@ export function speechFor(ev) {
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
+    case 'rest-back':
+      return { say: 'Back to the rest.', p: 'step', buzz: 'tap' };
+    case 'ready-back':
+      return { say: 'Back to the start.', p: 'step', buzz: 'tap' };
+    case 'put-back':
+      return { say: 'Undone.', p: 'step', buzz: 'tap' };
     case 'lift-back':
       return { say: `${ev.next.name} is back.`, p: 'step', buzz: 'tap' };
     case 'rest-added':
