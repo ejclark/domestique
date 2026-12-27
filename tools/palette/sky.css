@@ -1,0 +1,26 @@
+/*
+ * The night over every app (docs/palette.md, "The household"): the front door's sky and lagoon, as a touch behind a page. Scenery only: it means nothing, stands on no
+ * control and no number, and is gone while somebody rides or lifts. Tones measured in the front door picture; bright enough to see, dark enough that the quietest words stay 4.5 to 1.
+ */
+:root { --sky-night: #050310; --sky-purple: #412e6c; --sky-deep: #04242c; --sky-teal: #005a68; --sky-lamp: #deaf8c; }
+:root[data-theme="night"] body { isolation: isolate; }
+:root[data-theme="night"] body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: opacity 0.8s;
+  background:
+    radial-gradient(1px 1px at 31px 47px, rgb(255 255 255 / 0.5) 99%, transparent), radial-gradient(1.4px 1.4px at 163px 21px, rgb(222 205 255 / 0.55) 99%, transparent),
+    radial-gradient(1px 1px at 118px 139px, rgb(255 255 255 / 0.32) 99%, transparent), radial-gradient(1px 1px at 214px 96px, rgb(255 255 255 / 0.4) 99%, transparent),
+    radial-gradient(1.2px 1.2px at 71px 201px, rgb(255 226 200 / 0.4) 99%, transparent), radial-gradient(1px 1px at 251px 187px, rgb(255 255 255 / 0.28) 99%, transparent);
+  background-size: 271px 239px;
+  -webkit-mask: radial-gradient(90vmax 46vmax at 96% -4%, #000, transparent 78%); mask: radial-gradient(90vmax 46vmax at 96% -4%, #000, transparent 78%);
+}
+:root[data-theme="night"] body {
+  background:
+    radial-gradient(34vmax 15vmax at 80% 8%, color-mix(in srgb, var(--sky-purple) 62%, transparent), transparent 72%),
+    radial-gradient(78vmax 40vmax at 104% -6%, color-mix(in srgb, var(--sky-purple) 88%, transparent), transparent 74%),
+    radial-gradient(90vmax 20vmax at 34% 104%, color-mix(in srgb, var(--sky-teal) 62%, transparent), transparent 76%),
+    linear-gradient(to top, var(--sky-deep), transparent 46%),
+    var(--sky-night);
+  background-attachment: fixed;
+}
+:root[data-theme="night"] body[data-riding="true"], :root[data-theme="night"] body:has(#live:not([hidden])) { background: var(--bg); }
+:root[data-theme="night"] body[data-riding="true"]::before, :root[data-theme="night"] body:has(#live:not([hidden]))::before { opacity: 0; }
