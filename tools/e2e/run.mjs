@@ -1088,6 +1088,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.env.SHOTS = opt('--shots');
     mkdirSync(process.env.SHOTS, { recursive: true });
   }
+  if (process.env.GITHUB_RUN_ATTEMPT === '1' && opt('--part') === '1/3') { console.log('FAIL  trial of ADR 0110: this part fails the first time'); process.exit(1); }
   const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
