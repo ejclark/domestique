@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/around-app.mjs",
+  "--buttons",
+  "--size",
+  "1512x860",
+  "--lifts",
+  "db-squat,row,ohp,db-bench",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 42
+}
