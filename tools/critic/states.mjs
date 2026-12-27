@@ -46,6 +46,12 @@ function goOf(at, done, partOf = null) {
 const goesSaved = (goes, o) => ({ [KEY]: { buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: goes.map((g) => g.said), forRows: goes.map((g) => g.forRow), ...o } });
 /** Two lifts done late on the Saturday, before the four-day plan's first Monday. */
 const sundaySaved = (now) => goesSaved([goOf(now - 11 * 3600000, ['split-squat', 'row'])], { days: 4, planAt: Date.UTC(2027, 0, 11, 6), startAt: now - 11 * 3600000 });
+/** The evening before the last day of a week: two lifts, left open or finished the day after; then the first Monday of four days a week. @param {number} monday its time @param {boolean} finished */
+export function weekendSaved(monday, finished) {
+  const start = new Date(monday).setHours(0, 0, 0, 0), at = start - 28 * 3600000, first = ['split-squat', 'row'];
+  const rest = resolveDay('f3a', { kit: DEFAULT_KIT }).items.map((it) => it.ex).filter((ex) => !first.includes(ex));
+  return goesSaved([...(finished ? [goOf(start - 14 * 3600000, rest, at)] : []), goOf(at, first)], { days: 4, planAt: start, startAt: at, lifts: { row: { weight: 25, reps: 10, guess: false }, ...(finished && { 'db-bench': { weight: 25, reps: 10, guess: false } }) } });
+}
 /** The same day in goes: two lifts, then three more. */
 const fiveDone = (now) => goesSaved([goOf(now - 3 * 3600000, ['db-bench', 'rdl', 'leg-extension'], now - 8 * 3600000), goOf(now - 8 * 3600000, ['split-squat', 'row'])], { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000 });
 /** And the last three, their last set just in. */
