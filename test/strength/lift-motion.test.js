@@ -21,6 +21,13 @@ test('a machine that draws every picture slowly keeps the pace, and only that', 
   assert.match(jumps(film(...slow, [700, 700])).bad[0], /jumps 700 ms/, 'a stall of its own among slow pictures');
   assert.match(jumps(film(...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
 });
+test('a film that was slow before the watching began keeps the pace, and what went before is not judged', () => {
+  const seen = film(...slow, [245, 245], [400, 400], [240, 240], [40, 40], [40, 300]);
+  assert.match(jumps(seen.slice(3)).bad[0], /jumps 245 ms/, 'the first pictures left out: a right step looks like a jump');
+  assert.deepEqual(jumps(seen, 3).bad.map((b) => b.split(' at ')[0]), ['row jumps 300 ms'], 'and only the real one is one');
+  const next = film(...slow, [245, 40]).concat([[1700, 'curl', 0], [1945, 'curl', 0.245]]);
+  assert.match(jumps(next).bad[0], /curl jumps 245 ms/, 'another film starts over');
+});
 /** 60 pictures of about `each` ms, moved on by `clock` and seen up to `late` ms after it read the time. */
 function watched(random, each, late, clock) {
   const seen = [];
