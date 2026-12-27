@@ -8,6 +8,7 @@
  *   { trail: { of, off, head, back, ticks, drop } }   the way something goes, drawn as it goes
  *       of     what holds the chalk: 'weight', or a joint: 'hips', 'R.hip', 'L.knee'
  *       off    metres from there to the plane the line is on: behind the arm, or out beside him
+ *       flat   out beside him it only lines up with him from square at his side: true: it is wiped once the camera leaves there
  *       head   an arrow's head at the far end; back: the way back too, thin, beside it
  *       ticks  where it starts and stops, each only while it is there: { of: 'front' } the front end of the weight, { of: 'path' } the line's own ends; way: how the tick lies
  *       drop   { to, within, say }: at the bottom a plumb line on down to that joint, and the words, if the joint is no further than `within` metres from it, else neither
@@ -16,7 +17,8 @@
  *
  *   const hand = makeHand(ex, { at(name, k), good(k), speed(k)? })   at: where that is at k of the rep; good: him solved there. All of it is asked once, here: later pictures move nothing
  *   hand.keep(front)         points that have to be in the picture for the mark and its words to be read
- *   hand.at({ k, back, by, on, front }) -> { strokes: [..] for chalk.js, say: { at, text, show } or null }   by: ms since the last picture; on: may anything be drawn now
+ *   hand.at({ k, back, by, on, front, square }) -> { strokes: [..] for chalk.js, say: { at, text, show } or null }   by: ms since the last picture; on: may anything be drawn now;
+ *                            front: is he seen from the front; square: from square at his side
  */
 import { turn as rotate, add, sub, mul, unit, clamp, mix, smooth, cross } from './maths.js';
 
@@ -112,20 +114,20 @@ const KINDS = { trail, gap, prints };
 export const MARKS = {
   row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0] } } }] },
   'split-squat': {
-    side: [{ trail: { of: 'R.hip', off: [0, 0, 0.56], ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
+    side: [{ trail: { of: 'R.hip', off: [0, 0, 0.56], flat: true, ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
     front: [{ prints: { say: 'hip width apart' } }],
   },
 };
 
 export function makeHand(ex, o, marks = MARKS[ex]) {
-  if (!marks) return null; const make = (list) => (list ?? []).map((m) => { const [kind] = Object.keys(m); return { ...KINDS[kind](m[kind], o), show: 0 }; });
+  if (!marks) return null; const make = (list) => (list ?? []).map((m) => { const [kind] = Object.keys(m); return { ...KINDS[kind](m[kind], o), flat: m[kind].flat, show: 0 }; });
   const side = make(marks.side), front = make(marks.front), all = [...side, ...front]; let reps = 0, was = null;
   const wipe = (m) => { m.show = 0; m.clear(); };
   return {
-    at({ k, back, by = 0, on = true, front: seen = false }) {
-      if (was && was.back && !back) reps += 1; was = { back }; const list = seen && front.length ? front : side, now = on ? list[reps % list.length] : null, strokes = []; let say = null;
+    at({ k, back, by = 0, on = true, front: seen = false, square = true }) {
+      if (was && was.back && !back) reps += 1; was = { back }; const list = seen && front.length ? front : side, next = on ? list[reps % list.length] : null, now = next?.flat && !square ? null : next, strokes = []; let say = null;
       for (const m of all) {
-        m.show = clamp(m.show + (m === now ? by / 200 : -by / 1000 / WIPE)); if (m !== now && !m.show) { m.clear(); continue; }
+        m.show = clamp(m.show + (m === now ? by / 200 : -by / (m.flat && !square ? 120 : 1000 * WIPE))); if (m !== now && !m.show) { m.clear(); continue; }
         const d = m.draw({ k, back, by }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;
       }
       if (!on && !strokes.length) { reps = 0; was = null; }

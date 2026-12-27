@@ -94,6 +94,8 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
   };
   /** All that has to be in the picture: him, his weight, and what is drawn beside him. */
   const keptOf = (id, l, front = false) => ((l.kept ??= {})[front] ??= [...l.keep(), ...(hand(l, id)?.keep(front) ?? [])]);
+  /** Is he seen from square at the side of him the marks are on? The camera's own side is the one it opens on. */
+  const isSquare = (l, { round, up }) => Math.abs(short(round, placeOf('side', mainOf(on), frontOf(l)).round)) < 14 && Math.abs(up) < 14;
   /** Is he seen from the front, from there? */
   const isFront = (l, round) => Math.abs(short(round, frontOf(l))) < 40;
   /** The camera in a direction, just near enough that these points fill his place. */
@@ -144,7 +146,7 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
+    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round), square: isSquare(l, seatOf(cam)) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));

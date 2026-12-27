@@ -46,6 +46,7 @@ test('the split squat: the hip draws its own way down, no straighter than it is,
   const { show, o } = await splitSquat(), hand = makeHand('split-squat', o), v = reps(hand, [[0, false], [0.5, false], [1, false]]), way = v.strokes[0].pts;
   for (const k of [0, 0.5, 1]) { const { hip } = show.by(k).joints.R, p = way[Math.round(k * (way.length - 1))]; assert.ok(Math.abs(p[0] - hip[0]) < 0.004 && Math.abs(p[1] - hip[1]) < 0.004, 'where the hip really is'); } assert.ok(way.every((p) => p[2] > 0.44), 'in the air beside him, on no skin');
   const w = reps(hand, [[0.5, true], [0, true], [0.2, false], [1, false]]); assert.match(w.say.text, /knee just off/); for (const s of w.strokes) for (const p of s.pts) assert.ok(p[1] < show.by(1).joints.R.knee[1] - 0.05, 'under the knee, not on it'); assert.equal(w.strokes.length, 2, 'the way of the hip is wiped');
+  hand.clear(); assert.ok(reps(hand, [[0, false], [0.5, false]]).strokes.length); assert.deepEqual(reps(hand, [[0.5, false]], 60, { square: false }).strokes, [], 'out beside him it only lines up from square at his side: gone once the camera leaves there');
   assert.deepEqual(reps(hand, [[0.2, true], [0.2, true]], 60, { on: false }), { strokes: [], say: null }, 'wiped');
 });
 test('"knee under hip" is only said while it is so: a plumb line, never a bent one, or none', () => {
