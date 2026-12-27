@@ -25,8 +25,8 @@ async function inSet() {
     DAYS.easy.items.splice(0, 99, ...['bodyweight-squat', ${JSON.stringify(ex)}].map((ex) => ({ ex, sets: 1, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].load === 'body' ? 0 : 10, guess: true, light: true })));
     window.dispatchEvent(new Event('domestique:came')); })`);
   for (let i = 0; i < 480 && !(await three(`m.has(${JSON.stringify(ex)})`)); i++) await wait(250);
-  await p.run(`window.noDrawing = true; document.getElementById('start').click()`);
-  const at = () => p.run(`(() => { const l = document.getElementById('live'); return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count ?? null, reps: document.getElementById('target').textContent, left: document.getElementById('left').textContent }); })()`).then(JSON.parse);
+  await p.run(`rehearsal.held = true; window.noDrawing = true; document.getElementById('start').click()`); // from here on time goes only where it is told to, in both tabs alike
+  const at = () => p.run(`(() => { const l = document.getElementById('live'); return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count ?? null, reps: document.getElementById('target').textContent }); })()`).then(JSON.parse);
   const say = (t) => p.run(`rehearsal.ear.say(${JSON.stringify(t)})`), run = (ms) => p.run(`rehearsal.run(${ms})`);
   for (let i = 0; i < 900; i++) {
     const v = await at(), on = (await three('m.state()')).now?.ex; if (!v.screen) throw new Error('the workout ended before the lift came');
@@ -36,19 +36,18 @@ async function inSet() {
   }
   throw new Error('the set never began');
 }
-const [mine, plain] = await Promise.all([inSet(), inSet()]), { p, say, three } = mine; let n = 0;
+const [mine, plain] = await Promise.all([inSet(), inSet()]), { p, say } = mine; let n = 0;
 const peek = () => p.run(`(() => { const b = document.getElementById('peek'), r = b.getBoundingClientRect(); return JSON.stringify({ up: !b.hidden, box: [r.left, r.top, r.width, r.height].map(Math.round), words: b.textContent }); })()`).then(JSON.parse);
 const shot = async (name) => {
-  await p.run('rehearsal.held = true; window.noDrawing = false'); await wait(400); await three('(m.again(), null)');
   writeFileSync(join(out, `${n++}-${name}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
-  await p.run('rehearsal.held = false; window.noDrawing = true'); console.log(name, JSON.stringify({ ...(await mine.at()), ...(await peek()) }));
+  await p.run('window.noDrawing = true'); console.log(name, JSON.stringify({ ...(await mine.at()), ...(await peek()) }));
 };
 /** What happens in the set, by the step it happens at. */
 const does = { 2: ['asked', () => (tap ? p.run(`document.getElementById('how').click()`) : say('show me again'))], 5: ['down'], 11: ['held'], 14: ['front', () => say('from the front')], 18: ['front-later'], 22: ['second'], 46: ['gone'] };
 const apart = []; let ended = null;
 for (let i = 0; i < 160 && !ended; i++) {
   const [name, act] = does[i] ?? []; if (act) await act();
-  await Promise.all([mine.run(STEP), plain.run(STEP)]); const [a, b] = await Promise.all([mine.at(), plain.at()]);
+  if (name) await p.run('window.noDrawing = false'); await Promise.all([mine.run(STEP), plain.run(STEP)]); const [a, b] = await Promise.all([mine.at(), plain.at()]);
   if (JSON.stringify(a) !== JSON.stringify(b)) apart.push(`${(i * STEP) / 1000} s: ${JSON.stringify(a)} against ${JSON.stringify(b)}`);
   if (name) await shot(name); if (a.screen !== 'set' && b.screen !== 'set') ended = a; if (['finished', 'own'].includes(a.count)) { await mine.say('done'); await plain.say('done'); }
 }

@@ -24,7 +24,7 @@ body.st-lift:has(#position:not([hidden])) { overflow: hidden; }
 .st-lift .st-pos-steps > button:is(:hover, :focus-visible) { color: var(--strong); }
 .st-lift .st-pos-steps > button:focus-visible { outline: 2px solid var(--mark-cyan); outline-offset: -4px; }
 .st-pos-go { display: flex; gap: 8px; }
-.st-lift .st-pos-go > button { width: auto; min-height: 54px; margin: 0; padding-inline: 12px; white-space: nowrap; font: 700 18px/1.15 var(--font-text); }
+.st-lift .st-pos-go > button { width: auto; min-height: 54px; margin: 0; padding-inline: 8px; white-space: nowrap; font: 700 18px/1.15 var(--font-text); }
 .st-lift .st-pos-go > .st-primary { flex: 1 1 auto; }
 .st-pos-mic > [data-heard="true"] { color: var(--mark-cyan); font-size: 20px; font-weight: 700; } /* it was taken: seen from the floor */
 .st-pos-mic { color: var(--text); font: 600 15px/1.25 var(--font-text); }
