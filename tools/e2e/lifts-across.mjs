@@ -214,7 +214,7 @@ export const liftsAcrossScenario = {
       const seenNow = await phone.evaluate(START);
       await shot(phone, '9-phone-back');
       await phone.go(`${site.base}strength.html?opened`);
-      await phone.waitFor(READY, 'the phone, opened again');
+      await phone.waitFor(`${READY} && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone, opened again, what is left read'); // until then it shows nothing, and its title isn't settled
       const seenAfter = await phone.evaluate(START);
       const from = [...seenNow].findIndex((c, i) => c !== seenAfter[i]), near = (t) => t.slice(Math.max(0, from - 60), from + 90); // the gate's log keeps 400 letters
       must(seenNow === seenAfter, `the start screen missed the lift that came during the finish: "${near(seenNow)}", and opened again "${near(seenAfter)}"`);
