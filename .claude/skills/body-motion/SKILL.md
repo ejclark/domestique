@@ -17,12 +17,13 @@ Name each one before you animate; an unnamed one gets the animator's default, an
 1. **Seconds** up, at the top, down, still. The lift's own file sets them (`src/lifter3d/lifts/`); form is never yours to change.
 2. **When it's fastest**, up and down, each by itself. Up: early, then a glide. Down: late. An even ease both ways reads as a machine.
 3. **Share of the rep spent near the top.** Count the glide in and the slow start down, not only the pause: about 30% in real reps. Ours had 38% and all five viewers
-   said "frozen at the top", though every single number was sound.
+   said "frozen at the top", though every single number was sound. The form file asks for a long squeeze? Keep its seconds, and let the top wander more, breath and grip go on; don't bend dial 2 to hide it.
 4. **How far the top wanders.** Never zero.
 5. **Effort of each muscle, apart from the joint angle**: when it starts before the weight moves, how much less on the way down, how slowly it lets go.
 6. **Size of each muscle's swelling, one by one.** Turning all of them up to grow one gives cords on the forearm.
-7. **The joint above and the trunk**: elbow drift, shoulder set, lean, breath. Viewers named a frozen trunk in nearly every version, ours included: not solved.
-8. **Shutter**: half the picture's time open.
+7. **The rest of him, each part with its own start**: head follows the weight, shoulder sets, belly braces, chest breathes, other arm hangs free. Never one stiff lean: our old trunk already
+   traveled 5 cm and read as frozen; leaning it further gained nothing; the nod alone gave two marks of ten. The lift's form still says what stays still. Numbers: `references/arm.md`.
+8. **Shutter**: a third to half of the picture's time open; the weight must stay readable at its fastest.
 9. **Skin tied to the resting body.** It stretches and slides; it never swims. No color or light on a working muscle.
 
 ## Order of work
@@ -47,4 +48,7 @@ muscle and skin, never one total. Keep the whole weight in the frame from start 
 | all muscles swing round the bone in the first pictures | the elbow's hinge was worked out from a nearly straight arm; fix it in the upper bone |
 | upper arm looks soft under load | it grew under 1%; real men's grow 7 to 13% when flexed hard |
 | the other arm flung out, trunk sheared | a change meant for one limb reached points outside it; look at the whole body at the top of the lift |
+| forearm thins 10% as it bends | the skinning; measure girth at every bend, not only at rest |
+| dark nick at the armpit | two neighbors moved by different amounts; spread the amounts over the skin |
+| weight smears, handle in pieces | too few samples where it is quick; more there, shutter .35 |
 | skin tone shimmers | the noise pattern changed from picture to picture |
