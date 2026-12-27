@@ -438,7 +438,7 @@ index d29017b1..27c5c352 100644
    ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
    ['options', /^((show |open |close )?(the )?options|close)$/],
 diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
-index b30af285..21513a58 100644
+index b30af285..1c28ce76 100644
 --- a/src/strength/live-ui.js
 +++ b/src/strength/live-ui.js
 @@ -292,13 +292,17 @@ export function drawTank(host, step) {
@@ -455,7 +455,7 @@ index b30af285..21513a58 100644
 -  show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
 -  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < done); });
 +  show(host, `${list}|${[...says, avoid].join('|')}`, () => [...says, ...(avoid ? [avoid] : [])].map((s, k) => {
-+    const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', el('span', '', 'Avoid: '), s[0].toLowerCase() + s.slice(1));
++    const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', `Avoid: ${s[0].toLowerCase()}${s.slice(1)}`);
 +    if (list) Object.assign(li, { tabIndex: 0, role: 'button' }).dataset.part = k; // each is its own button: he goes there (part-film.js)
 +    return li;
 +  }));
@@ -1333,7 +1333,7 @@ index 1be33f3f..7a080d19 100644
      await h.oneSet();
      await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.same === 'false'`, 30);
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
-index 713386aa..c3e4d338 100644
+index 713386aa..2025e614 100644
 --- a/tools/e2e/lift-screens.mjs
 +++ b/tools/e2e/lift-screens.mjs
 @@ -25,7 +25,7 @@ export const LOOK = `(() => {
@@ -1345,7 +1345,7 @@ index 713386aa..c3e4d338 100644
    /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
    const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
    const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
-@@ -38,15 +38,15 @@ export const LOOK = `(() => {
+@@ -38,14 +38,14 @@ export const LOOK = `(() => {
    /** Two lines of words in one place: neither can be read. A big number's box is taller than the number, so half of the taller one has to be covered. */
    const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
    const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
@@ -1358,12 +1358,10 @@ index 713386aa..c3e4d338 100644
    /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
    const lesson = Boolean(document.querySelector('#steps').dataset.tone);
 -  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : 1; // left of the lifter they have a column
--  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
 +  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : matchMedia('(orientation: portrait) and (max-width: 599px)').matches ? 2 : 1; // left of the lifter they have a column; upright on a phone each is a button for a thumb, two beside each other
-+  const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((b) => Math.round(b.top / 4))).size > most; })()).length; // by how high they stand: "Avoid:" and what follows are two pieces of one line
+   const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
    /** Letters over the figure. Its box is a square; the ink in it is what counts. */
    const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
-   const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #foot, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
 @@ -54,7 +54,7 @@ export const LOOK = `(() => {
    const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
    /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
