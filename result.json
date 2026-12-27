@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/finish/shoot.mjs",
+  "--size",
+  "laptop",
+  "--day",
+  "0",
+  "--moment",
+  "finish",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "seconds": 13
+}
