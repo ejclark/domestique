@@ -22,26 +22,48 @@ index a35e4caf..c3e086ca 100644
    .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { grid-area: line; display: grid; justify-items: start; gap: 3px; align-self: start; margin: 22px 0 0; height: 0; }
    .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row > .st-ask-did { margin: 0; font-size: 18px; }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index 97bf764d..9af01c99 100644
+index 97bf764d..1eab3376 100644
 --- a/src/lifter3d/live.js
 +++ b/src/lifter3d/live.js
-@@ -66,7 +66,6 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -18,7 +18,7 @@ import { camera, seatOf, between } from './swing.js';
+ import { SPOTS, PLAIN } from './spots.js';
+ import { TOURS, tourOf } from './tour.js';
+ import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
+-import { along, drawStop, TURNS } from './tour-marks.js';
++import { along, drawCross, drawStop, TURNS } from './tour-marks.js';
+ import { clamp, mix } from './maths.js';
+ 
+ /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
+@@ -66,13 +66,14 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
    stage.set({ bells: 'dial' });
    for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
 -  const arm = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of his shoulder, on the body at rest
    let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
++  /** A stop seen from near leaves part of him out. Where words stand over his place (room: left, right, under, over) that part may never be the upper one: he would stand behind them. */
++  const wholeUnder = (l, stop, room) => { const near = pointsAt(l, stop), top = goodAt(l, stop).joints.crown; return room[3] > 0.15 && top[1] > Math.max(...near.map((p) => p[1])) + 0.1 ? [...near, [top[0], top[1] + 0.08, top[2]]] : near; };
    /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
    const seat = (id, place, { width: w, height: h, room }) => {
-@@ -105,7 +104,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
+     const tour = TOURS[id], step = place[0] === 'r' ? partsOf(id)[+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
+-    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
++    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? wholeUnder(l, stop, room) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
+   };
+   /** The lift's second at an end of its rep. */
+   const endOf = (l, k) => (k ? l.own[0] : 0);
+@@ -105,9 +106,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
         stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
      const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
      const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
 -    const hurts = (stop?.sore && m.drift) || (r?.drift && partsOf(on)[r.step]?.sore && r.drift) || 0; stage.mark(hurts > 0.4 ? { sore: { at: SORE, show: clamp(hurts * 1.5 - 0.4) } } : {});
 +    stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
      stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
-     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
+-    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
++    const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
++    draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
    };
+   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
+   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */
 diff --git a/src/lifter3d/marks.js b/src/lifter3d/marks.js
 index e5fc6b35..597680f9 100644
 --- a/src/lifter3d/marks.js
@@ -77,10 +99,24 @@ index 795784e1..9460197d 100644
  /** Every part of the walk by its number: the steps, then the mistake. */
  export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];
 diff --git a/src/lifter3d/tour-marks.js b/src/lifter3d/tour-marks.js
-index 00df95cf..e070a23a 100644
+index 00df95cf..b3d4e89f 100644
 --- a/src/lifter3d/tour-marks.js
 +++ b/src/lifter3d/tour-marks.js
-@@ -37,8 +37,8 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
+@@ -29,6 +29,13 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
+   return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
+ }
+ 
++/** A cross where it goes wrong, in no color of its own: a light one with a dark edge. show: 0..1 */
++export function drawCross(x, [a, b], r, show) {
++  x.save(); x.globalAlpha = clamp(show); x.lineCap = 'round';
++  for (const [c, w] of [['#04070e', 0.75], ['#f2f7ff', 0.32]]) { x.strokeStyle = c; x.lineWidth = r * w; x.beginPath(); for (const s of [1, -1]) { x.moveTo(a - r, b - r * s); x.lineTo(a + r, b + r * s); } x.stroke(); }
++  x.restore();
++}
++
+ /**
+  * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
+  * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
+@@ -37,8 +44,8 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
  export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, by = cross, limbs = null, font, sides }) {
    if (show < 0.01) return;
    const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
@@ -113,6 +149,19 @@ index 48ad9f05..92321351 100644
  const finish = { at: 0, view: { round: 0, up: 4 }, step: 'Finish over your shoulders', mark: overShoulders };
  const curl = { home: { round: 65, up: 3 }, stops: [
    { at: 0, view: { round: 2, up: 3 }, step: 'Arms hang straight down', mark: hang },
+diff --git a/src/strength/in3d.js b/src/strength/in3d.js
+index ca962e2d..f0eeb548 100644
+--- a/src/strength/in3d.js
++++ b/src/strength/in3d.js
+@@ -162,7 +162,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
+     place(canvas, how, mirrored);
+     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
+     shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
+-    live.draw(want, { ...shot, by, mirrored });
++    live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
+     breathe(host, live.at()?.breath, by);
+     return true;
+   } catch (e) {
 diff --git a/src/strength/lesson/film.js b/src/strength/lesson/film.js
 index eb2b7b49..163d097d 100644
 --- a/src/strength/lesson/film.js
