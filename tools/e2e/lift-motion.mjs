@@ -63,7 +63,7 @@ export function jumps(seen) {
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
-    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits before it: ${waits.slice(-7).map(Math.round).join(' ')})`);
+    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits and steps up to it: ${seen.slice(Math.max(1, k - 8), k + 1).map(([t, , c], n, all) => `${Math.round(t - seen[Math.max(0, k - all.length + n)][0])}/${Math.round((c - seen[Math.max(0, k - all.length + n)][2]) * 1000)}`).join(' ')})`);
   }
   return { bad, most, pictures: seen.length };
 }
