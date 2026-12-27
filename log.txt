@@ -1,0 +1,5 @@
+FAIL  put down on Saturday and left open, four days picked on Sunday, then Monday  39997 ms  with four days picked the next workout is Easy day, today, about 34 min, 13 sets; 2 did not load, first 404 http://127.0.0.1:33399/favicon.ico
+pass  put down on Saturday, finished on Sunday, four days picked after it, then Monday  85159 ms  {"goes":[6,16],"sets":12,"minutes":21,"row":20}
+pass  put down on Saturday, four days picked on Monday morning  64981 ms  {"three":"Today, Monday · Day A · about 50 min","sets":12,"minutes":21,"row":20}
+(node:2636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
