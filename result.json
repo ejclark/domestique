@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/rehearse/first-lift.mjs",
+  "--monday",
+  "open",
+  "--as",
+  "plain",
+  "--size",
+  "1512x860",
+  "--settle",
+  "300",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 75
+}

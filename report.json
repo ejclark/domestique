@@ -1,0 +1,25 @@
+[
+ {
+  "name": "plain",
+  "who": "does everything right",
+  "minutes": 30.1,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 747,
+   "rest": 470,
+   "questions": 46,
+   "setUp": 230,
+   "countIn": 190,
+   "putDown": 80,
+   "end": 42
+  },
+  "files": 2,
+  "errors": [],
+  "faults": []
+ }
+]
