@@ -82,3 +82,13 @@ test('his pictures painted on another thread are the ones painted here', async (
   const now = Float32Array.from({ length: NAMES.length * 8 }, (_, i) => (i % 4 === 3 ? 1 : (i % 7) / 7)), a = makeNow(), b = makeNow(there.plan); a.paint(now); b.paint(now); assert.deepEqual(a.data, b.data); assert.ok(a.data.some((v) => v > 0));
   const { readFile } = await import('node:fs/promises'); assert.match(await readFile(new URL('../../src/lifter3d/painter.js', import.meta.url), 'utf8'), /PAINT\[name\]\(\)/);
 });
+test("his times go into the report, counted from the workout's start", async () => {
+  const { BuddyLog, reportText } = await import('../../src/strength/buddy-log.js'); let now = 1000000, f = null;
+  const log = new BuddyLog({ storage: { getItem: () => null, setItem() {}, removeItem() {} }, now: () => now, figures: () => f }), text = () => reportText(log.workouts, { build: 'b', now });
+  log.begin({ name: 'Easy', build: 'b' }); log.add('heard', { text: 'ready' }); log.sets([]);
+  assert.doesNotMatch(text(), /3D lifter/, 'nothing to say while he is switched off');
+  f = { ready: 14.9, at: now + 4600, tried: 11.2, quality: 'phone', card: 'A Card', shown: 0, gap: null, late: null, flat: '' }; now += 60000; log.sets([]);
+  assert.match(text(), /### the 3D lifter.*\n\{"ready":14\.9,"tried":11\.2,"quality":"phone","card":"A Card","shown":0,"after":4\.6\}/);
+  f = { ...f, shown: 900, gap: 41.7, late: 3.1, flat: 'a picture takes 90 ms' }; log.end({ calls: 0 });
+  assert.match(text(), /"shown":900,"gap":41\.7,"late":3\.1,"flat":"a picture takes 90 ms","after":4\.6/);
+});

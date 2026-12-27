@@ -10,6 +10,7 @@
  *   coming(ex)              he is on his way for this lift: show a calm sign, not the flat figure
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
+ *   figures()               his own times on this device, for the report the lifter can copy (buddy-log.js)
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
 export const IN_3D = true;
@@ -47,6 +48,9 @@ export function asked(search = globalThis.location?.search, on = IN_3D) {
 
 let mode = null; let live = null; let canvas = null; let marks = null; let why = ''; const ids = new Set(); let wanted = []; let loading = null; let was = 0; let shot = null;
 const took = { loadMs: 0, frameMs: 0, loads: 0 };
+const seen = { openMs: 0, at: 0, card: '', quality: '', pictures: 0, ms: 0, slow: 0 };
+/** A picture this late is one the eye catches, ms. */
+const LATE_MS = 50;
 const pace = slowness();
 
 /** Back to the flat figure for good (until the page opens again). The graphics card's own things are let go when there is time. */
@@ -100,7 +104,7 @@ function besides(host, { left, right }, mirrored) {
 export function noCard(make = () => document.createElement('canvas')) {
   const gl = make().getContext('webgl2', { failIfMajorPerformanceCaveat: true });
   if (!gl) return 'no graphics card for 3D';
-  const info = gl.getExtension('WEBGL_debug_renderer_info'), name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+  const info = gl.getExtension('WEBGL_debug_renderer_info'), name = seen.card = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
   gl.getExtension('WEBGL_lose_context')?.loseContext(); // a page may hold only so many
   return /swiftshader|llvmpipe|software|basic render/i.test(name) ? `3D would be drawn by the processor (${name.slice(0, 60)})` : '';
 }
@@ -119,7 +123,8 @@ async function load(first) {
     ...['index', 'move', 'gear', 'where', 'shades', 'family-presses', first].map((f) => import(`${at}lifts/${f}.js`))]);
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
-  const l = await makeLive(c, [first], { quality: small() ? 'phone' : 'laptop', marks: m, font: getComputedStyle(document.body).fontFamily });
+  seen.quality = small() ? 'phone' : 'laptop';
+  const l = await makeLive(c, [first], { quality: seen.quality, marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
   const most = mode === 'any' ? Infinity : SLOW_MS;
@@ -131,6 +136,7 @@ async function load(first) {
   took.loadMs = Math.round(performance.now() - from);
   if (ms > SLOW_MS && mode !== 'any') { l.stop(); return stop(`a picture takes ${Math.round(ms)} ms`); }
   live = l; canvas = c; marks = m; l.away(); ids.add(first); pace.clear();
+  seen.openMs = performance.now(); seen.at = Date.now();
 }
 /** Everything that is wanted, one lift after the other: the one that is wanted first is always next. */
 async function loadAll() {
@@ -163,6 +169,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
       const waited = Boolean(host.querySelector?.('.st-coming')); // then he comes up out of the dark, where the sign was
       host.replaceChildren(canvas, marks); live.away(waited ? 0 : 1); pace.clear(); was = 0;
     }
+    if (was) { const gap = Math.min(now - was, LONGEST); seen.pictures += 1; seen.ms += gap; if (gap > LATE_MS) seen.slow += 1; }
     if (was && pace.add(now - was) && mode !== 'any') { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
     was = now;
     const at = host.getBoundingClientRect(), { width: w, height: h } = at; // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
@@ -183,6 +190,15 @@ export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
 export const coming = (ex) => Boolean(loading && !why && !has(ex) && wanted.includes(ex));
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
+/**
+ * How it went here, or null while he is switched off or nobody asked for him. ready: seconds after the page opened, and at: that moment on the
+ * clock; tried: one picture finished by the card, ms; shown and gap: how many pictures he had and how far apart, ms; late: how many in a hundred the eye catches.
+ */
+export function figures() {
+  if (!mode || mode === 'off') return null;
+  const one = (v) => Math.round(v * 10) / 10, { pictures: n } = seen;
+  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, card: seen.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
+}
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */
 export const again = () => live?.again();
