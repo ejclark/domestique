@@ -34,6 +34,14 @@ export const STRENGTH_SOURCES = {
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823',
     note: 'Double progression is standard coaching practice, not a trial-tested protocol: keep a rep range; when every set reaches the top of it at the planned reps in reserve, add the smallest weight step and go back to the bottom. It rests on ACSM 2026 (progressive load, hard sets) and Robinson 2024 (stop a few reps short).',
   },
+  'split-day': {
+    url: 'https://pubmed.ncbi.nlm.nih.gov/33634677/',
+    note: 'Corrêa et al. 2021: 23 trained men, 8 weeks, the same sets of each lift either all at once or half in the morning and half in the evening: muscle thickness grew about the same, and the split group added more to the squat (16.1 against 7.8%). Read as its abstract. Breaks of an hour, and a third go, were not tested.',
+  },
+  'day-apart': {
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6015912/',
+    note: 'Yang et al. 2018: 30 young men, 12 weeks, the same five lifts three times a week, about 24 hours or 48 to 72 hours apart: strength and lean mass grew alike. Leaving a lift to the next workout that trains the same muscle tomorrow is our own rule: it saves doing it twice, it isn’t a danger.',
+  },
   'dose-response': {
     url: 'https://sportrxiv.org/index.php/server/preprint/view/460',
     note: 'Pelland et al. 2024 (preprint, 67 studies): muscle growth keeps rising with weekly sets per muscle at a falling rate (about 4 a minimum, about 10 roughly doubling it); counting a set that trains a muscle indirectly as half fit best; frequency barely matters once weekly sets are equal, so it is a scheduling tool.',
@@ -62,6 +70,10 @@ export const STRENGTH_SOURCES = {
     url: 'https://repfitness.com/products/leg-extension-leg-curl-bench-attachment',
     note: 'REP leg extension and leg curl bench attachment: leg extensions, prone leg curls, decline sit-ups; plate-loaded horns with a 2 inch diameter, band pegs; 250 lb total capacity; fits REP Nighthawk benches.',
   },
+  'fail-press': {
+    url: 'https://repfitness.com/blogs/training/how-to-fail-heavy-lifts',
+    note: 'REP, who make the bench: if you fail on a dumbbell bench press, drop the weights to the floor on either side; holding on while one falls outward can tear the shoulder. It suggests dumbbells over a bar for pressing alone. Coaching advice, not a study.',
+  },
   'ez-bar-weight': {
     url: 'https://powerliftingtechnique.com/ez-bar-weight/',
     note: 'An Olympic EZ bar (2 inch sleeves, for plates like 45 and 25 lb) weighs about 16 to 35 lb; a standard one about 10 to 15 lb. We start at 20 lb as an estimate: weigh yours.',
@@ -85,10 +97,13 @@ export const STRENGTH_CUES = {
   'indirect-half': 'dose-response',
   frequency: 'dose-response',
   'add-set': 'dose-response',
+  'in-goes': 'split-day',
+  'next-day': 'day-apart',
   'harder-variant': 'acsm-2026',
   variation: 'exercise-variation',
   'lean-phase': 'recomposition',
   'short-day': 'time-efficient',
+  'let-go': 'fail-press',
   'kit-dumbbell-steps': 'dumbbell-steps',
   'kit-leg-attachment': 'leg-attachment',
   'kit-ez-bar': 'ez-bar-weight',

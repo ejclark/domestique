@@ -1,6 +1,7 @@
 /** The rehearsal's own arithmetic (tools/rehearse/first-lift-faults.mjs): does it see a wrong record, and stay quiet about a right one? */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { changeovers, faults, minutes, waitsIn } from '../../tools/rehearse/first-lift-faults.mjs';
 
 const did = (more = {}) => ({ k: 1, lift: 'Dumbbell row', set: 'set 1', asked: 10, sides: 1, did: 10, lb: 20, left: 2, ...more });
@@ -13,6 +14,8 @@ const of = (sets, saved, more = {}) => faults({ sets, saved, stuck: false, error
 
 test('a right record is clean, and each way of being wrong is seen', () => {
   assert.deepEqual(of([did()], [kept()]), []);
+  assert.deepEqual(of([did({ lift: 'Squat' })], [kept({ ex: 'bodyweight-squat', name: 'Bodyweight squat' })]), [], 'the screen says its short name, the record its full one');
+  assert.deepEqual(of([did({ lift: 'Squat' })], [kept({ ex: 'db-bench', name: 'Dumbbell bench press' })]), ['lost', 'kept'], 'and another lift is not it');
   assert.deepEqual(of([did({ did: 3 })], [kept()]), ['kept'], 'reps he did not do');
   assert.deepEqual(of([did({ lb: 15 })], [kept()]), ['kept'], 'a weight he did not hold');
   assert.deepEqual(of([did()], []), ['lost'], 'a set gone');
@@ -36,7 +39,27 @@ test('weights nobody says how to put down, a silent change of arm and a second c
   const kinds = (log) => changeovers(log).map((f) => f.kind);
   assert.deepEqual(kinds(press('', 165)), ['down', 'twice']);
   assert.deepEqual(kinds(press('Weights to your chest. Knees up. Sit up with them.', 150)), []);
+  const said = press('Weights to your chest. Knees up, sit up.', 150);
+  assert.deepEqual(kinds([...said.slice(0, 3), { s: 53, who: 'SCREEN', came: ["Set 1 of 3 · that's 10 · Knees up, sit up"], is: 'set' }, ...said.slice(3)]), [], 'the second half of the way down is not a second last rep');
   const row = (say, sec) => [{ s: 0, who: 'LIFTER', what: 'set 1 begins: Row, set 1, 10 a side at 20 lb' }, { s: 40, who: 'SCREEN', came: [`Now the left arm, start in ${sec}`], is: 'set' }, { s: 41, who: 'COACH', what: say }];
-  assert.deepEqual(kinds(row('10.', 12)), ['arm', 'arm']);
-  assert.deepEqual(kinds(row('Set it down. Now your left arm.', 20)), []);
+  assert.deepEqual(kinds(row('10.', 2)), ['arm', 'arm']);
+  assert.deepEqual(kinds(row('Left arm.', 5)), []);
+});
+
+test('a made-up lifter does the reps the set asks for, not the count it shows: "0 / 13 reps" is 13', () => {
+  for (const f of ['gym-lifters.js', 'lifter.js', 'hear.mjs', 'new-week.mjs']) {
+    const read = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /target'\)/.test(l) && /reps = Number|asked = Number/.test(l));
+    assert.equal(read.length, 1, f);
+    const pattern = new RegExp(/Number\(\/(.+?)\/\.exec/.exec(read[0])[1]);
+    for (const [shown, want] of [['0 / 13 reps', 13], ['7 / 10 reps', 10], ['12 reps × 20 lb each hand', 12], ['0 / 10 reps right arm × 30 lb', 10], ['0 / 10+ reps × 25 lb', 10]]) assert.equal(Number(pattern.exec(shown)?.[1]), want, `${f} on “${shown}”`);
+  }
+});
+
+test('a set that shows one arm at a time is done with both', () => {
+  for (const f of ['gym-lifters.js', 'hear.mjs', 'new-week.mjs']) {
+    const lines = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /each side.*\? 2 : 1/.test(l));
+    assert.equal(lines.length, 1, f);
+    const both = new RegExp(/(each side.+?)\/i\.test/.exec(lines[0])[1], 'i');
+    for (const [shown, want] of [['0 / 10 reps right arm × 30 lb', true], ['10 reps each side × 30 lb', true], ['0 / 10 reps × 25 lb each hand', false]]) assert.equal(both.test(shown), want, `${f} on “${shown}”`);
+  }
 });

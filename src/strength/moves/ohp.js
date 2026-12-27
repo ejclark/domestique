@@ -35,7 +35,7 @@ export default {
   depth: 'arms straight, the dumbbells over your shoulders',
   up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
   down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
-  finish: 'Lower the dumbbells to your shoulders, then down to your sides. Never drop them from overhead.',
+  finish: 'Lower the dumbbells to your shoulders, then to your sides, knees soft. Never drop them from overhead.',
   mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
   supports: [],
   sources: [],

@@ -36,10 +36,10 @@ export const GEAR = [
     lines: ['Dials: set both in the cradle, lift straight up.', 'Shake-test: no plate moves.', 'Never drop one: it breaks the dials.'],
   },
   {
-    // r7: the light lifts name "the fixed 5 lb dumbbells"; a card shows which ones those are
-    id: 'light-dumbbells', title: 'Fixed dumbbells', kit: 'the fixed 3, 5 and 8 lb dumbbells', draw: lightCard,
+    // r7: the light lifts name "the fixed 8 lb dumbbells"; a card shows which ones those are
+    id: 'light-dumbbells', title: 'Fixed dumbbells', kit: 'the fixed 8 and 15 lb dumbbells', draw: lightCard,
     parts: [],
-    lines: ['Fixed: 3, 5 and 8 lb, for the lightest lifts.', 'No dial: pick the pair shown on the lift.'],
+    lines: ['Fixed: a pair of 8 lb and a pair of 15 lb.', 'No dial: pick the pair shown on the lift.'],
   },
   {
     id: 'bench', floor: true, title: 'Bench notches', kit: 'the bench (back pad and seat)', draw: benchCard,
@@ -63,7 +63,7 @@ export const GEAR = [
   {
     id: 'leg-positions', title: 'Extension or curl', kit: 'the leg attachment, its two ways', draw: positionsCard,
     parts: [],
-    lines: ['Same lever: sit for extensions, face down for curls.', 'Both: back pad up a notch, seat down a notch.'],
+    lines: ['Same lever: sit for extensions, face down for curls.', 'Both: back to 15°, seat down 15°.'],
   },
   {
     id: 'ez-bar', title: 'EZ bar', kit: 'the EZ bar, plates and spring clips', draw: ezCard,

@@ -54,7 +54,7 @@ export default {
   setup: 'Check the tube for nicks by the handles. Grip the tube, not the handles, hands shoulder-width. Arms almost straight, elbows soft.',
   depth: 'arms out in a T, the band touching your chest',
   up: 'until the band comes to your chest, arms almost straight, elbows soft; squeeze your back.',
-  down: 'let your arms come back in front, slowly, the band still a little tight.',
+  down: 'let your arms come back in front, slowly, the band still a little tight. Stand tall, ribs down.',
   finish: 'After the last rep, bring your hands back in front and lower your arms slowly. Let the band hang, then put it down.',
   mistake: { fault: 'Shoulders shrug up', fix: 'shoulders down; still shrugging? hands wider', parts: ['shoulder'] },
   tooHeavy: 'the shoulders shrug or the elbows bend more than a little: hands wider on the tube.',

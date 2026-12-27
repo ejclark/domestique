@@ -28,7 +28,7 @@ async function stopsAtFive(workout, { full = true, named = true, quick = false }
 }
 
 test('Q: I stop at five of ten, flat on my back with a weight in each hand. How do I get up?', async () => {
-  for (const named of [true, false]) assert.match(await stopsAtFive(PRESS, { named }), /^Weights to your chest, then knees up, sit up\. Rest 90\./, 'first how they come down, then the rest');
+  for (const named of [true, false]) assert.match(await stopsAtFive(PRESS, { named }), /^Weights to your chest, then knees up, sit up\. Rest \d+\.$/, 'how they come down, how long there is, and not a word more while they land (land.js)');
   assert.doesNotMatch(await stopsAtFive(PRESS, { full: false }), /chest/, 'counted through, it was said already');
 });
 
@@ -39,7 +39,7 @@ test('Q: Am I asked how many I got while I am still sitting up with them?', asyn
 });
 
 test('Q: It asked me late. Do I still get as long to answer before it writes a number down itself?', async () => {
-  const g = gym({ workout: PRESS, named: true, key: null });
+  const g = gym({ workout: PRESS, room: true, key: null });
   g.b.handsUp = () => true;
   await g.wait(16);
   await g.say('coach ready');
@@ -60,7 +60,7 @@ test('Q: Is it only for the lifts where both hands are full over me, and only wh
 });
 
 test('Q: Can I read it too, before the screen asks me anything about the set?', () => {
-  const asked = { ms: 1000, voice: true, named: true, asked: 'Did you get them all?', reps: 10 };
+  const asked = { ms: 1000, voice: true, asked: 'Did you get them all?', reps: 10 };
   assert.deepEqual(restFoot({ ...asked, down: DOWN_SAY }), { say: 'Weights to your chest, then knees up, sit up', hint: '' });
   assert.equal(restFoot(asked).asks, true, 'and then the question');
 });
@@ -69,7 +69,7 @@ test('Q: My shoulder goes in the middle of a press. Does stopping me also say ho
   assert.match(painLine('bench press', true), /^Stop there\. Weights to your chest, then knees up, sit up\. Is it sharp/);
   assert.match(painLine('curl'), /^Stop there\. Put it down\. Is it sharp/);
   for (const [workout, down] of [[PRESS, /Weights to your chest/], [CURL, /Put it down/]]) {
-    const g = gym({ workout, named: true, key: null });
+    const g = gym({ workout, room: true, key: null });
     await g.wait(16);
     await g.say('coach ready');
     await g.wait(20);
@@ -81,7 +81,7 @@ test('Q: My shoulder goes in the middle of a press. Does stopping me also say ho
 
 test('Q: Does anybody tell me I can stop a set by saying it hurts? Once, before my first lift, without a magic word', async () => {
   const hurt = { open: true, sore: [], line: () => 'Anything hurting?', hear: () => '', view: () => null };
-  const g = gym({ hurt, named: true, key: null });
+  const g = gym({ hurt, room: true, key: null });
   let told = 0;
   g.b.tellHurt = () => (told++ ? '' : HURT_TELL);
   await g.wait(6);
@@ -96,7 +96,7 @@ test('Q: Does anybody tell me I can stop a set by saying it hurts? Once, before 
 });
 
 test('Q: And if it can’t hear me? Then it doesn’t promise that it will', async () => {
-  const g = gym({ mic: false, named: true, key: null });
+  const g = gym({ mic: false, room: true, key: null });
   g.b.tellHurt = () => HURT_TELL;
   g.b.mic('blocked');
   g.b.hurtDone();

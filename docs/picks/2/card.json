@@ -1,0 +1,17 @@
+[
+  {
+    "ask": "Which one pulls you in first?",
+    "pair": [
+      "../round-2/1.png",
+      "../round-2/2.png",
+      "../round-2/3.png",
+      "../round-2/4.png",
+      "../round-2/5.png",
+      "../round-2/6.png"
+    ]
+  },
+  {
+    "ask": "Number 5, moving. What works, what bugs you?",
+    "picture": "../round-2/5.html"
+  }
+]

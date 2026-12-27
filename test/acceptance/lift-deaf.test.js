@@ -12,7 +12,7 @@ const W = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps
 const times = (g, line) => g.spoken.filter((s) => s.text.includes(line)).length;
 
 test('Q: "I answered. Did it hear me?" Nothing heard after its first question: it says so, once, and what to check', async () => {
-  const g = gym({ workout: W, named: true });
+  const g = gym({ workout: W, room: true });
   await g.wait(45);
   assert.equal(times(g, DEAF_LINES.quiet), 1);
   assert.ok(g.spoken.find((s) => s.text.includes(DEAF_LINES.quiet)).at - 1_000_000 < 40_000, 'before he has said it three times');
@@ -24,7 +24,7 @@ test('Q: "I answered. Did it hear me?" Nothing heard after its first question: i
 });
 
 test('Q: "Now it works." The first word, whoever says it, and it listens as ever', async () => {
-  const g = gym({ workout: W, named: true });
+  const g = gym({ workout: W, room: true });
   await g.wait(45);
   await g.say('coach ready');
   assert.equal(g.b.view().deaf, null);
@@ -32,7 +32,7 @@ test('Q: "Now it works." The first word, whoever says it, and it listens as ever
 });
 
 test('someone who answers, or only a voice in the room, is never told so', async () => {
-  const g = gym({ workout: W, named: true });
+  const g = gym({ workout: W, room: true });
   await g.wait(10);
   await g.say('turn the music down please');
   await g.wait(60);
@@ -40,7 +40,7 @@ test('someone who answers, or only a voice in the room, is never told so', async
 });
 
 test('Q: "The internet went. Why does it ask me to say done?" It says why, the buttons run it, and it listens again when it is back', async () => {
-  const g = gym({ workout: W, named: true });
+  const g = gym({ workout: W, room: true });
   await g.wait(8);
   await g.say('coach ready');
   await g.wait(3);
@@ -55,7 +55,7 @@ test('Q: "The internet went. Why does it ask me to say done?" It says why, the b
 });
 
 test('no internet for a few seconds is not worth a line', async () => {
-  const g = gym({ workout: W, named: true });
+  const g = gym({ workout: W, room: true });
   await g.wait(8);
   await g.say('coach ready');
   g.b.mic('offline');

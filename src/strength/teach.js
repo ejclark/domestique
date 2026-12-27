@@ -14,6 +14,7 @@ import { OUT_OF_SIGHT } from './out-of-sight.js';
 import { teachingFor } from './teaching/index.js';
 import { figureAt } from './count.js';
 import { EXERCISES } from './library.js';
+import { isSetup } from './card.js';
 import { moveFor } from './technique.js';
 
 const DAY_MS = 86400000;
@@ -51,6 +52,23 @@ export const taughtIn = (ex) => (teachingFor(ex)?.taught ?? []).map(({ at, say, 
 export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
 /** Which of those is being shown, for the film's step (film.js); -1: none of them. */
 export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
+/** Which of these steps says how far the rep goes, the one the coach doesn't say while they set up: it stays up once the lesson has played and the lift waits for them. The first, where none does; -1: no steps. */
+export const farStep = (ex, steps) => (steps.length ? Math.max(0, steps.indexOf(taughtIn(ex).find((s) => s.at === 'far')?.say)) : -1);
+
+/**
+ * The three short steps as a list to read before a lift, all of them at once. Where the camera has a lesson of its own (../lifter3d/tour.js) its
+ * steps are the ones shown on him, so they are on the list in its words; it has two at most, and the third is the one that matters most of those
+ * it leaves out, the breath only when nothing else is left. Set up first, the rest after.
+ * @param {string} ex @param {string[]|null} [shown] every step the camera's lesson can show @returns {string[]}
+ */
+export function threeOf(ex, shown = null) {
+  if (!shown) return stepsOf(ex);
+  const t = teachingFor(ex);
+  const left = (t?.taught ?? []).filter((s) => !shown.includes(s.say));
+  const third = left.find((s) => s.say === t.first.say) ?? left.find((s) => s.role !== 'breath') ?? left[0];
+  if (!third || shown.length >= 3) return shown.slice(0, 3);
+  return isSetup(third.at) || third.at === 'start' ? [third.say, ...shown] : [...shown, third.say];
+}
 
 /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
 function daysOf(ex, sessions) {

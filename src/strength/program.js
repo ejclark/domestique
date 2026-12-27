@@ -16,7 +16,7 @@
  * out keeps the same lifts and volume (lean-phase); only the line changes.
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
-import { EXERCISES, atOrBelow, fitKit } from './library.js';
+import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
 import { estimates } from './planner.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
@@ -61,24 +61,25 @@ export const DAYS = {
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
-  // Four short days (about 35 minutes each): chest and arms first. Curls and rows are palms facing or palms up. A pair
-  // never moves the bench: flat all of Upper 1 and Lower 2, two notches along the way on Upper 2, the leg attachment on Lower 1 only.
-  u4a: { id: 'u4a', name: 'Upper 1', focus: 'Bench, row, arms', items: [
+  // Four short days (about 35 minutes each): chest and arms first. Each is named for what is lifted most; its first word is all the week strip has room for.
+  // brisk: a small lift done alone rests a minute between its sets (planner.js). Curls and rows are palms facing or palms up. A pair
+  // never moves the bench: flat all of the bench day and the hips day, two notches along the way on the incline day, the leg attachment on the thigh day only.
+  u4a: { id: 'u4a', name: 'Bench and rows', focus: 'Chest, back, arms', brisk: true, items: [
     S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),
     S('close-press', 4, 10, 12, 12.5), S('hammer-curl', 4, 10, 12, 12.5),
     S('lateral-raise', 3, 12, 20, 5),
   ] },
-  l4a: { id: 'l4a', name: 'Lower 1', focus: 'Split squat, leg curl and extension', items: [
-    S('split-squat', 3, 8, 12, 10), S('leg-curl', 3, 10, 15, 5, { alt: 'sl-rdl' }),
+  l4a: { id: 'l4a', name: 'Thighs and calves', focus: 'Squat, leg curl and extension', brisk: true, items: [
+    S('db-squat', 3, 8, 12, 15), S('leg-curl', 3, 10, 15, 5, { alt: 'sl-rdl' }),
     S('rdl', 3, 8, 12, 15), S('leg-extension', 3, 12, 15, 10),
     S('calf-raise', 3, 10, 15, 20),
   ] },
-  u4b: { id: 'u4b', name: 'Upper 2', focus: 'Incline press, curls, back', items: [
+  u4b: { id: 'u4b', name: 'Incline and curls', focus: 'Incline press, curls, back', brisk: true, items: [
     S('incline-press', 4, 8, 12, 15), S('curl', 4, 10, 12, 12.5),
-    S('cs-row', 4, 8, 12, 20), S('lateral-raise', 3, 12, 20, 5, { keep: true }), // Upper 1's swaps; one side at a time twice a week is too long
+    S('cs-row', 4, 8, 12, 20), S('lateral-raise', 3, 12, 20, 5, { keep: true }), // the bench day's swaps; one side at a time twice a week is too long
     S('triceps', 3, 10, 15, 8), S('band-pull-apart', 2, 15, 20, 1),
   ] },
-  l4b: { id: 'l4b', name: 'Lower 2', focus: 'Hip thrust, lunge, core', items: [
+  l4b: { id: 'l4b', name: 'Hips and core', focus: 'Hip thrust, lunge, core', brisk: true, items: [
     S('db-hip-thrust', 4, 8, 12, 25), S('calf-raise', 2, 10, 15, 20),
     S('reverse-lunge', 3, 8, 12, 10), S('reverse-crunch', 3, 8, 15, 0),
     S('sl-rdl', 3, 10, 12, 15),
@@ -115,13 +116,17 @@ export const AWAY_DAYS = 14;
 
 /** Did a saved workout do its day: one stopped before half its sets leaves the day still to do. */
 export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
+/** A saved workout's name as the day is called now: the four days were Upper 1 to Lower 2 before. Any other name stays as it was saved. */
+export const nameNow = (s) => (/^(Upper|Lower) [12]$/.test(s.name ?? '') ? DAYS[s.dayId]?.name ?? s.name : s.name);
 const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
 /** Days from one moment to another by the calendar, so a morning five minutes earlier is not a day less. */
 const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
 /** Long enough between two workouts to start easy again. */
 export const isAway = (a, b) => daysBetween(a, b) >= AWAY_DAYS;
-/** No lift done in the last two weeks. */
-export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && !isAway(s.at, now));
+/** One lift's worth of sets: fewer is a workout opened and barely touched. */
+const A_LIFT = 3;
+/** No lift done in the last two weeks. One put down after a lift or two leaves its day to do (didDay), but whoever did it has lifted. */
+export const longAway = (sessions, now) => !sessions.some((s) => (didDay(s) || s.setsDone >= A_LIFT) && !isAway(s.at, now));
 
 /**
  * Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. A split with `on` keeps
@@ -186,9 +191,9 @@ const rotationStart = (ex, block, kit) => {
 };
 
 /** For a lift not done yet, the lift whose real weight says most about it: the same movement, the same dumbbells. */
-const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl' };
+const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl', 'db-squat': 'goblet-squat', 'goblet-squat': 'db-squat' };
 /** Further off, a smaller muscle or a harder balance: a told weight moves these too, never past MOST. */
-const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'ez-curl': 'curl' };
+const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'db-squat': 'split-squat', 'ez-curl': 'curl' };
 /** The lifts worth asking about before the first workout (usual-ui.js): each says something about others. */
 export const ASKED = ['db-bench', 'incline-press', 'row', 'curl', 'split-squat', 'rdl'];
 /** The program's own start for each lift. */
@@ -233,20 +238,26 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
   const items = day.items.map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
-    let start = slot.keep ? null : rotationStart(slot.ex, block, kit);
-    for (let hops = 0; lifts[ex]?.to && hops < 3; hops++) ex = lifts[ex].to;
-    const mine = lifts[ex];
+    const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
+    for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold({ ...base, light: slot.light }, told, kit) : null;
-    if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
-    if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
-    const high = Math.max(slot.high, mine.high ?? 0);
-    const sets = day.id === BONUS ? slot.sets : Math.min(MOST_SETS, slot.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
-    const reps = Math.min(high, Math.max(slot.low, mine.reps ?? base.reps));
-    return { ...base, weight: mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: slot.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
+    return withNumbers(base, day, { kit, lifts, told, fresh });
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), items }, kit);
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit);
+}
+
+/** A lift of the day with the lifter's own numbers for it, or its best first guess. */
+export function withNumbers(base, day, { kit, lifts, told, fresh }) {
+  const { ex } = base;
+  const mine = lifts[ex];
+  const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold(base, told, kit) : null;
+  if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
+  if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
+  const high = Math.max(base.high, mine.high ?? 0);
+  const sets = day.id === BONUS ? base.sets : Math.min(MOST_SETS, base.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
+  const reps = Math.min(high, Math.max(base.low, mine.reps ?? base.reps));
+  return { ...base, weight: EXERCISES[ex].fixedOnly ? atOrBelow(EXERCISES[ex], kit, mine.weight ?? base.weight) : mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
 }
 
 /**
@@ -305,7 +316,7 @@ export const SHORT_MIN = 25;
 export function fitMinutes(workout, minutes, kit) {
   let items = workout.items.slice();
   const dropped = [];
-  const fits = (its) => estimates({ items: its }, kit).superset <= minutes;
+  const fits = (its) => estimates({ brisk: workout.brisk, items: its }, kit).superset <= minutes;
   const three = (its) => its.map((it) => ({ ...it, sets: Math.min(it.sets, 3) }));
   while (items.length > 2 && !fits(items)) {
     if (fits(three(items))) { items = three(items); break; } // four sets of a lift: a set less of each before a lift goes

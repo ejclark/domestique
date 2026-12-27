@@ -12,13 +12,14 @@ import { asker, signedIn, sync } from '../../src/home/sync.js';
 import { homeWay } from '../../src/home/follow.js';
 import { pageHtml, takeCard } from '../../src/home/page.js';
 import { handOver, signInByWindow } from '../../src/home/laptop.js';
-import { WHERE } from '../../src/home/where.js';
+import { WHERE, whereFor } from '../../src/home/where.js';
 import { tagged, useAnother } from '../../src/home/another.js';
 import { cardEmail } from '../../src/home/signin.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
 import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
-import { DOOR, PORT, createLocal } from '../../tools/local/serve.mjs';
+import { DOOR, PORT, PRACTICE_PORT, createLocal } from '../../tools/local/serve.mjs';
+import { freePort } from './free-port.js';
 
 const T = Date.parse('2026-12-28T15:00:00Z');
 const DAY = 86400000;
@@ -37,7 +38,7 @@ async function laptop(h, o = {}) {
   // The server has to know its port beforehand, and the other test files open ports at the same time: a taken one is passed over.
   let port, local;
   for (let i = 0; !local; i += 1) {
-    port = 20000 + Math.floor(Math.random() * 12000);
+    port = await freePort();
     const one = make(port);
     await one.listen().then(() => { local = one; }, (e) => { if (e.code !== 'EADDRINUSE' || i > 20) throw e; });
   }
@@ -305,6 +306,20 @@ test('"And a practice?" It has no way online, on any page, nor has any other add
     }
   assert.deepEqual(real.net.asked, []);
   assert.equal(WHERE.laptop, `http://localhost:${PORT}`, 'the public page answers the real address only');
+});
+
+test('"Google said no on my laptop." A page there that was told no way in never shows Google’s own button: it says what to do, and that nothing is lost', () => {
+  for (const host of [`localhost:${PORT}`, `127.0.0.1:${PORT}`, `localhost:${PRACTICE_PORT}`]) {
+    const where = whereFor(host, undefined);
+    assert.deepEqual([where.home, where.google], [null, undefined], host);
+    const out = pageHtml({ where, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' });
+    assert.match(out, /press Control and C, then start it again/);
+    assert.match(out, /Your workouts are safe on this laptop\./);
+    assert.doesNotMatch(out, /dv-google/);
+  }
+  assert.equal(whereFor('ejclark.github.io', undefined).home, WHERE.home);
+  assert.equal(whereFor(`localhost:${PORT}`, LAPTOP), LAPTOP);
+  assert.equal(whereFor(`localhost.example.com:${PORT}`, undefined).google, WHERE.google);
 });
 
 /** Two windows that can send each other messages as browsers do: only to the address named, and signed with where they come from. */

@@ -43,12 +43,12 @@ function pointsOf(ex, core) {
 
 /**
  * @param {string} ex @param {{lead?: boolean, teach?: 'all'|'core'|null, cut?: number}} [o] lead: from standing; teach: the slow rep's guidelines; from: the lift
- *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
+ *   just finished, whose last picture this one goes on from (passage.js); begin: the first guideline to stop at (part-film.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
  * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
-export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS } = {}) {
+export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS, begin = 0 } = {}) {
   const pass = from && passage(from, ex, down);
-  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing }));
+  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing, begin }));
   const move = moveFor(ex);
   if (!move) return null;
   const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.js): back down with the weights, and on
@@ -67,7 +67,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
     was = 1;
     far = true;
   };
-  for (const p of teach ? pointsOf(ex, teach === 'core') : []) {
+  for (const p of teach ? pointsOf(ex, teach === 'core').filter((x) => x.step >= begin) : []) {
     if (t > cut) break;
     if (p.back && !far) onToFar(); // a step on the way back comes after the far end
     far ||= p.to === 1;
@@ -107,7 +107,8 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = 
   const spin = (s) => round.over(at(s), turnAt(s), { sec: s, phase: (q) => at(Math.max(q, inSec)) });
   const box = (s) => (turnAt(s) ? spin(s).box(flat(s)) : flat(s)).map((v) => v.toFixed(2)).join(' ');
   return {
-    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down, swing }),
+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down, swing, begin }),
+    shows: (step) => legs.some((l) => l.step === step), // does it stop at that guideline
     step: (s) => legAt(s)?.step ?? -1,
     joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
     box: (s) => box(s).split(' ').map(Number),

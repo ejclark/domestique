@@ -128,5 +128,12 @@ What gets easier, what gets harder, what to watch.
 | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
 | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
+| [0107](0107-the-steps-are-the-control.md) | A lift's steps are the way to see it again; the how-to page is gone from a workout | accepted |
+| [0106](0106-one-frame-for-a-whole-workout.md) | One frame for a whole workout on a big screen: nothing changes places, and he stays at the end | accepted |
+| [0100](0100-you-talk-to-the-coach-as-to-a-trainer.md) | You talk to the lifting coach as to a trainer, with no name first: the words, the moment and the other talk in the room say who a line is for, and in doubt it asks "Was that for me?" | proposed, in draft |
+| [0107](0107-every-lifting-screen-has-an-address.md) | Every lifting screen has an address; a whole workout is one of them, and Back leaves it on | accepted, in draft |
+| [0108](0108-four-words-set-the-pace.md) | Four words set the pace of a workout: ready, wait, back, note; the microphone shows what it heard | proposed, in draft |
+| [0109](0109-a-workout-in-two-or-three-goes.md) | A workout stays open until the day is over: what is left is offered again, each go is saved on its own and read as one, and leftovers go without a word | accepted to build, in draft |
 | [0110](0110-a-held-draft-does-not-fail.md) | A draft that only owes a critics' reading passes under another name than the check a merge asks for; a look that says no is an answer | accepted |
+| [0111](0111-the-garage-has-its-own-colors-and-one-hand.md) | The lifting pages have their own colors by job, green paint for finished, and one brush that draws every mark, icon and line | accepted to build, in draft |
 | [0113](0113-checks-sit-on-a-bench-before-they-go.md) | Checks that caught nothing on lifting sit on a bench, off by default, and come back when a miss shows they would have caught it; a repeated complaint is fixed or asked | accepted, look again Jan 24 |

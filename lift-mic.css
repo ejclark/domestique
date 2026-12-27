@@ -1,0 +1,59 @@
+/* The microphone's three looks (src/strength/mic-look.js), "note" and "back" by tap (note.js, step-back.js). Eric, Dec 27: "I was completely blind to that".
+   Still: five flat dots. A voice coming in: they stand up and move. Then a tick, or an amber ? for a line that was left alone. */
+.st-hears { display: flex; align-items: center; justify-content: center; gap: 3px; width: 30px; height: 26px; flex: none; }
+.st-hears[hidden] { display: none; }
+.st-lift .st-buddy :is(.st-hears, .st-note-key)[data-off="true"] { visibility: hidden; } /* their room stays: the microphone never moves */
+.st-hears i { width: 3.5px; height: 100%; border-radius: 2px; background: var(--muted); transform: scaleY(0.14); transition: transform 0.12s; }
+.st-hears[data-moving="true"] i { background: var(--mark-cyan); animation: hears 0.62s ease-in-out infinite alternate; }
+.st-hears i:nth-child(1) { --up: 0.45; }
+.st-hears i:nth-child(2) { --up: 0.85; animation-delay: -0.35s !important; }
+.st-hears i:nth-child(3) { --up: 1; animation-delay: -0.15s !important; }
+.st-hears i:nth-child(4) { --up: 0.7; animation-delay: -0.5s !important; }
+.st-hears i:nth-child(5) { --up: 0.4; animation-delay: -0.25s !important; }
+@keyframes hears { from { transform: scaleY(0.18); } to { transform: scaleY(var(--up, 1)); } }
+@media (prefers-reduced-motion: reduce) { .st-hears[data-moving="true"] i { animation: none; transform: scaleY(var(--up, 1)); } }
+
+.st-lift .st-buddy button.st-mic[data-sign="noted"] { background: var(--mark-cyan); color: var(--bg); }
+.st-lift .st-buddy button.st-mic[data-sign="missed"] { background: none; border-color: transparent; }
+.st-lift .st-buddy .st-note-key { min-width: 60px; min-height: 48px; padding: 0 12px; border-radius: 24px; border-color: var(--rule); background: none; color: var(--text); font: 600 15px/1 var(--font-text); }
+.st-lift .st-buddy .st-note-key[hidden] { display: none; }
+
+/* "Back" stands in one corner through a whole workout, with its word: it is the word that is said */
+.st-lift .st-bar #leave { display: flex; align-items: center; gap: 4px; width: auto; min-width: 76px; padding: 0 8px 0 0; font: 600 15px/1 var(--font-text); }
+#live[data-buttons="false"] #leave { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* The words that always work, each with what it does; the rest of them in one line. Over everything: it is what they asked for */
+.st-lift #live > .st-can-say { z-index: 6; max-width: 100%; box-sizing: border-box; }
+.st-can-say .st-say-row { display: grid; grid-template-columns: 4.2em 1fr; gap: 10px; align-items: baseline; }
+.st-can-say .st-say-row small { color: var(--muted); font: 500 15px/1.2 var(--font-text); }
+.st-can-say .st-say-also { margin-top: 3px; max-width: 330px; color: var(--muted); font: 500 15px/1.35 var(--font-text); }
+.st-can-say :is(.st-say-row, .st-say-also) { grid-column: 1 / -1; }
+#live > .st-can-say[data-first="true"] { display: none; }
+
+/* What became of a line they said is in sight in a set and a rest too: the one time the words by the microphone step forward (strength.css hides them) */
+.st-lift main:has(> #live:not([hidden]):is([data-screen="rest"], [data-screen="set"], [data-screen="ready"])) > .st-buddy[data-tell="heard"] .st-buddy-text { visibility: visible; }
+.st-lift main > .st-buddy[data-tell="heard"] .st-buddy-text b { color: var(--strong); }
+.st-lift main:has(> #live:not([hidden])) > .st-buddy:is([data-tell="heard"], [data-tell="learn"]) .st-buddy-text span { display: none; }
+
+/* A note: what they say comes up as it is said, big enough to see from the bench */
+#still[data-note="true"] #still-sub { font: 600 clamp(20px, 2.6vw, 34px)/1.35 var(--font-text); color: var(--strong); max-height: 40vh; overflow: hidden; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift .st-bar #leave { width: 76px; min-width: 76px; }
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy { width: 330px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 460px; }
+  .st-lift #live > .st-track { left: 338px; }
+  .st-lift .st-buddy .st-note-key { min-height: 40px; font-size: 13.5px; }
+  /* the words by the microphone and the strip of sets share a place: a word that just came goes first */
+  .st-lift main:has(> .st-buddy:is([data-tell="heard"], [data-tell="learn"])) > #live > .st-track { visibility: hidden; }
+  .st-lift main > .st-buddy[data-tell="heard"] .st-buddy-text b { font-size: 15px; }
+}
+
+/* The big frame: the list has the empty left side, never the lifter. Before the first set the four words stand there by themselves */
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  .st-lift #live#live:is([data-screen="ready"], [data-screen="set"]) > .st-can-say:not([hidden]) { position: absolute; display: grid; left: 32px; right: auto; bottom: 20px; background: var(--bg); }
+  .st-lift #live#live[data-screen="ready"] > .st-can-say:not([hidden]) { bottom: 72px; border: 0; padding: 0; background: none; }
+  .st-lift main:has(> .st-buddy[data-tell="learn"]) > #live > .st-track { visibility: visible; }
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-tell="learn"] .st-buddy-text { visibility: hidden; }
+}
+@media (orientation: portrait) { .st-lift #live > .st-can-say { left: 0; } }

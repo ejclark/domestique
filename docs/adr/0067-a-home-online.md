@@ -41,6 +41,7 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 - **"Delete my account…" opens a screen of its own**: what goes, what stays, the way to discard one ride, and Keep first. Taps in its first 0.7 s don't count.
 - **One switch, "Copy online"**, for a rider who wants rides on the phone only (`domestique:home-off`, this device). Off, nothing new goes or comes; what is online stays.
 - A device that was signed in before says "Signed out" at the door, not "By invite". Other open tabs follow at once.
+- **Signing in ends where it began** (Dec 26: it left him on the account page with a small link back). The way in carries its page's address (`src/home/return.js`, only our own three pages), and that spot then says "Signed in" and how copying goes. Opened by itself, the account page stays. A lift's end screen has no address: it is still there only if the browser kept the page.
 - Weighed: asking after each ride whether to copy it. A question every time, for an answer that rarely changes.
 - Known gap: with copying off or signed out for over a week, a ride discarded meanwhile stays online until it is discarded again.
 - A second security look (Dec 25, 2026) added: a row still on its way when its person deletes everything isn't kept; someone off the invite

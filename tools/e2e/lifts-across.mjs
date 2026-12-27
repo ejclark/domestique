@@ -1,6 +1,6 @@
 /**
  * Lifts from the laptop, on the phone (ADR 0104), as he would walk it: Sign in at the foot of the laptop's start screen, untick a try,
- * Google in the small window, first with the wrong account and out of it again, back to Lifting; then the phone, signed in as ever, has the lift and not the try. The real pages, the
+ * Google in the small window, which ends on that start screen again, first with the wrong account and out of it; then the phone, signed in as ever, has the lift and not the try. The real pages, the
  * laptop's real server and the real home, with a made-up Google. SHOTS=<folder> keeps pictures.
  */
 import { createServer } from 'node:http';
@@ -121,13 +121,17 @@ export const liftsAcrossScenario = {
         must(people() === n, 'the home was asked before he said yes');
         await shot(small, name);
         await small.evaluate(`document.querySelector('[data-do="yes"]').click()`);
-        await lap.waitFor(`document.getElementById('dv-said')?.textContent === 'Done: 1 copied online.'`, 'the lift to be copied');
+        await lap.waitFor(`${READY} && location.pathname === '/strength.html' && /^Signed in/.test(${WAY})`, 'Lifting again, saying he is signed in');
+        must(await lap.evaluate(`location.search === '?again' && !document.getElementById('pick').hidden`), 'not the start screen he pressed Sign in on');
+        await shot(lap, `${name}-back`);
         for (let i = 0; i < 30 && (await small.open()); i += 1) await sleep(100);
         must(!(await small.open()), 'the small window stayed open');
-        must(await lap.evaluate(`document.getElementById('devices').innerText.includes('Your lifts go to ${who}@example.com')`), 'the laptop doesn’t say where its lifts go');
+        await lap.waitFor(`/^Signed in Synced/.test(${WAY})`, 'the lift to be copied, said on the same spot');
       };
       await pick('partner', '3-small-window-wrong');
       must(online('partner').join() === `lift ${monday}`, 'the wrong pick copied something else');
+      await lap.tap('[data-home] a');
+      await lap.waitFor(`document.getElementById('devices')?.innerText.includes('Your lifts go to partner@example.com')`, 'where the laptop’s lifts go');
       await shot(lap, '3-laptop-wrong-account');
       await lap.tap('[data-do="other"]');
       await lap.waitFor(`document.querySelector('[data-do="another"]')`, 'what another account means');
@@ -155,14 +159,12 @@ export const liftsAcrossScenario = {
 
       // from then on by itself; and first with no internet
       net.on = false;
-      await lap.tap('a[href="strength.html"]');
-      await lap.waitFor(READY, 'back in Lifting');
       await lap.evaluate(lifted(later, 'Leg day', 35, 13, 'a-day-only-a-newer-version-has'));
       await lap.waitFor(`/1 only on this laptop/.test(${WAY})`, 'word that it waits');
       await shot(lap, '6-laptop-no-internet');
       net.on = true;
       await lap.go(`${at}strength.html?later`);
-      await lap.waitFor(`/^You Synced/.test(${WAY})`, 'it to go by itself');
+      await lap.waitFor(`/^Signed in Synced/.test(${WAY})`, 'it to go by itself');
       await shot(lap, '7-laptop-synced');
       // and it comes while the phone has no room for its list: the next open puts it in
       await phone.go(`${site.base}strength.html?full`);
@@ -212,9 +214,10 @@ export const liftsAcrossScenario = {
       const seenNow = await phone.evaluate(START);
       await shot(phone, '9-phone-back');
       await phone.go(`${site.base}strength.html?opened`);
-      await phone.waitFor(READY, 'the phone, opened again');
+      await phone.waitFor(`${READY} && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone, opened again, what is left read'); // until then it shows nothing, and its title isn't settled
       const seenAfter = await phone.evaluate(START);
-      must(seenNow === seenAfter, `the start screen missed the lift that came during the finish: "${seenNow}", and opened again "${seenAfter}"`);
+      const from = [...seenNow].findIndex((c, i) => c !== seenAfter[i]), near = (t) => t.slice(Math.max(0, from - 60), from + 90); // the gate's log keeps 400 letters
+      must(seenNow === seenAfter, `the start screen missed the lift that came during the finish: "${near(seenNow)}", and opened again "${near(seenAfter)}"`);
 
       await lap.go(`${at}devices.html`);
       await lap.waitFor(`document.querySelector('[data-do="out"]')`, 'the way to sign out');

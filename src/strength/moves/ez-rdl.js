@@ -35,10 +35,10 @@ export default {
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'After the dumbbell RDL feels easy. Hands shoulder-width on the angled grips, palms facing you. Clips on.',
+  setup: 'After the dumbbell RDL feels easy. Load on the floor. Clips on. Hands shoulder-width on the angled grips, palms to you.',
   depth: 'stop at a strong stretch behind your thighs, or hands just below your knees, whichever comes first',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
-  finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat. Unload a side at a time.',
+  finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat. Plates off on the floor.',
   mistake: { fault: 'Back rounds', fix: 'long spine, proud chest, stop higher', parts: ['back'] },
   tooHeavy: 'the back rounds or the bar drifts off your legs: take off the 5s, 40 lb total.',
   supports: [],

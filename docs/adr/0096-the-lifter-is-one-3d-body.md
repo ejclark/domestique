@@ -12,12 +12,17 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
 ## Decision
 - **One body**: MakeHuman's base mesh and bones, public domain (CC0), baked once by `tools/lifter3d/bake.mjs` into `body.bin`.
   Where it came from and what we changed: `src/lifter3d/body/SOURCE.md`. It is nobody's likeness.
-- **Everything he wears is color on the skin**: shorts, waistband, socks, hair, eyes and muscle light are worked out from where each
+- **Everything he wears is color on the skin**: shorts, waistband, socks, hair and eyes are worked out from where each
   point is at rest, so nothing slips, tears or pokes through in a new pose. Shoes are real shapes, since feet don't bend here.
-- **Muscles are data** (`muscles.js`): a few curves a head. The same curves give the edge you see unlit and the light when it works.
-  Work is a blood tone seen through his own skin, never a coat on it: plain at rest, then the belly tightens, fibers surface from its
-  middle, and last the tone deepens, capped at half. The fibers are worked out in the shader from each muscle's own direction, so a small
+- **Muscles are data** (`muscles.js`): a few curves a head. The same curves give the edge you see and how far the belly stands out when it works.
+  He has one skin (Dec 27): work gives a muscle no color, no light and no other tone, and nothing else of him goes darker. Red read as a
+  sunburn, and light on a darkened man as two skin colors on one man, which is worse. The room's lamps are evened out by view (`light.js` `onSkin`), so he is the same man
+  from above as from the side. Where to feel a lift is said in words and shown by the view (the row, from behind); fine detail under load comes later.
+  `tools/lifter3d/skin-page.js` measures his skin on the drawn picture, in the browser check. Under work the belly still tightens and stands out, as shape. The fibers are worked out in the shader from each muscle's own direction, so a small
   picture drops them and the big and small bodies are one body. A warning about a joint is a bright red ball of light, never this tone.
+- **The back of a bent knee keeps its depth** (`knee.js`, Dec 27): following the bones alone it sank to a hooked notch at both sides, where the hamstrings'
+  tendons cross on a real leg. It holds a soft crease 6.6 cm behind the joint, as on measured seated men. What stands out of him is added along the skin at
+  rest where a graphics card does the bending, along the bent skin where the page does; the browser check draws both and compares.
 - **He can grow** (`growth.js`): day one is this body with each muscle thinner by no more than twelve weeks of lifting added in people new
   to it (Abe 2000). Three honest months barely show side by side, so a page should turn one body from day one to now in place.
 - **Bending keeps its flesh**: skin loses fullness inside a bent elbow and knee and bunches on top of a bent thigh; `effort.js` holds how much

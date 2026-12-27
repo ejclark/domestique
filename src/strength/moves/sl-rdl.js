@@ -21,8 +21,8 @@ import { HINGE } from './rdl.js';
 
 // the kickstand (fix list r7): the back foot's toes touch the floor just behind the standing heel
 // (heel up, toes at x 91, the standing heel at 97) and stay there while the hips hinge, never a
-// lunge-length stride. The figure faces right, so the near (standing) leg is the lifter's right and
-// the dumbbell is in the left hand.
+// lunge-length stride. The first side is the 3D lifter's: standing on the left foot, the
+// dumbbell in the right hand (test/strength/which-side.test.js); this flat figure can't show which is which.
 const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
 // the far arm hangs long with the dumbbell against the leg; the free near hand rests on the standing thigh,
@@ -46,11 +46,11 @@ export default {
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
   // r8: these words now lead Get in 1 (before the cradle), so they preview where the reps start
-  setup: 'The reps start on your right foot, dumbbell in the left hand. Back toes by your standing heel, as a kickstand only.',
+  setup: 'The reps start on your left foot, dumbbell in the right hand. Back toes by your standing heel, as a kickstand only.',
   // the hard stop first, the dumbbell RDL's words (fix list r7)
   depth: 'stop at a strong stretch behind your standing thigh, or your hand is just below the knee, whichever is first',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
-  perSide: 'All reps standing on your right foot. Then put both feet down, pass it to your right hand and stand on your left foot.',
+  perSide: 'All reps standing on your left foot. Then put both feet down, pass it to your left hand and stand on your right foot.',
   finish: 'Both feet down, pass it to the other hand. After the last side, bend your knees to set it down. Never drop it: it breaks the dials.',
   mistake: { fault: 'Back rounds to reach down', fix: 'proud chest, long spine, stop higher', parts: ['back'] },
   tooHeavy: 'hips open or back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
@@ -69,7 +69,7 @@ export default {
           extra: () => fromCradle([125, 173], { n: 1, x0: 152, w: 40, label: 'cradle' }) },
         { pose: pick, say: 'Both knees bent, back flat, pick it up', hold: (j) => ({ near: bell(j), far: [] }),
           cues: [{ word: 'Back\nflat', part: 'back', at: [30, 60] }, { word: 'Knees\nbend', part: 'knee', at: [148, 134] }] },
-        { pose: start, say: 'Stand on your right foot',
+        { pose: start, say: 'Stand on your left foot',
           cues: [{ word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] }, { word: 'Back toes\ntouch, no lift', part: 'foot', side: 'far', at: [8, 128] }] },
       ],
     },

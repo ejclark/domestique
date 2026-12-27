@@ -68,10 +68,10 @@ test('Q: I stopped after a few sets. Does it say I finished, and are the lifts I
   assert.deepEqual([vm(log, 6).still, vm(log, 20).still, vm([], 20).still], ['', 'Test is still to do.', ''], 'that is what the calendar does (didDay)');
   assert.equal(vm(log, 20, { due: { id: 'u4b', when: 'today or tomorrow' } }).still, 'Test is still to do, today or tomorrow.');
   assert.equal(vm(log, 20, { due: { id: 'l4b', when: 'tomorrow' } }).still, 'Test is still to do.', 'another day is next: its day is not this one\'s');
-  assert.deepEqual([endWords({ setsDone: 3, setsTotal: 20 }, 'Upper 2').sub, endWords({ setsDone: 12, setsTotal: 20 }, 'Upper 2').sub, endWords({ setsDone: 3, setsTotal: 20 }).sub],
-    ['3 of 20 sets done. Under half, so Upper 2 is still to do.', '12 of 20 sets done. The other 8 are skipped.', '3 of 20 sets done. The other 17 are skipped.']);
+  assert.deepEqual([endWords({ setsDone: 3, setsTotal: 20 }, 'Incline and curls').sub, endWords({ setsDone: 12, setsTotal: 20 }, 'Incline and curls').sub, endWords({ setsDone: 3, setsTotal: 20 }).sub],
+    ['3 of 20 sets done. Under half, so Incline and curls is still to do.', '12 of 20 sets done. The other 8 are skipped.', '3 of 20 sets done. The other 17 are skipped.']);
   const all = sum(log, 4);
-  assert.deepEqual([all.title, all.facts[0]], ['Test done', '4 sets']);
+  assert.deepEqual([all.title, all.facts[0]], ['Done for today', '4 sets'], 'one lift was skipped, so not the whole day');
   assert.equal(sum([], 6).title, 'Test, not started');
 });
 
