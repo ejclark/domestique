@@ -42,11 +42,14 @@ function restWord({ setsDone, setsTotal }, day) {
   return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
 }
 
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {boolean} [report] is there one to copy after it (buddy-report.js) */
-export const endWords = (v, day = '', say = '', report = false) => ({
+/** What they said about the app itself. @param {number} n */
+export const notesWord = (n) => (n === 1 ? '1 note' : `${n} notes`);
+
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {number|null} [notes] what they told the coach to pass on, in the report that can be copied after it (buddy-report.js); null: there is none */
+export const endWords = (v, day = '', say = '', notes = null) => ({
   title: 'End here?',
   sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}${say ? ` ${say}` : ''}`,
-  go: ['End workout', `${keptWord(v.setsDone)}${report && v.setsDone ? ', and your report comes next' : ''}`],
+  go: ['End workout', notes === null || !v.setsDone ? keptWord(v.setsDone) : `${keptWord(v.setsDone)}. Next, copy your report${notes ? `, with your ${notesWord(notes)} in it` : ''}`],
   stay: ['Keep going', ''],
 });
 
