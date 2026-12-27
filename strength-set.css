@@ -90,12 +90,7 @@
   .st-lift #live[data-screen="set"] > .st-done { grid-area: done; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin: 6px 0 0; }
   .st-lift #live[data-screen="set"] > .st-count-ctl { grid-area: count; }
-  /* the microphone works: they lie over the line of words for as long as a touch brings them back, under the floor, and move nothing */
-  .st-lift #live[data-screen="set"][data-hands="free"]:not([data-options="true"]) > :is(#rest-ctl, .st-done) { grid-row: say; min-height: 50px; margin: 0; align-self: center; }
-  .st-lift #live[data-screen="set"][data-hands="free"]:not([data-options="true"]) > #rest-ctl button { min-height: 50px; } /* the row's own height: at 64 px "Options" made the page 5 px too tall */
-  .st-lift #live[data-screen="set"][data-hands="free"]:not([data-options="true"]) > .st-done { height: 50px; padding: 0; }
-  .st-lift #live[data-screen="set"][data-hands="free"][data-buttons="false"] > :is(#rest-ctl, .st-done, .st-lift-ctl, .st-count-ctl) { grid-row: say; }
-  .st-lift #live[data-screen="set"][data-hands="free"][data-buttons="true"]:not([data-options="true"]) > :is(.st-set-say, .st-count-in) { visibility: hidden; }
+  /* with the gym buddy on they stand beside the microphone, at the foot of the screen (lift-strip.css) */
   .st-lift #live[data-screen="ready"]:not([hidden], :has(> .st-ask-box:not([hidden]))) { display: grid; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(120px, 1fr) 40px auto auto;
     grid-template-areas: "bar bar" "track track" "words name" "words target" "stage stage" "say say" "ctl ctl" "done done"; }
   .st-lift #live[data-screen="ready"] > .st-stage { grid-area: stage; }
