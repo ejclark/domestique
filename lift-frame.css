@@ -67,9 +67,6 @@
   body.st-lift #live[data-screen="checkin"] > .st-ask { grid-area: say; align-self: start; width: 330px; margin: 52px 0 0; }
   #live[data-screen="checkin"] > .st-ask :is(.st-past-row, .st-logged) { display: none; }
   #live[data-screen="checkin"][data-hands="free"]:not([data-options="true"]) > .st-ask .st-fix { display: none; } /* a word puts the number right; a touch brings the buttons */
-  body.st-lift #live[data-screen="checkin"] > #rest-ctl { grid-area: opts; align-self: end; width: 330px; margin: 0; padding: 0; grid-template-columns: 1fr 1fr; }
-  body.st-lift #live[data-screen="checkin"] > #rest-ctl button { min-height: 48px; }
-  #live[data-screen="checkin"] > #rest-ctl > #more { display: none; } /* there is no rest left to make longer */
   body.st-lift #live[data-screen="checkin"] > .st-lift-ctl { display: none; }
 
   /* He never leaves: no fade between a rest and its set, no dimming when the reps are done, and "Go" stands with the words */
@@ -98,6 +95,10 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next { grid-area: 5 / 2 / 6 / 6; align-self: start; justify-items: start; margin: 26px 0 0; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next b { font-size: 24px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: end; justify-self: start; display: block; width: 330px; margin: 0 0 18px; }
+  /* a set that never got its count: asked where what comes next stands, and that is back once it is answered */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: start; justify-self: start; display: block; width: 360px; margin: 14px 0 0; }
+  #summary[data-scene="true"] > .st-open > .st-open-say { margin: 2px 0 8px; }
+  #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 18px; color: var(--muted); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 148px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }

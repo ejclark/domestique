@@ -1013,7 +1013,7 @@ function draw() {
   let asks = false; // is the foot line a question
   const ask = askUp(v, b) && !question && !run.lessons?.on(run.film) && (opened || at < 0 || !steps[at] || now - shown.at < ASK_MS) ? vm.ask : null; // unanswered, it steps aside for the guideline
   const offer = run.demo || question ? null : run.pace.offer(run.session, now, { paused: Boolean(b?.paused || b?.calm) });
-  if (after) { $('stage').hidden = false; showDemo(`${v.step.ex}|end`, () => stillAt(v.step.ex), inHand(v.step)); $('skip').textContent = 'Finish'; }
+  if (after) { $('stage').hidden = false; showDemo(`${v.step.ex}|end`, () => stillAt(v.step.ex), inHand(v.step)); }
   else figure(isSet ? v.step.ex : vm.screen === 'rest' ? v.next.ex : null); // a rest has the lift that is coming from its first second
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
@@ -1262,7 +1262,7 @@ function wireLive() {
   });
   $('more').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.addRest(30, Date.now())); draw(); } });
   $('undo').addEventListener('click', () => { if (run && !run.demo && settled()) { play(run.session.undo(Date.now())); draw(); } });
-  $('skip').addEventListener('click', () => { if (run?.session.phase === 'checkin') { if (settled()) play(run.session.finish(Date.now())); return; } if (run && !run.demo && settled()) { if ($('live').dataset.wait !== 'true') teachDo('skip'); if (!run.buddy || !buddy.setUp()) play(run.session.skipRest(Date.now(), Boolean(run.buddy && buddy.view()?.gate))); draw(); } });
+  $('skip').addEventListener('click', () => { if (run && !run.demo && settled()) { if ($('live').dataset.wait !== 'true') teachDo('skip'); if (!run.buddy || !buddy.setUp()) play(run.session.skipRest(Date.now(), Boolean(run.buddy && buddy.view()?.gate))); draw(); } });
   $('finish').addEventListener('click', () => {
     if (!run) return;
     const { session } = run;
