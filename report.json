@@ -1,0 +1,1425 @@
+[
+ {
+  "name": "plain",
+  "who": "does everything right",
+  "minutes": 34.4,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 773,
+   "rest": 912,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 211,
+   "putDown": 86,
+   "end": 28
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 46,
+    "what": "Squat, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 151.3,
+    "what": "Squat, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 256.5,
+    "what": "Squat, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 405.5,
+    "what": "Bench press, warm-up 1: 8 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 494.5,
+    "what": "Bench press, warm-up 2: 5 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 570.5,
+    "what": "Bench press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 708.8,
+    "what": "Bench press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 847,
+    "what": "Bench press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 989,
+    "what": "Row, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1188,
+    "what": "Row, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1385.3,
+    "what": "Incline press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1523.5,
+    "what": "Incline press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1661.8,
+    "what": "Incline press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1805,
+    "what": "Curl, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1955.3,
+    "what": "Curl, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 2: 13 reps kept, and nobody did that set"
+   }
+  ]
+ },
+ {
+  "name": "pauser",
+  "who": "pauses by voice at five different moments, a minute each",
+  "minutes": 38.6,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 4,
+  "wrote": [],
+  "time": {
+   "lift": 900,
+   "rest": 922,
+   "questions": 46,
+   "setUp": 49,
+   "countIn": 276,
+   "putDown": 86,
+   "end": 28
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 46,
+    "what": "Squat, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 151.3,
+    "what": "Squat, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 326.3,
+    "what": "Squat, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 535.8,
+    "what": "Bench press, warm-up 1: 8 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 624.8,
+    "what": "Bench press, warm-up 2: 5 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 701.8,
+    "what": "Bench press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 901.5,
+    "what": "Bench press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1038.8,
+    "what": "Bench press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1180.8,
+    "what": "Row, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1379.8,
+    "what": "Row, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1638.5,
+    "what": "Incline press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1776.8,
+    "what": "Incline press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1915,
+    "what": "Incline press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2057,
+    "what": "Curl, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2207.3,
+    "what": "Curl, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 2: 13 reps kept, and nobody did that set"
+   }
+  ]
+ },
+ {
+  "name": "misspeaks",
+  "who": "says a wrong number and puts it right",
+  "minutes": 34.4,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 773,
+   "rest": 912,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 211,
+   "putDown": 86,
+   "end": 28
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 46,
+    "what": "Squat, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 151.3,
+    "what": "Squat, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 256.5,
+    "what": "Squat, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 405.5,
+    "what": "Bench press, warm-up 1: 8 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 494.5,
+    "what": "Bench press, warm-up 2: 5 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 570.5,
+    "what": "Bench press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 708.8,
+    "what": "Bench press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 847,
+    "what": "Bench press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 989,
+    "what": "Row, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1188,
+    "what": "Row, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1385.3,
+    "what": "Incline press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1523.5,
+    "what": "Incline press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1661.8,
+    "what": "Incline press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1805,
+    "what": "Curl, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1955.3,
+    "what": "Curl, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 708.8,
+    "what": "the set says 35 lb, and I have 15 in my hands: that is what it told me in the rest"
+   },
+   {
+    "kind": "kept",
+    "s": 847,
+    "what": "the set says 35 lb, and I have 15 in my hands: that is what it told me in the rest"
+   }
+  ]
+ },
+ {
+  "name": "sleeper",
+  "who": "the laptop sleeps in a rest, again in a set, and the page is opened again near the end",
+  "minutes": 45.5,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 1265,
+   "rest": 923,
+   "questions": 46,
+   "setUp": 155,
+   "countIn": 213,
+   "putDown": 96,
+   "end": 28
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 46,
+    "what": "Squat, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 151.3,
+    "what": "Squat, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 256.5,
+    "what": "Squat, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 405.5,
+    "what": "Bench press, warm-up 1: 8 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 661,
+    "what": "Bench press, warm-up 2: 5 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 745.5,
+    "what": "Bench press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 883.8,
+    "what": "Bench press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1485.8,
+    "what": "Bench press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1629.3,
+    "what": "Row, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1828.3,
+    "what": "Row, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2055.9,
+    "what": "Incline press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2194.2,
+    "what": "Incline press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2332.4,
+    "what": "Incline press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2474.4,
+    "what": "Curl, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2624.7,
+    "what": "Curl, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "down",
+    "s": 1329,
+    "what": "Bench press: the last rep is up, and nothing says how to get the weights down"
+   },
+   {
+    "kind": "gap",
+    "s": 711,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "early",
+  "who": "stops short of the reps, does not always say so, and ends the workout early",
+  "minutes": 17.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 329,
+   "rest": 487,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 126,
+   "putDown": 79,
+   "end": 0
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 46,
+    "what": "Squat, set 1: 4 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 124.3,
+    "what": "Squat, set 2: 11 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 220.5,
+    "what": "Squat, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 369.5,
+    "what": "Bench press, warm-up 1: 3 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 446.5,
+    "what": "Bench press, warm-up 2: 3 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 514.8,
+    "what": "Bench press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 653,
+    "what": "Bench press, set 2: 3 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 776,
+    "what": "Bench press, set 3: 8 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 910,
+    "what": "Row, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 4 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 11 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 3 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "deaf",
+    "s": 696.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 88.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "gap",
+    "s": 412,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "more",
+  "who": "goes on past the number and says so",
+  "minutes": 32,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 655,
+   "rest": 930,
+   "questions": 46,
+   "setUp": 33,
+   "countIn": 120,
+   "putDown": 98,
+   "end": 28
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 46,
+    "what": "Squat, set 1: 16 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 143.5,
+    "what": "Squat, set 2: 14 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 235,
+    "what": "Squat, set 3: 16 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 376.3,
+    "what": "Bench press, warm-up 1: 9 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 451.5,
+    "what": "Bench press, warm-up 2: 8 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 523.8,
+    "what": "Bench press, set 1: 11 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 646.3,
+    "what": "Bench press, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 774.8,
+    "what": "Bench press, set 3: 11 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 909.3,
+    "what": "Row, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1089.8,
+    "what": "Row, set 2: 11 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1257,
+    "what": "Incline press, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1385.5,
+    "what": "Incline press, set 2: 11 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1508,
+    "what": "Incline press, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1685,
+    "what": "Curl, set 1: 14 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1819.8,
+    "what": "Curl, set 2: 16 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 16 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 14 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 16 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 11 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 11 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 2: 11 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 2: 11 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 1: 14 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 2: 16 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "down",
+    "s": 489.5,
+    "what": "Bench press: the last rep is up, and nothing says how to get the weights down"
+   }
+  ]
+ },
+ {
+  "name": "silent",
+  "who": "the microphone is on and hears nothing",
+  "minutes": 42.2,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 17,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 761,
+   "rest": 945,
+   "questions": 118,
+   "setUp": 3,
+   "countIn": 196,
+   "putDown": 451,
+   "end": 34
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 117.5,
+    "what": "Squat, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 249.8,
+    "what": "Squat, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 381.3,
+    "what": "Squat, set 3: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 567.8,
+    "what": "Bench press, warm-up 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 717.3,
+    "what": "Bench press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 881.8,
+    "what": "Bench press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1046.3,
+    "what": "Bench press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1227.5,
+    "what": "Row, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1453,
+    "what": "Row, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1688.5,
+    "what": "Incline press, set 1: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 1853,
+    "what": "Incline press, set 2: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2017.5,
+    "what": "Incline press, set 3: 10 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2198.3,
+    "what": "Curl, set 1: 13 done, and nothing kept"
+   },
+   {
+    "kind": "lost",
+    "s": 2374.8,
+    "what": "Curl, set 2: 13 done, and nothing kept"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Bodyweight squat, work 3: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, warmup 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell bench press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 1: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 2: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Incline dumbbell press, work 3: 10 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 1: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "kept",
+    "s": 0,
+    "what": "Dumbbell curl, work 2: 13 reps kept, and nobody did that set"
+   },
+   {
+    "kind": "hand",
+    "s": 40.3,
+    "what": "it does not hear me: I walked over and pressed No"
+   },
+   {
+    "kind": "hand",
+    "s": 70.3,
+    "what": "I walked over and pressed Not sure, start light"
+   },
+   {
+    "kind": "hand",
+    "s": 117.3,
+    "what": "it did not take “ready” three times: I walked over and pressed I'm ready"
+   },
+   {
+    "kind": "hand",
+    "s": 214.8,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 346.3,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 477.8,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 657.3,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 806.8,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 971.3,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1135.8,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1373,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1598.5,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1778,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 1942.5,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2107,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2296.8,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "hand",
+    "s": 2473.3,
+    "what": "it did not take “done” three times: I walked over and pressed Through? Set done"
+   },
+   {
+    "kind": "deaf",
+    "s": 99.3,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "deaf",
+    "s": 108.3,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "deaf",
+    "s": 196.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 205.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 328.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 337.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 459.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 468.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 639.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 648.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 788.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 797.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 953.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 962.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1117.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1126.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1355,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1364,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1580.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1589.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1760,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1769,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1924.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1933.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2089,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2098,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2278.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2287.8,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2455.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2464.3,
+    "what": "said again: “done”"
+   }
+  ]
+ }
+]

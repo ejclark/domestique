@@ -1,0 +1,217 @@
+plain: 34.4 min (lift 12.9, rest 15.2, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.4, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15
+pauser: 38.6 min (lift 15.0, rest 15.4, questions 0.8, setUp 0.8, countIn 4.6, putDown 1.4, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15
+misspeaks: 34.4 min (lift 12.9, rest 15.2, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.4, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 17
+sleeper: 45.5 min (lift 21.1, rest 15.4, questions 0.8, setUp 2.6, countIn 3.5, putDown 1.6, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, down 1, gap 1
+early: 17.9 min (lift 5.5, rest 8.1, questions 0.8, setUp 0.0, countIn 2.1, putDown 1.3, end 0.0), 9 sets, 9 kept, 0 walks to the laptop, ended at the summary. lost 9, kept 9, deaf 1, gap 2
+more: 32 min (lift 10.9, rest 15.5, questions 0.8, setUp 0.6, countIn 2.0, putDown 1.6, end 0.5), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. lost 15, kept 15, down 1
+silent: 42.2 min (lift 12.7, rest 15.8, questions 2.0, setUp 0.1, countIn 3.3, putDown 7.5, end 0.6), 14 sets, 14 kept, 17 walks to the laptop, ended at the summary. lost 14, kept 14, hand 17, deaf 30
+
+LOST   plain       0:46  Squat, set 1: 13 done, and nothing kept
+LOST   plain       2:31  Squat, set 2: 13 done, and nothing kept
+LOST   plain       4:16  Squat, set 3: 13 done, and nothing kept
+LOST   plain       6:45  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   plain       8:14  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   plain       9:30  Bench press, set 1: 10 done, and nothing kept
+LOST   plain      11:48  Bench press, set 2: 10 done, and nothing kept
+LOST   plain      14:07  Bench press, set 3: 10 done, and nothing kept
+LOST   plain      16:29  Row, set 1: 10 done, and nothing kept
+LOST   plain      19:48  Row, set 2: 10 done, and nothing kept
+LOST   plain      23:05  Incline press, set 1: 10 done, and nothing kept
+LOST   plain      25:23  Incline press, set 2: 10 done, and nothing kept
+LOST   plain      27:41  Incline press, set 3: 10 done, and nothing kept
+LOST   plain      30:05  Curl, set 1: 13 done, and nothing kept
+LOST   plain      32:35  Curl, set 2: 13 done, and nothing kept
+LOST   pauser      0:46  Squat, set 1: 13 done, and nothing kept
+LOST   pauser      2:31  Squat, set 2: 13 done, and nothing kept
+LOST   pauser      5:26  Squat, set 3: 13 done, and nothing kept
+LOST   pauser      8:55  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   pauser     10:24  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   pauser     11:41  Bench press, set 1: 10 done, and nothing kept
+LOST   pauser     15:01  Bench press, set 2: 10 done, and nothing kept
+LOST   pauser     17:18  Bench press, set 3: 10 done, and nothing kept
+LOST   pauser     19:40  Row, set 1: 10 done, and nothing kept
+LOST   pauser     22:59  Row, set 2: 10 done, and nothing kept
+LOST   pauser     27:18  Incline press, set 1: 10 done, and nothing kept
+LOST   pauser     29:36  Incline press, set 2: 10 done, and nothing kept
+LOST   pauser     31:55  Incline press, set 3: 10 done, and nothing kept
+LOST   pauser     34:17  Curl, set 1: 13 done, and nothing kept
+LOST   pauser     36:47  Curl, set 2: 13 done, and nothing kept
+LOST   misspeaks   0:46  Squat, set 1: 13 done, and nothing kept
+LOST   misspeaks   2:31  Squat, set 2: 13 done, and nothing kept
+LOST   misspeaks   4:16  Squat, set 3: 13 done, and nothing kept
+LOST   misspeaks   6:45  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   misspeaks   8:14  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   misspeaks   9:30  Bench press, set 1: 10 done, and nothing kept
+LOST   misspeaks  11:48  Bench press, set 2: 10 done, and nothing kept
+LOST   misspeaks  14:07  Bench press, set 3: 10 done, and nothing kept
+LOST   misspeaks  16:29  Row, set 1: 10 done, and nothing kept
+LOST   misspeaks  19:48  Row, set 2: 10 done, and nothing kept
+LOST   misspeaks  23:05  Incline press, set 1: 10 done, and nothing kept
+LOST   misspeaks  25:23  Incline press, set 2: 10 done, and nothing kept
+LOST   misspeaks  27:41  Incline press, set 3: 10 done, and nothing kept
+LOST   misspeaks  30:05  Curl, set 1: 13 done, and nothing kept
+LOST   misspeaks  32:35  Curl, set 2: 13 done, and nothing kept
+LOST   sleeper     0:46  Squat, set 1: 13 done, and nothing kept
+LOST   sleeper     2:31  Squat, set 2: 13 done, and nothing kept
+LOST   sleeper     4:16  Squat, set 3: 13 done, and nothing kept
+LOST   sleeper     6:45  Bench press, warm-up 1: 8 done, and nothing kept
+LOST   sleeper    11:01  Bench press, warm-up 2: 5 done, and nothing kept
+LOST   sleeper    12:25  Bench press, set 1: 10 done, and nothing kept
+LOST   sleeper    14:43  Bench press, set 2: 10 done, and nothing kept
+LOST   sleeper    24:45  Bench press, set 3: 10 done, and nothing kept
+LOST   sleeper    27:09  Row, set 1: 10 done, and nothing kept
+LOST   sleeper    30:28  Row, set 2: 10 done, and nothing kept
+LOST   sleeper    34:15  Incline press, set 1: 10 done, and nothing kept
+LOST   sleeper    36:34  Incline press, set 2: 10 done, and nothing kept
+LOST   sleeper    38:52  Incline press, set 3: 10 done, and nothing kept
+LOST   sleeper    41:14  Curl, set 1: 13 done, and nothing kept
+LOST   sleeper    43:44  Curl, set 2: 13 done, and nothing kept
+LOST   early       0:46  Squat, set 1: 4 done, and nothing kept
+LOST   early       2:04  Squat, set 2: 11 done, and nothing kept
+LOST   early       3:40  Squat, set 3: 13 done, and nothing kept
+LOST   early       6:09  Bench press, warm-up 1: 3 done, and nothing kept
+LOST   early       7:26  Bench press, warm-up 2: 3 done, and nothing kept
+LOST   early       8:34  Bench press, set 1: 10 done, and nothing kept
+LOST   early      10:53  Bench press, set 2: 3 done, and nothing kept
+LOST   early      12:56  Bench press, set 3: 8 done, and nothing kept
+LOST   early      15:10  Row, set 1: 10 done, and nothing kept
+LOST   more        0:46  Squat, set 1: 16 done, and nothing kept
+LOST   more        2:23  Squat, set 2: 14 done, and nothing kept
+LOST   more        3:55  Squat, set 3: 16 done, and nothing kept
+LOST   more        6:16  Bench press, warm-up 1: 9 done, and nothing kept
+LOST   more        7:31  Bench press, warm-up 2: 8 done, and nothing kept
+LOST   more        8:43  Bench press, set 1: 11 done, and nothing kept
+LOST   more       10:46  Bench press, set 2: 13 done, and nothing kept
+LOST   more       12:54  Bench press, set 3: 11 done, and nothing kept
+LOST   more       15:09  Row, set 1: 13 done, and nothing kept
+LOST   more       18:09  Row, set 2: 11 done, and nothing kept
+LOST   more       20:57  Incline press, set 1: 13 done, and nothing kept
+LOST   more       23:05  Incline press, set 2: 11 done, and nothing kept
+LOST   more       25:08  Incline press, set 3: 13 done, and nothing kept
+LOST   more       28:05  Curl, set 1: 14 done, and nothing kept
+LOST   more       30:19  Curl, set 2: 16 done, and nothing kept
+LOST   silent      1:57  Squat, set 1: 13 done, and nothing kept
+LOST   silent      4:09  Squat, set 2: 13 done, and nothing kept
+LOST   silent      6:21  Squat, set 3: 13 done, and nothing kept
+LOST   silent      9:27  Bench press, warm-up 1: 10 done, and nothing kept
+LOST   silent     11:57  Bench press, set 1: 10 done, and nothing kept
+LOST   silent     14:41  Bench press, set 2: 10 done, and nothing kept
+LOST   silent     17:26  Bench press, set 3: 10 done, and nothing kept
+LOST   silent     20:27  Row, set 1: 10 done, and nothing kept
+LOST   silent     24:13  Row, set 2: 10 done, and nothing kept
+LOST   silent     28:08  Incline press, set 1: 10 done, and nothing kept
+LOST   silent     30:53  Incline press, set 2: 10 done, and nothing kept
+LOST   silent     33:37  Incline press, set 3: 10 done, and nothing kept
+LOST   silent     36:38  Curl, set 1: 13 done, and nothing kept
+LOST   silent     39:34  Curl, set 2: 13 done, and nothing kept
+KEPT   plain       0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   plain       0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   plain       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   plain       0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   pauser      0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   pauser      0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   pauser      0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   pauser      0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   misspeaks   0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   misspeaks  11:48  the set says 35 lb, and I have 15 in my hands: that is what it told me in the rest
+KEPT   misspeaks  14:07  the set says 35 lb, and I have 15 in my hands: that is what it told me in the rest
+KEPT   sleeper     0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   sleeper     0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+KEPT   early       0:00  Bodyweight squat, work 1: 4 reps kept, and nobody did that set
+KEPT   early       0:00  Bodyweight squat, work 2: 11 reps kept, and nobody did that set
+KEPT   early       0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   early       0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   early       0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   early       0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   early       0:00  Dumbbell bench press, work 2: 3 reps kept, and nobody did that set
+KEPT   early       0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   early       0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   more        0:00  Bodyweight squat, work 1: 16 reps kept, and nobody did that set
+KEPT   more        0:00  Bodyweight squat, work 2: 14 reps kept, and nobody did that set
+KEPT   more        0:00  Bodyweight squat, work 3: 16 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell bench press, warmup 1: 8 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell bench press, warmup 2: 5 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell bench press, work 1: 11 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell bench press, work 2: 13 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell bench press, work 3: 11 reps kept, and nobody did that set
+KEPT   more        0:00  One-arm dumbbell row, work 1: 13 reps kept, and nobody did that set
+KEPT   more        0:00  One-arm dumbbell row, work 2: 11 reps kept, and nobody did that set
+KEPT   more        0:00  Incline dumbbell press, work 1: 13 reps kept, and nobody did that set
+KEPT   more        0:00  Incline dumbbell press, work 2: 11 reps kept, and nobody did that set
+KEPT   more        0:00  Incline dumbbell press, work 3: 13 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell curl, work 1: 14 reps kept, and nobody did that set
+KEPT   more        0:00  Dumbbell curl, work 2: 16 reps kept, and nobody did that set
+KEPT   silent      0:00  Bodyweight squat, work 1: 13 reps kept, and nobody did that set
+KEPT   silent      0:00  Bodyweight squat, work 2: 13 reps kept, and nobody did that set
+KEPT   silent      0:00  Bodyweight squat, work 3: 13 reps kept, and nobody did that set
+KEPT   silent      0:00  Dumbbell bench press, warmup 1: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Dumbbell bench press, work 1: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Dumbbell bench press, work 2: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Dumbbell bench press, work 3: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  One-arm dumbbell row, work 1: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  One-arm dumbbell row, work 2: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Incline dumbbell press, work 1: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Incline dumbbell press, work 2: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Incline dumbbell press, work 3: 10 reps kept, and nobody did that set
+KEPT   silent      0:00  Dumbbell curl, work 1: 13 reps kept, and nobody did that set
+KEPT   silent      0:00  Dumbbell curl, work 2: 13 reps kept, and nobody did that set
+DOWN   sleeper    22:09  Bench press: the last rep is up, and nothing says how to get the weights down
+DOWN   more        8:09  Bench press: the last rep is up, and nothing says how to get the weights down
+HAND   silent      0:40  it does not hear me: I walked over and pressed No
+HAND   silent      1:10  I walked over and pressed Not sure, start light
+HAND   silent      1:57  it did not take “ready” three times: I walked over and pressed I'm ready
+HAND   silent      3:34  it did not take “done” three times: I walked over and pressed Through? Set done (14 times)
+DEAF   early      11:36  said again: “done”
+DEAF   silent      1:39  said again: “ready” (2 times)
+DEAF   silent      3:16  said again: “done” (28 times)
+GAP    sleeper    11:51  said again: “done”
+GAP    early       1:28  said again: “done” (2 times)
