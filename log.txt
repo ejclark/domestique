@@ -1,0 +1,4 @@
+FAIL  one skin on the lifter, working or not, from every side  298 ms  page: TypeError: Failed to fetch dynamically imported module: chrome-error://chromewebdata/tools/lifter3d/skin-page.js; 3 did not load, first 404 http://127.0.0.1:44043/apps.html
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":1640,"results":[{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":false,"ms":298,"why":"page: TypeError: Failed to fetch dynamically imported module: chrome-error://chromewebdata/tools/lifter3d/skin-page.js; 3 did not load, first 404 http://127.0.0.1:44043/apps.html","errors":[]}]}
+(node:2433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
