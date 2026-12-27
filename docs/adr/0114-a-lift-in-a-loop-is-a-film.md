@@ -12,7 +12,7 @@ identical spots", and predictable: who missed something watches a few seconds mo
 - **It plays a film of the live lifter**, drawn beforehand by `tools/lifter3d/loops.mjs`: one rep at a set's own pace. The round begins in the middle of the stop at the far end, so its
   first picture is also the best still, and a player's small wait at the join falls where nothing moves.
 - **The round closes, by measure**: the picture after the last is compared with the first, and a film that doesn't close is refused. The chalk has a mode in which every round is the same.
-- **A loop is there to teach** (Eric, Dec 27, after the first five showed one side each): a compound lift gets a round from two sides, a whole rep from the front, then one from the side.
+- **A loop is there to teach** (Eric, Dec 27, after the first five showed one side each): a compound lift (split squat, row) gets a round from two sides, a whole rep from the front, then one from the side.
   The camera goes round only while he stands still, so form is never read off a moving picture. A cut was tried: it lands like a join, and the hip lines don't turn into one before your eyes.
 - **The words stand on the page**, not in the film: sharp at any size, left out where they'd be too small.
 - **The live 3D stays where it earns its load**: a running set, a lesson, turning him by hand.

@@ -23,6 +23,7 @@ const HOLD = 0.5, LB = 20, DIR = fileURLToPath(new URL('../../src/lifter3d/loops
 /** What there is, and what it says to someone who can't see it. */
 export const FILMS = {
   row: { lift: 'row', says: 'One-arm row, from the side, going round: the weight comes back and up, the elbow stops level with the back.' },
+  'row-angles': { lift: 'row', angles: ['front', 'side'], says: 'One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.' },
   'row-plain': { lift: 'row', plain: true, says: 'One-arm row, going round.' },
   'split-squat': { lift: 'split-squat', says: 'Split squat, from the side, going round: the hip goes straight down, over the back knee.' },
   'split-squat-front': { lift: 'split-squat', view: 'front', says: 'Split squat, from the front, going round: each foot stays under its own hip.' },
@@ -31,7 +32,6 @@ export const FILMS = {
 };
 /** Tried, and not kept yet: filmed by name, and no test asks for them. */
 export const TRIALS = {
-  'row-angles': { lift: 'row', angles: ['front', 'side'], says: 'One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.' },
 };
 const filmOf = (key) => FILMS[key] ?? TRIALS[key];
 /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. A round from two sides is a lesson: it begins where the rep does. */

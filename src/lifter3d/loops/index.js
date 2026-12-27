@@ -6,6 +6,32 @@ export const LOOPS = {
   "words": [],
   "shows": "8dd79bbea155"
  },
+ "row-angles": {
+  "sec": 10,
+  "says": "One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.",
+  "words": [
+   {
+    "text": "elbow close to your ribs",
+    "x": 0.553,
+    "y": 0.841,
+    "from": 0.633,
+    "to": 2.9
+   }
+  ],
+  "views": [
+   {
+    "text": "From the front",
+    "from": 9.75,
+    "to": 3.85
+   },
+   {
+    "text": "From the side",
+    "from": 4.75,
+    "to": 8.85
+   }
+  ],
+  "shows": "c2c3a8ea3d82"
+ },
  "row-plain": {
   "sec": 4,
   "says": "One-arm row, going round.",
