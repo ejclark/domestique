@@ -33,6 +33,7 @@ const PAST = [
   ['b193f09e2852c808be9dfffd67ac02db4a49876c', 'the corrected lifts (Dec 24)'],
   ['34d8caab74b8533b9761d1986622cb784b7955f3', 'the laptop version (Dec 24)'],
   ['fced9b48387196380d5fbbd533005d28c147cbb2', 'the laptop version that hears no name (Dec 26)'],
+  ['31bdc9ca185b5a1aad34be48e5d49f286512aeb4', 'the laptop version with the four days (Dec 26)'],
 ];
 if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
