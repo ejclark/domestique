@@ -62,12 +62,14 @@ export function restWire(canvas) {
     x.globalAlpha = 1;
     if (step < 0 || !steps[step]) return;
     color = step === AVOID ? red : pink; // the mistake is never in the technique's own light
+    const plain = step === AVOID; // red is a line and a cross: no glow, nothing filled in, so none of it lands on his skin
     const { u, whole, there } = moment, rest = whole - u, power = 1 - ease((TIMES.leave - rest) / TIMES.leave), on = ([a, b]) => [a - box.left, b - box.top];
     const spot = light ? on(light.at) : null, way = wayOf({ bar: from, left, gutter, base: base(step), end: steps[step].r + 4 * unit, spot, unit }), land = spot ? ease((u - TIMES.land) / 0.35) : 0;
-    const shine = { color, power, width: 2.3 * unit };
+    const shine = { color, power, width: 2.3 * unit, ...(plain && { bare: Infinity }) };
     if (light && land > 0.01) draws(light, { on, unit, power, land, o: ease((u - TIMES.draw) / 0.9) * (light.grow === 'hold' ? ease((there - 0.05) / 0.7) : 1), shine });
-    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: 1 - ease((u - 0.95) / 0.4) });
-    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit });
+    const last = plain && spot ? way.length - way.pts.reduce((far, p, i, all) => (i && Math.abs(p[1] - base(step)) < 1 ? way.lengthTo(i) : far), 0) : 0; // from the words' line on it may lie over him
+    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: plain ? 0 : 1 - ease((u - 0.95) / 0.4), bare: last });
+    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit, bare: plain });
     if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
   }
   /** Over the spot, once it is wrong there: never the color alone. */
@@ -83,9 +85,9 @@ export function restWire(canvas) {
     for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
     x.setLineDash([]); x.globalAlpha = 1;
     if (o > 0.01) {
-      if (fan) { x.fillStyle = `rgba(${r},${g},${b},${0.24 * o * power})`; x.beginPath(); fan.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); drawWire(x, route(fan.slice(1).map(on), 1), { ...shine, power: power * o }); }
+      if (fan && color === red) drawWire(x, route([...fan, fan[0]].map(on), 1), { ...shine, power: power * o }); else if (fan) { x.fillStyle = `rgba(${r},${g},${b},${0.24 * o * power})`; x.beginPath(); fan.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); drawWire(x, route(fan.slice(1).map(on), 1), { ...shine, power: power * o }); }
       for (const l of line) { const w = route(l.map(on), 1); if (w.length > 1) drawWire(x, w, { ...shine, width: 3.2 * unit, to: w.length * o }); }
-      if (line.length && o > 0.6 && !fan) glow(x, on(line[0].at(-1)), 30 * unit, color, 0.3 * ease((o - 0.6) / 0.4) * power);
+      if (line.length && o > 0.6 && !fan && color !== red) glow(x, on(line[0].at(-1)), 30 * unit, color, 0.3 * ease((o - 0.6) / 0.4) * power);
       if (label) { const [a, c] = on(label.at); x.globalAlpha = ease((o - 0.6) / 0.4) * power; x.font = `700 ${26 * unit}px ${getComputedStyle(live).getPropertyValue('--font-num') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5.4 * unit; x.strokeStyle = `rgb(${night})`; x.strokeText(label.text, a, c); x.fillStyle = `rgb(${ink})`; x.fillText(label.text, a, c); }
     }
     x.restore();

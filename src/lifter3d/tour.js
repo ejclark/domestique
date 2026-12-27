@@ -10,7 +10,7 @@
  *
  * A stop: { at: which end of the rep he stands still at, 0 its start or 1 its far end, view: { round, up } (swing.js), near(good, all) -> the points to fill the picture with, when it is not all of him (all: round him, right and wrong),
  *   step: the words beside the picture, mark(good, now, gear) -> what to draw (spots.js), good: him doing it right, now: as he is in the picture, gear: what he holds or works,
- *   moves: the mark follows him as he drifts, sore: his shoulder shows it, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
+ *   moves: the mark follows him as he drifts, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
  */
 import { SIDES, sign } from './rig.js';
 import { clamp, mix, add, sub, mul, dot, unit } from './maths.js';
@@ -81,7 +81,7 @@ const onHips = (good) => [good.joints.crown, add(good.joints.L.knee, [0, 0.12, 0
 const onNeck = (good) => [add(good.joints.crown, [0, 0.12, 0]), add(good.joints.hips, [0, 0.2, 0]), ...SIDES.map((d) => good.joints[d].elbow)];
 const onShins = (good) => SIDES.flatMap((d) => { const { knee, ankle } = good.joints[d]; return [knee, ankle, add(ankle, [0, -0.1, 0]), add(ankle, mul(facingOf(good).ahead, 0.2)), add(ankle, mul(unit(sub(ankle, knee)), 0.2))]; });
 
-const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true, sore: true };
+const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true };
 const finish = { at: 0, view: { round: 0, up: 4 }, step: 'Finish over your shoulders', mark: overShoulders };
 const curl = { home: { round: 65, up: 3 }, stops: [
   { at: 0, view: { round: 2, up: 3 }, step: 'Arms hang straight down', mark: hang },
