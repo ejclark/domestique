@@ -1971,7 +1971,7 @@ index 00000000..f47b8c42
 +  process.exit(report.ok ? 0 : 1);
 +}
 diff --git a/tools/e2e/lift-motion.mjs b/tools/e2e/lift-motion.mjs
-index 150eb211..35aa11fe 100644
+index 150eb211..44805c6d 100644
 --- a/tools/e2e/lift-motion.mjs
 +++ b/tools/e2e/lift-motion.mjs
 @@ -63,7 +63,7 @@ export function jumps(seen) {
@@ -1979,7 +1979,7 @@ index 150eb211..35aa11fe 100644
      most = Math.max(most, by);
      if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
 -    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
-+    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits before it: ${waits.slice(-7).map(Math.round).join(' ')})`);
++    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits and steps up to it: ${seen.slice(Math.max(1, k - 8), k + 1).map(([t, , c], n, all) => `${Math.round(t - seen[Math.max(0, k - all.length + n)][0])}/${Math.round((c - seen[Math.max(0, k - all.length + n)][2]) * 1000)}`).join(' ')})`);
    }
    return { bad, most, pictures: seen.length };
  }

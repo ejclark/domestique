@@ -11,7 +11,8 @@ const here = fileURLToPath(new URL('./', import.meta.url)), base = readFileSync(
 git('fetch', '-q', '--depth', '1', 'https://github.com/ejclark/domestique', base);
 git('worktree', 'add', '-q', '--detach', to, base);
 execFileSync('git', ['apply', `${here}change.patch`], { cwd: to, stdio: 'inherit' });
+if (process.argv[2] === 'old') execFileSync('git', ['checkout', '-q', 'HEAD', '--', '.', ':!tools'], { cwd: to }); // the page as it was, with the changed tools
 execFileSync('sh', ['-c', 'git add -A && git -c user.name=look -c user.email=look@example.com commit -qm look'], { cwd: to });
-const [tool, ...args] = process.argv.slice(2), own = here + tool; // a tool of this folder, or one of the changed version's
+const [first, ...more] = process.argv.slice(2), [tool, ...args] = first === 'old' ? more : [first, ...more], own = here + tool; // a tool of this folder, or one of the changed version's
 const r = spawnSync(process.execPath, [existsSync(own) ? own : tool, ...args], { cwd: to, stdio: 'inherit' });
 process.exit(r.status ?? 1);
