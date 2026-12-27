@@ -37,7 +37,7 @@ export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !o
  */
 export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false, some = false } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: was || some ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  if (!me) return { state: 'out', title: 'Sign in', note: was || (some && !where.door) ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'You';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   const did = round && round.at >= (mark.at ?? 0) ? round.did : ''; // this page's own may end within the same millisecond; another page's round may have ended well since
