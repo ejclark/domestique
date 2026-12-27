@@ -116,17 +116,17 @@ function drops({ from, say }, { at }) {
 }
 /**
  * A line beside him that a joint stays inside of, all through the rep: straight up and down, `clear` metres past the farthest the joint goes out, so it is as true as he is. It is drawn once, from the top
- * down, and what it asks is said while the joint is up by it. way: which way is out, [x, y, z]; reach: metres over and under where the joint goes.
+ * down, and what it asks is said while the joint is up by it. way: which way is out, [x, y, z]; reach: metres over and under where the joint goes; word: where what it says stands: under the nearest thing on the floor, seen from there.
  */
-function fence({ of, way, clear, reach, say }, { at }) {
+function fence({ of, way, clear, reach, say, word }, { at }) {
   const path = some(20, (k) => at(of, k)), out = Math.max(...path.map((p) => p.reduce((a, v, i) => a + v * way[i], 0))) + clear, mid = path[20], ys = path.map((p) => p[1]);
   const on = (y) => mid.map((v, i) => (i === 1 ? y : v * (1 - Math.abs(way[i])) + out * way[i])), top = Math.max(...ys) + reach[0], low = Math.min(...ys) - reach[1]; let t = 0, up = 0;
   return {
-    keep: () => [on(top), on(low)],
+    keep: () => [on(top), on(low), [word[0], word[1] - 0.13, word[2]]],
     clear() { t = 0; up = 0; },
     draw({ k, by }, o) {
       t += by / 1000; up = fade(up, k > 0.55, by); const down = smooth(0, DRAW, t - 0.1); if (down < 0.02) return { strokes: [], say: null };
-      return { strokes: [{ ...line(some(30, (u) => on(mix(top, low, u * down))), pressed(CHALK.drop, 0.05, 0.05), o), over: true }], say: up > 0.02 ? { at: [mid[0], -0.06, mix(mid[2], 0, 0.6)], text: say, show: o * up, under: true } : null };
+      return { strokes: [{ ...line(some(30, (u) => on(mix(top, low, u * down))), pressed(CHALK.drop, 0.05, 0.05), o), over: true }], say: up > 0.02 ? { at: word, text: say, show: o * up, under: true } : null };
     },
   };
 }
@@ -135,7 +135,7 @@ const KINDS = { trail, gap, drops, fence };
 /** What there is to draw on each lift, in the words told at the top. */
 export const MARKS = {
   row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.12, 0.026, 0], half: 0.11 } } }],
-    front: [{ fence: { of: 'R.elbow', way: [0, 0, 1], clear: 0.075, reach: [0.1, 0.3], say: 'elbow close to your ribs' } }] }, // out wide the work leaves the side of the back (technique-sheets/row.js armToTorso)
+    front: [{ fence: { of: 'R.elbow', way: [0, 0, 1], clear: 0.115, reach: [0.1, 0.1], say: 'elbow close to your ribs', word: [0.85, -0.03, 0.17] } }] }, // out wide the work leaves the side of the back (technique-sheets/row.js armToTorso)
   'split-squat': {
     side: [{ trail: { of: 'R.hip', off: [0, 0, 0], over: true, ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
     front: [{ drops: { from: ['L.hip', 'R.hip'], say: 'feet under hips' } }],
