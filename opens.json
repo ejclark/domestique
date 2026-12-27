@@ -1,0 +1,77 @@
+[
+ {
+  "at": "index.html",
+  "paint": 600,
+  "load": 7897
+ },
+ {
+  "at": "index.html",
+  "paint": 612,
+  "load": 7919
+ },
+ {
+  "at": "index.html",
+  "paint": 612,
+  "load": 7903
+ },
+ {
+  "at": "index.html",
+  "paint": 604,
+  "load": 7881
+ },
+ {
+  "at": "index.html",
+  "paint": 596,
+  "load": 7892
+ },
+ {
+  "at": "ride.html",
+  "paint": 2012,
+  "load": 12108
+ },
+ {
+  "at": "ride.html",
+  "paint": 2084,
+  "load": 12162
+ },
+ {
+  "at": "ride.html",
+  "paint": 2032,
+  "load": 12132
+ },
+ {
+  "at": "ride.html",
+  "paint": 2044,
+  "load": 12151
+ },
+ {
+  "at": "ride.html",
+  "paint": 2092,
+  "load": 12193
+ },
+ {
+  "at": "today.html",
+  "paint": 592,
+  "load": 10692
+ },
+ {
+  "at": "today.html",
+  "paint": 608,
+  "load": 10655
+ },
+ {
+  "at": "today.html",
+  "paint": 588,
+  "load": 10665
+ },
+ {
+  "at": "today.html",
+  "paint": 596,
+  "load": 10699
+ },
+ {
+  "at": "today.html",
+  "paint": 596,
+  "load": 10649
+ }
+]

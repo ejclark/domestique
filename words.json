@@ -1,0 +1,72 @@
+[
+ {
+  "at": "ride.html",
+  "size": "412x600",
+  "words": "Rides beside you. Speaks when it counts.",
+  "colour": "rgb(163, 177, 207)",
+  "px": 13,
+  "box": [
+   14,
+   68,
+   270,
+   18
+  ],
+  "contrast": 5.18
+ },
+ {
+  "at": "ride.html",
+  "size": "412x600",
+  "words": "A demo ride runs on made-up sensor data. It is not saved to ",
+  "colour": "rgb(163, 177, 207)",
+  "px": 13,
+  "box": [
+   14,
+   369,
+   357,
+   36
+  ],
+  "contrast": 8.85
+ },
+ {
+  "at": "ride.html",
+  "size": "412x600",
+  "words": "What would you like to do?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 20,
+  "box": [
+   14,
+   114,
+   256,
+   27
+  ],
+  "contrast": 10.82
+ },
+ {
+  "at": "ride.html",
+  "size": "412x600",
+  "words": "Menu",
+  "colour": "rgb(200, 211, 230)",
+  "px": 13,
+  "box": [
+   363,
+   47,
+   35,
+   18
+  ],
+  "contrast": 12.68
+ },
+ {
+  "at": "ride.html",
+  "size": "412x600",
+  "words": "Bike coach",
+  "colour": "rgb(255, 255, 255)",
+  "px": 26,
+  "box": [
+   66,
+   25,
+   132,
+   34
+  ],
+  "contrast": 12.84
+ }
+]

@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/palette/sky.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "ride.html",
+  "--size",
+  "412x600",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 247
+}
