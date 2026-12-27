@@ -22,10 +22,10 @@ export function setRing(canvas) {
     const [at, a, b] = [spot.at, ...spot.line].map(([p, q]) => [p - box.left, q - box.top]), to = [0, 1].map((i) => a[i] + (b[i] - a[i]) * now.land), lit = (rgb, o) => `rgba(${rgb},${(o * now.power).toFixed(3)})`;
     x.lineCap = 'round';
     // a dark edge in place of a glow: light on his skin reads as color on the muscle
-    for (const [w, style] of [[5.6, lit(night, 0.55)], [2.6, lit(color, 1)]]) { x.strokeStyle = style; x.lineWidth = w * unit; x.beginPath(); x.moveTo(...a); x.lineTo(...to); x.stroke(); }
-    for (const p of [a, to]) for (const [r, style] of [[5.2, lit(night, 0.55)], [3.7, lit(color, 1)]]) { x.fillStyle = style; x.beginPath(); x.arc(...p, r * unit, 0, 7); x.fill(); } // both ends alike, as on a measure
+    for (const [w, style] of [[6.2, lit(night, 0.55)], [3.2, lit(color, 1)]]) { x.strokeStyle = style; x.lineWidth = w * unit; x.beginPath(); x.moveTo(...a); x.lineTo(...to); x.stroke(); }
+    for (const p of [a, to]) for (const [r, style] of [[5.9, lit(night, 0.55)], [4.4, lit(color, 1)]]) { x.fillStyle = style; x.beginPath(); x.arc(...p, r * unit, 0, 7); x.fill(); } // both ends alike, as on a measure
     const ring = Math.sin(Math.PI * now.land); // it closes on the spot and is gone: what stays is the line
-    if (ring > 0.01) { x.strokeStyle = lit(color, ring); x.lineWidth = 2.4 * unit; x.beginPath(); x.arc(...at, (5 + 26 * (1 - now.land)) * unit, 0, 7); x.stroke(); }
+    if (ring > 0.01) { x.strokeStyle = lit(color, ring); x.lineWidth = 3 * unit; x.beginPath(); x.arc(...at, (5 + 26 * (1 - now.land)) * unit, 0, 7); x.stroke(); }
   }
   return { draw, clear };
 }

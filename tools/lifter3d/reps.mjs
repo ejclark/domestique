@@ -33,8 +33,8 @@ for (let i = 0; i < 4000 && left.size; i += 1) {
   if (v.screen === 'set' && ex === lift && left.has(v.set)) {
     const { from, to } = want[v.set], sec = v.count === 'follow' ? v.t : v.count === 'finished' ? Infinity : -1;
     if (sec >= from * rep && (sec < to * rep || v.count === 'finished')) {
-      left.delete(v.set); await p.run('window.noDrawing = false');
-      let k = 0, s = v;
+      left.delete(v.set); await p.run('window.noDrawing = false'); await run(ms); // the first picture after a stretch that wasn't drawn is empty
+      let k = 0, s = await now();
       while (s.count === 'follow' && s.t < to * rep) {
         const second = s.t % rep, had = k;
         if (only === null || Math.abs(second - only) <= ms / 2000 + 0.001) await snap(`s${v.set}-${String(k).padStart(4, '0')}`, { n: s.n, t: Math.round(s.t * 100) / 100, cue: s.cue, lit: s.lit, say: s.say });
