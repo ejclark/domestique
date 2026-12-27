@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/critic/rest.mjs",
+  "--out",
+  "{out}",
+  "--rests",
+  "2,3,8",
+  "--left",
+  "46,20"
+ ],
+ "code": 0,
+ "seconds": 249
+}
