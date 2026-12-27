@@ -19,6 +19,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { decodePng } from '../fidelity/png.mjs';
 import { filesOf, fingerprint, load } from './gate.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -58,21 +59,20 @@ export function same(a, b, pixels) {
 /** Fewer than this many in a square of 8 by 8 is the edge of a letter drawn a hair differently, as happens from one run to the next on the phone's fine screen. A thin line is 8. */
 const EDGE = 8;
 /** How many pixels differ to the eye, stray ones left out. Two files alike to the byte aren't opened. */
-export function pixels(a, b, width) {
+export function pixels(a, b) {
   const [x, y] = [readFileSync(a), readFileSync(b)];
   if (x.equals(y)) return 0;
-  const raw = (f) => execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 2 ** 30 });
-  const [p, q] = [raw(a), raw(b)];
-  if (p.length !== q.length) return Infinity;
-  return crowded(p, q, width ?? x.readUInt32BE(16)); // a PNG says its width there
+  const [p, q] = [decodePng(x), decodePng(y)];
+  if (p.width !== q.width || p.height !== q.height) return Infinity;
+  return crowded(p.data, q.data, p.width, p.data.length / (p.width * p.height));
 }
 
-/** @param {Uint8Array} p @param {Uint8Array} q two pictures as raw red, green, blue */
-export function crowded(p, q, width) {
+/** @param {Uint8Array} p @param {Uint8Array} q two pictures as raw red, green, blue, and a fourth when `step` is 4 */
+export function crowded(p, q, width, step = 3) {
   const squares = new Map();
-  for (let i = 0; i < p.length; i += 3) {
+  for (let i = 0; i < p.length; i += step) {
     if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) <= 36) continue;
-    const at = i / 3, k = Math.floor(at / width / 8) * width + ((at % width) >> 3);
+    const at = i / step, k = Math.floor(at / width / 8) * width + ((at % width) >> 3);
     squares.set(k, (squares.get(k) ?? 0) + 1);
   }
   return [...squares.values()].reduce((sum, n) => sum + (n >= EDGE ? n : 0), 0);

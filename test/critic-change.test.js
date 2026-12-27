@@ -1,7 +1,11 @@
 // A reading that fits the change (ADR 0114): what plain code lets by, and what always gets a person's eye.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crowded, fit, lines, same, touches } from '../tools/critic/change.mjs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { crowded, fit, lines, pixels, same, touches } from '../tools/critic/change.mjs';
+import { encodePng } from '../tools/fidelity/png.mjs';
 import { openStops } from '../tools/critic/gate.mjs';
 
 const small = { read: true, joined: 1, files: ['src/strength/plan.js'], touchy: [], changed: 0, of: 300, lines: 0 };
@@ -55,4 +59,11 @@ test('a thin line or a small dot is seen; stray pixels on the edges of letters a
   assert.equal(crowded(blank(), draw([[3, 3], [20, 9], [21, 9], [40, 50]]), w), 0);
   assert.equal(crowded(blank(), draw(Array.from({ length: 64 }, (_, x) => [x, 30])), w), 64);
   assert.equal(crowded(blank(), draw(Array.from({ length: 16 }, (_, i) => [i % 4, (i / 4) | 0])), w), 16);
+});
+
+test('two saved pictures, read without any other program', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'change-')), size = 32;
+  const put = (name, line) => { const data = new Uint8Array(size * size * 4).fill(255); if (line) for (let x = 0; x < size; x += 1) data[(9 * size + x) * 4] = 0; writeFileSync(join(dir, name), encodePng({ width: size, height: size, data })); return join(dir, name); };
+  assert.equal(pixels(put('a.png'), put('b.png')), 0);
+  assert.equal(pixels(put('a.png'), put('c.png', true)), size);
 });
