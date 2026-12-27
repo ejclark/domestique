@@ -1,0 +1,17 @@
+written down: [{"kind":"work","ex":"row","name":"One-arm dumbbell row","load":"one","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":131100,"by":"count","wait":43500,"ready":45000,"go":47600}] | the small picture was up at 80 moments
+NOT the same set in 13 moments:
+33.6 s: {"screen":"set","count":"switch","reps":"0 / 8 reps × 10 lb dumbbell"} against {"screen":"set","count":"lead","reps":"0 / 8 reps left arm × 10 lb dumbbell"}
+34 s: {"screen":"set","count":"switch","reps":"0 / 8 reps × 10 lb dumbbell"} against {"screen":"set","count":"lead","reps":"0 / 8 reps left arm × 10 lb dumbbell"}
+36.8 s: {"screen":"set","count":"lead","reps":"0 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"0 / 8 reps left arm × 10 lb dumbbell"}
+40.4 s: {"screen":"set","count":"follow","reps":"0 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"1 / 8 reps left arm × 10 lb dumbbell"}
+44.4 s: {"screen":"set","count":"follow","reps":"1 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"2 / 8 reps left arm × 10 lb dumbbell"}
+48.4 s: {"screen":"set","count":"follow","reps":"2 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"3 / 8 reps left arm × 10 lb dumbbell"}
+52.4 s: {"screen":"set","count":"follow","reps":"3 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"4 / 8 reps left arm × 10 lb dumbbell"}
+56.4 s: {"screen":"set","count":"follow","reps":"4 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"5 / 8 reps left arm × 10 lb dumbbell"}
+60.4 s: {"screen":"set","count":"follow","reps":"5 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"6 / 8 reps left arm × 10 lb dumbbell"}
+64.4 s: {"screen":"set","count":"follow","reps":"6 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"7 / 8 reps left arm × 10 lb dumbbell"}
+68.4 s: {"screen":"set","count":"follow","reps":"7 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"follow","reps":"8 / 8 reps left arm × 10 lb dumbbell"}
+68.8 s: {"screen":"set","count":"follow","reps":"8 / 8 reps left arm × 10 lb dumbbell"} against {"screen":"set","count":"finished","reps":"8 / 8 reps left arm × 10 lb dumbbell"}
+written down: [{"kind":"work","ex":"bodyweight-squat","name":"Bodyweight squat","load":"body","set":1,"of":1,"reps":8,"weight":0,"rir":null,"t":43500,"by":"count","go":0},{"kind":"work","ex":"row","name":"One-arm dumbbell row","load":"one","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":131100,"by":"count","wait":43500,"ready":45000,"go":47600}] against [{"kind":"work","ex":"bodyweight-squat","name":"Bodyweight squat","load":"body","set":1,"of":1,"reps":8,"weight":0,"rir":null,"t":43500,"by":"count","go":0},{"kind":"work","ex":"row","name":"One-arm dumbbell row","load":"one","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":130930,"by":"count","wait":43500,"ready":45000,"go":47600}] | errors: [] | after it: {"screen":"rest","count":"","reps":""}
+(node:2428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
