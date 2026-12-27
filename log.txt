@@ -1,0 +1,41 @@
+1 | it says | Rolling. 10 × 30 s anaerobic. Warm-up. 50 seconds at 112 to 150 watts.
+35 | he says | my legs feel really heavy today what should I do
+41 | it says | Interval 1 of 10 in 10 seconds. Then 242 to 280 watts, for 30 seconds.
+47 | it says | Answer 1. Hold it steady there and breathe.
+51 | it says | Go. 242 to 280 watts.
+71 | it says | Rest in 10 seconds. You get 30 seconds.
+81 | it says | Rest. Ease under 110 watts. That one averaged 247 watts, on target.
+101 | it says | Interval 2 of 10 in 10 seconds. Then 242 to 280 watts, for 30 seconds.
+111 | it says | Go. 242 to 280 watts.
+112 | he says | my legs feel really heavy today what should I do
+118 | it says | Answer 2. Hold it steady there and breathe.
+131 | it says | Rest in 10 seconds. You get 30 seconds.
+141 | it says | Rest. Ease under 110 watts. That one averaged 240 watts, just under target. It still counts as VO2 max work. Then go for interval 3.
+161 | it says | Interval 3 of 10 in 10 seconds. Then 242 to 280 watts, for 30 seconds.
+171 | it says | Go. 242 to 280 watts.
+191 | it says | Rest in 10 seconds. You get 30 seconds.
+201 | it says | Rest. Ease under 110 watts. That one averaged 243 watts, on target.
+214 | he says | how's my power
+216 | it says | 91 watts. Zone 1, recovery. 46 percent of FTP.
+221 | it says | Interval 4 of 10 in 10 seconds. Then 242 to 280 watts, for 30 seconds.
+231 | it says | Go. 242 to 280 watts.
+251 | it says | Rest in 10 seconds. You get 30 seconds.
+258 | trouble | reload:closed 15s
+269 | it says | Rest. 30 seconds at 80 to 110 watts. That one averaged 246 watts, on target.
+281 | it says | Interval 5 of 10 in 10 seconds. Then 242 to 280 watts, for 30 seconds.
+286 | he says | should I ease off a little now
+291 | it says | Go. 242 to 280 watts.
+293 | it says | Answer 1. Hold it steady there and breathe.
+311 | it says | Rest in 10 seconds. You get 30 seconds.
+321 | it says | Rest. Ease under 110 watts. Missed one: it averaged 223 watts, 19 under the band, so targets ease 2 percent. It still counts as VO2 max work. Then go for interval 6.
+341 | it says | Interval 6 of 10 in 10 seconds. Then 237 to 274 watts, for 30 seconds.
+351 | it says | Go. 237 to 274 watts.
+352 | trouble | pause:tap 14s
+353 | it says | Paused.
+384 | it says | Rest in 10 seconds. You get 30 seconds.
+394 | it says | Rest. Ease under 110 watts. Missed one: it averaged 216 watts, 21 under the band, so targets ease 2 percent. It still counts as VO2 max work. Then go for interval 7.
+414 | it says | Interval 7 of 10 in 10 seconds. Then 232 to 269 watts, for 30 seconds.
+414 | at the end | 
+{"rides":1,"withTrouble":0,"broke":0,"hours":0.1,"seconds":6,"rules":{}}
+(node:2417) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
