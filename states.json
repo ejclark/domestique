@@ -1,0 +1,893 @@
+{
+ "rows": [
+  {
+   "state": "progress",
+   "size": "laptop",
+   "moment": "You have trained for five weeks and want to know if it is working.",
+   "picture": "laptop/progress.png",
+   "long": "laptop/progress.long.png",
+   "screens": 2,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 10 of 10 lifts up.",
+    "4 weeks left, to Feb 28",
+    "Workouts, week 6 of 9",
+    "22 of 30 to reach",
+    "1 2 3 4 5 6 7 8 9",
+    "You can miss 6 and still reach 30.",
+    "Tape",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in",
+    "Last measured 20 days ago. An arm change under 0.3 in can be the tape, not you.",
+    "[Measure again]",
+    "Main lifts",
+    "10 of 10 up. First time, then your best lately.",
+    "Dumbbell bench press 20 → 25 lb",
+    "One-arm dumbbell row 20 → 30 lb",
+    "Close-grip dumbbell press 12.5 → 17.5 lb",
+    "Dumbbell squat 15 → 20 lb",
+    "Dumbbell Romanian deadlift 15 → 20 lb",
+    "Incline dumbbell press 15 → 20 lb",
+    "Chest-supported row 20 → 25 lb",
+    "Dumbbell hip thrust 25 → 35 lb",
+    "Reverse lunge 10 → 15 lb",
+    "Single-leg Romanian deadlift 15 → 25 lb",
+    "How hard it was",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days",
+    "10 chest ✓ (below the screen)",
+    "12 biceps ✓ (below the screen)",
+    "11 triceps ✓ (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[Last workouts] (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1 2 3 4 5 6 7 8 9",
+      "share": 8.4,
+      "letters": 28,
+      "box": [
+       28,
+       348,
+       725,
+       506
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last measured 20 days ago. An arm change under 0.3 in can be",
+      "share": 3.8,
+      "letters": 24,
+      "box": [
+       28,
+       740,
+       725,
+       811
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 of 30 to reach",
+      "share": 3.6,
+      "letters": 30,
+      "box": [
+       28,
+       268,
+       725,
+       334
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       28,
+       626,
+       725,
+       680
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest Dec 24 to Jan 15 33 → 33.25 in",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       28,
+       680,
+       725,
+       733
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press 20 → 25 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       272,
+       1484,
+       325
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row 20 → 30 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       325,
+       1484,
+       379
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip dumbbell press 12.5 → 17.5 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       379,
+       1484,
+       432
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell squat 15 → 20 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       432,
+       1484,
+       486
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift 15 → 20 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       486,
+       1484,
+       539
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline dumbbell press 15 → 20 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       539,
+       1484,
+       593
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest-supported row 20 → 25 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       593,
+       1484,
+       646
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell hip thrust 25 → 35 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       646,
+       1484,
+       700
+      ],
+      "cut": false
+     },
+     {
+      "what": "Reverse lunge 10 → 15 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       700,
+       1484,
+       753
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 37
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-one-missed-a-week",
+   "size": "laptop",
+   "moment": "You missed one workout in each of the first three weeks, and your row stayed the same. You want to know where you stand.",
+   "picture": "laptop/progress-one-missed-a-week.png",
+   "long": "laptop/progress-one-missed-a-week.long.png",
+   "screens": 2,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "Workouts are behind and one lift has stalled.",
+    "6 weeks left, to Feb 28",
+    "Workouts, week 4 of 9",
+    "10 of 30 to reach",
+    "1 2 3 4 5 6 7 8 9",
+    "3 missed. You can miss 3 more and still reach 30.",
+    "Tape",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in",
+    "An arm change under 0.3 in can be the tape, not you.",
+    "[Add a reading]",
+    "Main lifts",
+    "6 of 10 up, 1 stalled, 3 too new to tell. First time, then your best lately.",
+    "One-arm dumbbell row stalled at 20 lb",
+    "Dumbbell bench press 20 → 22.5 lb",
+    "Close-grip dumbbell press 12.5 → 15 lb",
+    "Dumbbell squat 15 → 17.5 lb",
+    "Dumbbell Romanian deadlift 15 → 17.5 lb",
+    "Incline dumbbell press 15 → 17.5 lb",
+    "Chest-supported row 20 → 22.5 lb",
+    "Still to come: Dumbbell hip thrust, Reverse lunge, Single-leg Romanian deadlift.",
+    "How hard it was",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.3 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days",
+    "10 chest ✓ (below the screen)",
+    "12 biceps ✓ (below the screen)",
+    "11 triceps ✓ (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[Last workouts] (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1 2 3 4 5 6 7 8 9",
+      "share": 8.4,
+      "letters": 28,
+      "box": [
+       28,
+       348,
+       725,
+       506
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 of 10 up, 1 stalled, 3 too new to tell. First time, then y",
+      "share": 3.8,
+      "letters": 24,
+      "box": [
+       788,
+       275,
+       1484,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "Still to come: Dumbbell hip thrust, Reverse lunge, Single-le",
+      "share": 3.8,
+      "letters": 24,
+      "box": [
+       788,
+       738,
+       1484,
+       809
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 of 30 to reach",
+      "share": 3.6,
+      "letters": 30,
+      "box": [
+       28,
+       268,
+       725,
+       334
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       28,
+       626,
+       725,
+       680
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest Dec 24 to Jan 15 33 → 33.25 in",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       28,
+       680,
+       725,
+       733
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row stalled at 20 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       356,
+       1484,
+       410
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press 20 → 22.5 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       410,
+       1484,
+       463
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip dumbbell press 12.5 → 15 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       463,
+       1484,
+       517
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell squat 15 → 17.5 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       517,
+       1484,
+       570
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift 15 → 17.5 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       570,
+       1484,
+       624
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline dumbbell press 15 → 17.5 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       624,
+       1484,
+       677
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest-supported row 20 → 22.5 lb",
+      "share": 2.9,
+      "letters": 28,
+      "box": [
+       788,
+       677,
+       1484,
+       731
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 2.7,
+      "letters": 66,
+      "box": [
+       28,
+       117,
+       412,
+       209
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 38
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress",
+   "size": "phone",
+   "moment": "You have trained for five weeks and want to know if it is working.",
+   "picture": "phone/progress.png",
+   "long": "phone/progress.long.png",
+   "screens": 2.2,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "On track",
+    "No workout missed, 10 of 10 lifts up.",
+    "4 weeks left, to Feb 28",
+    "Workouts, week 6 of 9",
+    "22 of 30 to reach",
+    "1 2 3 4 5 6 7 8 9",
+    "You can miss 6 and still reach 30.",
+    "Tape",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in",
+    "Last measured 20 days ago. An arm change under 0.3 in can be the tape, not you.",
+    "[Measure again]",
+    "Main lifts",
+    "10 of 10 up. First time, then your best lately.",
+    "Dumbbell bench press 20 → 25 lb",
+    "One-arm dumbbell row 20 → 30 lb",
+    "Close-grip dumbbell press 12.5 → 17.5 lb",
+    "Dumbbell squat 15 → 20 lb",
+    "Dumbbell Romanian deadlift 15 → 20 lb (below the screen)",
+    "Incline dumbbell press 15 → 20 lb (below the screen)",
+    "Chest-supported row 20 → 25 lb (below the screen)",
+    "Dumbbell hip thrust 25 → 35 lb (below the screen)",
+    "Reverse lunge 10 → 15 lb (below the screen)",
+    "Single-leg Romanian deadlift 15 → 25 lb (below the screen)",
+    "How hard it was (below the screen)",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 3.7 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "12 biceps ✓ (below the screen)",
+    "11 triceps ✓ (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[Last workouts] (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1 2 3 4 5 6 7 8 9",
+      "share": 10.2,
+      "letters": 16,
+      "box": [
+       16,
+       265,
+       396,
+       355
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       426,
+       396,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest Dec 24 to Jan 15 33 → 33.25 in",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       467,
+       396,
+       508
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press 20 → 25 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       676,
+       396,
+       717
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row 20 → 30 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       717,
+       396,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip dumbbell press 12.5 → 17.5 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       758,
+       396,
+       799
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last measured 20 days ago. An arm change under 0.3 in can be",
+      "share": 4.6,
+      "letters": 14,
+      "box": [
+       16,
+       512,
+       396,
+       553
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 of 30 to reach",
+      "share": 4.3,
+      "letters": 17,
+      "box": [
+       16,
+       219,
+       396,
+       257
+      ],
+      "cut": false
+     },
+     {
+      "what": "No workout missed, 10 of 10 lifts up.",
+      "share": 2.6,
+      "letters": 17,
+      "box": [
+       16,
+       124,
+       396,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "On track",
+      "share": 2.4,
+      "letters": 38,
+      "box": [
+       16,
+       67,
+       166,
+       120
+      ],
+      "cut": false
+     },
+     {
+      "what": "4 weeks left, to Feb 28",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       151,
+       396,
+       171
+      ],
+      "cut": false
+     },
+     {
+      "what": "You can miss 6 and still reach 30.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       361,
+       396,
+       381
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Measure again",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       16,
+       557,
+       170,
+       606
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 of 10 up. First time, then your best lately.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       650,
+       396,
+       670
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 42
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "progress-one-missed-a-week",
+   "size": "phone",
+   "moment": "You missed one workout in each of the first three weeks, and your row stayed the same. You want to know where you stand.",
+   "picture": "phone/progress-one-missed-a-week.png",
+   "long": "phone/progress-one-missed-a-week.long.png",
+   "screens": 2.1,
+   "words": [
+    "Your progress",
+    "[Close]",
+    "Not on track",
+    "Workouts are behind and one lift has stalled.",
+    "6 weeks left, to Feb 28",
+    "Workouts, week 4 of 9",
+    "10 of 30 to reach",
+    "1 2 3 4 5 6 7 8 9",
+    "3 missed. You can miss 3 more and still reach 30.",
+    "Tape",
+    "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+    "Chest Dec 24 to Jan 15 33 → 33.25 in",
+    "An arm change under 0.3 in can be the tape, not you.",
+    "[Add a reading]",
+    "Main lifts",
+    "6 of 10 up, 1 stalled, 3 too new to tell. First time, then your best lately.",
+    "One-arm dumbbell row stalled at 20 lb",
+    "Dumbbell bench press 20 → 22.5 lb",
+    "Close-grip dumbbell press 12.5 → 15 lb",
+    "Dumbbell squat 15 → 17.5 lb",
+    "Dumbbell Romanian deadlift 15 → 17.5 lb (below the screen)",
+    "Incline dumbbell press 15 → 17.5 lb (below the screen)",
+    "Chest-supported row 20 → 22.5 lb (below the screen)",
+    "Still to come: Dumbbell hip thrust, Reverse lunge, Single-leg Romanian deadlift. (below the screen)",
+    "How hard it was (below the screen)",
+    "Not rated yet. It asks once after each workout. (below the screen)",
+    "Energy after a workout (below the screen)",
+    "2.3 → 2.3 (below the screen)",
+    "Your first 3 workouts against your last 3. 1 is drained, 5 is charged. (below the screen)",
+    "Hard sets, last 7 days (below the screen)",
+    "10 chest ✓ (below the screen)",
+    "12 biceps ✓ (below the screen)",
+    "11 triceps ✓ (below the screen)",
+    "Aim for 10 or more a week each: that is where research sees more growth. (below the screen)",
+    "[Last workouts] (below the screen)",
+    "[How this is worked out] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1 2 3 4 5 6 7 8 9",
+      "share": 10.2,
+      "letters": 16,
+      "box": [
+       16,
+       265,
+       396,
+       355
+      ],
+      "cut": false
+     },
+     {
+      "what": "Right arm Dec 24 to Jan 15 11 → 11.15 in",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       426,
+       396,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest Dec 24 to Jan 15 33 → 33.25 in",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       467,
+       396,
+       508
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row stalled at 20 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       676,
+       396,
+       717
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press 20 → 22.5 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       717,
+       396,
+       758
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip dumbbell press 12.5 → 15 lb",
+      "share": 4.7,
+      "letters": 16,
+      "box": [
+       16,
+       758,
+       396,
+       799
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 of 10 up, 1 stalled, 3 too new to tell. First time, then y",
+      "share": 4.6,
+      "letters": 14,
+      "box": [
+       16,
+       629,
+       396,
+       670
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 of 30 to reach",
+      "share": 4.3,
+      "letters": 17,
+      "box": [
+       16,
+       219,
+       396,
+       257
+      ],
+      "cut": false
+     },
+     {
+      "what": "Not on track",
+      "share": 3.5,
+      "letters": 38,
+      "box": [
+       16,
+       67,
+       236,
+       120
+      ],
+      "cut": false
+     },
+     {
+      "what": "Workouts are behind and one lift has stalled.",
+      "share": 2.6,
+      "letters": 17,
+      "box": [
+       16,
+       124,
+       396,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 weeks left, to Feb 28",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       151,
+       396,
+       171
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 missed. You can miss 3 more and still reach 30.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       361,
+       396,
+       381
+      ],
+      "cut": false
+     },
+     {
+      "what": "An arm change under 0.3 in can be the tape, not you.",
+      "share": 2.3,
+      "letters": 14,
+      "box": [
+       16,
+       512,
+       396,
+       533
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Add a reading",
+      "share": 2.1,
+      "letters": 17,
+      "box": [
+       16,
+       537,
+       162,
+       586
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 42
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": []
+}

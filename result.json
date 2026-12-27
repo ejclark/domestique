@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--only",
+  "progress",
+  "--walk",
+  "one-missed,weeks-in",
+  "--size",
+  "phone,laptop",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 20
+}
