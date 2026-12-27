@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/e2e/again.mjs",
+  "--only",
+  "every moving figure",
+  "--times",
+  "6"
+ ],
+ "code": 1,
+ "seconds": 75
+}
