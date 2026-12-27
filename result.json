@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/e2e/run.mjs",
+  "--only",
+  "moving figure",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 62
+}
