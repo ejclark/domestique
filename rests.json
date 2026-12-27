@@ -1,0 +1,672 @@
+{
+ "rows": [
+  {
+   "name": "00-squat-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Squat",
+   "bar": "--left: 91.1%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-tap1-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:39",
+   "left": 39,
+   "next": "Squat",
+   "bar": "--left: 86.7%; --part: 71.9%",
+   "lit": "Knees over your toes",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "Knees over your toes",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-tap1-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:37",
+   "left": 37,
+   "next": "Squat",
+   "bar": "--left: 82.2%; --part: 71.9%",
+   "lit": "Knees over your toes",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "Knees over your toes",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-tap1-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Squat",
+   "bar": "--left: 77.8%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:32",
+   "left": 32,
+   "next": "Squat",
+   "bar": "--left: 71.1%; --part: 71.9%",
+   "lit": "Avoid: knees caving in",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Squat",
+   "bar": "--left: 66.7%; --part: 71.9%",
+   "lit": "Avoid: knees caving in",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:28",
+   "left": 28,
+   "next": "Squat",
+   "bar": "--left: 62.2%; --part: 71.9%",
+   "lit": "Avoid: knees caving in",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "01-squat-tap1-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:40",
+   "left": 40,
+   "next": "Squat",
+   "bar": "--left: 88.9%; --part: 71.9%",
+   "lit": "Knees over your toes",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "Knees over your toes",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "01-squat-tap1-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:38",
+   "left": 38,
+   "next": "Squat",
+   "bar": "--left: 84.4%; --part: 71.9%",
+   "lit": "Knees over your toes",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "Knees over your toes",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "01-squat-tap1-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:36",
+   "left": 36,
+   "next": "Squat",
+   "bar": "--left: 80.0%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "01-squat-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:33",
+   "left": 33,
+   "next": "Squat",
+   "bar": "--left: 73.3%; --part: 71.9%",
+   "lit": "Avoid: knees caving in",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "01-squat-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:31",
+   "left": 31,
+   "next": "Squat",
+   "bar": "--left: 68.9%; --part: 71.9%",
+   "lit": "Avoid: knees caving in",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "01-squat-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:29",
+   "left": 29,
+   "next": "Squat",
+   "bar": "--left: 64.4%; --part: 71.9%",
+   "lit": "Avoid: knees caving in",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor",
+    "Avoid: knees caving in"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 45.6%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-tap1-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:39",
+   "left": 39,
+   "next": "Bench press",
+   "bar": "--left: 43.3%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-tap1-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:37",
+   "left": 37,
+   "next": "Bench press",
+   "bar": "--left: 41.1%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-tap1-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:34",
+   "left": 34,
+   "next": "Bench press",
+   "bar": "--left: 37.8%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:32",
+   "left": 32,
+   "next": "Bench press",
+   "bar": "--left: 35.6%; --part: 54.1%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Bench press",
+   "bar": "--left: 33.3%; --part: 54.1%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:28",
+   "left": 28,
+   "next": "Bench press",
+   "bar": "--left: 31.1%; --part: 54.1%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Palms face your feet.",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "03-bench-press-tap1-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:55",
+   "left": 55,
+   "next": "Bench press",
+   "bar": "--left: 91.7%; --part: 37.3%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "03-bench-press-tap1-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:53",
+   "left": 53,
+   "next": "Bench press",
+   "bar": "--left: 88.3%; --part: 37.3%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "03-bench-press-tap1-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:51",
+   "left": 51,
+   "next": "Bench press",
+   "bar": "--left: 85.0%; --part: 37.3%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "03-bench-press-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:48",
+   "left": 48,
+   "next": "Bench press",
+   "bar": "--left: 80.0%; --part: 37.3%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "03-bench-press-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Bench press",
+   "bar": "--left: 76.7%; --part: 37.3%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "03-bench-press-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:44",
+   "left": 44,
+   "next": "Bench press",
+   "bar": "--left: 73.3%; --part: 37.3%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "04-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 45.6%; --part: 41.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 20 lb"
+  },
+  {
+   "name": "04-bench-press-tap1-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:39",
+   "left": 39,
+   "next": "Bench press",
+   "bar": "--left: 43.3%; --part: 41.5%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last set10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "04-bench-press-tap1-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:37",
+   "left": 37,
+   "next": "Bench press",
+   "bar": "--left: 41.1%; --part: 41.5%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last set10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "04-bench-press-tap1-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:34",
+   "left": 34,
+   "next": "Bench press",
+   "bar": "--left: 37.8%; --part: 41.5%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last set10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "04-bench-press-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:32",
+   "left": 32,
+   "next": "Bench press",
+   "bar": "--left: 35.6%; --part: 41.5%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 20 lb"
+  },
+  {
+   "name": "04-bench-press-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Bench press",
+   "bar": "--left: 33.3%; --part: 41.5%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 20 lb"
+  },
+  {
+   "name": "04-bench-press-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:28",
+   "left": 28,
+   "next": "Bench press",
+   "bar": "--left: 31.1%; --part: 41.5%",
+   "lit": "Avoid: elbows too wide",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders",
+    "Avoid: elbows too wide"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 20 lb"
+  }
+ ],
+ "times": [],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
