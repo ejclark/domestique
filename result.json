@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--walk",
+  "visits,visits-five,visits-sunday",
+  "--size",
+  "phone",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 26
+}
