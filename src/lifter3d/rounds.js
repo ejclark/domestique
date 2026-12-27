@@ -104,14 +104,12 @@ const stacked = (sides) => ({ good }) => ({ guide: [], line: sides.map((d) => [j
 const upright = ({ s, good }) => ({ guide: [[good.joints.hips, good.joints.neck]], line: [[s.joints.hips, s.joints.neck]] });
 /** Under both shoes, heel to toes, on the floor. */
 const soles = ({ good }) => { const { ahead } = facingOf(good); return { guide: [], line: SIDES.map((d) => [-0.09, 0.2].map((u) => { const p = add(j(good, d, 'ankle'), mul(ahead, u)); return [p[0], 0.004, p[2]]; })) }; };
-/** Him from the hips down, for a step about his feet. */
-const hipsDown = (good, all) => all.filter((p) => p[0] < good.joints.hips[0] + 0.12);
 /**
  * Steps that are not on the list of three: each is the one cue of a later set (../strength/set-cues.js), and the rest right before that set shows it, alone. So no set ever
  * reminds him of a thing nobody has shown him. They stand after the mistake, so the places of the three and of AVOID stay what they are.
  */
 export const LATER = {
-  'db-bench': [{ say: 'Feet flat', view: { round: 180, up: 8 }, near: hipsDown, at: 0, move: 0, hold: 4.4, spot: (s) => j(s, 'L', 'ankle'), mark: soles, grow: 'hold' }],
+  'db-bench': [{ say: 'Feet flat', view: { round: 180, up: 6 }, at: 0, move: 0, hold: 4.4, spot: (s) => j(s, 'L', 'ankle'), mark: soles, grow: 'hold' }],
   'incline-press': [{ say: 'Wrist over elbow', view: HEAD_UP(16), near: fromKnees, at: 1, move: 2.4, hold: 3, spot: (s) => j(s, 'R', 'elbow'), mark: stacked(SIDES), grow: 'hold' }],
   curl: [
     { say: 'Wrists straight', view: CURL, at: 1, move: 2.6, hold: 2.8, spot: (s) => j(s, 'R', 'wrist'), mark: stacked(['R']), grow: 'hold' },
