@@ -25,7 +25,7 @@ test('Q: "What are the three things to do on this lift?" Three short steps, all 
     else assert.deepEqual(three, stepsOf(ex));
   }
   assert.deepEqual(threeOf('triceps', TOURS.triceps.stops.map((s) => s.step)).at(-1), 'Weight stays off your head', 'the safety step is never the one left out');
-  assert.deepEqual(threeOf('db-bench', TOURS['db-bench'].stops.map((s) => s.step)), ['Shoulder blades back and down', 'Elbows halfway out', 'Finish over your shoulders'], 'in the order they are done');
+  assert.deepEqual(threeOf('db-bench', TOURS['db-bench'].stops.map((s) => s.step)), ['Shoulders back and down', 'Elbows halfway out', 'Finish over your shoulders'], 'in the order they are done');
 });
 
 test('Q: "Do they stay there?" From the lesson to the last ten seconds of the rest; a question about the last set borrows the place, and gives it back', () => {

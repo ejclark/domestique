@@ -89,7 +89,7 @@ test('three short steps a lift, the breath one of them, in the order of the rep;
   }
   const say = (id) => teachingFor(id).breath.say.split(' ').at(-1);
   assert.deepEqual(['db-bench', 'row', 'curl', 'lateral-raise', 'bodyweight-squat', 'rdl', 'reverse-lunge', 'ez-hip-thrust'].map(say), ['push', 'pull', 'curl', 'lift', 'stand', 'stand', 'stand', 'push']);
-  assert.deepEqual(teachingFor('db-bench').taught.map((s) => s.say), ['Shoulder blades back and down', 'Breathe out as you push', 'Finish over your shoulders']);
+  assert.deepEqual(teachingFor('db-bench').taught.map((s) => s.say), ['Shoulders back and down', 'Breathe out as you push', 'Finish over your shoulders']);
 });
 
 test('a line sits in the highest layer where it is true', () => {

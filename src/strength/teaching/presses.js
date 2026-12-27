@@ -10,7 +10,7 @@ export const families = {
     breath: 'push',
     least: 'feel', // how low is there to see; shoulder blades are not
     cues: {
-      in: { at: 'start', say: 'Shoulder blades back and down', src: ['ace-chest-press', 'ace-incline-press', 'nasm-close-grip', 'bench-shoulder-load'] },
+      in: { at: 'start', say: 'Shoulders back and down', src: ['ace-chest-press', 'ace-incline-press', 'nasm-close-grip', 'bench-shoulder-load'] },
       // the source is the flat dumbbell press; on the incline and the floor it is common practice
       avoid: { at: 'back', say: 'Finish over your shoulders', src: ['hk-db-bench', 'common'], safety: true },
     },
