@@ -1,0 +1,23 @@
+db-bench: face and legs are 6.2 apart
+db-bench: arms and face are 5.2 apart
+incline-press: face and trunk are 5.0 apart
+incline-press: face and legs are 5.7 apart
+incline-press: arms and face are 5.1 apart
+split-squat: face and trunk are 5.5 apart
+reverse-lunge: face and trunk are 5.4 apart
+triceps: face and trunk are 5.2 apart
+seated-ohp: face and trunk are 5.2 apart
+curl: face and trunk are 5.2 apart
+ez-curl: face and trunk are 5.4 apart
+ez-reverse-curl: face and trunk are 5.0 apart
+band-curl: face and trunk are 5.1 apart
+rear-delt-fly: he is 9.5 off his usual skin, paler
+ez-floor-press: arms and face are 5.0 apart
+leg-extension: face and trunk are 5.3 apart
+db-hip-thrust: face and trunk are 5.2 apart
+ez-hip-thrust: face and trunk are 5.1 apart
+ez-hip-thrust: arms and face are 5.6 apart
+glute-bridge: face and trunk are 5.2 apart
+reverse-crunch: face and trunk are 5.1 apart
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
