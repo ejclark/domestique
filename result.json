@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/curl.png",
+  "/tools/lifter3d/swing.html?lift=curl&words=0&bells=fixed&lb=8",
+  "(async()=>{const c=document.querySelector('#c'),m=stage.lifter.material,old=m.onBeforeCompile,k=[];\nconst V=[{k:0.7,t:0.7,r:0.55,s:0.45,c:0.2},{k:0.8,t:1.0,r:0.5,s:0.5,c:0.28},{k:1.0,t:0.9,r:0.45,s:0.6,c:0.3}],F=(v)=>v.toFixed(2);\nfor(let n=0;n<V.length;n++){const v=V[n];m.onBeforeCompile=(sh)=>{old(sh);let f=sh.fragmentShader;const rep=(a,b)=>{if(!f.includes(a))throw new Error('no '+a);f=f.replace(a,b)};\nrep('(1.0 + 2.60 * depth * mix(1.0, 2.0, worn))','mix(1.0, mix(1.0 - '+F(v.s)+', 1.12, smoothstep(0.15, 0.85, stands)), min(depth * 2.0, 1.0))');\nrep('mix(mix(1.0, rest, light), 1.0, smoothstep(0.0, 0.4, depth))','1.0');\nrep('#include <opaque_fragment>','{ float y = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)); outgoingLight *= mix(vec3(1.0), pow(vec3(clamp(mix('+F(v.t)+', '+F(v.c)+', worn) / max(y, 0.01), 0.8, 8.0)), vec3('+F(v.k)+') * min(depth * 2.4, 1.0)), lamp * light) * mix(1.0, mix('+F(v.r)+', 1.0, smoothstep(0.0, 0.45, depth)), lamp * light); }\\n#include <opaque_fragment>');\nsh.fragmentShader=f};m.customProgramCacheKey=()=>'t'+n;m.needsUpdate=true;\nfor(const [round,up,f] of [[65,3,.6],[65,3,.95]]){from(lift.when.far*f,round,up);const q=document.createElement('canvas');q.width=1280;q.height=720;q.getContext('2d').drawImage(c,0,0,1280,720);k.push(q)}}\nc.width=3840;c.height=1440;const x=c.getContext('2d');k.forEach((q,i)=>x.drawImage(q,(i/2|0)*1280,(i%2)*720));return true})()",
+  "0",
+  "0",
+  "24",
+  "1280",
+  "720"
+ ],
+ "code": 0,
+ "seconds": 21
+}
