@@ -61,7 +61,7 @@ export const QUIET = [
   { name: 'went lighter, then back to where it began', days: [{ ...monday, sets: { row: [{ reps: 8, left: 1, ask: { make: 17.5 } }, { left: 3, ask: { make: 20 } }] } }], gets: { row: 20 } },
   { name: '"I used 22.5" where 20 was planned, 3 left', days: [{ ...monday, sets: { row: [{ left: 3, ask: { used: 22.5 } }] } }], gets: { row: 22.5 } },
   { name: 'back after 16 days, on the easy day', days: [{ on: -18, day: 'u4a' }, { on: -2, day: 'easy' }] },
-  { name: 'a leg lift up a step with 4 left', days: [monday, { on: 1, day: 'l4a', sets: { 'split-squat': [{ reps: 12, left: 4, ask: 'tap' }] } }], gets: { 'split-squat': 12.5 } },
+  { name: 'a leg lift up a step with 4 left', days: [monday, { on: 1, day: 'l4a', sets: { 'db-squat': [{ reps: 12, left: 4, ask: 'tap' }] } }], gets: { 'db-squat': 17.5 } },
   { name: '"I used 20" where 20 was planned', days: [{ ...monday, sets: { row: [{ left: 3, ask: { used: 20 } }] } }], gets: { row: 20 } },
   { name: 'a bonus day in between', days: [monday, { on: 1, day: 'l4a' }, { on: 2, day: 'bonus' }] },
   { name: 'a planned step from 25 to 30', days: [{ on: -7, day: 'u4a', lifts: { ...known, row: 25 }, sets: { row: Array(4).fill({ reps: 12, left: 2 }) } }, monday], opens: { row: 30 } },

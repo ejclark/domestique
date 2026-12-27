@@ -62,7 +62,7 @@ test('behind, out of reach, the last one that counts, reached, and over with too
   assert.equal(after([0, 1, 2, 3, 4, 5, 6], '2027-03-02').text, 'The goal was 30.');
 });
 
-const run = (ex, ...sets) => sets.map(([weight, reps], i) => madeUpRow('u4a', noon('2026-12-28') + i * 7 * 86400000, (it) => (it.ex === ex ? { weight, reps } : { weight: 1, reps: 1 })));
+const run = (ex, ...sets) => sets.map(([weight, reps], i) => madeUpRow(ex === 'db-squat' ? 'l4a' : 'u4a', noon('2026-12-28') + i * 7 * 86400000, (it) => (it.ex === ex ? { weight, reps } : { weight: 1, reps: 1 })));
 const bench = (...sets) => liftsView(run('db-bench', ...sets), 4).lifts.find((l) => l.slot === 'db-bench');
 
 test('a lift is up on weight, or on reps at the same weight, against its first time; one light day is not a step back', () => {
@@ -83,14 +83,14 @@ test('the best set is the heaviest that made its rep range, so one heavy try tha
 });
 
 test('a lift that moved to its harder kind is up, and its weight is compared only with its own', () => {
-  const rows = run('db-bench', [52.5, 20], [60, 8]);
-  rows[1].items.find((it) => it.slot === 'db-bench').ex = 'ez-floor-press';
-  for (const l of rows[1].log) if (l.ex === 'db-bench') l.ex = 'ez-floor-press';
-  const l = liftsView(rows, 4).lifts.find((x) => x.slot === 'db-bench');
+  const rows = run('db-squat', [52.5, 20], [30, 8]);
+  rows[1].items.find((it) => it.slot === 'db-squat').ex = 'rfe-split-squat';
+  for (const l of rows[1].log) if (l.ex === 'db-squat') l.ex = 'rfe-split-squat';
+  const l = liftsView(rows, 4).lifts.find((x) => x.slot === 'db-squat');
   const swapped = run('db-bench', [30, 10], [30, 10], [30, 10], [20, 10]); // three without a bench, then the bench is back
   for (const r of swapped.slice(0, 3)) for (const x of [...r.items, ...r.log]) if (x.ex === 'db-bench') x.ex = 'floor-press';
   assert.equal(liftsView(swapped, 4).lifts[0].state, 'first', 'a stall is four of the same lift');
-  assert.deepEqual([l.name, l.state, l.harder, l.first.weight], ['EZ-bar floor press', 'up', true, 60]);
+  assert.deepEqual([l.name, l.state, l.harder, l.first.weight], ['Rear-foot-elevated split squat', 'up', true, 30]);
 });
 
 test('main lifts are the split’s big loaded ones, once each, in its order', () => {

@@ -10,8 +10,6 @@
 .st-day:not([data-state="open"]) { flex-grow: 1.4; } /* a workout's name needs the room a rest day doesn't */
 .st-day[data-state="open"] { background: none; color: var(--muted); font-weight: 500; }
 .st-day[data-state="done"] :is(b, span) { color: var(--ok); }
-.st-day[data-state="missed"] { background: none; color: var(--muted); }
-.st-day[data-state="missed"] > span { text-decoration: line-through; }
 .st-day[data-today] { box-shadow: 0 0 0 2px var(--strong) inset; }
 .st-day[data-today] b { color: var(--strong); }
 
@@ -100,7 +98,7 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
   .st-wk { grid-template: "when when" auto "name min" auto "pic pic" auto "lifts lifts" 1fr "act act" auto / minmax(0, 1fr) auto; align-items: baseline; }
   .st-lift .st-week button { position: relative; padding: 9px 11px 10px; }
   .st-wk-state { font-size: 13px; }
-  .st-wk-name { font-size: 20px; line-height: 1.25; white-space: nowrap; }
+  .st-wk-name { font-size: 16.5px; line-height: 1.3; white-space: nowrap; }
   .st-wk-pic { width: 100%; height: 74px; margin: 3px 0 5px; }
   .st-wk-lifts { align-self: start; margin: 0; font-size: 12.5px; line-height: 1.36; letter-spacing: -0.005em; }
   .st-wk-lifts > span { display: block; }
@@ -110,10 +108,10 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
   .st-week > .st-wk:is([data-kind="rest"], [data-kind="missed"], [data-kind="did"]) { flex: 0 0 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 2px; border-radius: 12px; }
   .st-week > .st-wk:is([data-kind="missed"], [data-kind="did"]) { flex-basis: 68px; }
   .st-wk:is([data-kind="missed"], [data-kind="did"]) .st-wk-state { order: 1; }
-  /* Five cards, the week done and the next one beside it: how long goes under the name */
-  .st-week[data-narrow="true"] > [data-kind="day"] { grid-template: "when" auto "name" auto "min" auto "pic" auto "lifts" 1fr "act" auto / minmax(0, 1fr); }
-  .st-week[data-narrow="true"] > [data-kind="day"] > .st-wk-min { justify-self: start; }
-  .st-week[data-narrow="true"] > [data-kind="day"] > .st-wk-pic { height: 46px; }
+  /* How long goes under the name: beside it, four long names ran over their minutes */
+  .st-week > [data-kind="day"] { grid-template: "when" auto "name" auto "min" auto "pic" auto "lifts" 1fr "act" auto / minmax(0, 1fr); }
+  .st-week > [data-kind="day"] > .st-wk-min { justify-self: start; }
+  .st-week > [data-kind="day"] > .st-wk-pic { height: 60px; }
   /* Two or three workouts and no calendar: the lift stands beside its list */
   .st-week[data-calendar="false"] > [data-kind="day"] { grid-template: "when when" auto "name min" auto "lifts pic" 1fr "act act" auto / minmax(0, 1fr) auto; }
   .st-week[data-calendar="false"] > [data-kind="day"] > .st-wk-pic { width: 118px; height: 118px; align-self: center; }

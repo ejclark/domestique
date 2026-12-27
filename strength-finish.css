@@ -13,6 +13,7 @@
 
 /* How hard: ten bars, a taller one for each step up; the number is on every one of them */
 .st-lift .st-hard h2 { margin: 8px 0 4px; color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.01em; text-transform: none; }
+.st-lift .st-hard h2 > small { display: none; } /* where the microphone's strip has words, they say it (lift-frame.css) */
 .st-hard-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
 .st-lift .st-hard-row button { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 3px; min-height: 66px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text); font: 700 16px/1.2 var(--font-num); }
 .st-hard-row i { align-self: end; width: min(26px, 80%); height: calc(7px + 3.6px * var(--n)); border-radius: 5px; background: color-mix(in srgb, var(--mark-cyan) 42%, var(--bg)); }
@@ -21,6 +22,14 @@
 .st-hard-said { display: flex; align-items: center; gap: 12px; min-height: 22px; margin: 2px 0 0; color: var(--text); font: 600 15px/1.35 var(--font-text); }
 .st-hard-said button { flex: 0 0 auto; }
 .st-lift button.st-link { min-height: 44px; padding: 0 4px; border: 0; color: var(--accent); font: 700 16px var(--font-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* A set that never got its count: asked before how hard it was, one tap a number */
+.st-open { margin: 10px 0 14px; }
+.st-lift .st-open h2 { margin: 0; color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.01em; text-transform: none; }
+.st-open-say { margin: 2px 0 8px; color: var(--ok); font: 600 16px/1.3 var(--font-text); }
+.st-open-row { display: flex; gap: 6px; }
+.st-lift .st-open-row button { flex: 1 1 0; min-height: 52px; padding: 0 2px; border-radius: 12px; font: 700 20px/1 var(--font-num); white-space: nowrap; }
+.st-lift .st-open-row button[data-word="true"] { flex-grow: 1.5; font-size: 17px; }
 
 /* What comes next, then the way on */
 .st-on-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 4px 0 0; }
@@ -31,14 +40,11 @@
 #sum-more { border-top: 1px solid var(--rule); margin-top: 10px; }
 
 @media (orientation: landscape), (min-width: 600px) {
-  /* One picture across the page, its title over it, and one row under it: the question on the left, what comes next and the way on at
-     the right. Drawn for 864 x 491, like the rest of this page (strength-wide.css) */
+  /* What was lifted across the page, and one row under it: the question on the left, what comes next and the way on at the right; then
+     the climb. Drawn for 864 x 491, like the rest of this page (strength-wide.css) */
   .st-lift #summary:not([hidden]) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; align-items: end; align-content: start; }
   .st-lift #summary > * { grid-column: 1 / -1; }
   .st-lift #summary > #sum-title { margin: 0; font-size: 20px; }
-  .st-lift #summary:has(> .st-climb:not([hidden])) > #sum-title { position: absolute; left: 0; top: 8px; font: 600 17px/1.3 var(--font-text); letter-spacing: 0; }
-  .st-lift #summary:has(> .st-climb:not([hidden])) > #sum-title::before { content: '✓ '; }
-  .st-lift #summary:has(> .st-climb:not([hidden])) > #sum-title::after { display: none; }
   .st-climb { margin: 0; }
   .st-climb > svg[data-shape="tall"] { display: none; }
   .st-climb > svg[data-shape="wide"] { display: block; height: min(46 * var(--vw), 100 * var(--dvh) - 96px); }
@@ -51,6 +57,10 @@
   .st-lift .st-hard-row button { min-height: 60px; font-size: 14px; }
   .st-hard-row i { height: calc(5px + 3.2px * var(--n)); width: 15px; border-radius: 3px; }
   .st-lift #summary > .st-hard:not([hidden]) + .st-on-next { grid-column: 2; }
+  .st-lift #summary > .st-open:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; margin: 0 0 6px; }
+  .st-open > .st-open-say { grid-area: 2 / 1; margin: 0; }
+  .st-open > .st-open-row { grid-area: 1 / 2 / 3 / 3; }
+  .st-lift #summary:has(> .st-open:not([hidden])) > .st-climb > svg[data-shape="wide"] { height: min(38 * var(--vw), 100 * var(--dvh) - 224px); }
   .st-on-next { display: grid; justify-items: end; margin: 0 0 8px; }
   .st-on-next small { font-size: 14px; }
   .st-on-next b { font-size: 18px; }

@@ -129,3 +129,13 @@ test('the thigh keeps an even outline all the way down: no hump on top, no sag b
   };
   const stands = outline(0); for (const k of [0.5, 0.75, 1]) { const now = outline(k); for (const t of [3, 4, 5, 6, 7]) for (const side of ['front', 'back']) { const more = now[side][t] - stands[side][t]; assert.ok(more < 0.006 && more > -0.02, `at ${k}, ${side}, ${t} tenths down: ${(more * 100).toFixed(2)} cm`); } }
 });
+
+test('his calves carry his thighs: about seven tenths of a thigh round, both read straight across', () => {
+  // round his left leg at one height, straight across the skin: the widest place on each part, as a tape finds it
+  const tape = (from, to) => Math.max(...Array.from({ length: 9 }, (_, n) => from + ((to - from) * n) / 8).map((y) => {
+    const at = rest.filter((p) => Math.abs(p[1] - y) < 0.006 && p[0] > 0.02 && p[0] < 0.3).map((p) => [p[0], p[2]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const side = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), half = (list) => { const h = []; for (const q of list) { while (h.length > 1 && side(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } return h.slice(0, -1); };
+    const ring = [...half(at), ...half([...at].reverse())]; return ring.reduce((s, p, i) => s + Math.hypot(p[0] - ring[(i + 1) % ring.length][0], p[1] - ring[(i + 1) % ring.length][1]), 0) * 100;
+  }));
+  const calf = tape(0.28, 0.4), thigh = tape(0.72, 0.815); assert.ok(calf > 40.5 && calf < 43, `calf ${calf.toFixed(1)} cm`); assert.ok(calf / thigh > 0.695 && calf / thigh < 0.75, `calf ${calf.toFixed(1)}, thigh ${thigh.toFixed(1)}: ${(calf / thigh).toFixed(3)}`);
+});

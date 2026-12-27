@@ -40,8 +40,6 @@ import { GEAR } from './rig.js';
 import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, arrow, depthLine, partPoint, ghost, worn } from './figure.js';
 import { placeWords, roomFor } from './arrow-words.js';
 import { gripOf } from './grips.js';
-import { loadOf, glow, LATELY } from './load.js';
-import { ON_ARM } from './ink-muscle.js';
 import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
 import { frontJoints, frontBody, frontMuscle, frontFault, frontPart, fromAbove } from './figure-views.js';
@@ -124,13 +122,15 @@ const CAP_SIZE = 11;
 export const FULL_H = PIC + CAP_LINES * LINE + 10;
 
 /**
- * No spotter at home: a move's bail flag ('press' | 'skull' | 'overhead' |
+ * No spotter at home: a move's bail flag ('press' | 'bar' | 'skull' | 'overhead' |
  * 'hinge') draws the way out of a stuck rep on its far card (Bottom, or
  * Top) and the load rule on its Don't card, under their own words; every
- * card of that move gets SAFE_LINES more caption lines so the row stays even.
+ * card of that move gets the lines that takes (SAFE_LINES at least) so the row stays even.
+ * press: a dumbbell in each hand; letting go when the arms give out is the bench maker's own advice (let-go in sources.js).
  */
 export const BAIL = {
-  press: 'lower them to your chest, hold them tight, knees up, rock up to sitting.',
+  press: 'lower them to your chest, hold them tight, knees up, rock up to sitting. Can\'t? Let go, one out to each side.',
+  bar: 'lower the bar to your chest, then roll it down to your thighs and sit up.',
   skull: 'push your elbows forward and lower the bar to your chest, like a close-grip press.',
   overhead: 'lower to your shoulders, then your thighs.',
   hinge: 'bend your knees and set the weight down; never round your back to finish.',
@@ -138,8 +138,10 @@ export const BAIL = {
 /** The load rule, the same words on the cards, the sheet and once on the page. */
 export const LOAD_RULE = 'stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step.';
 export const SAFE_LINES = 3;
+/** Lines kept for the safety words: as many as its way out takes. */
+const safeLines = (move) => (move.bail || move.tooHeavy ? Math.max(SAFE_LINES, move.bail ? wrap(`Stuck? ${BAIL[move.bail]}`, CAP_CHARS).length : 0) : 0);
 /** Caption lines a move's cards hold (more with a bail flag). */
-export const capLines = (move) => CAP_LINES + (move.bail || move.tooHeavy ? SAFE_LINES : 0);
+export const capLines = (move) => CAP_LINES + safeLines(move);
 /** A move's full card height. */
 export const fullH = (move) => PIC + capLines(move) * LINE + 10;
 /** The safety words under a card's caption ("Stuck? ...", "Too heavy? ..."), or ''. */
@@ -298,7 +300,7 @@ function captionBand(move, id, extras = []) {
   // ("Sit on the end, dumbbells on your thighs."), in cyan, if they fit
   // beside the reps and plates.
   const say = firstSay(move, id) ? wrap(firstSay(move, id), CAP_CHARS) : [];
-  const fits = say.length && cap + say.length + extras.length <= capLines(move) - (safety(move, id) ? SAFE_LINES : 0);
+  const fits = say.length && cap + say.length + extras.length <= capLines(move) - (safety(move, id) ? safeLines(move) : 0);
   if (fits) lines.push(...say);
   const said = fits ? say.length : 0;
   // The reps and an EZ-bar start's plates ("Reps: 3 × 8-12", "Plates: 20 lb bar
@@ -402,18 +404,16 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   P.push(...f.farArm, ...hold.far, ...f.farLeg, ...f.trunk, ...hugged, ...f.nearLeg);
   const works = !mist && !isSetup(key) && key !== 'finish'; // muscles work in the rep, not the set-up or the way out
   if (works && !front) for (const m of move.muscles) P.push(...muscle(j, m));
-  const [onArm, near] = [(p) => ON_ARM.has(p.works), hold.near.filter((p) => !hugged.includes(p))];
-  const under = P.filter(onArm); // a muscle of the near arm goes over it, whole
-  if (under.length) P.splice(0, P.length, ...P.filter((p) => !onArm(p)));
+  const near = hold.near.filter((p) => !hugged.includes(p));
   // a dumbbell lying across the lifter (a press, palms to the feet): its near end is between you and the hand, so it covers the fist
   const across = worn() && !front && gripOf(move.id).grip === 'down' && near.some((p) => p[GEAR]?.kind === 'db' && (p[GEAR].yaw ?? 0) > 45);
-  if (across) P.push(...f.nearArm, ...near.filter((p) => !onArm(p)));
-  else P.push(...near.filter((p) => !onArm(p)), ...f.nearArm);
-  P.push(...under, ...near.filter(onArm), ...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
+  if (across) P.push(...f.nearArm, ...near);
+  else P.push(...near, ...f.nearArm);
+  P.push(...(hold.over ?? [])); // over: a weight nearer you than the fist round it (a raise seen from the front)
   if (works && front) for (const m of move.muscles) P.push(...frontMuscle(j, m)); // from the front both arms are near: on top
   if (mist) for (const part of move.mistake.parts) P.push(...(front ? frontFault : fault)(j, part)); // on top: the eye goes there first
   if (card.extra && t === null && mode !== 'demo' && (mode !== 'still' || isSetup(key))) P.push(...card.extra(j));
-  else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime' || p.works)); // the loop keeps a card's muscle marks, not its insets
+  else if (card.extra && !isSetup(key)) P.push(...card.extra(j).filter((p) => p.c === 'lime')); // the loop keeps a card's marks, not its insets
   const depth = move.cards[farCard(move)].depthAt;
   if (depth && !clean && (key === farCard(move) || t !== null)) P.push(...(worn() ? worn().goal(depth, jointsOf(move, 'start'), jointsOf(move, farCard(move)), t ?? 1, j) : depthLine(depth.x0, depth.x1, depth.y)));
   if (typeof more === 'function') P.push(...more(j));
@@ -432,10 +432,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
     }
   }
   const rings = ring.map((part) => ({ k: 'circle', at: toCard(move, part === 'handsFar' ? partPoint(j, 'hands', 'far') : front ? frontPart(j, part, 'near') : partPoint(j, part)), r: 13, c: 'none', stroke: 'cyan', sw: 3, ...(ringO !== null && { o: ringO }) }));
-  // each working muscle as bright as its load at this moment; a still shows it full
-  const before = told.motion && told.motion.at(sec - LATELY);
-  const shine = (p) => (p.works && p.c === 'work' && t !== null ? { ...p, o: glow(loadOf(move, p.works, j, before)) } : p);
-  const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark).map(shine) : P), ...rings, ...words];
+  const out = [...frame, ...scaled(move, worn() ? P.map(worn().mark) : P), ...rings, ...words];
   for (const l of loose) out.push(...arrowWords(l, out.slice(frame.length)));
   if (grip && worn()) out.push(...worn().before(move.id, gripOf(move.id), out.slice(frame.length)));
   if (card.inset && mode === 'full' && t === null) {
@@ -449,7 +446,7 @@ export function scene(move, id, { mode = 'full', start = null, sec = null, grip 
   const first = key === firstSetup(move); // the first Set up card owns the start line
   const split = start && first && mode === 'full' && t === null ? splitStart(start) : null;
   const extras = split ? [...(split.reps ? [['Reps:', split.reps]] : []), ...(split.plates ? [['Plates:', split.plates]] : [])] : [];
-  const free = capLines(move) - (safety(move, key) ? SAFE_LINES : 0) - wrap(caption(move, key), CAP_CHARS).length;
+  const free = capLines(move) - (safety(move, key) ? safeLines(move) : 0) - wrap(caption(move, key), CAP_CHARS).length;
   const room = extras.length > 0 && extras.length <= free;
   if (mode === 'full' && t === null) out.push(...captionBand(move, key, room ? extras : []));
   // The set screen's demo shows the weight only (the set screen states the reps).

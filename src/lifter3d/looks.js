@@ -21,6 +21,14 @@ const LOOKS = {
     sky: { above: 0xd3d9e6, below: 0x3a3f4c, power: 0.8 }, front: 0.7, room: { power: 0.6, warm: 0 }, exposure: 1, under: 0.75,
     gear: { stand: [0x6d778c, 0.62], pad: [0x141a28, 0.42], board: [0x0d1018, 0.8], steel: [0x59637a, 0.42, 0.6], dark: [0x0d1119, 0.75], bright: [0xe6ebf4, 0.24, 0.95], plate: [0x868c99, 0.5, 0.2] },
   },
+  /** The garage with its lights on (Eric, Dec 27; docs/palette.md): near-black blue at the edges, one warm lamp behind him, gray iron. The lamp on his skin is the studio's, so he is the same man. */
+  garage: {
+    back: { mid: 0x3a2a1c, edge: 0x04070d, at: [0.5, 0.36] }, floor: { color: 0x15181f, mat: 0x252830, fleck: 0, tile: 0, near: 0.9, far: 4.4 },
+    key: { color: 0xfff1df, power: 3, at: [-1.2, 3.6, 1.7] }, rims: [{ color: 0xffdcb0, power: 2.7, at: [2.4, 2.5, -3] }, { color: 0xc3d0e8, power: 1.4, at: [-3, 1.5, -2.2] }],
+    sky: { above: 0xd3d9e6, below: 0x3a3f4c, power: 0.8 }, front: 0.7, room: { power: 0.6, warm: 0.6 }, exposure: 1, under: 0.75,
+    gear: { stand: [0x59626f, 0.62], pad: [0x161a22, 0.42], board: [0x0d1016, 0.8], steel: [0x575d68, 0.42, 0.6], dark: [0x0e1117, 0.75], bright: [0xe6ebf4, 0.24, 0.95], plate: [0x858a94, 0.5, 0.2] },
+    body: { cloth: 0x2e3a4a, band: 0x7c8a9c },
+  },
   /** A real gym at night: flecked rubber tiles, black vinyl, charcoal steel, one warm lamp overhead. */
   rubber: {
     back: { mid: 0x1e1f24, edge: 0x060708, at: [0.5, 0.4] }, floor: { color: 0x191a1d, mat: 0x2a2b2f, fleck: 0, tile: 0, near: 1.2, far: 4.6 },
@@ -46,4 +54,4 @@ const LOOKS = {
   },
 };
 export { LOOKS };
-export const LOOK = 'studio';
+export const LOOK = 'garage';

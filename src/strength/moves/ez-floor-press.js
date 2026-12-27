@@ -32,7 +32,7 @@ const sitting = {
 
 export default {
   id: 'ez-floor-press',
-  bail: 'press',
+  bail: 'bar',
   short: 'EZ floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
@@ -55,7 +55,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight, bar over your shoulders. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
+      say: 'Arms straight, bar over your shoulders, feet flat. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [94, 44] }, { word: 'Feet\nflat', part: 'foot', at: [6, 106] }],
       behind: () => grip(),
       arrows: [{ a: [156, 98], b: [156, 144], label: 'down\n2 s', at: [162, 114] }],

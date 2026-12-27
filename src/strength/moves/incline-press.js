@@ -61,14 +61,14 @@ export default {
   setup: 'Back to 30, seat to 10. Shake-test each dial: plates must not move. Then put them by the bench.',
   depth: 'dumbbells beside your upper chest, a light stretch',
   up: 'press up over your shoulders to straight arms, not toward your face. Stop while you could still do 2-3 more good reps.',
-  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Never drop them out to the sides: it breaks the dials.',
+  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Not stuck? Never drop them: it breaks the dials.',
   tooHeavy: 'elbows flare or they wobble: 2.5 lb lighter (back in its cradle, turn the dial).',
   mistake: { fault: 'Elbows flare to a T', fix: 'elbows about 45° from your sides', parts: ['elbow'] },
   supports: [SEAT, ...feetUp(lieBack, kick)],
   sources: [],
   kit: () => benchSeat(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
-  angled: { ...PRESS, pad: BENCH, upper: true, stand: { lift: 24, aim: [112, 104, 0], mid: [100, 122] } }, // seen from the feet as well, square to the pad (angled.js)
+  angled: { ...PRESS, pad: BENCH, stand: { lift: 24, aim: [112, 104, 0], mid: [100, 122] } }, // seen from the feet as well, square to the pad (angled.js)
   cards: {
     setup: {
       // the way in is the scariest step with no spotter (fix list r4, r5, r7): three full-size steps. Round 10's

@@ -12,6 +12,9 @@ import { K } from '../saved.js';
 export const BUDDY_LOG = K.buddyLog;
 /** Workouts kept, and lines in each. Feedback and what the lifter said are never the lines that go. */
 export const KEEP_WORKOUTS = 3;
+/** A workout they didn't count (not-counted.js) is kept beside them, this many, so a week of training doesn't push the comments out before they are sent. */
+export const KEEP_NOT_COUNTED = 5;
+const lasting = (list) => { const outs = list.filter((w) => w.not).slice(-KEEP_NOT_COUNTED), own = list.filter((w) => !w.not).slice(-KEEP_WORKOUTS); return list.filter((w) => outs.includes(w) || own.includes(w)); };
 export const KEEP_LINES = 1200;
 const THEIRS = new Set(['heard', 'feedback', 'safety']);
 
@@ -40,7 +43,7 @@ export class BuddyLog {
     if (this.open || !this.next) return this.open;
     this.open = { ...this.next, dropped: 0, lines: [], feedback: [], sets: [] };
     this.next = null;
-    this.workouts = [...this.workouts, this.open].slice(-KEEP_WORKOUTS);
+    this.workouts = lasting([...this.workouts, this.open]);
     return this.open;
   }
 
@@ -82,7 +85,7 @@ export class BuddyLog {
   /** The sets as they stand, replaced each time. @param {object[]} rows Session.log */
   sets(rows) {
     if (!this.open) return;
-    this.open.sets = rows.map((r) => ({ lift: r.name, set: r.kind === 'warmup' ? 'warm-up' : `${r.set}/${r.of}`, reps: r.reps, weight: r.weight, load: r.load, left: r.rir, told: Boolean(r.told), cut: r.cut || undefined }));
+    this.open.sets = rows.map((r) => ({ lift: r.name, set: r.kind === 'warmup' ? 'warm-up' : `${r.set}/${r.of}`, reps: r.reps, weight: r.weight, load: r.load, left: r.rir, told: Boolean(r.told), cut: r.cut || undefined, unsure: r.unsure }));
     this.figure();
     this.save();
   }
@@ -94,6 +97,13 @@ export class BuddyLog {
       this.save();
     }
     this.open = this.next = null;
+  }
+
+  /** The lift from one moment to another isn't counted, or is after all: whatever was said in it, in every part of it if the page had closed. */
+  markNotCounted(from, to, on) {
+    const its = this.workouts.filter((w) => w.at <= to && w.at + (w.lines.at(-1)?.[0] ?? 0) >= from);
+    for (const w of its) if (on) w.not = true; else delete w.not;
+    if (its.length) this.save();
   }
 
   clear() {
@@ -125,7 +135,7 @@ export function reportText(workouts, { build, now, userAgent = '', key = null })
   const head = ['domestique-gym-report v1', `build: ${build}`, `made: ${new Date(now).toISOString()}`, `phone: ${userAgent}`, `key saved: ${key ? 'yes' : 'no'}`, 'feedback: whole, in their words, with the moment it was about', 'lines: seconds since the workout began, type, details'];
   const body = workouts.flatMap((w, i) => [
     '',
-    `## ${i + 1} ${w.name} at ${new Date(w.at).toISOString()} build ${w.build}: feedback ${w.feedback.length}, heard ${heardIn(w)}, calls ${w.calls ?? 0}, usd ${w.usd ?? 0}${w.dropped ? `, ${w.dropped} of the buddy's own lines dropped` : ''}`,
+    `## ${i + 1} ${w.name} at ${new Date(w.at).toISOString()} build ${w.build}${w.not ? ', not counted by the lifter' : ''}: feedback ${w.feedback.length}, heard ${heardIn(w)}, calls ${w.calls ?? 0}, usd ${w.usd ?? 0}${w.dropped ? `, ${w.dropped} of the buddy's own lines dropped` : ''}`,
     '### feedback',
     ...(w.feedback.length ? w.feedback.map((f) => JSON.stringify({ id: `${i + 1}.${f.id}`, s: Math.round(f.ms / 1000), where: f.where, text: f.text })) : ['none']),
     '### sets',

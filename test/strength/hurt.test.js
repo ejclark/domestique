@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
-import { sayName } from '../../src/strength/buddy-name.js';
 import { areaIn, dayWith } from '../../src/strength/hurt.js';
 import { readBody, saveHurt } from '../../src/strength/body-log.js';
 import { resolveDay } from '../../src/strength/program.js';
@@ -22,7 +21,7 @@ test('No is one tap: the day is as planned, and the no is kept so it breaks a ru
   let over = null;
   const h = ask({ storage, onClose: (o) => { over = o; } });
   assert.deepEqual(h.view().options.map((o) => o[1]), ['No', 'Back', 'Shoulders', 'Chest', 'Arms', 'Core', 'Legs'], 'no, and every part: both are on the screen');
-  assert.equal(sayName(h.line()), 'Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”.', 'out loud, the words the screen shows');
+  assert.equal(h.line(), 'Anything hurting, not just tired? Say “no” or “my shoulder”.', 'out loud, the words the screen shows');
   assert.equal(h.tap('no'), '');
   assert.deepEqual([h.open, over.off, names(h.workout)], [false, false, names(day('u4a'))]);
   assert.deepEqual(readBody(storage).hurt, [{ at: T, where: {} }]);
@@ -145,7 +144,7 @@ test('an answer from a moment ago still holds: the page closed, or a second work
   assert.deepEqual([b.open, names(b.workout)], [false, ['db-bench', 'row', 'lateral-raise']]);
 });
 
-test('by voice, in one breath or in three, and "ready" is a no', () => {
+test('by voice, in one breath or in three, and "ready" is never kept as a no', () => {
   const say = (...lines) => { const h = ask(); return { h, last: lines.map((l) => h.hear(l)).at(-1) }; };
   assert.equal(say('no').h.open, false);
   assert.equal(say('nope, all good').h.open, false);
@@ -160,8 +159,13 @@ test('by voice, in one breath or in three, and "ready" is a no', () => {
   assert.deepEqual([all.h.open, all.h.hurts], [false, { arms: 'load' }]);
   let go = null;
   const h = ask({ onClose: (o) => { go = o.go; } });
-  h.hear("I'm ready");
-  assert.deepEqual([h.open, go], [false, true]);
+  assert.match(h.hear("I'm ready"), /^One thing first\. Anything hurting\?/);
+  assert.deepEqual([h.open, go], [true, null], 'asked once more');
+  h.hear('ready');
+  assert.deepEqual([h.open, go, h.before().length, readBody(h.storage).hurt.length], [false, true, 0, 0], 'on with it, and nothing written down');
+  const part = say('my elbow', 'ready');
+  assert.deepEqual([part.h.open, part.h.step, part.h.area], [true, 'move', 'arms'], 'a part they named is not dropped for a ready');
+  assert.deepEqual(say('my elbow', 'only when I lift', 'ready').h.hurts, { arms: 'load' });
   assert.match(say('what is my first lift').last, /^Say “no” or “my shoulder”: legs/);
   assert.equal(say('blah', 'blah blah').last, 'Tap it on the screen.');
   for (const [t, a] of [['rotator cuff', 'shoulders'], ['lower back', 'back'], ['wrist', 'arms'], ['hamstring', 'legs'], ['nothing', null]]) assert.equal(areaIn(t), a, t);

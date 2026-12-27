@@ -44,11 +44,15 @@ Keep the page and Terminal open until it does. With no internet it says **1 only
 A practice run never copies anything.
 
 ## Talking to it
-The laptop also hears your phone call, so it listens only to a line that starts with **coach**: "coach, ready", "coach, done", "coach, got nine".
-Pain or feeling faint needs no name. The **M** key turns the microphone off and on, and the buttons always work.
+Talk as you would to a trainer: "ready", "that's the set", "got nine", "too heavy". No name first.
+It also hears your calls, the TV and whoever is with you. When it can't tell who a line was for, it asks "Was that for me?": say yes, or say it again. "Coach" in front settles it at once, if you like.
+Pain or feeling faint counts at any moment. The **M** key turns the microphone off and on, and the buttons always work.
 
 ## Good to know
+- The Mac stays awake by itself while this runs, also with the screen shared. Control and C lets it sleep again. Closing the lid still puts it to sleep.
 - It needs Git and Node 18 or newer. Nothing is installed.
 - A change pushed to this branch comes in by itself, on the start screen: a workout ends on the version it began with. In a practice run it comes in at your next rest.
+- A change to the looks alone comes in at a rest of a real workout too. **Old look back**, or the **O** key, undoes it; if it hides the clock or a button, it undoes itself.
+- Pictures of the lifts missing after an update? The Terminal window is still on the old version: Control and C, then start it again.
 - Your lifts are in that browser at `http://localhost:8765`, and each is also a file in **Domestique lifts** in your home folder.
 - If it says something is already running there, use the window that is open.

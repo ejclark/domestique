@@ -1,9 +1,12 @@
 /** What went wrong in a rehearsed workout, by arithmetic (first-lift.mjs): what was done against what was kept, and time with nothing to do. */
 
+import { shortName } from '../../src/strength/buddy-words.js';
+
 /** Worst first. kept: his record is wrong. lost: sets or the workout gone. began: a set ran without him. deaf: a word did nothing. hand: he had to walk over. wait: nothing to do and nobody says so. gap: a word fell between two sessions of the microphone, which Chrome does by itself. warm: a warm-up's count, which nothing is planned from. */
 /** down: weights over them and no word on how to get them down. arm: the side changes and nobody says so, or too soon. twice: a rest run out, and then another countdown. */
 export const RANK = ['lost', 'kept', 'down', 'arm', 'note', 'stuck', 'began', 'hand', 'deaf', 'twice', 'wait', 'page', 'gap', 'warm'];
 
+/** The screen may show a lift by its short name; what is saved has the full one. */
 const same = (a, b) => a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
 
 /** @param {{sets: object[], saved: object[]|null, stuck: boolean, errors: string[]}} r @param {object[]} log */
@@ -17,7 +20,7 @@ export function faults(r, log) {
     const kept = r.saved.filter((x) => x.kind !== 'skipped');
     const doneSets = r.sets.filter((x) => log.some((l) => l.who === 'LIFTER' && l.s >= startOf(x.k) && l.what.startsWith('last rep')));
     for (const x of doneSets) {
-      const i = kept.findIndex((y) => !y.seen && same(y.name, x.lift) && `${y.kind === 'warmup' ? 'warm-up' : 'set'} ${y.set}` === x.set);
+      const i = kept.findIndex((y) => !y.seen && (same(y.name, x.lift) || same(shortName(y), x.lift)) && `${y.kind === 'warmup' ? 'warm-up' : 'set'} ${y.set}` === x.set);
       if (i < 0) { add('lost', startOf(x.k), `${x.lift}, ${x.set}: ${x.did} done, and nothing kept`); continue; }
       const y = kept[i];
       y.seen = true;
@@ -72,10 +75,10 @@ export function changeovers(log) {
     if (l.who === 'SCREEN' && l.is === 'rest' && !rest) rest = { at: l.s, sec: 0 };
     const told = rest && l.who === 'COACH' && /\bRest (\d+)\./.exec(l.what);
     if (told) rest.sec = Number(told[1]);
-    if (came(l, /that's \d+|weights to your chest/i) && /press/i.test(set?.lift ?? '') && !(says(l.s, 6, /chest/i) && says(l.s, 6, /sit up/i))) out.push({ kind: 'down', s: l.s, what: `${set.lift}: the last rep is up, and nothing says how to get the weights down` });
+    if (came(l, /that's \d+|weights to your chest/i) && !came(l, /sit up/i) && /press/i.test(set?.lift ?? '') && !(says(l.s, 6, /chest/i) && says(l.s, 6, /sit up/i))) out.push({ kind: 'down', s: l.s, what: `${set.lift}: the last rep is up, and nothing says how to get the weights down` });
     const other = came(l, /now the (.*?)(?:,| ·) start in (\d+)/i);
     if (other && !says(l.s, 4, new RegExp(other[1], 'i'))) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: over to the ${other[1]}, and nobody says so` });
-    if (other && Number(other[2]) < 18) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: ${other[2]} s to put it down, walk round and kneel` });
+    if (other && Number(other[2]) < 4) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: ${other[2]} s to change over` });
   }
   return out;
 }

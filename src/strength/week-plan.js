@@ -72,6 +72,17 @@ export function planWeek({ days, sessions, planAt, now }) {
   return { cells, today, dropped: [...dropped, ...left.map((k) => order[k])] };
 }
 
+/** Today and the six days after it, however the week falls: this week's cells, then next week's own plan. @returns {ReturnType<typeof planWeek>['cells']} */
+export function nextSeven(s) {
+  const { cells } = planWeek(s);
+  const all = [...cells, ...planWeek({ ...s, now: dayAt(cells[0].at, 7) }).cells];
+  return WEEKDAYS.map((_, n) => {
+    const at = dayAt(s.now, n);
+    const done = n === 0 && s.sessions.find((x) => DAYS[x.dayId] && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === at); // also on a day before the plan begins
+    return all.find((c) => c.at === at) ?? { at, id: done ? done.dayId : null, state: done ? 'done' : 'open', from: null };
+  });
+}
+
 /** The next workout and its day: this week's, else the first of the week after. */
 export function nextUp(s) {
   const { cells } = planWeek(s);
@@ -106,6 +117,7 @@ export function missedDay(s) {
   const cell = [...past.map((c) => (dayAt(c.at) === before && c.state === 'plan' ? { ...c, state: 'missed' } : c)), ...week.cells].findLast((c) => c.state === 'missed');
   if (!cell) return null;
   if ((s.misses ?? []).some((m) => m.day === isoOf(cell.at))) return null;
+  if (s.sessions.some((x) => x.dayId === cell.id && x.setsDone > 0 && dayAt(x.at) === cell.at)) return null; // begun, and put down again: nothing got in the way of nothing
   if (s.sessions.some((x) => [...SPLITS[s.days].days, EASY].includes(x.dayId) && didDay(x) && x.at > cell.at)) return null;
   const moved = week.cells.find((c) => c.state === 'plan' && c.id === cell.id && c.at > cell.at && past.every((p) => p.at !== cell.at));
   return { day: cell.at, id: cell.id, to: moved?.at ?? null };

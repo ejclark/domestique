@@ -50,7 +50,7 @@ export default {
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
   setup: 'Hands on the plates at each end, not the dials.',
-  depth: 'knees, hips and shoulders in one line, no higher',
+  depth: 'knees, hips and shoulders in one line, no higher. Chin tucked, eyes forward',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, roll it down onto your thighs, sit up, set it beside you.',

@@ -53,7 +53,7 @@ test('it names the lift when the screen shows another, and measures from what wa
   g.session.adjust({ weight: 40 });
   g.tap(() => g.limits.follow(g.session.log.at(-1)));
   assert.equal(g.limits.open.line, 'Bench press: 40 is a big jump from 20. Go back to 20, or say 40 anyway.');
-  assert.match(g.limits.take('anyway'), /^Bench press: 40 next\. Stop with 1 or 2 left\.$/);
+  assert.match(g.limits.take('anyway'), /^Bench press: 40 next\. Leave 1 or 2 in the tank\.$/);
 });
 
 test('the offer of easy sets comes after the weight is settled, once, and a question is not a yes', async () => {
@@ -117,7 +117,7 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
     const workout = resolveDay('u4a', { kit });
     let g;
     const hurt = new HurtAsk({ storage: memoryStorage(), workout, kit, now: 1e6, onClose: ({ go }) => g.b.hurtDone(go) });
-    g = gym({ key: null, workout, superset: true, named: true, hurt });
+    g = gym({ key: null, workout, superset: true, room: true, hurt });
     await g.wait(8);
     return { g, hurt };
   };

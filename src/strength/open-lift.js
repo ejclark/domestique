@@ -5,17 +5,18 @@
  */
 import { Session, wasBrief } from './session.js';
 import { K, tab } from '../saved.js';
+import { clock } from './words.js';
 
 export const OPEN_KEY = K.liftOpen;
 
 /**
  * Write the workout down. Nothing is kept before the first set starts.
- * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null, calm?: boolean}} run paused: something hurt (buddy-hurt.js); calm: something did, so no push; gate: the clock was waiting for "ready"; answer: the coach's last, still up; pace: when it was to be over (pace.js) @param {number} now
+ * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean, paused?: object|null, calm?: boolean}} run paused: something hurt (buddy-hurt.js); calm: something did, so no push; gate: the clock was waiting for "ready"; answer: the coach's last, still up; swapped: the lift each backup stands in for (swap.js); partOf: a second go, and the first one's time (visits.js); pace: when it was to be over (pace.js) @param {number} now
  */
-export function keepOpen(storage, { session, workout, dayId, watch, paused = null, calm = false, gate = false, answer = '', pace = null }, now) {
+export function keepOpen(storage, { session, workout, dayId, watch, paused = null, calm = false, gate = false, answer = '', pace = null, swapped = null, partOf = null }, now) {
   if (session.phase === 'ready' || session.phase === 'done') return;
   try {
-    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, calm, gate, answer, pace, session: session.snapshot() }));
+    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, paused, calm, gate, answer, pace, swapped, ...(partOf && { partOf }), session: session.snapshot() }));
   } catch {
     /* storage full: the workout goes on, and saves as usual if it reaches its end */
   }
@@ -68,6 +69,18 @@ export function isHere(on) {
 }
 
 const ago = (ms) => (ms < 90000 ? 'a minute ago' : ms < 5400000 ? `${Math.round(ms / 60000)} minutes ago` : ms < 129600000 ? `${Math.round(ms / 3600000)} hours ago` : `${Math.round(ms / 86400000)} days ago`);
+
+/** A workout still on, seen from the first screen. @param {{session: Session, workout: object}} run @param {object} v session.view() */
+export function goingLines({ session, workout }, v) {
+  const sets = session.log.filter((l) => l.kind === 'work').length;
+  const now = v.still ? 'Paused.' : v.phase === 'rest' ? `Rest, ${clock(v.restLeftSec)} left.` : v.phase === 'set' ? 'Your set waits for you.' : 'Every set is in.';
+  return {
+    sets,
+    on: v.phase === 'rest' ? v.next : v.phase === 'set' ? v.step : null,
+    title: `${workout.name} is still on`,
+    sub: `${sets} of ${v.setsTotal} sets done. ${now}`.trim(),
+  };
+}
 
 /** What the page says about it. @param {ReturnType<typeof loadOpen>} open @param {number} now @returns {{title: string, sub: string, sets: number, on: object|null}} on: the set they would go on with */
 export function openLines(open, now) {
