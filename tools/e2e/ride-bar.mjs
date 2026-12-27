@@ -30,14 +30,6 @@ export const rideBarScenario = {
     /** A finger down on a button, optionally sliding somewhere else, then up. */
     const press = async (id, ms, slide) => {
       const from = await at(id);
-      if (!slide && ms < 500) { // a tap or a brush: lifted without waiting for the page's word on the touch, or a slow machine makes it a real hold
-        const sent = [touch('touchStart', [from])];
-        await wait(ms);
-        sent.push(touch('touchEnd', []));
-        await Promise.all(sent);
-        await wait(60);
-        return;
-      }
       await touch('touchStart', [from]);
       if (slide) { await wait(150); await touch('touchMove', [slide]); }
       await wait(ms);
