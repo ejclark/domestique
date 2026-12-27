@@ -124,6 +124,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     const l = liveLine(buddy.view(), now);
     bar.dataset.state = l.state;
     bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
+    const look = micLook(buddy.view(), Date.now());
+    bar.dataset.tell = l.state === 'trouble' || !l.title ? '' : look.title ? 'heard' : buddy.view().first ? 'learn' : ''; // what became of a line stays in sight in a set too (lift-mic.css)
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
     const b = $('buddy-mic');
@@ -135,9 +137,9 @@ export function setupBuddy({ storage, voice, wanted }) {
     b.dataset.sign = m.sign;
     b.title = wrap ? '' : m.label;
     b.setAttribute('aria-label', wrap ? WRAP_NO : m.label);
-    $('buddy-hears').dataset.moving = String(m.state === 'on' && micLook(buddy.view(), Date.now()).moving);
+    $('buddy-hears').dataset.moving = String(m.state === 'on' && look.moving);
     $('buddy-hears').hidden = m.state !== 'on';
-    $('buddy-note').hidden = wrap || m.state !== 'on' || now !== 'listening' || !['set', 'rest', 'ready', 'checkin'].includes(buddy.session.phase); // nothing to write down what is said, no button for it
+    $('buddy-note').hidden = wrap || buddy.view().note !== null || m.state !== 'on' || now !== 'listening' || !['set', 'rest', 'ready', 'checkin'].includes(buddy.session.phase); // nothing to write down what is said, no button for it
     $('buddy-note').setAttribute('aria-pressed', String(buddy.view().note !== null));
   };
 

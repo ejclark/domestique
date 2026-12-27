@@ -10,7 +10,7 @@
  */
 
 /** A line that counted is said back this long, ms (our own number). */
-export const GOT_MS = 2500;
+export const GOT_MS = 4000;
 /** Longer than this many letters and it is only "Got that". */
 const SHORT = 22;
 

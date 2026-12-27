@@ -304,9 +304,9 @@ export const WALKS = [
     await h.run(14); await h.say('start light');
     await h.until('!speechSynthesis.speaking', 30); await h.run(4);
     await snap('voice-first', 'Before the first set. You wonder whether it can hear you, and what you can say.');
-    await coming('so the thing I');
+    await coming('did you see');
     await snap('voice-coming', 'You are talking right now.');
-    await h.say('so the thing I left in the car'); await h.run(0.5);
+    await h.run(6); await h.say('did you see where the keys went'); await h.run(0.5);
     await snap('voice-left', 'You just said something, and nothing happened.');
     await h.run(8); await h.say('what can I say'); await h.run(0.5);
     await snap('voice-words', 'You asked "what can I say?"');

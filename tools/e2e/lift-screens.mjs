@@ -189,6 +189,11 @@ export const liftHandsScenario = {
         must(new Set(sizes.map((s) => s.split('x')[1])).size === 1 && wide.every((w) => w === least || w > 2 * least), `${screen}: buttons of different sizes: ${sizes.join(' ')}`); // one of them may have a row to itself
         await run(7000);
         must(!(await look()).buttons.length, `${screen}: they stay after the touch`);
+        // a line it leaves alone: the microphone says so, also in a set (mic-look.js)
+        await p.evaluate(`rehearsal.ear.say('did you see where the keys went')`);
+        await run(1200);
+        must(await p.evaluate(`document.getElementById('buddy-mic').dataset.sign === 'missed' || getComputedStyle(document.getElementById('buddy-state')).visibility === 'visible'`), `${screen}: a line was left alone, and nothing says so`);
+        await run(9000);
         await say('options');
         must(await p.evaluate(`!document.getElementById('can-say').hidden && document.getElementById('can-say').children.length > 4`), `${screen}: "options" lists nothing`);
         const listed = faults(await look());
