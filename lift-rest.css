@@ -12,7 +12,7 @@
   #live[data-wired="true"] > .st-wire { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   /* The lifter, to the page's foot and its right edge. He steps back until the steps begin */
-  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: 5 / 5 / -1 / -1; margin: 0 0 0 var(--him); visibility: visible; transition: opacity 0.8s; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: var(--fr-him-from, 5) / 5 / -1 / -1; margin: 0 0 0 var(--fr-him-left, var(--him)); visibility: visible; transition: opacity 0.8s; }
   #live#live[data-screen="rest"][data-idle="true"] > .st-stage { opacity: 0.6; }
   #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage::after { display: none; } /* the floor line: the camera goes over and round him here */
 
@@ -52,9 +52,13 @@
   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
   #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
 
+  /* Beside him, in the lifts that give him all the height (lift-frame.css), there is no width for one line: they stack */
+  #live#live[data-tall="true"] :is(.st-next-target, .st-target) { display: block; height: 0; }
+  #live#live[data-tall="true"] :is(.st-next-target, .st-target) > .st-cell { display: block; line-height: 27px; }
+
   /* What to do: three steps, up from the first second to the last */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 15px; width: auto; height: auto; margin: 36px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
-  .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; max-width: 330px; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; max-width: 410px; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
