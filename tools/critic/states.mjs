@@ -87,11 +87,11 @@ export async function open(cdp, base, { device, now, saved = {}, path = 'strengt
 }
 
 /** What a walk does with its hands. */
-export function hands(p, laptopCoach) {
+export function hands(p) {
   const run = (sec) => p.evaluate(`rehearsal.run(${sec * 1000})`);
   const tap = async (id) => { await p.evaluate(`document.getElementById('${id}').click()`, { userGesture: true }); await run(1); };
   const press = async (sel) => { const hit = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e?.click(); return Boolean(e); })()`, { userGesture: true }); await run(1); return hit; };
-  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(laptopCoach ? `coach, ${line}` : line)})`); await run(3); };
+  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await run(3); };
   const up = (id) => p.evaluate(shown(id));
   const until = async (expr, most = 240) => { for (let s = 0; s < most; s += 1) { if (await p.evaluate(expr)) return true; await run(1); } return false; };
   /** Through a set and to its rest, by the button. */
@@ -250,8 +250,10 @@ export const WALKS = [
     await snap('usual-told', 'You told the coach your bench press, 40 pounds.');
     await h.until(`document.getElementById('ask-box').hidden`, 20); // nothing more said: it goes on by itself
     await h.until('!speechSynthesis.speaking', 30);
-    await p.evaluate(`rehearsal.ear.say('ready'), rehearsal.run(1500)`);
-    await snap('ready-again', 'You said "ready", without the word "coach" before it.');
+    await p.evaluate(`rehearsal.ear.say('it was in the kitchen drawer last night'), rehearsal.run(4000)`);
+    await p.evaluate(`rehearsal.ear.say('no the other one next to the oven'), rehearsal.run(4000)`);
+    await p.evaluate(`rehearsal.ear.say('go ahead'), rehearsal.run(2500)`);
+    await snap('was-that-for-me', 'You were talking to somebody else in the room, and then said "go ahead".');
   } },
   { name: 'set-moments', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
     const rep = (n) => `document.querySelector('#target .st-n').textContent === '${n}'`;
@@ -472,7 +474,7 @@ async function shoot(cdp, bases, walk, sizeName, out, only) {
     if (long) await save(`${name}.long.png`, { captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.min(tall, height * 6), scale: device.metrics.mobile ? 0.6 : 0.75 } });
     rows.push({ state, size: sizeName, moment, picture: `${name}.png`, ...(long && { long: `${name}.long.png`, screens: Math.round((10 * tall) / height) / 10 }), words: await p.evaluate('looker.lines()'), sizes: await p.evaluate('looker.sizes()'), plain: await p.evaluate(`(${plain})(${device.metrics.mobile})`), said: await p.evaluate('rehearsal.says.slice(-2).map((s) => s.text)') });
   };
-  const h = hands(p, onLaptop);
+  const h = hands(p);
   let why = null;
   try { await walk.go(h, snap, p); } catch (e) { why = `${walk.name} at ${sizeName}: ${e.message}`; }
   const errors = [...p.errors, ...(await p.evaluate('rehearsal.errors').catch(() => []))];

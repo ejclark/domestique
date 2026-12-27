@@ -48,7 +48,7 @@ test('Q: Which sets are open? The last of each lift I know, and only there', () 
 test('Q: Does it ask only there, once, and take my number, or the count on the screen?', async () => {
   const workout = { name: 'S', items: [{ ...bench, sets: 2, open: true }] };
   const go = async (words, n = null) => {
-    const g = gym({ workout, named: true, key: null });
+    const g = gym({ workout, room: true, key: null });
     g.session.countOf = () => n;
     await g.wait(16);
     await g.say('coach ready');

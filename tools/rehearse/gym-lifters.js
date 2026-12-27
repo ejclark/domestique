@@ -10,7 +10,7 @@
  *   getIn: seconds from picking the weight up to the first rep;  rep: seconds a rep, or 'count' to move with the screen's own count
  *   reps(n, k): reps really done of the n asked for, on the k-th set;  left: reps they had in them still
  *   down: seconds from the last rep to "done";  think: seconds before they answer;  tells: they say an odd count with "done"
- *   blind: lifts whose sets they can't see the screen in;  bare: they forget to say "coach"
+ *   blind: lifts whose sets they can't see the screen in
  *   says: { "<k>:set"|"<k>:rest": [[seconds in, words, what it makes true?]] }  a line starting with "!" is not for the coach
  *   away: { k: seconds before they are back };  breaks: { "<k>:set"|"<k>:rest": { at, what: 'sleep'|'offline'|'reload', sec } }
  *   quit: end after this many sets, by voice }
@@ -22,10 +22,10 @@ const PLAIN = { start: usual, setUp: 45, handy: 0, rep: 'count', getIn: 8, reps:
 
 export const LIFTERS = {
   plain: { ...PLAIN, who: 'does everything right' },
-  beginner: { ...PLAIN, who: 'a beginner who reads nothing: goes only by the picture, the big number and the voice, and never says a word it did not teach', start: 'coach, start light', setUp: 80, think: 4, readsNothing: true },
+  beginner: { ...PLAIN, who: 'a beginner who reads nothing: goes only by the picture, the big number and the voice, and never says a word it did not teach', start: 'start light', setUp: 80, think: 4, readsNothing: true },
   talker: { ...PLAIN, who: 'talks over the coach, and to somebody else in the room', think: 0, over: true, says: {
-    '1:rest': [[3, 'coach, two left'], [12, '!no the blue one, it is in the kitchen']], '3:rest': [[1, 'coach, what weight is next'], [30, '!yeah I am nearly done']], '5:rest': [[0.6, 'coach, that was easy']],
-    '7:rest': [[2, 'coach, how long have I got left'], [9, 'coach, two left']], '9:rest': [[14, '!ten more minutes and then we go']], '11:rest': [[1, 'coach, two left']] } },
+    '1:rest': [[3, 'two left'], [12, '!no the blue one, it is in the kitchen']], '3:rest': [[1, 'what weight is next'], [30, '!yeah I am nearly done']], '5:rest': [[0.6, 'that was easy']],
+    '7:rest': [[2, 'how long have I got left'], [9, 'two left']], '9:rest': [[14, '!ten more minutes and then we go']], '11:rest': [[1, 'two left']] } },
   floor: { ...PLAIN, who: 'cannot see the TV while lying down or bent over: hears only', blind: ['bench', 'incline', 'row', 'floor', 'dead bug', 'thrust', 'bridge'], rep: 3, getIn: 14 },
   slow: { ...PLAIN, who: 'takes too long over everything', setUp: 150, handy: 45, rep: 5, getIn: 25, down: 12, think: 9, away: { 6: 400 } },
   early: { ...PLAIN, who: 'stops short of the reps, does not always say so, and ends the workout early', reps: (n, k) => (k % 3 === 1 ? Math.max(1, Math.round(n / 3)) : k % 3 === 2 ? n - 2 : n), left: 0, quit: 9 },
@@ -34,14 +34,14 @@ export const LIFTERS = {
   offline: { ...PLAIN, who: 'the laptop loses the internet in the third set and gets it back nine minutes later', breaks: { '3:set': { at: 20, what: 'offline', sec: 540 } } },
   sleeper: { ...PLAIN, who: 'the laptop sleeps in a rest, again in a set, and the page is opened again near the end', breaks: { '4:rest': { at: 20, what: 'sleep', sec: 180 }, '7:set': { at: 25, what: 'sleep', sec: 420 }, '10:set': { at: 22, what: 'reload' }, '11:rest': { at: 15, what: 'reload' } } },
   notes: { ...PLAIN, who: 'says what to change while lifting, and wants none of it to get in the way', says: {
-    '2:set': [[22, 'coach, feedback the twelve on that screen looked odd', { note: true }]], '1:rest': [[41, 'coach, feedback the last seconds crept up on me', { note: true }]],
-    '4:rest': [[20, 'coach, feedback eight more would have been fine', { note: true }]], '6:set': [[3, 'coach, feedback the drawing faces the wrong way', { note: true }]],
-    '7:rest': [[12, 'coach, feedback so I was thinking', { note: true }], [16, 'the rest is sort of long here', { note: true }], [21.5, 'and it could show me seven things at once', { note: true }], [27, 'or ten I do not know', { note: true }], [33, 'anyway that is the idea', { note: true }]],
-    '9:set': [[30, 'coach, I do not like that picture', { note: true }]], '11:set': [[24, 'coach, take a note the voice is too loud when I lie down', { note: true }]], '12:rest': [[50, 'coach, I have an idea it could dim the lights', { note: true }]] } },
+    '2:set': [[22, 'feedback the twelve on that screen looked odd', { note: true }]], '1:rest': [[41, 'feedback the last seconds crept up on me', { note: true }]],
+    '4:rest': [[20, 'feedback eight more would have been fine', { note: true }]], '6:set': [[3, 'feedback the drawing faces the wrong way', { note: true }]],
+    '7:rest': [[12, 'feedback so I was thinking', { note: true }], [16, 'the rest is sort of long here', { note: true }], [21.5, 'and it could show me seven things at once', { note: true }], [27, 'or ten I do not know', { note: true }], [33, 'anyway that is the idea', { note: true }]],
+    '9:set': [[30, 'I do not like that picture', { note: true }]], '11:set': [[24, 'take a note the voice is too loud when I lie down', { note: true }]], '12:rest': [[50, 'I have an idea it could dim the lights', { note: true }]] } },
   pauser: { ...PLAIN, who: 'pauses by voice at five different moments, a minute each', pauses: { '2:set': 24, '3:rest': 20, '5:rest': 41, '6:set': 4, '10:set': 60 }, away: {} },
   misspeaks: { ...PLAIN, who: 'says a wrong number and puts it right', says: {
-    '1:rest': [[14, 'coach, I got nine'], [20, 'coach, no, I got thirteen']], '5:rest': [[13, 'coach, four left'], [19, 'coach, no, two left']], '6:rest': [[12, 'coach, make it fifty'], [20, 'coach, no, make it fifteen', { hands: 15 }]],
-    '8:rest': [[13, 'coach, got twelve'], [19, 'coach, I mean ten', { reps: 10 }]], '10:rest': [[15, 'coach, I used twenty five'], [23, 'coach, no, I used twenty', { used: 20 }]] } },
+    '1:rest': [[14, 'I got nine'], [20, 'no, I got thirteen']], '5:rest': [[13, 'four left'], [19, 'no, two left']], '6:rest': [[12, 'make it fifty'], [20, 'no, make it fifteen', { hands: 15 }]],
+    '8:rest': [[13, 'got twelve'], [19, 'I mean ten', { reps: 10 }]], '10:rest': [[15, 'I used twenty five'], [23, 'no, I used twenty', { used: 20 }]] } },
 };
 
 /** One of endless ordinary people, the same for the same seed: a body, a pace, and a few things that happen. @param {number} seed */
@@ -54,13 +54,13 @@ export function anyone(seed) {
   const breaks = {};
   const away = {};
   const add = (at, line) => { (says[at] ??= []).push(line); says[at].sort((x, y) => x[0] - y[0]); };
-  const talk = ['coach, what is next', 'coach, how long is left', 'coach, two left', 'coach, that was heavy', 'coach, more time', '!not now I am busy', '!yes ten minutes', 'coach, say that again', 'coach, feedback the seven looked small', 'coach, feedback I would like it darker', 'coach, take a note three was too loud'];
+  const talk = ['what is next', 'how long is left', 'two left', 'that was heavy', 'more time', '!not now I am busy', '!yes ten minutes', 'say that again', 'feedback the seven looked small', 'feedback I would like it darker', 'take a note three was too loud'];
   for (let n = from(3, 9); n; n -= 1) add(`${from(1, 14)}:${rnd() < 0.7 ? 'rest' : 'set'}`, [from(1, 60), one(talk)]);
   if (rnd() < 0.3) away[from(2, 12)] = from(60, 420, 10);
   if (rnd() < 0.3) breaks[`${from(2, 13)}:${rnd() < 0.6 ? 'rest' : 'set'}`] = { at: from(4, 30), what: one(['sleep', 'reload', 'reload']), sec: from(20, 500, 10) };
   const odd = Array.from({ length: 60 }, () => (rnd() < 0.25 ? from(-6, 4) : 0));
   const left = from(0, 4);
-  return { ...PLAIN, who: `anyone, seed ${seed}`, start: one([usual, 'coach, not sure', 'bench thirty', 'rows twenty five and bench forty']), setUp: from(20, 110), handy: from(0, 30), getIn: from(5, 20), rep: rnd() < 0.55 ? 'count' : from(2, 5, 0.5), reps: (n, k) => Math.max(1, n + odd[k % 60]), tells: rnd() < 0.7, left, down: from(2, 10), think: from(1, 9, 0.5), over: rnd() < 0.3, says, breaks, away, ...(rnd() < 0.15 && { quit: from(4, 12) }) };
+  return { ...PLAIN, who: `anyone, seed ${seed}`, start: one([usual, 'not sure', 'bench thirty', 'rows twenty five and bench forty']), setUp: from(20, 110), handy: from(0, 30), getIn: from(5, 20), rep: rnd() < 0.55 ? 'count' : from(2, 5, 0.5), reps: (n, k) => Math.max(1, n + odd[k % 60]), tells: rnd() < 0.7, left, down: from(2, 10), think: from(1, 9, 0.5), over: rnd() < 0.3, says, breaks, away, ...(rnd() < 0.15 && { quit: from(4, 12) }) };
 }
 
 /** Runs in the page as text, so it imports nothing. Turns the clock until something wants the outside (a picture, a break) or it is over. */
@@ -165,24 +165,24 @@ export async function live(o) {
       g.did[id] = r.now();
       g.did[`${id}n`] = n + 1;
       note('LIFTER', `nothing happened, so I say it again${g.gap?.() ? ' (the microphone was between two sessions)' : ''}`);
-      say(/^coach|^!/.test(words2) ? words2 : `coach, ${words2}`, { again: g.gap?.() ? 'gap' : true });
+      say(words2, { again: g.gap?.() ? 'gap' : true });
     };
     const did = g.sets.at(-1);
     /** What I say because of who I am, and what goes wrong in the room. */
     const at = `${g.k}:${screen}`;
-    for (const [i, [sec, words3, makes]] of (p.says[at] ?? []).entries()) once(`x${i}`, sec, () => { say(words3); if (makes?.reps) did.did = makes.reps; if (makes?.used) did.lb = makes.used; if (makes?.hands) g.want = makes.hands; if (makes?.note) g.notes.push({ s: now(), said: words3.replace(/^coach, /, ''), lift: text('exercise') || did?.lift, set: did?.set, screen }); });
+    for (const [i, [sec, words3, makes]] of (p.says[at] ?? []).entries()) once(`x${i}`, sec, () => { say(words3); if (makes?.reps) did.did = makes.reps; if (makes?.used) did.lb = makes.used; if (makes?.hands) g.want = makes.hands; if (makes?.note) g.notes.push({ s: now(), said: words3, lift: text('exercise') || did?.lift, set: did?.set, screen }); });
     if (g.held) { // paused: a minute off, then the same words anyone would use
-      if (g.held.on && r.now() - g.held.at > 60000) { g.held.on = false; g.held.back = r.now(); say('coach, carry on'); note('LIFTER', `back from my pause: the screen was “${g.held.was}” and is “${label() || text('clock')}”`); g.since += r.now() - g.held.at; if (g.first) g.first += r.now() - g.held.at; }
+      if (g.held.on && r.now() - g.held.at > 60000) { g.held.on = false; g.held.back = r.now(); say('carry on'); note('LIFTER', `back from my pause: the screen was “${g.held.was}” and is “${label() || text('clock')}”`); g.since += r.now() - g.held.at; if (g.first) g.first += r.now() - g.held.at; }
       if (g.held.on) continue;
     }
-    if (p.pauses?.[at] && s >= p.pauses[at] && !(window.gymPaused ??= new Set()).has(at)) { window.gymPaused.add(at); g.held = { at: r.now(), on: true, was: label() || text('clock') }; g.pauses += 1; say('coach, pause'); continue; }
+    if (p.pauses?.[at] && s >= p.pauses[at] && !(window.gymPaused ??= new Set()).has(at)) { window.gymPaused.add(at); g.held = { at: r.now(), on: true, was: label() || text('clock') }; g.pauses += 1; say('pause'); continue; }
     const b = p.breaks[at];
     if (b && s >= b.at && !g.broke[at]) { g.broke[at] = true; note('ROOM', b.what === 'sleep' ? `the laptop goes to sleep for ${b.sec} s` : b.what === 'offline' ? `the internet is gone for ${b.sec} s` : 'the page is opened again'); return out({ breaks: b }); }
     if (g.offTill && r.now() > g.offTill) { g.offTill = 0; window.gymOffline = false; note('ROOM', 'the internet is back'); }
 
     if (screen === 'pick') { if (g.k) return out({ over: true, why: 'back on the start page' }); continue; }
     if (screen === 'summary') { if (once('end', 25)) return out({ over: true, why: 'the summary' }); continue; }
-    if (screen === 'still') { g.stood = true; const back = p.away[g.k]; if (back && s > 20) p.away[g.k] = 0; if (s > 20 || !back) tell('on', 20, 'coach, carry on', 'still-go'); continue; }
+    if (screen === 'still') { g.stood = true; const back = p.away[g.k]; if (back && s > 20) p.away[g.k] = 0; if (s > 20 || !back) tell('on', 20, 'carry on', 'still-go'); continue; }
 
     /** Questions, by ear. The newest one not answered yet. */
     const q = r.says.at(-1);
@@ -191,11 +191,11 @@ export async function live(o) {
       const reply = /Anything hurting/.test(q.text) ? 'no' : /usually lift/.test(q.text) ? p.start : /Did you get them all/.test(q.text) ? (did.did >= did.asked ? 'yes' : 'no') : /How many did you get/.test(q.text) ? String(did.did) : /How many more could|were left/.test(q.text) ? `${p.left} left` : /How hard was it/.test(q.text) ? 'seven' : /Anything to change next time/.test(q.text) ? 'no thanks' : null;
       if (reply) { g.answered = q; g.said = { reply, at: r.now(), n: 1, on: shown($('ask-box')) || screen === 'ready' }; say(reply); if (/How many did you get/.test(q.text)) did.told = true; if (/left/.test(reply) || /left/.test(q.text)) did.toldLeft = true; continue; }
     }
-    // before the first set a question that stays up is still waiting: said again, then with the name, then by hand
+    // before the first set a question that stays up is still waiting: said again, twice, then by hand
     if (g.said?.on && screen === 'ready' && r.says.at(-1) === g.answered && !talking && r.now() - g.said.at > 10000 && g.said.n < 4 && !p.deaf) {
       Object.assign(g.said, { at: r.now(), n: g.said.n + 1 });
       const no = [...document.querySelectorAll('#ask-box button')].find((x) => /^(no|not sure)$/i.test(x.textContent.trim()));
-      if (g.said.n < 4) say(g.said.n === 2 ? g.said.reply : `coach, ${g.said.reply.replace(/^coach, /, '')}`, { again: true });
+      if (g.said.n < 4) say(g.said.reply, { again: true });
       else if (no) { note('OOPS', `it did not take my answer three times: I walked over and pressed ${no.textContent.trim()}`, { tap: 'ask' }); g.taps += 1; no.click(); }
       continue;
     }
@@ -204,14 +204,14 @@ export async function live(o) {
       if (shown(no)) once('no', 40, () => { note('OOPS', 'it does not hear me: I walked over and pressed No', { tap: 'ask' }); g.taps += 1; no.click(); });
       const light = [...document.querySelectorAll('#ask-box button, #usual-light')].find((x) => shown(x) && /not sure|start me light/i.test(x.textContent));
       if (light) once('light', 70, () => { note('OOPS', `I walked over and pressed ${light.textContent.trim()}`, { tap: 'usual' }); g.taps += 1; light.click(); });
-      if (!shown(no) && !light) tell('ready', 90, 'coach, ready', 'done');
+      if (!shown(no) && !light) tell('ready', 90, 'ready', 'done');
       continue;
     }
 
     if (screen === 'ready') { // the first lift is on the screen, or a question
       if (shown($('ask-box')) || g.log.some((x) => x.who === 'COACH' && /usually lift/.test(x.what) && !g.log.some((y) => /^SAYS$|OOPS/.test(y.who) && y.s > x.s)) || (r.says.some((x) => /usually lift/.test(x.text)) && !g.log.some((x) => x.who === 'SAYS' && x.what === p.start) && !p.deaf)) continue;
       g.ready = true;
-      tell('ready', p.setUp, 'coach, ready', 'done');
+      tell('ready', p.setUp, 'ready', 'done');
       continue;
     }
     if (screen === 'set') {
@@ -235,13 +235,13 @@ export async function live(o) {
       if (over && g.doneAt == null) { g.doneAt = r.now(); g.secondSide = false; note('LIFTER', `last rep: ${did.did}${did.sides > 1 ? ' a side' : ''} done${did.did !== did.asked ? `, not ${did.asked}` : ''}${/count with me/i.test(v) ? ` (the screen counts ${counted})` : ''}`); }
       if (g.doneAt != null && r.now() - g.doneAt >= p.down * 1000) {
         const odd = p.tells && did.did !== did.asked;
-        tell('done', 0, `${p.bare ? '' : 'coach, '}done${odd ? `, got ${did.did}` : ''}`, 'done');
+        tell('done', 0, `done${odd ? `, got ${did.did}` : ''}`, 'done');
         if (odd) did.told = true;
       }
       continue;
     }
     if (screen === 'rest' || screen === 'checkin') {
-      if (p.quit && g.k >= p.quit) { if (/End the workout here/.test(q?.text ?? '') && q.end) tell('yes', 0, 'yes', 'finish'); else tell('quit', 15, "coach, I'm done for the day", 'finish'); continue; }
+      if (p.quit && g.k >= p.quit) { if (/End the workout here/.test(q?.text ?? '') && q.end) tell('yes', 0, 'yes', 'finish'); else tell('quit', 15, "I'm done for the day", 'finish'); continue; }
       const nextLb = lbs($('next')?.textContent ?? '');
       const nextLift = text('next') || $('next')?.textContent;
       const isNew = /New lift/.test($('next')?.textContent ?? '');
@@ -249,7 +249,7 @@ export async function live(o) {
       if (s >= setUp && !g.ready) { g.ready = true; note('LIFTER', `I am set for ${String(nextLift).replace(/\s+/g, ' ').slice(0, 90)}`); }
       g.hands = g.want ?? nextLb; // what the screen or the coach last said goes on the dumbbells
       const waits = [$('wait'), $('skip'), $('clock')].some((e) => shown(e) && /ready/i.test(e.textContent));
-      if (g.ready && waits) { g.want = null; tell('ready', setUp, 'coach, ready', 'skip'); }
+      if (g.ready && waits) { g.want = null; tell('ready', setUp, 'ready', 'skip'); }
     }
   }
   return out({ over: true, stuck: true, why: "after 75 minutes it was still going" });
