@@ -68,6 +68,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-bar { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: var(--muted); font: 600 16px var(--font-num); }
 .st-time { display: grid; margin: 0; font-variant-numeric: tabular-nums; }
 .st-time b { font: 700 24px/1.1 var(--font-num); letter-spacing: -0.01em; color: var(--strong); }
+@media (orientation: portrait) and (min-width: 400px) { .st-time b { font-size: 23px; white-space: nowrap; } } /* "Done by 10:58" is a figure longer than "Done by 9:58", and stays on one line: on two it took its height from the lifter */
 .st-time span { font: 600 14px/1.3 var(--font-text); }
 .st-time { position: relative; }
 .st-time #progress { position: absolute; top: calc(100% - 1px); left: 0; line-height: 1.1; white-space: nowrap; } /* "2 min behind" comes and goes: it hangs under the time and never pushes it up (9 px, until Dec 26) */
