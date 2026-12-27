@@ -55,7 +55,7 @@ export const liftFrameScenario = {
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
       if (width === 1512) { // the page loads again: the same end, its pictures and its line in it (done-again.js)
-        await p.evaluate(`(() => { const d = JSON.parse(sessionStorage.getItem('${K.liftDone}')); d.log.filter((r) => r.kind === 'work').forEach((r, i) => { r.reps = 13 - i % 4; }); sessionStorage.setItem('${K.liftDone}', JSON.stringify(d)); })()`); // no two sets alike, as real ones are: "13, 12, 11"
+        await p.evaluate(`(() => { const d = JSON.parse(sessionStorage.getItem('${K.liftDone}')); d.log.filter((r) => r.kind === 'work').forEach((r, i) => { r.reps = 13 - i % 4; r.unsure = true; }); sessionStorage.setItem('${K.liftDone}', JSON.stringify(d)); })()`); // no two sets alike, as real ones are, and nobody said how many: "13?, 12?, 11?"
         await p.send('Page.reload'); await new Promise((ok) => setTimeout(ok, 500));
         await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again'); await run(1500);
         const again = await p.evaluate(PLACES);
