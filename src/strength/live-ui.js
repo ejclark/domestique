@@ -344,12 +344,16 @@ function handled(pic, step, kit, from) {
   return pic;
 }
 
+/** Does what they did last time still fit after the weight and the reps, on a laptop's one line of 467 px? Their letters are 10.4 and 8 px wide, measured, and two gaps stand between. */
+const roomForLast = (held, last) => 10.4 * held.length + 8 * last.length + 48 <= 467;
+
 /** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
 export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = gearStep(from, step, kit);
   const { reps, load, tempo } = targetParts(step);
+  words.dataset.tight = String(!roomForLast(underName(step).join(''), last)); // no room beside them on one line: left out there, never cut (lift-rest.css)
   show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
     const none = step.load === 'body';
     const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];

@@ -257,7 +257,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 } }` }));
 if (practice) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
-  tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
+  tag.style.cssText = 'position:fixed;left:50%;top:4px;translate:-50%;z-index:99;margin:0;padding:3px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
   document.body.append(tag);
   document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(:is(#live, #summary):not([hidden])) > #practice { display: none } #summary:not([data-scene="true"]) > #sum-title::before { content: "Practice: nothing is saved"; display: block; font: 600 15px/1.6 var(--font-text); letter-spacing: 0; color: var(--muted) } #summary[data-scene="true"] #sum-at::after { content: "Practice: nothing is saved"; display: block; margin-top: 3px; font: 600 14px/1.2 var(--font-text) }' })); // it would sit on a button there, and on the coach's words at the end
 }
