@@ -1,0 +1,4 @@
+pass  a workout read back on two devices  15700 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":16779,"results":[{"name":"a workout read back on two devices","device":"pixel6","ok":true,"ms":15700,"detail":{"online":917}}]}
+(node:2424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
