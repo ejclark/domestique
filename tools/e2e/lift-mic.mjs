@@ -42,15 +42,16 @@ export async function fresh(p, base) {
   }
 }
 
-export const liftMicScenario = {
-  name: 'the microphone on, off or gone: nothing on the lifting page moves',
+/** Two halves, held in the hand and standing in the room: in one it took up to 179 s and a slow machine cut it off at 280 (run.mjs LONGEST_MS), red with nothing wrong. */
+const onOffGone = (where, sizes) => ({
+  name: `the microphone on, off or gone: nothing on the lifting page moves, ${where}`,
   long: true,
   async run(p, base) {
     const only = (process.env.MIC_SIZES ?? '').split(',').filter(Boolean);
     const bad = []; let flips = 0;
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
-    for (const [size, width, height, mobile] of SIZES.filter(([s]) => !only.length || only.includes(s))) {
+    for (const [size, width, height, mobile] of sizes.filter(([s]) => !only.length || only.includes(s))) {
       const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
@@ -104,7 +105,8 @@ export const liftMicScenario = {
     if (bad.length) throw new Error(`${flips} flips. ${bad.join('\n')}`);
     return { flips };
   },
-};
+});
+export const liftMicScenarios = [onOffGone('on a phone', SIZES.filter((s) => s[3])), onOffGone('on a laptop and a TV', SIZES.filter((s) => !s[3]))];
 
 /** "You want to stop now and send your notes": from a set and from a rest, by tap, to the report on the clipboard. Eric, Dec 26: he thought he had to skip to the end. */
 export const liftStopScenario = {
