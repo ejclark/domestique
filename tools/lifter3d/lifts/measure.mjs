@@ -13,6 +13,7 @@ import { add, sub, mul, dot, len, unit, turn, qmul, about, between, clamp } from
 import { BENCH, pads } from '../../../src/lifter3d/bench.js';
 import { loadLifts, FILES } from '../../../src/lifter3d/lifts/index.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
+import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
 import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
@@ -168,7 +169,7 @@ void SOLE; void FILES;
 
 if (process.argv[1]?.endsWith('lifts/measure.mjs')) {
   const args = process.argv.slice(2), opt = (n) => args.includes(n), plot = args.indexOf('--plot'), ids = args.filter((a, i) => !a.startsWith('--') && (plot < 0 || i !== plot + 1));
-  const lifts = await loadLifts(ids.length ? ids : undefined); let fails = 0;
+  const all = await loadLifts(ids.length ? ids : undefined), lifts = Object.fromEntries(Object.entries(all).map(([id, l]) => [id, onLegPiece(l)])); let fails = 0; // as the screen draws them
   for (const id of ids.length ? ids : FILES) {
     const r = report(lifts[id]); fails += r.sheet.length + r.body.length;
     if (opt('--json')) { const { track, ...rest } = r; console.log(JSON.stringify(rest)); void track; continue; }

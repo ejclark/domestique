@@ -14,7 +14,7 @@ export default {
   hold: { grip: 'in' },
   checks: [
     { at: 0, measure: 'heelUp', min: -8, max: -2, aim: -2.7, side: 'near', guards: 'muscle', part: 'calf',
-      fault: 'the heel starts and ends on the floor, so the calf never gets stretched', why: 'The stretched half of this lift built the most calf by far. From flat upward, which is all a flat floor gives you, built the least. A plate is about 1.3 inches (3 units) high: roughly half the trial\'s stretch, by our sum. A stair gives more.',
+      fault: 'the heel starts and ends on the floor, so the calf never gets stretched', why: 'The stretched half of this lift built the most calf by far. From flat upward, which is all a flat floor gives you, built the least. A plate is about 1.3 inches (3 units) high. With the shin leaning forward over the foot the ankle still bends about as far as in the trial, by our sum. A stair gives more room.',
       backing: 'growth', src: ['calf-range-trial', 'calf-standing-seated', 'ace-heel-raise', 'plate-edge-maker', 'plate-edge-log'] },
     { at: 1, measure: 'heelUp', min: 8, max: 14, aim: 11, side: 'near', guards: 'muscle', part: 'calf',
       fault: 'stopping low', why: 'As high as you can onto the ball of the foot is a full rep.',

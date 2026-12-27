@@ -10,7 +10,7 @@
  */
 import { filmFor as plainFilm } from '../film.js';
 import { liftName } from '../buddy-words.js';
-import { ON, askedFor, lessonFor } from './index.js';
+import { FELT, ON, TEACHES, askedFor, daysWith, lessonFor } from './index.js';
 import { lessonFilm, lessonFor as filmFor } from './film.js';
 import { FeltAsk } from './felt.js';
 import { landMs } from '../land.js';
@@ -114,7 +114,8 @@ export class Lessons {
 
   setOver(step) {
     const { session: s } = this;
-    if (step.kind !== 'work' || !this.seen.has(step.ex) || !this.of(step.ex)?.lesson || s.steps.slice(s.i + 1).some((x) => x.ex === step.ex)) return;
+    const asked = FELT.includes(step.ex) ? daysWith(step.ex, this.sessions).length < TEACHES : this.seen.has(step.ex) && this.of(step.ex)?.lesson;
+    if (step.kind !== 'work' || !asked || s.steps.slice(s.i + 1).some((x) => x.ex === step.ex)) return;
     if (this.asks && letGoBy(this.storage)) return; // the last one went by: once a day is enough
     this.due = { ex: step.ex, at: this.now() };
   }

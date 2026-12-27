@@ -19,6 +19,8 @@ const lever = (which, { off, down }, face) => (s) => {
   const r = [k[0] + d[0] * down + n[0] * off, k[1] + d[1] * down + n[1] * off], v = [r[0] - LEG.pivot[0], r[1] - LEG.pivot[1]], swing = deg(Math.atan2(v[1], v[0])) - LEG[which].at, at = { [which]: clamp(Math.hypot(...v), ...ROOM[which]) }, p = legAt(swing < -90 ? swing + 360 : swing, at);
   return { swing: swing < -90 ? swing + 360 : swing, ...at, points: [p.ext, p.curl, p.horn].flatMap((q) => [[...q, 0.27], [...q, -0.27]]) };
 };
+/** How hard the plates pull, 0..1: how far out from the axle they hang, for a weight only pulls straight down. */
+const pull = (which, on) => (s) => { const { swing } = lever(which, on, 1)(s); return clamp((legAt(swing).horn[0] - LEG.pivot[0]) / LEG.horn.far); };
 /** The hips' height at which the skin of these bones just sinks into the slope. x is what the knees leave them. */
 function rest(body, name, make, bones, sunk) {
   const seen = found.get(body) ?? found.set(body, {}).get(body); if (seen[name] !== undefined) return seen[name]; const skin = skinOf(body, bones); let h = 0.72;
@@ -46,8 +48,8 @@ function lying(k, push, h0, breath, wrong = 0) {
   return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 12 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
 }
 const EXTENSION = { wrong: 'He comes up off the seat and rocks back to swing the weight.', bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
-  track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body, wrong }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body, wrong) };
+  work: pull('ext', FRONT), track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body, wrong }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body, wrong) };
 const CURL = { wrong: 'His hips lift off the pad.', bench: LEG_BENCH, faces: 'foot', gear: [{ kind: 'legs', side: 10, at: lever('curl', CALF, 1) }, { kind: 'toes' }], hands: undefined,
-  track: (s) => [...legAt(lever('curl', CALF, 1)(s).swing).curl, 0], pose: (k, { push, breath, body, wrong }) => lying(k, push, rest(body, 'curl', (h) => lying(0, 0, h, 1), /spine|root|pelvis|upperleg/, 0.026), breath, wrong) };
+  work: pull('curl', CALF), track: (s) => [...legAt(lever('curl', CALF, 1)(s).swing).curl, 0], pose: (k, { push, breath, body, wrong }) => lying(k, push, rest(body, 'curl', (h) => lying(0, 0, h, 1), /spine|root|pelvis|upperleg/, 0.026), breath, wrong) };
 const NEW = { 'leg-extension': EXTENSION, 'leg-curl': CURL };
 export const onLegPiece = (lift) => (NEW[lift?.id] ? { ...lift, ...NEW[lift.id] } : lift);

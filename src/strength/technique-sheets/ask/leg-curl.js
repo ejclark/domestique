@@ -43,7 +43,7 @@ export default {
       src: ['ace-leg-curl', 'maeo-seated-curl'] },
   ],
   map: {
-    main: ['hamstrings'], helpers: ['calves'], steady: ['glutes', 'core', 'lower-back'], src: ['maeo-seated-curl', 'leg-curl-ankle'],
+    main: ['hamstrings'], helpers: [], steady: ['glutes', 'core', 'lower-back', 'calves'], src: ['maeo-seated-curl', 'leg-curl-ankle'],
     load: [
       { part: 'hamstrings', when: 'bottom', how: 'The muscle is at its longest here and, with hanging plates, the pull is strongest. Our own reading of the lever.', src: [] },
       { part: 'back of the knee', when: 'bottom', how: 'The weight pulls the knee straight. Keep a tiny bend.', src: ['nasm-leg-curl', 'leg-extension-course'] },
