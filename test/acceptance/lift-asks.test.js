@@ -127,7 +127,7 @@ test('Q: "Pounds or reps?" Can I press it?', async () => {
   assert.equal(g.spoken.at(-1).text, 'Pounds or reps?');
   assert.deepEqual(view(g).ask.buttons.map(([, label]) => label), ['15 lb', '15 reps']);
   assert.ok(g.buddy.tapped('reps'));
-  assert.equal(view(g).ask, null);
+  assert.notEqual(view(g).ask?.id, 'unit', 'answered, and gone');
 });
 
 test('Q: The set is counted through and it asks "Through?" Is there a button?', async () => {

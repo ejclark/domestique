@@ -55,8 +55,13 @@ test('Q: I press Back in a rest. Is my set still there, and can I get back in?',
   back();
   forward();
   assert.deepEqual([location.hash, seen()], ['#workout', ['live']], 'Forward goes back in too');
+  pass(1);
   $('leave').click(); await later(mock);
-  assert.deepEqual([location.hash, seen()], ['', ['pick']], 'and the arrow on the screen is the same step');
+  assert.deepEqual([location.hash, seen(), lift().session.log.length], ['#workout', ['live'], JSON.parse(log).length - 1], 'the arrow on the screen takes back the last thing I did');
+  pass(1);
+  $('finish').click();
+  $('sure-out').click(); await later(mock);
+  assert.deepEqual([location.hash, seen()], ['', ['pick']], 'and End workout has a way out that ends nothing');
 });
 
 test('Q: And in the middle of a set, for two minutes?', async () => {

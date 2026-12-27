@@ -11,7 +11,7 @@ The need it answers: "structure in what lifts to do, how many reps". The
 start screen is today first (the owner: a wall of text doesn't help, visuals
 first), and on a laptop (1512 by 860, cast to a TV) it needs no scrolling (`lift-start.css`): what today is, how long and
 when it would be over, what to get out (`gearOut`), Start, whether the gym buddy will listen; beside it every lift of the
-day as a tile: the lifter, sets x reps, the weight as a picture. One line over them says how a pair runs. Until the first
+day as a tile: the lifter, the short name, the weight as a picture (tap it for a step lighter or heavier, `tile-weight.js`), sets x reps small. One line over them says how a pair runs. Until the first
 workout two rows by Start show the gear and a workout that plays by itself. With nothing left to do today it says "Done"
 or "Rest day", what was done, and what comes next, on every split. Under it rows: progress, the week, the plan settings
 and the body map; below those what is read once. A phone held upright has the same order in one column.
@@ -137,11 +137,13 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   alone (`frame.js`): under the name, or beside it with all the height for a squat and a curl. `in3d.js` reads it and frames him in it, near and cut at the thighs where only
   his arms work (`cutAt`); the room behind stays.
 - **In a set** the lift's name is small and quiet over the reps. The seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
-- **The end** (`finish/scene-end.js`): his side is given to the day's lifts in pictures, done or skipped (`finish/recap.js`, the tiles of the day's own list, `lift-tile.js`; every screen size), "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
+- **The end** (`finish/scene-end.js`): his side is given to the day's lifts in pictures, done or skipped (`finish/recap.js`, the tiles of the day's own list, `lift-tile.js`; every screen size): picture and name, a word only when there is news, the rest on a tap; three fifths of a big screen, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
   less), what is next, a tap away in the same pictures, how hard it was. The climb and each lift are under it, behind "Details". The coach asks how hard it was first,
   and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
 - **"Don't count this workout"** (`not-counted.js`) stands small in the corner where "End workout" was. Pressed, how hard it was and "Each lift" go, and the goodbye names what comes next now.
   `tools/e2e/lift-end.mjs` reads every word on the finish for cut edges and overlaps, on days 1, 25 and 61, and holds the button in view, over nothing and far from Done.
+- **Stopped with lifts left** (`visits.js`, ADR 0109): "Done for now", how many are left and "open today" or "through tomorrow", and the tiles say how many sets each still has. The start screen opens on the same tiles with
+  "Carry on" and "Later", whichever way the page is opened (`tools/e2e/lift-visits.mjs`); the next go is an ordinary workout of what is left, saved with `partOf`.
 - Phones keep the layout below.
 
 ### The rest, moment by moment
@@ -160,7 +162,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - **Next set's weight** (`next-load.js`): once the reps left are answered, the other weights ("Too heavy?" a step
   down, "Too easy?" a step up where the program allows it), each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
   the tank. Not for legs, bands or the leg attachment. Missing the low end picks the lighter one by itself.
-- **How to do it** and **Skip this lift** (two taps; Undo brings the lift back) sit on every set, and on a rest once the reps left are answered.
+- **How to do it** and **Skip this lift** (two taps; Back brings the lift back) sit on every set, and on a rest once the reps left are answered.
 - **No filler**: every spoken line is a fact or an instruction for the next thing to do, or it isn't said (first dry run, Dec 24, 2026; it had been a push, `drill.js`).
 
 ### The gym buddy (ADR 0038)
@@ -176,8 +178,10 @@ rest once there's breath. Talk over it any time.
   after the buddy said it is taken for the speaker, not the lifter.
 - **No name first, on the laptop too** (ADR 0100): its microphone hears calls, the TV and the coach's own voice, so each line is weighed by its words, the
   moment and the other talk in the room; alone in the room a question is just answered; in doubt it asks "Was that for me?". "Coach" in front settles it. `node tools/rehearse/room.mjs --runs 160` scores it in 15 s.
-- **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
-- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and End workout (it asks once, over the whole screen) all
+- **"Note"** (or "feedback ...") stops the clock and keeps every word until "done"; then the workout goes on (`note.js`). The summary (and later the start screen) has Copy report.
+- **"Back"** undoes the last thing, as often as wanted (`step-back.js`); **"wait"** gives more time; **"ready"** goes on. ADR 0108.
+- **The microphone shows what it heard** (`mic-look.js`): bars move with any voice, a tick for a line it took, an amber ? for one it left alone.
+- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest and End workout (it asks once, over the whole screen) all
   still work by hand.
 
 ### Knowing the limits (ADR 0081)

@@ -31,7 +31,7 @@ const ROUGH = {
   5: { set: { say: 'got seven' }, rest: { quiet: true, say: [[16, 'that was too heavy']] } },
   6: { set: { sec: 5 }, rest: { say: [[9, '!not now, I am lifting, ask me in half an hour']] } },
   7: { rest: { away: 300 } },
-  8: { set: { sec: 18 }, rest: { tap: [[5, 'undo']] } },
+  8: { set: { sec: 18 }, rest: { tap: [[5, 'leave']] } },
   9: { rest: { say: [[8, 'how do I set the bench']] } },
   10: { rest: { quiet: true, say: [[16, 'that was too light']] } },
   11: { set: { mid: "what's next" } },
@@ -113,7 +113,7 @@ async function onward({ plan: first, follow }) {
       continue;
     }
     const o = plan[w.sets]?.rest ?? {};
-    for (const [at, id] of o.tap ?? []) slip(`tap${at}`, at, () => { if ($(id).checkVisibility()) { tap(id); if (id === 'undo') { w.sets -= 1; plan[w.sets + 1] = {}; } } });
+    for (const [at, id] of o.tap ?? []) slip(`tap${at}`, at, () => { if ($(id).checkVisibility()) { tap(id); if (id === 'leave') { w.sets -= 1; plan[w.sets + 1] = {}; } } });
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }

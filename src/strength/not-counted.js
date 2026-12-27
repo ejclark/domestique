@@ -45,7 +45,7 @@ export async function setNotCounted({ storage, rows, store, log }, id, on, now =
         if (on && d.watched?.at === id) d.watched = null;
         if (!on && row.watched) d.watched ??= row.watched;
       }); // and the page's own copy is read again
-      if (store.sessions.some((s) => s.at === id) === on) return false; // no room for the list: the next open settles it
+      if (store.data.sessions.some((s) => s.at === id) === on) return false; // no room for the list: the next open settles it
     }
     log?.markNotCounted(id, row.end ?? id, on);
     return true;
@@ -57,7 +57,7 @@ export async function setNotCounted({ storage, rows, store, log }, id, on, now =
 /** The page closed between a lift's mark and the list: the list follows as the page opens. @returns {Promise<boolean>} whether anything changed */
 export async function finishLeaving(storage, rows, store) {
   try {
-    const all = (await rows.readable()).rows, late = all.filter((r) => r.discarded && store.sessions.some((s) => s.at === r.id));
+    const all = (await rows.readable()).rows, late = all.filter((r) => r.discarded && store.data.sessions.some((s) => s.at === r.id));
     for (const r of late) settleLift(storage, r, all);
     if (late.length) store.edit(() => {});
     return late.length > 0;

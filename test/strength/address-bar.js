@@ -85,4 +85,4 @@ export const forward = () => step(1);
 export function type_(hash) { enter(hash || '?', null); note(); fire('hashchange'); }
 export const depth = () => at;
 /** Which screen is seen: the ids of the page's screens that show. */
-export const seen = () => ['pick', 'live', 'summary', 'week-panel', 'settings-panel', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'position'].filter((id) => !byId[id].hidden);
+export const seen = () => ['pick', 'live', 'summary', 'week-panel', 'settings-panel', 'usual', 'body', 'tech', 'gear', 'progress-sheet'].filter((id) => !byId[id].hidden);

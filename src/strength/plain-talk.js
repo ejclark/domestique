@@ -194,6 +194,8 @@ export function meantFor(said0, at) {
   const text = said0.replace(/\bwraps\b/gi, 'reps').replace(/\b(the|that|this|my) sat\b/gi, '$1 set'); // as recognisers write them
   const t = normal(text);
   const n = wordsOf(t).length;
+  const word = parseHeard(text);
+  if (at === 'paused' ? word?.type === 'words' : ['back', 'words'].includes(word?.type)) return { ...word, plain: true }; // the words the screen teaches, whole: before anything longer they may be a piece of
   const plain = GYM.test(t);
   if (/\bdid it at\b/.test(t)) return null; // that is a time
   const said = plainTalk(text, at);

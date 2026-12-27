@@ -2,7 +2,7 @@
  * Looking at the 3D lifter from any side, on the page: the words for it, the hand on his picture, and when the chalk beside him is drawn.
  * The camera itself is ../lifter3d/around.js; the count, the clock and the lesson never hear of any of this.
  *
- *   viewIn(text)       "side view", "from the front", "zoom in", "back" -> the name of a view, or null
+ *   viewIn(text)       "side view", "from the front", "zoom in" -> the name of a view, or null. "Back" is heard as any other "back": a turned lifter goes back first (buddy-commands.js)
  *   drawsNow(o)        may the chalk be there now? While they learn and while they rest; wiped before a set gets hard
  *   wireLook(o)        a finger, a mouse or a wheel on his picture, and a small button for each view beside it
  */
@@ -22,7 +22,6 @@ const VIEWS = [
   ['right', /^((rotate|spin|turn|around|round)( (it|him))?( (to the )?right| (a )?round| around)?|(rotate|spin)( (it|him))?)$/],
   ['left', /^(rotate|spin|turn)( (it|him))? (to the )?left$|^(rotate|spin) (it |him )?the other way$/],
   ['home', /^((normal|usual|regular|default|original|first|old|start(ing)?) (view|angle|camera)|reset( the)?( (view|camera|angle|picture))?|back to (the )?(normal|usual|regular|default|original|first|old)( (view|angle|camera))?|(view|camera) back)$/],
-  ['back', /^back$/],
 ];
 /** Words that turn into a view only with something said in front of them: "turn right" is one, "right" is an answer. */
 const TURNS = /^(?:ok |okay |now |and |please |can you |could you )*(?:turn|move|go|rotate|spin)(?: (?:it|him|the camera))?(?: to the)? (left|right)$/;
@@ -33,7 +32,7 @@ export function viewIn(t) {
   let s = t; while (TAIL.test(s)) s = s.replace(TAIL, '');
   const whole = VIEWS.find(([, r]) => r.test(s)); if (whole) return whole[0];
   if (s.split(' ').length > 9) return null;
-  while (LEAD.test(s)) { s = s.replace(LEAD, ''); const v = VIEWS.find(([name, r]) => name !== 'back' && r.test(s)); if (v) return v[0]; }
+  while (LEAD.test(s)) { s = s.replace(LEAD, ''); const v = VIEWS.find(([, r]) => r.test(s)); if (v) return v[0]; }
   return null;
 }
 

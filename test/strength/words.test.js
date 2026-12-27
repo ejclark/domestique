@@ -38,13 +38,13 @@ test('every session event the page plays has a line or a sound', () => {
   assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');
   assert.equal(speechFor({ type: 'set-long', step }).chime, 'heads');
   assert.equal(speechFor({ type: 'go' }).say, 'Go.');
-  assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Stop with 0 or 1 left/);
+  assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Leave 0 or 1 in the tank/);
   assert.equal(speechFor({ type: 'nope' }), null);
 });
 
 test('P-41: how close to stop is said once a lift, and again only when it is closer than ever (direct and dry, Dec 24)', () => {
-  assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 left.');
-  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Stop with 0 or 1 left.');
+  assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
+  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Leave 0 or 1 in the tank.');
   assert.equal(speechFor({ type: 'go', step: { ...step, rir: [1, 3] } }).say, 'Go.');
   assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 2], assume: true } }).say, 'Go.', 'where they always stop');
   assert.equal(speechFor({ type: 'go', step: { kind: 'warmup', reps: 10 } }).say, 'Go.');

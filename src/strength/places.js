@@ -9,20 +9,16 @@
  * Where there is no address bar (tests), the same steps are kept in a list.
  */
 import { moveFor } from './technique.js';
-import { teaches } from './position.js';
 
-/** Each place but the start screen (no hash), a lift's how-to (#how-goblet-squat) and the practice of its position (#position-split-squat). */
+/** Each place but the start screen (no hash) and a lift's how-to (#how-goblet-squat). */
 export const PLACES = ['plan', 'workout', 'demo', 'done', 'week', 'settings', 'usual', 'progress', 'measure', 'body', 'gear'];
 const HOW = 'how-';
 export const howHash = (id) => `#${HOW}${id}`;
-const POSITION = 'position-';
-export const positionHash = (id) => `#${POSITION}${id}`;
 
 /** The place an address names; the start screen for one that was made up or is no longer there. @param {string} hash @returns {{name: string, lift: string|null}} */
 export function placeOf(hash) {
   const key = String(hash ?? '').replace(/^#/, '');
   if (key.startsWith(HOW) && /^[a-z0-9-]+$/.test(key) && moveFor(key.slice(HOW.length))?.cards) return { name: 'how', lift: key.slice(HOW.length) };
-  if (key.startsWith(POSITION) && teaches(key.slice(POSITION.length))) return { name: 'position', lift: key.slice(POSITION.length) };
   return { name: PLACES.includes(key) ? key : 'start', lift: null };
 }
 
