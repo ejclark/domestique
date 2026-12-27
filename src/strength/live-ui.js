@@ -319,7 +319,7 @@ function benchKid(bench) {
   const seat = /seat .*(?=\.$)/i.exec(bench.say)?.[0].toLowerCase();
   const seen = el('span', 'st-bench', el('b', '', 'Bench'), pic, ...(seat ? [el('span', '', seat)] : []));
   seen.setAttribute('aria-hidden', 'true');
-  const short = Object.assign(el('span', 'st-bench-say', bench.say.toLowerCase().replace(/ to /g, ' ').replace(/\. /g, ', ').replace(/\.$/, '')), { ariaHidden: 'true' }); // "bench flat", "back 30, seat 10": beside the reps, where the page is wide (lift-rest.css)
+  const short = Object.assign(el('span', 'st-bench-say', bench.say.toLowerCase().replace(/ to /g, ' ').replace(/\. /g, ', ').replace(/\.$/, '')), { ariaHidden: 'true' }); short.dataset.flat = String(!bench.back && !bench.seat); // "bench flat", "back 30, seat 10": beside the reps, where the page is wide (lift-rest.css)
   return [seen, short, el('span', 'st-off', ` ${bench.say} `)];
 }
 

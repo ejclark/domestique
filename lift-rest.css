@@ -47,8 +47,9 @@
   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) .st-load-mark > svg, #live#live .st-load-mark::before, #live#live .st-load-mark[data-note="each hand"]::after { display: none; }
   #live#live .st-bench { display: none; }
   #live#live:is([data-screen="rest"], [data-screen="ready"]) .st-bench-say { display: block; order: 3; }
-  #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; }
+  #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; margin-left: -24px; } /* the row before it ends in a gap of its own */
   #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
+  #live#live .st-bench-say[data-flat="true"] { font: 700 22.5px/38px var(--font-text); } /* as the rest of its line; an angle and a seat take more room */
   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
   #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-say) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
 
@@ -56,10 +57,10 @@
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) { display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 0; height: 0; padding-top: 5px; }
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell { display: block; line-height: 27px; }
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { font-size: 20px; line-height: 27px; } /* clear of the dumbbell at the top of a curl */
-  #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin-top: 59px; line-height: 27px; }
+  #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin: 59px 0 0; font: 700 20px/27px var(--font-text); }
 
   /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */
-  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 29px; width: 433px; max-width: none; height: auto; margin: 34px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 27px; width: 433px; max-width: none; height: auto; margin: 22px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
