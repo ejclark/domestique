@@ -35,6 +35,11 @@ test('Q: "Do I have to tell it every lift?" The near ones follow, small muscles 
   assert.equal(plan('u4b', { usual: said({ row: 40 }) })['cs-row'].weight, 40);
 });
 
+test('Q: "I press 35s. Why is a lift I have never done handed to me at more than the lightest?" The kickback that comes in at the swap starts light', () => {
+  const late = plan('u4b', { usual: said({ 'db-bench': 35 }), startAt: NOW - 37 * DAY, planAt: NOW - 37 * DAY });
+  assert.equal(late.kickback?.weight, 5);
+});
+
 test('Q: "The easy day kept rows and curls light on purpose." It still does: only their own number moves them, and stays lighter', () => {
   assert.equal(plan(EASY, { usual: said({ 'db-bench': 35 }) }).row.weight, 15);
   const own = plan(EASY, { usual: said({ row: 40, curl: 25 }) });

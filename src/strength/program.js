@@ -61,7 +61,7 @@ export const DAYS = {
     S('goblet-squat', 3, 10, 15, 25), S('seated-ohp', 3, 8, 12, 15),
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
-  // Four short days (about 35 minutes each): chest and arms first. Each is named for what is lifted most; its first word is all the week strip has room for.
+  // Four short days (30 to 60 minutes each, the owner's range; made-up lifters hear 23 to 45): chest and arms first. Each is named for what is lifted most; its first word is all the week strip has room for.
   // brisk: a small lift done alone rests a minute between its sets (planner.js). Curls and rows are palms facing or palms up. A pair
   // never moves the bench: flat all of the bench day and the hips day, two notches along the way on the incline day, the leg attachment on the thigh day only.
   u4a: { id: 'u4a', name: 'Bench and rows', focus: 'Chest, back, arms', brisk: true, items: [
@@ -192,8 +192,11 @@ const rotationStart = (ex, block, kit) => {
 
 /** For a lift not done yet, the lift whose real weight says most about it: the same movement, the same dumbbells. */
 const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench': 'incline-press', 'hammer-curl': 'curl', curl: 'hammer-curl', 'cs-row': 'row', row: 'cs-row', 'reverse-lunge': 'split-squat', 'sl-rdl': 'rdl', 'db-squat': 'goblet-squat', 'goblet-squat': 'db-squat' };
-/** Further off, a smaller muscle or a harder balance: a told weight moves these too, never past MOST. */
-const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', kickback: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'db-squat': 'split-squat', 'ez-curl': 'curl' };
+/**
+ * Further off, a smaller muscle or a harder balance: a told weight moves these too, never past MOST. No kickback: a press says little about it,
+ * and it starts at the lightest dumbbell, from where its first set finds the weight the same day.
+ */
+const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'db-squat': 'split-squat', 'ez-curl': 'curl' };
 /** The lifts worth asking about before the first workout (usual-ui.js): each says something about others. */
 export const ASKED = ['db-bench', 'incline-press', 'row', 'curl', 'split-squat', 'rdl'];
 /** The program's own start for each lift. */
