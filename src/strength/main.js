@@ -386,6 +386,7 @@ function toStart(more) {
     if (!more) globalThis.scrollTo?.(0, 0);
   }
   $('pick').hidden = false;
+  drawDoneBy(); // it isn't kept while another screen covers it: the day may be another one by now
   if (run) drawStill(null);
   drawOpen();
 }

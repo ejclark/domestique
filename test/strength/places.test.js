@@ -95,6 +95,20 @@ test('Q: Can I end up with two workouts?', async () => {
   assert.deepEqual([location.hash, seen(), saved().length], ['#done', ['summary'], 2]);
 });
 
+test('Q: Done lifting, back on the first screen: is "done by" about the workout it shows now?', async () => {
+  phone();
+  await open(mock);
+  $('easy-row').click();
+  oneSet();
+  $('finish').click(); $('sure-go').click();
+  assert.equal(location.hash, '#done');
+  $('again').click(); await later(mock);
+  assert.deepEqual(seen(), ['pick']);
+  const says = $('done-by').textContent;
+  await refresh(mock);
+  assert.equal(says, $('done-by').textContent, 'as a fresh look at the page has it');
+});
+
 test('Q: I refresh in a rest, in a set, and on the summary. Am I where I was?', async () => {
   phone();
   await open(mock);
