@@ -49,6 +49,7 @@ It also hears your calls, the TV and whoever is with you. When it can't tell who
 Pain or feeling faint counts at any moment. The **M** key turns the microphone off and on, and the buttons always work.
 
 ## Good to know
+- The Mac stays awake by itself while this runs, also with the screen shared. Control and C lets it sleep again. Closing the lid still puts it to sleep.
 - It needs Git and Node 18 or newer. Nothing is installed.
 - A change pushed to this branch comes in by itself, on the start screen: a workout ends on the version it began with. In a practice run it comes in at your next rest.
 - A change to the looks alone comes in at a rest of a real workout too. **Old look back**, or the **O** key, undoes it; if it hides the clock or a button, it undoes itself.
