@@ -222,7 +222,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     lifts[id].use(false); if (kept.on) turnTo(kept.on, kept.weight, kept.small); ({ on, weight, small, was, last, frame, fade } = kept); again();
   };
   /** Where he and his weight go in a whole rep of the lift that is on, from where the camera is now: points along his limbs, shares of the picture. */
-  const reach = () => (on && last ? [0, 0.5, 1].flatMap((k) => limbsOf(held(lifts[on], k, null)).flatMap(([a, b]) => [0, 0.25, 0.5, 0.75, 1].map((u) => stage.project(a.map((v, i) => mix(v, b[i], u)))))) : []);
+  const reach = () => (on && last ? [0, 0.5, 1].flatMap((k) => limbsOf(held(lifts[on], k, null)).map(stage.project)) : []);
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**

@@ -248,7 +248,7 @@ export function spotNow(name) {
 /** The lift he is doing in the picture that is up. */
 export const liftNow = () => live?.at()?.ex ?? null;
 /** Where he goes in a whole rep, on the window, px (../lifter3d/live.js reach); none with no 3D. */
-export function reachNow() { if (!canTurn() || !live.reach) return []; const b = canvas.getBoundingClientRect(); return live.reach().map(([u, v]) => [b.left + (shot?.mirrored ? 1 - u : u) * b.width, b.top + v * b.height]); }
+export function reachNow() { if (!canTurn() || !live.reach) return []; const b = canvas.getBoundingClientRect(); try { return live.reach().map(([u, v]) => [b.left + (shot?.mirrored ? 1 - u : u) * b.width, b.top + v * b.height]); } catch { return []; } } // a place for buttons is never worth his picture
 /** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
 export const goesRound = (ex) => Boolean(live?.opens(ex));
 /** Is he on his way for this lift? Then the flat figure isn't shown first, only to be swapped for him. */
