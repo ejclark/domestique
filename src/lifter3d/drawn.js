@@ -15,6 +15,7 @@
  *       pace   as broad as it goes slowly there: drawn as he moves, so slow and thick are seen together and nobody has to be told (Eric, Dec 27)
  *       ticks  where it starts and stops, each only while it is there: { of: 'front' } the front end of the weight, { of: 'path' } the line's own ends; way: how the tick lies.
  *              hand: { of, long }: the start tick runs on up to that hand on the bench, if it stands under it: from the wrist no further than `long`, a hand
+ *       level  { of, off, half }: a level line where that joint stops at the end of the rep, there only near the end of the first two reps
  *       drop   { to, within, say }: at the bottom a plumb line on down to that joint, and the words, if the joint is no further than `within` metres from it, else neither
  *   { gap: { under, say } }      the room between a joint and the floor, at the end of the rep
  *   { drops: { from: [a, b], say } }  from the front: the width between two joints, dropped straight down to the floor; the words once. It stays on to the end of the rep when he is turned
@@ -56,18 +57,19 @@ const tick = (p, way, half, wide, o) => line(some(10, (u) => add(p, mul(way, mix
 const fade = (x, on, by) => clamp(x + (on ? by : -by) / 220);
 
 /** The way something goes. The way back runs a finger's width beside the way out, so both can be seen: broad where he works, thin where he lets it down slowly. */
-function trail({ of, off, over, head: arrow, back: returns, pace, ticks, drop }, { at: place, speed }) {
+function trail({ of, off, over, head: arrow, back: returns, pace, ticks, level, drop }, { at: place, speed }) {
   const wide = pace && widths(speed), broad = (k) => { const n = clamp(k) * 40, i = Math.min(39, Math.floor(n)); return mix(wide[i], wide[i + 1], n - i); };
   const pts = some(40, (k) => add(place(of, k), off)), flat = unit(off), beside = pts.map((p, i) => add(p, mul(unit(cross(sub(pts[Math.min(i + 1, 40)], pts[Math.max(i - 1, 0)]), flat)), -0.03)));
   const cut = (list, k) => { const n = k * 40, i = Math.floor(n); return [...list.slice(0, i + 1), ...(i < 40 ? [add(list[i], mul(sub(list[i + 1], list[i]), n - i))] : [])]; };
   const stops = ticks && [0, 1].map((k) => add(ticks.of === 'path' ? pts[k * 40] : place(ticks.of, k), ticks.off ?? [0, 0, 0]));
   const palm = ticks?.hand && place(ticks.hand.of, 0), ahead = palm && (stops[0][0] - palm[0]) * Math.sign(ticks.off[0]), under = palm && ahead >= 0 && ahead <= ticks.hand.long;
   const mark = (i, o) => (i === 0 && under ? line(some(16, (u) => [stops[0][0], mix(stops[0][1] - 0.085, palm[1] - 0.03, u), stops[0][2]]), pressed(CHALK.tick, 0.08, 0.08), o) : tick(stops[i], ticks.way, ticks.half ?? 0.085, CHALK.tick, o));
+  const roof = level && add(place(level.of, 1), level.off);
   const foot = drop && place(drop.to, 1), end = pts[40], true_ = drop && Math.abs(foot[0] - end[0]) <= drop.within, low = drop && [end[0], foot[1], end[2]], word = drop && [end[0], 0.004, end[2]];
-  let out = 0, home = 1, reps = 0, was = null, tip = 0, near = [0, 0], down = 0;
+  let out = 0, home = 1, reps = 0, was = null, tip = 0, near = [0, 0], down = 0, high = 0;
   return {
     keep: () => (true_ ? [low, [word[0], -0.1, word[2]]] : []),
-    clear() { out = 0; home = 1; reps = 0; was = null; tip = 0; near = [0, 0]; down = 0; },
+    clear() { out = 0; home = 1; reps = 0; was = null; tip = 0; near = [0, 0]; down = 0; high = 0; },
     draw({ k, back, by }, o) {
       if (was && was.back && !back) reps += 1; was = { back };
       if (back) home = Math.min(home, k); else out = Math.max(out, k);
@@ -77,6 +79,7 @@ function trail({ of, off, over, head: arrow, back: returns, pace, ticks, drop },
       if (tip && arrow) list.push(...head(pts, 0.085 * tip, CHALK.pull * 0.8, o * (back ? LEFT + 0.25 : 1), flat));
       if (returns && home < 0.98) { const b = cut([...beside].reverse(), 1 - home); list.push(line(b, CHALK.back, (u) => o * (reps ? fresh(u * (1 - home), 1 - k, back) : back ? 1 : LEFT))); }
       if (stops) { near = near.map((x, i) => fade(x, Math.abs(k - i) < 0.14, by)); near.forEach((x, i) => x > 0.02 && list.push(mark(i, o * x))); }
+      if (roof) { high = fade(high, reps < 2 && k > 0.8, by); if (high > 0.02) list.push(tick(roof, [1, 0, 0], level.half, CHALK.tick, o * high)); }
       if (true_) { down = fade(down, k > 0.9, by * 0.6); if (down > 0.02) list.push(line(some(12, (u) => [end[0], mix(end[1], low[1], u * down), end[2]]), pressed(CHALK.drop, 0.05, 0.05), o)); }
       return { strokes: over ? list.map((s) => ({ ...s, over })) : list, say: true_ && down > 0.02 ? { at: word, text: drop.say, show: o * smooth(0.5, 1, down), under: true } : null };
     },
@@ -115,7 +118,7 @@ const KINDS = { trail, gap, drops };
 
 /** What there is to draw on each lift, in the words told at the top. */
 export const MARKS = {
-  row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } } } }] },
+  row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.045, 0.053, 0], half: 0.12 } } }] },
   'split-squat': {
     side: [{ trail: { of: 'R.hip', off: [0, 0, 0], over: true, ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
     front: [{ drops: { from: ['L.hip', 'R.hip'], say: 'feet under hips' } }],
