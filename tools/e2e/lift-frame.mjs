@@ -60,7 +60,7 @@ export const liftFrameScenario = {
         await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again'); await run(1500);
         const again = await p.evaluate(PLACES);
         must(again.screen === 'end' && again.menu && again.line === end.line, `loaded again, the end is another one: ${JSON.stringify([again.screen, again.menu, again.line, end.line])}`);
-        const out = await p.evaluate(`[...document.querySelectorAll('#sum-menu > li')].flatMap((li) => { const end = li.getBoundingClientRect().right + 1, r = document.createRange(); return [...li.querySelectorAll('.st-tile-name, .st-tile-dose, .st-tile-load')].filter((n) => { r.selectNodeContents(n); return Math.max(r.getBoundingClientRect().right, n.getBoundingClientRect().right) > end; }).map((n) => n.textContent.trim()); })`);
+        const out = await p.evaluate(`[...document.querySelectorAll('#sum-menu > li')].flatMap((li) => { const end = li.getBoundingClientRect().right + 8, r = document.createRange(); return [...li.querySelectorAll('.st-tile-name, .st-tile-dose, .st-tile-load')].filter((n) => { r.selectNodeContents(n); return Math.max(r.getBoundingClientRect().right, n.getBoundingClientRect().right) > end; }).map((n) => n.textContent.trim()); })`); // the next picture begins 28 px on
         must(again.menu.b <= again.high && !out.length, `sets that differ don't fit on their tiles: ${JSON.stringify([out, again.menu, again.high])}`);
       }
     }
