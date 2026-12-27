@@ -122,7 +122,7 @@ index a35e4caf..c3e086ca 100644
    .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { grid-area: line; display: grid; justify-items: start; gap: 3px; align-self: start; margin: 22px 0 0; height: 0; }
    .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row > .st-ask-did { margin: 0; font-size: 18px; }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index d39dccaf..97bf764d 100644
+index d39dccaf..9af01c99 100644
 --- a/src/lifter3d/live.js
 +++ b/src/lifter3d/live.js
 @@ -17,7 +17,7 @@ import { liftFor } from './lift.js';
@@ -134,7 +134,12 @@ index d39dccaf..97bf764d 100644
  import { along, drawStop, TURNS } from './tour-marks.js';
  import { clamp, mix } from './maths.js';
  
-@@ -71,7 +71,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -66,12 +66,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
+   stage.set({ bells: 'dial' });
+   for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
+-  const arm = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of his shoulder, on the body at rest
+   let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
    /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
    const seat = (id, place, { width: w, height: h, room }) => {
      const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
@@ -143,7 +148,7 @@ index d39dccaf..97bf764d 100644
      l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
    };
    /** The lift's second at an end of its rep. */
-@@ -89,9 +89,9 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -89,9 +88,9 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const held = (l, k, b) => { l.poses ??= new Map(); const key = `${k}|${b}`; if (!l.poses.has(key)) l.poses.set(key, l.solved(secondAt(k, false, l.clock, l.own), 0, bladesOf(l, b))); return l.poses.get(key); };
    const bladesOf = (l, b) => (l.sets && b != null ? { back: mix(LOOSE.back, SET.back, b), up: mix(LOOSE.up, SET.up, b) } : undefined);
    /** What must be in the picture of a step of the rounds: him wherever he goes while the camera has that place. */
@@ -155,7 +160,7 @@ index d39dccaf..97bf764d 100644
    const turnTo = (ex, lb, fixed) => {
      if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
      if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
-@@ -102,10 +102,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -102,10 +101,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const show = (want, { width, height, room }) => {
      const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
      const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
@@ -165,11 +170,11 @@ index d39dccaf..97bf764d 100644
 -    const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
 -    stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
 +    const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
-+    const hurts = (stop?.sore && m.drift) || (r?.drift && partsOf(on)[r.step]?.sore && r.drift) || 0; stage.mark(hurts > 0.4 ? { sore: { at: SORE, show: clamp(hurts * 1.5 - 0.4) } } : {});
++    stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
      stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
      draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
    };
-@@ -130,7 +130,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -130,7 +129,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
     * between two steps. @returns {{at: number[], guide: number[][][], line: number[][][], fan: number[][]|null, label: {at: number[], text: string}|null, grow: string}|null}
     */
    const light = () => {
@@ -178,8 +183,21 @@ index d39dccaf..97bf764d 100644
      const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
      return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
    };
+diff --git a/src/lifter3d/marks.js b/src/lifter3d/marks.js
+index e5fc6b35..597680f9 100644
+--- a/src/lifter3d/marks.js
++++ b/src/lifter3d/marks.js
+@@ -14,7 +14,7 @@ export function drawMark(x, W, H, project, mark, line, show, body = [], { stay =
+   for (const { pts, tone } of mark?.fills ?? []) { x.save(); x.globalAlpha = 0.42 * show; x.fillStyle = TONE[tone]; x.beginPath(); pts.map(on).forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.fill(); x.restore(); }
+   if (mark?.faint) { x.save(); x.globalAlpha = 0.5 * show; x.strokeStyle = '#dfe7f5'; for (const [a, b] of mark.faint) stroke(on(a), on(b), 2.5); x.restore(); }
+   for (const [a, b] of mark?.bright ?? []) stroke(on(a), on(b), 6);
+-  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.globalAlpha *= 0.26; x.fill(); x.globalAlpha = Math.min(show * 1.6, 1); }
++  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.lineWidth = 4 * k; x.stroke(); } // the angle as a line: a filled one would color the body under it
+   for (const [a, b] of mark?.lines ?? []) stroke(on(a), on(b), 5);
+   x.setLineDash([0.1, 14 * k]); for (const [a, b] of mark?.holds ?? []) stroke(on(a), on(b), 7); x.setLineDash([]); // round dots
+   if (mark?.edges?.length) { x.save(); x.strokeStyle = TONE.bad; x.setLineDash([16 * k, 13 * k]); for (const [a, b] of mark.edges) stroke(on(a), on(b), 6); x.restore(); } // dashes: where too far begins to be seen without the red
 diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
-index 88ce9d3c..2a9a38fd 100644
+index 88ce9d3c..9460197d 100644
 --- a/src/lifter3d/rounds.js
 +++ b/src/lifter3d/rounds.js
 @@ -4,6 +4,9 @@
@@ -207,7 +225,7 @@ index 88ce9d3c..2a9a38fd 100644
 +const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')]] });
 +/** Where the upper arm hangs, and where it has gone. */
 +const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
-+const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold', sore: true });
++const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold' });
 +/** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
 +export const AVOID = {
 +  'db-bench': wide(68),
@@ -309,10 +327,43 @@ index 88ce9d3c..2a9a38fd 100644
      },
    };
  }
+diff --git a/src/lifter3d/tour-marks.js b/src/lifter3d/tour-marks.js
+index 00df95cf..e070a23a 100644
+--- a/src/lifter3d/tour-marks.js
++++ b/src/lifter3d/tour-marks.js
+@@ -37,8 +37,8 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
+ export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, by = cross, limbs = null, font, sides }) {
+   if (show < 0.01) return;
+   const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
+-  // the line is there from the first moment to the last; only its good range and the red beyond it, never the small signs (one layer first)
+-  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], edges: [], signs: [] }, null, show);
++  // the line is there from the first moment to the last, and a red one where too far begins; never the small signs (one layer first), and nothing filled in: no color lands on his body
++  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], fills: [], edges: bad ? mark?.edges ?? [] : [], signs: [] }, null, show);
+   x.save(); x.globalAlpha = show * clamp((drift - TURNS) * 4); x.lineCap = 'round';
+   if (x.globalAlpha > 0.01) for (const p of cross) { const [a, b] = on(p), r = 26 * k; for (const [c, w] of [['#04070e', 21], ['#f2f7ff', 15], [BAD, 10]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.moveTo(a - r, b - r); x.lineTo(a + r, b + r); x.moveTo(a + r, b - r); x.lineTo(a - r, b + r); x.stroke(); } }
+   const word = bad ? wrong : `✓ ${ok}`.trim(), size = 34 * k, o = show * (wrong ? wordAt(drift) : 1);
 diff --git a/src/lifter3d/tour.js b/src/lifter3d/tour.js
-index fdc75a97..48ad9f05 100644
+index fdc75a97..92321351 100644
 --- a/src/lifter3d/tour.js
 +++ b/src/lifter3d/tour.js
+@@ -10,7 +10,7 @@
+  *
+  * A stop: { at: which end of the rep he stands still at, 0 its start or 1 its far end, view: { round, up } (swing.js), near(good, all) -> the points to fill the picture with, when it is not all of him (all: round him, right and wrong),
+  *   step: the words beside the picture, mark(good, now, gear) -> what to draw (spots.js), good: him doing it right, now: as he is in the picture, gear: what he holds or works,
+- *   moves: the mark follows him as he drifts, sore: his shoulder shows it, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
++ *   moves: the mark follows him as he drifts, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
+  */
+ import { SIDES, sign } from './rig.js';
+ import { clamp, mix, add, sub, mul, dot, unit } from './maths.js';
+@@ -81,7 +81,7 @@ const onHips = (good) => [good.joints.crown, add(good.joints.L.knee, [0, 0.12, 0
+ const onNeck = (good) => [add(good.joints.crown, [0, 0.12, 0]), add(good.joints.hips, [0, 0.2, 0]), ...SIDES.map((d) => good.joints[d].elbow)];
+ const onShins = (good) => SIDES.flatMap((d) => { const { knee, ankle } = good.joints[d]; return [knee, ankle, add(ankle, [0, -0.1, 0]), add(ankle, mul(facingOf(good).ahead, 0.2)), add(ankle, mul(unit(sub(ankle, knee)), 0.2))]; });
+ 
+-const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true, sore: true };
++const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true };
+ const finish = { at: 0, view: { round: 0, up: 4 }, step: 'Finish over your shoulders', mark: overShoulders };
+ const curl = { home: { round: 65, up: 3 }, stops: [
+   { at: 0, view: { round: 2, up: 3 }, step: 'Arms hang straight down', mark: hang },
 @@ -174,21 +174,22 @@ const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
   * The lesson as a clock, or null for a lift without one.
   * @param {string} ex @param {{room?: number, brief?: number, one?: boolean, cut?: number}} [o] room: the most seconds it may take; one: only the step that matters most;
@@ -451,6 +502,40 @@ index d29017b1..27c5c352 100644
    ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
    ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
    ['options', /^((show |open |close )?(the )?options|close)$/],
+diff --git a/src/strength/lesson/film.js b/src/strength/lesson/film.js
+index eb2b7b49..163d097d 100644
+--- a/src/strength/lesson/film.js
++++ b/src/strength/lesson/film.js
+@@ -8,7 +8,7 @@
+  *     pose(t)  { from, to, u }: what the body does at t, each end a card's name or how far through the rep, for whoever draws it
+  *
+  * Nothing is drawn here. The wrong moment is the lift's own Don't card (moves/), blended to and from the rep the way a way in is
+- * (getin.js): no muscle lights up in it, and a small red spot marks the joint it puts at risk. Never a whole wrong rep.
++ * (getin.js): no muscle lights up in it, and a cross marks where. No color lands on the body. Never a whole wrong rep.
+  */
+ import { cardSvg, repBox, repPhase, jointsOf, poseOf, viewOf, toCard, toSvg, PIC } from '../card.js';
+ import { partPoint, lerp2 } from '../figure.js';
+@@ -71,9 +71,9 @@ function withMistake(move) {
+ const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
+ /** One mark over the picture. */
+ const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
+-/** Where it goes wrong with no joint at risk: a cross, since red is only for a joint. An edge of the page's own colour parts it from the body. */
++/** Where it goes wrong: a cross, in the body's own light (Eric, Dec 26: no color on him). An edge of the page's own colour parts it from the body. */
+ const CROSS = 6;
+-const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
++export const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
+ /** The whole picture, fainter, but its card: the page hides that by its place, first in the picture. */
+ const faint = (svg, o) => svg.replace(/^(<svg[^>]*>(?:<rect[^>]*\/>)?)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
+ /** How far out from the middle of the trunk the low back's spot sits, in half trunks. */
+@@ -145,7 +145,7 @@ export function lessonFilm(lesson, { lead = false, from = null, down = 0, cut =
+     if (o <= 0.02) return svg;
+     const dim = faint(svg, 1 - (1 - FAINT) * o);
+     const mark = spot(wayFrame(bad, x).j, risk ?? eye); // no ring here: it means "like this", and readers copied what wore it
+-    return risk ? marked(dim, { ...mark, r: 5.5, c: 'risk', o }) : crossed(dim, mark.at, o);
++    return crossed(dim, mark.at, o);
+   };
+   return {
+     ex, lesson, sec, says, at: rep, rep: repSec(ex), over: intro?.over,
 diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
 index b30af285..2a7395e5 100644
 --- a/src/strength/live-ui.js
@@ -709,10 +794,10 @@ index 2142b631..f1394847 100644
    clearInterval(run.timer);
 diff --git a/src/strength/part-film.js b/src/strength/part-film.js
 new file mode 100644
-index 00000000..50463913
+index 00000000..e95da5e2
 --- /dev/null
 +++ b/src/strength/part-film.js
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,92 @@
 +/**
 + * A lift's steps as the walk-through's controls (Eric, Dec 26: "the ability to see and target the individual steps ... or what to avoid"): tap a step, or name it, and the
 + * film goes there, plays it, and carries on from there. After the steps stands the one mistake to avoid. The rest's clock knows nothing of it.
@@ -727,7 +812,7 @@ index 00000000..50463913
 +import { roundsNow, lessonOf } from './in3d.js';
 +import { filmRounds, jumped } from './rounds-film.js';
 +import { filmOf } from './film.js';
-+import { lessonFilm, wrongAt } from './lesson/film.js';
++import { lessonFilm, wrongAt, crossed } from './lesson/film.js';
 +import { LESSONS } from './lesson/lines.js';
 +import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
 +import { teachingFor } from './teaching/index.js';
@@ -775,10 +860,14 @@ index 00000000..50463913
 +  };
 +}
 +
++/** The card's own amber mark on the body becomes the cross that every mistake has. */
++const WARN = /<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*--warn[^>]*\/>/g;
++const crossedCard = (svg) => [...svg.matchAll(WARN)].reduce((all, [, x, y]) => crossed(all, [Number(x), Number(y)], 1), svg.replace(WARN, ''));
++
 +/** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
 +function cardFilm(ex) {
 +  const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
-+  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box }) };
++  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? crossedCard : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
 +}
 +
 +function wrongFilm(ex, avoid) {
@@ -802,7 +891,7 @@ index 00000000..50463913
 +  return fromHere({ ...place(filmOf(ex, { lead: true, teach: 'all', begin: k })), part: () => n }, 0, n, ex); // how to get into it is seen on the way in
 +}
 diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
-index b8c504ff..fc98a0b9 100644
+index b8c504ff..22667eab 100644
 --- a/src/strength/rest-wire.js
 +++ b/src/strength/rest-wire.js
 @@ -8,6 +8,8 @@
@@ -833,17 +922,22 @@ index b8c504ff..fc98a0b9 100644
      return (page = { box, steps, unit, bar: rect($('rest-line')) });
    };
    const clear = () => { if (was === '') return; was = ''; x?.clearRect(0, 0, canvas.width, canvas.height); };
-@@ -59,12 +61,20 @@ export function restWire(canvas) {
+@@ -59,12 +61,22 @@ export function restWire(canvas) {
      x.globalAlpha = 0.6; x.fillStyle = `rgb(${quiet})`; for (const e of ends) { x.beginPath(); x.arc(left, e, 3.2 * unit, 0, 7); x.fill(); }
      x.globalAlpha = 1;
      if (step < 0 || !steps[step]) return;
 +    color = step === AVOID ? red : pink; // the mistake is never in the technique's own light
++    const plain = step === AVOID; // red is a line and a cross: no glow, nothing filled in, so none of it lands on his skin
      const { u, whole, there } = moment, rest = whole - u, power = 1 - ease((TIMES.leave - rest) / TIMES.leave), on = ([a, b]) => [a - box.left, b - box.top];
      const spot = light ? on(light.at) : null, way = wayOf({ bar: from, left, gutter, base: base(step), end: steps[step].r + 4 * unit, spot, unit }), land = spot ? ease((u - TIMES.land) / 0.35) : 0;
-     const shine = { color, power, width: 2.3 * unit };
+-    const shine = { color, power, width: 2.3 * unit };
++    const shine = { color, power, width: 2.3 * unit, ...(plain && { bare: Infinity }) };
      if (light && land > 0.01) draws(light, { on, unit, power, land, o: ease((u - TIMES.draw) / 0.9) * (light.grow === 'hold' ? ease((there - 0.05) / 0.7) : 1), shine });
-     drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: 1 - ease((u - 0.95) / 0.4) });
-     if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit });
+-    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: 1 - ease((u - 0.95) / 0.4) });
+-    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit });
++    const last = plain && spot ? way.length - way.pts.reduce((far, p, i, all) => (i && Math.abs(p[1] - base(step)) < 1 ? way.lengthTo(i) : far), 0) : 0; // from the words' line on it may lie over him
++    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: plain ? 0 : 1 - ease((u - 0.95) / 0.4), bare: last });
++    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit, bare: plain });
 +    if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
 +  }
 +  /** Over the spot, once it is wrong there: never the color alone. */
@@ -854,6 +948,18 @@ index b8c504ff..fc98a0b9 100644
    }
    /** What the light draws once it is there. */
    function draws({ guide, line, fan, label }, { on, unit, power, land, o, shine }) {
+@@ -73,9 +85,9 @@ export function restWire(canvas) {
+     for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
+     x.setLineDash([]); x.globalAlpha = 1;
+     if (o > 0.01) {
+-      if (fan) { x.fillStyle = `rgba(${r},${g},${b},${0.24 * o * power})`; x.beginPath(); fan.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); drawWire(x, route(fan.slice(1).map(on), 1), { ...shine, power: power * o }); }
++      if (fan && color === red) drawWire(x, route([...fan, fan[0]].map(on), 1), { ...shine, power: power * o }); else if (fan) { x.fillStyle = `rgba(${r},${g},${b},${0.24 * o * power})`; x.beginPath(); fan.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); drawWire(x, route(fan.slice(1).map(on), 1), { ...shine, power: power * o }); }
+       for (const l of line) { const w = route(l.map(on), 1); if (w.length > 1) drawWire(x, w, { ...shine, width: 3.2 * unit, to: w.length * o }); }
+-      if (line.length && o > 0.6 && !fan) glow(x, on(line[0].at(-1)), 30 * unit, color, 0.3 * ease((o - 0.6) / 0.4) * power);
++      if (line.length && o > 0.6 && !fan && color !== red) glow(x, on(line[0].at(-1)), 30 * unit, color, 0.3 * ease((o - 0.6) / 0.4) * power);
+       if (label) { const [a, c] = on(label.at); x.globalAlpha = ease((o - 0.6) / 0.4) * power; x.font = `700 ${26 * unit}px ${getComputedStyle(live).getPropertyValue('--font-num') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5.4 * unit; x.strokeStyle = `rgb(${night})`; x.strokeText(label.text, a, c); x.fillStyle = `rgb(${ink})`; x.fillText(label.text, a, c); }
+     }
+     x.restore();
 diff --git a/src/strength/rounds-film.js b/src/strength/rounds-film.js
 index 2d72b81b..7084bbfe 100644
 --- a/src/strength/rounds-film.js
@@ -1034,6 +1140,60 @@ index b11627ba..637caf87 100644
        w.after?.(in3d);
        every = in3d ? FPS_3D_MS : FPS_MS;
        if (in3d) { was = ''; mine.raf = raf(frame); return; }
+diff --git a/src/wire.js b/src/wire.js
+index 9f920840..d23e33be 100644
+--- a/src/wire.js
++++ b/src/wire.js
+@@ -2,8 +2,8 @@
+  * The wire: one live line from where something is known to what it is about. It knows nothing of lifts or rests: points in, light out.
+  *   route(points, r)  a line through the points, its corners rounded by r. @returns {{at(s), length, pts}}
+  *   drawRail(x, route, o)  the way it can go, asleep
+- *   drawWire(x, route, { from, to, color, power, width })  the live stretch, from and to in px along it
+- *   drawLanding(x, [px, py], { color, power, ring })  where it arrives: the light it throws and the ring that closes on the spot
++ *   drawWire(x, route, { from, to, color, power, width, bare })  the live stretch, from and to in px along it; bare: the last px of the way with no glow round them
++ *   drawLanding(x, [px, py], { color, power, ring, bare })  where it arrives: the light it throws (bare: none) and the ring that closes on the spot
+  */
+ export function route(points, r = 16) {
+   const pts = [];
+@@ -19,7 +19,7 @@ export function route(points, r = 16) {
+   const length = far.at(-1);
+   const at = (s) => { const v = Math.max(0, Math.min(length, s)); let i = 1; while (i < far.length - 1 && far[i] < v) i++; const u = (v - far[i - 1]) / (far[i] - far[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; };
+   const cut = (a, b) => [at(a), ...pts.filter((_, i) => far[i] > a && far[i] < b), at(b)];
+-  return { pts, length, at, cut };
++  return { pts, length, at, cut, lengthTo: (i) => far[i] };
+ }
+ const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a))})`;
+ const line = (x, pts, style, w) => { x.strokeStyle = style; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); };
+@@ -32,12 +32,14 @@ export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 }
+   x.restore();
+ }
+ /** Light that falls off like light: a wide faint one, a near one, the body, the hot core. The head runs a little ahead, brighter. */
+-export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0 } = {}) {
++export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0, bare = 0 } = {}) {
+   if (to - from < 1 || power < 0.01) return;
+   const pts = way.cut(from, to), hot = color.map((c) => c + (255 - c) * 0.72);
+   x.save(); x.lineCap = x.lineJoin = 'round';
+   x.globalCompositeOperation = 'lighter';
+-  for (const [w, a] of [[width * 7, 0.035], [width * 4.4, 0.055], [width * 2.6, 0.12]]) line(x, pts, rgba(color, a * power), w);
++  const lit = bare ? Math.min(to, way.length - bare) : to; if (bare) x.lineCap = 'butt';
++  if (lit - from > 1) for (const [w, a] of [[width * 7, 0.035], [width * 4.4, 0.055], [width * 2.6, 0.12]]) line(x, bare ? way.cut(from, lit) : pts, rgba(color, a * power), w);
++  x.lineCap = 'round';
+   x.globalCompositeOperation = 'source-over';
+   line(x, pts, rgba(color.map((c) => c * 0.86), power), width);
+   line(x, pts, rgba(hot, 0.85 * power), width * 0.36);
+@@ -54,10 +56,10 @@ export function glow(x, [px, py], r, color, a) {
+   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+ }
+ /** ring: 1 wide open and unseen .. 0 closed on the spot. */
+-export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13 } = {}) {
++export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13, bare = false } = {}) {
+   if (power < 0.01) return;
+   const hot = color.map((c) => c + (255 - c) * 0.8);
+-  x.save(); x.globalCompositeOperation = 'lighter'; glow(x, p, 120, color, 0.3 * power);
++  x.save(); x.globalCompositeOperation = 'lighter'; if (!bare) glow(x, p, 120, color, 0.3 * power);
+   if (ring > 0.01) { x.strokeStyle = rgba(color, 0.9 * (1 - ring) * power); x.lineWidth = 3; x.beginPath(); x.arc(...p, r + 46 * ring, 0, 7); x.stroke(); }
+   x.globalCompositeOperation = 'source-over';
+   x.fillStyle = `rgba(4,8,20,${0.9 * power})`; x.beginPath(); x.arc(...p, r + 3, 0, 7); x.fill();
 diff --git a/strength-set.css b/strength-set.css
 index 00e04804..0be35146 100644
 --- a/strength-set.css
@@ -1220,10 +1380,10 @@ index 6944d3c5..8ddec844 100644
 +});
 diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
 new file mode 100644
-index 00000000..62bd17eb
+index 00000000..4bb9e84a
 --- /dev/null
 +++ b/test/acceptance/tap-a-step.test.js
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,106 @@
 +/**
 + * The steps are the control (Eric, Dec 26: "having the ability to see and target the individual steps would be adequate to advance the video as needed ... the handful of
 + * sections of the lift technique and or what to avoid"). Tap a step, or name it: the walk goes there, plays it, and carries on. No other button, no other page.
@@ -1316,6 +1476,42 @@ index 00000000..62bd17eb
 +  $('skip').click(); await advance(500);
 +  assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
 +});
++
++test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the cross and the words: on every lift no color lands on the body itself', async () => {
++  for (const ex of LIFTS) {
++    const f = partFilm(ex, AVOID_AT, { room: 50, ask: FLAT }); let crosses = 0;
++    for (let t = 0; t < f.sec; t += 0.1) { const svg = f.svg(t); assert.doesNotMatch(svg, /var\(--bad/, `${ex} at ${t.toFixed(1)}`); assert.doesNotMatch(svg, /<circle[^>]*--warn/, ex); if ((svg.match(/<polyline[^>]*--bg[^>]*stroke-width="7"/g) ?? []).length >= 2) crosses += 1; }
++    assert.ok(crosses, ex);
++  }
++  const from = (f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8');
++  assert.doesNotMatch(from('lifter3d/live'), /sore/, 'the 3D lifter has no red spot'); assert.match(from('lifter3d/tour-marks'), /fills: \[\]/, 'nor a red patch over him');
++  // the light itself: with the mistake on, nothing is filled and nothing glows where it lies over him
++  const { drawWire, drawLanding, route } = await import('../../src/wire.js'); const drawn = [];
++  const pen = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
++  drawWire(pen, route([[0, 0], [100, 0]]), { color: [255, 0, 0], bare: Infinity }); assert.ok(!drawn.includes('lighter')); drawLanding(pen, [5, 5], { color: [255, 0, 0], bare: true }); assert.ok(!drawn.includes('glow'));
++});
+diff --git a/test/strength/lesson.test.js b/test/strength/lesson.test.js
+index 894c0d13..cb987972 100644
+--- a/test/strength/lesson.test.js
++++ b/test/strength/lesson.test.js
+@@ -88,15 +88,14 @@ test('Five cues, word for word: the ones the readers read', () => {
+   assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Hips back, stop before back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
+ });
+ 
+-test('red is one small spot on the joint at risk, only in the mistake; a ring only ever means "like this"', () => {
++test('no color lands on the body, right or wrong: the mistake has a cross; a ring only ever means "like this"', () => {
+   for (const ex of ON) {
+     const film = lessonFilm(mainLesson(ex));
+     for (let t = 0; t < film.sec + 4; t += 0.1) {
+       const svg = film.svg(t);
+       const tone = film.line(t)?.tone ?? null;
+       const red = (svg.match(/var\(--bad/g) ?? []).length;
+-      if (tone === 'right' || tone === 'why') assert.equal(red, 0, `${ex} at ${t.toFixed(1)}`);
+-      if (tone === 'wrong') assert.ok(red <= (mainLesson(ex).risk ? 1 : 0), `${ex}: ${red} red marks`);
++      assert.equal(red, 0, `${ex} at ${t.toFixed(1)}`);
+       if (tone === 'wrong') assert.doesNotMatch(svg.slice(svg.lastIndexOf('</g>')), /fill="none" stroke="var\(--(mark-)?cyan/, `${ex}: a ring in the mistake`);
+     }
+     if (!mainLesson(ex).wrong) continue;
 diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
 index 767700b5..7b21a082 100644
 --- a/tools/critic/rest.mjs
