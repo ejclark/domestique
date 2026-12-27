@@ -800,7 +800,9 @@ function roundsOn(sec) {
   run.lessons.move({ film, t }, run.film.t - t); // seen to its end: it counts as a lesson
 }
 /** Does the sheet have the rest in its one layout now (lift-rest.css): the clock counts to the end in its own place, and nothing comes or goes? */
-const oneLayout = () => globalThis.getComputedStyle?.($('live')).getPropertyValue?.('--one-layout').trim() === '1';
+const oneLayout = () => (inOne ??= globalThis.getComputedStyle?.($('live')).getPropertyValue?.('--one-layout').trim() === '1');
+let inOne = null; // asked four times a second, and each time the page would work out its styles for it: again only when the window has another shape
+globalThis.addEventListener?.('resize', () => { inOne = null; });
 let wire = null;
 /** The light from the bar to the joint, after the figure is drawn: only where the sheet has a place for it. */
 function drawWireNow(v, seen) {

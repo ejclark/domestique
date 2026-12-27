@@ -237,7 +237,7 @@ const NAME_LETTERS = 15;
 /** Long for one line there: a size smaller (strength-set.css). */
 const isLong = (name) => String(name.length > NAME_LETTERS);
 /** How many letters it has, without its note: on a laptop's rest it gets as large as they allow (lift-rest.css). */
-const letters = (host, name) => host.setAttribute?.('style', `--n: ${name.replace(/ \(.*/, '').length}`);
+const letters = (host, name) => { const n = `--n: ${name.replace(/ \(.*/, '').length}`; if (host.getAttribute?.('style') !== n) host.setAttribute?.('style', n); };
 
 /** The lift's name; a note in brackets ("bench attachment") is part of it, but small. */
 export function drawName(host, name) {
