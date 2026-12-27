@@ -30,10 +30,11 @@ export const rideBarScenario = {
     /** A finger down on a button, optionally sliding somewhere else, then up. */
     const press = async (id, ms, slide) => {
       const from = await at(id);
-      await touch('touchStart', [from]);
-      if (slide) { await wait(150); await touch('touchMove', [slide]); }
+      // sent without waiting for the page's answer: on a busy machine that took most of a second, and a brush became a real hold
+      const sent = [touch('touchStart', [from])];
+      if (slide) { await wait(150); sent.push(touch('touchMove', [slide])); }
       await wait(ms);
-      await touch('touchEnd', []);
+      await Promise.all([...sent, touch('touchEnd', [])]);
       await wait(60);
     };
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
