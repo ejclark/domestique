@@ -4,6 +4,7 @@
  * it for a few lifts on every change; for all of them:
  *   node tools/look/ask.mjs run tools/lifter3d/film.mjs "{out}/a.png" "/tools/lifter3d/swing.html?lift=curl" "import('/tools/lifter3d/skin-page.js').then((m)=>m.skins(m.EVERY))" 0 0 24 480 480
  */
+import { HemisphereLight } from '/src/lifter3d/vendor/three.js';
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { camera } from '/src/lifter3d/swing.js';
 import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';
@@ -12,7 +13,7 @@ import { liftFor } from '/src/lifter3d/lift.js';
 
 export const EVERY = Object.keys(SPOTS);
 /** Differences in color, as the eye counts them (CIELAB, 1 is just seen side by side). load: at rest against the hardest moment; parts: face, arms, chest and legs in even light; views: one lift's picture against the others. */
-export const MOST = { load: 2, spots: 5, parts: 9, views: 9 };
+export const MOST = { load: 2, spots: 5, parts: 5, views: 9 };
 
 const SIZE = 420, PARTS = { face: [255, 0, 0], arms: [0, 255, 0], trunk: [0, 0, 255], legs: [255, 255, 0] };
 const lab = (r, g, b) => {
@@ -30,7 +31,7 @@ async function skinOf(id, body) {
   const shot = (load) => { stage.draw(solved, cam, { load, held: lift.held }); x.drawImage(gl, 0, 0, SIZE, SIZE); return x.getImageData(0, 0, SIZE, SIZE).data; };
   const lit = shot(1);
   // even light from everywhere: what is left is the color of his skin itself
-  for (const l of stage.lights) { if (l.isHemisphereLight) { l.color.set(0xffffff); l.groundColor.set(0xffffff); } else l.color.set(0x000000); }
+  for (const l of stage.lights) l.visible = false; stage.scene.add(new HemisphereLight(0xffffff, 0xffffff, 3));
   const rest = shot(0), hard = shot(1);
   // the same picture once more, with each part of his bare skin in a color of its own: which dot is what. Hair, brows, eyes and lips are not skin here.
   const m = stage.lifter.material, own = m.onBeforeCompile; m.toneMapped = false; m.customProgramCacheKey = () => 'parts'; m.needsUpdate = true;
