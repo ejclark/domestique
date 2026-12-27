@@ -1,0 +1,13 @@
+caught: a quiet strap leaves its last number up. hr shows 121, and the sensor has sent nothing for 9 s
+caught: an answer the coach talks over is gone (Dec 24). he said "should I ease off a little now" and for 32 s nothing answered it (asked Claude 1 times, ok); it said: Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds. / Go. 190 to 210 watts. / Are you on the trainer, or out on the road?
+caught: Resume starts the workout over (Dec 22). the workout is gone from the screen
+caught: a ride that is not written down, and no word of it (Dec 24). for 41 s nothing of the ride could be written to the phone, and the screen doesn't say so
+caught: an answer the voice never got out is gone (Dec 24). he said "how's my power" and for 32 s nothing answered it (asked Claude 0 times); it said: nothing
+caught: an impossible reading is shown as his (Dec 24). power shows 2699
+caught: Save does nothing on a full phone (Dec 24). Save was tapped after 90 s; Past rides holds no ride, the phone 30, and the screen says ""
+caught: the ride clock runs on through a pause (Dec 23). the ride clock shows 38 s and 30 s were ridden
+caught: the coach asks for watts while the power is gone (Dec 26). said "Go. 190 to 210 watts.", the screen asks Feel 4–5 of 10
+caught: stuck pedals end a pause and give him the time as ridden (Dec 26). the ride clock shows 64 s and 34 s were ridden
+caught: a ride saved after the page was closed loses its workout (Dec 26). he rode 3 × 8 min threshold, and it is saved as a free ride
+(node:2609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
