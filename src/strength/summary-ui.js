@@ -45,7 +45,8 @@ export function drawSummary(vm, kit) {
   drawRecap($('sum-menu'), vm.menu, kit);
   $('sum-time').textContent = vm.time;
   $('sum-body').innerHTML = workedSvg(vm.worked);
-  for (const id of ['sum-up', 'sum-weights']) $(id).textContent = vm.any ? vm.up : '';
+  $('sum-up').textContent = vm.any ? vm.up : '';
+  $('sum-weights').textContent = vm.any && !vm.same ? vm.up : ''; // only a change is worth a line beside the pictures
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => liftRow(l, kit)));
   $('sum-lifts').dataset.many = String(vm.lifts.length > 5);
   $('sum-left').textContent = vm.left;
