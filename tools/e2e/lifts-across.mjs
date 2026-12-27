@@ -185,13 +185,15 @@ export const liftsAcrossScenario = {
       // one comes while the phone shows the workout it just finished: back on the start screen it counts, without opening the page again
       await phone.go(`${site.base}strength.html?day=easy`);
       await phone.waitFor(READY, 'the phone');
-      if (await phone.evaluate(`document.getElementById('buddy-row').textContent.includes('Gym buddy on')`)) await phone.tap('#buddy-row'); // by taps
+      if (await phone.evaluate(`document.getElementById('buddy-row').dataset.tone !== 'off'`)) await phone.tap('#buddy-row'); // by taps
       await phone.tap('#start');
       await phone.waitFor(`!document.getElementById('usual').hidden || !document.getElementById('ask-box').hidden`, 'the first question');
       if (await phone.evaluate(`!document.getElementById('usual').hidden`)) await phone.tap('#usual-light');
       await phone.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
       await sleep(TAP_MS);
       await phone.tap('#ask-box button');
+      await phone.waitFor(`document.getElementById('live').dataset.screen === 'set' || document.getElementById('done').textContent === 'I’m ready' || document.getElementById('done').textContent === "I'm ready"`, 'the first lift on the phone');
+      if (await phone.evaluate(`document.getElementById('live').dataset.screen !== 'set'`)) await phone.evaluate(`document.getElementById('done').click()`);
       await phone.waitFor(`document.getElementById('live').dataset.screen === 'set'`, 'the first set on the phone');
       const meanwhile = Date.now() - 60_000;
       await lap.evaluate(lifted(meanwhile, 'Leg day', 25, 13, 'u4a', 'split-squat'));
