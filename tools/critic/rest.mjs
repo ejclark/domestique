@@ -6,7 +6,7 @@
  * --tap taps those lines of the list, one after the other, once the first of --left is there (0 to 2 a step, 3 what to avoid), with a picture 1.5, 3.5 and 5.5 s after each.
  * --time also draws the light 120 times over, with the picture waited for each time, and says how long one takes: he must never see it stutter.
  *
- *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
+ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--day l4a] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
  *
  * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
  */
@@ -34,7 +34,7 @@ writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-g
 const browser = await launch(chrome);
 const cdp = await Cdp.open(browser.ws), rows = [], times = [];
 try {
-  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
+  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=${opt('--day', 'easy')}&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
   // only the pictures that are kept are really drawn: in between everything runs but the graphics card
   await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
   const h = hands(p, true), snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };

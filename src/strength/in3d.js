@@ -162,7 +162,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     place(canvas, how, mirrored);
     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
     shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
-    live.draw(want, { ...shot, by, mirrored });
+    live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
     breathe(host, live.at()?.breath, by);
     return true;
   } catch (e) {

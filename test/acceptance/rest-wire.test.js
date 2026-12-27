@@ -71,7 +71,7 @@ test('Q: "Where does the line go?" Out of the bar\'s lit end, down, along the le
   assert.ok(w.pts.every(([x]) => x >= 29 && x <= 601), 'never past the joint and back');
   assert.deepEqual(ends(wayOf({ ...o, spot: null })), [[300, 100], [280, 300]]);
   assert.deepEqual(ends(wayOf({ ...o, bar: null, spot: [600, 260] }))[0], [30, 300], 'before the first lift there is no clock to come from');
-  assert.deepEqual([rgbOf('#ff4fbe'), rgbOf(' rgb(1, 2, 3)')], [[255, 79, 190], [1, 2, 3]]);
+  assert.deepEqual([rgbOf('#62dcf0'), rgbOf(' rgb(1, 2, 3)')], [[98, 220, 240], [1, 2, 3]]);
 });
 
 test('Q: "Why is he bent?" Off the middle of the page the camera still looks straight at him: his place is the middle of a wider picture', () => {
@@ -95,4 +95,15 @@ test('Q: "How should the bench stand?" Beside the weight and the reps, short: "b
   const { benchChange } = await import('../../src/strength/bench-set.js');
   const says = [[{ ex: 'db-bench' }], [{ ex: 'incline-press' }]].map((steps) => benchChange(steps, 0).say); assert.deepEqual(says, ['Bench flat.', 'Back to 30. Seat to 10.']);
   assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
+});
+
+test('Q: "Is he doing it wrong?" A step is in the light blue of the set\'s own cue: far from the red of "Avoid" and the green of "Go", clear on his skin and his shorts, and no light of it lands on him', async () => {
+  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), theme = css('theme'), all = (n) => [...theme.matchAll(new RegExp(`--${n}: (#[0-9a-f]{6})`, 'g'))].map((m) => m[1]);
+  assert.equal(all('cue').length, 2, 'by night and by day'); assert.deepEqual(all('wire'), [], 'one color says "do this"');
+  for (const [i, cue] of all('cue').entries()) for (const other of ['bad', 'go', 'ok']) assert.ok(deltaE(cue, all(other)[i]) >= 25, `${cue} and --${other} ${all(other)[i]}: ${deltaE(cue, all(other)[i]).toFixed(0)}`);
+  const cue = all('cue')[0], him = { 'skin in the light': '#af8d81', skin: '#a07b69', 'skin in the shade': '#8b6a6c', shorts: '#142a59' }; // read off the 3D lifter's own pictures
+  for (const [what, tone] of Object.entries(him)) assert.ok(deltaE(cue, tone) >= 40, `${what}: ${deltaE(cue, tone).toFixed(0)}`);
+  assert.ok(contrast(cue, him.shorts) > 4.5);
+  const wire = readFileSync(new URL('../../src/strength/rest-wire.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(wire, /\bglow\(|x\.closePath|--wire/, 'nothing filled in, nothing that shines'); assert.match(wire, /bare: Infinity, edge: night/);
 });

@@ -22,8 +22,8 @@
   .st-lift main:has(> #live#live[data-screen="rest"]:not([hidden]))::before { opacity: 0; } /* no light over the page in the last seconds: the clock says it, in its own place */
   .st-lift #live#live[data-screen="rest"] .st-clock { margin: 0; color: var(--strong); font: 700 68px/64px var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .st-lift #live#live[data-screen="rest"][data-held="true"] .st-clock { font-size: 34px; letter-spacing: -0.02em; color: var(--mark-cyan); }
-  #live#live[data-screen="rest"] .st-rest-line { --now: calc(100% - var(--left, 0%)); --free: color-mix(in srgb, var(--muted), var(--strong) 12%); --tint: color-mix(in srgb, var(--wire) 45%, var(--panel-solid)); grid-area: 3 / 3; align-self: center; height: 16px; margin: 0; }
-  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"] { --tint: var(--wire); }
+  #live#live[data-screen="rest"] .st-rest-line { --now: calc(100% - var(--left, 0%)); --free: color-mix(in srgb, var(--muted), var(--strong) 12%); --tint: color-mix(in srgb, var(--cue) 45%, var(--panel-solid)); grid-area: 3 / 3; align-self: center; height: 16px; margin: 0; }
+  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"] { --tint: var(--cue); }
   #live#live[data-screen="rest"] .st-rest-line::before { border-radius: 4.5px; background: linear-gradient(to right, var(--track) var(--now), var(--free) var(--now) calc(100% - var(--part, 0%)), var(--tint) calc(100% - var(--part, 0%))); transition: none; }
   #live#live[data-screen="rest"] .st-rest-line::after { inset: -4px auto -4px var(--now); width: 3px; margin-left: -1.5px; border-radius: 1.5px; clip-path: none; transition: none; }
   #live#live[data-screen="rest"] .st-rest-line[data-lit="true"]::after { display: none; } /* the light leaves from there */
@@ -48,6 +48,7 @@
   #live#live .st-bench { display: none; }
   #live#live:is([data-screen="rest"], [data-screen="ready"]) .st-bench-say { display: block; order: 3; }
   #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; margin-left: -24px; } /* the row before it ends in a gap of its own */
+  #live#live:has(.st-bench-say) :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell:first-child:has(> .st-per) > .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* "10 each side" before "bench flat": with "reps" in it the row's last word ran off the page */
   #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
   #live#live .st-bench-say[data-flat="true"] { font: 700 22.5px/38px var(--font-text); } /* as the rest of its line; an angle and a seat take more room */
   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
@@ -64,7 +65,7 @@
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 27px; width: 433px; max-width: none; height: auto; margin: 22px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
-  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li.st-avoid[data-on="true"] { color: color-mix(in srgb, var(--bad), var(--strong) 35%); } /* the mistake has the color of a mistake, and its cross */
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 35px; top: calc(100% + 7px); color: var(--text); font: 600 18px/20px var(--font-text); white-space: nowrap; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }

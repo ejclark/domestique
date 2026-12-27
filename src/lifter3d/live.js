@@ -18,7 +18,7 @@ import { camera, seatOf, between } from './swing.js';
 import { SPOTS, PLAIN } from './spots.js';
 import { TOURS, tourOf } from './tour.js';
 import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
-import { along, drawStop, TURNS } from './tour-marks.js';
+import { along, drawCross, drawStop, TURNS } from './tour-marks.js';
 import { clamp, mix } from './maths.js';
 
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
@@ -59,6 +59,11 @@ export function lensOf(w, room) {
   const middle = (l + 1 - r) / 2, half = Math.max(middle, 1 - middle), free = (1 - (1 - l - r) / (2 * half)) / 2;
   return { full: 2 * half * w, from: (half - middle) * w, room: [free, free, ...room.slice(2)] };
 }
+/**
+ * What has to be in the picture of a stop seen from near: where words stand over his place, his head too, or he would stand behind them.
+ * @param {number[][]} near the points it shows @param {number[]} top his crown @param {number[]} room what is left free, shares [left, right, under, over]
+ */
+export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.max(...near.map((p) => p[1])) + 0.1 ? [...near, [top[0], top[1] + 0.08, top[2]]] : near);
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
@@ -66,13 +71,14 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
   stage.set({ bells: 'dial' });
   for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
-  const arm = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of his shoulder, on the body at rest
   let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
+  /** A stop seen from near leaves part of him out. Where words stand over his place (room: left, right, under, over) that part may never be the upper one: he would stand behind them. */
+  const wholeUnder = (l, stop, room) => underWords(pointsAt(l, stop), goodAt(l, stop).joints.crown, room);
   /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
   const seat = (id, place, { width: w, height: h, room }) => {
     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
     const tour = TOURS[id], step = place[0] === 'r' ? partsOf(id)[+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
+    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? wholeUnder(l, stop, room) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
   };
   /** The lift's second at an end of its rep. */
   const endOf = (l, k) => (k ? l.own[0] : 0);
@@ -105,9 +111,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
-    const hurts = (stop?.sore && m.drift) || (r?.drift && partsOf(on)[r.step]?.sore && r.drift) || 0; stage.mark(hurts > 0.4 ? { sore: { at: SORE, show: clamp(hurts * 1.5 - 0.4) } } : {});
+    stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
-    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
+    const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
+    draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */

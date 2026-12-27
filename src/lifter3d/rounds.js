@@ -97,7 +97,7 @@ const caving = ({ s, good }) => ({ guide: knees({ s: good, good }).line, line: k
 const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')]] });
 /** Where the upper arm hangs, and where it has gone. */
 const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
-const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold', sore: true });
+const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold' });
 /** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
 export const AVOID = {
   'db-bench': wide(68),

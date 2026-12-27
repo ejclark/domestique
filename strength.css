@@ -93,7 +93,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 #live .st-foot[data-aside="true"] { display: none; }
 .st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
 .st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
-.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
+.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }
 /* Each is a button that takes him there (src/strength/part-film.js): a quiet ground under every one, the light only on the one that plays */
 .st-lift .st-steps-3[data-list="true"] li[data-part] { border-radius: 8px; background: color-mix(in srgb, var(--panel-solid) 55%, transparent); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .st-lift .st-steps-3[data-list="true"] li[data-part]:active { background: var(--panel-solid); }

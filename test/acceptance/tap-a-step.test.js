@@ -90,3 +90,35 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
   $('skip').click(); await advance(500);
   assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
 });
+
+test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the cross and the words: on every lift no color lands on the body itself', async () => {
+  for (const ex of LIFTS) {
+    const f = partFilm(ex, AVOID_AT, { room: 50, ask: FLAT }); let crosses = 0;
+    for (let t = 0; t < f.sec; t += 0.1) { const svg = f.svg(t); assert.doesNotMatch(svg, /var\(--bad/, `${ex} at ${t.toFixed(1)}`); assert.doesNotMatch(svg, /<circle[^>]*--warn/, ex); if ((svg.match(/<polyline[^>]*--bg[^>]*stroke-width="7"/g) ?? []).length >= 2) crosses += 1; }
+    assert.ok(crosses, ex);
+  }
+  const from = (f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8');
+  assert.doesNotMatch(from('lifter3d/live'), /sore/, 'the 3D lifter has no red spot'); assert.match(from('lifter3d/tour-marks'), /fills: \[\]/, 'nor a red patch over him');
+  // the light itself: with the mistake on, nothing is filled and nothing glows where it lies over him
+  const { drawWire, drawLanding, route } = await import('../../src/wire.js'); const drawn = [];
+  const pen = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
+  drawWire(pen, route([[0, 0], [100, 0]]), { color: [255, 0, 0], bare: Infinity }); assert.ok(!drawn.includes('lighter')); drawLanding(pen, [5, 5], { color: [255, 0, 0], bare: true }); assert.ok(!drawn.includes('glow'));
+});
+test('Q: "Where did his head go?" Seen from near, he is still whole under the lift\'s name; and where no wire says it (a phone), a cross in no color of its own marks the mistake', async () => {
+  const { underWords } = await import('../../src/lifter3d/live.js'), { drawCross } = await import('../../src/lifter3d/tour-marks.js');
+  const feet = [[0, 0, 0], [0.2, 0.5, 0]], crown = [0, 1.8, 0];
+  assert.ok(underWords(feet, crown, [0, 0, 0.05, 0.3]).some((p) => p[1] >= 1.8), 'words over him: his head is in the picture'); assert.equal(underWords(feet, crown, [0, 0, 0.05, 0.05]), feet, 'nothing over him: as near as before');
+  const inks = [], pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => {}), set: (o, k, v) => { if (k === 'strokeStyle') inks.push(v); o[k] = v; return true; } });
+  drawCross(pen, [50, 50], 10, 1); assert.equal(inks.length, 2);
+  for (const ink of inks) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)); assert.ok(r <= g && g <= b, `${ink} is not red`); }
+});
+test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mistake is on within five seconds of the tap', () => {
+  for (const ex of LIFTS) {
+    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
+    const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
+    assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.09, `${ex} never jumps`);
+  }
+});
+test('Q: "Is the bench flat for the row?" With "each side" on the line there is still room for the bench: "10 each side", then "bench flat"', () => {
+  assert.match(css('lift-rest'), /:has\(\.st-bench-say\)[^{]*\.st-cell:first-child:has\(> \.st-per\) > \.st-u \{[^}]*clip-path/, '"reps" is left for a voice to read');
+});
