@@ -1,0 +1,4 @@
+FAIL  one skin on the lifter, working or not, from every side  656 ms  page: Error: THREE.WebGLRenderer: Error creating WebGL context.; 1 did not load, first 404 http://127.0.0.1:42701/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":7411,"results":[{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":false,"ms":656,"why":"page: Error: THREE.WebGLRenderer: Error creating WebGL context.; 1 did not load, first 404 http://127.0.0.1:42701/favicon.ico","errors":[]}]}
+(node:2900) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
