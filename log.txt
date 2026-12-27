@@ -1,0 +1,5 @@
+FAIL  a workout read back on two devices [pixel6]  17914 ms  timed out waiting for the newest one, open; 1 did not load, first 404 http://127.0.0.1:43335/favicon.ico
+FAIL  a workout read back on two devices [mac]  21463 ms  timed out waiting for the newest one, open; 1 did not load, first 404 http://127.0.0.1:43335/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":24097,"results":[{"name":"a workout read back on two devices [pixel6]","device":"pixel6","ok":false,"ms":17914,"why":"timed out waiting for the newest one, open; 1 did not load, first 404 http://127.0.0.1:43335/favicon.ico","errors":[]},{"name":"a workout read back on two devices [mac]","device":"mac","ok":false,"ms":21463,"why":"timed out waiting for the newest one, open; 1 did not load, first 404 http://127.0.0.1:43335/favicon.ico","errors":[]}]}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
