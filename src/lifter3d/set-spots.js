@@ -29,12 +29,13 @@ const PRESS = {
   forearm: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'elbow'), j(s, 'R', 'wrist')] },
   /** The way both shoulders go, away from his ears: an arrow each. A line from one to the other was a bar lying on him. */
   blades: { at: (s) => BOTH.map((d) => j(s, d, 'shoulder')), line: (s) => BOTH.flatMap((d) => {
-    const from = j(s, d, 'shoulder'), down = unit(sub(s.joints.hips, s.joints.neck)), across = unit(sub(j(s, d === 'R' ? 'L' : 'R', 'shoulder'), from)), to = add(from, mul(down, 0.15)), wing = (m) => add(to, add(mul(down, -0.045), mul(across, m)));
-    return [[from, to], [wing(-0.04), to, wing(0.04)]];
+    const from = j(s, d, 'shoulder'), down = unit(sub(s.joints.hips, s.joints.neck)), across = unit(sub(j(s, d === 'R' ? 'L' : 'R', 'shoulder'), from)), to = add(from, mul(down, 0.07)), wing = (m) => add(to, add(mul(down, -0.035), mul(across, m)));
+    return [[add(from, mul(down, -0.05)), to], [wing(-0.032), to, wing(0.032)]]; // short: down to his weights it said to lower them
   }) },
   /** On the floor round both shoes: the whole sole is on it. A line beside one of them said nothing. */
-  foot: { at: (s) => BOTH.map((d) => sole(s, d, 0.06)), line: (s) => BOTH.map((d) => Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; return sole(s, d, 0.065 + 0.18 * Math.cos(a), 0.085 * Math.sin(a), 0); })) },
-  elbow: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')] },
+  foot: { at: (s) => BOTH.map((d) => sole(s, d, 0.1)), line: (s) => BOTH.map((d) => Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; return sole(s, d, 0.1 + 0.135 * Math.cos(a), 0.068 * Math.sin(a), 0); })) },
+  /** Both arms: together they show how far out, and one alone was a stick. */
+  elbow: { at: (s) => BOTH.map((d) => j(s, d, 'elbow')), line: (s) => BOTH.map((d) => [j(s, d, 'shoulder'), j(s, d, 'elbow')]) },
 };
 /**
  * The squat is seen from the front of his left. Heels: the far foot, which shows from the side, so the mark lies flat right under its heel; the near one points at the camera, and
