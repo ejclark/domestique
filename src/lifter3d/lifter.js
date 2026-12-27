@@ -135,7 +135,7 @@ float seam = striped * smoothstep(0.0125, 0.0115, abs(at.z - 0.036)) * smoothste
 diffuseColor.rgb = mix(mix(mix(diffuseColor.rgb, mix(cloth, stripe, seam), shorts), trim, belt), mix(sockColor, ringColor, smoothstep(0.0005, -0.0005, min(ring.x, ring.y))), sock);
 // real skin is never one color: warmer where blood is near, a little uneven, with pores that catch the light
 float bare = 1.0 - max(worn, 0.0), blotch = noise(vRest * 26.0) * 0.6 + noise(vRest * 74.0) * 0.4 - 0.5, dot1 = length(fwidth(vRest)), fine = bare * (1.0 - smoothstep(0.0005, 0.0015, dot1)), pore = fine > 0.01 ? ((noise(vRest * 620.0) - 0.5) + 0.6 * (noise(vRest * 1400.0) - 0.5)) * fine : 0.0; diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0 + 0.10 * blotch, 1.0 - 0.10 * blotch, 1.0 - 0.14 * blotch) * (1.0 + 0.05 * pore), bare); swell += pore * 0.00016; // pores only where a dot on screen is small enough to hold one, so they never crawl
-diffuseColor.rgb *= cave * mix(1.0, 1.15, bare); // his body is as light as his face (tools/lifter3d/skin-page.js measures both)
+diffuseColor.rgb *= cave * mix(1.0, 1.08, bare); // his body is as light as his face (tools/lifter3d/skin-page.js measures both)
 // a map's working muscle: a wash under the same lamp, one hue, always a little of it and more with the work; his own shading and fibres stay under it
 // like the muscle chart at a doctor's, seen through skin: many fine threads along the muscle, its ends paling into tendon. Light goes through the skin, through the
 // blood and back out, so the tint is a filter over his own skin (each step takes the same share), never a coat on it: browner at the edge, deepest in the belly
