@@ -41,7 +41,7 @@ test('what was thrown away long ago still goes, and the one that can’t be read
 });
 
 test('no list at all still fails: nobody is told that there are no rides', async () => {
-  const { raw, history } = await rides({ id: NOW });
-  raw.ids = async () => failed();
+  const { history } = await rides({ id: NOW });
+  history.db.ids = async () => failed();
   await assert.rejects(history.both());
 });
