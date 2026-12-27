@@ -22,8 +22,8 @@ import { TOURS, tourOf } from './tour.js';
 import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
 import { along, drawCross, drawSaid, drawStop, TURNS } from './tour-marks.js';
 import { clamp, mix, smooth } from './maths.js';
-import { makeAround, closeTo, placeOf, lensAt, LENS } from './around.js';
-import { makeHand } from './drawn.js';
+import { makeAround, closeTo, placeOf, lensAt, LENS, short } from './around.js';
+import { makeHand, MARKS } from './drawn.js';
 import { DIAL } from './dial-stack.js';
 import { bellSize } from './gear.js';
 import { makeChalk } from './chalk.js';
@@ -93,13 +93,15 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
     l.seats.set(key, frameOf(view, step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? wholeUnder(l, stop, room) : inPicture(l.keep(), room[4]), { width: w, height: h, room })); return l.seats.get(key);
   };
   /** All that has to be in the picture: him, his weight, and what is drawn beside him. */
-  const keptOf = (id, l) => (l.kept ??= [...l.keep(), ...(hand(l, id)?.keep() ?? [])]);
+  const keptOf = (id, l, front = false) => ((l.kept ??= {})[front] ??= [...l.keep(), ...(hand(l, id)?.keep(front) ?? [])]);
+  /** Is he seen from the front, from there? */
+  const isFront = (l, round) => Math.abs(short(round, frontOf(l))) < 40;
   /** The camera in a direction, just near enough that these points fill his place. */
   const frameOf = (view, points, { width: w, height: h, room }) => { const lens = lensOf(w, room); return seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), points, (lens?.full ?? w) / h, lens?.room ?? room)); };
   /** Where they have turned him to (around.js): all of him, or nearer to what the lift is about. Worked out again only when it moves. */
   const ownSeat = (id, l, { round, up, near }, at) => {
     const key = [round.toFixed(1), up.toFixed(1), near.toFixed(3), at.width, at.height, ...at.room].join(); if (l.own_?.key === key) return l.own_.seat;
-    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l)) }, all = frameOf(view, inPicture(keptOf(id, l), at.room[4]), at);
+    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l)) }, all = frameOf(view, inPicture(keptOf(id, l, isFront(l, round)), at.room[4]), at);
     let seat_ = all; if (near > 0) { seat_ = between(all, frameOf(view, l.parts, at), Math.min(near, 1)); seat_.tall *= 0.72 ** Math.max(0, near - 1); }
     l.own_ = { key, seat: seat_ }; return seat_;
   };
@@ -142,13 +144,15 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
+    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { pen: (k) => penOf(l, k), good: (k) => held(l, k, null), front: (k) => frontAt(l, k), speed: pace ? (k) => speedOf(l, k) : null })) : l.hand);
+  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: pace ? (k) => speedOf(l, k) : null })) : l.hand);
+  /** Where something is at k of the rep: the weight, the front end of it, or a joint. */
+  const placed = (l, name, k) => { if (name === 'weight') return penOf(l, k); if (name === 'front') return frontAt(l, k); const [side, joint] = name.split('.'), { joints } = held(l, k, null); return [...(joint ? joints[side][joint] : joints[side])]; };
   /** The middle of what he holds, at k of the rep. */
   const penOf = (l, k) => { const sec = secondAt(k, false, l.clock, l.own), s = l.solved(sec); return [...(l.gear(s, sec).bell?.at ?? s.grip.R.at)]; };
   /** The end of the weight on the side his head is, at k of the rep. */
@@ -195,7 +199,7 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
     const all = Array.from({ length: pictures }, (_, i) => one(ids.at(-1), i / pictures)).sort((x, y) => x - y); return all[pictures >> 1];
   };
   const front = () => (on ? frontOf(lifts[on]) : 0);
-  const turn_ = (name) => on && around.turn(on, name, homeOf(on), front()), drag = (way) => on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)), zoom = (by) => on && around.zoom(on, by, homeOf(on));
+  const turn_ = (name) => on && around.turn(on, name, homeOf(on), front(), MARKS[on]?.front && 26), drag = (way) => on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)), zoom = (by) => on && around.zoom(on, by, homeOf(on));
   const away = () => { on = null; draws(1, 1, null); was = null; fade = 1; for (const l of Object.values(lifts)) l.use(false); };
   /** The lesson for a lift, as a clock (tour.js). */
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);

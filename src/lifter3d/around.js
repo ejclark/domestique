@@ -28,12 +28,12 @@ export const short = (from, to) => ((((to - from) % 360) + 540) % 360) - 180;
 const ease = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) + 10); };
 
 /**
- * Where a word stands. Square to him, so that a straight back is straight and level thighs are level; his side is the one that is nearest to what the lift shows by itself.
+ * Where a word stands. high: how far up a camera in front of him stands, where something is drawn on the floor there. Square to him, so that a straight back is straight and level thighs are level; his side is the one that is nearest to what the lift shows by itself.
  * @param {string} name @param {{round: number, up: number}} home the lift's own view @param {number} front
  */
-export function placeOf(name, home, front) {
+export function placeOf(name, home, front, high = 8) {
   const [a, b] = [front - 90, front + 90], near = Math.abs(short(home.round, a)) <= Math.abs(short(home.round, b)) + 1e-6 ? a : b;
-  return { side: { round: near, up: 3 }, other: { round: near + 180, up: 3 }, front: { round: front, up: 8 }, behind: { round: front + 180, up: 8 }, above: { round: home.round, up: 78 } }[name] ?? null;
+  return { side: { round: near, up: 3 }, other: { round: near + 180, up: 3 }, front: { round: front, up: high }, behind: { round: front + 180, up: 8 }, above: { round: home.round, up: 78 } }[name] ?? null;
 }
 
 /** Degrees the picture takes in: as everywhere, and from square beside him. He reads that view as a ruler (Eric, Dec 27), and through the usual lens a weight that is nearer the camera than his other hand looks level with fingers it is 5 cm short of; from far away through a long lens it doesn't. */
@@ -47,11 +47,11 @@ export function makeAround() {
   const of = (ex, home) => { if (!all.has(ex)) { const at = { round: home.round, up: home.up, near: 0 }; all.set(ex, { from: at, to: at, u: 1, now: at, go: 0, on: false, name: null, side: null }); } return all.get(ex); };
   const glide = (s, to, name) => { const starts = !s.on && s.go < 0.01; Object.assign(s, { from: starts ? { ...to } : { ...s.now }, to, u: starts ? 1 : 0, on: true, name, hand: false }); if (starts) s.now = { ...to }; };
   return {
-    turn(ex, name, home, front) {
+    turn(ex, name, home, front, high) {
       const s = of(ex, home), was = s.on ? s.to : { round: home.round, up: home.up, near: 0 };
       if (name === 'home') { s.on = false; s.name = null; return null; }
       if (name === 'closer' || name === 'away') { const near = clamp(Math.round(was.near + (name === 'closer' ? 1 : -1)), 0, NEAREST); if (!near && !s.side && s.name !== 'hand') return this.turn(ex, 'home', home, front); glide(s, { ...was, near }, s.name ?? 'closer'); return s.name; }
-      const place = name === 'left' || name === 'right' ? { round: was.round + (name === 'right' ? 45 : -45), up: was.up } : placeOf(name, home, front); if (!place) return s.on ? s.name : null;
+      const place = name === 'left' || name === 'right' ? { round: was.round + (name === 'right' ? 45 : -45), up: was.up } : placeOf(name, home, front, high); if (!place) return s.on ? s.name : null;
       s.side = name; glide(s, { ...place, near: was.near }, name); return name;
     },
     drag(ex, [right, down], home) {

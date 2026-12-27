@@ -34,17 +34,28 @@ test('closer and away undo each other, and away from the first place gives the c
 });
 
 test('the weight draws its own path: broad on the pull, thin on the way down, all of it there by the second rep, and never on his arm', async () => {
-  const lifts = await loadLifts(), body = await readBody(), show = perform(lifts.row, body), hand = makeHand('row', { pen: (k) => show.by(k).grip.R.at, good: (k) => show.by(k) });
-  const rep = (from, to, back) => { let v; for (let i = 0; i <= 30; i++) v = hand.at({ k: from + ((to - from) * i) / 30, back, by: 33 }); return v.strokes; }, long = (s) => s.pts.slice(1).reduce((a, p, i) => a + Math.hypot(...p.map((v, j) => v - s.pts[i][j])), 0), most = (s) => Math.max(...Array.from({ length: 21 }, (_, i) => s.wide(i / 20)));
+  const lifts = await loadLifts(), body = await readBody(), show = perform(lifts.row, body), hand = makeHand('row', { at: (name, k) => show.by(k).grip.R.at, good: (k) => show.by(k) });
+  const rep = (from, to, back) => { let v; for (let i = 0; i <= 30; i++) v = hand.at({ k: from + ((to - from) * i) / 30, back, by: 33 }); return v.strokes.filter((s) => s.pts.length > 11); }, long = (s) => s.pts.slice(1).reduce((a, p, i) => a + Math.hypot(...p.map((v, j) => v - s.pts[i][j])), 0), most = (s) => Math.max(...Array.from({ length: 21 }, (_, i) => s.wide(i / 20)));
   const pull = rep(0, 1, false); assert.ok(Math.abs(long(pull[0]) - 0.45) < 0.06, 'as long as the way of the weight'); const down = rep(1, 0, true), thin = down.at(-1); assert.ok(most(pull[0]) > 2 * most(thin) && Math.abs(long(thin) - long(pull[0])) < 0.05);
   const again = rep(0, 0.3, false); assert.ok(Math.abs(long(again[0]) - 0.45) < 0.06, 'the whole way is there while he is at the start of the next one'); assert.ok(again[0].ink(0.1) > again[0].ink(0.9), 'and the part he has just pulled is the fresh one');
   for (const s of again) for (const p of s.pts) for (const k of [0, 0.5, 1]) { const { elbow, wrist } = show.by(k).joints.R; assert.ok(p[2] < Math.min(elbow[2], wrist[2]) - 0.06, 'it stands behind the arm, on the far side of it'); }
 });
-test('the split squat: the length of the step while he stands, then the room under the knee, one at a time', async () => {
-  const lifts = await loadLifts(), body = await readBody(), show = perform(lifts['split-squat'], body), hand = makeHand('split-squat', { pen: () => [0, 0, 0], good: (k) => show.by(k) });
-  let v; for (let i = 0; i < 60; i++) v = hand.at({ k: 0, back: false, by: 33 }); assert.match(v.say.text, /leg/); const [a, b] = [v.strokes[0].pts[0], v.strokes[0].pts.at(-1)], { hip, ankle } = show.by(0).joints.L, leg = show.by(0).joints.hips[1]; assert.ok(Math.abs(Math.abs(a[0] - b[0]) / leg - 1) < 0.15, `the step is about a leg: ${Math.abs(a[0] - b[0]).toFixed(2)} of ${leg.toFixed(2)}, ${hip[1] - ankle[1]}`);
-  for (const [k, back] of [[0.5, false], [1, false], [0.5, true], [0, true], [0.2, false], [1, false], [1, false], [1, false], [1, false]]) v = hand.at({ k, back, by: 60 }); assert.match(v.say.text, /knee/); for (const s of v.strokes) for (const p of s.pts) assert.ok(p[1] < show.by(1).joints.R.knee[1] - 0.05, 'under the knee, not on it');
-  for (let i = 0; i < 40; i++) v = hand.at({ k: 0.2, back: true, by: 33, on: false }); assert.deepEqual(v, { strokes: [], say: null }, 'wiped');
+const splitSquat = async () => { const lifts = await loadLifts(), body = await readBody(), show = perform(lifts['split-squat'], body); return { show, o: { at: (name, k) => { const [side, joint] = name.split('.'), j = show.by(k).joints; return joint ? j[side][joint] : j[side]; }, good: (k) => show.by(k) } }; };
+const reps = (hand, steps, by = 60, more = {}) => { let v; for (const [k, back] of steps) for (let i = 0; i < 8; i++) v = hand.at({ k, back, by, ...more }); return v; };
+test('the split squat: the hip draws its own way down, no straighter than it is, and one mark at a time: then the room under the knee', async () => {
+  const { show, o } = await splitSquat(), hand = makeHand('split-squat', o), v = reps(hand, [[0, false], [0.5, false], [1, false]]), way = v.strokes[0].pts;
+  for (const k of [0, 0.5, 1]) { const { hip } = show.by(k).joints.R, p = way[Math.round(k * (way.length - 1))]; assert.ok(Math.abs(p[0] - hip[0]) < 0.004 && Math.abs(p[1] - hip[1]) < 0.004, 'where the hip really is'); } assert.ok(way.every((p) => p[2] > 0.44), 'in the air beside him, on no skin');
+  const w = reps(hand, [[0.5, true], [0, true], [0.2, false], [1, false]]); assert.match(w.say.text, /knee just off/); for (const s of w.strokes) for (const p of s.pts) assert.ok(p[1] < show.by(1).joints.R.knee[1] - 0.05, 'under the knee, not on it'); assert.equal(w.strokes.length, 2, 'the way of the hip is wiped');
+  assert.deepEqual(reps(hand, [[0.2, true], [0.2, true]], 60, { on: false }), { strokes: [], say: null }, 'wiped');
+});
+test('"knee under hip" is only said while it is so: a plumb line, never a bent one, or none', () => {
+  const at = (knee) => (name, k) => (name === 'R.hip' ? [0.33 - 0.03 * k, 0.87 - 0.35 * k, -0.1] : [knee, 0.1, -0.11]), low = (knee) => reps(makeHand('split-squat', { at: at(knee), good: () => ({ joints: { crown: [0, 1.7, 0], hips: [0.3, 1, 0], L: { ankle: [0, 0.07, 0.1] }, R: { ankle: [0.8, 0.15, -0.1] } }, feet: { L: [0, -0.7071, 0, 0.7071], R: [0, -0.7071, 0, 0.7071] } }) }), [[0, false], [1, false]]);
+  const yes = low(0.33), no = low(0.373); assert.equal(yes.say.text, 'knee under hip'); const drop = yes.strokes.at(-1).pts; assert.ok(drop.every((p) => Math.abs(p[0] - 0.3) < 1e-9)); assert.ok(Math.abs(drop.at(-1)[1] - 0.1) < 0.01); assert.equal(no.say, null);
+});
+test('from the front the split squat shows both soles on the floor, each on its own track as far apart as his hips', async () => {
+  const { show, o } = await splitSquat(), v = reps(makeHand('split-squat', o), [[0, false], [0, false], [0, false], [0, false], [0, false]], 60, { front: true }); assert.equal(v.strokes.length, 2); assert.match(v.say.text, /hip width/);
+  const mid = v.strokes.map(({ pts }) => pts.reduce((a, p) => a + p[2], 0) / pts.length), hips = Math.abs(show.by(0).joints.L.hip[2] - show.by(0).joints.R.hip[2]); assert.ok(Math.abs(Math.abs(mid[0] - mid[1]) - hips) < 0.06, `${mid} ${hips}`); assert.ok(mid[0] * mid[1] < 0, 'one each side of his middle');
+  for (const { pts } of v.strokes) { const long = Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0])); assert.ok(long > 0.3 && long < 0.37 && pts.every((p) => p[1] < 0.01), `${long}`); }
 });
 test('closer shows what the lift is about', () => {
   const j = (y) => ({ shoulder: [0, 1.4, 0], elbow: [0, 1.1, 0], hip: [0, 0.9, 0], knee: [0, 0.5, 0], ankle: [y, 0.1, 0] }), s = { joints: { hips: [0, 0.9, 0], L: j(0), R: j(1) }, grip: { L: { at: [0, 0.8, 0] }, R: { at: [0, 0.8, 0] } } };
@@ -69,6 +80,7 @@ test('from square beside him the picture can be read as a ruler: what is level i
   assert.ok(off(LENS.side) < 0.0125, `${off(LENS.side)}`); assert.ok(off(LENS.usual) > 0.035, 'and the usual lens moves the one past the other');
 });
 test('two ticks on a row: one where the weight starts, one where it stops, each only while the weight is there', () => {
-  const hand = makeHand('row', { pen: (k) => [0.5 - 0.26 * k, 0.3 + 0.33 * k, 0.4], front: (k) => [0.71 - 0.26 * k, 0.3 + 0.33 * k, 0.4], good: () => null }), upright = (l) => l.filter((s) => s.pts.length > 4 && s.pts.every((p) => Math.abs(p[0] - s.pts[0][0]) < 1e-9)).map((s) => s.pts[0][0].toFixed(3));
-  let v; for (let i = 0; i < 20; i++) v = hand.at({ k: 0, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.722']); for (let i = 0; i < 20; i++) v = hand.at({ k: 0.5, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), []); for (let i = 0; i < 20; i++) v = hand.at({ k: 1, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.462']);
+  let asked = 0; const hand = makeHand('row', { at: (name, k) => { asked += 1; return [(name === 'front' ? 0.71 : 0.5) - 0.26 * k, 0.3 + 0.33 * k, 0.4]; }, good: () => null }), upright = (l) => l.filter((s) => s.pts.length > 4 && s.pts.every((p) => Math.abs(p[0] - s.pts[0][0]) < 1e-9)).map((s) => s.pts[0][0].toFixed(3));
+  const once = asked; let v; for (let i = 0; i < 20; i++) v = hand.at({ k: 0, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.722']); for (let i = 0; i < 20; i++) v = hand.at({ k: 0.5, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), []); for (let i = 0; i < 20; i++) v = hand.at({ k: 1, back: false, by: 30 }); assert.deepEqual(upright(v.strokes), ['0.462']);
+  assert.equal(asked, once, 'a place in the room is worked out before he is drawn, never while: working one out carries the weights there, and he would lift an empty hand');
 });
