@@ -80,7 +80,7 @@
 /* A phone held upright */
 @media (orientation: portrait) and (max-width: 599px) {
   .st-lift #live[data-screen="set"]:not([hidden]) { display: grid; position: relative; overflow: hidden; column-gap: 8px; grid-template-columns: 92px minmax(0, 1fr);
-    grid-template-rows: auto auto 24px calc(0.92 * var(--num)) 24px minmax(0, 1fr) 54px auto auto auto;
+    grid-template-rows: auto auto 24px calc(0.92 * var(--num)) 24px minmax(0, 1fr) 102px auto auto auto;
     grid-template-areas: "bar bar" "track track" "word word" "num num" "line line" "stage stage" "say say" "count count" "ctl ctl" "opts done"; }
   .st-lift #live[data-screen="set"] > .st-bar, .st-lift #live[data-screen="ready"] > .st-bar { grid-area: bar; }
   .st-lift #live[data-screen="set"] > .st-track, .st-lift #live[data-screen="ready"] > .st-track { grid-area: track; }
@@ -91,7 +91,7 @@
   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin: 6px 0 0; }
   .st-lift #live[data-screen="set"] > .st-count-ctl { grid-area: count; }
   /* with the gym buddy on they stand beside the microphone, at the foot of the screen (lift-strip.css) */
-  .st-lift #live[data-screen="ready"]:not([hidden], :has(> .st-ask-box:not([hidden]))) { display: grid; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(120px, 1fr) 40px auto auto;
+  .st-lift #live[data-screen="ready"]:not([hidden], :has(> .st-ask-box:not([hidden]))) { display: grid; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(120px, 1fr) minmax(40px, auto) auto auto;
     grid-template-areas: "bar bar" "track track" "words name" "words target" "stage stage" "say say" "ctl ctl" "done done"; }
   .st-lift #live[data-screen="ready"] > .st-stage { grid-area: stage; }
   .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; }
