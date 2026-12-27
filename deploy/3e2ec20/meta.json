@@ -1,54 +1,29 @@
 {
-  "before": "9bcb24659287adda609e4a364fd4e3cc5d9f7908",
-  "after": "e09e8bb7b99d0a9aa9579cacaea960d07228e52b",
-  "paths": 35,
+  "before": "6f433e10d7c17d260fc6ca715b7826e7f926e27a",
+  "after": "3e2ec207c67019768d436a6b51cbd6c47f1f83a6",
+  "paths": 9,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      ".github/workflows/nightly-ux.yml",
-      "docs/adr/0098-rides-are-broken-on-purpose.md",
-      "docs/adr/README.md",
+      "LESSONS.md",
+      "docs/adr/0036-talk-to-the-coach.md",
+      "metrics/critic.jsonl",
       "metrics/findings.jsonl",
-      "metrics/reviews.jsonl",
-      "test/acceptance/chaos-ride.test.js",
-      "test/acceptance/finish.test.js",
-      "test/acceptance/heard.test.js",
-      "test/acceptance/no-room.test.js",
-      "test/acceptance/ride-bar.test.js",
-      "test/acceptance/stop-hold.test.js",
-      "test/voice.test.js",
-      "tools/chaos/ride/drive.js",
-      "tools/chaos/ride/finish.js",
-      "tools/chaos/ride/fixed.mjs",
-      "tools/chaos/ride/rules.mjs",
-      "tools/chaos/ride/run.mjs",
-      "tools/chaos/ride/seed.mjs",
-      "tools/chaos/ride/shrink.mjs",
-      "tools/chaos/ride/trouble.js",
-      "tools/e2e/ride-bar.mjs",
-      "tools/e2e/run.mjs",
-      "tools/e2e/swap.mjs"
+      "test/acceptance/clusters.test.js",
+      "test/acceptance/strap-check.test.js",
+      "tools/layout/check.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 1552,
-    "screens": 59389,
-    "total": 59884
+    "screens": 85897,
+    "total": 86654
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
@@ -63,15 +38,10 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 4717,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 78,
-        "y0": 103,
-        "x1": 1037,
-        "y1": 2242
-      }
+      "box": null
     },
     {
       "screen": "focus",
@@ -122,10 +92,15 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 9180,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 43,
+        "y0": 172,
+        "x1": 996,
+        "y1": 2103
+      }
     },
     {
       "screen": "demo-warmup",
@@ -203,15 +178,10 @@
       "screen": "focus-hr",
       "theme": "day",
       "kept": false,
-      "changed": 8924,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 70,
-        "y0": 93,
-        "x1": 1025,
-        "y1": 2322
-      }
+      "box": null
     },
     {
       "screen": "free",

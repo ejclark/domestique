@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3e2ec20",
+    "at": "2026-12-27T02:53:32.021Z",
+    "run": "52046841699",
+    "note": "Leave sensor readings out of notes; Record that the ride page reads the same. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "6f433e1",
     "at": "2026-12-27T02:28:02.312Z",
     "run": "52044130137",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T17:36:47.266Z",
     "run": "51822866887",
     "note": "Judge a feedback change from an event GitHub still allows; Ask the live site gently at night, and only what it can answer. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "e09e8bb",
-    "at": "2026-12-25T17:31:24.268Z",
-    "run": "51822049857",
-    "note": "Say so when a ride isn't being written down; Show the answer when the phone's voice can't say it; Break rides on purpose, in the tests and every night; +13 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
