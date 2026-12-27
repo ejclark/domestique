@@ -67,6 +67,7 @@ import { dayPlan, effortOf, goEasy, numbersOf } from './build-up.js';
 import { backupOf, swapAgain, swapDay, swapItem, swapSteps } from './swap.js';
 import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, sureSpoken, way, wireStill } from './still-ui.js';
 import { drawSummary } from './summary-ui.js';
+import { tileWeight } from './tile-weight.js';
 import { liftCard, openSheet, sheetOf, sheetOff, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
 import { wireBody } from './body-ui.js';
@@ -252,7 +253,7 @@ function drawPick() {
   $('plan-how').replaceChildren(el('b', { textContent: vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
-    ...g.lifts.map((l) => liftCard(l, store.kit)))));
+    ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aims.of(vm.workout.items.find((it) => it.ex === l.id), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) }) })))));
   labeled($('guess'), vm.guess);
   $('guess').hidden = !vm.guess;
   labeled($('effort'), vm.effort);
@@ -508,6 +509,10 @@ function labeled(node, text) {
   const i = text.indexOf(': ');
   node.replaceChildren(...(i > 0 ? [el('b', { textContent: text.slice(0, i + 1) }), text.slice(i + 1)] : [text]));
 }
+
+/** The weight on a lift's own tile (tile-weight.js); a tap anywhere else puts the steps away. */
+const aims = tileWeight({ save: (ex, weight) => { store.setLifts({ [ex]: { weight, guess: false } }); drawPick(); }, draw: () => drawPick() });
+globalThis.addEventListener?.('click', (e) => { if (aims.open && !e.target?.closest?.('.st-tile-aim, .st-tile-set')) aims.close(); });
 
 function drawEdit() {
   const w = vm.workout;
@@ -1655,7 +1660,8 @@ function end({ not = false } = {}) {
   }
   isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
-  const line = resultLine(sum, demo ? [] : againstLast(past, session.log, { at: sum.at, dayId, items: row?.items }), EXERCISES);
+  const against = demo ? [] : againstLast(past, session.log, { at: sum.at, dayId, items: row?.items });
+  const line = resultLine(sum, against, EXERCISES), beat = Object.fromEntries(against.filter((a) => a.beat).map((a) => [a.ex, a.beat]));
   const left = () => (row && kept && !finish.isNot() ? stillLeft() : null);
   const bye = () => { const o = left(); return o ? restWords(o, Date.now()).say : goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())); }, upNext = !demo && sum.setsDone ? bye() : '';
   const first = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext ? '' : finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so it is said only when nothing is next
@@ -1667,7 +1673,7 @@ function end({ not = false } = {}) {
   drawStill(null);
   sureOff();
   $('live').hidden = true;
-  showDone({ workout, log: session.log, kit, times, demo, kept, dayId, rates, endedAt: session.endedAt, row, ending, spent: sum.spent, line, steps: session.steps }, { sum, saved, not });
+  showDone({ workout, log: session.log, kit, times, demo, kept, dayId, rates, endedAt: session.endedAt, row, ending, spent: sum.spent, line, beat, steps: session.steps }, { sum, saved, not });
   const from = placeOf(here()).name;
   go('#done', { replace: !['start', 'plan'].includes(from) }); // in the workout's place: Back from here is the first screen, not a workout that is over
   updates.look(); // nothing looked during the lift
@@ -1681,8 +1687,8 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   const plan = demo ? null : view();
   const now = Date.now(), still = row && kept ? openNow(now, [row, ...goes.filter((r) => r.at !== row.at)]) : null, words = still && still.at === (row.partOf ?? row.at) ? restWords(still, now) : null;
   const mine = row ? goes.filter((r) => !r.discarded && (r.at === row.partOf || (r.partOf && r.partOf === row.partOf)) && r.at !== row.at) : [];
-  const rest = words || mine.length ? { ...words, menu: menuOf([...mine, row].toSorted((a, b) => a.at - b.at), words && still, kit) } : {};
-  const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due, rest });
+  const rest = words || mine.length ? { ...words, menu: menuOf([...mine, row].toSorted((a, b) => a.at - b.at), words && still, kit, d.beat) } : {};
+  const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due, beat: d.beat, rest });
   drawSummary(vm, kit);
   $('rir-row').replaceChildren();
   showDemo(null);
@@ -1697,7 +1703,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     const done = saveSet(store, ending, i, reps);
     if (!done) return null;
     const after = view();
-    drawSummary(summaryView(Object.assign(done.sum, sum.spent && { spent: sum.spent }), { kept: true, dayId, next: after.after ?? '', due: after.due, rest }), kit);
+    drawSummary(summaryView(Object.assign(done.sum, sum.spent && { spent: sum.spent }), { kept: true, dayId, next: after.after ?? '', due: after.due, beat: d.beat, rest }), kit);
     keepDone(Object.assign(d, { log: done.log, row: done.lift }));
     return { row: done.lift, saved: done.lift && keepLift(store, liftRows, done.lift) };
   };

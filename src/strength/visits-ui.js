@@ -25,13 +25,13 @@ export function daySoFar(goes, kit) {
   return summarize({ name: goes[0].name, items }, goes.flatMap((g) => g.log), kit, { startedAt: goes[0].at, endedAt: goes[0].at, setsPlanned: 0 });
 }
 
-/** The day's lifts as tiles, without those that moved to another workout. open: null once nothing of it is offered. */
-export function menuOf(goes, open, kit) {
+/** The day's lifts as tiles, without those that moved to another workout. open: null once nothing of it is offered; beat: by lift, how this go beat its last time. */
+export function menuOf(goes, open, kit, beat = {}) {
   const left = new Map((open?.left ?? []).map((x) => [x.item.ex, x]));
-  return dayMenu(daySoFar(goes, kit)).filter((l) => l.did || !open?.back.includes(l.id)).map((l) => {
+  return dayMenu(daySoFar(goes, kit), beat).filter((l) => l.did || !open?.back.includes(l.id)).map((l) => {
     if (!left.has(l.id)) return l;
     const { left: n, done } = left.get(l.id), word = `${n}${done ? ' more' : ''} set${n === 1 ? '' : 's'}`;
-    return { ...l, did: false, dose: '', load: null, brief: word, said: `${word} left` };
+    return { ...l, did: false, up: false, dose: '', load: null, brief: word, said: `${word} left` };
   });
 }
 
