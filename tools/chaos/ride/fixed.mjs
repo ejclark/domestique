@@ -32,13 +32,18 @@ export const FIXED = [
   ride('he pauses for a while and goes on', { sec: 100, trouble: [{ at: 30, kind: 'pause', of: 'tap', sec: 30 }] }),
   ride('his power is gone as the interval starts', { sec: 80, trouble: [{ at: 38, kind: 'quiet', of: 'power', sec: 30 }] }),
   ride('he pauses, and the pedals stay on their last number', { mode: 'hr', sec: 100, trouble: [{ at: 25, kind: 'frozen', of: 'power', sec: 60 }, { at: 30, kind: 'pause', of: 'tap', sec: 50 }] }),
+  ride('the page is closed in a pause and comes back', { trouble: [{ at: 80, kind: 'reload', of: 'paused', sec: 20 }] }),
+  ride('the page is closed after Finish, before Save', { sec: 165, trouble: [{ at: 165, kind: 'endload', of: 'unsaved', sec: 20 }] }),
+  ride('the page is gone the moment he taps Save', { sec: 165, trouble: [{ at: 165, kind: 'endload', of: 'saving', sec: 20 }] }),
+  ride('the page is closed in the pause before Finish', { sec: 165, trouble: [{ at: 165, kind: 'endload', of: 'paused', sec: 20 }] }),
 ];
 
 /** Old bugs, put back: where, what the fix reads, what it was, and the rule that has to go off on which ride. */
 export const PLANTS = [
   { bug: 'a quiet strap leaves its last number up', file: 'src/app.js', fix: /if \(sensors\.watch\.lost\('hr', now\)\) live\.hr = null;/, was: '', ride: 2, rule: 'old-number' },
+  { bug: 'a strap that is back is never shown again', file: 'src/app.js', fix: /if \(sensors\.watch\.lost\('hr', now\)\) live\.hr = null;/, was: "if (globalThis.gone ||= sensors.watch.lost('hr', now)) live.hr = null;", ride: 2, rule: 'not-back' },
   { bug: 'an answer the coach talks over is gone (Dec 24)', file: 'src/talk-session.js', fix: /this\.guard\(line\);/, was: '', ride: 1, rule: 'unheard-claude' },
-  { bug: 'Resume starts the workout over (Dec 22)', file: 'src/app.js', fix: /place: placeOf\(workout\), /, was: '', ride: 3, rule: 'step-wrong' },
+  { bug: 'Resume starts the workout over (Dec 22)', file: 'src/app.js', fix: /place: workout\.coach \? placeOf\(workout\) : log\.data\.place \?\? null, /, was: '', ride: 3, rule: 'step-wrong' },
   { bug: 'a ride that is not written down, and no word of it (Dec 24)', file: 'src/app.js', fix: /health\.set\('room', [^;]*;/, was: ';', ride: 4, rule: 'unsaved' },
   { bug: 'an answer the voice never got out is gone (Dec 24)', file: 'src/talk-ui.js', fix: /talk\.voiceless\(e\.text\)/, was: 'void 0', ride: 6, rule: 'unheard' },
   { bug: 'an impossible reading is shown as his (Dec 24)', file: 'src/sensor-ui.js', fix: /if \(impossible\(kind, d\)\)/, was: 'if (false)', ride: 5, rule: 'absurd' },
@@ -46,6 +51,7 @@ export const PLANTS = [
   { bug: 'the ride clock runs on through a pause (Dec 23)', file: 'src/app.js', fix: /barClock\(s\.snap\)/, was: 'clock(s.snap.elapsedMs)', ride: 9, rule: 'clock-wrong' },
   { bug: 'the coach asks for watts while the power is gone (Dec 26)', file: 'src/app.js', fix: /lost: \(step\) => \(sensors[^\n]*/, was: 'lost: () => null,', ride: 10, rule: 'target-wrong' },
   { bug: 'stuck pedals end a pause and give him the time as ridden (Dec 26)', file: 'src/auto-resume.js', fix: /if \(!this\.stopped && Number\.isFinite[^\n]*/, was: '', ride: 11, rule: 'clock-wrong' },
+  { bug: 'a ride saved after the page was closed loses its workout (Dec 26)', file: 'src/ride-keep.js', fix: /const ran = workoutOf\(data, ftp\);/, was: 'const ran = null;', ride: 13, rule: 'wrong-record' },
 ];
 
 /** Every fixed ride, twice at most: a real break shows again. @returns {Promise<string[]>} what broke */

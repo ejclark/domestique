@@ -39,6 +39,7 @@
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
+ *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -72,6 +73,7 @@ import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
+import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -1000,6 +1002,8 @@ export const SCENARIOS = [
   liftEndScenario,
   liftMotionScenario,
   oneSkinScenario,
+  lifterPhoneScenario,
+  lifterSwapScenario,
   liftHandsScenario,
   liftReloadScenario,
   liftPlacesScenario,

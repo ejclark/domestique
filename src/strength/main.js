@@ -223,6 +223,14 @@ function drawDoneBy() {
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
 
+/** The start screen with what is saved now: a lift from another device may have come while a workout or its finish was on the screen. */
+function drawAgain() {
+  store.edit(() => {}, { again: false });
+  drawPick();
+  readGoes();
+  progress.refresh();
+}
+
 function drawPick() {
   drawnOn = dayAt(Date.now());
   vm = view();
@@ -933,7 +941,7 @@ function hurtOver({ go, off }) {
   if (off) {
     stopRun();
     $('pick').hidden = false;
-    drawPick();
+    drawAgain();
     return leave();
   }
   if (run.buddy) return buddy.hurtDone(go);
@@ -1677,7 +1685,7 @@ function sumOff() {
   closeEnd();
   buddy.stop();
   $('summary').hidden = true;
-  drawPick();
+  drawAgain();
 }
 
 /** The lifter once a set is over: where the lift's last rep ends, or where the weights of a press come to. */
@@ -1824,7 +1832,7 @@ drawPick();
 if (!inWorkout()) look(); // the screen the address names; one in a workout waits for goOn
 goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); readGoes(); progress.refresh(); } }); // a lift from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) drawAgain(); }); // a lift from another device (home/follow.js)
 tookIn = takeIn(store, liftRows);
 // The list knows that one may be open before its sets are read: nothing is shown in between, or the first screen would change under their finger
 if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.setsDone < s.setsPlanned && Date.now() < closesAt(rootOf(s)))) {

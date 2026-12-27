@@ -75,3 +75,12 @@ test('Q4 nothing is wrong: do I hear what I always heard?', () => {
   assert.ok(said.includes('Go. 190 to 210 watts.'));
   assert.ok(said.some((x) => /Then 190 to 210 watts, for 8 minutes\.$/.test(x)));
 });
+
+test('Q4 I made it harder, and then my power came back: is it the range on my screen?', () => {
+  for (const [mode, says] of [['power', (c) => `${c.low} to ${c.high} watts`], ['hr', (c) => `under ${c.high} beats`]]) {
+    const { workout } = ridden({ mode, gone: () => false, sec: 700 });
+    const { coach } = workout;
+    coach.nudge(1, 700000); // the screen draws the coach's own range
+    assert.equal(workout.target(), says(coach), 'the plan\'s range, from before he changed it (made-up ride 25, Dec 26)');
+  }
+});

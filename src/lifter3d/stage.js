@@ -17,8 +17,8 @@ export { MUSCLES } from './muscles.js';
 export { COLOR, makeBody } from './lifter.js';
 
 /** The same body as a flat blue shadow of where he was. Its nearest skin only, so it never shows its own insides. */
-function makeGhost(body) {
-  const g = makeBody(body), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
+function makeGhost(body, pictures) {
+  const g = makeBody(body, { pictures }), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
   for (const m of [flat, first]) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: 6, polygonOffsetUnits: 600 }); // where the two bodies share a place, the real one is in front
   const twins = [];
   g.group.traverse((m) => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = false; m.material = flat; m.renderOrder = 6; twins.push(m); });
@@ -39,21 +39,21 @@ function makeMarks() {
 }
 
 /** How hard the picture works, by machine: shadow map size, smoothed edges, dots a point of screen. */
-export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
+export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.5, floor: 1024 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
 /**
- * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY.
+ * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY. pictures: his skin's, if painting.js has them ready.
  * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb, bells: 'round' or 'dial' }) puts the gear out.
  */
-export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, keep = quality === 'film' || quality === 'draft' } = {}) {
+export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, pictures = null, keep = quality === 'film' || quality === 'draft' } = {}) {
   const q = QUALITY[quality], L = typeof look === 'string' ? LOOKS[look] : look; Object.assign(COLOR, BASE, L.body);
   const r = new T.WebGLRenderer({ canvas, antialias: q.smooth, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); r.setPixelRatio(ratio); r.setSize(width, height, false);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
   const scene = new T.Scene(); scene.background = backdrop(L.back);
-  const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth }); scene.add(floor);
+  const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth, dots: q.floor }); scene.add(floor);
   const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
-  const lifter = makeBody(body, { bend: q.bend }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
-  const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
+  const lifter = makeBody(body, { bend: q.bend, pictures }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
+  const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
   const set = (want = {}) => {
     if (want.bench !== undefined) { bench.visible = !!want.bench; if (want.bench) { const { at = [0, 0], turn: way = 0 } = want.bench; bench.userData.set(want.bench); bench.position.set(at[0], 0, at[1]); bench.rotation.y = (way * Math.PI) / 180; } }
@@ -79,7 +79,8 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     for (const m of [marks.under.head, marks.under.hips, ...marks.soles]) m.material.opacity = touch * 0.95;
     if (touch && solved) { const j = solved.joints; marks.under.head.position.set(j.crown[0] - 0.1, BENCH.top + 0.006, 0); marks.under.hips.position.set(j.hips[0] + 0.01, BENCH.top + 0.006, 0); SIDES.forEach((s, i) => { const a = j[s].ankle; marks.soles[i].position.set(a[0] - 0.066, 0.006, a[2] + sign(s) * 0.017); marks.soles[i].rotation.y = sign(s) * 0.24; }); }
     for (const m of [marks.seat, marks.under.head, marks.under.hips, ...marks.soles]) m.visible = m.material.opacity > 0.01;
-    ghost.group.visible = (shade?.show ?? 0) > 0.01; if (ghost.group.visible) { ghost.pose(shade.solved); ghost.flat.opacity = shade.show * 0.42; }
+    const back = (shade?.show ?? 0) > 0.01; if (back && !ghost) { ghost = makeGhost(body, pictures); scene.add(ghost.group); }
+    if (ghost) ghost.group.visible = back; if (back) { ghost.pose(shade.solved); ghost.flat.opacity = shade.show * 0.42; }
     lifter.hurt.value = sore?.show ?? 0; if (sore) lifter.sore.value.set(...sore.at);
   };
   let turned = false;
@@ -101,5 +102,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */
   const spot = new T.Vector3(), project = (p) => { spot.set(...p).project(cam); return [(spot.x + 1) / 2, (1 - spot.y) / 2]; };
-  return { renderer: r, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
+  /** Everything's programs made ready for the graphics card, off the page's own thread where the card can: the first picture would stand still for it. */
+  const warm = () => Promise.race([r.compileAsync(scene, cam), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {});
+  return { renderer: r, warm, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
 }
