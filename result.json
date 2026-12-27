@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/lifter3d/skin.mjs",
+  "{out}/skin.json",
+  "--all"
+ ],
+ "code": 0,
+ "seconds": 973
+}
