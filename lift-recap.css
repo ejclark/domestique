@@ -34,6 +34,7 @@
 #sum-title::after { max-width: 160px; }
 #sum-line:empty { display: none; }
 
+@media (orientation: portrait) and (max-width: 599px) { .st-recap .st-tile-dose { white-space: normal; } } /* "10?, 10?, 10?" in one line made the whole page wider than the phone */
 @media (orientation: landscape), (min-width: 600px) {
   .st-lift .st-today-lifts > .st-plan { grid-auto-rows: 1fr; }
   .st-recap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
