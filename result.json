@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--walk",
+  "weeks-in",
+  "--only",
+  "week"
+ ],
+ "code": 0,
+ "seconds": 9
+}
