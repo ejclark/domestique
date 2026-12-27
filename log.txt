@@ -1,0 +1,3 @@
+pass  put down on Saturday and left open, four days picked on Sunday, then Monday  24659 ms  {"sunday":"6 left","next":"Easy day, today, about 34 min, 13 sets","four":{"left":false,"row":true,"open":false,"start":"Start Easy day","title":"6 left","moved":"","today":"Today, Sunday · Easy day · about 34 min","next":""},"sets":12,"minutes":21,"row":20}
+(node:2708) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
