@@ -4,6 +4,7 @@
  * the ride's (talk-report-ui.js), with the feedback counted, since that is what the report is for.
  */
 import { reportText, tally } from './buddy-log.js';
+import { notesWord } from './still-ui.js';
 
 export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it.";
 const SURE = 'Tap again to delete';
@@ -56,7 +57,7 @@ export function mountReport(host, { log, env, onChange = () => {}, quick = null 
   };
   copy.addEventListener('click', toClipboard);
   quick?.addEventListener('click', async () => {
-    if (await toClipboard()) quick.textContent = 'Copied';
+    if (await toClipboard()) quick.textContent = 'Copied, now paste it';
     else host.scrollIntoView?.({ behavior: 'smooth' }); // where it can be done by hand
   });
   share.addEventListener('click', async () => {
@@ -76,7 +77,7 @@ export function mountReport(host, { log, env, onChange = () => {}, quick = null 
   read.addEventListener('toggle', () => { if (read.open) box.value = text(); });
   function draw() {
     host.hidden = !log.workouts.length;
-    if (quick) { quick.hidden = host.hidden; quick.textContent = 'Copy report'; }
+    if (quick) { quick.hidden = host.hidden; const n = log.workouts.at(-1)?.feedback.length ?? 0; quick.textContent = n ? `Copy report, ${notesWord(n)} in it` : 'Copy report'; }
     said.textContent = log.saved ? '' : "This device's storage is full, so copy it before you leave the page.";
     wipe.textContent = 'Delete report';
     read.open = false;

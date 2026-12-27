@@ -106,7 +106,7 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 18px; color: var(--muted); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 148px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; width: 138px; min-height: 50px; margin: 0; padding-inline: 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; width: 138px; min-height: 50px; margin: 0; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 146px; }
   /* under the first screen, in the order they are read */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-climb { grid-row: 7; margin-top: 40px; }
