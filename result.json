@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/peek-app.mjs",
+  "--out",
+  "{out}",
+  "--lift",
+  "db-bench",
+  "--size",
+  "1512x860",
+  "--tap"
+ ],
+ "code": 1,
+ "seconds": 119
+}
