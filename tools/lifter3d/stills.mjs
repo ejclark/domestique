@@ -5,6 +5,7 @@
  * No number on the weights: the page says his own beside the picture.
  *   node tools/lifter3d/stills.mjs [lift,lift..]     draws the ones whose pose or angle has changed (all of them: --all), about 4 s a lift; needs Chrome and Pillow
  *   ... --out <folder>     only the big pictures, for a browser on GitHub (docs/look.md); then here: ... --from <folder>     makes them small and writes them down
+ *   ... --try low=0.345,0.522     a split squat bottom not written down yet, so that its picture can come with it
  *   node tools/lifter3d/stills.mjs --check           names the ones that no longer show what he does; nothing is drawn (a test asks the same)
  * Writes src/lifter3d/stills/<lift>-<which>.webp and stills.json: what each lift looked like when it was drawn.
  */
@@ -45,12 +46,12 @@ export const drawn = () => (existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'ut
 export async function stale() { const now = await names(), then = drawn(); return MOVED.filter((id) => now[id] !== then[id] || KINDS.some((k) => !existsSync(join(DIR, `${id}-${k}.webp`)))); }
 
 /** The big pictures, from the browser. */
-async function shoot(ids, dir) {
+async function shoot(ids, dir, more = '') {
   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]);
   const site = await serve(), todo = [...ids], big = SIZE * 2; // drawn twice as big, then made small: smooth edges
   mkdirSync(dir, { recursive: true });
   const lane = async () => { for (let id = todo.shift(); id; id = todo.shift()) {
-    const p = await open(`${site.url}tools/lifter3d/swing.html?lift=${id}&words=0&even&quality=laptop${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}`, big, big);
+    const p = await open(`${site.url}tools/lifter3d/swing.html?lift=${id}&words=0&even&quality=laptop${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}${more && `&${more}`}`, big, big);
     await p.run(`import('/tools/lifter3d/still-page.js').then((m) => { m.ready(); return true; })`);
     for (const k of KINDS) { await p.run(`stillOf('${k}')`); writeFileSync(join(dir, `${id}-${k}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')); }
     await p.close(); console.log(id);
@@ -67,10 +68,10 @@ async function small(ids, dir) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), out = folder('--out'), from = folder('--from'), named = args.find((a) => !a.startsWith('--'))?.split(',');
+  const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), out = folder('--out'), from = folder('--from'), more = folder('--try') ?? '', named = args.find((a) => !a.startsWith('--'))?.split(',');
   const old = await stale();
   if (args.includes('--check')) { console.log(old.length ? `out of date: ${old.join(', ')}` : 'every still shows what he does'); process.exit(old.length ? 1 : 0); }
-  const ids = named ?? (args.includes('--all') ? MOVED : old); if (out && ids.length) await shoot(ids, out);
+  const ids = named ?? (args.includes('--all') ? MOVED : old); if (out && ids.length) await shoot(ids, out, more);
   else if (from && ids.length) await small(ids, from);
   else if (ids.length) { const dir = mkdtempSync(join(tmpdir(), 'stills-')); await shoot(ids, dir); await small(ids, dir); rmSync(dir, { recursive: true, force: true }); }
   console.log(`${ids.length} lifts drawn`); process.exit(0);

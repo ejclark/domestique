@@ -2,8 +2,10 @@
 import { through, hump, gently, folded, trunk, riding, hangs, backLeg, frontLeg, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
 
 const WIDE = 0.108, BACK = 0.786; // how far each foot is off the middle line; where the ball of the back foot stands
-/** The front hip joint against the front ankle: how far behind it, how high. */
-const HIP = through([[0, [0.342, 0.871]], [0.5, [0.325, 0.691]], [1, [0.305, 0.522]]]);
+/** Where he stands: how far each foot is off the middle line, where the ball of the back one is, and the front hip joint at the bottom, behind the front ankle and high. A page may try another `low` before it is written down here. */
+export const STANCE = { wide: WIDE, back: BACK, low: [0.305, 0.522] };
+/** That hip joint k of the way down. */
+let path = null, of = null; const HIP = (k) => { if (of !== STANCE.low) { of = STANCE.low; path = through([[0, [0.342, 0.871]], [0.5, [mix(0.342, of[0], 0.46), 0.691]], [1, of]]); } return path(k); };
 export default {
   id: 'split-squat', starts: 'top', stands: true, still: ['feet'], near: 'L', lights: 'L',
   beat: { down: 2.1, turn: 0.15, up: 1.3, top: 0.45 },
