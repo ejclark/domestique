@@ -1,0 +1,31 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0028",
+   "n": 3,
+   "t": 13.21,
+   "cue": "Wrists straight",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0028",
+   "n": 3,
+   "t": 13.21,
+   "cue": "Body still",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0028",
+   "n": 5,
+   "t": 21.21,
+   "cue": "Elbows at your sides",
+   "lit": 1,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
