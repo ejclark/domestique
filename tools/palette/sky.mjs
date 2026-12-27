@@ -8,7 +8,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const HERE = fileURLToPath(new URL('../../', import.meta.url)), CSS = readFileSync(join(HERE, 'tools/palette/sky.css'), 'utf8');
+const HERE = fileURLToPath(new URL('../../', import.meta.url)), file = (f) => readFileSync(join(HERE, 'tools/palette', f));
+const CSS = `${file('sky.css')}\n:root { --night: url("data:image/webp;base64,${file('night.webp').toString('base64')}"); }`;
 const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), root = resolve(opt('--root', HERE)), out = resolve(opt('--out', 'out'));
 const { Cdp, findChrome, launch, serve } = await import(pathToFileURL(join(root, 'tools/e2e/run.mjs')).href), { deviceOf, pictureName } = await import(pathToFileURL(join(root, 'tools/look/shots.mjs')).href);
 /** Night, whatever the machine likes, and a sensor radio, so that the ride page shows its first page and not its warning. */
@@ -18,7 +19,7 @@ const LAY = `(() => { const s = document.createElement('style'); s.textContent =
 mkdirSync(out, { recursive: true });
 const site = await serve(root), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), errors = [];
 try {
-  for (const size of opt('--size', 'tv,phone').split(',')) for (const at of [...opt('--at', 'index.html,ride.html,strength.html,today.html,dinner.html').split(','), 'sky']) {
+  for (const size of opt('--size', 'tv,phone').split(',')) for (const at of [...opt('--at', 'index.html,ride.html,strength.html?day=easy,today.html,dinner.html').split(','), 'sky']) {
     const p = await cdp.page(deviceOf(size)), snap = async (name) => writeFileSync(join(out, name), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: READY });
