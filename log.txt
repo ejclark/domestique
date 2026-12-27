@@ -1,0 +1,4 @@
+pass  a workout left halfway: every way into Lifting lands on what is left  4319 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":14375,"results":[{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"pixel6","ok":true,"ms":4319,"detail":{"ways":4}}]}
+(node:2910) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
