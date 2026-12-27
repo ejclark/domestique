@@ -46,20 +46,21 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) { --left: 264px; } /* two fifths for the words, three for the lifts (Eric, Dec 27: "B looked better because it wasn't wrapped in the words") */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-recap:not([hidden]) { grid-area: 2 / 5 / 7 / 6; justify-self: end; align-self: start; width: 516px; margin: 0; }
   /* The picture is the tile, large enough to know the lift from across the room, and its name stands under it on one line. News, and what a tap brings up, lie on the picture's foot, so no row moves */
-  .st-lift .st-recap { --ar: 0.667; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 9px 12px; }
-  .st-lift .st-recap:is([data-deep="1"], [data-deep="2"]) { --ar: 0.96; }
-  .st-lift .st-recap[data-across="2"] { --ar: 0.68; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .st-lift .st-recap[data-deep="4"] { --ar: 0.46; }
-  .st-lift .st-recap .st-lift-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 3px; }
-  .st-lift .st-recap .st-tile-pic { grid-area: 1 / 1; width: 100%; aspect-ratio: 1 / var(--ar); overflow: hidden; border-radius: 10px; }
+  body.st-lift .st-recap.st-recap { --ar: 0.667; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 9px 12px; }
+  body.st-lift .st-recap.st-recap:is([data-deep="1"], [data-deep="2"]) { --ar: 0.96; }
+  body.st-lift .st-recap.st-recap[data-across="2"] { --ar: 0.68; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.st-lift .st-recap.st-recap[data-deep="4"] { --ar: 0.46; }
+  body.st-lift .st-recap.st-recap .st-lift-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 3px; }
+  body.st-lift .st-recap.st-recap .st-lift-card .st-note { max-width: calc(100% - 42px); font-size: 14px; } /* clear of the mark for done */
+  body.st-lift .st-recap.st-recap .st-tile-pic { grid-area: 1 / 1; width: 100%; aspect-ratio: 1 / var(--ar); overflow: hidden; border-radius: 10px; }
   /* As close as still-focus.js says, and never past the picture's own edge */
-  .st-recap .st-still { --half: calc(var(--ar) * 0.5 / var(--close)); inset: auto; left: 50%; top: 50%; width: calc(100% * var(--close)); height: auto; aspect-ratio: 1; border-radius: 0; transform: translate(calc(-100% * clamp(0.5 / var(--close), var(--across), 1 - 0.5 / var(--close))), calc(-100% * clamp(var(--half), var(--down), 1 - var(--half)))); }
-  .st-lift .st-recap .st-tile-words { display: contents; }
-  .st-lift .st-recap .st-tile-name { grid-area: 2 / 1; font-size: 18px; line-height: 1.2; white-space: nowrap; }
-  .st-lift .st-recap .st-tile-words > :is(.st-note, .st-tile-dose, .st-tile-load) { grid-area: 1 / 1; z-index: 1; align-self: end; justify-self: start; margin: 6px; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 82%, transparent); white-space: nowrap; }
-  .st-lift .st-recap .st-tile-words > .st-tile-load { margin-bottom: 36px; }
-  .st-recap [data-did="true"] .st-tile-pic::before, .st-recap [data-did="true"] .st-tile-pic::after { right: 6px; bottom: 6px; width: 24px; height: 24px; }
-  .st-recap [data-did="true"] .st-tile-pic::after { -webkit-mask-size: 14px; mask-size: 14px; }
+  body.st-lift .st-recap.st-recap .st-still { --half: calc(var(--ar) * 0.5 / var(--close)); inset: auto; left: 50%; top: 50%; width: calc(100% * var(--close)); height: auto; aspect-ratio: 1; border-radius: 0; transform: translate(calc(-100% * clamp(0.5 / var(--close), var(--across), 1 - 0.5 / var(--close))), calc(-100% * clamp(var(--half), var(--down), 1 - var(--half)))); }
+  body.st-lift .st-recap.st-recap .st-tile-words { display: contents; }
+  body.st-lift .st-recap.st-recap .st-tile-name { grid-area: 2 / 1; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+  body.st-lift .st-recap.st-recap .st-tile-words > :is(.st-note, .st-tile-dose, .st-tile-load) { grid-area: 1 / 1; z-index: 1; align-self: end; justify-self: start; margin: 6px; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 82%, transparent); white-space: nowrap; }
+  body.st-lift .st-recap.st-recap .st-tile-words > .st-tile-load { margin-bottom: 36px; }
+  body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::before, body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::after { right: 6px; bottom: 6px; width: 24px; height: 24px; }
+  body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::after { -webkit-mask-size: 14px; mask-size: 14px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { width: var(--left); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-weights { max-width: var(--left); }
   body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))):has(> .st-hard [aria-pressed="true"]) > #sum-weights { margin-top: 84px; } /* answered, the question stands a line higher */
@@ -69,7 +70,9 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { margin-left: 98px; width: 96px; font-size: 15px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 198px; }
 }
-/* A phone on its side: four across */
+/* A phone on its side: four across, or three beside what is left (lift-visits.css) */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   .st-recap .st-tile-name { font-size: 15px; }
+  .st-visit .st-recap .st-tile-name { font-size: 14px; }
+  .st-visit .st-recap .st-tile-words { max-height: 56px; }
 }
