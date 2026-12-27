@@ -26,8 +26,8 @@
  */
 import { add, sub, mul, unit, clamp, mix, smooth, cross } from './maths.js';
 
-/** All chalk looks alike, and is set here (how rough it is: ROUGH in chalk.js). tone: the light blue of the one cue in a set and the step in a rest, --cue. The rest is metres. */
-export const CHALK = { tone: 0x9be9f6, pull: 0.03, back: 0.011, floor: 0.022, tick: 0.02, drop: 0.016 };
+/** All chalk looks alike, and is set here (how rough it is: ROUGH in chalk.js). tone: the chalk of the one cue in a set and the step in a rest, --cue. The rest is metres. */
+export const CHALK = { tone: 0xffffff, pull: 0.03, back: 0.011, floor: 0.022, tick: 0.02, drop: 0.016 };
 export const TONE = CHALK.tone;
 /** Seconds: a mark on the floor from its first end to its last, how long a mark that is over takes to be wiped. */
 const DRAW = 0.9, WIPE = 0.5;

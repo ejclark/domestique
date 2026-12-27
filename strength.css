@@ -81,7 +81,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-mark { flex: 1 1 0; height: 7px; box-sizing: border-box; border-radius: 3px; border: 1px solid var(--muted); opacity: 0.6; }
 .st-marks:not(:last-child) .st-mark:last-child { margin-right: 14px; } /* a lift's sets stand together */
 .st-marks:has([data-at="now"], [data-at="next"]) .st-mark { opacity: 1; border-color: var(--strong); }
-.st-mark[data-at="done"] { opacity: 1; background: var(--strong); border-color: transparent; }
+.st-mark[data-at="done"] { opacity: 1; background: var(--done); border-color: transparent; }
 /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
 .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
 .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }

@@ -103,7 +103,7 @@ test('Q9 "What changes when I lean out later?" Same lifts and sets; one line why
 
 test('Q10 "Did Day A Monday without the coach. What now?" It marks Day A done and Day B is next', () => {
   has('pick-short', /\[Row ⌄ open\] This week: Mon Day A \(done ✓\) · Wed Day B \(next up\) · Fri Day C/);
-  has('pick-short', /\[ \] Mon · Day A · done ✓ · Split squat, /, /\[x\] Workout 2 · Day B · next up · /);
+  has('pick-short', /\[ \] Mon · Day A · done · Split squat, /, /\[x\] Workout 2 · Day B · next up · /);
   has('pick', /\[Button\] I did Day A without the coach/);
 });
 
