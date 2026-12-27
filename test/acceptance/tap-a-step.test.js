@@ -25,7 +25,7 @@ const walk = (f, dt = 1 / 30) => {
 };
 
 test('Q: "Show me just that part." On every one of the lifts each step and the mistake can be gone to, drawn in 3D or flat, and the figure never jumps there', () => {
-  assert.ok(LIFTS.length >= 47);
+  assert.ok(LIFTS.length >= 48);
   for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
     const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
     assert.ok(avoid && avoid.length <= 23, `${ex}: "Avoid: ${avoid}" stands on one line`);

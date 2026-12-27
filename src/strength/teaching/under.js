@@ -17,6 +17,7 @@ export const UNDER = {
   curl: ['Pick them up with bent knees, back flat', 'Feel it in the front of your upper arms', 'Set them down with bent knees, never drop', 'Too heavy? 2.5 lb lighter'],
   'db-bench': ['Shake-test the dials, kick one up a knee', 'Dumbbells by your mid-chest, light stretch', 'Stuck? Down to your chest, knees up, rock up', 'Too heavy? 2.5 lb lighter'],
   'db-hip-thrust': ['Bench against a wall, towel on your hips', 'Push through your heels, ribs down', 'Hips to the floor, roll it down your thighs', 'Ribs down. Still arching? 2.5 lb lighter'],
+  'db-squat': ['Heels lift? Stop a little higher', 'Arms just hang, down beside your legs', 'Stuck? Back between the cradles, back flat', 'Too heavy? 2.5 lb lighter'],
   'dead-bug': ['Knees over your hips, bent to a right angle', 'One leg and the other arm, then swap', 'Too hard? Move only the leg', 'Press it down, keep the leg higher'],
   'ez-curl': ['Plates and clips on the floor, back flat', 'Until your forearms are nearly upright', 'Bend your knees to set it down', 'Leaning back? Take 5 lb off'],
   'ez-floor-press': ['Sit, bar on your thighs, then lie back', 'Upper arms touch the floor, pause a beat', 'Stuck? Bar to your chest, then your thighs', 'Knuckles up, wrists straight'],
