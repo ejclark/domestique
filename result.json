@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "no buttons while",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "seconds": 14
+}
