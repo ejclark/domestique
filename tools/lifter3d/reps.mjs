@@ -4,6 +4,7 @@
  * clock turned by hand, so a slow machine makes the same film. Pictures only: ffmpeg joins them where there is one. Runs on GitHub's machine (docs/look.md):
  *   node tools/look/ask.mjs run tools/lifter3d/reps.mjs "{out}" 1:0-14 [--size 1920x1080] [--fps 24] [--lift bodyweight-squat] [--sets 3]
  * 1:0-14   set 1 of the lift, from 0 reps done to 14; 2:1-3,3:8-12 for parts of other sets. --at 2.2 only this second of each rep, for a look before a film.
+ * --rests 1: also the rest before each of the lift's sets, a picture every 1.5 s of its last 30, r<set>-<picture>.jpg.
  * Leaves s<set>-<picture>.jpg and film.json: for every picture the number on the screen, the second of the rep, and how lit the cue is. --where 1: also where each of the
  * lift's marks is, on the glass and in the room, so another mark can be tried on the pictures without filming again.
  */
@@ -32,11 +33,12 @@ await p.run(`window.noDrawing = true; document.getElementById('start').click()`)
 const now = async () => JSON.parse(await p.run(`(() => { const l = document.getElementById('live'), t = (id) => document.getElementById(id).textContent; return JSON.stringify({ over: !document.getElementById('summary').hidden, screen: l.dataset.screen, held: l.dataset.held === 'true', count: l.dataset.count, set: /Set (\\d)/.exec(t('label'))?.[1] ?? '', n: Number(document.querySelector('#target .st-n')?.textContent ?? 0), t: document.getElementById('demo-fig').filmed?.t ?? 0, cue: t('set-cue'), lit: Number(document.getElementById('set-cue').style.getPropertyValue('--lit') || 0), say: t('set-say') }); })()`));
 const rows = [], rep = Number(await p.run(`import('/src/strength/count.js').then((m) => m.repSec('${lift}'))`));
 const snap = async (name, v) => { writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).result.data, 'base64')); rows.push({ name, ...v }); };
-const left = new Set(Object.keys(want)), run = (by) => p.run(`rehearsal.run(${by})`);
+let went = 0; const rested = new Set(), left = new Set(Object.keys(want)), run = (by) => p.run(`rehearsal.run(${by})`);
 await p.run('rehearsal.held = true');
 for (let i = 0; i < 1600 && left.size; i += 1) {
   const v = await now(), ex = await in3d('m.state().now?.ex');
   if (v.over) break;
+  if (v.screen === 'set' && ex === lift && v.set) went = Number(v.set);
   if (v.screen === 'set' && ex === lift && left.has(v.set)) {
     const { from, to } = want[v.set], sec = v.count === 'follow' ? v.t : v.count === 'finished' ? Infinity : -1;
     if (sec >= from * rep && (sec < to * rep || v.count === 'finished')) {
@@ -50,6 +52,13 @@ for (let i = 0; i < 1600 && left.size; i += 1) {
       await p.run('window.noDrawing = true'); continue;
     }
     await run(v.count === 'follow' ? Math.max(ms, Math.min(400, (from * rep - sec) * 1000)) : 400 > ms && from === 0 ? ms : 300); continue;
+  }
+  if (opt('--rests') && v.screen === 'rest' && !rested.has(went + 1)) {
+    const to = Number(await p.run(`document.getElementById('clock')?.textContent.replace(/[^0-9:]/g, '').split(':').reduce((a, b) => a * 60 + Number(b), 0) ?? 0`));
+    if (to > 34) { await run(1000); continue; }
+    rested.add(went + 1); await p.run('window.noDrawing = false'); await run(ms);
+    for (let k = 0; k < 20; k += 1) { const s = await now(); if (s.screen !== 'rest') break; await snap(`r${went + 1}-${String(k).padStart(2, '0')}`, { ex, steps: await p.run(`[...document.getElementById('steps').children].map((li) => (li.dataset.on === 'true' ? '>' : '') + li.textContent).join('|')`) }); await run(1500); }
+    await p.run('window.noDrawing = true'); continue;
   }
   const say = v.screen === 'ready' || v.held ? 'ready' : v.screen === 'set' && ['finished', 'own'].includes(v.count) ? 'done' : '';
   if (i % 200 === 199) console.log(JSON.stringify({ i, ex, ...v })); // where it is, for one that never arrives

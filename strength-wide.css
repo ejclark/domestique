@@ -109,6 +109,9 @@
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] { flex-direction: column; justify-content: center; align-items: stretch; gap: 18px; white-space: normal; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li { position: relative; padding-left: 19px; font-size: 17px; line-height: 1.2; text-wrap: balance; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; line-height: inherit; margin: 0; }
+  /* Between two sets of a lift: the one thing the coming set reminds them of, big and alone (Eric, Dec 27: the rest before is where he looks) */
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"][data-alone="true"] li { padding-left: 0; font-size: 27px; line-height: 1.14; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"][data-alone="true"] li::before { display: none; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone]:not([data-tone=""], [data-list="true"]) li { font-size: 20px; text-align: left; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone="wrong"] li::before { color: var(--warn); }
   #live[data-screen="rest"][data-beside="true"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2 / 4; }
