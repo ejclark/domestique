@@ -1,0 +1,2214 @@
+[
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "10",
+  "colour": "rgb(198, 204, 214)",
+  "px": 56,
+  "box": [
+   208,
+   763,
+   33,
+   39
+  ],
+  "contrast": 1.4
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Day A",
+  "colour": "rgb(243, 240, 233)",
+  "px": 56.032,
+  "box": [
+   16,
+   73,
+   141,
+   71
+  ],
+  "contrast": 1.96
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "lb each",
+  "colour": "rgb(198, 204, 214)",
+  "px": 30,
+  "box": [
+   244,
+   777,
+   57,
+   21
+  ],
+  "contrast": 3.09
+ },
+ {
+  "at": "dinner.html",
+  "size": "tv",
+  "words": "Goes first",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   700,
+   852,
+   71,
+   21
+  ],
+  "contrast": 4.4
+ },
+ {
+  "at": "dinner.html",
+  "size": "phone",
+  "words": "Goes first",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   20,
+   585,
+   71,
+   21
+  ],
+  "contrast": 4.4
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "Rides beside you. Speaks when it counts.",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   68,
+   270,
+   18
+  ],
+  "contrast": 4.83
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "phone",
+  "words": "Rides beside you. Speaks when it counts.",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   68,
+   270,
+   18
+  ],
+  "contrast": 4.83
+ },
+ {
+  "at": "ride.html",
+  "size": "tv",
+  "words": "A demo ride runs on made-up sensor data. It is not saved to ",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   316,
+   435,
+   18
+  ],
+  "contrast": 4.94
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "tv",
+  "words": "A demo ride runs on made-up sensor data. It is not saved to ",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   316,
+   435,
+   18
+  ],
+  "contrast": 4.94
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "A demo ride runs on made-up sensor data. It is not saved to ",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   369,
+   357,
+   36
+  ],
+  "contrast": 4.97
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "phone",
+  "words": "A demo ride runs on made-up sensor data. It is not saved to ",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   369,
+   357,
+   36
+  ],
+  "contrast": 4.97
+ },
+ {
+  "at": "index.html",
+  "size": "tv",
+  "words": "Build dev",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   720,
+   959,
+   56,
+   18
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "ride.html",
+  "size": "tv",
+  "words": "Rides beside you. Speaks when it counts.",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   68,
+   270,
+   18
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "tv",
+  "words": "Rides beside you. Speaks when it counts.",
+  "colour": "rgb(111, 129, 163)",
+  "px": 13,
+  "box": [
+   14,
+   68,
+   270,
+   18
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Ride page",
+  "colour": "rgb(111, 129, 163)",
+  "px": 16,
+  "box": [
+   720,
+   479,
+   75,
+   22
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Lifting page",
+  "colour": "rgb(111, 129, 163)",
+  "px": 16,
+  "box": [
+   815,
+   479,
+   90,
+   22
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Build dev",
+  "colour": "rgb(111, 129, 163)",
+  "px": 12,
+  "box": [
+   736,
+   550,
+   52,
+   17
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "devices.html",
+  "size": "tv",
+  "words": "Build dev",
+  "colour": "rgb(111, 129, 163)",
+  "px": 12,
+  "box": [
+   700,
+   659,
+   51,
+   17
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Ride page",
+  "colour": "rgb(111, 129, 163)",
+  "px": 16,
+  "box": [
+   16,
+   479,
+   75,
+   22
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Lifting page",
+  "colour": "rgb(111, 129, 163)",
+  "px": 16,
+  "box": [
+   111,
+   479,
+   90,
+   22
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Build dev",
+  "colour": "rgb(111, 129, 163)",
+  "px": 12,
+  "box": [
+   16,
+   550,
+   52,
+   17
+  ],
+  "contrast": 5.04
+ },
+ {
+  "at": "dinner.html",
+  "size": "tv",
+  "words": "Goes second",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   966,
+   852,
+   94,
+   21
+  ],
+  "contrast": 5.44
+ },
+ {
+  "at": "dinner.html",
+  "size": "phone",
+  "words": "Goes second",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   212,
+   585,
+   94,
+   21
+  ],
+  "contrast": 5.44
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Today, Sunday",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   16,
+   61,
+   114,
+   18
+  ],
+  "contrast": 5.65
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Add the Claude key: ride page, Preflight, Coach's voice.",
+  "colour": "rgb(132, 144, 164)",
+  "px": 14,
+  "box": [
+   42,
+   405,
+   323,
+   37
+  ],
+  "contrast": 5.95
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Easy day: full body, light, about 34 min",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   32,
+   483,
+   234,
+   18
+  ],
+  "contrast": 5.95
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "dials, notches, pegs, clips, bands",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   20,
+   552,
+   203,
+   18
+  ],
+  "contrast": 5.95
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "It plays by itself. Nothing is saved",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   20,
+   611,
+   203,
+   18
+  ],
+  "contrast": 5.95
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Add the Claude key: ride page, Preflight, Coach's voice.",
+  "colour": "rgb(132, 144, 164)",
+  "px": 12.5,
+  "box": [
+   110,
+   655,
+   317,
+   109
+  ],
+  "contrast": 6.14
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "off",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   951,
+   1005,
+   39,
+   36
+  ],
+  "contrast": 6.14
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "off",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   1327,
+   1005,
+   39,
+   36
+  ],
+  "contrast": 6.14
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "off",
+  "colour": "rgb(132, 144, 164)",
+  "px": 13,
+  "box": [
+   1702,
+   1005,
+   39,
+   36
+  ],
+  "contrast": 6.14
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "The weights are guesses: change them after set 1. Tap a lift",
+  "colour": "rgb(132, 144, 164)",
+  "px": 15,
+  "box": [
+   16,
+   680,
+   356,
+   42
+  ],
+  "contrast": 6.14
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s ",
+  "colour": "rgb(198, 204, 214)",
+  "px": 16,
+  "box": [
+   16,
+   731,
+   531,
+   22
+  ],
+  "contrast": 9.53
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   181,
+   25,
+   39
+  ],
+  "contrast": 11.74
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   284,
+   25,
+   39
+  ],
+  "contrast": 11.74
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   593,
+   25,
+   39
+  ],
+  "contrast": 11.75
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   387,
+   25,
+   39
+  ],
+  "contrast": 11.77
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   78,
+   25,
+   39
+  ],
+  "contrast": 11.79
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   490,
+   25,
+   39
+  ],
+  "contrast": 11.79
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "lb",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1842,
+   696,
+   25,
+   39
+  ],
+  "contrast": 11.79
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "with the EZ bar",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1664,
+   633,
+   203,
+   39
+  ],
+  "contrast": 11.84
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "each hand",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1726,
+   736,
+   141,
+   39
+  ],
+  "contrast": 11.85
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Split squat, bench, row · 22 sets",
+  "colour": "rgb(198, 204, 214)",
+  "px": 16,
+  "box": [
+   16,
+   155,
+   240,
+   22
+  ],
+  "contrast": 11.92
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "each hand",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1726,
+   428,
+   141,
+   39
+  ],
+  "contrast": 12.01
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "each hand",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1726,
+   119,
+   141,
+   39
+  ],
+  "contrast": 12.02
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "each hand",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1726,
+   325,
+   141,
+   39
+  ],
+  "contrast": 12.02
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "of plates",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1749,
+   531,
+   119,
+   39
+  ],
+  "contrast": 12.02
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Get out: bench, leg attachment, EZ bar and plates, adjustabl",
+  "colour": "rgb(198, 204, 214)",
+  "px": 16,
+  "box": [
+   16,
+   212,
+   375,
+   65
+  ],
+  "contrast": 12.25
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Today, Sunday",
+  "colour": "rgb(198, 204, 214)",
+  "px": 15,
+  "box": [
+   53,
+   166,
+   228,
+   45
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "about 49 min",
+  "colour": "rgb(198, 204, 214)",
+  "px": 19,
+  "box": [
+   53,
+   341,
+   259,
+   58
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Plan and settings",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13.5,
+  "box": [
+   81,
+   975,
+   248,
+   41
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "legs",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   119,
+   58,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "3 × 8-12 each side",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1465,
+   119,
+   236,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "back",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   222,
+   66,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "3 × 8-12 each side",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1465,
+   222,
+   236,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "chest",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   325,
+   79,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "3 × 8-12",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1465,
+   325,
+   100,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "legs",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   428,
+   58,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "3 × 8-12",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1465,
+   428,
+   100,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "legs",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   531,
+   58,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "3 × 12-15",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1465,
+   531,
+   112,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "arms",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   633,
+   69,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "3 × 10-12",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1465,
+   633,
+   113,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "shoulders",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   736,
+   138,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "2 × 12-20",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1511,
+   736,
+   118,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "medium band",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1683,
+   799,
+   184,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "shoulders",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1355,
+   839,
+   138,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "2 × 15-20",
+  "colour": "rgb(198, 204, 214)",
+  "px": 13,
+  "box": [
+   1511,
+   839,
+   118,
+   39
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Mon",
+  "colour": "rgb(198, 204, 214)",
+  "px": 12.5,
+  "box": [
+   764,
+   967,
+   57,
+   37
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Tue",
+  "colour": "rgb(198, 204, 214)",
+  "px": 12.5,
+  "box": [
+   951,
+   967,
+   49,
+   37
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Wed",
+  "colour": "rgb(198, 204, 214)",
+  "px": 12.5,
+  "box": [
+   1139,
+   967,
+   58,
+   37
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Thu",
+  "colour": "rgb(198, 204, 214)",
+  "px": 12.5,
+  "box": [
+   1327,
+   967,
+   50,
+   37
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Fri",
+  "colour": "rgb(198, 204, 214)",
+  "px": 12.5,
+  "box": [
+   1514,
+   967,
+   32,
+   37
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Sat",
+  "colour": "rgb(198, 204, 214)",
+  "px": 12.5,
+  "box": [
+   1702,
+   967,
+   45,
+   37
+  ],
+  "contrast": 12.27
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "Menu",
+  "colour": "rgb(200, 211, 230)",
+  "px": 13,
+  "box": [
+   363,
+   47,
+   35,
+   18
+  ],
+  "contrast": 12.6
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "phone",
+  "words": "Menu",
+  "colour": "rgb(200, 211, 230)",
+  "px": 13,
+  "box": [
+   363,
+   47,
+   35,
+   18
+  ],
+  "contrast": 12.6
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Sun, Dec 27",
+  "colour": "rgb(200, 211, 230)",
+  "px": 16,
+  "box": [
+   308,
+   77,
+   88,
+   22
+  ],
+  "contrast": 12.65
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "What would you like to do?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 20,
+  "box": [
+   14,
+   114,
+   256,
+   27
+  ],
+  "contrast": 12.76
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "phone",
+  "words": "What would you like to do?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 20,
+  "box": [
+   14,
+   114,
+   256,
+   27
+  ],
+  "contrast": 12.76
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Sun, Dec 27",
+  "colour": "rgb(200, 211, 230)",
+  "px": 16,
+  "box": [
+   1112,
+   77,
+   88,
+   22
+  ],
+  "contrast": 12.81
+ },
+ {
+  "at": "index.html",
+  "size": "phone",
+  "words": "It started with a bike coach. Now there are more.",
+  "colour": "rgb(200, 211, 230)",
+  "px": 16,
+  "box": [
+   16,
+   145,
+   365,
+   22
+  ],
+  "contrast": 12.88
+ },
+ {
+  "at": "index.html",
+  "size": "tv",
+  "words": "It started with a bike coach. Now there are more.",
+  "colour": "rgb(200, 211, 230)",
+  "px": 16,
+  "box": [
+   720,
+   145,
+   365,
+   22
+  ],
+  "contrast": 12.99
+ },
+ {
+  "at": "ride.html",
+  "size": "tv",
+  "words": "Menu",
+  "colour": "rgb(200, 211, 230)",
+  "px": 13,
+  "box": [
+   1871,
+   47,
+   35,
+   18
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "ride.html",
+  "size": "tv",
+  "words": "What would you like to do?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 20,
+  "box": [
+   14,
+   114,
+   256,
+   27
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "tv",
+  "words": "Menu",
+  "colour": "rgb(200, 211, 230)",
+  "px": 13,
+  "box": [
+   1871,
+   47,
+   35,
+   18
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "tv",
+  "words": "What would you like to do?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 20,
+  "box": [
+   14,
+   114,
+   256,
+   27
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "any time · 49 min · Day A of your program",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   782,
+   359,
+   284,
+   21
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "any time · Steady",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   782,
+   427,
+   121,
+   21
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "tv",
+  "words": "What’s for dinner?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 46,
+  "box": [
+   700,
+   719,
+   412,
+   58
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "tv",
+  "words": "Tap what looks good, pass the phone, and find the dinner you",
+  "colour": "rgb(200, 211, 230)",
+  "px": 17,
+  "box": [
+   700,
+   788,
+   483,
+   49
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "tv",
+  "words": "About this page",
+  "colour": "rgb(200, 211, 230)",
+  "px": 14.5,
+  "box": [
+   700,
+   1024,
+   109,
+   19
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "devices.html",
+  "size": "tv",
+  "words": "All apps",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   700,
+   36,
+   56,
+   21
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "devices.html",
+  "size": "tv",
+  "words": "This device has 0 rides and 0 lifts. Sign in and they are co",
+  "colour": "rgb(200, 211, 230)",
+  "px": 17,
+  "box": [
+   700,
+   122,
+   486,
+   74
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "devices.html",
+  "size": "tv",
+  "words": "Signing in is by invite for now. Without one, every app stil",
+  "colour": "rgb(200, 211, 230)",
+  "px": 17,
+  "box": [
+   700,
+   211,
+   500,
+   49
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "any time · 49 min · Day A of your program",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   78,
+   359,
+   284,
+   21
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "any time · Steady",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   78,
+   427,
+   121,
+   21
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "phone",
+  "words": "What’s for dinner?",
+  "colour": "rgb(200, 211, 230)",
+  "px": 37.08,
+  "box": [
+   20,
+   436,
+   332,
+   47
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "phone",
+  "words": "Tap what looks good, pass the phone, and find the dinner you",
+  "colour": "rgb(200, 211, 230)",
+  "px": 17,
+  "box": [
+   20,
+   495,
+   365,
+   74
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "phone",
+  "words": "About this page",
+  "colour": "rgb(200, 211, 230)",
+  "px": 14.5,
+  "box": [
+   20,
+   757,
+   109,
+   19
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "devices.html",
+  "size": "phone",
+  "words": "All apps",
+  "colour": "rgb(200, 211, 230)",
+  "px": 15,
+  "box": [
+   20,
+   36,
+   56,
+   21
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "devices.html",
+  "size": "phone",
+  "words": "This device has 0 rides and 0 lifts. Sign in and they are co",
+  "colour": "rgb(200, 211, 230)",
+  "px": 17,
+  "box": [
+   20,
+   155,
+   362,
+   100
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "devices.html",
+  "size": "phone",
+  "words": "Signing in is by invite for now. Without one, every app stil",
+  "colour": "rgb(200, 211, 230)",
+  "px": 17,
+  "box": [
+   20,
+   269,
+   337,
+   49
+  ],
+  "contrast": 13.13
+ },
+ {
+  "at": "dinner.html",
+  "size": "phone",
+  "words": "Dinner",
+  "colour": "rgb(219, 228, 242)",
+  "px": 18,
+  "box": [
+   71,
+   12,
+   56,
+   23
+  ],
+  "contrast": 14.56
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Today",
+  "colour": "rgb(219, 228, 242)",
+  "px": 18,
+  "box": [
+   71,
+   14,
+   53,
+   23
+  ],
+  "contrast": 14.57
+ },
+ {
+  "at": "index.html",
+  "size": "phone",
+  "words": "Domestique",
+  "colour": "rgb(219, 228, 242)",
+  "px": 20,
+  "box": [
+   56,
+   27,
+   116,
+   26
+  ],
+  "contrast": 14.6
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Today",
+  "colour": "rgb(219, 228, 242)",
+  "px": 18,
+  "box": [
+   791,
+   14,
+   53,
+   23
+  ],
+  "contrast": 14.76
+ },
+ {
+  "at": "index.html",
+  "size": "tv",
+  "words": "Domestique",
+  "colour": "rgb(219, 228, 242)",
+  "px": 20,
+  "box": [
+   760,
+   27,
+   116,
+   26
+  ],
+  "contrast": 14.79
+ },
+ {
+  "at": "dinner.html",
+  "size": "tv",
+  "words": "Dinner",
+  "colour": "rgb(219, 228, 242)",
+  "px": 18,
+  "box": [
+   751,
+   12,
+   56,
+   23
+  ],
+  "contrast": 14.81
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Today",
+  "colour": "rgb(219, 228, 242)",
+  "px": 30,
+  "box": [
+   16,
+   62,
+   87,
+   41
+  ],
+  "contrast": 14.83
+ },
+ {
+  "at": "index.html",
+  "size": "phone",
+  "words": "Pick an app, or see them work together",
+  "colour": "rgb(219, 228, 242)",
+  "px": 28,
+  "box": [
+   16,
+   77,
+   260,
+   66
+  ],
+  "contrast": 14.85
+ },
+ {
+  "at": "index.html",
+  "size": "tv",
+  "words": "Pick an app, or see them work together",
+  "colour": "rgb(219, 228, 242)",
+  "px": 28,
+  "box": [
+   720,
+   77,
+   260,
+   66
+  ],
+  "contrast": 15
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Today",
+  "colour": "rgb(219, 228, 242)",
+  "px": 30,
+  "box": [
+   720,
+   62,
+   87,
+   41
+  ],
+  "contrast": 15.02
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Lift",
+  "colour": "rgb(219, 228, 242)",
+  "px": 20,
+  "box": [
+   782,
+   333,
+   33,
+   27
+  ],
+  "contrast": 15.46
+ },
+ {
+  "at": "today.html",
+  "size": "tv",
+  "words": "Ride",
+  "colour": "rgb(219, 228, 242)",
+  "px": 20,
+  "box": [
+   782,
+   401,
+   44,
+   27
+  ],
+  "contrast": 15.46
+ },
+ {
+  "at": "devices.html",
+  "size": "tv",
+  "words": "Sign in to keep a copy online",
+  "colour": "rgb(219, 228, 242)",
+  "px": 27,
+  "box": [
+   700,
+   79,
+   375,
+   35
+  ],
+  "contrast": 15.46
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Lift",
+  "colour": "rgb(219, 228, 242)",
+  "px": 20,
+  "box": [
+   78,
+   333,
+   33,
+   27
+  ],
+  "contrast": 15.46
+ },
+ {
+  "at": "today.html",
+  "size": "phone",
+  "words": "Ride",
+  "colour": "rgb(219, 228, 242)",
+  "px": 20,
+  "box": [
+   78,
+   401,
+   44,
+   27
+  ],
+  "contrast": 15.46
+ },
+ {
+  "at": "devices.html",
+  "size": "phone",
+  "words": "Sign in to keep a copy online",
+  "colour": "rgb(219, 228, 242)",
+  "px": 27,
+  "box": [
+   20,
+   79,
+   193,
+   67
+  ],
+  "contrast": 15.46
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Lifting",
+  "colour": "rgb(243, 240, 233)",
+  "px": 18,
+  "box": [
+   71,
+   20,
+   58,
+   23
+  ],
+  "contrast": 15.58
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "·",
+  "colour": "rgb(243, 240, 233)",
+  "px": 34,
+  "box": [
+   16,
+   57,
+   23,
+   43
+  ],
+  "contrast": 16.2
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "·",
+  "colour": "rgb(243, 240, 233)",
+  "px": 34,
+  "box": [
+   16,
+   57,
+   23,
+   43
+  ],
+  "contrast": 16.2
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "20",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1793,
+   179,
+   41,
+   42
+  ],
+  "contrast": 16.64
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "20",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1793,
+   282,
+   41,
+   42
+  ],
+  "contrast": 16.64
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "10",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1797,
+   76,
+   36,
+   42
+  ],
+  "contrast": 16.69
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "15",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1799,
+   385,
+   35,
+   42
+  ],
+  "contrast": 16.69
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "10",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1797,
+   488,
+   36,
+   42
+  ],
+  "contrast": 16.69
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "30",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1792,
+   591,
+   41,
+   42
+  ],
+  "contrast": 16.69
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "5",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1814,
+   694,
+   20,
+   42
+  ],
+  "contrast": 16.69
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Split squat",
+  "colour": "rgb(243, 240, 233)",
+  "px": 22,
+  "box": [
+   176,
+   737,
+   113,
+   28
+  ],
+  "contrast": 16.9
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "About 49 min. Start now, done by 10:19.",
+  "colour": "rgb(243, 240, 233)",
+  "px": 18,
+  "box": [
+   16,
+   185,
+   345,
+   23
+  ],
+  "contrast": 17.16
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Split squat",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   76,
+   174,
+   42
+  ],
+  "contrast": 17.37
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Lifting",
+  "colour": "rgb(243, 240, 233)",
+  "px": 18,
+  "box": [
+   152,
+   49,
+   127,
+   51
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "·",
+  "colour": "rgb(243, 240, 233)",
+  "px": 34,
+  "box": [
+   53,
+   156,
+   50,
+   96
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Day A",
+  "colour": "rgb(243, 240, 233)",
+  "px": 49,
+  "box": [
+   53,
+   201,
+   272,
+   137
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "·",
+  "colour": "rgb(243, 240, 233)",
+  "px": 34,
+  "box": [
+   53,
+   156,
+   50,
+   96
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Gym buddy can't chat",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   110,
+   611,
+   351,
+   45
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "First lift in a while? Start easy ›",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   87,
+   786,
+   393,
+   86
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "One-arm row",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   179,
+   203,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Bench press",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   282,
+   196,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Romanian deadlift",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   385,
+   292,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Leg extension",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   488,
+   224,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "EZ curl",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   591,
+   107,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Lateral raise",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   694,
+   195,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Pull-apart",
+  "colour": "rgb(243, 240, 233)",
+  "px": 15,
+  "box": [
+   1355,
+   797,
+   159,
+   42
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Day B",
+  "colour": "rgb(243, 240, 233)",
+  "px": 13,
+  "box": [
+   764,
+   1005,
+   79,
+   36
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Day C",
+  "colour": "rgb(243, 240, 233)",
+  "px": 13,
+  "box": [
+   1139,
+   1005,
+   78,
+   36
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "tv",
+  "words": "Day A",
+  "colour": "rgb(243, 240, 233)",
+  "px": 13,
+  "box": [
+   1514,
+   1005,
+   78,
+   36
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Gym buddy can't chat",
+  "colour": "rgb(243, 240, 233)",
+  "px": 16,
+  "box": [
+   42,
+   383,
+   170,
+   22
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "First lift in a while? Start easy ›",
+  "colour": "rgb(243, 240, 233)",
+  "px": 16,
+  "box": [
+   32,
+   461,
+   244,
+   22
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "New to this gear? 30-second look ›",
+  "colour": "rgb(243, 240, 233)",
+  "px": 16,
+  "box": [
+   20,
+   530,
+   274,
+   22
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "Watch a 1-minute made-up workout ›",
+  "colour": "rgb(243, 240, 233)",
+  "px": 16,
+  "box": [
+   20,
+   589,
+   292,
+   22
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "8 lifts, in pairs: do A, then B, then rest 75 s.",
+  "colour": "rgb(243, 240, 233)",
+  "px": 18,
+  "box": [
+   16,
+   656,
+   365,
+   24
+  ],
+  "contrast": 17.41
+ },
+ {
+  "at": "ride.html",
+  "size": "phone",
+  "words": "Bike coach",
+  "colour": "rgb(255, 255, 255)",
+  "px": 26,
+  "box": [
+   66,
+   25,
+   132,
+   34
+  ],
+  "contrast": 18.69
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "phone",
+  "words": "Bike coach",
+  "colour": "rgb(255, 255, 255)",
+  "px": 26,
+  "box": [
+   66,
+   25,
+   132,
+   34
+  ],
+  "contrast": 18.69
+ },
+ {
+  "at": "strength.html",
+  "size": "phone",
+  "words": "1A",
+  "colour": "rgb(255, 255, 255)",
+  "px": 22,
+  "box": [
+   146,
+   737,
+   23,
+   28
+  ],
+  "contrast": 18.71
+ },
+ {
+  "at": "ride.html",
+  "size": "tv",
+  "words": "Bike coach",
+  "colour": "rgb(255, 255, 255)",
+  "px": 26,
+  "box": [
+   66,
+   25,
+   132,
+   34
+  ],
+  "contrast": 19.81
+ },
+ {
+  "at": "ride.html?page=feedback",
+  "size": "tv",
+  "words": "Bike coach",
+  "colour": "rgb(255, 255, 255)",
+  "px": 26,
+  "box": [
+   66,
+   25,
+   132,
+   34
+  ],
+  "contrast": 19.81
+ }
+]
