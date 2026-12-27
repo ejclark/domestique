@@ -11,8 +11,8 @@ the address of the body picture, which went into the hash; and because loading t
 
 ## Decision
 `tools/critic/change.mjs` photographs every state (states.mjs, 129 on each of laptop, TV and phone) and lives the walk, before and after,
-and compares by plain code. Clock times and "9 min early" are left out, stray pixels on letter edges too; what differs is looked at again,
-twice, before it counts.
+and compares by plain code. GitHub's machine takes the pictures (ADR 0103); the tool refuses to anywhere else. Clock times and "9 min early" are left out, stray pixels on letter edges too; what differs is looked at again,
+up to three times, before it counts.
 
 - **Nothing changed:** a free receipt that stands on the last one read, with its proof in `metrics/critic/K-n.proof.json`.
 - **Something changed:** one reader gets those screens, with the ones before beside them, and the lines that came, went or stand 3 s longer or shorter.
@@ -38,6 +38,7 @@ Nor does it see how a drawing moves between two pictures, a lift outside the wal
 reading is not optional: without it these stay in.
 
 ## Consequences
-- About ten minutes of machine time and no tokens per change, five when the base is already photographed.
+- About fifteen minutes on GitHub's machine and no tokens per change. A reader for a part costs about 100,000 (an estimate from readings of
+  five to ten pictures; none was run for this).
 - The gate itself takes a `part` receipt; nothing else about it is looser.
 - Undo: delete `change.mjs`, its test and the `part` lines in `gate.mjs` and `critic.mjs`. Keep the port fix in `look.js`.

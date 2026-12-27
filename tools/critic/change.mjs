@@ -161,16 +161,22 @@ function differs(was, is, k) {
 /** Photograph both, compare, and look again at what differs: a second pair that matches was the clock. */
 export async function measure(before, after, prints) {
   const { WALKS } = await import('./states.mjs');
-  const [was, is] = [await shoot(before, prints[0]), await shoot(after, prints[1])];
+  const [was, is] = await Promise.all([shoot(before, prints[0]), shoot(after, prints[1])]); // most of it is waiting: both at once
   // Some screens settle one way or the other by chance (a scrollbar still fading): every shot of the one against every shot of the other. A real change never matches.
   let left = compare(was, is);
-  const old = [was], now = [is];
-  for (let n = 1; n <= TRIES && left.length && left.length < 0.2 * rowsOf(is).length; n += 1) {
+  const old = [was], now = [is], sure = [];
+  for (let n = 1; n <= TRIES && left.length && left.length < MOST * rowsOf(is).length; n += 1) {
     const walks = WALKS.filter((w) => left.some((l) => l.walk === w.name));
-    const turns = [[old, before, `${was}-again${n}`], [now, after, `${is}-again${n}`]];
-    for (const [shots, root, out] of n % 2 ? turns : turns.reverse()) shots.push(await shoot(root, '', { walks, out }));
-    left = left.filter((l) => old.every((x) => now.every((y) => differs(x, y, l.key))));
+    const [x, y] = await Promise.all([shoot(before, '', { walks, out: `${was}-again${n}` }), shoot(after, '', { walks, out: `${is}-again${n}` })]);
+    old.push(x);
+    now.push(y);
+    left = left.filter((l) => old.every((o) => now.every((m) => differs(o, m, l.key))));
+    // each version the same as itself, and still not the same as the other: that is a change, no need to look a third time
+    const settled = left.filter((l) => !differs(old.at(-2), x, l.key) && !differs(now.at(-2), y, l.key));
+    sure.push(...settled);
+    left = left.filter((l) => !settled.includes(l));
   }
+  left = [...sure, ...left].sort((p, q) => (p.key < q.key ? -1 : 1));
   const text = (d) => readFileSync(join(d, 'walk.txt'), 'utf8');
   return { was, is, of: rowsOf(is).length, left, lines: lines(text(was), text(is)) };
 }
