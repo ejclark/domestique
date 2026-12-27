@@ -30,8 +30,9 @@ const settle = async () => { for (let i = 0; i < 600; i++) await Promise.resolve
 const value = () => JSON.parse(storage.get(KEY));
 
 test('Q: "The page closed in my second go and I ended it from the first screen." It is still the same workout, and its day is the first go’s', async () => {
-  await settle();
-  byId['open-done'].click(); await settle();
+  byId['open-done'].click(); await settle(); // at once, before the sets of the first go are read
+  assert.equal(byId['sum-menu'].children.length, 5, 'the whole day in pictures all the same');
+  assert.match(byId['sum-next'].textContent, /^Still open/);
   assert.deepEqual(value().sessions.map((s) => s.partOf ?? null), [root, null]);
   assert.match(byId['sum-still'].textContent, /^2 lifts left, open today\.$/);
 });

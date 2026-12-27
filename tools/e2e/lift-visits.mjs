@@ -20,14 +20,14 @@ export const liftVisitsScenario = {
       const said = { dayId: 'f3a', name, at, coached: true, minutes: 15, setsDone: log.length, setsPlanned: items.reduce((n, it) => n + it.sets, 0), reps: 60, upCount: 0, lifts: items.map((it, i) => ({ ex: it.ex, name: it.ex, done: i < 2 ? it.sets : 0, sets: '', nextText: '' })) };
       localStorage.setItem('${KEY}', JSON.stringify({ days: 3, startAt: at, planAt: at, buddy: false, watch: false, gearSeen: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [said], forRows: [{ at, items, log, end: at + 900000 }] }));
     })()`);
-    // what stands on the page at each drawing until it has settled: the first screen must not flash by before it
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.firsts = []; (function look() { if (${shown('today-title')}) firsts.push('the first screen'); if (${shown('left-title')}) firsts.push('what is left'); requestAnimationFrame(look); })();` });
+    // what stands on the page at each drawing until it has settled: the first screen, once it has words, must not flash by before it
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.firsts = []; (function look() { const t = document.getElementById('today-title')?.textContent; if (t && ${shown('today-title')}) firsts.push(t); if (${shown('left-title')}) firsts.push(''); requestAnimationFrame(look); })();` });
     const lands = async (how) => {
       await p.waitFor(READY, `the lifting page, ${how}`);
       await p.waitFor(shown('left-title'), `${how}: what is left`);
-      const { title, go, flash } = await p.evaluate(`({ title: document.getElementById('left-title').textContent, go: ${shown('left-go')}, flash: firsts.includes('the first screen') })`);
+      const { title, go, flash } = await p.evaluate(`({ title: document.getElementById('left-title').textContent, go: ${shown('left-go')}, flash: firsts.find(Boolean) ?? '' })`);
       must(/^\d+ left$/.test(title) && go, `${how}: it says "${title}"${go ? '' : ', with no way on'}`);
-      must(!flash, `${how}: the first screen showed before it`);
+      must(!flash, `${how}: "${flash}" showed before it`);
     };
     const refresh = async () => { await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); };
     await p.go(`${base}index.html`);

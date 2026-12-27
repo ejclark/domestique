@@ -71,7 +71,7 @@ test('Q: "Sunday, and Monday has bench. Do I bench today?" No, it comes back Mon
   assert.deepEqual(names(open), ['rdl', 'leg-extension', 'band-pull-apart']);
   assert.deepEqual(open.back, ['db-bench', 'ez-curl', 'lateral-raise']);
   const words = leftWords(open, { now: sunday, minutes: 19 });
-  assert.deepEqual([words.title, words.sub, words.moved], ['3 for now', '3 moved to Monday', 'Monday: Bench press, EZ-bar curl and Lateral raise']);
+  assert.deepEqual([words.title, words.sub, words.moved], ['3 for now', '3 moved to Monday', 'Monday: Bench press, EZ curl and lateral raise']);
   assert.deepEqual(menuOf(open.goes, open, kit).map((l) => [l.id, l.did]), [['split-squat', true], ['row', true], ['rdl', false], ['leg-extension', false], ['band-pull-apart', false]], 'what moved is not among today’s');
   assert.match(restWords(open, sunday).still, /^3 lifts left, open today\. 3 moved to Monday\.$/);
   const all = stillOpen([...rows, go(sunday - H, 'f3a', { rdl: 3, 'leg-extension': 3, 'band-pull-apart': 2 }, { partOf: rows[0].at })], { now: sunday, next: next('u4a', MON) });

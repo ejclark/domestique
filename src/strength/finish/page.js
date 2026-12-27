@@ -198,6 +198,8 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
       if (is !== mine.not) { mine.not = is; drawAs(); }
       await drawClimb(w, mine, play);
     },
+    /** The next lifts of what is still open, known only once the sets of the other goes are read. */
+    rest(names) { if (shown && shown.w.rest !== names) { shown.w.rest = names; drawNext(); } },
     hide() { shown = null; },
   };
 }

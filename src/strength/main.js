@@ -155,6 +155,7 @@ const sayFor = (step) => {
 
 /** The first screen waits this long at most for the sets of the last workouts, ms (our own number). */
 const WAIT_MS = 1500;
+let drawDone = () => {}; // the finish page's own (showDone)
 let goes = []; // the saved workouts with their sets, newest known; what is left is worked out from them
 /** They said later: it is a row until the page is opened again, or picked up after a while. It starts nothing, and what is left stays as it was. */
 let later = false;
@@ -163,6 +164,7 @@ const readGoes = () => tookIn.then(() => liftRows?.all()).catch(() => []).then((
   const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.data.sessions.find((s) => s.at === r.at), ...r }));
   goes = [...(rows ?? []), ...waiting.filter((w) => !rows?.some((r) => r.at === w.at))];
   if (!run && !$('pick').hidden) drawPick();
+  if (!run && !$('summary').hidden) drawDone();
 });
 /** The last workout while it is open, now: also when all that is left of it moved to the next one. */
 function openNow(now = Date.now(), rows = goes) {
@@ -1685,15 +1687,22 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   keepDone(d);
   const { demo, kept, dayId, kit, rates, row } = d;
   const plan = demo ? null : view();
-  const now = Date.now(), still = row && kept ? openNow(now, [row, ...goes.filter((r) => r.at !== row.at)]) : null, words = still && still.at === (row.partOf ?? row.at) ? restWords(still, now) : null;
-  const mine = row ? goes.filter((r) => !r.discarded && (r.at === row.partOf || (r.partOf && r.partOf === row.partOf)) && r.at !== row.at) : [];
-  const rest = words || mine.length ? { ...words, menu: menuOf([...mine, row].toSorted((a, b) => a.at - b.at), words && still, kit, d.beat) } : {};
-  const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due, beat: d.beat, rest });
-  drawSummary(vm, kit);
+  let of = sum, up = plan, words = null;
+  /** What of it is shown over all its goes: drawn again when their sets are read, for a page opened on it or ended right after it opened. */
+  drawDone = () => {
+    const now = Date.now(), me = d.row, others = me ? goes.filter((r) => r.at !== me.at) : [];
+    const still = me && kept ? openNow(now, [me, ...others]) : null, mine = me ? others.filter((r) => !r.discarded && (r.at === me.partOf || (r.partOf && r.partOf === me.partOf))) : [];
+    words = still && still.at === rootOf(me) ? restWords(still, now) : null;
+    const rest = words || mine.length ? { ...words, menu: menuOf([...mine, me].toSorted((a, b) => a.at - b.at), words && still, kit, d.beat) } : {};
+    const vm = summaryView(of, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, beat: d.beat, rest });
+    drawSummary(vm, kit);
+    openEnd({ steps: d.steps ?? d.log, log: d.log, title: vm.title, line: d.line ?? resultLine(sum), at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }, framed());
+    finish.rest(words?.next ?? '');
+  };
   $('rir-row').replaceChildren();
   showDemo(null);
   $('stage').hidden = true;
-  openEnd({ steps: d.steps ?? d.log, log: d.log, title: vm.title, line: d.line ?? resultLine(sum), at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }, framed());
+  drawDone();
   $('sum-more').open = demo || !rates; // nothing above it, or it says why it isn't saved
   $('pick').hidden = true;
   $('summary').hidden = false;
@@ -1702,9 +1711,10 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   const fix = (i, reps) => {
     const done = saveSet(store, ending, i, reps);
     if (!done) return null;
-    const after = view();
-    drawSummary(summaryView(Object.assign(done.sum, sum.spent && { spent: sum.spent }), { kept: true, dayId, next: after.after ?? '', due: after.due, beat: d.beat, rest }), kit);
+    of = Object.assign(done.sum, sum.spent && { spent: sum.spent });
+    up = view();
     keepDone(Object.assign(d, { log: done.log, row: done.lift }));
+    drawDone();
     return { row: done.lift, saved: done.lift && keepLift(store, liftRows, done.lift) };
   };
   const sets = d.log.flatMap((r, i) => (r.unsure && ending ? [{ i, lift: plainName(r.ex), set: r.set, reps: r.reps, near: Boolean(r.byCount || r.cut) }] : []));
