@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/palette/draw.mjs",
+  "--look",
+  "lights-on",
+  "--only",
+  "finish",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "seconds": 96
+}
