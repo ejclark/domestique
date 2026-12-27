@@ -77,6 +77,10 @@ test('Q: "And when I stop again?" The second go is saved beside the first; the f
   assert.equal(kept.get(second.at).partOf, first.at, 'on its own row too');
   const tiles = $('sum-menu').children;
   assert.equal(tiles.length, 5);
+  const all = first.setsDone + second.setsDone;
+  assert.match(text('sum-facts'), new RegExp(`^${all} (of \\d+ )?sets?\\b.* ${first.minutes + second.minutes} min$`), 'the sets and the time of both, not of the last one');
+  assert.match(text('sum-line'), new RegExp(`^(${all} sets in ${first.minutes + second.minutes} minutes|.* more than last time)$`));
+  assert.match(text('sum-at'), /^Done at .*, 2 visits$/);
   assert.deepEqual(tiles.slice(0, 3).map((t) => t.dataset.did), ['true', 'true', value().sessions[0].lifts.find((l) => l.ex === 'close-press').done >= 4 ? 'true' : 'false'], 'this morning’s lifts are bright as well');
 });
 

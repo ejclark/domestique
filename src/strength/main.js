@@ -87,7 +87,7 @@ import { backTo, tried } from './step-back.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
 import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } from './visits.js';
-import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords } from './visits-ui.js';
+import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay } from './visits-ui.js';
 import { readBody, shutRest } from './body-log.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
@@ -1695,7 +1695,7 @@ function end({ not = false } = {}) {
   isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
   const against = demo ? [] : againstLast(past, session.log, { at: sum.at, dayId, items: row?.items });
-  const line = resultLine(sum, against, EXERCISES), beat = Object.fromEntries(against.filter((a) => a.beat).map((a) => [a.ex, a.beat]));
+  const line = resultLine(sum, against, EXERCISES), beat = beatsOf(against);
   const left = () => (row && kept && !finish.isNot() ? stillLeft() : null);
   const bye = () => { const o = left(); return o ? restWords(o, Date.now()).say : goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())); }, upNext = !demo && sum.setsDone ? bye() : '';
   const first = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext ? '' : finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so it is said only when nothing is next
@@ -1713,6 +1713,9 @@ function end({ not = false } = {}) {
   updates.look(); // nothing looked during the lift
 }
 
+/** By lift, how it beat its last time. */
+const beatsOf = (against) => Object.fromEntries(against.filter((a) => a.beat).map((a) => [a.ex, a.beat]));
+
 /** The workout just finished: as it ends, and again after a refresh, from what this tab kept of it (done-again.js). It is saved already. */
 /* d.steps and d.line: an older version kept neither, and a workout ended in it is still shown whole. */
 function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.times), d.spent && { spent: d.spent }), saved = null, not = false } = {}) {
@@ -1725,10 +1728,14 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     const now = Date.now(), me = d.row, others = me ? goes.filter((r) => r.at !== me.at) : [];
     const still = me && kept ? openNow(now, [me, ...others]) : null, mine = me ? others.filter((r) => !r.discarded && (r.at === me.partOf || (r.partOf && r.partOf === me.partOf))) : [];
     words = still && still.at === rootOf(me) ? restWords(still, now) : null;
-    const rest = words || mine.length ? { ...words, menu: menuOf([...mine, me].toSorted((a, b) => a.at - b.at), words && still, kit, d.beat) } : {};
-    const vm = summaryView(of, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, beat: d.beat, rest });
+    const all = mine.length ? [...mine, me].toSorted((a, b) => a.at - b.at) : null, day = all ? wholeDay(all, of, kit) : of;
+    const against = all && againstLast(wholeRows(others.filter((r) => rootOf(r) !== rootOf(me))), all.flatMap((r) => r.log), { at: rootOf(me), dayId, items: all.flatMap((r) => r.items) });
+    const beat = against ? beatsOf(against) : d.beat, line = against ? resultLine(day, against, EXERCISES) : d.line ?? resultLine(sum);
+    const rest = words || all ? { ...words, menu: menuOf(all ?? [me], words && still, kit, beat) } : {};
+    const vm = summaryView(day, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, beat, rest });
     drawSummary(vm, kit);
-    openEnd({ steps: d.steps ?? d.log, log: d.log, title: vm.title, line: d.line ?? resultLine(sum), at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }, framed());
+    const steps = [...mine.toSorted((a, b) => a.at - b.at).flatMap((r) => r.log.filter((l) => l.kind === 'work')), ...(d.steps ?? d.log)];
+    openEnd({ steps, log: d.log, title: vm.title, line, at: `Done at ${clockAt(d.endedAt ?? Date.now())}${all ? `, ${all.length} visits` : ''}` }, framed());
     finish.rest(words?.next ?? '');
   };
   $('rir-row').replaceChildren();

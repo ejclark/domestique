@@ -1,5 +1,5 @@
 /* What is left of a workout they stopped (src/strength/visits-ui.js), on the first screen: the recap's own tiles, done bright and left faded,
-   beside how many are left and the way on. Upright on a phone it is one column; the tiles are lift-recap.css, the buttons lift-finish.css. */
+   beside how many are left and the way on. Upright on a phone it is one column of lines; the tiles are lift-recap.css, the buttons lift-finish.css. */
 #pick[data-open="true"] > #left-over:not([hidden]) { display: grid; gap: 14px; }
 #pick[data-open="true"]:has(> #left-over:not([hidden])) > #open-lift { display: none; }
 /* It has the page to itself, as a workout the page closed on has */
@@ -13,6 +13,10 @@ body.st-lift:has(#pick:not([hidden]) > #left-over:not([hidden])) > :is(p[data-bu
 .st-visit .st-recap [data-did="false"] .st-tile-pic > * { opacity: 0.85; }
 .st-lift .st-visit > .st-ways > button { grid-column: 1 / -1; }
 .st-lift .st-visit > .st-ways > button:not(.st-primary) { min-height: 58px; }
+/* Every name on one line (Eric, Dec 27), all of them one size: the longest one's, where the column is too narrow for it (finish/recap.js counts its letters) */
+.st-visit .st-recap > li { container-type: inline-size; } /* the tile's width is what counts where the name stands under its picture */
+.st-lift .st-visit .st-recap .st-tile-words { container-type: inline-size; justify-items: stretch; }
+body.st-lift .st-visit .st-recap.st-recap .st-tile-name { font-size: min(var(--name, 18px), 100cqi / (var(--longest) * 0.54)); white-space: nowrap; }
 /* Ending it for good: there, and nobody's first tap */
 .st-lift .st-visit > .st-ways > #left-end { justify-self: center; min-height: 44px; padding: 4px 14px; border: 0; background: none; color: var(--text); font: 600 16px/1.2 var(--font-text); }
 /* What moved to another workout is a line under the pictures, never one of them */
@@ -30,10 +34,17 @@ body.st-lift:has(#pick:not([hidden]) > #left-over:not([hidden])) > :is(p[data-bu
   .st-lift .st-visit .st-recap .st-lift-card { grid-template-columns: 92px minmax(0, 1fr); }
   .st-visit > .st-recap:has(+ #left-moved:not(:empty)) { grid-area: 1 / 2 / 4 / 3; align-self: end; }
 }
-/* A phone on its side: the tiles a size smaller, three across */
+/* Upright on a phone: a lift to a line, its sets at the end of it */
+@media (orientation: portrait) and (max-width: 599px) {
+  .st-visit > .st-recap { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .st-lift .st-visit .st-recap .st-lift-card { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+  .st-lift .st-visit .st-recap .st-tile-words { display: flex; align-items: center; align-self: center; gap: 0 10px; }
+  .st-lift .st-visit .st-recap .st-tile-name { flex: 1; }
+}
+/* A phone on its side: two across, a size smaller */
 @media (orientation: landscape) and (max-height: 420px) {
-  .st-visit > .st-recap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; }
-  .st-lift .st-visit .st-recap .st-lift-card { grid-template-columns: 56px minmax(0, 1fr); }
+  .st-visit > .st-recap { gap: 8px 14px; }
+  .st-lift .st-visit .st-recap .st-lift-card { grid-template-columns: 64px minmax(0, 1fr); }
   .st-visit-say h1 { font-size: 40px; }
   .st-visit > .st-visit-say { margin-bottom: 10px; }
 }

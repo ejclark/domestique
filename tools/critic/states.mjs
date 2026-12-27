@@ -38,7 +38,7 @@ const SUNDAY = Date.UTC(2027, 0, 10, 16);
 function goOf(at, done, partOf = null) {
   const row = { ...madeUpRow('f3a', at, (it) => ({ weight: it.weight, reps: it.reps })), changed: at, ...(partOf && { partOf }) };
   row.log = row.log.filter((l) => done.includes(l.ex));
-  Object.assign(row, { setsDone: row.log.length, setsPlanned: row.items.reduce((n, it) => n + it.sets, 0), lifts: row.items.map((it) => ({ ex: it.ex, name: it.ex, done: row.log.filter((l) => l.ex === it.ex).length, sets: '', nextText: '' })) });
+  Object.assign(row, { minutes: Math.round(row.log.length * 2.2), setsDone: row.log.length, setsPlanned: row.items.reduce((n, it) => n + it.sets, 0), lifts: row.items.map((it) => ({ ex: it.ex, name: it.ex, done: row.log.filter((l) => l.ex === it.ex).length, sets: '', nextText: '' })) });
   const { items, log, end, id, ...said } = row;
   return { said, forRow: { at, items, log, end } };
 }

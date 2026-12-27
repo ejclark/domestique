@@ -70,9 +70,7 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { margin-left: 98px; width: 96px; font-size: 15px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 198px; }
 }
-/* A phone on its side: four across, or three beside what is left (lift-visits.css) */
+/* A phone on its side: four across */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   .st-recap .st-tile-name { font-size: 15px; }
-  .st-visit .st-recap .st-tile-name { font-size: 14px; }
-  .st-visit .st-recap .st-tile-words { max-height: 56px; }
 }
