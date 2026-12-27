@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * "Show me again" in a running set (../../src/strength/peek-ui.js), in two tabs that run the same made-up workout to the same second: in one it is asked for, in the other
- * nothing is said. A picture at each moment, and proof that the count, the reps and the rest that follows are the same in both.
- *   node tools/look/ask.mjs run tools/lifter3d/peek-app.mjs --out "{out}" [--lift split-squat] [--size 1512x860] [--tap]
+ * nothing is said. A picture at each moment, and proof that the count, the reps and the set that is written down are the same in both.
+ * --busy: no pictures, and it is asked for, turned, sent back and tapped away over and over, until the set is over.
+ *   node tools/look/ask.mjs run tools/lifter3d/peek-app.mjs --out "{out}" [--lift split-squat] [--size 1512x860] [--tap] [--busy]
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +12,7 @@ import { open } from './film.mjs';
 import { worldSource } from '../rehearse/world.js';
 
 const arg = (name, or) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : process.argv[i + 1]; };
-const out = arg('out', 'peek-app'), ex = arg('lift', 'split-squat'), [W, H] = arg('size', '1512x860').split('x').map(Number), tap = process.argv.includes('--tap');
+const out = arg('out', 'peek-app'), ex = arg('lift', 'split-squat'), [W, H] = arg('size', '1512x860').split('x').map(Number), tap = process.argv.includes('--tap'), busy = process.argv.includes('--busy');
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), STEP = 400;
 mkdirSync(out, { recursive: true });
@@ -22,7 +23,7 @@ async function inSet() {
   const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse);
   for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
   await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {
-    DAYS.easy.items.splice(0, 99, ...['bodyweight-squat', ${JSON.stringify(ex)}].map((ex) => ({ ex, sets: 1, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].load === 'body' ? 0 : 10, guess: true, light: true })));
+    DAYS.easy.items.splice(0, 99, ...['bodyweight-squat', ${JSON.stringify(ex)}, 'calf-raise-bw'].map((ex) => ({ ex, sets: 1, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].load === 'body' ? 0 : 10, guess: true, light: true })));
     window.dispatchEvent(new Event('domestique:came')); })`);
   for (let i = 0; i < 480 && !(await three(`m.has(${JSON.stringify(ex)})`)); i++) await wait(250);
   await p.run(`rehearsal.held = true; window.noDrawing = true; document.getElementById('start').click()`); // from here on time goes only where it is told to, in both tabs alike
@@ -44,13 +45,19 @@ const shot = async (name) => {
 };
 /** What happens in the set, by the step it happens at. */
 const does = { 2: ['asked', () => (tap ? p.run(`document.getElementById('how').click()`) : say('show me again'))], 5: ['down'], 8: ['buttons', () => p.run(`window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))`)], 11: ['held'], 14: ['front', () => say('from the front')], 18: ['front-later'], 26: ['second'], 50: ['gone'] };
-const apart = []; let ended = null;
-for (let i = 0; i < 160 && !ended; i++) {
-  const [name, act] = does[i] ?? []; if (act) await act();
+const BUSY = [() => say('show me again'), () => say('from the front'), () => say('back'), () => say('back'), () => p.run(`document.getElementById('how').click()`), () => say('closer'), () => say('show me again'), () => p.run(`document.getElementById('peek').click()`)];
+/** The sets written down so far: what a workout is saved from. */
+const written = (t) => t.p.run(`import('/src/strength/open-lift.js').then((m) => JSON.stringify(m.loadOpen(localStorage)?.session.log ?? null))`).then(JSON.parse);
+const apart = [], before = (await written(plain))?.length ?? 0; let ended = null, ups = 0;
+for (let i = 0; i < 700 && !ended; i++) {
+  const [name, act] = busy ? [null, i % 4 === 2 && BUSY[((i - 2) / 4) % BUSY.length]] : (does[i] ?? []); if (act) await act();
   if (name) await p.run('window.noDrawing = false'); await Promise.all([mine.run(STEP), plain.run(STEP)]); const [a, b] = await Promise.all([mine.at(), plain.at()]);
   if (JSON.stringify(a) !== JSON.stringify(b)) apart.push(`${(i * STEP) / 1000} s: ${JSON.stringify(a)} against ${JSON.stringify(b)}`);
-  if (name) await shot(name); if (a.screen !== 'set' && b.screen !== 'set') ended = a; if (['finished', 'own'].includes(a.count)) { await mine.say('done'); await plain.say('done'); }
+  if (name) await shot(name); if (busy) ups += (await peek()).up; if (a.screen !== 'set' && b.screen !== 'set') ended = a; if (['finished', 'own'].includes(a.count)) { await mine.say('done'); await plain.say('done'); }
 }
+const sets = await Promise.all([written(mine), written(plain)]); if (JSON.stringify(sets[0]) !== JSON.stringify(sets[1])) apart.push(`written down: ${JSON.stringify(sets[0])} against ${JSON.stringify(sets[1])}`);
+if (!ended) apart.push('the set never ended'); else if (!((sets[0]?.length ?? 0) > before)) apart.push('and no set was written down');
+console.log('written down:', JSON.stringify(sets[0]?.slice(before)), busy ? `| the small picture was up at ${ups} moments` : '');
 const errors = await p.run('JSON.stringify(rehearsal.errors)');
 console.log(apart.length ? `NOT the same set in ${apart.length} moments:\n${apart.slice(0, 8).join('\n')}` : 'the same set in both tabs, to the last moment', '| errors:', errors, '| after it:', JSON.stringify(ended));
 await Promise.all([mine.p.close(), plain.p.close()]); site.close(); process.exit(apart.length || errors !== '[]' ? 1 : 0);
