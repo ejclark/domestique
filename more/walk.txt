@@ -1,0 +1,474 @@
+goes on past the number and says so
+
+0:00  TAPS: Start, on the laptop; from here on nobody touches it
+0:00  COACH: Easy day.
+0:00  SCREEN: End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle   (gone: )
+0:01  COACH: Anything hurting, not just tired? Say “no” or “my shoulder”.
+0:07  SAYS: no
+0:07  SCREEN: “no”   (gone: Say “no” or “my shoulder”)
+0:08  SCREEN: What do you usually lift for 10 reps, in each hand? | Say “bench press 40” or “not sure” | Bench press | lb each hand | Incline press | lb each hand | Row | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | Not sure, start light   (gone: Anything hurting, not just tired? | “no” | No | Back upper, lower | Shoulders neck | Chest ribs | Arms elbow, wrist | Core stomach, side | Legs hip, knee, ankle)
+0:08  COACH: If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.
+0:21  SAYS: bench thirty five and rows forty
+0:21  SCREEN: “bench”   (gone: Say “bench press 40” or “not sure”)
+0:22  SCREEN: “bench thirty” | 30   (gone: “bench”)
+0:22  SCREEN: “bench thirty five” | 35   (gone: “bench thirty” | 30)
+0:22  SCREEN: “bench thirty five and”   (gone: “bench thirty five”)
+0:23  SCREEN: “bench thirty five and rows”   (gone: “bench thirty five and”)
+0:23  SCREEN: “bench thirty five and rows forty” | 40   (gone: “bench thirty five and rows”)
+0:24  SCREEN: Got it. Say another lift, or “that’s all” | That’s all, start   (gone: “bench thirty five and rows forty” | Not sure, start light)
+0:24  COACH: Bench press 35 each hand, One-arm row 40. Another lift? Or say that's all.
+0:35  SCREEN: Done by 8:09 | Say “ready” | Squat | Thighs level with the floor | 13 | reps | × | No weight | Empty hands. Arms straight out in front. | How to do it | Swap this lift | Skip this lift | I'm ready   (gone: What do you usually lift for 10 reps, in each hand? | Got it. Say another lift, or “that’s all” | Bench press | 35 | lb each hand | Incline press | lb each hand | Row | 40 | lb one hand | Curl | lb each hand | Split squat | lb each hand | Romanian deadlift | lb each hand | That’s all, start)
+0:35  COACH: First up, squat. Empty hands. Arms straight out in front. Say ready when you're set.
+0:45  SAYS: ready
+0:46  SCREEN: 0 of 13 sets · 0:00 | Set 1 of 3 | · start in 10 | 0 | / 13 reps | 13 to go | no weight | 13 reps | Heels stay on the floor | Starts in | 10 | Stop while you could still do 1 to 2 more good reps   (gone: Say “ready” | Thighs level with the floor | 13 | reps | Empty hands. Arms straight out in front. | How to do it | Swap this lift | Skip this lift | I'm ready)
+0:46  LIFTER: set 1 begins: Squat, Set 1 of 3, 13 at no lb
+0:46  COACH: Set 1 of 3, 13 reps. Stop with 1 or 2 left. Say done.
+0:54  LIFTER: first rep, while the screen says “Set 1 of 3 · start in 3”
+0:57  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+1:02  SCREEN: 1 | 12 to go   (gone: 0 | 13 to go | Go)
+1:06  SCREEN: 2 | 11 to go   (gone: 1 | 12 to go)
+1:10  SCREEN: 3 | 10 to go   (gone: 2 | 11 to go)
+1:14  SCREEN: 4 | 9 to go   (gone: 3 | 10 to go)
+1:18  SCREEN: 5 | 8 to go   (gone: 4 | 9 to go)
+1:22  SCREEN: 6 | 7 to go   (gone: 5 | 8 to go)
+1:26  SCREEN: 7 | 6 to go   (gone: 6 | 7 to go)
+1:30  SCREEN: 8 | 5 to go   (gone: 7 | 6 to go)
+1:34  SCREEN: 9 | 4 to go   (gone: 8 | 5 to go)
+1:38  SCREEN: 10 | 3 to go   (gone: 9 | 4 to go)
+1:42  LIFTER: last rep: 16 done, not 13 (the screen counts 10)
+1:42  SCREEN: 11 | At 13, say “done” | 2 to go   (gone: 10 | 3 to go)
+1:46  SCREEN: 12 | 1 to go   (gone: 11 | 2 to go)
+1:47  SAYS: done, got 16
+1:48  SCREEN: 1 of 13 sets · 1:03 | Rest | 16 reps   (gone: 0 of 13 sets · m:ss | Set 1 of 3 | · count with me | Squat | 12 | / 13 reps | × | No weight | At 13, say “done” | 1 to go | no weight | 13 reps | Heels stay on the floor | Stop while you could still do 1 to 2 more good reps)
+1:48  LIFTER: I am set for SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight
+1:48  COACH: Rest 45.
+2:13  SCREEN: Get set   (gone: Rest)
+2:13  COACH: Same again. 13 reps.
+2:23  SCREEN: Set 2 of 3 | · start in 10 | Squat | 0 | / 13 reps | × | No weight | 13 to go | no weight | 13 reps | Heels stay on the floor | Starts in | 10 | Stop while you could still do 1 to 2 more good reps   (gone: Get set | 16 reps)
+2:23  LIFTER: set 2 begins: Squat, Set 2 of 3, 13 at no lb
+2:31  LIFTER: first rep, while the screen says “Set 2 of 3 · start in 3”
+2:34  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+2:39  SCREEN: 1 | 12 to go   (gone: 0 | 13 to go | Go)
+2:43  SCREEN: 2 | 11 to go   (gone: 1 | 12 to go)
+2:47  SCREEN: 3 | 10 to go   (gone: 2 | 11 to go)
+2:51  SCREEN: 4 | 9 to go   (gone: 3 | 10 to go)
+2:55  SCREEN: 5 | 8 to go   (gone: 4 | 9 to go)
+2:59  SCREEN: 6 | 7 to go   (gone: 5 | 8 to go)
+3:04  SCREEN: 7 | 6 to go   (gone: 6 | 7 to go)
+3:08  SCREEN: 8 | 5 to go   (gone: 7 | 6 to go)
+3:12  SCREEN: 9 | 4 to go   (gone: 8 | 5 to go)
+3:13  LIFTER: last rep: 14 done, not 13 (the screen counts 9)
+3:16  SCREEN: 10 | 3 to go   (gone: 9 | 4 to go)
+3:18  SAYS: done, got 14
+3:20  SCREEN: 2 of 13 sets · 2:34 | Rest | 14 reps   (gone: 1 of 13 sets · m:ss | Set 2 of 3 | · count with me | Squat | 10 | / 13 reps | × | No weight | 3 to go | no weight | 13 reps | Heels stay on the floor | Stop while you could still do 1 to 2 more good reps)
+3:20  LIFTER: I am set for SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight
+3:20  COACH: Rest 45.
+3:45  SCREEN: Get set   (gone: Rest)
+3:45  COACH: Same again. 13 reps. Last set.
+3:55  SCREEN: Set 3 of 3 | · start in 10 | Squat | 0 | / 13 reps | × | No weight | 13 to go | no weight | 13 reps | Heels stay on the floor | Starts in | 10 | Stop while you could still do 1 to 2 more good reps   (gone: Get set | 14 reps)
+3:55  LIFTER: set 3 begins: Squat, Set 3 of 3, 13 at no lb
+4:03  LIFTER: first rep, while the screen says “Set 3 of 3 · start in 4”
+4:07  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+4:11  SCREEN: 1 | 12 to go   (gone: 0 | 13 to go | Go)
+4:15  SCREEN: 2 | 11 to go   (gone: 1 | 12 to go)
+4:19  SCREEN: 3 | 10 to go   (gone: 2 | 11 to go)
+4:23  SCREEN: 4 | 9 to go   (gone: 3 | 10 to go)
+4:27  SCREEN: 5 | 8 to go   (gone: 4 | 9 to go)
+4:31  SCREEN: 6 | 7 to go   (gone: 5 | 8 to go)
+4:35  SCREEN: 7 | 6 to go   (gone: 6 | 7 to go)
+4:39  SCREEN: 8 | 5 to go   (gone: 7 | 6 to go)
+4:43  SCREEN: 9 | 4 to go   (gone: 8 | 5 to go)
+4:47  SCREEN: 10 | 3 to go   (gone: 9 | 4 to go)
+4:51  LIFTER: last rep: 16 done, not 13 (the screen counts 10)
+4:51  SCREEN: 11 | 2 to go   (gone: 10 | 3 to go)
+4:55  SCREEN: 12 | 1 to go   (gone: 11 | 2 to go)
+4:56  SAYS: done, got 16
+4:57  SCREEN: 3 of 13 sets · 4:12 | Rest | 16 reps   (gone: 2 of 13 sets · m:ss | Set 3 of 3 | · count with me | 12 | / 13 reps | × | No weight | 1 to go | no weight | 13 reps | Heels stay on the floor | Stop while you could still do 1 to 2 more good reps)
+4:57  COACH: Rest 90.
+5:17  COACH: Bench press next. Bench flat. Warm-up first. Dial both to 17.5. Check the plates are locked. Palms face your feet. Knees kick them up, one, then the other.
+5:42  LIFTER: I am set for NEW LIFT: Bench press , Warm-up 1 of 2 : 8 reps × 17.5 lb each hand bench flat Bench flat.
+6:00  SCREEN: Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: arms over your face
+6:00  COACH: Not this: weights end over your face.
+6:15  SCREEN: Stay standing   (gone: Rest | Squat | 16 reps)
+6:15  SAYS: ready
+6:16  SCREEN: Warm-up | 1 of 2 · start in 15 | Bench press | 0 | / 8 reps | × | 17.5 | lb | each hand | 8 to go | 17.5 lb each hand | 8 reps | Starts in | 15 | All 8, and they should feel easy   (gone: Stay standing | Shoulders back and down | Breathe out as you push | Avoid: arms over your face)
+6:16  LIFTER: set 4 begins: Bench press, Warm-up 1 of 2, 8 at 17.5 lb
+6:16  COACH: Warm-up 1 of 2, 8 reps. Follow my count.
+6:24  LIFTER: first rep, while the screen says “Warm-up 1 of 2 · start in 8”
+6:32  SCREEN: 1 of 2 · count with me | Go   (gone: 1 of 2 · START IN n | Starts in | 1)
+6:32  COACH: Go.
+6:36  SCREEN: 1 | 7 to go   (gone: 0 | 8 to go | Go)
+6:36  COACH: 1.
+6:40  SCREEN: 2 | 6 to go   (gone: 1 | 7 to go)
+6:40  COACH: 2.
+6:44  SCREEN: 3 | 5 to go   (gone: 2 | 6 to go)
+6:44  COACH: 3.
+6:48  SCREEN: 4 | 4 to go   (gone: 3 | 5 to go)
+6:48  COACH: 4.
+6:51  LIFTER: last rep: 9 done, not 8 (the screen counts 4)
+6:52  SCREEN: 5 | 3 to go   (gone: 4 | 4 to go)
+6:52  COACH: 5.
+6:56  SAYS: done, got 9
+6:56  SCREEN: 6 | 2 to go   (gone: 5 | 3 to go)
+6:57  SCREEN: Rest   (gone: Warm-up | 1 of 2 · count with me | Bench press | 6 | / 8 reps | × | 17.5 | lb | each hand | 2 to go | 17.5 lb each hand | 8 reps | Finish over your shoulders | All 8, and they should feel easy)
+6:57  LIFTER: I am set for SAME LIFT: Bench press , Warm-up 2 of 2 : 5 reps × 25 lb each hand Put both back in their 
+6:57  COACH: Weights to your chest, then knees up, sit up. Rest 45.
+7:07  COACH: Dial both to 25. Check the plates are locked.
+7:30  SCREEN: Stay standing   (gone: Rest)
+7:30  SAYS: ready
+7:31  SCREEN: Warm-up | 2 of 2 · start in 15 | Bench press | 0 | / 5 reps | × | 25 | lb | each hand | 5 to go | 25 lb each hand | 5 reps | Finish over your shoulders | Starts in | 15 | All 5, and they should feel easy   (gone: Stay standing)
+7:31  LIFTER: set 5 begins: Bench press, Warm-up 2 of 2, 5 at 25 lb
+7:31  COACH: Warm-up 2 of 2, 5 reps. I'll count you in.
+7:39  LIFTER: first rep, while the screen says “Warm-up 2 of 2 · start in 8”
+7:47  SCREEN: 2 of 2 · count with me | Go   (gone: 2 of 2 · START IN n | Starts in | 1)
+7:47  COACH: Go.
+7:52  SCREEN: 1 | 4 to go   (gone: 0 | 5 to go | Go)
+7:52  COACH: 1.
+7:56  SCREEN: 2 | 3 to go   (gone: 1 | 4 to go)
+7:56  COACH: 2.
+8:00  SCREEN: 3 | 2 to go   (gone: 2 | 3 to go)
+8:00  COACH: 3.
+8:03  LIFTER: last rep: 8 done, not 5 (the screen counts 3)
+8:05  SCREEN: 4 | 1 to go   (gone: 3 | 2 to go)
+8:05  COACH: 4.
+8:08  SAYS: done, got 8
+8:09  SCREEN: 5 | ​   (gone: 4 | 1 to go)
+8:09  SCREEN: 2 of 2 · that's 5 · Weights to your chest | Weights to your chest   (gone: 2 of 2 · count with me | Finish over your shoulders)
+8:10  SCREEN: Rest   (gone: Warm-up | 2 of 2 · that's 5 · Weights to your chest | Bench press | 5 | / 5 reps | × | 25 | lb | each hand | Weights to your chest | ​ | 25 lb each hand | 5 reps | All 5, and they should feel easy)
+8:10  LIFTER: I am set for SAME LIFT: Bench press , set 1 of 3 : 10 reps × 35 lb each hand Put both back in their cra
+8:10  COACH: Rest 45.
+8:20  COACH: Dial both to 35. Check the plates are locked.
+8:43  SCREEN: Stay standing   (gone: Rest)
+8:43  SAYS: ready
+8:43  SCREEN: Set 1 of 3 | · start in 15 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.   (gone: Stay standing)
+8:43  LIFTER: set 6 begins: Bench press, Set 1 of 3, 10 at 35 lb
+8:43  COACH: Set 1 of 3, 10 reps. I'll count you in.
+8:51  LIFTER: first rep, while the screen says “Set 1 of 3 · start in 8”
+8:59  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+8:59  COACH: Go.
+9:04  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+9:04  COACH: 1.
+9:08  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+9:08  COACH: 2.
+9:12  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+9:12  COACH: 3.
+9:16  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+9:16  COACH: 4.
+9:20  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+9:20  COACH: 5.
+9:24  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+9:24  LIFTER: last rep: 11 done, not 10 (the screen counts 6)
+9:24  COACH: 6.
+9:28  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+9:28  COACH: 7.
+9:29  SAYS: done, got 11
+9:31  SCREEN: 4 of 13 sets · 8:45 | Rest | 11 reps   (gone: 3 of 13 sets · m:ss | Set 1 of 3 | · count with me | Bench press | 7 | / 10 reps | × | 35 | lb | each hand | 3 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.)
+9:31  LIFTER: I am set for SAME LIFT: Bench press , set 2 of 3 : 10 reps × 35 lb each hand
+9:31  COACH: Weights to your chest, then knees up, sit up. Rest 90.
+10:36  SCREEN: Get set   (gone: Rest)
+10:36  COACH: Same again. 10 reps.
+10:46  SCREEN: Set 2 of 3 | · start in 15 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps   (gone: Get set | 11 reps)
+10:46  LIFTER: set 7 begins: Bench press, Set 2 of 3, 10 at 35 lb
+10:46  COACH: I'll count you in.
+10:54  LIFTER: first rep, while the screen says “Set 2 of 3 · start in 8”
+11:03  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+11:03  COACH: Go.
+11:07  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+11:07  COACH: 1.
+11:11  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+11:11  COACH: 2.
+11:15  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+11:15  COACH: 3.
+11:19  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+11:19  COACH: 4.
+11:23  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+11:23  COACH: 5.
+11:27  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+11:27  COACH: 6.
+11:31  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+11:31  COACH: 7.
+11:33  LIFTER: last rep: 13 done, not 10 (the screen counts 7)
+11:35  SCREEN: 8 | 2 to go   (gone: 7 | 3 to go)
+11:35  COACH: 8.
+11:38  SAYS: done, got 13
+11:39  SCREEN: 5 of 13 sets · 10:54 | Rest | 13 reps   (gone: 4 of 13 sets · m:ss | Set 2 of 3 | · count with me | Bench press | 8 | / 10 reps | × | 35 | lb | each hand | 2 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Stop while you could still do 1 to 2 more good reps)
+11:39  LIFTER: I am set for SAME LIFT: Bench press , set 3 of 3 : 10 reps × 35 lb each hand
+11:39  COACH: Weights to your chest, then knees up, sit up. Rest 90.
+12:44  SCREEN: Get set   (gone: Rest)
+12:45  COACH: Same again. 10 reps. Last set.
+12:54  SCREEN: Set 3 of 3 | · start in 15 | Bench press | 0 | / 10 reps | × | 35 | lb | each hand | 10 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps   (gone: Get set | 13 reps)
+12:54  LIFTER: set 8 begins: Bench press, Set 3 of 3, 10 at 35 lb
+12:55  COACH: I'll count you in.
+13:02  LIFTER: first rep, while the screen says “Set 3 of 3 · start in 9”
+13:11  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+13:11  COACH: Go.
+13:16  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+13:16  COACH: 1.
+13:20  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+13:20  COACH: 2.
+13:24  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+13:24  COACH: 3.
+13:28  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+13:28  COACH: 4.
+13:32  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+13:32  COACH: 5.
+13:35  LIFTER: last rep: 11 done, not 10 (the screen counts 5)
+13:36  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+13:36  COACH: 6.
+13:40  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+13:40  COACH: 7.
+13:41  SAYS: done, got 11
+13:42  SCREEN: 6 of 13 sets · 12:57 | Rest | 11 reps   (gone: 5 of 13 sets · m:ss | Set 3 of 3 | · count with me | 7 | / 10 reps | × | 35 | lb | each hand | 3 to go | 35 lb each hand | 10 reps | Finish over your shoulders | Stop while you could still do 1 to 2 more good reps)
+13:42  COACH: Weights to your chest, then knees up, sit up. Rest 90.
+14:02  COACH: One-arm row next. Dial one to 30. Check the plates are locked. Light on purpose today. 10 right arm, then 10 left arm, then Done. Palm faces the bench.
+14:27  LIFTER: I am set for NEW LIFT: Row , set 1 of 2 : 10 reps each side × 30 lb dumbbell Put both back in their cra
+15:00  SCREEN: Breathe out as you pull | Elbow to your back pocket | Chest faces the floor | Avoid: chest swinging up
+15:00  COACH: Not this: chest swings up.
+15:08  SCREEN:    (gone: Rest | Bench press | 11 reps)
+15:08  SAYS: ready
+15:09  SCREEN: Set 1 of 2 | · start in 10 | Row | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | 10 to go | 30 lb dumbbell | 10 reps each side | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.   (gone: Breathe out as you pull | Elbow to your back pocket | Avoid: chest swinging up)
+15:09  LIFTER: set 9 begins: Row, Set 1 of 2, 10 a side at 30 lb
+15:09  COACH: Set 1 of 2, 10 reps each side. I'll count you in.
+15:17  LIFTER: first rep, while the screen says “Set 1 of 2 · start in 3”
+15:20  SCREEN: · count with me | Go   (gone: · START IN n | Right arm first, starts in | 1)
+15:20  COACH: Go.
+15:24  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+15:24  COACH: 1.
+15:28  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+15:28  COACH: 2.
+15:32  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+15:32  COACH: 3.
+15:36  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+15:36  COACH: 4.
+15:40  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+15:40  COACH: 5.
+15:44  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+15:44  COACH: 6.
+15:48  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+15:48  COACH: 7.
+15:52  SCREEN: 8 | 2 to go   (gone: 7 | 3 to go)
+15:52  COACH: 8.
+15:56  SCREEN: 9 | 1 to go   (gone: 8 | 2 to go)
+15:56  COACH: 9.
+16:01  SCREEN: 10 | ​   (gone: 9 | 1 to go)
+16:01  COACH: 10.
+16:02  SCREEN: · now the left arm, start in 5 | 0 | 10 to go | Now the left arm, starts in | 5   (gone: · count with me | 10 | right arm | ​)
+16:02  COACH: Left arm.
+16:05  SCREEN: left arm | 3   (gone: 4)
+16:08  SCREEN: · count with me | Go   (gone: · now the left arm, START IN n | Now the left arm, starts in | 1)
+16:08  COACH: Go.
+16:11  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+16:11  COACH: 1.
+16:15  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+16:15  COACH: 2.
+16:19  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+16:19  COACH: 3.
+16:23  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+16:23  COACH: 4.
+16:27  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+16:27  COACH: 5.
+16:31  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+16:31  COACH: 6.
+16:35  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+16:35  COACH: 7.
+16:39  SCREEN: 8 | 2 to go   (gone: 7 | 3 to go)
+16:39  COACH: 8.
+16:43  LIFTER: last rep: 13 a side done, not 10 (the screen counts 8)
+16:43  SCREEN: 9 | 1 to go   (gone: 8 | 2 to go)
+16:43  COACH: 9.
+16:47  SCREEN: 10 | ​   (gone: 9 | 1 to go)
+16:47  COACH: 10.
+16:48  SCREEN: · that's 10 | That’s it   (gone: · count with me | Chest faces the floor)
+16:48  SAYS: done, got 13
+16:49  SCREEN: 4 min early | 7 of 13 sets · 16:04 | Rest | 13 reps   (gone: 6 of 13 sets · m:ss | Set 1 of 2 | · that's 10 | Row | 10 | / 10 reps | left arm | × | 30 | lb | dumbbell | That’s it | ​ | 30 lb dumbbell | 10 reps each side | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.)
+16:49  LIFTER: I am set for SAME LIFT: Row , set 2 of 2 : 10 reps each side × 30 lb dumbbell 10 right arm, then 10 lef
+16:49  COACH: Rest 90.
+17:59  SCREEN: Get set   (gone: Rest)
+18:00  COACH: Same again. 10 reps each side. Last set.
+18:09  SCREEN: Set 2 of 2 | · start in 10 | Row | 0 | / 10 reps | right arm | × | 30 | lb | dumbbell | 10 to go | 30 lb dumbbell | 10 reps each side | Chest faces the floor | Right arm first, starts in | 10 | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps   (gone: 4 min early | Get set | 13 reps)
+18:09  LIFTER: set 10 begins: Row, Set 2 of 2, 10 a side at 30 lb
+18:10  COACH: I'll count you in.
+18:17  LIFTER: first rep, while the screen says “Set 2 of 2 · start in 3”
+18:20  SCREEN: · count with me | Go   (gone: · START IN n | Right arm first, starts in | 1)
+18:20  COACH: Go.
+18:25  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+18:25  COACH: 1.
+18:29  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+18:29  COACH: 2.
+18:33  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+18:33  COACH: 3.
+18:37  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+18:37  COACH: 4.
+18:41  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+18:41  COACH: 5.
+18:45  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+18:45  COACH: 6.
+18:49  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+18:49  COACH: 7.
+18:53  SCREEN: 8 | 2 to go   (gone: 7 | 3 to go)
+18:53  COACH: 8.
+18:57  SCREEN: 9 | 1 to go   (gone: 8 | 2 to go)
+18:57  COACH: 9.
+19:02  SCREEN: 10 | ​   (gone: 9 | 1 to go)
+19:02  COACH: 10.
+19:02  SCREEN: · now the left arm, start in 5 | 0 | 10 to go | Now the left arm, starts in | 5   (gone: · count with me | 10 | right arm | ​)
+19:03  COACH: Left arm.
+19:05  SCREEN: left arm | 3   (gone: 4)
+19:08  SCREEN: · count with me | Go   (gone: · now the left arm, START IN n | Now the left arm, starts in | 1)
+19:08  COACH: Go.
+19:12  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+19:12  COACH: 1.
+19:16  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+19:16  COACH: 2.
+19:20  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+19:20  COACH: 3.
+19:24  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+19:24  COACH: 4.
+19:28  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+19:28  COACH: 5.
+19:31  LIFTER: last rep: 11 a side done, not 10 (the screen counts 5)
+19:32  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+19:32  COACH: 6.
+19:36  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+19:36  COACH: 7.
+19:37  SAYS: done, got 11
+19:38  SCREEN: 8 of 13 sets · 18:53 | Rest | Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: elbows flaring out | 11 reps   (gone: 7 of 13 sets · m:ss | Set 2 of 2 | · count with me | 7 | / 10 reps | left arm | × | 30 | lb | dumbbell | 3 to go | 30 lb dumbbell | 10 reps each side | Chest faces the floor | 10 right arm, then 10 left arm, then Done. | Stop while you could still do 2 to 3 more good reps)
+19:38  COACH: Rest 90.
+19:58  COACH: Incline press next. Back to 30. Seat to 10. Dial both to 25. Check the plates are locked. Palms face your feet. Knees kick them up, one, then the other.
+20:23  LIFTER: I am set for NEW LIFT: Incline press , set 1 of 3 : 10 reps × 25 lb each hand back 30, seat 10 Back to 
+20:56  SCREEN: Stay standing   (gone: Rest | Row | 11 reps)
+20:56  SAYS: ready
+20:57  SCREEN: Set 1 of 3 | · start in 15 | Incline press | 0 | / 10+ reps | × | 25 | lb | each hand | 10 to go | 25 lb each hand | 10 reps | Starts in | 15 | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.   (gone: Stay standing | Shoulders back and down | Breathe out as you push | Avoid: elbows flaring out)
+20:57  LIFTER: set 11 begins: Incline press, Set 1 of 3, 10 at 25 lb
+20:57  COACH: Set 1 of 3, 10 reps. This weight's a guess. Go until 1 or 2 are left, then tell me your count. I'll count you in.
+21:05  LIFTER: first rep, while the screen says “Set 1 of 3 · start in 9”
+21:14  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+21:14  COACH: Go.
+21:18  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+21:18  COACH: 1.
+21:22  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+21:22  COACH: 2.
+21:26  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+21:26  COACH: 3.
+21:30  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+21:30  COACH: 4.
+21:34  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+21:34  COACH: 5.
+21:38  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+21:38  COACH: 6.
+21:42  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+21:42  COACH: 7.
+21:44  LIFTER: last rep: 13 done, not 10 (the screen counts 7)
+21:46  SCREEN: 8 | 2 to go   (gone: 7 | 3 to go)
+21:46  COACH: 8.
+21:49  SAYS: done, got 13
+21:50  SCREEN: 9 of 13 sets · 21:05 | Rest | 13 reps   (gone: 8 of 13 sets · m:ss | Set 1 of 3 | · count with me | Incline press | 8 | / 10+ reps | × | 25 | lb | each hand | 2 to go | 25 lb each hand | 10 reps | Finish over your shoulders | Stop while you could still do 1 to 2 more good reps | Starting guess. After this set you can go lighter or heavier.)
+21:50  LIFTER: I am set for SAME LIFT: Incline press , set 2 of 3 : 10 reps × 25 lb each hand
+21:50  COACH: Weights to your chest, then knees up, sit up. Rest 90.
+22:55  SCREEN: Get set   (gone: Rest)
+22:56  COACH: Same again. 10 reps.
+22:57  SCREEN: 4 min early
+23:05  SCREEN: Set 2 of 3 | · start in 15 | Incline press | 0 | / 10 reps | × | 25 | lb | each hand | 10 to go | 25 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps   (gone: 4 min early | Get set | 13 reps)
+23:05  LIFTER: set 12 begins: Incline press, Set 2 of 3, 10 at 25 lb
+23:06  COACH: I'll count you in.
+23:13  LIFTER: first rep, while the screen says “Set 2 of 3 · start in 8”
+23:21  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+23:21  COACH: Go.
+23:26  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+23:26  COACH: 1.
+23:30  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+23:30  COACH: 2.
+23:34  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+23:34  COACH: 3.
+23:38  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+23:38  COACH: 4.
+23:42  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+23:42  COACH: 5.
+23:46  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+23:46  COACH: 6.
+23:46  LIFTER: last rep: 11 done, not 10 (the screen counts 6)
+23:50  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+23:50  COACH: 7.
+23:51  SAYS: done, got 11
+23:53  SCREEN: 10 of 13 sets · 23:07 | Rest | 11 reps   (gone: 9 of 13 sets · m:ss | Set 2 of 3 | · count with me | Incline press | 7 | / 10 reps | × | 25 | lb | each hand | 3 to go | 25 lb each hand | 10 reps | Finish over your shoulders | Stop while you could still do 1 to 2 more good reps)
+23:53  LIFTER: I am set for SAME LIFT: Incline press , set 3 of 3 : 10 reps × 25 lb each hand
+23:53  COACH: Weights to your chest, then knees up, sit up. Rest 90.
+24:58  SCREEN: Get set   (gone: Rest)
+24:58  COACH: Same again. 10 reps. Last set.
+25:00  SCREEN: 4 min early
+25:08  SCREEN: Set 3 of 3 | · start in 15 | Incline press | 0 | / 10 reps | × | 25 | lb | each hand | 10 to go | 25 lb each hand | 10 reps | Finish over your shoulders | Starts in | 15 | Stop while you could still do 1 to 2 more good reps   (gone: 4 min early | Get set | 11 reps)
+25:08  LIFTER: set 13 begins: Incline press, Set 3 of 3, 10 at 25 lb
+25:08  COACH: I'll count you in.
+25:16  LIFTER: first rep, while the screen says “Set 3 of 3 · start in 8”
+25:24  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+25:24  COACH: Go.
+25:28  SCREEN: 1 | 9 to go   (gone: 0 | 10 to go | Go)
+25:28  COACH: 1.
+25:32  SCREEN: 2 | 8 to go   (gone: 1 | 9 to go)
+25:32  COACH: 2.
+25:36  SCREEN: 3 | 7 to go   (gone: 2 | 8 to go)
+25:36  COACH: 3.
+25:40  SCREEN: 4 | 6 to go   (gone: 3 | 7 to go)
+25:40  COACH: 4.
+25:44  SCREEN: 5 | 5 to go   (gone: 4 | 6 to go)
+25:44  COACH: 5.
+25:48  SCREEN: 6 | 4 to go   (gone: 5 | 5 to go)
+25:48  COACH: 6.
+25:52  SCREEN: 7 | 3 to go   (gone: 6 | 4 to go)
+25:52  COACH: 7.
+25:55  LIFTER: last rep: 13 done, not 10 (the screen counts 7)
+25:56  SCREEN: 8 | 2 to go   (gone: 7 | 3 to go)
+25:56  COACH: 8.
+26:00  SAYS: done, got 13
+26:01  SCREEN: 11 of 13 sets · 25:16 | Rest | 13 reps   (gone: 10 of 13 sets · m:ss | Set 3 of 3 | · count with me | 8 | / 10 reps | × | 25 | lb | each hand | 2 to go | 25 lb each hand | 10 reps | Finish over your shoulders | Stop while you could still do 1 to 2 more good reps)
+26:01  COACH: Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 90.
+26:21  COACH: Curl next. Get the fixed pair of 8s. Palms face forward as they hang.
+26:46  LIFTER: I am set for NEW LIFT: Curl , set 1 of 2 : 13 reps × 8 lb each hand Put both back in their cradles. Get
+28:00  SCREEN: 4 min early | Breathe out as you curl | Stop near your shoulders | Only your forearms move | Avoid: swinging your back
+28:00  COACH: Like this: stand still, only forearms move.
+28:04  SCREEN:    (gone: 4 min early | Rest | Incline press | 13 reps)
+28:04  SAYS: ready
+28:05  SCREEN: Set 1 of 2 | · start in 12 | Curl | 0 | / 13 reps | × | 8 | lb | each hand | 13 to go | 8 lb each hand | 13 reps | Starts in | 12 | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.   (gone: Breathe out as you curl | Stop near your shoulders | Avoid: swinging your back)
+28:05  LIFTER: set 14 begins: Curl, Set 1 of 2, 13 at 8 lb
+28:05  COACH: Set 1 of 2, 13 reps.
+28:13  LIFTER: first rep, while the screen says “Set 1 of 2 · start in 5”
+28:18  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+28:22  SCREEN: 1 | 12 to go   (gone: 0 | 13 to go | Go)
+28:26  SCREEN: 2 | 11 to go   (gone: 1 | 12 to go)
+28:30  SCREEN: 3 | 10 to go   (gone: 2 | 11 to go)
+28:34  SCREEN: 4 | 9 to go   (gone: 3 | 10 to go)
+28:38  SCREEN: 5 | 8 to go   (gone: 4 | 9 to go)
+28:42  SCREEN: 6 | 7 to go   (gone: 5 | 8 to go)
+28:46  SCREEN: 7 | 6 to go   (gone: 6 | 7 to go)
+28:50  SCREEN: 5 to go   (gone: 7 | 6 to go)
+28:54  SCREEN: 9 | 4 to go   (gone: 5 to go)
+28:55  LIFTER: last rep: 14 done, not 13 (the screen counts 9)
+28:58  SCREEN: 10 | 3 to go   (gone: 9 | 4 to go)
+29:00  SAYS: done, got 14
+29:01  SCREEN: 4 min early | 12 of 13 sets · 28:16 | Rest | 14 reps   (gone: 11 of 13 sets · m:ss | Set 1 of 2 | · count with me | Curl | 10 | / 13 reps | × | 8 | lb | each hand | 3 to go | 8 lb each hand | 13 reps | Only your forearms move | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps | Starting guess. After this set you can go lighter or heavier.)
+29:01  LIFTER: I am set for SAME LIFT: Curl , set 2 of 2 : 13 reps × 8 lb each hand
+29:01  COACH: Rest 90.
+30:09  SCREEN: Get set   (gone: Rest)
+30:10  COACH: Same again. 13 reps. Last set.
+30:19  SCREEN: Set 2 of 2 | · start in 12 | Curl | 0 | / 13 reps | × | 8 | lb | each hand | 13 to go | 8 lb each hand | 13 reps | Only your forearms move | Starts in | 12 | fixed pair: no dial | Stop while you could still do 2 to 3 more good reps   (gone: 4 min early | Get set | 14 reps)
+30:19  LIFTER: set 15 begins: Curl, Set 2 of 2, 13 at 8 lb
+30:27  LIFTER: first rep, while the screen says “Set 2 of 2 · start in 5”
+30:32  SCREEN: · count with me | Go   (gone: · START IN n | Starts in | 1)
+30:37  SCREEN: 1 | 12 to go   (gone: 0 | 13 to go | Go)
+30:41  SCREEN: 2 | 11 to go   (gone: 1 | 12 to go)
+30:45  SCREEN: 3 | 10 to go   (gone: 2 | 11 to go)
+30:49  SCREEN: 4 | 9 to go   (gone: 3 | 10 to go)
+30:53  SCREEN: 5 | 8 to go   (gone: 4 | 9 to go)
+30:57  SCREEN: 6 | 7 to go   (gone: 5 | 8 to go)
+31:02  SCREEN: 7 | 6 to go   (gone: 6 | 7 to go)
+31:06  SCREEN: 5 to go   (gone: 7 | 6 to go)
+31:10  SCREEN: 9 | 4 to go   (gone: 5 to go)
+31:14  SCREEN: 10 | 3 to go   (gone: 9 | 4 to go)
+31:15  LIFTER: last rep: 16 done, not 13 (the screen counts 10)
+31:18  SCREEN: 11 | 2 to go   (gone: 10 | 3 to go)
+31:20  SAYS: done, got 16
+31:22  SCREEN: All sets done | 13 of 13 sets · 30:36 | Last set done | 16 | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | − | 16 | reps | + | − | +   (gone: Done by m:ss | 12 of 13 sets · m:ss | Set 2 of 2 | · count with me | 11 | 2 to go | Only your forearms move | Stop while you could still do 2 to 3 more good reps)
+31:22  COACH: Last set done.
+31:32  SCREEN: Done at 8:06 | Easy day done | 13 sets in 31 minutes | Bodyweight squat | : 3 × 16, 14, 16 at bodyweight | 16, 14, 16 | no weight | Dumbbell bench press | : 3 × 11, 13, 11 at 35 lb each hand | 11, 13, 11 | One-arm dumbbell row | : 2 × 13, 11 at 30 lb dumbbell, each side | 13, 11 | Incline dumbbell press | : 3 × 13, 11, 13 at 25 lb each hand | 13, 11, 13 | Dumbbell curl | : 2 × 14, 16 at 8 lb each hand | 14, 16 | How hard was it? Say a number | 4 | 5 | 6 | 7 | 9 | 10 | Next, Tuesday | Chest, back | Done | Copy report | Details › | Same weights next time, a rep more | Don’t count this workout | Saved on this device. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. | Read it first | Each lift today   (gone: All sets done | 13 of 13 sets · m:ss | End workout | Last set done | Curl | 16 | / 13 reps | × | lb | each hand | 8 lb each hand | 13 reps | fixed pair: no dial | How many more could you have done? | 0 | 4+ | − | 16 | reps | + | − | lb | +)
+31:32  COACH: How hard was it, 1 to 10?
+31:50  COACH: Good work. Tuesday is chest and back.
