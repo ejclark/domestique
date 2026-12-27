@@ -14,8 +14,10 @@ test('the check is there by its name on every pull request: renamed or filtered,
   assert.deepEqual([types.split(', '), more], [['opened', 'synchronize', 'reopened', 'ready_for_review'], undefined], 'GitHub\'s own three and one more; no paths or branches: a check that never starts keeps a pull request waiting forever');
 });
 
-/** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string}} o */
-const named = ({ owed = '', unit = 'success', e2e = 'success' }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { owed } }, e2e: { result: e2e } });
+/** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
+const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
+/** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
+const named = ({ owed, unit = 'success', e2e = 'success', word = cleared(owed) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e } });
 /** Does it pass? Its one step, with the results filled in. */
 const passes = ({ unit = 'success', e2e = 'success' }) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
@@ -29,6 +31,7 @@ test('a held draft that only owes a reading passes under another name, so no mer
   assert.equal(passes(held), true, 'no failure, so no mail');
   assert.notEqual(named(held), MERGE_ASKS_FOR);
   assert.match(named(held), /held.*reading/, 'and the check says what it waits for');
+  for (const word of ['', null]) assert.notEqual(named({ word }), MERGE_ASKS_FOR, 'the word got lost on the way (GitHub drops one that looks like a secret): held, never cleared');
 });
 
 test('a draft that is really broken is red as ever, and by the name everybody looks at, whether or not it owes a reading', () => {
@@ -47,8 +50,7 @@ test('marked ready, read or not, nothing waits: the reading step runs for a draf
   assert.equal(runs({ event: {} }), false, 'a push to main, or by hand');
   assert.match(step, /^        id: reading$/m);
   assert.match(step, /owed=\$\(node tools\/critic\/gate\.mjs --owed\)\n/, 'on a line of its own, so a crash stops the job');
-  assert.match(unit, /^    outputs:\n      owed: \$\{\{ steps\.reading\.outputs\.owed \}\}$/m);
-  assert.match(unit, /- name: Gate\n        env:\n          CRITIC_OWED: \$\{\{ steps\.reading\.outputs\.owed \}\}\n/, 'the tests and the name go by the very same words: neither can be let by without the other');
+  assert.match(unit, /- name: Gate\n        env:\n          CRITIC_OWED: \$\{\{ steps\.reading\.outputs\.owed \}\}\n/, 'the tests go by the words the name goes by');
   assert.equal(yml.match(/CRITIC_OWED/g).length, 1);
   assert.equal(named({}), MERGE_ASKS_FOR, 'the reading done: the check a merge asks for');
 });

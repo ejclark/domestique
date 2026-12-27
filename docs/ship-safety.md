@@ -53,7 +53,7 @@ starts; only the newest waiting push runs next, carrying every commit before it.
    gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
    ```
    Marking it ready runs the whole gate on it again, now strictly: a reading
-   still owed is red. In that order, because GitHub takes auto-merge only while something is still
+   still owed is red, so record it before. In that order, because GitHub takes auto-merge only while something is still
    to pass. Already green with nothing left to push? Tell the owner, who
    presses Merge. A push after the merge never reaches main.
 4. GitHub merges once `test` is green, and the merge is the push that starts the

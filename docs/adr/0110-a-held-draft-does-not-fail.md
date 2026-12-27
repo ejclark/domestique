@@ -12,11 +12,11 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 - **A draft that only owes a reading passes, and its last check isn't called `test`** but "held, a reading is owed". The rule on main asks
   for `test`: a commit without it can't be merged. So the green of a held draft is no use to a merge, whoever marks it ready and however.
 - **One list decides both.** `gate.mjs --owed` names the pages, for a draft only. The tests let by the missing reading of those pages and
-  nothing else; the check's name goes by the same words. Empty, lost or crashed: the tests are as strict as before, or the job fails.
+  nothing else; the check is called `test` only when that list came back empty. A word lost on the way means held; a crash fails the job.
 - **Marking it ready runs the whole gate again** (`ready_for_review`), with nothing let by: `test` comes back red while a reading is owed.
-- **A draft that is really broken is red, as `test`**, reading or not. A page no critic knows, a stop nobody answered, an unwalked section: also red.
+- **A draft that is really broken is red, as `test`**, reading or not. A new page no critic knows, or a stop nobody answered on a page that was read: also red.
 - **A look that says "no" is an answer, not a broken run.** The job that asked gets the code and ask.mjs ends with 1 on it. The run is red
-  only when nobody got an answer: the tool isn't there, or was cut off.
+  only when nobody got an answer: the tool isn't there, or was cut off. A tool that crashed by itself is one more "no": its job reads why.
 
 ## Options weighed
 - A green `test` on the draft, run again when it is marked ready: between the two the old green stands, and a merge may use it; rejected.
@@ -28,3 +28,5 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 - Easier: a red mail on a draft is a test or a browser check that failed.
 - Harder: a tool that waits for a check called `test` has to know a held draft has none.
 - A run started again from before the draft was marked ready still counts as the draft's: held, never `test`.
+- Known and older than this: a green `test` from before main moved stays on its commit, since the rule isn't "up to date". Marking ready
+  runs it afresh; main's own run is strict too, so an unread page would stop there and not go live.

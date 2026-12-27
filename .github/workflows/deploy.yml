@@ -51,7 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:
-      owed: ${{ steps.reading.outputs.owed }}
+      # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
+      cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -126,7 +127,7 @@ jobs:
   test:
     if: always() && github.ref != 'refs/heads/main'
     needs: [unit, e2e]
-    name: ${{ needs.unit.outputs.owed && needs.unit.result == 'success' && needs.e2e.result == 'success' && 'held, a reading is owed' || 'test' }}
+    name: ${{ (needs.unit.outputs.cleared == 'yes' || needs.unit.result != 'success' || needs.e2e.result != 'success') && 'test' || 'held, a reading is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
