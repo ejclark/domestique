@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "lift"
+ ],
+ "code": 0,
+ "seconds": 60
+}
