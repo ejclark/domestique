@@ -1,0 +1,28 @@
+npm run gym says: Lifting is at http://localhost:8765/strength.html
+ok    http://localhost:8765/strength.html -> localhost:8765/strength.html | "" | ways in: Sign in See lifts on your phone -> devices.html | Google's own button: no
+ok    http://localhost:8765/strength.html#done -> localhost:8765/strength.html | "" | ways in: Sign in See lifts on your phone -> devices.html | Google's own button: no
+ok    http://localhost:8765/devices.html -> localhost:8765/devices.html | "See your lifts on your phone" | ways in: Sign in with Google -> button window | Google's own button: no | says: See your lifts on your phone Sign in once, with the account your phone uses. Then every lift you finish here shows there, and lifts from your phone show here. Sign in with Google What is copied, and who can see it
+ok    http://localhost:8765/devices.html#laptop -> localhost:8765/devices.html#laptop | "See your lifts on your phone" | ways in: Sign in with Google -> button window | Google's own button: no | says: See your lifts on your phone Sign in once, with the account your phone uses. Then every lift you finish here shows there, and lifts from your phone show here. Sign in with Google What is copied, and who can see it
+ok    http://localhost:8765/index.html -> localhost:8765/index.html | "Pick an app, or see them work together" | ways in: Sign in See lifts on your phone -> devices.html | Google's own button: no
+ok    http://localhost:8765/apps.html -> localhost:8765/apps.html | "" | ways in: none | Google's own button: no
+ok    http://localhost:8765/ride.html -> localhost:8765/ride.html | "Bike coach" | ways in: none | Google's own button: no
+ok    http://localhost:8765/today.html -> localhost:8765/today.html | "Today" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/strength.html -> localhost:8765/strength.html | "" | ways in: Sign in See lifts on your phone -> devices.html | Google's own button: no
+ok    http://127.0.0.1:8765/strength.html#done -> localhost:8765/strength.html | "" | ways in: Sign in See lifts on your phone -> devices.html | Google's own button: no
+ok    http://127.0.0.1:8765/devices.html -> localhost:8765/devices.html | "See your lifts on your phone" | ways in: Sign in with Google -> button window | Google's own button: no | says: See your lifts on your phone Sign in once, with the account your phone uses. Then every lift you finish here shows there, and lifts from your phone show here. Sign in with Google What is copied, and who can see it
+ok    http://127.0.0.1:8765/devices.html#laptop -> localhost:8765/devices.html#laptop | "See your lifts on your phone" | ways in: Sign in with Google -> button window | Google's own button: no | says: See your lifts on your phone Sign in once, with the account your phone uses. Then every lift you finish here shows there, and lifts from your phone show here. Sign in with Google What is copied, and who can see it
+ok    http://127.0.0.1:8765/index.html -> localhost:8765/index.html | "Pick an app, or see them work together" | ways in: Sign in See lifts on your phone -> devices.html | Google's own button: no
+ok    http://127.0.0.1:8765/apps.html -> localhost:8765/apps.html | "" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/ride.html -> localhost:8765/ride.html | "Bike coach" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/today.html -> localhost:8765/today.html | "Today" | ways in: none | Google's own button: no
+the window: https://ejclark.github.io/domestique/devices.html#laptop
+  it says: Sign in Lifting on your laptop For the Domestique you started on this computer. If you didn’t just press Sign in there, close this window. Build dev
+  Google's button in it: 300 x 44
+  Lifting says meanwhile: Finish signing in, in the small window. Your workouts are safe on this laptop.
+  Google's own window: https://accounts.google.com/v3/signin/identifier
+  it says: Sign in with Google Sign in to continue to ejclark.github.io Email or phone Forgot email? Next Create account Afrikaans azərbaycan bosanski català Čeština Cymraeg Dansk Deutsch eesti English (United Kingdom) English (United States) Español (España) Español (Latinoamérica) euskara Filipino Français (Canada) Français (France) Gaeilge galego Hrvatski Indonesia isiZulu íslenska Italiano Kiswahili latviešu lietuvių magyar Melayu Nederlands norsk o‘zbek polski Português (Brasil) Português (Portugal) r
+closed with nothing, Lifting says: Not signed in: the small window closed first. Your workouts are safe on this laptop.
+window blocked, Lifting says: Chrome blocked the window. Allow pop-ups for this page, at the right of the address, and press it again. Your workouts are safe on this laptop.
+All as it should be.
+(node:2645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
