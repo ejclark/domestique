@@ -30,10 +30,19 @@ function head(pts, size, wide, ink, face) {
 }
 
 /**
+ * How broad the pull is where the weight goes at that speed, for a try (Eric, Dec 27: "more headroom"): a pen that goes slowly leaves more. As much chalk in all as the even line has, and one
+ * swell at each end, never a wobble. speed(k): metres a second. @returns {number[]} 41 widths, metres
+ */
+export function widths(speed, wide = BROAD) {
+  const v = some(40, (k) => Math.max(speed(k), 0.01)), mid = [...v].sort((a, b) => a - b)[20], raw = v.map((x) => clamp((mid / x) ** 0.85, 0.5, 2.1)), soft = raw.map((_, i) => { const near = raw.slice(Math.max(0, i - 3), i + 4); return near.reduce((a, b) => a + b, 0) / near.length; }), mean = soft.reduce((a, b) => a + b, 0) / 41;
+  return soft.map((x) => (wide * x) / mean);
+}
+/**
  * The path of the weight, on a wall just behind the arm that lifts it. up: is it the way out of the rep that pulls?
  * The way back runs a finger's width beside the pull, so both can be seen: broad where he works, thin where he lets it down slowly.
  */
-function path({ pen, back: behind }) {
+function path({ pen, back: behind, speed = null }) {
+  const wide = speed && widths(speed), at = (k) => { const n = clamp(k) * 40, i = Math.min(39, Math.floor(n)); return mix(wide[i], wide[i + 1], n - i); };
   const pts = some(40, (k) => add(pen(k), behind)), flat = unit(behind), beside = pts.map((p, i) => add(p, mul(unit(cross(sub(pts[Math.min(i + 1, 40)], pts[Math.max(i - 1, 0)]), flat)), -0.03)));
   const cut = (list, k) => { const n = k * 40, i = Math.floor(n); return [...list.slice(0, i + 1), ...(i < 40 ? [add(list[i], mul(sub(list[i + 1], list[i]), n - i))] : [])]; };
   let out = 0, home = 1, reps = 0, was = null, tip = 0;
@@ -44,7 +53,7 @@ function path({ pen, back: behind }) {
       if (back) home = Math.min(home, k); else out = Math.max(out, k);
       tip = out > 0.96 ? clamp(tip + by / 260) : 0;
       const fresh = (u, now, own) => (own && u <= now ? 1 : LEFT), list = [], a = cut(pts, out);
-      list.push(line(a, (u) => pressed(BROAD, 0.12, 0.06)(u * out), (u) => o * (reps ? fresh(u * out, k, !back) : back ? LEFT + 0.25 : 1)));
+      list.push(line(a, (u) => (wide ? pressed(1, 0.04, 0.01)(u * out) * at(u * out) : pressed(BROAD, 0.12, 0.06)(u * out)), (u) => o * (reps ? fresh(u * out, k, !back) : back ? LEFT + 0.25 : 1)));
       if (tip) list.push(...head(pts, 0.085 * tip, BROAD * 0.8, o * (back ? LEFT + 0.25 : 1), flat));
       if (home < 0.98) { const b = cut([...beside].reverse(), 1 - home); list.push(line(b, THIN, (u) => o * (reps ? fresh(u * (1 - home), 1 - k, back) : back ? 1 : LEFT))); }
       return { strokes: list, say: null };

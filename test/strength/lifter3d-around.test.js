@@ -58,3 +58,7 @@ test('while he learns a lift the camera stands where its technique sheet says it
     if (['db-bench', 'incline-press', 'rear-delt-fly', 'bodyweight-squat'].includes(id)) assert.equal(OPENS[id], undefined, `${id}: from where he sees it best, his own rule`); else assert.equal(OPENS[id], off > 25 ? view : undefined, `${id}: ${off.toFixed(0)} degrees off its ${view}`);
   }
 });
+test('the pace line (a try, off by itself): broad where the weight goes slowly, thin where it goes fast, one swell at each end and as much chalk as before', async () => {
+  const { widths } = await import('../../src/lifter3d/drawn.js'), w = widths((k) => 0.05 + 0.6 * Math.sin(Math.PI * k)), turns = w.filter((x, i) => i && i < 40 && Math.sign(w[i + 1] - x) * Math.sign(x - w[i - 1]) < 0).length;
+  assert.ok(w[0] > 1.8 * w[20] && w[40] > 1.8 * w[20]); assert.equal(turns, 1); assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) / 41 - 0.03) < 1e-9);
+});

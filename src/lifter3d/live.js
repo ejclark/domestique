@@ -75,7 +75,7 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif' } = {}) {
+export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', marks = null, font = 'system-ui, sans-serif' } = {}) {
   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
   const around = makeAround(), chalk = makeChalk(stage.scene);
   stage.set({ bells: 'dial' });
@@ -146,9 +146,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { pen: (k) => penOf(l, k), good: (k) => held(l, k, null) })) : l.hand);
+  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { pen: (k) => penOf(l, k), good: (k) => held(l, k, null), speed: pace ? (k) => speedOf(l, k) : null })) : l.hand);
   /** The middle of what he holds, at k of the rep. */
   const penOf = (l, k) => { const sec = secondAt(k, false, l.clock, l.own), s = l.solved(sec); return [...(l.gear(s, sec).bell?.at ?? s.grip.R.at)]; };
+  /** How fast what he holds goes on the way out at k, metres a second, by the lift's own clock. */
+  const speedOf = (l, k) => { const [a, b] = [Math.max(0, k - 0.02), Math.min(1, k + 0.02)], [p, q] = [penOf(l, a), penOf(l, b)]; return Math.hypot(...p.map((x, i) => x - q[i])) / Math.max(1e-3, secondAt(b, false, l.clock, l.own) - secondAt(a, false, l.clock, l.own)); };
   const goingBack = (l, sec) => { const s = sec % l.own.reduce((a, b) => a + b, 0); return s > l.own[0] + l.own[1] / 2 && s < l.own[0] + l.own[1] + l.own[2] + l.own[3] / 2; };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */
