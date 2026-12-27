@@ -1,3 +1,15 @@
+diff --git a/lift-rest.css b/lift-rest.css
+index 044adc5b..1469db02 100644
+--- a/lift-rest.css
++++ b/lift-rest.css
+@@ -48,6 +48,7 @@
+   #live#live .st-bench { display: none; }
+   #live#live:is([data-screen="rest"], [data-screen="ready"]) .st-bench-say { display: block; order: 3; }
+   #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; margin-left: -24px; } /* the row before it ends in a gap of its own */
++  #live#live:has(.st-bench-say) :is(.st-next-target, .st-target) > .st-cell:first-child:has(> .st-per) > .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* "10 each side" before "bench flat": with "reps" in it the row's last word ran off the page */
+   #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
+   #live#live .st-bench-say[data-flat="true"] { font: 700 22.5px/38px var(--font-text); } /* as the rest of its line; an angle and a seat take more room */
+   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
 index 97bf764d..1fb32c28 100644
 --- a/src/lifter3d/live.js
@@ -191,7 +203,7 @@ index 81e9aea7..08fa7077 100644
   *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
   *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
 diff --git a/src/strength/part-film.js b/src/strength/part-film.js
-index 50463913..b85f924b 100644
+index 50463913..139790bd 100644
 --- a/src/strength/part-film.js
 +++ b/src/strength/part-film.js
 @@ -12,12 +12,13 @@
@@ -210,7 +222,27 @@ index 50463913..b85f924b 100644
  import { repSec } from './count.js';
  
  /** The place of the mistake on the list, after the steps. */
-@@ -60,10 +61,17 @@ function fromHere(film, k0, n, ex) {
+@@ -43,6 +44,19 @@ export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
+   return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
+ }
+ 
++/** Seconds of the right way that are left before the mistake begins, and how much faster he gets there. */
++const RIGHT = 0.8, HASTE = 1.6;
++/**
++ * The lesson of a mistake as he asked for it: the mistake soon. He gets there faster and stands right only a moment, enough to see what goes wrong; from there on it is as it was.
++ * @param {{sec: number, at: (t: number) => object}} tour lifter3d/tour.js, the one stop
++ */
++export function soon(tour) {
++  const first = (is) => { let t = 0; while (t < tour.sec && !is(tour.at(t))) t += 0.05; return t; };
++  const moves = Math.max(0, first((m) => m.k > 0.001) - 0.1), there = first((m) => m.show > 0.99), wrong = first((m) => m.drift > 0); if (wrong >= tour.sec || wrong - there <= RIGHT) return tour;
++  const way = (there - moves) / HASTE, cut = moves + (there - moves - way) + (wrong - there - RIGHT), was = (t) => (t < way ? moves + t * HASTE : t < way + RIGHT ? there + Math.min(1, (t - way) / RIGHT) * 0.01 : t + cut);
++  return { ...tour, sec: tour.sec - cut, at: (t) => tour.at(was(t)) };
++}
++
+ /** From where he is in the rep to where the film begins, without a jump. */
+ function fromHere(film, k0, n, ex) {
+   const lead = k0 > 0.02 ? 0.3 + 1.1 * k0 : 0, move = moveFor(ex), { sec, step } = film, s = (t) => t - lead;
+@@ -60,10 +74,17 @@ function fromHere(film, k0, n, ex) {
    };
  }
  
@@ -229,6 +261,15 @@ index 50463913..b85f924b 100644
  }
  
  function wrongFilm(ex, avoid) {
+@@ -79,7 +100,7 @@ export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }
+   if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });
+   const { steps, avoid } = partsOf(ex, ask), k0 = now ? now.at(t) : 0;
+   const l = lesson(ex, {}), one = l && (n === AVOID_AT ? l.wrongStep : l.steps.indexOf(steps[n]));
+-  if (l && one >= 0) { const tour = lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
++  if (l && one >= 0) { const tour = n === AVOID_AT ? soon(lesson(ex, { stop: one })) : lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
+   if (n === AVOID_AT) return fromHere(wrongFilm(ex, avoid), k0, n, ex);
+   const taught = taughtIn(ex), k = taught.findIndex((s) => s.say === steps[n]), place = (film) => { const f = film; return { ...f, part: (s) => { const i = f.step(s); return i < 0 ? -1 : steps.indexOf(taught[i].say); } }; };
+   const film = filmOf(ex, { teach: 'all', begin: k, stand: 0.3 });
 diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
 index fc98a0b9..22667eab 100644
 --- a/src/strength/rest-wire.js
@@ -318,10 +359,10 @@ index 9f920840..d23e33be 100644
    x.globalCompositeOperation = 'source-over';
    x.fillStyle = `rgba(4,8,20,${0.9 * power})`; x.beginPath(); x.arc(...p, r + 3, 0, 7); x.fill();
 diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
-index 62bd17eb..6b08b550 100644
+index 62bd17eb..eb202893 100644
 --- a/test/acceptance/tap-a-step.test.js
 +++ b/test/acceptance/tap-a-step.test.js
-@@ -90,3 +90,25 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
+@@ -90,3 +90,35 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
    $('skip').click(); await advance(500);
    assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
  });
@@ -346,6 +387,16 @@ index 62bd17eb..6b08b550 100644
 +  const inks = [], pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => {}), set: (o, k, v) => { if (k === 'strokeStyle') inks.push(v); o[k] = v; return true; } });
 +  drawCross(pen, [50, 50], 10, 1); assert.equal(inks.length, 2);
 +  for (const ink of inks) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)); assert.ok(r <= g && g <= b, `${ink} is not red`); }
++});
++test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mistake is on within five seconds of the tap', () => {
++  for (const ex of LIFTS) {
++    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
++    const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
++    assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.05, `${ex} never jumps`);
++  }
++});
++test('Q: "Is the bench flat for the row?" With "each side" on the line there is still room for the bench: "10 each side", then "bench flat"', () => {
++  assert.match(css('lift-rest'), /:has\(\.st-bench-say\)[^{]*\.st-cell:first-child:has\(> \.st-per\) > \.st-u \{[^}]*clip-path/, '"reps" is left for a voice to read');
 +});
 diff --git a/test/strength/lesson.test.js b/test/strength/lesson.test.js
 index 894c0d13..cb987972 100644
