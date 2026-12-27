@@ -1,0 +1,18 @@
+asked {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":true,"box":[250,104,134,156],"words":""}
+down {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":true,"box":[250,104,134,156],"words":""}
+held {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":true,"box":[250,104,134,175],"words":"knee under hip"}
+front {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":true,"box":[250,104,134,175],"words":"knee under hip"}
+front-later {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":true,"box":[250,104,134,175],"words":"knee under hip"}
+second {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":true,"box":[250,104,134,175],"words":"knee under hip"}
+gone {"screen":"set","count":"follow","reps":"5 / 8 reps first side × 10 lb each hand","left":"Done by 8:22","up":false,"box":[0,0,0,0],"words":"knee under hip"}
+NOT the same set in 155 moments:
+1.2 s: {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+1.6 s: {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+2 s: {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+2.4 s: {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+2.8 s: {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+3.2 s: {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+3.6 s: {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"}
+4 s: {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} against {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","left":"Done by 8:22"} | errors: [] | after it: null
+(node:2613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
