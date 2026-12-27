@@ -47,6 +47,9 @@ const LEFT = {
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };
 
+/** Whatever becomes of a sign-in on the laptop. */
+const SAFE = 'Your workouts are safe on this laptop.';
+
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** How many are named before the rest is a number. */
 const NAMED = 5;
@@ -97,6 +100,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
   const say = (text = said) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
+  if (where.startAgain) return `${title('Start Lifting again to sign in')}<p>In Terminal, press Control and C, then start it again. Sign in is on the first screen.</p><p>${SAFE}</p>`;
   if (!where.home) return `${title('Not open yet')}<p>Your rides and lifts are saved on this device only.</p>`;
   if (where.door) return laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, where, lifts, counts });
   if (!me && LEFT[at]) {
@@ -268,11 +272,11 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     if (what === 'copy') return void copy();
     if (what === 'window') {
       const by = signInByWindow({ where: WHERE, storage: phone }); // in the tap itself, or the browser blocks it
-      s.said = 'Finish signing in, in the small window.';
+      s.said = `Finish signing in, in the small window. ${SAFE}`; // Google says no in its own window, and this page never hears of it
       draw();
       const said = await by;
       if (said === '') return void copy();
-      s.said = said ?? '';
+      s.said = `${said ?? 'Not signed in: the small window closed first.'} ${SAFE}`;
       return void draw();
     }
     if (what === 'sure') [s.at, sureAt] = ['sure', Infinity];

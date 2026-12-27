@@ -58,6 +58,7 @@
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) { display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 0; height: 0; padding-top: 5px; }
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell { display: block; line-height: 27px; }
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { font-size: 20px; line-height: 27px; } /* clear of the dumbbell at the top of a curl */
+  #live#live[data-screen="rest"][data-tall="true"] .st-last { display: none; } /* it ran across him, and a line lower it meets the steps: the set's bar marks it */
   #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin: 59px 0 0; font: 700 20px/27px var(--font-text); }
 
   /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */

@@ -29,6 +29,10 @@ people in at the public address only, and the home online answers browsers from 
 - **The list and the rows are settled after every round** (`settleLifts`): a lift that came to a full phone, or as the page closed, joins the list and sets its weights at the next.
 - **"Delete it" on a workout still open also marks the row** a full phone had already kept of it, so settling can't bring it back.
 
+- **A page on this machine that was told no way in has none** (`whereFor` in `src/home/where.js`). Until the laptop's program is started again it hands out the new pages without the
+  window's address, and the page then showed Google's own button, which Google refuses there (origin_mismatch, Dec 27). It now says to start it again. Whatever a sign-in comes to, the page says the
+  workouts are safe on the laptop. `tools/rehearse/laptop-sign-in.mjs` walks it with the real window and the real Google, up to the box for an address.
+
 ## Options weighed
 - Let Google and the home answer localhost: a change to his Google settings and to the server for everybody.
 - Pick the saved files on the public page, or one tap to hand lifts over after each workout: something to remember every time, and a forgotten one isn't on the phone.

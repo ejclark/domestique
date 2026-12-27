@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FRAME, cutAt, lettersIn, standsTall, underName } from '../../src/strength/frame.js';
+import { endWords } from '../../src/strength/still-ui.js';
 import { shortName } from '../../src/strength/buddy-words.js';
 import { goodbye, resultLine } from '../../src/strength/finish/line.js';
 import { againstLast } from '../../src/strength/last-time.js';
@@ -78,4 +79,13 @@ test('the rest’s own sheet leaves the count of a set alone: under its name sta
 
 test('a lift he may be cut off in is cut the same in the rest’s rounds as in the set, or he would grow as the set begins', () => {
   assert.match(readFileSync(new URL('../../src/lifter3d/live.js', import.meta.url), 'utf8'), /Math\.max\(room\[3\], 0\.09\), \.\.\.room\.slice\(4\)/);
+});
+
+test('Q: I want to stop now and send my notes. Is the way out in sight while I lift by voice, and does it say what happens?', () => {
+  const words = endWords({ setsDone: 3, setsTotal: 13 }, '', 'Say “yes” or “no”.', true);
+  assert.equal(words.go.join(': '), 'End workout: Your 3 sets are kept, and your report comes next');
+  assert.equal(endWords({ setsDone: 3, setsTotal: 13 }).go[1], 'Your 3 sets are kept'); // no coach, no report
+  const hides = readFileSync(new URL('../../strength.css', import.meta.url), 'utf8').split('\n').filter((l) => /data-buttons="false"/.test(l) && /visibility: hidden/.test(l)).join('\n');
+  assert.match(hides, /#rest-ctl/);
+  assert.doesNotMatch(hides, /#finish/); // seen in a browser by tools/e2e/lift-screens.mjs
 });
