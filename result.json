@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/position.mjs",
+  "--out",
+  "{out}",
+  "--rounds",
+  "1"
+ ],
+ "code": 1,
+ "seconds": 173
+}
