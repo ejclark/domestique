@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/chaos/ride/run.mjs",
+  "kept",
+  "--plants"
+ ],
+ "code": 0,
+ "seconds": 233
+}
