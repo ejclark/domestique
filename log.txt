@@ -1,0 +1,47 @@
+split-squat
+row
+db-bench
+rdl
+ez-curl
+leg-extension
+lateral-raise
+band-pull-apart
+incline-press
+(node:2651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:42777/src/lifter3d/lifts/hip-thrust.js
+file:///tmp/garage-LPonPq/site/tools/lifter3d/film.mjs:47
+    for (let n = 0; ; n++) { if (await run(`!!(${ready})`)) break; if (n > 600) throw new Error('the page never got ready'); await new Promise((ok) => setTimeout(ok, 50)); }
+                                                                                      ^
+
+Error: the page never got ready
+    at open (file:///tmp/garage-LPonPq/site/tools/lifter3d/film.mjs:47:87)
+    at async lane (file:///tmp/garage-LPonPq/site/tools/lifter3d/stills.mjs:56:15)
+    at async Promise.all (index 1)
+    at async shoot (file:///tmp/garage-LPonPq/site/tools/lifter3d/stills.mjs:62:3)
+    at async file:///tmp/garage-LPonPq/site/tools/lifter3d/stills.mjs:79:87
+
+Node.js v22.24.0
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /opt/hostedtoolcache/node/22.24.0/x64/bin/node tools/lifter3d/stills.mjs split-squat,row,db-bench,rdl,leg-extension,ez-curl,lateral-raise,band-pull-apart,hip-thrust,incline-press --out /home/runner/work/domestique/domestique/out/stills
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at draw (file:///home/runner/work/domestique/domestique/tool/tools/palette/draw.mjs:61:5)
+    at file:///home/runner/work/domestique/domestique/tool/tools/palette/draw.mjs:70:22
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 2651,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v22.24.0

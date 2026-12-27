@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/palette/draw.mjs",
+  "--only",
+  "recap-full,recap-skipped",
+  "--size",
+  "tv,phone",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 125
+}
