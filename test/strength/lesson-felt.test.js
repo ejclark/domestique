@@ -46,8 +46,8 @@ test('heard: the longest place wins, an answer is only an answer, and the rest m
 
 test('a joint: the pain question with the place filled in, one yes or no, and what is left of the day changed', () => {
   const g = ask('db-hip-thrust');
-  assert.equal(g.q.tap('low-back'), 'Does it hurt to move your back?');
-  assert.deepEqual([g.q.open, questionOf({ hurt: g.q }).buttons.map(([, l]) => l)], [true, ['Yes', 'Only with weight', "It doesn't hurt"]]);
+  assert.equal(g.q.tap('low-back'), 'When does your back hurt?');
+  assert.deepEqual([g.q.open, questionOf({ hurt: g.q }).buttons.map(([, l]) => l)], [true, ['Any time I move it', 'Only with weight', "It doesn't hurt"]]);
   g.q.tap('yes');
   assert.deepEqual(g.changed.out, ['sl-rdl', 'reverse-crunch']);
   assert.match(g.said[0], /out today\. If it's still there tomorrow, get it looked at\./);
@@ -55,13 +55,13 @@ test('a joint: the pain question with the place filled in, one yes or no, and wh
   assert.deepEqual(readFelt(g.storage), [], 'a joint is never kept as a place they felt it');
   const h = ask('reverse-lunge');
   h.q.hear('my knee');
-  h.q.hear('no');
-  assert.deepEqual(readBody(h.storage).hurt.map((x) => x.where), [{ legs: 'load' }], 'by voice, "only with weight" is a no');
+  h.q.hear('only with weight');
+  assert.deepEqual(readBody(h.storage).hurt.map((x) => x.where), [{ legs: 'load' }], 'by voice');
   assert.deepEqual([h.changed.out, h.changed.less.map((it) => [it.ex, it.weight < 15])], [[], [['sl-rdl', true]]], 'the crunch has no weight to take off');
   assert.match(h.said[0], /^Lighter: single-leg r d l\. If/);
   const u = ask('reverse-lunge');
   u.q.hear('my knee');
-  assert.equal(u.q.hear('the left side'), 'Yes, or only with weight?');
+  assert.equal(u.q.hear('the left side'), 'Any time you move, or only with weight?');
   assert.ok(u.q.open && u.q.mine('the left side') && !u.q.mine('can you tell me what the next lift is'));
   const n = ask('db-hip-thrust');
   n.q.tap('low-back');
@@ -99,7 +99,7 @@ test('no answer: gone by itself, and from then on only the first new lift of a d
   assert.equal(p.q.tick(), true);
 });
 
-/** The page's side of it, wound by hand: Friday's lifts, each one done and taught. */
+/** The page's side of it, wound by hand: a day's lifts, each one done and taught. */
 function friday(storage = memoryStorage(), asking = () => false) {
   const session = new Session(buildSteps(DAYS.l4b, { superset: false, kit }));
   const g = { t: AT, storage, session, busy: false, said: [], questions: [] };
@@ -116,7 +116,7 @@ test('asked once, after the last set of a lift taught today, and never over anot
   for (let k = 0; k < 3; k++) { g.done(); g.tick(2); assert.equal(g.questions.length, 0, `after set ${k + 1} of 4`); g.l.events(g.session.skipRest(g.t)); }
   while (g.session.next?.ex === 'db-hip-thrust') { g.done(); g.l.events(g.session.skipRest(g.t)); }
   g.done();
-  g.tick(3, false);
+  g.tick(23, false);
   assert.equal(g.questions.length, 0, 'something else is being asked');
   g.tick(1);
   assert.deepEqual([g.questions.length, g.questions[0].ex], [1, 'db-hip-thrust']);
@@ -129,7 +129,7 @@ test('not after a lift they know, and not again today once one went by', () => {
   const g = friday();
   g.l.seen.add('db-hip-thrust').add('calf-raise');
   saveFelt(g.storage, { at: AT - 1, ex: 'calf-raise', where: null });
-  const last = (ex) => { while (g.session.step.ex !== ex || g.session.next?.ex === ex) { g.done(); g.tick(1); g.questions.at(-1)?.close(); g.l.events(g.session.skipRest(g.t)); } g.done(); g.tick(2); };
+  const last = (ex) => { while (g.session.step.ex !== ex || g.session.next?.ex === ex) { g.done(); g.tick(1); g.questions.at(-1)?.close(); g.l.events(g.session.skipRest(g.t)); } g.done(); g.tick(22); };
   last('db-hip-thrust');
   assert.equal(g.questions.length, 1, 'the first of the day still asks');
   g.questions[0].close();
@@ -142,6 +142,24 @@ test('not after a lift they know, and not again today once one went by', () => {
   known.done();
   known.tick(2);
   assert.equal(known.questions.length, 0);
+});
+
+test('the 3D lifter\'s own lesson counts as seen once it has played, and stands still for a question about the lift before', () => {
+  const g = friday();
+  const rf = { t: 0, film: { ex: 'db-hip-thrust', sec: 20, solid: () => ({}) } };
+  g.l.due = { ex: 'calf-raise', at: g.t };
+  assert.equal(g.l.move(rf, 1), 0, 'the question goes first');
+  g.l.due = null;
+  g.l.question = { open: true };
+  assert.equal(g.l.move(rf, 1), 0);
+  assert.ok(g.l.need(rf) >= 20, 'and the rest is still long enough for all of it');
+  g.l.question = null;
+  assert.equal(g.l.need(rf), 0);
+  rf.t = g.l.move(rf, 19);
+  assert.equal(g.l.seen.has('db-hip-thrust'), false);
+  rf.t = g.l.move(rf, 1);
+  assert.equal(g.l.seen.has('db-hip-thrust'), true, 'so the flat lesson never says it again, and where they felt it is asked');
+  assert.ok(g.l.move(rf, 1) > 20, 'the clean reps go on');
 });
 
 test('the picture stands still at a line until the voice is free, but never for good', () => {
@@ -178,11 +196,18 @@ test('the question about the set just done has the screen first, for a few secon
   const g = friday(undefined, () => up);
   g.done();
   const rf = { t: 0, film: g.l.film({ ex: 'calf-raise', before: true, room: 18 }) };
-  rf.t = g.l.move(rf, 0.1);
-  assert.deepEqual([rf.t, g.l.on(rf)], [0, false]);
+  const first = rf.film.says[0].t;
+  const go = () => { for (let k = 0; k < 300; k++) rf.t = g.l.move(rf, 0.1); };
+  go();
+  assert.ok(rf.t > first - 0.2 && rf.t < first, 'the figure goes over to the next lift, and waits there');
+  assert.deepEqual([rf.said, g.l.on(rf)], [undefined, false]);
   up = false;
+  g.t += 5000;
+  go();
+  assert.deepEqual([rf.said, g.l.on(rf)], [undefined, false], 'answered, and still landing: ten seconds after a warm-up');
+  g.t += 6000;
   rf.t = g.l.move(rf, 0.1);
-  assert.deepEqual([rf.t > 0, g.l.on(rf)], [true, true]);
+  assert.deepEqual([rf.said, g.l.on(rf)], [1, true]);
   up = true;
   g.t += 9000;
   assert.equal(g.l.on(rf), true);

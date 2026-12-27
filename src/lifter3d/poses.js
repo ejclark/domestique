@@ -13,9 +13,9 @@ export const feet = (x, out, toes = 8, y = 0.0715) => Object.fromEntries(SIDES.m
  *   open  degrees between the upper arm and the trunk at the bottom (0 along the ribs, 90 a T)
  *   dip   degrees the elbow drops behind the back there
  *   turn  degrees the palms are turned in
- *   apart metres each hand is outside its shoulder at the top
+ *   apart metres each hand is outside its shoulder at the top: at 6 the biggest dialed dumbbells stay 9 cm apart, at 2 they touched
  */
-export const PRESS = { open: 60, dip: 18, turn: 10, apart: 0.022 };
+export const PRESS = { open: 60, dip: 18, turn: 10, apart: 0.062 };
 
 /**
  * One arm of a press, k of the way down. The hand's height leads; it slides toward the feet mostly in the

@@ -35,7 +35,7 @@ import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
 import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
-import { headsUpName, peakSaid, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
+import { fading, FADE_LEFT_MS, FADING_SAID, headsUpName, roomLeft, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
 import { knownPlace, putBack } from './ride-place.js';
 import { K } from './saved.js';
@@ -60,38 +60,51 @@ export const mins = (ms) => {
  * Heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart
  * Rate; coach.js), so by heart rate a work step is said as how it should
  * feel (Coggan's perceived exertion, instructions.js effortWords) with the
- * band's top as the ceiling, and a rest gives heart rate that window to come
- * down instead of a ceiling it can't meet yet (H3: "Ease under 137 beats"
- * was said 30 s after 171).
+ * band's top as the ceiling, and a rest is "spin easy" with no ceiling it can't
+ * meet yet (H3: "Ease under 137 beats" was said 30 s after 171).
  */
-const LAG_WINDOW = 'within 2 minutes';
 const feelSaid = (step) => effortWords(step).replace('\u2013', ' to ');
 
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+/** "by feel: 4 to 5 out of 10", what to ride by while the coached sensor is lost, inside a longer line. @param {{say: string}} lost */
+const bySaid = (lost) => lost.say.replace(/^Go by/, 'by');
+
 /** A rest's own line. @param {'hr'|'power'} mode @param {number} hi the rest's ceiling */
-export const restLine = (mode, hi) => (mode === 'hr' ? `Rest. Spin easy; heart rate drops under ${hi} ${LAG_WINDOW}.` : `Rest. Ease under ${hi} watts.`);
+export const restLine = (mode, hi) => (mode === 'hr' ? 'Rest. Spin easy.' : `Rest. Ease under ${hi} watts.`);
 
 /**
  * The "Go." line as an interval starts (after a heads-up), or a rest's line.
- * @param {object} step @param {'hr'|'power'} mode @param {number} lo @param {number} hi
+ * @param {object} step @param {'hr'|'power'} mode @param {number} lo @param {number} hi @param {boolean} [room] by heart rate, the last one stayed well under its ceiling (arc.js roomLeft)
+ * @param {ReturnType<typeof import('./spotlight.js').fallbackTarget>} [lost] what to ride by with the coached sensor gone: the screen shows that, so it is said too
  */
-export function goLine(step, mode, lo, hi) {
+export function goLine(step, mode, lo, hi, room = false, lost = null) {
+  if (lost) return step.kind === 'rest' && lost.by === 'feel' ? 'Rest. Spin easy.' : `${step.kind === 'rest' ? 'Rest' : 'Go'}. ${cap(bySaid(lost))}.`;
   if (step.kind === 'rest') return restLine(mode, hi);
   const feel = mode === 'hr' ? feelSaid(step) : '';
-  if (feel) return `Go. Feel ${feel}, heart rate up to ${hi} beats.`;
+  // a ceiling, not a goal: "heart rate up to 181" is heard as "bring it up to 181" (critics, ADR 0094)
+  if (feel) return `Go. ${room ? 'A bit harder than the last one' : `Feel ${feel}`}. Stay under ${hi} beats.`;
   return `Go. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
 }
+
+/** An interval with this many seconds of silent strap has no peak to go by. */
+const DEAF_REP_S = 10;
+/** An interval with more than this share of it unread has no average to grade. A design choice, not a sourced number. */
+const BLIND_REP = 0.25;
 
 /**
  * The heads-up's "then ..." for the next step: what to do, not only the numbers.
  * "then" ties the action to the change, so nobody eases off 10 s early (round 4 check);
- * a rest has a ceiling, not a band (live-04, live-07), and by heart rate just "spin easy".
+ * A rest says how long it is, so the rider can decide what to spend now; its ceiling waits for its own line ten seconds later.
  */
-export function headsUpRange(next, mode, lo, hi) {
+export function headsUpRange(next, mode, lo, hi, lost = null) {
   const unit = mode === 'hr' ? 'beats' : 'watts';
-  if (next.kind === 'rest') return mode === 'hr' ? 'then spin easy' : `then ease under ${hi} ${unit}`;
+  if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${mins(next.ms)}.` : '';
   const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
-  if (feel) return `then build to feel ${feel}`;
-  return `then ${next.kind === 'work' ? 'build to' : 'settle at'} ${lo} to ${hi} ${unit}`;
+  // how long, because the rider paces by it: neither line of a 20-minute effort said it was one (critics, ADR 0094)
+  const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${mins(next.ms)}` : '';
+  if (lost) return `Then ${bySaid(lost)}${long}.`;
+  if (feel) return `Then ${feel.replace(' of ', ' out of ')}${long}.`;
+  return `Then ${lo} to ${hi} ${unit}${long}.`;
 }
 
 /**
@@ -116,9 +129,11 @@ export function doneLine({ mode, checks, ridden = checks.length, reps, learned =
 
 export class Workout {
   /**
-   * @param {{say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage}} hooks
+   * @param {{say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage,
+   *   lost?: (step: object) => ReturnType<typeof import('./spotlight.js').fallbackTarget>|null}} hooks lost: what a step is ridden by while the coached sensor is gone, else null
    */
-  constructor({ say, tone = () => {}, onBand, storage }) {
+  constructor({ say, tone = () => {}, onBand, storage, lost = () => null }) {
+    this.lost = lost;
     this.say = say;
     this.tone = tone;
     this.onBand = onBand;
@@ -347,7 +362,10 @@ export class Workout {
       : null;
     this.repSum = 0;
     this.repN = 0;
+    this.repW = []; // this interval's power, one a second (arc.js fading)
     this.repHrMax = 0;
+    this.repDeaf = 0; // its seconds with no heart rate read
+    this.repBlind = 0; // and with no power read
     this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.js midDue)
     this.vo2At = vo2Ms();
     const gained = this.gained ?? '';
@@ -370,6 +388,7 @@ export class Workout {
     this.offered = new Set();
     this.hotSince = null;
     const mode = this.coach.mode;
+    const lost = this.lost(step);
     const warned = this.warned;
     this.warned = false;
     this.lastTick = null;
@@ -377,15 +396,16 @@ export class Workout {
     if (warned) {
       // the heads-up said what's coming: now just the go
       this.tone('go');
-      const go = step.kind === 'work' || step.kind === 'rest' ? goLine(step, mode, lo, hi) : `${stepName(step, this.plan.reps())}. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
+      const go = step.kind === 'work' || step.kind === 'rest' ? goLine(step, mode, lo, hi, this.roomy, lost) : `${stepName(step, this.plan.reps())}. ${lost ? cap(bySaid(lost)) : `${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}`}.`;
       this.sayStep(now, `${lead}${go}${gained}`);
       return;
     }
     const name = stepName(step, this.plan.reps());
+    if (lost) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, ${bySaid(lost)}.${gained}`);
     // by heart rate an interval is said by feel with its ceiling, a rest with heart rate's window to come down (H3)
     const feel = mode === 'hr' && step.kind === 'work' ? feelSaid(step) : '';
-    if (feel) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, feel ${feel}, heart rate up to ${hi} beats.${gained}`);
-    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${mins(step.ms)}. Spin easy; heart rate drops under ${hi} ${LAG_WINDOW}.${gained}`);
+    if (feel) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, feel ${feel}. Stay under ${hi} beats.${gained}`);
+    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${mins(step.ms)}. Spin easy.${gained}`);
     const what = mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
     this.sayStep(now, `${lead}${name}. ${mins(step.ms)} at ${what}.${gained}`);
   }
@@ -411,6 +431,15 @@ export class Workout {
     for (let i = this.plan.idx - 1; i >= 0; i--) if (this.plan.steps[i].kind === 'work') { prev = i; break; }
     if (prev < 0) return null;
     return { pts: this.log.points(prev), at: step.ms - this.plan.left() };
+  }
+
+  /** The interval's own target in words, "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
+  target() {
+    const step = this.plan && !this.plan.done && !this.warned ? this.plan.current() : null;
+    if (step?.kind !== 'work') return '';
+    const { mode, anchors } = this.coach;
+    const [lo, hi] = bandOf(step, mode, anchors[mode]);
+    return mode === 'hr' ? `under ${hi} beats` : `${lo} to ${hi} watts`;
   }
 
   /** Target watts for the demo rider to follow, or null with no plan. */
@@ -473,7 +502,11 @@ export class Workout {
     if (moving && step?.kind === 'work' && Number.isFinite(live.watts)) {
       this.repSum += live.watts;
       this.repN += 1;
+      this.repW.push(live.watts);
     }
+    if (!moving) this.repW = []; // seconds from before a stop say nothing about fading after it
+    if (moving && step?.kind === 'work' && !Number.isFinite(live.hr)) this.repDeaf += 1;
+    if (moving && step?.kind === 'work' && !Number.isFinite(live.watts)) this.repBlind += 1;
     if (moving && step?.kind === 'work' && Number.isFinite(live.hr)) {
       this.repHrMax = Math.max(this.repHrMax, live.hr);
       this.hrPeak = Math.max(this.hrPeak, live.hr);
@@ -486,8 +519,11 @@ export class Workout {
       const due = says('mid', this.storage) && midDue({ ms: step.ms, leftMs: this.plan.left(), last: step.rep === this.plan.reps() && this.plan.reps() > 1, saidHalf: this.mid.half, saidLast: this.mid.last });
       // out of the band, the nudge is the line that matters: a halfway would hold it back 15 s (voice eval V-4)
       const inBand = this.coach.zoneOf(this.coach.mode === 'hr' ? live.hr : live.watts) === 'in';
-      if (due === 'half' && inBand && this.say(halfwaySaid({ mode: this.coach.mode, leftMs: this.plan.left(), hr: live.hr, lastPeak: this.prevPeak }), 'report')) this.mid.half = true;
+      if (due === 'half' && inBand && this.say(halfwaySaid({ leftMs: this.plan.left() }), 'report')) this.mid.half = true;
       if (due === 'last' && this.say(LAST_MINUTE_SAID, 'report')) this.mid.last = true;
+      // by heart rate the legs can fade a minute before the beats show it; with the heart near its ceiling, easing is right
+      const room = this.coach.mode === 'hr' && !this.coach.hot && roomLeft(live.hr, bandOf(step, 'hr', anchors.hr)[1]);
+      if (room && !this.mid.fade && this.plan.left() > FADE_LEFT_MS && fading(this.repW) && this.say(FADING_SAID, 'nudge')) this.mid.fade = true;
     }
     // the recovery report belongs before the heads-up: after it, the next interval is the only news (quick demo)
     if (step?.kind === 'rest' && !this.plan.done && this.plan.left() > 12000) {
@@ -521,10 +557,10 @@ export class Workout {
       const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
       const lift = next.kind === 'work' && next.lift === undefined ? { ...next, lift: this.level.level } : next;
       const [lo, hi] = bandOf(lift, this.coach.mode, anchor);
-      const range = headsUpRange(lift, this.coach.mode, lo, hi);
+      const range = headsUpRange(lift, this.coach.mode, lo, hi, this.lost(lift));
       this.tone('heads');
       buzz('heads');
-      this.say(`${headsUpName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds, ${range}.`);
+      this.say(`${headsUpName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds. ${range}`.trim());
     }
     const sec = Math.ceil(left / 1000);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
@@ -543,6 +579,8 @@ export class Workout {
   finishStep(step) {
     if (step?.kind !== 'work') return;
     this.creditVo2(step);
+    if (this.coach.mode !== 'hr' && this.repBlind > (this.repN + this.repBlind) * BLIND_REP) this.repN = 0; // ridden by feel: nobody knows how it went, so it moves no target and gets no verdict
+    if (!this.repN && this.coach.mode !== 'hr') this.gained = '';
     if (!this.repN || this.coach.mode === 'hr') return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;
@@ -571,7 +609,7 @@ export class Workout {
     this.gained = ` That one averaged ${Math.round(avg)} watts${how}.${miss}${credit}`;
   }
 
-  /** What the interval just ridden added to VO2 work: shown on the chip, said with the next line. */
+  /** What the interval just ridden added to VO2 work: shown on the chip, and said only when it added next to none. */
   creditVo2(step) {
     const sec = Math.round((vo2Ms() - this.vo2At) / 1000);
     const el = $('m-vo2-last');
@@ -587,14 +625,11 @@ export class Workout {
     if (this.coach.mode === 'hr') {
       // coached by beats, graded in beats: the peak against the ceiling said, never watts the rider wasn't shown (A-2)
       const hi = bandOf(step, 'hr', this.coach.anchors.hr)[1];
-      const more = this.plan.steps.slice(this.plan.idx + 1).some((s) => s.kind === 'work');
-      const roomy = Number.isFinite(this.repHrMax) && this.repHrMax > 0 && hi - this.repHrMax >= 6;
-      this.gained = sec >= 10 ? ` That one added ${sec} seconds of VO2 work.` : peakSaid(this.repHrMax, hi, more, this.roomy);
-      this.roomy = roomy;
-      this.prevPeak = this.repHrMax || null;
+      this.gained = '';
+      this.roomy = roomLeft(this.repHrMax, hi) && !this.mid?.fade && this.repDeaf < DEAF_REP_S; // a peak nobody read is no room; told they were fading, nobody is asked for more next time
       return;
     }
-    this.gained = sec >= 10 ? ` That one added ${sec} seconds of VO2 work.` : vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';
+    this.gained = sec < 10 && vo2Step ? ` That one stayed under ${floor} watts, so it added little VO2 work.` : '';
   }
 
   /**
@@ -629,7 +664,7 @@ export class Workout {
     this.say('Back to the plan as written.', 'info');
   }
 
-  /** A rest ridden too hard: called out sooner and plainer than a normal correction. */
+  /** A rest ridden too hard: called out sooner and plainer than a normal correction, but not until the rest's own line has had time to work. */
   watchHot(now, live, step) {
     // the last 15 s of a rest is for spinning up: not called out
     const spinUp = this.plan.left() <= 15000 && this.plan.next()?.kind === 'work';
@@ -640,12 +675,12 @@ export class Workout {
       return;
     }
     this.hotSince ??= now;
-    if (now - this.hotSince >= HOT_CUE_AFTER && now - this.lastHotCue >= HOT_CUE_GAP && !this.offer && now >= (this.stepUntil ?? 0)) {
+    if (now - this.hotSince >= HOT_CUE_AFTER && now - this.lastHotCue >= HOT_CUE_GAP && !this.offer && now >= (this.stepUntil ?? 0) + HOT_CUE_AFTER) {
       // the target, not the gap: the band top stays true while the live number moves (task live-07).
       // By heart rate the screen coaches beats, so no watts number; just ease right off
       const byPower = this.coach.mode === 'power' && Number.isFinite(live.watts);
       // only once it's heard: a longer line still playing drops it, and it tries again next second
-      if (!this.say(byPower ? `It's a rest. Ease under ${this.coach.high} watts so the next one counts.` : `It's a rest. Ease right off so the next one counts.`, 'warn')) return;
+      if (!this.say(byPower ? `It's a rest. Ease under ${this.coach.high} watts.` : "It's a rest. Ease right off.", 'warn')) return;
       this.tone('warn');
       buzz('ease');
       this.lastHotCue = now;
@@ -740,7 +775,7 @@ export class Workout {
     if (!el || !this.coach) return;
     if (!force && document.body.dataset.view !== 'all') return;
     const { power, hr } = this.coach.anchors;
-    if (this.plan && this.log) el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr);
+    if (this.plan && this.log) el.innerHTML = storyHtml(storyRows(this.plan, this.log, power, hr, live), power, hr, undefined, this.coach.paused);
     else if (this.free) el.innerHTML = storyHtml(freeRows(this.free, this.freeMs, live), power, hr, this.coach.mode);
   }
 }

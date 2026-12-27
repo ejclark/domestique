@@ -52,7 +52,7 @@ test('a doubted strap is coached like a lost one, said once, in words that name 
   w.doubt('hr', false); assert.deepEqual(w.check(1600), [{ kind: 'hr', change: 'back' }]);
   const fallback = fallbackTarget({ mode: 'hr', kind: 'hr', ftp: 174, powerOk: true, recentW: 111 });
   const l = lossLine('hr', 'lost', { mode: 'hr', planned: false, fallback, reads: 60 });
-  assert.equal(l.say, 'Your strap says 60, too low for this effort. Ride by power now: about 111 watts. Check the strap.');
+  assert.equal(l.say, 'Your strap says 60, too low for this effort. Go by power: about 111 watts. Check the strap.');
   assert.equal(l.screen, 'Heart rate 60 looks wrong: ride by power, about 111 W');
   assert.equal(lossLine('hr', 'lost', { mode: 'power', planned: false, reads: 60 }).say, 'Your strap says 60, too low for this effort. Power still leads; check the strap.');
   const items = watchItems({ live: { watts: 111, hr: null }, snap: {}, mode: 'hr', zone: null, phase: 'steady', lost: ['hr'], fallback, hrReads: 60 });

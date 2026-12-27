@@ -12,6 +12,8 @@ export function looker() {
   /** A live reading: the same line but for its numbers, changed on the spot three times. From then on it stands for one line. */
   const mask = (text) => text.replace(/[−+-]?\d+(\.\d+)?/g, '0').replace(/\bZ0\b ?/g, '');
   const ticks = new Map();
+  /** Written for a screen reader only (clipped away to nothing): nobody sees it, so no critic may count it as shown. */
+  const hushed = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (/inset\((50|100)%/.test(c.clipPath) || /^rect\(0/.test(c.clip)) return true; } return false; };
   const lines = () => {
     const got = [];
     const over = document.querySelector('[role="dialog"]:not([hidden])');
@@ -21,11 +23,11 @@ export function looker() {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const text = n.data.replace(/\s+/g, ' ').trim();
       const e = n.parentElement;
-      if (!text || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (!text || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e)) continue;
       range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
       if (!r.width || !r.height) continue;
-      const block = e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,div') ?? e;
+      const block = (window.lookerByText && e.closest('svg text')) || (e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,div') ?? e); // the ride page draws whole screens as one picture: there each piece of text is a line
       const where = r.top >= innerHeight ? 'below' : r.right <= 0 || r.left >= innerWidth ? 'aside' : '';
       const kind = e.closest('button,a,summary') ? 'button' : '';
       if (last && last.block === block) last.text += ` ${text}`;
@@ -62,7 +64,7 @@ export function looker() {
   let saidAt = 0;
   const news = (rows) => {
     const r = window.rehearsal;
-    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', what: r.says[saidAt].text });
+    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', what: r.says[saidAt].text, now: window.walkNow?.() });
     for (; heardAt < r.heard.length; heardAt++) rows.push({ s: at(r.now()), who: 'I SAY', what: r.heard[heardAt].text });
     const now = lines();
     const were = new Set([...up.values()].map((v) => mask(v.line)));

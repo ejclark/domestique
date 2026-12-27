@@ -3,6 +3,7 @@
 - Status: accepted (the owner asked for hard gates on events, not something an agent has to remember)
 - Date: 2026-12-24
 - Structural: test method (a model reads before a push, plain code holds the door), workflow (the push tool)
+- Extended by: 0094 (the ride page, three readers)
 - Extends: 0069 (one plain question stays for the other pages), 0017 (review lenses)
 
 ## Context

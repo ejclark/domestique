@@ -38,7 +38,7 @@ body[data-riding="true"][data-view="all"][data-pivot="on"] .ride:has(> .talk-bar
 
 /* The list the beaker opens: it takes the room between the top row and Pause, and nothing else shows with it */
 .lab-now { display: none !important; }
-body[data-riding="true"][data-view][data-lab-list="open"] .ride > :not(#lab-now, .pivot, .talk-bar, .controls) { display: none !important; }
+body[data-riding="true"][data-view][data-lab-list="open"] .ride > :not(#lab-now, .pivot, .talk-bar, .paused-sign, .controls) { display: none !important; }
 body[data-riding="true"][data-view][data-lab-list="open"] .ride > #lab-now { display: block !important; box-sizing: border-box; order: 0; flex: 1 1 0; min-height: 0; width: 100%; max-width: 480px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .lb-now { border: 1px solid var(--edge); border-radius: 18px; background: var(--panel-solid); padding: 12px 14px 0; }
 .lb-top { display: flex; align-items: center; gap: 12px; margin: 0 0 10px -2px; }

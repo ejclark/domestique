@@ -100,7 +100,8 @@ class Process {
   stop() {
     this.over = true;
     this.child.stdin.end();
-    this.child.kill();
+    // A `claude` that never started has no pid, and Node then signals whatever number lay in memory: at worst every program of this user.
+    if (this.child.pid) this.child.kill();
   }
 }
 

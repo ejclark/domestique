@@ -17,7 +17,7 @@ const TITLE = `document.querySelector('#devices h1')?.textContent`;
 const RIDES = `import('./src/saved.js').then(({ records }) => records('ride').all())`;
 
 /** Before the page's scripts: where the home is, and Google's button as one that hands over a made-up card. */
-const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
+export const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
   globalThis.google = { accounts: { id: { initialize: (o) => { globalThis.gotCard = o.callback; }, renderButton: (at) => {
     const b = document.createElement('button'); b.id = 'google'; b.textContent = 'Sign in with Google'; b.onclick = () => gotCard({ credential: ${JSON.stringify(card)} }); at.append(b); } } } };`;
 
@@ -43,6 +43,7 @@ const signIn = async (p, base) => {
 
 export const homeScenario = {
   name: 'a ride on two devices',
+  here: true, // its home is a server on this machine
   async run(p, base, device) {
     await p.go(`${base}index.html`);
     await p.waitFor(`document.querySelector('#apps a')`, 'the front door');
@@ -81,6 +82,48 @@ export const homeScenario = {
       await p.waitFor(`document.querySelectorAll('#history li').length === 2`, 'it in Past rides on the first device');
 
       await shot(p, 'past-rides');
+
+      // the copies online are wiped, and nothing can go up: the page names what is only here; then it goes again by itself (ADR 0085)
+      h.db.exec(`DELETE FROM rows; CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
+      await p.go(`${base}devices.html`);
+      await p.waitFor(`document.querySelectorAll('.dv-only li').length === 2 && document.querySelector('.dv-now').textContent === '2 workouts are only on this device'`, 'the two workouts named that are only here');
+      await shot(p, 'only-here');
+      await p.go(`${base}index.html`);
+      await p.waitFor(`/2 only on this phone/.test((${WAY})?.says)`, 'the front door to say so');
+      const door = await p.evaluate(WAY);
+      check(door.fits, `the front door's button doesn't fit: ${JSON.stringify(door)}`);
+      await shot(p, 'only-here-door');
+      h.db.exec('DROP TRIGGER full');
+      await p.go(`${base}devices.html`);
+      await p.waitFor(`/^Copied online/.test(document.querySelector('.dv-now')?.textContent) && !document.querySelector('.dv-only')`, 'both to go again by themselves');
+      check(h.db.prepare('SELECT count(*) AS n FROM rows WHERE length(body) > 0').get().n === 2, 'called copied, and not there');
+      check((await p.evaluate(RIDES)).length === 2, 'a ride went missing here');
+
+      // told that all is copied, and then a ride that can't go: the two are never on the screen together (F-96)
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`document.querySelector('[data-do="auto"]:not(:checked)') && /Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'copying switched off');
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`${SAID} === 'Everything is copied.'`, 'on again, and all copied');
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`/Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'switched off once more');
+      h.db.exec(`CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
+      // saved while the round this page began is still going: it has to be noticed all the same (the night of Dec 26 timed out on it)
+      await p.evaluate(`(async () => {
+        const { records } = await import('./src/saved.js');
+        const { fetch } = window;
+        let asked = false;
+        const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        window.fetch = async (...o) => { asked = true; await wait(500); return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
+        document.querySelector('[data-do="auto"]').click();
+        while (!asked) await wait(5);
+        window.fetch = fetch;
+        await records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] });
+      })()`);
+      await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
+      check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
+      await shot(p, 'one-only-here');
+      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').remove(${id + 7000}))`);
+      h.db.exec('DROP TRIGGER full');
 
       // feedback goes by itself for someone signed in: no GitHub page opens
       await p.go(`${base}ride.html#feedback`);

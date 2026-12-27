@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Plan, PLANS } from '../../src/plan.js';
-import { stackModel, stackSvg, stackSaid, stackFit, repTicks, SOON_MS, STACK_MIN } from '../../src/step-stack.js';
+import { standIn, stackModel, stackSvg, stackSaid, stackFit, repTicks, SOON_MS, STACK_MIN } from '../../src/step-stack.js';
 import { overviewStepsSvg, STEPS_MIN } from '../../src/overview-steps.js';
 import { overviewSvg } from '../../src/cluster-draw.js';
 import { SpeedMoment } from '../../src/speed-moment.js';
@@ -26,10 +26,8 @@ test('Q: How long is left in this one? It is the first thing on the step, and bi
   assert.match(svg, /class="ss-t"[^>]*>2:20<tspan[^>]*>left</);
   assert.ok(sizeOf(svg, 'ss-t') >= 72, 'at arm\'s length');
   assert.ok(sizeOf(stackSvg(at('endurance', 900), { h: 340 }), 'ss-t') >= 72, 'a longer time too');
-  for (const held of [true, false]) assert.equal(sizeOf(stackSvg(at('vo2', 1000), { h: 340, held }), 'ss-t'), sizeOf(svg, 'ss-t'), 'a pause does not change its size');
   const fill = (sec) => Number(stackSvg(at('vo2', sec), { h: 340 }).match(/class="st-fill"[^>]*width:([\d.]+)px/)[1]);
   assert.ok(fill(970) < fill(1040) && fill(1040) < fill(1130), 'the fill reaches the end as it runs out');
-  assert.match(stackSvg(at('vo2', 1000), { h: 340, held: true }), />paused</);
 });
 
 test('Q: What comes next, how long, how hard, and after that?', () => {
@@ -129,8 +127,8 @@ test('Q: No cadence sensor? Then there is no empty box for it', () => {
 test('Q: Am I well off target? Then the act is said in amber, and paused it gives no orders', () => {
   assert.match(overview({ reading: { watts: 112 } }).svg, /class="ov-w cl-st" data-ask="under" data-far="true"[^>]*>Push \+100 W</);
   const { svg } = overview({ held: true });
-  assert.match(svg, />paused</);
-  assert.doesNotMatch(svg, />On target</);
+  assert.match(svg, /class="ss-left"[^>]*>left</, 'the sign on the bar says paused, once (paused.js)');
+  assert.doesNotMatch(svg, />On target<|>paused</);
 });
 
 test('a free ride keeps the pair and the heart, and draws no step; a short screen keeps the step row', () => {
@@ -171,4 +169,17 @@ test('a best is real: held five seconds, measured by a wheel, kept only from a r
   const demo = new SpeedMoment(null);
   go(demo, 60, 30);
   demo.keep();
+});
+
+test('Q: The pedals went quiet in an interval. What do I ride by now? The step says it, never watts nobody can read (critics)', () => {
+  assert.equal(standIn({ by: 'feel', detail: '6\u20137 of 10 (10 = all out)' }), 'Feel 6\u20137 of 10');
+  assert.equal(standIn({ by: 'feel', detail: 'spin easy' }), 'Spin easy');
+  assert.equal(standIn({ by: 'hr', detail: 'about 165 bpm' }), 'about 165 bpm');
+  assert.equal(standIn(null), undefined);
+  const plan = new Plan(PLANS.vo2.steps);
+  plan.tick(610000, true);
+  const m = stackModel({ plan, mode: 'power', anchor: 200, fallback: { by: 'feel', detail: '6\u20137 of 10 (10 = all out)' } });
+  const svg = stackSvg(m, { h: 340 });
+  assert.match(svg, /class="ss-aim"[^>]*>Feel 6\u20137 of 10</);
+  assert.match(svg, /Interval 2[\s\S]*212\u2013240 W/, 'the next ones keep theirs: it may be back by then');
 });

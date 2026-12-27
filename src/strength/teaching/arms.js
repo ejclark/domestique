@@ -2,6 +2,7 @@
 export const families = {
   // Standing or lying back, the upper arm hangs free: it has to be told to stay put.
   curl: {
+    breath: 'curl',
     cues: {
       in: { at: 'start', say: 'Arms hang straight down', src: ['ace-seated-curl', 'ace-hammer-curl', 'nsca-lifts'] },
       feel: { at: 'far', say: 'Stop near your shoulders', src: ['ace-hammer-curl', 'ace-barbell-curl', 'arm-load-study'] },
@@ -9,8 +10,8 @@ export const families = {
     },
   },
   // The pad holds the upper arm still, so swinging can't happen; the bottom is what needs care.
-  'pad-curl': { cues: {} },
-  'triceps-extension': { cues: {} },
+  'pad-curl': { breath: 'curl', cues: {} },
+  'triceps-extension': { breath: 'push', cues: {} },
 };
 
 export const lifts = {
@@ -44,7 +45,7 @@ export const lifts = {
     grip: 'One dumbbell in each hand. Palms face forward as they hang.',
     cues: {},
     first: 'avoid',
-    more: 'Head, shoulders and hips stay on the pad. A stretch down the front of your arms is right; if your shoulders pinch, set the pad more upright.',
+    more: 'Head, shoulders and hips stay on the pad. A stretch down the front of your arms is right; if your shoulders pinch, stop the set and make the pad more upright.',
     moreSrc: ['ace-seated-curl', 'common'],
     differ: 'The one study we found that spells this lift out used a 45 degree pad and stopped with the elbow just past a right angle; the picture uses 60 degrees and goes on to the shoulders, as ACE does for a curl with the back supported. We follow the picture.',
   },
@@ -107,7 +108,7 @@ export const lifts = {
     },
     also: { at: 'setup', say: 'Press up past your face', src: ['common'] },
     first: 'avoid',
-    more: 'If your back arches off the pad, go lighter or lower it less.',
+    more: 'Keep the dumbbell behind your head, clear of your neck. If your back arches off the pad, go lighter or lower it less.',
     moreSrc: ['hk-triceps', 'common'],
     differ: 'ACE stops at about a right angle at the elbow; Wong lowers until the weight nearly touches the base of the head. We stop at the right angle, which keeps it clear of the neck.',
   },

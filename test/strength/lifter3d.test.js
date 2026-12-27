@@ -83,9 +83,10 @@ test('the rep clock moves a weight: slower down than up, a slow start to the pus
 });
 
 test('the green follows the load: builds on the way down, highest just off the bottom, low at the top, no jump', () => {
+  // at the top his hands are 6 cm outside his shoulders, so the weights do not touch: a little pull is left there
   const c = repClock(), most = read(1).reach, w = []; for (let t = 0; t < c.total; t += 0.05) w.push(workAt(read(c.at(t)).reach, most, c.pushing(t)));
   const peak = w.indexOf(Math.max(...w)) * 0.05; assert.ok(peak > c.beat.down - 0.1 && peak < c.beat.down + 0.6, `peaks at ${peak}s`);
-  assert.ok(w[0] < 0.2 && w[Math.round(c.beat.down / 0.05 / 2)] > 0.35);
+  assert.ok(w[0] < 0.3 && w[Math.round(c.beat.down / 0.05 / 2)] > 0.35);
   for (let i = 1; i < w.length; i++) assert.ok(Math.abs(w[i] - w[i - 1]) < 0.09, `jumps at ${i * 0.05}`);
 });
 

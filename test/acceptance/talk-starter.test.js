@@ -144,6 +144,13 @@ test('if he speaks while a question is being thought up, he is answered instead'
   assert.deepEqual(r.spoken, ['Ease the resistance.']);
 });
 
+test('a hard interval has just ended: no cheer into the rest that follows it', () => {
+  const s = new Starter(); s.start(0); s.opened = true;
+  const hard = { ...f({ watts: 225 }), step: { kind: 'work' } };
+  for (let t = 0; t <= 200000; t += 2000) assert.equal(s.next(hard, t)?.kind === 'cheer', false);
+  for (let t = 202000; t <= 230000; t += 2000) assert.notEqual(s.next({ ...f({ watts: 95 }), step: { kind: 'rest' } }, t)?.kind, 'cheer');
+});
+
 test('only scraps of words again and again: it asks what is going on, once', () => {
   const s = new Starter(); s.start(0); s.opened = true; for (let i = 0; i < 5; i++) s.scrap(40000 + i * 1000);
   const w = s.next(BLIND, 50000); assert.equal(w.text, UNCLEAR); s.said(w, 50000);

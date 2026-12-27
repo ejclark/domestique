@@ -13,6 +13,7 @@ import { liftName } from '../buddy-words.js';
 import { ON, askedFor, lessonFor } from './index.js';
 import { lessonFilm, lessonFor as filmFor } from './film.js';
 import { FeltAsk } from './felt.js';
+import { landMs } from '../land.js';
 import { lastFelt, letGoBy } from './felt-log.js';
 
 /** Our own numbers: the longest a picture waits for the voice, seconds; what is left of a rest after a lesson; the least rest a question needs; how long it waits for its turn. */
@@ -25,15 +26,18 @@ const ASK_SEC = 8;
 
 export class Lessons {
   /**
-   * @param {{session: object, sessions: object[], storage: Storage, kit: object, at?: number, now?: () => number, still?: boolean,
+   * @param {{session: object, sessions: object[], storage: Storage, kit: object, at?: number, now?: () => number, still?: boolean, solid?: (ex: string) => boolean,
    *   voice: {say: (line: string, own?: boolean) => void, ask: (question: FeltAsk) => void, last: (line: string) => void, free: () => boolean}, asking?: () => boolean, fixing?: () => boolean, drop?: (ex: string) => void}} o
-   *   sessions: saved workouts; at: when this one began; still: the figure can't move here; voice.own: never written down; voice.ask: a question opened; voice.last: its last word, before anything else waiting, never written down; asking: is the set just done being asked about on the screen; fixing: did they open it themselves, to put it right; drop: take a lift out of today
+   *   sessions: saved workouts; at: when this one began; still: the figure can't move here; solid: is this lift drawn by the 3D lifter, who has only the right rep; voice.own: never written down; voice.ask: a question opened; voice.last: its last word, before anything else waiting, never written down; asking: is the set just done being asked about on the screen; fixing: did they open it themselves, to put it right; drop: take a lift out of today
    */
-  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, voice, asking = () => false, fixing = () => false, drop = (ex) => session.skipLift(ex, now()) }) {
-    Object.assign(this, { session, sessions, storage, kit, at, now, still, voice, asking, fixing, drop, question: null, due: null, last: '', asks: 0 });
+  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, solid = () => false, voice, asking = () => false, fixing = () => false, drop = (ex) => session.skipLift(ex, now()) }) {
+    Object.assign(this, { session, sessions, storage, kit, at, now, still, solid, voice, asking, fixing, drop, question: null, due: null, last: '', asks: 0 });
     /** Lessons seen today: not played again by themselves, and worth a question after. */
     this.seen = new Set(Object.keys(session.taught ?? {}).filter((ex) => session.taught[ex].lesson && ON.includes(ex)));
   }
+
+  /** With the mistake put right on the spot, or only done right: a picture never shows one thing while the words name another. */
+  way(ex) { return this.still || this.solid(ex) ? 'right' : 'mend'; }
 
   /** Is this lift taught with a lesson at all? */
   has(ex) { return ON.includes(ex); }
@@ -47,7 +51,7 @@ export class Lessons {
   /** @param {{ex: string, look?: boolean, before?: boolean, hidden?: boolean, room?: number, from?: string|null, down?: number}} o down: steps of sitting up already done (put-down.js); from: the lift just finished, to walk over from; look: they asked; before: it is the lift that comes next, and not yet begun; room: seconds of rest left */
   film({ ex, look = false, before = false, hidden = false, room = Infinity, from = null, down = 0 }) {
     if (!ON.includes(ex)) return undefined;
-    const way = this.still ? 'right' : 'mend';
+    const way = this.way(ex);
     if (look) return lessonFilm(askedFor(ex, this.sessions, this.now(), { felt: lastFelt(this.storage, ex) }), { way });
     const { lesson, first } = this.of(ex);
     const left = room - (this.due ? ROOM_SEC : 0);
@@ -58,10 +62,16 @@ export class Lessons {
   /** @param {{film: object, t: number, said?: number, waited?: number}} rf main.js's film @param {number} by seconds @returns {number} where it is now */
   move(rf, by) {
     const { film, t } = rf;
+    if (film?.solid) { // the 3D lifter's own lesson (lesson3d.js): nothing is said, so it waits only for a question about the set just done
+      if (t < film.sec && (this.question?.open || this.due)) return t;
+      if (t < film.sec && t + by >= film.sec && this.of(film.ex)?.lesson) this.seen.add(film.ex);
+      return t + by;
+    }
     if (!film?.says) return t + by;
-    if (this.question?.open || this.due || this.fixing() || (!rf.said && this.turn() > 0)) return t;
+    if (this.question?.open || this.fixing()) return t;
     const next = film.says[rf.said ?? 0];
-    if (!next || t + by < next.t) return t + by;
+    if (!next || t + by < next.t) return t + by; // up, over to the next place and its name: nothing to take in, so it goes on while they land
+    if (this.due || (!rf.said && this.turn() > 0)) return t;
     rf.waited = (rf.waited ?? 0) + by;
     if (!this.voice.free() && rf.waited < WAIT_SEC) return t;
     rf.waited = 0;
@@ -74,7 +84,7 @@ export class Lessons {
   /** "Show me again" while it is playing: from the mistake on. @returns {boolean} there was one to begin again */
   again(rf) {
     if (!rf?.film?.says || rf.t >= rf.film.sec) return false;
-    Object.assign(rf, { t: 0, said: 0, waited: 0, film: lessonFilm(rf.film.lesson, { way: this.still ? 'right' : 'mend' }) });
+    Object.assign(rf, { t: 0, said: 0, waited: 0, film: lessonFilm(rf.film.lesson, { way: this.way(rf.film.ex) }) });
     return true;
   }
 
@@ -85,13 +95,13 @@ export class Lessons {
     return before && this.seen.has(ex) ? { text: (this.of(ex).lesson ?? askedFor(ex, this.sessions, this.now())).right, tone: 'right' } : null;
   }
 
-  /** Seconds the question about the last set still has, before a lesson begins. */
-  turn() { return this.session.phase === 'rest' && this.asking() ? Math.max(0, ASK_SEC - (this.now() - this.session.restAt) / 1000) : 0; }
+  /** Seconds before a lesson begins: they are still landing (land.js), or the question about the last set has its turn. */
+  turn() { return this.session.phase === 'rest' ? Math.max(0, Math.max(this.asking() ? ASK_SEC : 0, landMs(this.session.step) / 1000) - (this.now() - this.session.restAt) / 1000) : 0; }
 
   /** Has the screen, so a question about the last set waits: from its first moment to the last line. Not while they put that set right. */
   on(rf) { return Boolean(!this.fixing() && rf?.film?.says && rf.t < rf.film.sec + AFTER_SEC && (rf.said || !this.turn())); }
 
-  need(rf) { return rf?.film?.says && rf.t < rf.film.sec ? rf.film.sec - rf.t + AFTER_SEC + (rf.said ? 0 : this.turn()) : 0; }
+  need(rf) { if (rf?.film?.solid) return this.question?.open && rf.t < rf.film.sec ? rf.film.sec - rf.t + AFTER_SEC : 0; return rf?.film?.says && rf.t < rf.film.sec ? rf.film.sec - rf.t + AFTER_SEC + (rf.said ? 0 : this.turn()) : 0; }
 
   /** @param {object[]} evs session.js's */
   events(evs) {
@@ -127,7 +137,9 @@ export class Lessons {
     if (!this.due) return false;
     const { phase, restEnd } = this.session;
     const room = phase === 'checkin' || (phase === 'rest' && restEnd - now > ROOM_SEC * 1000);
-    if (!room || now - this.due.at > TURN_MS) { this.due = null; return false; }
+    const land = phase === 'rest' ? landMs(this.session.step) : 0;
+    if (room && now - this.due.at < land) return false;
+    if (!room || now - this.due.at > land + TURN_MS) { this.due = null; return false; }
     if (!clear) return false;
     this.asks += 1;
     this.question = new FeltAsk({ ex: this.due.ex, storage: this.storage, at: this.at, kit: this.kit, sessions: this.sessions, now: this.now, left: () => this.left(), onPain: (o) => this.fit(o), say: (line) => { this.last = line; } });

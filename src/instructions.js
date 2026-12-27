@@ -247,6 +247,7 @@ const setKept = (id, text) => {
  * @param {{screen: string}|null} [lost] the fallback while the coached sensor is lost
  */
 export function renderInstructions(coach, plan, lost = null) {
+  const hot = coach.paused ? null : coach.hot; // a pause asks nobody to ease off
   const panel = $('plan');
   if (!panel) return;
   const step = plan?.current();
@@ -254,7 +255,7 @@ export function renderInstructions(coach, plan, lost = null) {
     panel.dataset.kind = plan?.done ? 'done' : 'steady';
     panel.dataset.soon = 'false';
     set('plan-step', plan?.done ? 'Workout done' : 'Steady ride');
-    set('plan-do', hotDoLine(coach.hot) ?? (lost && !plan?.done ? lostDoLine(lost) : doLine('steady', coach.mode, coach.low, coach.high)));
+    set('plan-do', hotDoLine(hot) ?? (lost && !plan?.done ? lostDoLine(lost) : doLine('steady', coach.mode, coach.low, coach.high)));
     set('plan-left', '');
     set('plan-was', '');
     set('plan-next', plan?.done ? 'Ride easy as long as you like' : '');
@@ -267,8 +268,8 @@ export function renderInstructions(coach, plan, lost = null) {
   panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
   panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
-  set('plan-do', hotDoLine(coach.hot) ?? (lost ? lostDoLine(lost) : doLine(step.kind, coach.mode, coach.low, coach.high, step)));
-  set('plan-was', plannedLine(coach.hot, step, coach));
+  set('plan-do', hotDoLine(hot) ?? (lost ? lostDoLine(lost) : doLine(step.kind, coach.mode, coach.low, coach.high, step)));
+  set('plan-was', plannedLine(hot, step, coach));
   set('plan-left', clock(left));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
   setKept('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));

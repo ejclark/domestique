@@ -56,11 +56,15 @@ export const STRENGTH_SOURCES = {
   },
   'dumbbell-steps': {
     url: 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX.BD552.OM.EN.pdf',
-    note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values).',
+    note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values). It says to look the dumbbells over before each use, and to test that the handle locks once it is lifted off its base.',
   },
   'leg-attachment': {
     url: 'https://repfitness.com/products/leg-extension-leg-curl-bench-attachment',
     note: 'REP leg extension and leg curl bench attachment: leg extensions, prone leg curls, decline sit-ups; plate-loaded horns with a 2 inch diameter, band pegs; 250 lb total capacity; fits REP Nighthawk benches.',
+  },
+  'fail-press': {
+    url: 'https://repfitness.com/blogs/training/how-to-fail-heavy-lifts',
+    note: 'REP, who make the bench: if you fail on a dumbbell bench press, drop the weights to the floor on either side; holding on while one falls outward can tear the shoulder. It suggests dumbbells over a bar for pressing alone. Coaching advice, not a study.',
   },
   'ez-bar-weight': {
     url: 'https://powerliftingtechnique.com/ez-bar-weight/',
@@ -89,6 +93,7 @@ export const STRENGTH_CUES = {
   variation: 'exercise-variation',
   'lean-phase': 'recomposition',
   'short-day': 'time-efficient',
+  'let-go': 'fail-press',
   'kit-dumbbell-steps': 'dumbbell-steps',
   'kit-leg-attachment': 'leg-attachment',
   'kit-ez-bar': 'ez-bar-weight',

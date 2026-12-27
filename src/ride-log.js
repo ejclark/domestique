@@ -40,6 +40,7 @@ export class RideLog {
    */
   start(nowMs, version) {
     const kept = !this.storage || RideLog.setAside(this.storage);
+    this.inTheWay = !kept; // the only copy of a ride: nothing is written over it (save)
     this.data = { startedAt: new Date(nowMs).toISOString(), version, form: formOf(UNDER_WAY), open: true, samples: [], events: [] };
     this.event(nowMs, 'ride-start');
     if (!kept) this.event(nowMs, 'set-aside-failed');
@@ -69,6 +70,7 @@ export class RideLog {
    */
   resume(data, nowMs) {
     this.data = data;
+    this.inTheWay = false;
     Object.assign(this.data, { open: true, filed: false, dropped: false });
     // cut off or finished while paused: going on ends that pause too, or the file for Garmin stays stopped (fit-write.js)
     if (this.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type === 'pause') this.event(nowMs, 'resume');
@@ -78,6 +80,8 @@ export class RideLog {
   /** Write the log to storage; errors (quota) are recorded, not thrown. @returns {boolean} written */
   save() {
     if (!this.storage) return false;
+    if (this.inTheWay && !RideLog.setAside(this.storage)) return false; // still no room to move it: this ride waits, and he is told
+    this.inTheWay = false;
     try {
       this.data.savedAt = Date.now();
       this.storage.setItem(KEY, JSON.stringify(this.data));
@@ -113,10 +117,26 @@ export class RideLog {
     return data?.startedAt && data.open && !data.dropped && Array.isArray(data.samples) ? data : null;
   }
 
-  /** Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole). */
-  static mark(storage, change) {
+  /** Does the last log hold this ride? Another page may have started one since. @param {Storage} storage @param {number} startedAt @returns {object|null} it */
+  static of(storage, startedAt) {
     const data = RideLog.loadSaved(storage);
-    if (data) storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+    return data && Date.parse(data.startedAt) === startedAt ? data : null;
+  }
+
+  /**
+   * Change the last log's standing: open, dropped (deleted once the next ride starts), filed (Past rides has it whole).
+   * @param {Storage} storage @param {object} change @param {number} [startedAt] only if it is this ride's
+   * @returns {boolean} written, or nothing to change
+   */
+  static mark(storage, change, startedAt = null) {
+    const data = startedAt === null ? RideLog.loadSaved(storage) : RideLog.of(storage, startedAt);
+    if (!data) return true;
+    try {
+      storage.setItem(KEY, JSON.stringify({ ...data, ...change }));
+      return true;
+    } catch {
+      return false; // no room, even for a word more
+    }
   }
 
   /** Rides the rider kept that Past rides may not have yet: the last one and any set aside. @param {Storage} storage @returns {{key: string, data: object}[]} */
@@ -130,18 +150,27 @@ export class RideLog {
   static filed(storage, key, startedAt) {
     if (key !== KEY) return storage.removeItem(key);
     if (RideLog.loadSaved(storage)?.startedAt !== startedAt) return undefined; // another ride has started since
-    return RideLog.mark(storage, { filed: true });
+    if (!RideLog.mark(storage, { filed: true, open: false })) storage.removeItem(key); // no room to say so: left as it was it would be offered as unfinished
+    return undefined;
   }
 
   /** Move a last ride that is neither filed nor thrown away out of the next one's way. @param {Storage} storage @returns {boolean} false when it couldn't be */
   static setAside(storage) {
     const data = RideLog.loadSaved(storage);
     if (!hasRide(data) || data.filed || data.dropped || oldDiscard(data)) return true;
+    const raw = storage.getItem(KEY);
     try {
-      storage.setItem(ASIDE + data.startedAt, JSON.stringify(data));
+      storage.setItem(ASIDE + data.startedAt, raw);
       return true;
-    } catch {
-      return false; // the phone's store is full
+    } catch { // no room for two of it: moved, not copied
+      storage.removeItem(KEY);
+      try {
+        storage.setItem(ASIDE + data.startedAt, raw);
+        return true;
+      } catch {
+        storage.setItem(KEY, raw); // it fitted there a moment ago
+        return false;
+      }
     }
   }
 

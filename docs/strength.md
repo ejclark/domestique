@@ -9,13 +9,12 @@ S4 short day).
 
 The need it answers: "structure in what lifts to do, how many reps". The
 start screen is today first (the owner: a wall of text doesn't help, visuals
-first): a header with the minutes ("Today · Day A · about 36 min"), Start right under
-it, whether the gym buddy will listen, the first lift as a big picture card with sets x reps x weight, then one
-"How heavy / How hard" note (weights are guesses, said once, with the
-program's own rule for adjusting after set 1) and the rest of today as
-picture cards you can follow without the coach. The week and the plan
-settings (days, phase, short day, supersets, hands-free, equipment) sit
-behind two compact rows that open in place.
+first), and on a laptop (1512 by 860, cast to a TV) it needs no scrolling (`lift-start.css`): what today is, how long and
+when it would be over, what to get out (`gearOut`), Start, whether the gym buddy will listen; beside it every lift of the
+day as a tile: the lifter, sets x reps, the weight as a picture. One line over them says how a pair runs. Until the first
+workout two rows by Start show the gear and a workout that plays by itself. With nothing left to do today it says "Done"
+or "Rest day", what was done, and what comes next, on every split. Under it rows: progress, the week, the plan settings
+and the body map; below those what is read once. A phone held upright has the same order in one column.
 
 ## The kit it is built for
 Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb
@@ -48,36 +47,44 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   kickback, face pull ↔ rear-delt fly).
 - **Four short days** (`u4a` to `l4b`, ADR 0074): chest and arms first (10 to 12 hard sets a week each), back 8, side and rear
   shoulders 6 each (9 for the side with one bonus), quads 9, hamstrings 11, glutes 16, calves 5, core 3. A pair never moves the
-  bench: flat on Upper 1 and Lower 2, the leg attachment on Lower 1 only, two changes on Upper 2. Curls and rows are palms up or facing.
+  bench: flat on Bench and rows and on Hips and core, the leg attachment on Thighs and calves only, two changes on Incline and curls. Curls and rows are palms up or facing.
 - **The week keeps a calendar** (`week-plan.js`, four days only): upper Monday and Thursday, legs Tuesday and Friday. Miss one
   and the week slides in order, one workout a day; what no longer fits is let go and Monday starts over. The start screen shows the
   week as seven cells, asks once what got in the way, and answers; the same reason twice in four weeks gets an answer about the cause.
   With nothing due it says so, and Start becomes "Start ... early".
 - **The first two weeks are lighter** (`build-up.js`, four days only): fewer sets, fewest for the arms, all of them from week 3; again after
   two weeks away. Counted from workouts done. The switch is in Plan settings. ADR 0074.
+- **Tuesday opens with a dumbbell in each hand** (`db-squat`): a hand each side, nothing to cup under the chin. Goblet squat is its backup.
+- **"Swap"** (`swap.js`, a button or the word, between sets): each lift has one backup, for today only; said again, the first one is back.
+  The split squat is no longer in the four-day week; it is the backup of Friday's lunge.
+- **Overhead triceps stays at 8 lb** (`fixedOnly` in `library.js`): it uses the short fixed dumbbells alone, because the adjustable one is long
+  enough to reach the pad and the head. It adds reps instead; its backup is the kickback.
+- **Small lifts rest a minute** (`REST_SMALL` in `planner.js`), four days only, and the plan's minutes follow the lifter's own pace (ADR 0077).
 - **Bonus** (`BONUS`, `strength.html?day=bonus`): dead bug, lateral raise, reverse crunch, calf raise, about 14 min, no bench. Offered
   on a day with no workout; never next, never missed.
 - **Easy day** (`EASY`, `strength.html?day=easy`): five light lifts, 13 sets, one at a time, about 32 min, mostly chest and
   arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
   to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
 - **A day counts** once half its planned sets are done (`didDay`): one set and Finish keeps the numbers, and the day stays next.
-- **The end of a workout** (`src/strength/finish/`, ADR 0096): his own climb since day one, a step a workout (`climb.js`), the three
+- **The end of a workout** (`src/strength/finish/`, ADR 0099): his own climb since day one, a step a workout (`climb.js`), the three
   lifts that went up most (`grew.js`), drawn by `scene.js` in a wide and a tall shape from the saved rows. Then **"How hard was it,
-  1 to 10?"** by tap or voice, or no answer; the workout is saved before it shows. Two 9s or 10s in a row take one set off each lift
-  of the next workout, unless they say "keep all sets" (`hard.js`, our own rule). The answers and the tape readings live in a value
-  of their own on this device (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed
+  1 to 10?"** by tap or voice, or no answer; the workout is saved before it shows. It is only kept (`hard.js`).
+  The answers and the tape readings live in a value of their own on this device (`body-log.js`, `K.liftBody`), never in a lift or its row, because rows are copied online once signed
   in. Until Dec 25 it asked for energy, 1 to 5: those answers stay, on their own bars. Pictures: `tools/finish/shoot.mjs`.
 - **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): workouts done against
   the plan (`LINE`), each main lift's first best set against its latest, tape typed in, how hard each workout was, and hard sets for chest and
-  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules.
+  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules. A workout
+  can only be missed after the lifter's first one. Adding a reading has the sheet to itself (`#measure`).
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
 - **Short on time**: a 25-minute switch keeps the first two pairs (main
   lifts), names what it skipped, and fits the window.
-- **This week**: the split's days with suggested weekdays (Mon/Wed/Fri for 3),
-  done marks, and "next up" after the last session. "I did Day A without the
-  coach" marks it done without logging numbers.
+- **This week** (`week-view.js` works it out, `week-ui.js` draws it, `strength.html#week`): a card a day with its lifts and how long,
+  days off narrow, a missed day struck through with where it went, next week's first beside a week all done; the easy day and the bonus
+  apart. A tap puts that workout behind Start and starts nothing. "I did Day A without the coach" marks a day done with no numbers.
+- **Plan settings** (`settings-ui.js`, `strength.html#settings`): the next workout stands on top and changes with every choice. A look at
+  another number of days and back leaves the week where it was.
 
 ## Progression (double progression)
 When every set reaches the top of the range at the planned effort (big lifts
@@ -88,27 +95,62 @@ a second pair of 10s would fill that gap).
 
 **The ceiling, never silent**: at 52.5 lb (or a full bar), each time the top
 is reached the lift takes one rung: range to 20 reps → lower over 3 s → the
-harder version (dumbbell presses → EZ-bar floor press or press, rows → EZ-bar
-row, split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
-EZ-bar RDL) at a guessed start → with no harder version, one more set (to 5).
+harder version (split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
+EZ-bar RDL, hip thrust → the bar, hammer curl → EZ-bar curl) at a guessed start → with
+no harder version, one more set (to 5). **Presses and rows have none**: the next lift would
+be a heavy bar over the chest, face or head, or hung from a bent back, with no rack and nobody
+there. A step up has to stand in `SAFE_ALONE` (`library.js`) with its way out, or
+`test/acceptance/lift-alone.test.js` fails; a phone that saved such a move goes back to the lift it
+came from. Stuck on a press: to the chest, and if that fails let go, one out to each side (`let-go`).
+The bar is loaded and unloaded on the floor: across the end of the bench one side alone tips it.
 Bands go lighter → heavier → both first. Each lift's numbers are kept by lift
 (`store.lifts`), so they carry to every day the lift appears.
 
 ## The coach
-One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (a mark a set, the lift moving, reps and weight as
-one big number each, five marks for the reps to leave, one Done button), rest
-(huge countdown over a chalk line that wears away, next set, one-tap reps-in-reserve row, reps/weight fix where
-weight − and + move to the real setting; once answered, the next lift's pictures), summary (per lift: up, hold with the
+One screen that never scrolls (ADR 0040; drawing in `live-ui.js`). Set (`strength-set.css`: which set it is, the one
+big number and its bar top left, the lifter on the floor line, under it the seconds before the first rep, or one line of words when it is needed, `captionFor`), rest (the clock over a bar
+that wears away on the left, the next set on the
+right, the next lift moving between them, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
+
+### The set, moment by moment
+- **The number top left is reps, never seconds** ("3" was read as three reps): dim 0 of 13 over an empty outline of a bar until the first is done, then whole reps.
+  The seconds to the first rep, and "Go", stand big under the floor (`stripWord`). The last ten seconds of a rest that runs into a count look the same (`aboutToCount`).
+  The lifter gets in as they do and never lifts before them. The set about to start is an outline at the top, filled once it is done.
+- **The words under the floor**: which arm first and which is next; how to end the set, two reps from the target of the first two sets; "That's it" at
+  the last rep, and the words to go on where the set is still open five seconds later.
+- **Last time's numbers to beat** (`last-time.js`, from the saved rows, nothing stored for it): in a rest "last time 20 lb × 10" under the next weight;
+  in a set at the same weight a notch in the bar, "9 last time"; once it is passed the same small line says "1 more than last time"; from the coach one dry line a lift, "One more than last time.", only for
+  reps that were told or counted to the end. Easy days, slow lowering, and counted reps against own-pace reps are never compared; a first time,
+  or lighter on purpose, says nothing. The finish screen can use `againstLast`.
+
+### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
+- **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, the lift's name, weight and reps
+  under it, words on the left, the lifter on the right. Only what is lit changes. `tools/e2e/lift-frame.mjs` measures it in a browser.
+- **He never leaves**: no fade between a rest and its set, no dimming at the last rep, no "Go" over the whole screen. His box goes by the lift
+  alone (`frame.js`): under the name, or beside it with all the height for a squat and a curl. `in3d.js` reads it and frames him in it, near and cut at the thighs where only
+  his arms work (`cutAt`); the room behind stays.
+- **In a set** the seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
+- **The end** (`finish/scene-end.js`): he is still there, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
+  less), what is next, how hard it was. The climb and each lift are under it, behind "Each lift today". The coach asks how hard it was first,
+  and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
+- Phones keep the layout below.
+
+### The rest, moment by moment
+- **The weight and the bench first**, on the right from the start, with how to hold it under the weight; a short name on one line (`shortName`; the full one is in the sheet and in what is saved).
+- **Then three short steps**, all up at once and numbered, left of the lifter who shows them for the whole rest (upright phone: under the floor; a phone on its side: one at a time there) (`teach.js threeOf`, `test/acceptance/lift-came-back.test.js`); the one meant lights up, with a ring on the body (`cue-tag.js`) and the figure standing still at that moment. A question borrows the place and gives it back. How to hold the weight stands under the weight.
+  Where the camera has a lesson of its own its two steps are on the list, and the third is the one that matters most of those it leaves out. Elsewhere one is always the breath, in one wording (`teaching/every.js` `breath`: push, pull, stand, curl, lift), on the hard half of the rep. A lift with three cues gives up its least useful one for it (`least`), never
+  its first, never a safety cue. The steps come in the order of the rep. Taught before, a lift shows fewer (`FADE`), as ever.
+- **Then clean reps, and the last ten seconds quiet**: no step, no set-up line.
+- **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 
 ### Kept to the clock
 - **Minutes left** stand top left the whole way, worked out from the sets still to come (`leftSec`), so skipping a lift or a
   long rest moves them.
-- **Why this rest**: one line under the clock (`restWhy`), from rest-interval.
-- **When to go**: a frame from 10 s left, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
+- **When to go**: from 10 s left the next set lit in cyan and the seconds large under the floor, then three rising notes, GO across the screen for 2.5 s when the clock runs out by
   itself, and the buddy's call. A set open past `LONG_SET` gets "finished?" up to three times, then silence.
-- **Next set's weight** (`next-load.js`): once the reps left are answered, the step down, the same and (where the program
-  allows) the step up, each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
+- **Next set's weight** (`next-load.js`): once the reps left are answered, the other weights ("Too heavy?" a step
+  down, "Too easy?" a step up where the program allows it), each with about how many reps to shoot for: Brzycki's equation (reps-at-weight) less the 2 kept in
   the tank. Not for legs, bands or the leg attachment. Missing the low end picks the lighter one by itself.
 - **How to do it** and **Skip this lift** (two taps; Undo brings the lift back) sit on every set, and on a rest once the reps left are answered.
 - **No filler**: every spoken line is a fact or an instruction for the next thing to do, or it isn't said (first dry run, Dec 24, 2026; it had been a push, `drill.js`).
@@ -117,15 +159,17 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
 rest once there's breath. Talk over it any time.
 - **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "I did 8 of 10", "I'm going to lift 25", "going with 22.5", "I used 25", "too heavy", "make it 20", "skip", "more time",
-  "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep.
+  "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep. A pop, numbness, sudden weakness or a bruise is told to be looked at today.
 - **With the Claude key saved on the ride page** (same phone, same browser: nothing to add here): it answers whatever else is said and reads reps, effort and "that was
   heavy" out of ordinary talk.
 - **Finding the weights, the first time through**: a weight said before the first set is taken, any the gear sets, also for the lifts marked light, and next time
   starts from what was really lifted. The first number in "8 of 10" is the reps done. Counts and weights are said back at once, with no call to Claude. A
   number that could be pounds or reps ("let's do 10") gets "Is that pounds or reps?", and over 20 is never taken for reps unless it says so. "20 pounds" just
   after the buddy said it is taken for the speaker, not the lifter.
+- **No name first, on the laptop too** (ADR 0100): its microphone hears calls, the TV and the coach's own voice, so each line is weighed by its words, the
+  moment and the other talk in the room; alone in the room a question is just answered; in doubt it asks "Was that for me?". "Coach" in front settles it. `node tools/rehearse/room.mjs --runs 160` scores it in 15 s.
 - **"Feedback ..."** keeps every word until about 4 s of quiet. The summary (and later the start screen) has Copy report.
-- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and Finish (two taps) all
+- **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest, Undo Done and End workout (it asks once, over the whole screen) all
   still work by hand.
 
 ### Knowing the limits (ADR 0081)
@@ -137,8 +181,8 @@ rest once there's breath. Talk over it any time.
 - The days it must speak up on, and the ordinary ones it must stay quiet on: `test/strength/limits-cases.js`.
 
 ### The body map (ADR 0045)
-A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start one lift or two
-from the program (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
+A row under the week opens a sheet with a body, front or back: tap an area on it, or its name, and start either of two
+lifts from the program, or both (`body-ui.js`). `areas.js` holds the facts: sets saved in the last 7 days against each area's share of
 the week's plan. The area at 60% or less of the best-served area's share is lit first; an even week lights nothing. A
 picked area is not a program day, so "next up" stays. One area at a time, six areas (the core says "extra" where the week gives it nothing), rides not counted.
 
@@ -164,10 +208,11 @@ Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
 next day), `planner.js` (order, rests, estimates), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
-`next-load.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
+`next-load.js`, `last-time.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
-`buddy-hurt.js` + `buddy-safety.js` (pain first), `buddy-plan.js` (what may
+`plain-talk.js` (what people say to a trainer), `room.js` (who a line is for, on the laptop),
+`buddy-hurt.js` + `buddy-safety.js` + `torn.js` (pain first), `buddy-plan.js` (what may
 change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
 and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
 `buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `live-ui.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
@@ -213,7 +258,7 @@ Then `node --test test/strength/film.test.js` (nothing jumps, every point is sho
 
 ## Known gaps (explore)
 - A workout under way is kept on the phone (`src/strength/open-lift.js`, ADR 0052): if Chrome closes the page, it opens on
-  Resume, Done or New workout. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).
+  Carry on, End workout or Delete it. `npm run e2e` does one whole lift that way, by voice (`tools/e2e/pilot.mjs`).
 - `npm run audit` and the deploy smoke don't open this page. The deploy camera does: eleven moments of a
   workout, and a walk through each day that fails if a screen scrolls (`tools/deploy-shots/lift.mjs`).
 - `src/strength/*.js` ship unstamped by `build-site.sh`; the page registers
@@ -224,7 +269,6 @@ Then `node --test test/strength/film.test.js` (nothing jumps, every point is sho
 - Marking a day done without the coach logs no numbers, so nothing moves up
   from it; Edit weights is the manual path.
 - The buddy has not met a real gym yet: built and tested with a made-up mic,
-  voice and Claude. It can't swap a lift, or turn supersets or the short day
-  on, by voice.
+  voice and Claude. It can't turn supersets or the short day on by voice.
 - Not built: Garmin round trip (S7), drop sets, a past-session list, a
   per-muscle bar chart (weekly sets is one line of numbers).

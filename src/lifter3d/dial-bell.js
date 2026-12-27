@@ -26,6 +26,10 @@ function round(paint) {
 const rim = (lb) => round((x, n) => { x.fillStyle = '#0e131d'; x.fillRect(-n / 2, -n / 2, n, n); SETTINGS.forEach((v, i) => { const on = v === lb; x.save(); x.rotate(Math.PI + ((i - SETTINGS.indexOf(lb)) * 2 * Math.PI) / SETTINGS.length); x.fillStyle = on ? '#5fd4ff' : '#8d99b0'; x.fillRect(on ? -6 : -3, -124, on ? 12 : 6, 17); x.restore(); }); });
 /** The weight, as big as the end of the dumbbell lets it be. Not a real one's way: the number stays upright in the picture (`upright`), so it can be read all through a rep. */
 const number = (lb) => round((x, n) => { x.fillStyle = '#0e131d'; x.fillRect(-n / 2, -n / 2, n, n); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; const t = String(lb), big = [0, 200, 186, 0, 104][t.length]; x.font = `800 ${big}px system-ui, "Liberation Sans", sans-serif`; x.fillText(t, 0, big * 0.05); });
+/** A round picture flat on an end, way 1 or -1, in a group that can turn about the handle. at: how far from the middle of the hand. */
+const face = (r, map, way, at, paint) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, 0.0008, 48), [paint.dark, new T.MeshStandardMaterial({ map, roughness: 0.5 }), paint.dark]), spin = new T.Group(); m.rotation.x = (way * Math.PI) / 2; m.position.z = way * at; spin.add(m); return spin; };
+/** The weight on both ends of any dumbbell, for userData.turning (`upright`); none where there is no page to draw on. */
+export const numbers = (lb, r, at, paint) => { const map = number(lb); return map ? [1, -1].map((way) => face(r, map, way, at, paint)) : []; };
 /** The dumbbell set to a weight. */
 export function makeDialBell(want, paint) {
   const g = new T.Group(), { on, lb } = stackFor(want), { clear, half, knob } = DIAL, end = half - knob, cores = [];
@@ -36,8 +40,8 @@ export function makeDialBell(want, paint) {
   // a ridged knob, and the handle: a little fuller in the middle, with a soft grip
   g.add(mesh(twice([turned([[0.0001, end - 0.002], [0.05, end - 0.002], [0.052, end + 0.001], [0.052, half - 0.004], [0.049, half - 0.001], [0.043, half - 0.001], [0.043, half - 0.003], [0.0001, half - 0.003]], 48), ...Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * 2 * Math.PI, [c, s] = [Math.cos(a), Math.sin(a)]; return rod([c * 0.051, s * 0.051, end + 0.002], [c * 0.051, s * 0.051, half - 0.005], 0.0034, 8); })]), paint.steel));
   g.add(mesh([turned([[0.015, -clear], [0.0155, -clear * 0.8], [0.0165, -clear * 0.35], [0.0168, 0], [0.0165, clear * 0.35], [0.0155, clear * 0.8], [0.015, clear]], 28)], paint.grip ?? paint.bright));
-  const turning = [], disc = (r, map, way, out) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, 0.0008, 48), [paint.dark, new T.MeshStandardMaterial({ map, roughness: 0.5 }), paint.dark]), spin = new T.Group(); m.rotation.x = (way * Math.PI) / 2; m.position.z = way * (half - 0.0024 + out); spin.add(m); g.add(spin); return spin; };
-  const marks = rim(lb), big = number(lb); if (big) for (const way of [1, -1]) { disc(0.0425, marks, way, 0); turning.push(disc(0.0345, big, way, 0.0006)); }
+  const marks = rim(lb), at = half - 0.0024; if (marks) for (const way of [1, -1]) g.add(face(0.0425, marks, way, at, paint));
+  const turning = numbers(lb, 0.0345, at + 0.0006, paint); if (turning.length) g.add(...turning);
   g.userData = { lb, on, turning }; return g;
 }
 const Q = new T.Quaternion(), V = new T.Vector3();

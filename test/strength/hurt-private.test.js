@@ -52,7 +52,7 @@ test('told by voice, and the day fits: lighter arms, nothing asked again', async
   const { g, hurt, storage } = await told();
   assert.deepEqual([hurt.open, hurt.hurts], [false, { arms: 'load' }], g.all());
   assert.deepEqual(readBody(storage).hurt, [{ at: 1_000_000, where: { arms: 'load' } }]);
-  assert.match(g.all(), /Does it hurt to move your arms\?/);
+  assert.match(g.all(), /When do your arms hurt\?/);
   assert.match(g.all(), /First up, bench press/);
   assert.equal(g.session.steps.find((s) => s.ex === 'hammer-curl').weight, 10);
   await g.say('make it 15');
@@ -81,7 +81,7 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
   const store = new StrengthStore(storage, 1);
   const rows = records('lift', { rows: memoryRows() });
-  const lift = { dayId: 'u4a', name: 'Upper 1', at: 777, coached: true, setsDone: sum.setsDone, lifts: sessionLifts(sum) };
+  const lift = { dayId: 'u4a', name: 'Bench and rows', at: 777, coached: true, setsDone: sum.setsDone, lifts: sessionLifts(sum) };
   const detail = liftDetail(workout, next, session);
   store.addSession(lift, next, detail);
   await keepLift(store, rows, { ...lift, ...detail });
@@ -97,6 +97,6 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   for (const text of [kept, online]) assert.doesNotMatch(text, /elbow|hurt|pain|sore|"where"|"arms"/i);
   // a leak would be seen: the same answer put in a field that travels
   storage.removeItem(K.homeMark);
-  await rows.put({ ...(await rows.get(777)), name: 'Upper 1, arms hurt' }, { changed: 2_000_000 });
+  await rows.put({ ...(await rows.get(777)), name: 'Bench and rows, arms hurt' }, { changed: 2_000_000 });
   assert.match(await send(), /hurt/);
 });

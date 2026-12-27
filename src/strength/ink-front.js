@@ -75,7 +75,7 @@ function headFront(j) {
     at, bow, d,
     neck: smooth([add(base, mul(n, -6.4)), at(-9, -4.9), at(-3, -4.9), at(-3, 4.9), at(-9, 4.9), add(base, mul(n, 6.4))], 3, true),
     skull: smooth([...half.map(([u, x]) => at(u, x)), ...[...half].reverse().map(([u, x]) => at(u, -x))], 3, true),
-    band: [at(b + 0.7, -8.7), at(b - sag * 0.7, -4.6), at(b - sag, 0), at(b - sag * 0.7, 4.6), at(b + 0.7, 8.7)],
+    band: [at(b + 0.7, -8.2), at(b - sag * 0.7, -4.6), at(b - sag, 0), at(b - sag * 0.7, 4.6), at(b + 0.7, 8.2)],
     knot: at(b + 0.6, -9.3),
   };
 }

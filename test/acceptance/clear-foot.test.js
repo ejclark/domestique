@@ -84,7 +84,7 @@ function page() {
   const [ride, bar, btn, controls] = [el(), el(), el(), el()];
   const body = { dataset: {} };
   const timers = [];
-  const pop = setupEffortPop({ ride, bar, btn, controls, isRiding: () => true, body, set: (f, ms) => timers.push([f, ms]), clear: () => { timers.length = 0; }, height: () => 800 });
+  const pop = setupEffortPop({ ride, bar, btn, foot: () => controls, isRiding: () => true, body, set: (f, ms) => timers.push([f, ms]), clear: () => { timers.length = 0; }, height: () => 800 });
   return { ride, bar, btn, body, timers, pop };
 }
 /** A tapped element inside a drawing. */

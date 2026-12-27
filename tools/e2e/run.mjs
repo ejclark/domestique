@@ -4,9 +4,11 @@
  * owner, phone, account or shared browser in the loop.
  *
  *   npm run e2e                                  # local static server + headless Chrome
- *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
+ *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
+ *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
@@ -27,10 +29,13 @@
  *   what the phone already holds   a ride and lifts from the version before, opened by this one, and on a full phone (saved.mjs)
  *   dinner game     two people on one phone, start to match, recipe, list and the map; then alone (dinner.mjs)
  *   a new version   two stamped builds, one after the other: picked up on coming back, never mid-ride or mid-lift
+ *   paused, every view   the sign, the clock that waits, no orders, and everything a finger could reach still there (paused.mjs)
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -40,32 +45,38 @@
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
+import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { homeScenario } from './home.mjs';
+import { homeCutScenario } from './home-cut.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
-import { laptopScenario } from './laptop.mjs';
+import { laptopScenario, looksScenario } from './laptop.mjs';
+import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
+import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
+import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
 import { pauseNotesScenario } from './pause-notes.mjs';
+import { pausedScenario } from './paused.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
 
 /**
  * The Chrome to drive: $CHROME if set (even when missing, so a test can force
@@ -118,8 +129,13 @@ function localSha(root) {
   }
 }
 
-/** Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. */
-export function launch(chrome) {
+/**
+ * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
+ * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
+ */
+export const launch = (chrome) => start(chrome).catch(() => start(chrome));
+
+function start(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -135,7 +151,7 @@ export function launch(chrome) {
   };
   return new Promise((resolve, reject) => {
     let err = '';
-    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    const t = setTimeout(() => stop().then(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`))), 20000);
     proc.stderr.on('data', (d) => {
       err += d;
       const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
@@ -176,17 +192,21 @@ export class Cdp {
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
   }
 
-  /** A fresh, empty browser context with one page rendered as `device`, its errors and requests collected. */
-  async page(device) {
-    const { browserContextId } = await this.send('Target.createBrowserContext', { disposeOnDetach: true });
+  /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser. */
+  async page(device, { beside } = {}) {
+    const browserContextId = beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
     const requests = [];
+    const lost = []; // "429 https://…": what a server turned away, or the network dropped
+    const asked = new Map();
     this.listeners.push((m) => {
       if (m.sessionId !== sessionId) return;
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
-      if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+      if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
+      if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);
+      if (m.method === 'Network.loadingFailed' && !m.params.canceled) lost.push(`${m.params.errorText} ${asked.get(m.params.requestId) ?? ''}`);
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
@@ -209,8 +229,10 @@ export class Cdp {
       }
     };
     return {
+      context: browserContextId,
       errors,
       requests,
+      lost,
       evaluate,
       waitFor,
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
@@ -521,7 +543,9 @@ export const SCENARIOS = [
       await p.evaluate(`${mic}.click()`);
       await p.waitFor(`/Nice and steady/.test(${text('talk-said')})`, 'the spoken question to be answered');
       await p.waitFor(`/"spoke",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the answer to be said', 12000);
-      check(!(await p.evaluate(visible('talk-bar'))), 'an answer that is said is written too');
+      // headless Chrome refuses the voice (not-allowed): an answer nobody hears has to be there to read, and one that is said must not be
+      const unsaid = await p.evaluate(`/"unspoken",\\{"text":"Nice and steady/.test(localStorage.getItem('ride-coach:talk-log'))`);
+      check((await p.evaluate(visible('talk-bar'))) === unsaid, unsaid ? 'the voice failed and the answer is not written' : 'an answer that is said is written too');
       const call = await p.evaluate('claudeCalls.at(-1)');
       check(/did I go out too hard/.test(call.body.messages.at(-1).content) && /power \d+ W/.test(call.body.messages.at(-1).content), 'the question went without the ride numbers');
       check(!p.requests.some((u) => u.includes('anthropic.com')), 'a request reached Anthropic in mock mode');
@@ -652,7 +676,7 @@ export const SCENARIOS = [
       check((await p.evaluate('claudeCalls.length')) === 0, 'the first question cost a call');
       // no breath to talk: once it has been said its answers take its place in the strip, big enough to hit, and a tap is an answer (ADR 0054)
       await p.waitFor(`document.getElementById('talk-bar').dataset.strip === 'answers'`, 'the answers to come up by themselves', 15000);
-      check((await p.evaluate(text('talk-canned'))) === 'TrainerRoadNot now', 'the first question has no answers to tap');
+      check((await p.evaluate(text('talk-canned'))) === 'Where are you riding?TrainerRoadNot now', 'the first question has no answers to tap, or they stand without it');
       await new Promise((r) => setTimeout(r, 450)); // a second tap sooner is the same bouncy one
       const low = await p.evaluate(`Math.min(...[...document.querySelectorAll('#talk-canned button')].map((b) => b.getBoundingClientRect().height))`);
       check(low >= 64 && (await p.evaluate(`(b => b.height === 64 && b.bottom <= innerHeight)(document.getElementById('talk-bar').getBoundingClientRect())`)), `an answer is ${low}px high, or the strip grew or left the screen`);
@@ -895,6 +919,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  pausedScenario,
   labScenario,
   {
     name: 'discard a saved ride',
@@ -946,10 +971,14 @@ export const SCENARIOS = [
   },
   savedScenario,
   homeScenario,
+  homeCutScenario(serve),
   todayScenario,
   appsScenario,
   laptopScenario,
+  looksScenario,
+  liftsAcrossScenario,
   bigScreenScenario,
+  liftFrameScenario,
   liftMotionScenario,
   liftHandsScenario,
   liftReloadScenario,
@@ -966,7 +995,7 @@ export const SCENARIOS = [
   swapDemoScenario(serve),
   pauseNotesScenario(serve),
   sensorViewsScenario(serve),
-  fromLiveScenario(serve),
+  releaseShotsScenario, fromLiveScenario(serve),
 ];
 
 /**
@@ -976,17 +1005,32 @@ export const SCENARIOS = [
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
 /**
- * How long before one counts as hung. The longest (a whole lift, a whole ride, a new version by voice) took 99 to 180 s
- * on seven of GitHub's machines on Dec 24, by how fast the machine was, and over 200 on an eighth. The long ones start
- * first, and the gate stops them all at 330 s (deploy.yml), so this has to end sooner than that to say which one hung.
+ * The longest, a ride updated by voice, takes 118 to 193 s on GitHub, by which machine it gets (Dec 24: three runs on the slowest
+ * ones, where every neighbor was slow too, were cut off at 200 s). It runs beside the others, so the whole run is no longer; the
+ * gate itself gives them all 330 s.
  */
-const LONGEST_MS = 270000;
+const LONGEST_MS = 280000;
+
+/**
+ * What the live site is asked too: a check that opens the address it is given, and that no stand-in answers. The updates
+ * bring two builds and a server of their own (their `run` takes no address), a made-up Claude, intervals.icu or microphone
+ * says nothing about the live site that the local run hasn't, and a public page can't reach a home on this machine.
+ * @param {{name: string, here?: boolean, run: Function}} s
+ */
+export const liveToo = (s) => !s.here && s.run.length > 1 && !/\(mock\)/.test(s.name);
+/**
+ * The live site is asked one page at a time, and once more after a minute where it said 429, too many requests. Each page
+ * is some 150 files: six at a time ran into that every night from Dec 23, eleven paths in a row with nothing wrong, and
+ * two at a time on one machine in three. A 429 is GitHub's word about us, not about the app, so it is the only second try.
+ */
+const AT_ONCE_LIVE = 1;
+const LIVE_REST_MS = 60000;
 
 /**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
-export async function e2e({ url, only, device, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
+export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
@@ -995,12 +1039,14 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
   try {
-    const picked = scenarios.filter((s) => !only || s.name.includes(only));
+    const asked = scenarios.filter((s) => !only || s.name.includes(only));
+    const all = url ? asked.filter(liveToo) : asked;
+    const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
     const results = [];
-    const runOne = async ({ s, d, name }) => {
+    const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
       try {
@@ -1011,15 +1057,21 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
       } catch (err) {
-        return { name, device: d.id, ok: false, ms: Date.now() - ts, why: err.message, errors: p.errors.slice(0, 3) };
+        const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
+        // a page that waited for a file the server never gave says so, or it reads as a fault of the app's
+        const lost = p.lost.length ? `; ${p.lost.length} did not load, first ${p.lost[0]}` : '';
+        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${lost}`, errors: p.errors.slice(0, 3) };
+        console.log(`turned away, asked again in a minute: ${name}${lost}`);
       } finally {
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);
       }
+      await new Promise((r) => setTimeout(r, LIVE_REST_MS));
+      return runOne({ s, d, name }, true);
     };
-    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
-    return { ok: results.every((r) => r.ok), base: url ? base : 'local', devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
+    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
     await browser.stop();
@@ -1030,12 +1082,17 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device') });
+  if (opt('--shots')) {
+    process.env.SHOTS = opt('--shots');
+    mkdirSync(process.env.SHOTS, { recursive: true });
+  }
+  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
     process.exit(args.includes('--require') ? 1 : 0);
   }
   for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms${r.ok ? '' : `  ${r.why}`}`);
+  if (report.localOnly.length) console.log(`left to the local run, a stand-in answers them: ${report.localOnly.join('; ')}`);
   console.log(JSON.stringify(report));
   process.exit(report.ok ? 0 : 1);
 }

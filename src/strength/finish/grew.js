@@ -17,7 +17,7 @@ function tops(rows) {
   const by = new Map();
   for (const r of rows) for (const it of r.items) {
     if (it.light || !EXERCISES[it.ex]) continue;
-    const sets = r.log.filter((l) => l.kind === 'work' && l.ex === it.ex && l.reps >= (it.low ?? 1) && (noWeight(EXERCISES[it.ex]) || l.weight > 0));
+    const sets = r.log.filter((l) => l.kind === 'work' && l.ex === it.ex && !l.unsure && l.reps >= (it.low ?? 1) && (noWeight(EXERCISES[it.ex]) || l.weight > 0));
     const top = sets.toSorted((a, b) => (b.weight ?? 0) - (a.weight ?? 0) || b.reps - a.reps)[0];
     if (top) by.set(it.ex, { ex: it.ex, tries: [...(by.get(it.ex)?.tries ?? []), { weight: top.weight ?? 0, reps: top.reps }] });
   }

@@ -14,6 +14,7 @@ import { OUT_OF_SIGHT } from './out-of-sight.js';
 import { teachingFor } from './teaching/index.js';
 import { figureAt } from './count.js';
 import { EXERCISES } from './library.js';
+import { isSetup } from './card.js';
 import { moveFor } from './technique.js';
 
 const DAY_MS = 86400000;
@@ -45,14 +46,29 @@ export function stillsOf(ex) {
   return made.get(ex);
 }
 
-/** How far apart the feet are shows from the front only: from the side a ring on one shoe says nothing. */
-const FRONT_ONLY = /\b(width|apart)\b/;
-/** The stills that teach, at most three, in the order they come: what the coach also says, without the set-up and what this view can't show. */
-export const taughtIn = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null && !(FRONT_ONLY.test(s.say) && s.on.includes('foot') && moveFor(ex)?.cards.start.view !== 'front')).slice(0, 3);
+/** What teaches a lift on the moving figure: at most three short steps in the order they come, the same the coach has, the breath one of them (teaching/index.js `taught`). */
+export const taughtIn = (ex) => (teachingFor(ex)?.taught ?? []).map(({ at, say, role }) => ({ at, say, role, on: [partIn(say)].filter(Boolean) }));
 /** The lift in up to three short steps. @returns {string[]} */
-export const stepsOf = (ex) => (stillsOf(ex) ?? []).filter((s) => s.role !== null).slice(0, 3).map((s) => s.say);
-/** Which of those is being shown, for the film's step (film.js); -1: none of them. Where the feet go is written, and never lit from the side. */
+export const stepsOf = (ex) => taughtIn(ex).map((s) => s.say);
+/** Which of those is being shown, for the film's step (film.js); -1: none of them. */
 export const stepLit = (ex, k) => stepsOf(ex).indexOf(taughtIn(ex)[k]?.say);
+/** Which of these steps says how far the rep goes, the one the coach doesn't say while they set up: it stays up once the lesson has played and the lift waits for them. The first, where none does; -1: no steps. */
+export const farStep = (ex, steps) => (steps.length ? Math.max(0, steps.indexOf(taughtIn(ex).find((s) => s.at === 'far')?.say)) : -1);
+
+/**
+ * The three short steps as a list to read before a lift, all of them at once. Where the camera has a lesson of its own (../lifter3d/tour.js) its
+ * steps are the ones shown on him, so they are on the list in its words; it has two at most, and the third is the one that matters most of those
+ * it leaves out, the breath only when nothing else is left. Set up first, the rest after.
+ * @param {string} ex @param {string[]|null} [shown] every step the camera's lesson can show @returns {string[]}
+ */
+export function threeOf(ex, shown = null) {
+  if (!shown) return stepsOf(ex);
+  const t = teachingFor(ex);
+  const left = (t?.taught ?? []).filter((s) => !shown.includes(s.say));
+  const third = left.find((s) => s.say === t.first.say) ?? left.find((s) => s.role !== 'breath') ?? left[0];
+  if (!third || shown.length >= 3) return shown.slice(0, 3);
+  return isSetup(third.at) || third.at === 'start' ? [third.say, ...shown] : [...shown, third.say];
+}
 
 /** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
 function daysOf(ex, sessions) {
@@ -98,14 +114,15 @@ export const atOwnPace = (steps, sessions, now) => {
 };
 
 /**
- * The one guideline for a set, on the screen and in the coach's mouth: the most important first (a safety one wins), then a
- * different one each set while it is new, and each day after that. '' once they know it; null for a lift with none written.
+ * The one guideline for a set, on the screen and in the coach's mouth: the most important first (a safety one wins), then
+ * another of the three each set while it is new, and each day after that. '' once they know it; null for a lift with none written.
  * @param {{ex: string, set: number}} step @param {{level: number, turn: number}} t @returns {string|null}
  */
 export function cueFor({ ex, set }, { level, turn, hidden = false }) {
   const t = teachingFor(ex);
   if (!t) return null;
-  const all = [t.first, ...t.cues.filter((c) => c !== t.first)];
+  const rest = t.taught.filter((c) => c.role !== t.first.role);
+  const all = [t.first, ...rest.filter((c) => c !== t.breath), t.breath]; // the breath last: how it is done comes before it
   return level === 3 || hidden ? '' : all[(level === 1 ? set - 1 : turn) % all.length].say;
 }
 

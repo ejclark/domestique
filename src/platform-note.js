@@ -9,13 +9,14 @@
 
 /**
  * What to show, most important first.
- * @param {{voice: string|null, wake: string|null, sensors?: ('power'|'hr')[]|null, riding: boolean}} s
- *   voice and wake are 'ok', 'failed', 'unsupported' or null (not tried yet); sensors: the ones a resumed ride
+ * @param {{voice: string|null, wake: string|null, room?: 'full'|null, sensors?: ('power'|'hr')[]|null, riding: boolean}} s
+ *   room: 'full' while the ride can't be written down (ride-log.js save); voice and wake are 'ok', 'failed', 'unsupported' or null (not tried yet); sensors: the ones a resumed ride
  *   had before the page closed and has not heard from since (ride-place.js missingSensors)
  * @returns {{key: string, text: string, action: 'voice'|'wake'|'power'|'hr'|null}[]}
  */
-export function platformNotes({ voice, wake, sensors = null, riding }) {
+export function platformNotes({ voice, wake, room = null, sensors = null, riding }) {
   const notes = [];
+  if (riding && room === 'full') notes.push({ key: 'room', text: 'Phone is out of room: keep this page open until you save', action: null });
   for (const kind of riding ? sensors ?? [] : []) notes.push({ key: kind, text: `${kind === 'hr' ? 'Heart rate strap' : 'Power pedals'}: tap to connect`, action: kind });
   if (voice === 'failed') notes.push({ key: 'voice', text: 'Voice is off: tap to retry', action: 'voice' });
   if (voice === 'unsupported') notes.push({ key: 'voice', text: 'No voice in this browser: watch the screen', action: null });
@@ -62,9 +63,9 @@ export function paintPlatformNotes(notes, onTap) {
  * @param {{isRiding: () => boolean, onTap: (action: 'voice'|'wake'|'power'|'hr') => void}} o
  */
 export function platformHealth({ isRiding, onTap }) {
-  const state = { voice: null, wake: null, sensors: null };
+  const state = { voice: null, wake: null, room: null, sensors: null };
   return {
-    /** @param {'voice'|'wake'|'sensors'} key @param {string|string[]|null} h */
+    /** @param {'voice'|'wake'|'room'|'sensors'} key @param {string|string[]|null} h */
     set(key, h) {
       state[key] = h;
       paintPlatformNotes(platformNotes({ ...state, riding: isRiding() }), onTap);

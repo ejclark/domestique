@@ -1,13 +1,13 @@
 /**
  * The end of a workout on the page: the climb, "How hard was it, 1 to 10?" and the way on. The workout is saved before any of it
  * shows, and the way on is the same button with or without an answer. By tap here, by voice through the coach (buddy.js), and
- * both write the same answer. The answers stay on this phone (body-log.js).
+ * both write the same answer. A set that ended too soon and never got its count is asked about first ("Bench press, set 1: 10?"). The answers stay on this phone (body-log.js).
  */
-import { HARD, keepFull, rateHard, readBody } from '../body-log.js';
-import { workoutSvg } from '../body-map.js';
+import { HARD, rateHard } from '../body-log.js';
 import { finishView, nextWorkout } from './view.js';
 import { climbSvg } from './scene.js';
-import { ASK_LINE, twoHard } from './hard.js';
+import { likely } from '../buddy-asks.js';
+import { sayThis } from '../ask-ui.js';
 
 /** Later than this after the last set the answer is a guess (our own rule). */
 export const FRESH_MS = 30 * 60000;
@@ -22,8 +22,10 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-/** Until the 3D lifter grows with him: the app's own figure, plain. */
-const figure = () => workoutSvg({ legs: 1 }).replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true"');
+/** The question over the bars, which carry their own numbers; out loud it says "1 to 10" (hard.js ASK_LINE). */
+const TITLE = 'How hard was it?';
+/** The start screen's own lifter (day-body/), so there is one body in the app. */
+const figure = () => new URL('../day-body/front.webp', import.meta.url).href;
 
 /**
  * @param {{storage: Storage, rows: ReturnType<typeof import('../../saved.js').records>, store: import('../store.js').StrengthStore,
@@ -31,7 +33,6 @@ const figure = () => workoutSvg({ legs: 1 }).replace(/role="img" aria-label="[^"
  */
 export function wireFinish({ storage, rows, store, hosts }) {
   let shown = null, frame = 0;
-  const two = () => twoHard(readBody(storage), store.sessions, Date.now());
 
   /** The drawing in both its shapes; the page's width says which one is seen. */
   function draw(d, t) {
@@ -51,26 +52,20 @@ export function wireFinish({ storage, rows, store, hosts }) {
     step();
   }
 
-  /** The answer, from a tap or from the coach. @returns {{kept: boolean, two: boolean}} two: that makes two very hard ones in a row */
+  /** The answer, from a tap or from the coach. @returns {{kept: boolean}} */
   function rate(n) {
-    if (!shown?.asks) return { kept: false, two: false };
+    if (!shown?.asks) return { kept: false };
     const kept = rateHard(storage, shown.at, n);
     if (kept) shown.n = n;
     drawHard(kept ? '' : 'Not saved: this device has no room for it.');
-    return { kept, two: kept && Boolean(two()) };
-  }
-  /** Keep the next one full, or make it shorter after all. */
-  function full(on = true) {
-    const hard = two();
-    if (hard) keepFull(storage, on ? hard.at : null);
-    drawHard();
+    return { kept };
   }
 
   function drawHard(fault = '') {
     const { hard } = hosts;
     hard.hidden = !shown?.asks;
     if (hard.hidden) return void hard.replaceChildren();
-    const { n } = shown, pair = n ? two() : null;
+    const { n } = shown;
     const bars = el('div', { className: 'st-hard-row' }, ...HARD.steps.map((v) => {
       const b = el('button', { type: 'button', ariaLabel: `${v} of 10${v === 1 ? `, ${HARD.low}` : v === 10 ? `, ${HARD.high}` : ''}` }, el('i'), el('span', { textContent: String(v) }));
       b.setAttribute('aria-pressed', String(v === n));
@@ -79,37 +74,79 @@ export function wireFinish({ storage, rows, store, hosts }) {
       b.addEventListener('click', () => { if (Date.now() - shown.since >= SETTLE_MS) rate(v === shown.n ? null : v); });
       return b;
     }));
-    const said = el('p', { className: 'st-hard-said', textContent: fault || (pair ? (pair.full ? 'All your sets in the next workout.' : 'Two very hard in a row, so your next workout is one set less of each lift.') : n ? STAYS : '') });
+    const said = el('p', { className: 'st-hard-said', textContent: fault || (n ? STAYS : '') });
     said.setAttribute('role', 'status');
-    if (pair) said.append(Object.assign(el('button', { type: 'button', className: 'st-link', textContent: pair.full ? 'One set less' : 'Keep all sets' }), { onclick: () => full(!pair.full) }));
-    hard.replaceChildren(el('h2', { textContent: ASK_LINE }), bars, said);
+    hard.replaceChildren(el('h2', { textContent: TITLE }), bars, said);
+  }
+
+  /** The first set nobody has spoken for. @returns {{i: number, lift: string, set: number, reps: number, near: boolean}|null} */
+  const openSet = () => shown?.sets[0] ?? null;
+
+  /** How many it was, from a tap or from the coach. @returns {boolean} false: it couldn't be saved */
+  function fixSet(i, reps) {
+    const mine = shown, done = mine?.fix(i, reps);
+    if (!done) return drawOpen('Not saved: this device has no room for it.'), false;
+    Object.assign(mine, { sets: mine.sets.filter((s) => s.i !== i), list: null, since: Date.now() });
+    drawOpen();
+    if (done.row) Promise.resolve(done.saved).catch(() => {}).then(() => drawClimb({ ...mine.w, row: done.row }, mine, (d) => { cancelAnimationFrame(frame); draw(d); }));
+    return true;
+  }
+
+  function drawOpen(fault = '') {
+    const { open } = hosts, set = openSet();
+    open.hidden = !set;
+    if (!set) return void open.replaceChildren();
+    const { near, reps } = set, more = shown.sets.length - 1; // near: the number is what the count had got to, not the plan's
+    const list = shown.list ?? (near ? likely(reps) : likely(reps, true));
+    const tap = (text, go, word = true) => {
+      const b = el('button', { type: 'button', textContent: text });
+      b.dataset.word = String(word);
+      b.addEventListener('click', () => { if (Date.now() - shown.since >= SETTLE_MS) go(); });
+      return b;
+    };
+    const move = (to) => () => { Object.assign(shown, { list: to, since: Date.now() }); drawOpen(); };
+    open.replaceChildren(
+      el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} rep${reps === 1 ? '' : 's'}?` }),
+      el('p', { className: 'st-open-say', textContent: fault || [!shown.hears ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`]), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
+      el('div', { className: 'st-open-row' },
+        ...(list[0] > 1 ? [tap('Fewer', move(likely(list[0], true)))] : []),
+        ...list.map((n) => tap(String(n), () => fixSet(set.i, n), false)),
+        list.includes(reps) || near || shown.list ? tap('More', move(likely(list.at(-1) + 2))) : tap(`All ${reps}`, () => fixSet(set.i, reps))));
+  }
+
+  async function drawClimb(w, mine, paint) {
+    const all = await rows?.all().catch(() => null) ?? [];
+    if (shown !== mine) return; // they have moved on
+    const list = !w.row ? all : all.some((r) => r.at === w.at) ? all.map((r) => (r.at === w.at ? { ...r, ...w.row } : r)) : [...all, w.row]; // a device that keeps no rows still shows this one
+    const d = finishView(list, { name: w.name, plan: { ...store.data, sessions: store.sessions }, now: Date.now(), body: { then: figure(), now: figure() } });
+    if (!d || (d.view.first && store.sessions.length > 1)) return; // a device that keeps no sets can't call this day one
+    hosts.climb.hidden = false;
+    paint(d);
   }
 
   return {
-    rate, full,
-    /** Are the last two hard, and does the next one have a set less? For the start page and the coach. */
-    two,
+    rate,
+    openSet,
+    fixSet,
+    /** Is it answered, by voice or by tap, or is the page that asks it gone? */
+    rated: () => !shown?.asks || Boolean(shown.n),
     /**
-     * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>}|null} w the workout just ended; null: a made-up one, or nothing done
+     * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>, sets?: object[], fix?: Function, hears?: boolean}|null} w the workout just ended; null: a made-up one, or nothing done.
+     *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; hears: somebody listens, so it can be said
      */
     async show(w) {
-      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now() };
+      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, hears: Boolean(w.hears), list: null, w };
       const mine = shown, { climb, next } = hosts;
       climb.hidden = true;
       climb.innerHTML = '';
+      drawOpen();
       drawHard();
       next.textContent = '';
       if (!w) return;
       const now = Date.now(), up = nextWorkout({ ...store.data, sessions: store.sessions }, now);
       next.replaceChildren(el('small', { textContent: up.day === 'Next' ? up.day : `Next, ${up.day.toLowerCase().replace(/^(mon|tues|wednes|thurs|fri|satur|sun)/, (d) => d[0].toUpperCase() + d.slice(1))}` }), el('b', { textContent: up.focus }));
       await w.saved?.catch?.(() => {});
-      const all = await rows?.all().catch(() => null) ?? [];
-      if (shown !== mine) return; // they have moved on
-      const list = all.some((r) => r.at === w.at) || !w.row ? all : [...all, w.row]; // a device that keeps no rows still shows this one
-      const d = finishView(list, { name: w.name, plan: { ...store.data, sessions: store.sessions }, now, body: { then: figure(), now: figure() } });
-      if (!d || (d.view.first && store.sessions.length > 1)) return; // a device that keeps no sets can't call this day one
-      climb.hidden = false;
-      play(d);
+      await drawClimb(w, mine, play);
     },
     hide() { shown = null; },
   };

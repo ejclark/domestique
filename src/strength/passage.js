@@ -28,6 +28,9 @@ const UP_STEP = 0.7;
 const UP_MOST = 3.2;
 const WALK_SEC = 1.4;
 const TURN_SEC = 0.5;
+/** Air around the lifter, in the drawing's units, and how long before and after a part would stick out the picture makes room for it, seconds. */
+const AIR = 4;
+const ROOM_SEC = 0.4;
 /** From standing to where a way in begins, or back, when that is not upright. */
 const SETTLE_SEC = 0.4;
 /** A turn, as they face us halfway: how narrow the side view gets, and the front one, where one becomes the other. */
@@ -164,6 +167,33 @@ const mixed = (p, q, u) => Object.fromEntries(Object.entries(p).map(([k, v]) => 
 const map1 = (w) => (p) => [w.dx + p[0] * w.k, FLOOR + (p[1] - FLOOR) * w.k];
 const deep = (j, f) => Object.fromEntries(Object.entries(j).map(([k, v]) => [k, Array.isArray(v) && typeof v[0] === 'number' ? f(v) : v && typeof v === 'object' && !Array.isArray(v) ? deep(v, f) : v]));
 
+const points = (j) => Object.values(j).flatMap((v) => (Array.isArray(v) && typeof v[0] === 'number' ? [v] : v && typeof v === 'object' && !Array.isArray(v) ? points(v) : []));
+
+/**
+ * The picture as it was aimed, with room for the lifter at every moment: a foot that swings out on the way up is never cut off.
+ * What each side lacks is the most of the moments around it, evened out over the same time, so the picture widens before the foot
+ * gets there and nobody sees it move. @param {(t: number) => number[]} aim @param {(t: number) => object} lifter the joints
+ */
+function roomFor(sec, aim, lifter) {
+  const FPS = 20, near = Math.round(ROOM_SEC * FPS), n = Math.ceil(sec * FPS) + 1;
+  const lacks = Array.from({ length: n }, (_, i) => {
+    const t = Math.min(i / FPS, sec);
+    const [x, y, w, h] = aim(t), ps = points(lifter(t));
+    const [xs, ys] = [ps.map((p) => p[0]), ps.map((p) => p[1])];
+    return [x - Math.min(...xs), y - Math.min(...ys), Math.max(...xs) - x - w, Math.max(...ys) - y - h].map((v) => Math.max(v + AIR, 0));
+  });
+  const around = (list, i, f) => list[0].map((_, side) => f(Array.from({ length: near * 2 + 1 }, (_, k) => list[Math.min(Math.max(i + k - near, 0), n - 1)][side])));
+  const most = lacks.map((_, i) => around(lacks, i, (l) => Math.max(...l)));
+  const even = most.map((_, i) => around(most, i, (l) => l.reduce((a, v) => a + v, 0) / l.length));
+  return (t) => {
+    const i = Math.min(clamp(t / sec) * sec * FPS, n - 1), k = Math.floor(i);
+    const ends = Math.min(clamp((sec - t) / ROOM_SEC), clamp(t / ROOM_SEC)); // the pictures before and after have their own
+    const [l, u, r, d] = even[k].map((v, side) => lerp(v, even[Math.min(k + 1, n - 1)][side], i - k) * ends);
+    const [x, y, w, h] = aim(t);
+    return [x - l, y - u, w + l + r, h + u + d];
+  };
+}
+
 /** @param {number} [down] steps of getting up already done when it begins: sitting up after a press (put-down.js) */
 export function passage(from, to, down = 0) {
   const [a, b] = [moveFor(from), moveFor(to)];
@@ -185,7 +215,7 @@ export function passage(from, to, down = 0) {
   const shifted = ([x, ...r]) => [x + off, ...r];
   const repB = B.lead ? boxB : repBox(b).split(' ').map(Number);
   const mix = (p, q, u) => p.map((v, k) => lerp(v, q[k], u));
-  const box = (t) => (t < t2 ? shifted(mix(rep, boxA, ease((t - t1 * 0.5) / (t2 - t1 * 0.5)))) : t < t3 ? mix(shifted(boxA), boxB, ease((t - t2) / WALK_SEC)) : mix(boxB, repB, ease((t - t4) / (inSec || 1))));
+  const aim = (t) => (t < t2 ? shifted(mix(rep, boxA, ease((t - t1 * 0.5) / (t2 - t1 * 0.5)))) : t < t3 ? mix(shifted(boxA), boxB, ease((t - t2) / WALK_SEC)) : mix(boxB, repB, ease((t - t4) / (inSec || 1))));
   const upAt = (t) => left * (1 - glide(clamp((t - t1) / up), left));
   const inAt = (t) => glide(clamp((t - t4) / (inSec || 1)), B.n) * B.n;
   /** Everyone's place in the next picture. @returns {{move: object, pose: object, dx: number, k: number, wide: number, c: number}} */
@@ -203,17 +233,20 @@ export function passage(from, to, down = 0) {
     if (t < t4) return { move: b, pose: tween(moved(stand(0, B.face), to0.legs.near.ankle[0]), to0, (t - tt) / off1), dx: 0, wide: 1 };
     return { move: b, pose: B.pose(inAt(t)), dx: 0, wide: 1 };
   };
+  const lifter = (t) => {
+    const w = who(t);
+    const map = w.move ? (p) => add(toCard(w.move, p), [w.dx, 0]) : (p) => [w.dx + p[0] * w.k * w.wide, FLOOR + (p[1] - FLOOR) * w.k];
+    if (w.round != null) return mixed(deep(joints(walk(1, A.face)), map1(w)), deep(joints(walk(0, B.face)), map1(w)), w.round); // each part swings round to its other side
+    return deep(joints(w.pose), map);
+  };
+  let room = null;
+  const box = (t) => { room ??= roomFor(sec, aim, lifter); return room(t); };
   const g = (prims, { dx = 0, o = 1, more = '', by = false } = {}) => (o <= 0 ? '' : `<g${by ? ' class="st-goes-by"' : ''}${dx || more ? ` transform="translate(${dx.toFixed(2)})${more}"` : ''}${o < 1 ? ` opacity="${o.toFixed(2)}"` : ''}>${prims.map(toSvg).join('')}</g>`);
   const floor = { k: 'line', pts: [[Math.min(6, off + 6), FLOOR], [Math.max(PIC - 6, off + PIC - 6), FLOOR]], w: 1.5, c: 'rule' };
   const small = (k) => ({ id: '', scale: k });
   return {
     sec, over: Math.min(OVER_SEC, t2), lead: B.lead, box: (t) => box(t),
-    joints(t) {
-      const w = who(t);
-      const map = w.move ? (p) => add(toCard(w.move, p), [w.dx, 0]) : (p) => [w.dx + p[0] * w.k * w.wide, FLOOR + (p[1] - FLOOR) * w.k];
-      if (w.round != null) return mixed(deep(joints(walk(1, A.face)), map1(w)), deep(joints(walk(0, B.face)), map1(w)), w.round); // each part swings round to its other side
-      return deep(joints(w.pose), map);
-    },
+    joints: lifter,
     svg(t) {
       const w = who(t);
       const past = t < t2 ? 0 : clamp((t - t2) / WALK_SEC);

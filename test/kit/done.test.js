@@ -126,5 +126,11 @@ test('Q: Three commits in one push: is the first one asked about too? The questi
     assert.equal(baseOf(tip.slice(0, 7), dir), start);
     assert.equal(pushed(tip, undefined, dir) ? pushed(tip, baseOf(tip, dir), dir).lines : null, 202);
     assert.equal(baseOf('1234567', dir), '1234567~1', 'a push this clone did not make: the commit before');
+    // a branch that took main in (ADR 0048): its own two lines, never the 97 main brought
+    const own = (n) => { writeFileSync(join(dir, 'b.html'), 'y\n'.repeat(n)); g('add', '-A'); g('commit', '-qm', `own ${n}`); };
+    g('checkout', '-qb', 'work'); own(2);
+    g('checkout', '-q', '--detach', tip); const main = commit(300); g('update-ref', 'refs/remotes/origin/main', main);
+    g('checkout', '-q', 'work'); g('merge', '-q', '--no-edit', main); const head = g('rev-parse', 'HEAD');
+    assert.equal(pushed(head, baseOf(head, dir), dir).lines, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

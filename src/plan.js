@@ -223,6 +223,7 @@ export function bandOf(step, mode, anchor) {
 /** "Interval 2 of 5", "Rest", "Warm-up". @param {Step} step @param {number} reps */
 export function stepName(step, reps) {
   if (step.label) return step.label;
+  if (step.kind === 'work' && reps === 1) return 'Interval'; // "Interval 1 of 1" counts nothing
   return step.kind === 'work' ? `Interval ${step.rep} of ${reps}` : TARGETS[step.kind].name;
 }
 

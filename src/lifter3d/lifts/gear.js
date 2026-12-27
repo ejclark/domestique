@@ -62,7 +62,7 @@ const MAKE = {
       peg.userData.set([q[0], q[1], -0.13], [q[0], q[1], 0.13], 0.012); weights.forEach((w, i) => { const o = i ? 1 : -1; w.userData.set([q[0], q[1], o * gap], [q[0], q[1], o * (gap + plates)], 0.1); });
     } };
   },
-  wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.5 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
+  wall: ({ x, z = 0 }) => { const g = new T.Group(), m = solid(new T.BoxGeometry(0.05, 2.1, 1.5), paint(0x232f4c, 0.95, 0, { transparent: true, opacity: 0.85 })); m.castShadow = false; m.position.set(x + (x < 0 ? -0.025 : 0.025), 1.05, z); g.add(m); return { g }; },
   slope: ({ from, to, wide = 0.58, thick = 0.06, post: px }) => {
     const g = new T.Group(), foam = paint(0x1d2740, 0.8), steel = paint(COLOR.steel, 0.38, 0.75), A = [...from, 0], B = [...to, 0], d = unit(sub(B, A)), up = [d[1], -d[0], 0], n = up[1] < 0 ? mul(up, -1) : up, long = len(sub(B, A));
     const at = (u, v, z) => add(add(A, mul(d, u)), add(mul(n, v), [0, 0, z])), r = thick / 2, slab = solid(new T.BoxGeometry(long - 2 * r, thick, wide - 2 * r), foam), m = at(long / 2, -r, 0), board = solid(new T.BoxGeometry(long * 0.8, 0.012, wide * 0.8), steel), b = at(long / 2, -thick - 0.004, 0);

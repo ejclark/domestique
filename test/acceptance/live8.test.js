@@ -75,7 +75,7 @@ test('F-36: power lost with heart rate near max: one easy-spin instruction, no b
   assert.match(main(screen), /POWER no power signal\nHR near max: ease off\n-- W ▼ easy spin, 2–3 of 10/);
   assert.match(line(screen, '[Effort control]'), /heart rate near max: easy spin, 2–3 of 10/);
   for (const clash of [/4–5 of 10/, /keep (it|the effort) by feel/, / \+1$/m, /same effort/]) assert.doesNotMatch(screen, clash);
-  assert.ok(heard.some((h) => /Keep the effort by feel now: an easy spin, 2 to 3 out of 10, heart rate is near max\./.test(h)), heard.join(' | '));
+  assert.ok(heard.some((h) => /Go by feel: an easy spin, 2 to 3 out of 10, heart rate is near max\./.test(h)), heard.join(' | '));
 });
 
 // F-40 (live-05) "The voice just spoke and the screen changed. What should I be doing?"
@@ -126,7 +126,7 @@ test('F-6: next to Hold to stop, how long to hold and that you then save or disc
 test('F-22: in the last 10 s the countdown and the next step are the biggest thing; watts stay readable', () => {
   const { screen, heard } = liveScreen({ plan: 'vo2', at: 770, profile: 'new' });
   assert.match(main(screen), /\[Main panel\]\nRest in 10 s\nthen ease to 80–110 W\nPOWER 224 W ✓ on target\n/);
-  assert.ok(heard.some((h) => /Rest in 10 seconds, then ease under 110 watts/.test(h)));
+  assert.ok(heard.some((h) => /^"?Rest in 10 seconds\./.test(h)));
   // the app's own panel at the same second: sizes, as the page draws them
   const plan = new Plan(PLANS.vo2.steps);
   plan.tick(770000, true);

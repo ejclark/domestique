@@ -1,16 +1,19 @@
 /**
- * Every screen of a workout, looked at the way the lifter sees it (ADR 0077): at most a dozen words on a set or a rest, and
+ * Every screen of a workout, looked at the way the lifter sees it (ADR 0077): at most 13 words on a set or a rest and one line under it, and
  * nothing cut off or closer to one edge than the other, at every window size, for a lift that is new and one they know.
  * Written after a "Ready?" ran off the right edge of one screen the old check never opened: this one opens each kind.
  */
 import { worldSource } from '../rehearse/world.js';
 
-/** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, and the three steps. */
-export const MOST_WORDS = 12;
-/** A set is just the lift: no word at all, but for the change of side. In a rest only: the next lift in at most three points, one at a time, each this short. */
+/** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), the one line at the foot of a rest, and how to hold the weight, which was that line until the three steps took its place. */
+export const MOST_WORDS = 13;
+/** A set is just the lift: on a laptop or a TV its name, weight, reps and one quiet cue stand where the rest had them (lift-frame.css, his own pick on Dec 26); and which set it is, its number, last time's on the bar and one line under the floor (live-ui.js captionFor), this long at most. In a rest only: the next lift in at most three points, all at once before a new lift, each this short. */
 export const STEP_WORDS = 5;
 /** A lesson's line (src/strength/lesson/) takes the steps' place the first time a lift is done: one at a time, no longer than its own test allows (test/strength/lesson.test.js). */
 export const LESSON_WORDS = 10;
+export const SAY_WORDS = 9;
+/** The line at the foot of a rest: read in one look, a question with what to say back included. */
+export const FOOT_WORDS = 16;
 /** The two edges may differ by this, px of the window. */
 const EVEN = 12;
 
@@ -22,7 +25,7 @@ export const LOOK = `(() => {
   const seen = (e) => e.getClientRects().length > 0 && !off(e);
   const texts = []; const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('[hidden]') && seen(n.parentElement)) texts.push(n);
-  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #load-pick, #can-say, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
+  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #ask-box, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target, #exercise, #set-what, #set-cue, .st-bar)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
   /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
   const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
   const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
@@ -32,18 +35,26 @@ export const LOOK = `(() => {
   const across = boxes.filter(([, , e]) => !e.closest('#demo-fig')).map(([, b]) => b).concat([...live.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1));
   /** Something else lies over it: a word nobody can read. */
   const under = texts.filter((n) => !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e || e.contains(n) || n.parentElement.contains(e)) return false; for (let x = e; x && !x.contains(n); x = x.parentElement) if (!/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(x).backgroundColor)) return true; return false; }).map((n) => n.textContent.trim());
+  /** Two lines of words in one place: neither can be read. A big number's box is taller than the number, so half of the taller one has to be covered. */
+  const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
+  const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
   const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
+  /** The step at the foot and on the list at once: the same words twice. */
+  const foots = plain.filter(([n]) => n.parentElement.closest('#foot')).map(([n]) => n.textContent.trim());
+  for (const [n] of plain) if (n.parentElement.closest('#steps') && foots.includes(n.textContent.trim())) twice.push('twice: ' + n.textContent.trim());
   const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
   /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
   const lesson = Boolean(document.querySelector('#steps').dataset.tone);
-  const most = lesson ? 4 : 1;
+  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : 1; // left of the lifter they have a column
   const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
   /** Letters over the figure. Its box is a square; the ink in it is what counts. */
   const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
-  const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #steps, #talk, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
-  /** A question over the moment has its answers beside it. "How many more?" is said, and only read while the microphone works. */
-  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask-box, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
-  return { under, onto, lines, lit, steps, lesson, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+  const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #foot, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
+  /** The one line at the foot of a rest; an answer they asked for may be as long as it is. */
+  const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
+  /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
+  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
+  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -51,13 +62,17 @@ const SIZES = [desk(1000, 700), desk(1280, 744), desk(1512, 860), desk(1920, 120
 
 /** What is wrong with a look, in words; [] when nothing is. */
 export const faults = (v) => [
+  ...(v.asked.length > MOST_WORDS ? [`the coach's question is ${v.asked.length} words: ${v.asked.join(' ')}`] : []), // it has the figure's place, so it is counted by itself
   ...(/^(set|rest)/.test(v.screen) && v.words.length > MOST_WORDS ? [`${v.words.length} words: ${v.words.join(' ')}`] : []),
-  ...(v.screen.startsWith('set') && !/switch/.test(v.screen) && !(/finished/.test(v.screen) && /press/i.test(v.lift)) && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
+  ...(v.screen.startsWith('set') && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
+  ...((v.say ?? '').split(' ').length > SAY_WORDS ? [`a long line in a set: ${v.say}`] : []),
   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > (v.lesson ? LESSON_WORDS : STEP_WORDS)) ? [`steps: ${v.steps.join(', ')}`] : []),
-  ...(v.buttons.length && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
+  ...(v.buttons.length && !v.options && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
   ...(v.lit > 1 ? [`${v.lit} steps lit at once`] : []),
   ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
   ...(v.onto.length ? [`over the lifter: ${v.onto.join(', ')}`] : []),
+  ...((v.foot ?? '').split(' ').length > FOOT_WORDS ? [`a long line: ${v.foot}`] : []),
+  ...(v.twice?.length ? [`on top of each other: ${v.twice.slice(0, 3).join('; ')}`] : []),
   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
   ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
@@ -109,6 +124,9 @@ const walk = (name, store) => ({
         await once(`rest ${s.now}`, 'a rest');
         if (!looked.has('options')) {
           for (const [id, words] of [['options', 'options'], ['set-was', 'fix last set']]) { await press(id, words); await once(id, id === 'options' ? 'its options' : 'putting a set right'); }
+          if (store && await p.evaluate(`document.getElementById('rir-row').children.length === 0`)) { // over too soon, so pressing it asks how many first; answered, the next press opens the numbers
+            await p.evaluate(`document.querySelector('#ask-box button').click()`); await run(1200); await press('set-was', '');
+          }
           if (store) await p.evaluate(`document.getElementById('rir-row').children[2].click()`); else { await say('two left'); await run(3000); }
         }
         if (s.held === 'true') { await once(`held ${s.now}`, 'waiting for them'); await say('ready'); await run(1200); } else await run(6000);
@@ -146,8 +164,10 @@ export const liftHandsScenario = {
       for (const screen of ['set', 'rest']) {
         if (screen === 'set') await intoSet(); else await say('done');
         must(await is(screen), `not in a ${screen}`);
+        for (let k = 0; k < 4 && await p.evaluate(`Boolean(document.querySelector('#ask-box[data-kind="coach"]:not([hidden])'))`); k += 1) await say('yes'); // a question has its answers to tap (buddy-asks.js), and is gone once it is answered
+        // a rest has its line of text under the floor, so the lifter is a little smaller there: never by more than this
         const size = await p.evaluate(`document.querySelector('#demo-fig svg').getBoundingClientRect().height`);
-        if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < 2, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest`);
+        if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < inSet * 0.15, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest`);
         const none = await look();
         must(!none.buttons.length, `${screen}: ${none.buttons.join(', ')} drawn while it listens`);
         const before = await place();
@@ -157,7 +177,8 @@ export const liftHandsScenario = {
         must(near.buttons.includes(screen === 'set' ? 'done' : 'skip') && near.buttons.includes('finish'), `${screen}: a touch brings back only ${near.buttons.join(', ')}`);
         must(await place() === before, `${screen}: the picture moved when the buttons came back`);
         const sizes = await p.evaluate(`[...document.querySelectorAll('#rest-ctl button')].filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)].join('x'); })`);
-        must(new Set(sizes).size === 1, `${screen}: buttons of different sizes: ${sizes.join(' ')}`);
+        const wide = sizes.map((s) => Number(s.split('x')[0])), least = Math.min(...wide);
+        must(new Set(sizes.map((s) => s.split('x')[1])).size === 1 && wide.every((w) => w === least || w > 2 * least), `${screen}: buttons of different sizes: ${sizes.join(' ')}`); // one of them may have a row to itself
         await run(7000);
         must(!(await look()).buttons.length, `${screen}: they stay after the touch`);
         await say('options');
@@ -212,7 +233,7 @@ export const liftReloadScenario = {
     await p.evaluate(`sessionStorage.setItem('mic', 'prompt')`);
     await load();
     const waits = await at();
-    must(waits.open && !waits.live && /Resume/.test(waits.words) && /microphone/.test(waits.words), `without the microphone it should wait for Resume, and say so: ${JSON.stringify(waits)}`);
+    must(waits.open && !waits.live && /Carry on/.test(waits.words) && /microphone/.test(waits.words), `without the microphone it should wait for a tap, and say so: ${JSON.stringify(waits)}`);
     // another tab: never two coaches at once
     await p.evaluate(`sessionStorage.clear()`);
     await load();

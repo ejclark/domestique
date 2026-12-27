@@ -9,10 +9,11 @@ export default {
   bench: null, kg: 9, muscles: ['calves'],
   gear: [{ kind: 'bell', hand: 'L' }, { kind: 'plate', at: plateAt(0.03) }, { kind: 'wall', x: WALL }, { kind: 'toes', height: PLATE.top }],
   work: (s, k) => clamp(0.45 + 0.55 * k),
-  pose(k, { push, breath }) {
+  wrong: 'His knee bends to push him up.',
+  pose(k, { push, breath, wrong = 0 }) {
     // he leans a touch into the toes at the bottom and comes tall as he rises; the ribs give to the push and fill again while he waits
     const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k), { roll: mix(2.6, 0.8, k) }), chest = facing(mix(-3.9, -2, k) + 1.2 * push - 1.6 * out, { twist: 2 * push });
-    const { leg, hips } = calfLeg('L', k, pelvis, { out: OUT, hipX: HIP, hipsZ: -0.01 });
+    const { leg, hips } = calfLeg('L', k, pelvis, { out: OUT, hipX: HIP, hipsZ: -0.01, knee: 8 + 40 * wrong });
     // the free foot tucked behind the working ankle, carried up with him and a little late
     const free = { ankle: add(hips, [0.19 + 0.012 * k, -0.63 + 0.014 * k - 0.012 * push, -0.035]), pole: way('R', 1, -0.15, 0.12), foot: planted('R', 4, 62 - 4 * k) };
     return { hips, pelvis, chest, head: facing(-2.5 * out - 1.5 * (1 - k)), blades: { back: 3 - 1.5 * out, up: -1 - 2 * out - 1.5 * push },

@@ -25,7 +25,7 @@ jobs:
           node-version: 22
       # A tool of this job only: the site itself has no dependencies (docs/adr/0008). No secret is in reach of this step.
       - run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.177.0
-      - run: node --test test/home.test.js test/home-notes.test.js
+      - run: node --test test/home.test.js test/home-notes.test.js test/home-second-look.test.js
       - run: node tools/home/trial.mjs
       # Two real browsers, and pictures of the page to look at
       - run: mkdir -p shots && SHOTS=shots node tools/e2e/run.mjs --only 'two devices' --require

@@ -11,6 +11,8 @@ import { dayLabel, clockLabel } from './format.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
+/** Was that a moment ago? A phone that has set its clock back since can't say, and must not swallow every tap until the old time comes round. @param {number} at @param {number} [now] */
+export const justNow = (at, now = Date.now()) => now >= at && now - at < GRACE_MS;
 
 /**
  * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
@@ -69,12 +71,13 @@ export function finishHtml(m) {
 
 /**
  * The line on the start screen after the choice, with the one tap that may be wanted next.
- * @param {'saved'|'failed'|'discarded'} what @param {string} time the ride's time
+ * @param {'saved'|'failed'|'unkept'|'discarded'} what unkept: part of it is only in this page @param {string} time the ride's time
  */
 export function noteHtml(what, time) {
   const [text, act, word] = {
     saved: [`${time} ride saved.`, 'see', 'See it'],
     failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file'],
+    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file'],
     discarded: [`${time} ride discarded.`, 'undo', 'Undo'],
   }[what];
   return `<p data-what="${what}">${text}</p><button type="button" data-note-act="${act}">${word}</button>`;
@@ -142,13 +145,13 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   };
   // Start ride comes up right under these buttons: the second half of a double tap on New ride started a ride nobody asked for (Dec 22)
   document.addEventListener('click', (e) => {
-    if (Date.now() - leftAt >= GRACE_MS) return;
+    if (!justNow(leftAt)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, { capture: true });
   box.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.finishAct;
-    if (act && shown && Date.now() - openedAt >= GRACE_MS) acts[act]();
+    if (act && shown && !justNow(openedAt)) acts[act]();
   });
   note.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.noteAct;

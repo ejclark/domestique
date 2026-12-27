@@ -117,12 +117,41 @@ test('what can\'t be read can\'t pass: a file git takes for something other than
 });
 
 const yml = readFileSync(new URL('../../.github/workflows/feedback.yml', import.meta.url), 'utf8');
-test('the workflow never puts a rider\'s words in a command, stores no Claude token, and runs no change it is judging', () => {
-  const runs = yml.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
-  assert.doesNotMatch(runs, /issue\.(title|body)|comment\.body|pull_request\.(title|body)|head\.sha|CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY/);
-  assert.match(yml, /^permissions: \{\}$/m); assert.doesNotMatch(yml, /contents: write|pull-requests: write|schedule:/); assert.match(yml, /BUILDS: \$\{\{ vars\.FEEDBACK_BUILDS \}\}/);
-  assert.match(yml, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
-  assert.match(yml, /label\.name == 'feedback' && github\.event\.issue\.user\.login == github\.repository_owner/, 'a stranger takes a place in the queue'); assert.match(yml, /head\.repo\.full_name == github\.repository/);
+const scope = readFileSync(new URL('../../.github/workflows/feedback-scope.yml', import.meta.url), 'utf8');
+const spoken = (text) => text.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+test('the workflows never put a rider\'s words in a command, store no Claude token, and run no change they are judging', () => {
+  for (const w of [yml, scope]) {
+    assert.doesNotMatch(spoken(w), /issue\.(title|body)|comment\.body|pull_request\.(title|body)|head_branch|display_title|CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY/);
+    assert.match(w, /^permissions: \{\}$/m); assert.doesNotMatch(w, /contents: write|pull-requests: write|schedule:/);
+  }
+  assert.match(yml, /BUILDS: \$\{\{ vars\.FEEDBACK_BUILDS \}\}/);
+  assert.match(yml, /label\.name == 'feedback' && github\.event\.issue\.user\.login == github\.repository_owner/, 'a stranger takes a place in the queue');
+  assert.match(scope, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/, 'main\'s rule'); assert.match(scope, /head_repository\.full_name == github\.repository/);
+  assert.equal(spoken(scope).match(/uses: actions\/checkout/g).length, 1, 'the change itself is never fetched');
+  assert.doesNotMatch(/run: \|\n([\s\S]*)$/.exec(spoken(scope))[1], /\$\{\{/, 'something from the event is pasted into a command');
+});
+
+test('no workflow waits for an event GitHub turns away: pull_request_target on a public repository, since Dec 2, 2026', () => {
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  for (const file of readdirSync(dir)) assert.doesNotMatch(spoken(readFileSync(new URL(file, dir), 'utf8')), /pull_request_target/, `${file} would fail at startup every time, and nothing in it would run`);
+  const names = readdirSync(dir).map((file) => /^name: (.*)$/m.exec(readFileSync(new URL(file, dir), 'utf8'))?.[1]);
+  assert.ok(names.includes(/workflows: \[(.*)\]/.exec(scope)[1]), 'the run it waits for has another name now');
+});
+
+test('the scope verdict goes on the pull request\'s own commit: in bounds, out of bounds, and none when the commit is no longer the newest', () => {
+  const run = /run: \|\n([\s\S]*)$/.exec(scope)[1].replace(/^ {10}/gm, ''); const dir = mkdtempSync(join(tmpdir(), 'verdict-'));
+  const line = (filename, status) => JSON.stringify({ status, additions: 1, deletions: 0, filename, previous_filename: null, patch: '+export const a = 1;' });
+  const check = JSON.stringify({ status: 'added', additions: 1, deletions: 0, filename: 'test/acceptance/bigger.test.js', previous_filename: null, patch: "+test('bigger', () => {});" });
+  try {
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\necho "$@" >> "$LOG"\ncase "$*" in *commits/*) echo "$PR";; *files*) cat "$FILES";; esac\n', { mode: 0o755 });
+    for (const [what, PR, file, exit, said] of [['in', '9', 'src/dial-draw.js', 0, 'state=success'], ['out', '9', 'src/heart-guard.js', 1, 'state=failure'], ['none', '', 'src/dial-draw.js', 0, null]]) {
+      const LOG = join(dir, `log-${what}`); const FILES = join(dir, `files-${what}`); writeFileSync(FILES, `${line(file, 'modified')}\n${check}\n`);
+      const r = spawnSync('bash', ['-e', '-c', run], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', env: { PATH: `${dir}:${process.env.PATH}`, LOG, FILES, PR, SHA: 'abc123', RUNNER_TEMP: dir, GITHUB_REPOSITORY: 'boss/app', GITHUB_SERVER_URL: 'https://github.com', GITHUB_RUN_ID: '5' } });
+      assert.equal(r.status, exit, `${what}: ${r.stdout}${r.stderr}`);
+      const posted = readFileSync(LOG, 'utf8').split('\n').filter((l) => l.includes('/statuses/'));
+      assert.equal(posted.length, said ? 1 : 0, what); if (said) { assert.match(posted[0], /repos\/boss\/app\/statuses\/abc123 /); assert.ok(posted[0].includes(said), posted[0]); assert.match(posted[0], /context=scope/); }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the build\'s own check, before it pushes: committed, uncommitted and new files, a link, and a file that isn\'t text', () => {

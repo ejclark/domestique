@@ -19,6 +19,7 @@ const MIN_DRIFT_MS = 10 * 60 * 1000; // drift needs at least 10 moving minutes
 export class RideStats {
   constructor() {
     this.elapsedMs = 0;
+    this.heldMs = 0; // paused: the clock on the ride bar waits for it (paused.js)
     this.movingMs = 0;
     this.joules = 0;
     this.watts = { sum: 0, n: 0 };
@@ -41,11 +42,13 @@ export class RideStats {
     const dt = this.lastT === null ? 1000 : Math.min(Math.max(t - this.lastT, 0), 5000);
     this.lastT = t;
     this.elapsedMs += dt;
-    if (!held) this.count({ hr, watts, rpm, leftPct }, dt);
+    if (held) this.heldMs += dt;
+    else this.count({ hr, watts, rpm, leftPct }, dt);
   }
 
-  /** A held second that turns out to have been ridden (auto-resume.js): everything but the clock, which ran. @param {object} s @param {number} dt */
+  /** A held second that turns out to have been ridden (auto-resume.js): everything but the elapsed time, which ran. @param {object} s @param {number} dt */
   giveBack({ hr = null, watts = null, rpm = null, leftPct = null }, dt) {
+    this.heldMs = Math.max(0, this.heldMs - dt);
     this.count({ hr, watts, rpm, leftPct }, dt);
   }
 
@@ -93,6 +96,7 @@ export class RideStats {
     const avgHr = mean(this.hr);
     return {
       elapsedMs: this.elapsedMs,
+      heldMs: this.heldMs,
       movingMs: this.movingMs,
       avgWatts: mean(this.watts),
       np,

@@ -85,7 +85,8 @@ function number(d, t, g) {
   const [big, under] = headline(d), o = d.view.first ? 1 : ease((t - 1.7) / 0.6);
   if (g !== SHAPES.wide) return `<g opacity="${o}">${text(g.left, 74, big, 66, { head: true })}${text(g.left, 120, esc(under), 32, { fill: MUTE })}</g>`;
   if (d.view.first) return text(330, 196, big, 104, { head: true }) + text(334, 262, under, 42, { fill: MUTE });
-  const { now } = layout(d.view, d.end, g), left = now < 980, x = left ? Math.max(now, g.x0 + 107) + 170 : now - 165, anchor = left ? 'start' : 'end';
+  // behind him with too little room, it begins at the page's edge
+  const { now } = layout(d.view, d.end, g), left = now < 980, edge = !left && now - 165 - big.length * 42 < g.left, x = edge ? g.left : left ? Math.max(now, g.x0 + 107) + 170 : now - 165, anchor = left || edge ? 'start' : 'end';
   return `<g opacity="${o}">${text(x, 176, big, 88, { head: true, anchor })}${text(x, 236, esc(under), 38, { fill: MUTE, anchor })}</g>`;
 }
 

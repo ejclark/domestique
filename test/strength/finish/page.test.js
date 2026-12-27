@@ -1,4 +1,4 @@
-/** The end of a workout on the page itself: it is saved first, one tap says how hard it was, and two very hard ones in a row make the next one shorter unless they keep it full. */
+/** The end of a workout on the page itself: it is saved first, and one tap says how hard it was, which is only kept. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, startWell, storage } from '../page-dom.js';
@@ -31,7 +31,7 @@ function lift(day, lateHours = 0) {
 test('How hard was it? Saved before any answer; one tap keeps it, another replaces it, the same one takes it off', async () => {
   lift(0);
   assert.equal(sessions().length, 1);
-  assert.match($('hard').textContent, /How hard was it, 1 to 10\?12345678910/);
+  assert.match($('hard').textContent, /How hard was it\?12345678910/);
   bars()[6].click();
   assert.deepEqual(body().hard, [], 'the tail of a double tap on Finish says nothing');
   mock.timers.tick(1000);
@@ -56,39 +56,20 @@ test('What do I see at the end? What comes next, and my own climb: day one, or h
   assert.ok($('sum-lifts').children.length > 2);
 });
 
-test('Two very hard ones in a row: the next has a set less of each lift, it says why, and one tap keeps it full', () => {
+test('two very hard ones in a row are only kept: the next workout has all its sets', () => {
   $('again').click();
   lift(3);
   mock.timers.tick(1000);
   bars()[8].click();
-  assert.doesNotMatch($('hard').textContent, /set less/, 'one hard workout is only kept');
   $('again').click();
-  assert.equal($('less').hidden, true);
+  const all = sets();
   lift(4);
   mock.timers.tick(1000);
-  const was = storage.get(K.liftBody);
   bars()[9].click();
-  assert.notEqual(storage.get(K.liftBody), was);
-  assert.match($('hard').textContent, /Two very hard in a row, so your next workout is one set less of each lift\.Keep all sets/);
+  assert.deepEqual(body().hard.map((e) => e.n), [9, 10]);
+  assert.doesNotMatch($('hard').textContent, /less/);
   $('again').click();
-  assert.equal($('less').hidden, false);
-  assert.match($('less-line').textContent, /last two were very hard.*one set less/);
-  const less = sets();
-  $('less-keep').click();
-  const full = sets();
-  assert.ok(full > less, `${less} sets, ${full} when kept full`);
-  assert.match($('less-line').textContent, /All your sets/);
-  $('less-keep').click();
-  assert.equal(sets(), less, 'and back again');
-});
-
-test('a pair counts once: after the shorter one, whatever it was, all the sets are back', () => {
-  lift(7);
-  mock.timers.tick(1000);
-  bars()[8].click();
-  assert.doesNotMatch($('hard').textContent, /set less/);
-  $('again').click();
-  assert.equal($('less').hidden, true);
+  assert.equal(sets(), all);
 });
 
 test('a browser that keeps no sets never calls a later workout day one', async () => {
@@ -110,4 +91,27 @@ test('not asked when nothing was done, of the made-up workout, or of one closed 
   $('again').click();
   lift(11, 3); // the page had closed on it
   assert.equal($('hard').hidden, true, 'three hours later it is a guess');
+});
+
+test('A set I stopped early and never answered for: it says "10?", and one tap puts it right everywhere', async () => {
+  const { open, now } = seedOf({ days: 20 });
+  const at = open.session.log.findIndex((r) => r.kind === 'work'), row = open.session.log[at], plan = row.reps;
+  row.unsure = true;
+  mock.timers.setTime(now);
+  storage.set(K.liftOpen, JSON.stringify(open));
+  $('open-done').click();
+  await later();
+  const saved = () => sessions()[0].reps, was = saved();
+  assert.equal($('sum-open').hidden, false);
+  assert.match($('sum-open').textContent, new RegExp(`, set ${row.set}: ${plan} reps\\?`));
+  assert.match($('sum-lifts').textContent, new RegExp(`${plan}\\?`));
+  button('sum-open', String(plan - 2)).click();
+  assert.equal(saved(), was, 'the tail of a double tap says nothing');
+  mock.timers.tick(1000);
+  button('sum-open', String(plan - 2)).click();
+  assert.equal(saved(), was - 2);
+  assert.equal($('sum-open').hidden, true);
+  assert.doesNotMatch($('sum-lifts').textContent, /\\d\\?/);
+  assert.equal(bars().length, 10, 'how hard it was is still there to answer');
+  $('again').click();
 });

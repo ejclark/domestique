@@ -177,7 +177,8 @@ const SHORT = [
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
-  ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^(next|different) (lift|exercise)$/],
+  ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^next (lift|exercise)$/],
+  ['swap', /^(please |can we |lets |ill |i will )*(swap|switch)( (it|this|that|lifts?|the lift|exercises?|squats?|to|for|back)| the other( one)?| (the |a )?(goblet|dumbbell)( squats?)?| out)*( please)?$|^(do |give me |i want )?(the |a )?((other|different) (one|lift|exercise|squat)|another (lift|exercise|squat|one instead))( instead)?$|^something else( instead)?$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
   ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
   ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
@@ -273,8 +274,10 @@ export function usualIn(text) {
   });
   return Object.keys(out).length ? out : null;
 }
-/** "I don't know": the light starts stand. */
-export const startsLight = (text) => /^((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
+/** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
+export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
+/** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
+export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (all|it|everything|the lot)( of (it|them))?|nothing else|no more|just that|start)( (lets )?start| for now| thanks)?$/.test(normal(text));
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));
 

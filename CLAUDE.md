@@ -56,14 +56,15 @@ own check: one entry in `src/ride-checks.js` (ADR 0058), and the ride asks him a
 `npm run e2e` (headless Chrome, ~30 s; in the gate, ADR 0049): first run, demo ride, intervals.icu connect in mock
 mode (`?mock=icu`, fixtures in `test/fixtures/icu/`, never a real key), diagnostics. Settings →
 Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`docs/e2e.md`).
-- Prefer headless runs. Close any shared browser window when done (never hold
+- In a cloud job never start a browser from a shell: GitHub runs it, `node tools/look/ask.mjs` (`docs/look.md`, ADR 0103). Close any shared browser window when done (never hold
   one idle), and always leave one free for the owner's sign-ins.
 
-## Push rule (many builders push to main at once)
+## Push rule (work on a branch; main takes pull requests that pass `test`)
 ```sh
-node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checkout; pushes
+node tools/ci/push.mjs   # refuses untracked code; merges main in; tests a clean checkout; pushes your branch
 ```
-- Never push another way, never push red or force-push (ADR 0019).
+- Never push another way, never push red or force-push. The pull request stays a **draft** until the owner agreed to it;
+  then it is marked ready with auto-merge (`docs/ship-safety.md`, ADR 0048). Refused? Stop and say so; no other route.
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`,
   and a `Phase: explore` or `Phase: exploit` trailer (see below).
 - Append one line per push to your stream log (format in `docs/agent-kit.md`).
@@ -74,7 +75,7 @@ node tools/ci/push.mjs   # refuses untracked code; rebases; tests a clean checko
   or page, data source, test method, ownership) writes or updates an ADR in
   `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
 - **Done means he can do the thing, not that it shipped**: `tools/kit/done.mjs --ask` (one fresh reader a job; close-out refuses without; off: `ON` there).
-- ~2 min after live, `tools/deploy-shots/fetch.sh <short-sha>`; put `/mnt/project-files/deploy-shots/<short-sha>/` in your report.
+- ~2 min after live, `tools/deploy-shots/fetch.sh <merge sha>`; put `/mnt/project-files/deploy-shots/<short-sha>/` in your report.
 
 ## Who owns what
 Work is split into workstreams by **files**, so builders don't collide. Issues #1-#9 are the

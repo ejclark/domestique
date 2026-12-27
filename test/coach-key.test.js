@@ -40,10 +40,10 @@ test('coach key: under 15 W for exactly 5 s is a stop; 40 W rolls again; the ram
   const c = new Coach({ mode: 'power', low: 200, high: 250 });
   ride(c, 0, 10000, { watts: 220 });
   assert.deepEqual(ride(c, 11000, 15000, { watts: 14.9 }), []);
-  assert.deepEqual(ride(c, 16000, 16000, { watts: 14.9 }), [[16000, "Stopped. The workout's on hold until you roll.", null]]);
+  assert.deepEqual(ride(c, 16000, 16000, { watts: 14.9 }), [[16000, 'Stopped. On hold until you pedal.', null]]);
   assert.equal(c.totals.stops, 1);
   assert.deepEqual(ride(c, 17000, 18000, { watts: 39.9 }), []);
-  assert.deepEqual(ride(c, 19000, 19000, { watts: 40 }), [[19000, 'Rolling again. Ease back in over the next half minute.', null]]);
+  assert.deepEqual(ride(c, 19000, 19000, { watts: 40 }), [[19000, 'Back on. Build to 200 watts.', null]]);
   assert.equal(c.phase, 'ramping');
   ride(c, 20000, 48000, { watts: 220 });
   assert.equal(c.phase, 'ramping');
@@ -218,8 +218,12 @@ test('coach key: pause and resume each say their line once, and resume eases in 
   assert.deepEqual(ride(c, 8000, 20000, { watts: 300 }), []); // pedalling hard does not end a pause
   assert.equal(c.phase, 'stopped');
   assert.equal(c.totals.stops, 0); // a pause is not counted as a stop
-  assert.match(c.resume(21000), /^Resuming/);
+  assert.equal(c.resume(21000), 'Back on.'); // already pedalling over the target: nothing to build
   assert.equal(c.resume(22000), null);
+  // back into a rest there is nothing to build to; by heart rate there is no watts number on the screen
+  const back = (o) => Object.assign(new Coach({ mode: 'power', low: 80, high: 110 }), o).backOn();
+  assert.equal(back({ ceilingOnly: true }), 'Back on. Keep it easy.');
+  assert.equal(back({ mode: 'hr' }), 'Back on. Build up again.');
   ride(c, 22000, 50000, { watts: 220 });
   assert.equal(c.phase, 'ramping');
   ride(c, 51000, 51000, { watts: 220 });

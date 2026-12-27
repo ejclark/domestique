@@ -427,8 +427,9 @@ body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4p
 
 /* Trends view: the chart large, numbers compact */
 
-/* View change: panels rise in, one after another */
-.ride.view-enter > * { animation: rise 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* View change: panels rise in, one after another. Not the bar with Pause and its clock: Pause never moves, and it was gone for
+   the blink in which a thumb might be on its way (critics, ADR 0094) */
+.ride.view-enter > :not(.controls, .paused-sign, .talk-bar) { animation: rise 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .ride.view-enter > :nth-child(2) { animation-delay: 0.04s; }
 .ride.view-enter > :nth-child(3) { animation-delay: 0.08s; }
 .ride.view-enter > :nth-child(4) { animation-delay: 0.12s; }
@@ -514,9 +515,6 @@ body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4p
 /* Zero the pedals: sits under the power pedals row, shown once they connect */
 .zero-box { margin: 2px 0 10px; }
 .zero-box .hint { margin: 6px 2px 0; }
-/* While paused, a glance shows it: the step card leads with PAUSED and the live numbers dim (they still read, so the strap can be checked) */
-body[data-riding="true"][data-paused="true"] .plan-step::before { content: 'PAUSED \00b7  '; color: var(--accent); font-weight: 800; }
-body[data-riding="true"][data-paused="true"] .trace-svg { opacity: 0.45; transition: opacity 0.3s ease; }
 
 /* Why Domestique (C4): the tagline opens it; promises first, sources folded */
 .tagline a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }

@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'in' },
   checks: [
+    { at: [0, 1], measure: 'travel', min: -24, max: 6, aim: -14, guards: 'both', part: 'front knee and lower back',
+      fault: 'the body slides far back with the leg, or lunges forward', why: 'The body follows the back foot about half way, then goes down. How far is ours; no measured path found.',
+      backing: 'ours', src: [] },
     { at: [0, 1], measure: 'heelUp', min: -2, max: 2, aim: 0, side: 'near', guards: 'both', part: 'front knee, balance',
       fault: 'the front heel comes up', why: 'Heel down keeps you steady and keeps the push on the front leg. It lifts when the step is too short, and a short step also puts more pressure behind the kneecap.',
       backing: 'coaching', src: ['hk-reverse-lunge', 'nsca-lunge', 'lunge-short-long'] },

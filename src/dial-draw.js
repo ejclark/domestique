@@ -31,11 +31,12 @@ function edges(m) {
 
 /**
  * @param {object} m the coached number's cluster (powerCluster or hrCluster)
- * @param {{facts?: object|null, other: {text: string, rpm: string}, h?: number}} o facts: stepFacts(), or null when the
+ * @param {{facts?: object|null, other: {text: string, rpm: string}, h?: number, rideBy?: string}} o rideBy: with the coached sensor lost, what to
+ *   ride by instead (step-stack.js standIn); facts: stepFacts(), or null when the
  *   step row has them or the ride has no steps; other: the two numbers at the foot; h: the height to fill, in units of
  *   which the width is 412
  */
-export function dialClusterSvg(m, { facts = null, other, h = 0 }) {
+export function dialClusterSvg(m, { facts = null, other, h = 0, rideBy = '' }) {
   const need = facts ? DIAL_FULL : DIAL_SHORT;
   const H = Math.max(need, Math.min(h, need + 60));
   const gap = (H - need) / (facts ? 3 : 2); // room to spare goes between the parts, never into stretching one
@@ -44,9 +45,9 @@ export function dialClusterSvg(m, { facts = null, other, h = 0 }) {
   const p = [facts ? clockBlock(facts) : ''];
   p.push(`<g transform="translate(0 ${f1(top + ABOVE - CY)})">${gaugeFan(m)}${edges(m)}`
     + `${gaugeNumber(m, { cls: 'dl-big', y: CY - 12 })}`
-    + `${m.zone < 0 ? `<text class="cl-st dl-act" data-ask="free" data-far="true" data-near="false" x="${CX}" y="${CY + 25}" text-anchor="middle">${m.kind === 'hr' ? 'no heart signal' : ''}</text>` : statusText(m, CX, CY + 25, 'dl-act', 'middle')}</g>`);
+    + `${m.zone < 0 ? `<text class="cl-st dl-act" data-ask="free" data-far="true" data-near="false" x="${CX}" y="${CY + 25}" text-anchor="middle">${rideBy ? esc(rideBy) : m.kind === 'hr' ? 'no heart signal' : ''}</text>` : statusText(m, CX, CY + 25, 'dl-act', 'middle')}</g>`);
   if (facts) p.push(nextCard(facts, top + GAUGE_H + gap));
   p.push(`<text class="dl-other" x="20" y="${f1(H - 8)}">${esc(other.text)}</text><text class="dl-other" x="${W - 20}" y="${f1(H - 8)}" text-anchor="end">${esc(other.rpm)}</text>`);
-  const words = m.ask ? `. ${cap(m.ask.words)}` : '';
+  const words = rideBy ? `. ${rideBy}` : m.ask ? `. ${cap(m.ask.words)}` : '';
   return `<svg class="cl cl-dial" viewBox="0 0 ${W} ${f1(H)}" role="img" aria-label="${esc(`${m.value ?? '--'} ${unit}${m.zone >= 0 ? `, Z${m.zone + 1}` : ''}${words}${facts ? `. ${clockText(facts.leftMs)} left` : ''}`)}">${p.join('')}</svg>`;
 }

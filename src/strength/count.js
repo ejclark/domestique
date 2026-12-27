@@ -1,7 +1,7 @@
 /**
  * Counting a set with the lifter (ADR 0077), as a pure clock. Every set runs the same four stretches, in the same order:
  *
- *   watch     the figure moves and nothing counts: time to pick up, get in and look (getInSec, the lift's own)
+ *   watch     nothing counts: time to pick up and get in (getInSec, the lift's own). The figure gets in too (live-ui.js gettingIn)
  *   lead      3, 2, 1: the figure stands at the start of the rep
  *   follow    it moves at the rep's pace and the number goes from 0 to the target, one each time the weight is back
  *   finished  the figure stops and the number stays: that is the signal

@@ -1,4 +1,4 @@
-# 0096. The finish is your own climb, and asks how hard it was
+# 0099. The finish is your own climb, and asks how hard it was
 
 **Status:** proposed (draft, Dec 25) · **Stream:** W-strength (#6)
 
@@ -16,11 +16,11 @@ on every lift looked "just made up"; he expected the weights to go up.
   climb's color. On a first day, only where he starts.
 - **Weeks away are a gap at the same height.** Nothing shrinks. A second bad day in a row does lower the line.
 - **The body is a small extra.** Day one is only his shape. Twelve weeks add millimetres, and readers saw no change between two bodies
-  side by side. `growth.js` hands each muscle's 0 to 1 to the 3D lifter when it lands; until then the app's own plain figure stands there.
+  side by side. `growth.js` hands each muscle's 0 to 1 to the 3D lifter when it can; until then it is the start screen's own lifter (`day-body/`).
 - **"How hard was it, 1 to 10?"** replaces "Energy right now?". By voice or tap, on this device only, in a list of its own. The energy
   answers stay and are never drawn on the same chart.
-- **Two 9s or 10s in a row take one set off each lift** of the next workout, never under two sets, weights unchanged. It says why, and one
-  tap or "keep all sets" turns it down. A pair counts once. Our own rule, not from a study.
+- **The answer is only kept.** Nothing about the next workout follows from it yet; making it shorter after two very hard ones is a question for
+  Eric first.
 
 ## Instead of
 - **Total weight moved.** Lifts with no pounds don't count in it, and it grows with every set, better or not.

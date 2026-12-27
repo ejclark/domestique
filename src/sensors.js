@@ -202,6 +202,14 @@ export class SensorLink {
 export const SILENT_MS = 5000;
 
 /**
+ * More than a rider can do, so it is the sensor and not him (design limits, set well clear of any real ride): a slip like 255
+ * bpm or 4000 W is left out, or it would count in his averages and bests. A sensor that sends nothing else reads as lost.
+ */
+const MOST = { hr: 240, power: 2500 };
+/** @param {'hr'|'power'|'speed'} kind @param {object} parsed */
+export const impossible = (kind, parsed) => (kind === 'hr' ? parsed?.bpm > MOST.hr : kind === 'power' && parsed?.watts > MOST.power);
+
+/**
  * Does this notification carry a real reading? A strap off the skin sends 0 bpm.
  * @param {'hr'|'power'|'speed'} kind
  * @param {object} parsed

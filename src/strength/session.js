@@ -54,6 +54,8 @@ const SHORT = 2;
 export const PUT_DOWN_SEC = 6;
 
 /** The time a set's reps need, both sides, at the pace the figure moves (card.js). */
+/** How many it was is known: no question is left on the row. */
+const told = (row, reps) => { Object.assign(row, { reps: Math.max(0, reps), toldReps: true }); delete row.unsure; };
 export const setMs = (step) => step.reps * (step.side ? 2 : 1) * (step.tempo ? 5000 : 4000);
 
 export class Session {
@@ -266,7 +268,7 @@ export class Session {
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;
@@ -309,8 +311,9 @@ export class Session {
     return [{ type: 'undone', step: this.step }];
   }
 
-  /** "Did you get them all?" Yes, or no answer: the plan's reps stand. @param {boolean} [said] it was a yes */
+  /** "Did you get them all?" Yes: the plan's reps stand. No answer: they stay on the row as a question (unsure). @param {boolean} [said] it was a yes */
   sure(said = false) {
+    if (said) this.vouch();
     if (said && this.quick) {
       const { ex } = this.log.at(-1);
       this.sures = this.sureOn === ex ? this.sures + 1 : 1;
@@ -318,6 +321,11 @@ export class Session {
       this.paces.set(ex, this.setSec / this.setReps);
     }
     this.quick = false;
+  }
+
+  /** The last set's reps are right as they stand. */
+  vouch() {
+    delete this.log.at(-1)?.unsure;
   }
 
   /** Long enough for all its reps at the speed they have said yes to today, on this lift or else the slowest one: a low count is the count being slow. */
@@ -331,6 +339,7 @@ export class Session {
     if (this.pending == null) return [];
     this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
+    delete this.log[this.pending].unsure; // answered beside the reps it is kept as
     this.pending = null;
     if (this.phase === 'checkin') return this.finish(now);
     return [{ type: 'rir-logged', n }];
@@ -346,7 +355,7 @@ export class Session {
   adjust({ reps, weight }) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
-    if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (reps != null) told(row, reps);
     if (reps != null) this.short();
     if (weight != null) row.weight = Math.max(0, weight);
   }
@@ -421,7 +430,7 @@ export class Session {
   fix(i, { reps = null, rir = null }) {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
-    if (reps != null) Object.assign(row, { reps: Math.max(0, reps), toldReps: true });
+    if (reps != null) told(row, reps);
     if (reps != null && i === this.log.length - 1) this.short();
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
     row.told = true;
@@ -491,6 +500,16 @@ export class Session {
     this.restSec = Math.max(this.restSec, FULL_REST);
     this.hold(now, FULL_REST); // another lift to set up: a whole rest, however little was left
     return [];
+  }
+
+  /** Another lift takes the place of the one about to be set up (swap.js). In a rest there is a whole one to set it up in. */
+  swapLift(steps, now) {
+    this.alive(now);
+    this.dropped = null;
+    this.steps = steps;
+    if (this.phase !== 'rest') return;
+    this.restSec = Math.max(this.restSec, FULL_REST);
+    this.hold(now, FULL_REST);
   }
 
   /**

@@ -14,7 +14,7 @@ export default {
   pose(at, { push, breath }) {
     const k = gently(at), f = folded(k, 14, 88), t = trunk(mix(5, 16, f) + 2 * push * hump(k), { low: 1, high: -1, look: 0.4, breath, push, turn: -6 }), [x, y] = HIP(k), sway = 1.5 * push * hump(k);
     return { hips: hipsAt([FRONT + x, y], t.pelvis), ...t, blades: riding(breath, { push }),
-      arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 10 }) },
+      arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },
       legs: { L: frontLeg('L', FRONT, WIDE), R: onLaces('R', PAD + 0.01, WIDE, mix(30, 14, f), BENCH.top) } };
   },
   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.3, 0.72], front: [0.0001, 0.16, 1], back: [0.8, 0.3, -0.72] },

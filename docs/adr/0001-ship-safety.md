@@ -11,7 +11,7 @@ be safe to show at any moment because the process is trusted.
 
 ## Decision
 One ship job per push to main (`.github/workflows/deploy.yml`): `npm test`
-runs beside the build and gates the deploy; after the Pages deploy a smoke
+runs beside the build and gates the deploy (since Dec 25 in jobs of its own before it, ADR 0049); after the Pages deploy a smoke
 check (`tools/smoke/check.mjs`) confirms the build stamp, every stamped
 asset, and a headless demo ride to the summary. If the smoke fails, the same
 job rebuilds and deploys the last green commit and smoke-checks it. A manual

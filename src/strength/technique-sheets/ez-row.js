@@ -3,7 +3,7 @@ export default {
   id: 'ez-row',
   job: 'Load the back with both arms while the hips, legs and lower back hold a still hinge.',
   phases: {
-    in: 'Bar on the bench end. Bend the knees, back flat, take it with straight arms, stand tall, step back, then push the hips back.',
+    in: 'Load the bar on the floor, clips on, then lay it across the bench end. Bend the knees, back flat, take it with straight arms, stand tall, step back, then push the hips back.',
     start: 'Hips back over the heels, knees soft, back flat, chest well over the bar. Bar hangs on long arms close to the shins, over the laces.',
     up: 'Elbows go back close to the sides, the bar rises toward the belly.',
     top: 'Bar at the belly button, elbows just past the back, forearms still hanging straight down from the elbows.',
@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'down' },
   checks: [
+    { at: 1, measure: 'travel', min: -28, max: -10, aim: -20, guards: 'muscle', part: 'back',
+      fault: 'the bar goes straight up, or is dragged past the hips', why: 'Under the shoulder at the start, beside the lowest ribs or the waist at the top: that is how far the bar has to go. No measured path found, so the distance is ours.',
+      backing: 'ours', src: ['lifetime-row'] },
     { at: [0, 1], measure: 'backBend', max: 10, aim: 0, guards: 'joint', part: 'lower back',
       fault: 'the back rounds or sags', why: 'In a small lab test this was the row that loaded the lower back most, and bent it most. Flat shares the load.',
       backing: 'load', src: ['rowing-spine-load', 'ace-bent-row', 'nsca-lifts'] },

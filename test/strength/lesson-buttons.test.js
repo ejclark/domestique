@@ -1,4 +1,4 @@
-/** Friday's new lifts with the buttons alone, and a workout they know: the first lift waits for a tap, the rest for the lesson. */
+/** A day's new lifts with the buttons alone, and a workout they know: the first lift waits for a tap, the rest for the lesson. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { $, button, did, open, said, screen, shown, start, wait } from './lesson/walk.js';
@@ -22,8 +22,9 @@ test('a lift done twice before teaches nothing, asks nothing and starts by itsel
 
 test('a lift they don’t know yet: its lesson, once', async () => {
   const at = shown.length;
-  await wait(24);
+  await wait(44); // 20 to land, then the lesson
   assert.deepEqual(shown.slice(at).filter((s) => s.tone).map((s) => s.tone), ['wrong', 'right', 'why']);
+  assert.ok(shown.slice(at).filter((s) => s.tone).every((s) => s.on === 'true'), 'each line is drawn: an unlit one is out of sight, and a cross with no words says nothing');
 });
 
 test('sent away with "Skip rest", and brought back with "Tell me more"', async () => {
@@ -33,7 +34,7 @@ test('sent away with "Skip rest", and brought back with "Tell me more"', async (
   await set();
   await wait(12); // the crunch's lesson is on, and the rest was 18 seconds
   assert.equal(screen(), 'rest');
-  await wait(18);
+  await wait(36);
   assert.equal(screen(), 'set', 'with no microphone the clock goes on by itself once it is over');
   $('how').click();
   await wait(4);

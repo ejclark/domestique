@@ -14,6 +14,13 @@ long to scroll and wordy, at the moment it is needed most.
 - **One finish time** (`pace.js`), worked out from the figure's pace, the rests and the changes, then from this lifter's own.
   Well behind, it says so once and offers shorter rests, dropping the last lift, or neither. It never shortens a rest itself.
   The minutes on the start screen come from the same sum, so a day reads longer than it did; which lifts are in it is unchanged.
+- **A rest begins with a landing** (Dec 26, `land.js`): 20 seconds after a hard set and 10 after a warm-up the coach says only what to put down. What it
+  said then comes after, in the same order; in a rest too short for that, the lift is named as the figure gets in. Safety, what hurts, answers and
+  "Did you get them all?" after a set that ended too soon never wait. On a made-up first bench day the words in the first 15 seconds of the rests fell
+  from 271 to 100, 65 of them that one question. The seconds are ours, not a study's. With buttons only, the short "Rest 60" is as it was.
+- **The plan learns between workouts** (Dec 25, `ownPace`). A finished workout keeps `spent`: its planned minutes, the middle set, rest and change of
+  lift past the plan, and the long stops. The last screen shows planned beside real and says where the rest went. Once two workouts are kept, the
+  last three set the pace of the next plan. Long stops are told, never planned for. One workout alone changes nothing: it can be odd.
 - **One countdown before a set they only have to repeat** (Dec 25, `session.js` getInRest): the last seconds of the rest are the get-in, so "Rest 90" ends on
   the first rep. A new weight or another lift keeps the whole rest, for the dials and the bench. The other way, a second countdown after 0:00, had a
   rehearsed lifter hold the weights up for 15 s, and cost the easy day two minutes.
@@ -38,12 +45,29 @@ long to scroll and wordy, at the moment it is needed most.
 - **Silence means the set went to plan.** No question after a set, spoken or on the screen: one quiet line says how it was
   taken, and a tap on it or a word changes it. How it went is asked once, after the last set. A set nobody spoke about is
   saved with no reps left noted, never with a made-up number.
-- **A dozen words at most on a set or rest screen**, numbers and button labels aside; in a rest, three steps of at most five
-  words while a lift is still being learned. What is seldom wanted is behind Options. The weight, and a change
-  of weight, is drawn as the dumbbells (`load-ui.js`), not told.
-- **A rest has two sides, one tag each: Next and Rest.** Nothing about finished lifts.
+- **13 words at most on a set or rest screen**, numbers, button labels, what is written on a picture (the weight to get, the
+  bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
+  when it has to move, with "flat" or its angle on it (`bench-set.js`).
+- **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
+  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`), and since Dec 26
+  the three short steps of a lift still being learnt left it: at the foot of a TV they took a while to find, so they stand left of the lifter
+  who shows them (upright on a phone, together on that line); how to hold it stands under its weight:
+  a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
+  figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
+  may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
+- **What the last set is kept as stands under the clock, quietly**, with the words that put it right; a touch opens it. Unfolded options
+  stand under the clock too, other weights under Next. A lighter first set says Warm-up.
+  A new weight is shown alone: beside the old one, with an arrow, nobody knew whose the first was.
+- **The last ten seconds before a set are felt from across the room**: what comes next is lit whole in the plan's cyan, its light falls on the lifter,
+  and one large figure counts down (the clock's own number: where the getting in is part of the rest, it starts at that much more). When it waits for them
+  nothing is lit but what to say. The clock never turns green: green and red are for form.
 - **One mark for the rep under way**, drawn as the body moves and whole as the number goes up. A row of marks, one a rep, got
   noisy past about ten. No lift in the library is held for time; one that is would need its own mark.
+- **Changed Dec 25, the set the owner picked on his TV:** numbers top left with a clean bar under them, the lifter alone on the floor line, one line of
+  words under it. That place holds reps only, dim until there is one ("3" was read as three reps); the seconds to the first rep and "Go" stand big under the floor (no 3, 2, 1 over the figure, no "Set 2" over the whole
+  screen before a counted set). The bar fills whole reps, so it always agrees with the number; bars have a clean edge, and the brush stays under titles.
+  The figure gets in as they do and stands still from a second before the 3, 2, 1. Set, rest and what stands before the first set share their columns
+  and floor (`strength-set.css`). In a set last time's reps are the only other mark, a notch in the bar until they are passed (`last-time.js`).
 - **A lift they know goes at their own pace.** Known once nothing about it is taught any more
   (`teach.js`; our own numbers). Then nothing counts: the target is on the screen and
   the mark draws only each way down, a beat to lower to, never a verdict. The plan expects 2 seconds down and 1 up; the way down

@@ -15,7 +15,7 @@ export function toText(rows, size) {
       else if (r.gone.length && r.gone.length < 9 && !r.shows.length) out.push(`${clock(r.s)}  GONE: ${r.gone.map((g) => g.line).join(' | ')}`);
     } else if (r.who === 'CONTROL') continue; // the planted one: critic.mjs hands it out
     else if (r.who === 'PICTURE') out.push(`${clock(r.s)}  PICTURE ${r.what}${r.why ? `: ${r.why}` : ''}`);
-    else out.push(`${clock(r.s)}  ${r.who}: ${r.what}`);
+    else out.push(`${clock(r.s)}  ${r.who}${r.now ? ` (${r.now})` : ''}: ${r.what}`);
   }
   return `${out.join('\n')}\n`;
 }

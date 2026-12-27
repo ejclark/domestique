@@ -4,7 +4,7 @@
  * Chrome allows it.
  */
 
-import { SensorLink, SensorWatch, isReading } from './sensors.js';
+import { SensorLink, SensorWatch, impossible, isReading } from './sensors.js';
 import { zeroLine } from './zero.js';
 import { K, phone } from './saved.js';
 
@@ -31,8 +31,15 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
   /** Wire one sensor's Connect button; remembers the device for reconnects. */
   function setup(kind, onData) {
     const btn = $(`connect-${kind}`);
+    let wild = false; // a run of impossible readings is one line in the log
     const link = new SensorLink(kind, {
       onData: (d) => {
+        if (impossible(kind, d)) {
+          if (!wild) note(`${kind}-impossible`, { sent: d.bpm ?? d.watts });
+          wild = true;
+          return;
+        }
+        wild = false;
         if (isReading(kind, d)) watch.seen(kind, Date.now());
         onData(d);
       },

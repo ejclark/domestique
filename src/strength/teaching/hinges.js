@@ -4,6 +4,7 @@ const HEELS = { at: 0.5, say: 'Push through your heels', src: ['hk-hip-thrust', 
 export const families = {
   // standing: the hips travel back and the weight goes down with them
   'hip-hinge': {
+    breath: 'stand',
     cues: {
       in: { at: 'start', say: 'Knees stay a little bent', src: ['ace-rdl', 'nasm-db-rdl', 'nasm-bar-rdl'] },
       feel: { at: 0.5, say: 'Push your hips back', src: ['ace-rdl', 'nasm-db-rdl', 'nasm-bar-rdl'] },
@@ -12,6 +13,8 @@ export const families = {
   },
   // upper back on a bench: ends level, so "table" is true here and not on the floor
   'hip-thrust': {
+    breath: 'push',
+    least: 'feel', // the breath says push as well
     cues: {
       in: { at: 'start', say: 'Bench edge under shoulder blades', src: ['scj-hip-thrust', 'hk-hip-thrust'] },
       feel: HEELS,
@@ -19,6 +22,7 @@ export const families = {
     },
   },
   'floor-bridge': {
+    breath: 'push',
     cues: {
       feel: HEELS,
       avoid: { at: 'far', say: 'Straight from knees to shoulders', src: ['nasm-floor-bridge'] },
@@ -26,6 +30,7 @@ export const families = {
   },
   // only the knee moves, against a roller on a lever
   'leg-attachment': {
+    breath: 'lift',
     cues: {
       in: { at: 'start', say: 'Roller just above your ankles', src: ['nasm-leg-curl', 'ace-leg-curl', 'leg-extension-trial'] },
       avoid: { at: 0.5, say: 'Hips stay on the pad', src: ['nasm-leg-curl', 'leg-extension-course', 'leg-extension-trial'] },
@@ -41,7 +46,7 @@ export const lifts = {
     cues: {},
     also: { at: 'back', say: 'Weights slide up your legs', src: ['ace-rdl'] },
     first: 'avoid',
-    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights somewhere between your knees and the middle of your shins. If you can\'t tell whether your back stays flat, film one set from the side.',
+    more: 'With feet hip-width, expect a strong stretch behind your thighs, with the weights between your knees and mid-shin. To see whether your back stays flat, film one set from the side, phone at hip height.',
     moreSrc: ['ace-rdl', 'nasm-db-rdl', 'common'],
     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM hangs the dumbbells at the sides; we follow ACE and slide them down the thighs, close to the body.',
   },
@@ -52,7 +57,7 @@ export const lifts = {
     cues: {},
     also: { at: 'back', say: 'Bar slides up your legs', src: ['ace-rdl'] },
     first: 'avoid',
-    more: 'Take the bar off the end of the bench with your knees bent, and put it back the same way. With feet hip-width, expect a strong stretch behind your thighs, as the bar passes your knees.',
+    more: 'Take the bar off the bench with your knees bent, and put it back the same way. Feet hip-width; to see whether your back stays flat, film one set from the side, phone at hip height.',
     moreSrc: ['common', 'ace-rdl', 'nasm-bar-rdl'],
     differ: 'ACE stops most people about knee height, NASM about mid-shin. Both put a flat back before depth, so that is our stop. NASM stops just short of standing tall; we stand tall, as ACE does.',
   },
@@ -64,7 +69,7 @@ export const lifts = {
       in: { at: 'start', say: 'Back toes stay down', src: ['common'] },
     },
     first: 'avoid',
-    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. If you wobble, rest your free fingertips on a wall.',
+    more: 'Keep nearly all your weight on the front foot, both hips facing the floor. To see whether your back stays flat, film one set from the side, phone at hip height.',
     moreSrc: ['common', 'ace-staggered', 'ace-single-leg-rdl'],
     differ: 'ACE lifts the back leg behind you. We keep the toes down, as staggered-stance versions do, so balance doesn\'t end the set before your thighs do.',
   },
@@ -102,22 +107,23 @@ export const lifts = {
   },
   'leg-curl': {
     family: 'leg-attachment',
-    grip: 'Hands on the bench legs below your head. Palms face each other.',
+    breath: 'curl',
+    grip: 'Hands round the low end of the bench. Palms face each other.',
     cues: {
       feel: { at: 'far', say: 'Curl until shins point up', src: ['ace-leg-curl'] },
     },
     first: 'avoid',
-    more: 'Kneecaps go just off the end of the bench, level with the point the lever turns on. Lower to just short of straight.',
+    more: 'The bench is one slope: head at the low end, kneecaps just off the high end, level with the point the lever turns on. Lower to just short of straight.',
     moreSrc: ['common', 'ace-leg-curl', 'nasm-leg-curl'],
   },
   'leg-extension': {
     family: 'leg-attachment',
-    grip: 'Hands on the side handles, beside your thighs. Palms face in.',
+    grip: 'Hands on the side handles, beside your hips. Palms face in.',
     cues: {
       feel: { at: 'far', say: 'Stop just before knees lock', src: ['leg-extension-course'] },
     },
     first: 'avoid',
-    more: 'Sit with the backs of your knees at the seat edge, level with the point the lever turns on. Lower until your knees make a right angle: that part builds the most.',
+    more: 'The bench is one slope: sit on the high end, knees over its edge, nothing behind your back. Lower until your knees make a right angle: that part builds the most.',
     moreSrc: ['common', 'leg-extension-course', 'leg-extension-range'],
     differ: 'The trial went to fully straight knees; the course stops just short. We stop just short: it is easier to end a rep there without a snap.',
   },

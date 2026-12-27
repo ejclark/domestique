@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import { filmFor, filmOf, countdown, repShown, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';
 import { FigureClock, STALL_MS, AFTER_MS } from '../../src/strength/figure-clock.js';
 import { RepCount } from '../../src/strength/count.js';
-import { taughtIn, stepsOf, stepLit } from '../../src/strength/teach.js';
+import { stepsNow, taughtIn, stepsOf, stepLit } from '../../src/strength/teach.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
 import { putDown } from '../../src/strength/put-down.js';
-import { onCard } from '../../src/strength/passage.js';
+import { onCard, passage } from '../../src/strength/passage.js';
 import { wayFrame } from '../../src/strength/getin.js';
 import { viewOf } from '../../src/strength/card.js';
 
@@ -57,6 +59,23 @@ test('Q: "He was lying on a bench, now he stands. What happened?" From every lif
     }
   }
   assert.ok(walked > 80);
+});
+
+test('Q: "Where did his foot go?" Walking over to the next lift, every part of him stays in the picture', () => {
+  const points = (j) => Object.values(j).flatMap((v) => (Array.isArray(v) && typeof v[0] === 'number' ? [v] : v && typeof v === 'object' && !Array.isArray(v) ? points(v) : []));
+  const ids = Object.keys(MOVES);
+  const easy = ['bodyweight-squat', 'db-bench', 'row', 'incline-press', 'curl'];
+  const pairs = [...easy.slice(1).map((id, k) => [easy[k], id]), ...ids.flatMap((id, k) => [[id, ids[(k + 7) % ids.length]], ['band-row', id], ['ez-row', id]])];
+  for (const [from, to] of pairs) {
+    for (const down of [0, 1, 2]) {
+      const way = passage(from, to, down);
+      if (!way) continue;
+      for (let t = 0; t <= way.sec; t += 1 / FPS) {
+        const [x, y, w, h] = way.box(t);
+        for (const [px, py] of points(way.joints(t))) assert.ok(px >= x && px <= x + w && py >= y && py <= y + h, `${from} to ${to}, ${down} steps up already: out of the picture at ${t.toFixed(2)} s`);
+      }
+    }
+  }
 });
 
 test('each step lights while the figure shows it, in order, long enough to read; then only clean reps', () => {
@@ -169,7 +188,7 @@ test('Q: "How far do my elbows open?" On the way down a press is seen from the f
       assert.doesNotMatch(svg, /NaN|undefined/);
       was = box;
     }
-    assert.deepEqual([...new Set(from)], [1, 2], `${ex}: going down, and back on the way up`);
+    assert.deepEqual([...new Set(from)], [0, 1], `${ex}: going down, and back on the way up`);
     assert.doesNotMatch(film.svg(film.sec + 1), /st-turned/, 'the clean reps are seen from the side, as in the set');
   }
 });
@@ -201,5 +220,22 @@ test('Q: "What are the steps?" Every lift lists up to three, and each one the fi
     assert.deepEqual(taughtIn(id).map((s, k) => all[stepLit(id, k)]), taughtIn(id).map((s) => s.say), id);
     assert.equal(stepLit(id, -1), -1);
     assert.ok(all.every((s) => s.length <= 32), `${id}: one line each`);
+  }
+});
+
+test('Q: "Breathe out as I push, and it goes down?" A step for the way back comes after the far end, and the figure is on its way back while it is up', () => {
+  for (const ex of Object.keys(EXERCISES)) {
+    const film = filmFor(ex, { level: 1, room: 300 });
+    const { taught } = teachingFor(ex);
+    let far = 0;
+    let was = 0;
+    for (let t = 0; t < film.sec; t += 0.05) {
+      const now = film.at(t);
+      far = Math.max(far, now);
+      const step = taught[film.step(t)];
+      if (step?.role === 'breath' && step.at > 1) assert.ok(far > 0.99 && now <= was + 0.01, `${ex} at ${t.toFixed(2)} s`);
+      was = now;
+    }
+    assert.ok(far > 0.99, `${ex}: the whole rep is shown`);
   }
 });

@@ -30,7 +30,7 @@ test('nothing on the road, nothing when he does not say, nothing in a practice r
   const road = await ride({ reply: (q) => (q === PLACE ? 'out on the road' : 'seven') }).go(52);
   assert.equal(road.asked().length, 1); assert.ok(road.spoken.some((s) => s.text === ON_ROAD));
   assert.equal(road.spoken.filter((s) => s.text.endsWith('?')).length, 1, 'and none of the coach\'s other questions either');
-  const silent = await ride().go(52); assert.deepEqual(silent.asked().map((s) => s.text), [PLACE, PLACE], 'twice at most');
+  const silent = await ride().go(52); assert.deepEqual(silent.asked().map((s) => s.text), [PLACE], 'once: a second time is nagging');
   const demo = await ride({ quiz: false, reply: all }).go(20); assert.equal(demo.asked().length, 0); assert.ok(demo.spoken.some((s) => s.text === FIRST));
   assert.equal(placeSaid('flat road here'), null); assert.equal(placeSaid("we're on a flat road"), null); assert.equal(placeSaid('not on the trainer'), null);
   for (const [t, v] of [['Trainer', 'trainer'], ["I'm on the trainer", 'trainer'], ['Road', 'road'], ['outside today', 'road'], ['the Peloton', 'trainer']]) assert.equal(placeSaid(t), v, t);

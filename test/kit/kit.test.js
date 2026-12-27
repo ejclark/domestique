@@ -1,7 +1,7 @@
 /** P-290: the brief generator holds the boilerplate rules; close-out writes well-formed rows. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { brief, setup } from '../../tools/kit/brief.mjs';
@@ -71,7 +71,7 @@ test('close refuses bad input before writing anything', () => {
   assert.throws(() => close({ sha: 'abc1234', findings: 'F-1', walked: 'nolens', ledger: '/nonexistent/x', 'log-dir': '/nonexistent' }), /unknown lens/);
 });
 
-test('the CLI reads its flags, a dry run writes nothing, and the lens list follows the sha', async (t) => {
+test('the CLI reads its flags, a dry run writes nothing, and the lens list follows the sha', async () => {
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -79,12 +79,17 @@ test('the CLI reads its flags, a dry run writes nothing, and the lens list follo
   try {
     const ledger = join(dir, 'f.jsonl');
     writeFileSync(ledger, '');
-    // A commit that touches tools/ci/push.mjs routes to the systems lens (P-294's own change in history).
-    const sha = execFileSync('git', ['log', '-1', '--format=%h', '--', 'tools/ci/push.mjs'], { cwd: root }).toString().trim();
-    // CI checks out one commit deep: there the newest commit holds every file and has no parent to diff against,
-    // so the lens list can't be read (first site deploy after fe2a56c failed on it, Dec 20). Skip, don't fail.
-    try { execFileSync('git', ['rev-parse', '--verify', '--quiet', `${sha}~1`], { cwd: root, stdio: 'ignore' }); } catch { t.skip('shallow checkout: no parent commit to route lenses from'); return; }
-    const run = (...a) => execFileSync('node', ['tools/kit/close.mjs', '--sha', sha, '--findings', 'F-9', '--ledger', ledger, '--reviews', join(dir, 'r.jsonl'), '--log-dir', dir, ...a], { cwd: root }).toString();
+    // A history of its own: two commits that touch tools/ci/push.mjs, which routes to the systems lens. This repo's newest one
+    // could be any size (PR 28's merge of main was 472 lines he loads, and close-out rightly held it), and CI has no history at all.
+    const repo = join(dir, 'repo');
+    mkdirSync(join(repo, 'tools', 'ci'), { recursive: true });
+    const id = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t', GIT_CONFIG_NOSYSTEM: '1' };
+    const git = (...a) => execFileSync('git', a, { cwd: repo, env: { ...process.env, ...id } }).toString().trim();
+    git('init', '-q');
+    for (const n of [1, 2]) { writeFileSync(join(repo, 'tools', 'ci', 'push.mjs'), `export const n = ${n};\n`); git('add', '.'); git('commit', '-q', '-m', `push ${n}`); }
+    const sha = git('rev-parse', '--short=7', 'HEAD');
+    const env = { ...process.env, GIT_DIR: join(repo, '.git') }; // close.mjs reads its commits from there
+    const run = (...a) => execFileSync('node', ['tools/kit/close.mjs', '--sha', sha, '--findings', 'F-9', '--ledger', ledger, '--reviews', join(dir, 'r.jsonl'), '--done', join(dir, 'done.jsonl'), '--log-dir', dir, ...a], { cwd: root, env }).toString();
     const dry = run('--dry');
     assert.match(dry, /would append 1 fixed row\(s\): F-9/);
     assert.match(dry, /stream log not written/);

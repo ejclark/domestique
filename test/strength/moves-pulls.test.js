@@ -151,7 +151,7 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
   const er = MOVES['ez-row'];
   const pick = joints(er.cards.setup.pose);
   assert.ok(kneeDeg(pick, pick.near) < 120, `ez-row set up: the knees bend to reach the bar (${kneeDeg(pick, pick.near).toFixed(0)}°)`);
-  assert.match(er.setup, /^Later lift: start with the chest-supported row instead/);
+  assert.match(er.setup, /^Later lift: chest-supported row first\./);
   const sq = joints(MOVES.rdl.cards.mistake.pose);
   assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
   assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');
@@ -293,7 +293,7 @@ test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then 
   assert.ok(t.near.wrist[0] - t.near.shoulder[0] > 40 && Math.abs(t.near.wrist[1] - t.near.shoulder[1]) < 12, 'top: arms out wide, about level');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'from the side'), 'the Start card also shows it from the side');
   assert.ok(m.cards.top.cues.some((q) => /Out wide,\nnot back/.test(q.word)), 'out wide, not back');
-  assert.match(m.setup, /^Back to 45\./, 'the numbers on the bench');
+  assert.match(m.setup, /^Back to 45, seat to 0\./, 'the numbers on the bench');
   assert.match(m.setup, /one, then the other/);
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
   assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');

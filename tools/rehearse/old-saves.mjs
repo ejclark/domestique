@@ -32,6 +32,7 @@ const PAST = [
   ['f372be64', 'the clock coach (Dec 24)'],
   ['b193f09e', 'the corrected lifts (Dec 24)'],
   ['34d8caab', 'the laptop version (Dec 24)'],
+  ['fced9b48', 'the laptop version that hears no name (Dec 26)'],
 ];
 if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
@@ -49,6 +50,8 @@ async function byButtons(stopAt) {
   let sets = 0;
   for (const began = r.now(); r.now() - began < 120 * 60000;) {
     if (seen('summary')) return { sets, over: true };
+    window.dispatchEvent(new PointerEvent('pointerdown')); // a hand on the screen: with a microphone on, the buttons of a rest come back to it
+    await r.run(100);
     if (sets >= stopAt) return { sets, over: false };
     if (seen('done')) {
       await r.run(35000);
@@ -60,7 +63,7 @@ async function byButtons(stopAt) {
       if (seen('ask')) $('rir-row').children[2]?.click();
       await r.run(900);
       if (seen('skip')) $('skip').click(); // the rests hold nothing that is saved
-    }
+    } else if (seen('skip') && $('live')?.dataset.screen === 'rest') $('skip').click(); // a press right after the buttons came back is let go by
     await r.run(1000);
   }
   return { sets, over: false, stuck: document.body.innerText.slice(0, 200) };

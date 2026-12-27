@@ -10,6 +10,7 @@ replaces them.
 npm run e2e                                                  # this checkout, local server
 npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
 npm run e2e -- --only icu                                    # scenarios matching "icu"
+npm run e2e -- --part 2/3                                    # one of the gate's three shares (ADR 0105)
 npm run e2e -- --device all                                  # Pixel 6 and the Mac laptop
 ```
 
@@ -26,7 +27,8 @@ and at least 48 px tall (sweaty-hand S1).
 Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
 the demo ride is still the long pole). The gate runs the Pixel 6 only;
-nightly runs `all` locally and the Pixel 6 against the live site.
+nightly runs `all` locally and the Pixel 6 against the live site, there without the paths a stand-in answers
+(`liveToo` in `run.mjs`: the made-up Claude, intervals.icu, microphone and home); the run names what it left out.
 Headless Chrome, a fresh empty profile per scenario and device, six pages at a time
 (~30 s; all sixteen at once was slower, and on a busy machine pages took over 15 s to open). No packages: `tools/e2e/run.mjs`
 drives Chrome over the DevTools protocol with Node's own WebSocket. Without
@@ -52,8 +54,10 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
 | the Lab, in Settings and on the ride | a phone left on the Lab stop opens on Overview with what it had on; the workout asks whether to start where the last one ended, and the watts follow; Menu, Settings, Experiments, one opened, switched on, and the phone's Back lands there again; on every ride view the beaker stands beside the name and the name is in the same spot with it on and off, a tap opens what is on, Back on the screen or the phone shuts it, a quick choice stands right above Pause, and Pause never moves; all off, no beaker (ADR 0068) |
 | ride bar, every view | on every view of a group ride, by finger: one wide Pause and no Finish, a tap splits it into Resume and Finish in the same place, nothing lies over them, a brush, a slide off or a second finger on Finish does nothing, a hold ends the ride; then by key; the ± opens the step's target clear above Pause, +2 moves it, and it tucks away |
+| paused, every view | `tools/e2e/paused.mjs`: the sign stands on the bar and counts from the tap, the time on the bar waits, no view says on target, push or ease with the legs still turning; whatever a finger reached while riding it still reaches in the same place, the ± still moves the target, a new version and waiting feedback stand above the sign on the screen; pedaling ends the pause and counts |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
 | front door | The base address is the list of apps, for a new phone and a known one; every app leads back to it ("All apps"); the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
+| lifts from the laptop, on the phone | `tools/e2e/lifts-across.mjs`: a practice offers no way online; the laptop's start screen has Sign in in sight and over nothing; a try is unticked; Google in the small window; the lift is on the phone once and sets its weight, the try isn't; no internet is said and the lift goes later; a full phone's list catches up; one thrown away leaves both; signing out leaves the phone signed in |
 | the big screen | the page left open on the TV, on the laptop's own server: a card by hand is up at once, a round that comes by itself waits, held means held, a made-up reaction keeps its words and what was on over a reload, a mock-up follows, and an address from outside is refused |
 | dinner game | `dinner.html` played whole by two on one phone: every picture fits the phone, a never-food is gone from the recipe and the list, the hand-over survives a closed page, "Find it near me" is a map search with no place in it, and a test round leaves the real picks alone |
 | a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |

@@ -2,12 +2,14 @@
 export const families = {
   // the elbow travels back beside the body
   row: {
+    breath: 'pull',
     cues: {
       feel: { at: 'far', say: 'Elbows back past your ribs', src: ['ptq-rows', 'ace-machine-row'] },
     },
   },
   // long arms go up and out from the thighs
   'side-raise': {
+    breath: 'lift',
     cues: {
       feel: { at: 'far', say: 'Stop at shoulder height', src: ['ace-lateral-raise', 'hk-band-raise', 'scj-shoulder-mods'] },
       avoid: { at: 0.5, say: 'Keep your shoulders down', src: ['hk-band-raise', 'ace-lateral-raise'] },
@@ -15,6 +17,7 @@ export const families = {
   },
   // the upper arms open out level with the chest
   'rear-delt': {
+    breath: 'pull',
     cues: {
       avoid: { at: 0.5, say: 'Keep your shoulders down', src: ['nasm-face-pull'] },
     },
@@ -78,6 +81,7 @@ export const lifts = {
 
   'rear-delt-fly': {
     family: 'rear-delt',
+    breath: 'lift',
     grip: 'A light dumbbell in each hand. Palms face each other.',
     cues: {
       in: { at: 'start', say: 'Bend your elbows a little', src: ['ace-incline-fly', 'reverse-fly-study'] },
@@ -124,7 +128,7 @@ export const lifts = {
       in: { at: 'start', say: 'Elbows a little bent', src: ['ace-band-raise', 'ace-lateral-raise'] },
     },
     first: 'feel',
-    more: 'Reach a little in front of you, and never turn your thumbs down. If your shoulder pinches, turn your thumbs up a little, go lighter, or stop lower.',
+    more: 'Reach a little in front of you, and never turn your thumbs down. If your shoulder pinches, stop the set; next time turn your thumbs up a little, go lighter, or stop lower.',
     moreSrc: ['escamilla-review', 'scj-shoulder-mods', 'ace-raise-pinch', 'common'],
     differ: 'Stopping at shoulder height is a caution, not proof: 77 men who raised higher more often had signs of impingement, but nothing shows the height caused it. Ludewig and Braman 2011 (PMC3010321) put the tendons closest to the bone near 45 degrees, not 90. We stop there because every source we use does.',
   },

@@ -4,12 +4,12 @@ The live site (https://ejclark.github.io/domestique/) is safe to demo at any
 moment because every push is gated, checked live, and undone by itself if it
 breaks. Confidence in the process, not a frozen demo build.
 
-## The path of a push (`.github/workflows/deploy.yml`, one job)
-1. **Gate**: `npm test` and the end-to-end check (`npm run e2e`, ADR 0049)
-   run in the background while the site builds
-   (`.github/workflows/build-site.sh` stamps every file with the commit) and
-   uploads; nothing deploys until both pass.
-2. **Deploy** to GitHub Pages.
+## The path of a push (`.github/workflows/deploy.yml`)
+1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
+   job `e2e`) run side by side on a machine each (ADR 0049); the job `ship`
+   starts only when both pass. A pull request runs the same two.
+2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
+   with the commit; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
    stamped sheet, script and module import returns 200 with this build's
    stamp; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
@@ -33,8 +33,49 @@ failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
 `pulse.html` shows new metrics rows after the next code ship. Why:
 `docs/adr/0009-docs-only-pushes-skip-deploy.md`.
 
-A running ship always finishes (smoke and revert included) before the next
+A running push always finishes (tests, smoke and revert) before the next
 starts; only the newest waiting push runs next, carrying every commit before it.
+
+## From draft to live (ADR 0048)
+1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
+   pull request as a draft. Its check `test` runs on every push; a draft can't
+   merge. A page no critic has read yet goes up with `--draft`, held; its check
+   stays red until the reading is recorded (`docs/look.md`, ADR 0103).
+2. **Agree**: the owner says to build it, in his own words, about that change,
+   and it is this change's turn to go out.
+3. **Ready**: finish everything but the last commit (the close-out rows), then,
+   without a pause:
+   ```sh
+   gh api -X POST repos/ejclark/domestique/pulls/<n>/ccr/ready_for_review
+   node tools/ci/push.mjs                    # the close-out commit, with main merged in
+   gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
+   ```
+   In that order, because GitHub takes auto-merge only while something is still
+   to pass. Already green with nothing left to push? Tell the owner, who
+   presses Merge. A push after the merge never reaches main.
+4. GitHub merges once `test` is green, and the merge is the push that starts the
+   ship above. Whoever marked it ready follows it until it is live. If GitHub
+   calls it conflicted no check starts and it waits: run
+   `node tools/ci/push.mjs`. The stall watch fails on a ready pull request that
+   has sat for 30 minutes.
+5. **Main red after a merge** (two changes that clash): the live site stays on
+   the last good build, and every release after it fails too until a new pull
+   request fixes or reverts it.
+
+Refused by GitHub or by a safety check: stop, tell the owner, take no other
+route. **Off switch** (the owner's): untick "Allow auto-merge" in the
+repository's settings, and nothing merges by itself.
+
+**The rule on main** (a branch ruleset, the owner's): a pull request is
+required, with 0 approvals; the status check `test`, from GitHub Actions, must
+pass; not "up to date"; nobody on the bypass list, because sessions act as the
+owner; deletions and force pushes blocked.
+
+**Going back to direct pushes** (the owner's, in this order): set the rule to
+Disabled; press Revert on the pull request that brought in ADR 0048; when
+`test` is green on the revert, merge it. The rule alone isn't enough: today's
+push tool never pushes main, and with the rule off a red pull request can be
+merged by hand.
 
 ## Stall watch
 `.github/workflows/stall-watch.yml` checks every 15 minutes that no site

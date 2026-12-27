@@ -1,6 +1,7 @@
 /** Squats, split squats and calf raises: what to teach. Shape and rules: index.js. */
 export const families = {
   squat: {
+    breath: 'stand',
     cues: {
       in: { at: 'start', say: 'Feet about shoulder width', src: ['squat-assessment', 'ace-squat', 'hk-goblet', 'ace-goblet'] },
       feel: { at: 'far', say: 'Thighs level with the floor', src: ['ace-squat', 'squat-assessment', 'hk-goblet', 'nasm-goblet'] },
@@ -8,6 +9,7 @@ export const families = {
   },
   // one foot in front, one behind: the front leg does the work
   split: {
+    breath: 'stand',
     cues: {
       in: { at: 'start', say: 'Keep feet hip width apart', src: ['lunge-width', 'nsca-lunge', 'ace-bulgarian'] },
       feel: { at: 'far', say: 'Knee just above the floor', src: ['hk-rfe', 'hk-split-squat', 'ace-bulgarian', 'ace-reverse-lunge'] },
@@ -15,6 +17,7 @@ export const families = {
     },
   },
   calf: {
+    breath: 'lift',
     cues: {
       feel: { at: 'far', say: 'As high as you can', src: ['ace-heel-raise', 'nsca-calf'] },
       avoid: { at: 'back', say: 'Heel sinks below the plate', src: ['ace-heel-raise', 'plate-edge-maker'] },
@@ -37,7 +40,7 @@ export const lifts = {
   },
   'goblet-squat': {
     family: 'squat',
-    grip: 'One dumbbell upright, hugged to your chest. Palms under the top plate.',
+    grip: 'One dumbbell upright, hugged to your chest. Palms half under its top.',
     cues: {
       avoid: { at: 'back', say: 'Weight stays on your chest', src: ['nasm-goblet', 'hk-goblet', 'ace-goblet'], safety: true },
     },
@@ -46,12 +49,24 @@ export const lifts = {
     moreSrc: ['hk-goblet', 'ace-squat'],
     differ: 'Depth: Human Kinetics and NASM stop with the thighs about level, ACE goes until the hips are below the knees. We use level. NASM starts with the feet at hip width, the others at the shoulders or a little wider.',
   },
+  'db-squat': {
+    family: 'squat',
+    grip: 'A dumbbell in each hand, arms hanging. Palms face your legs.',
+    cues: {
+      avoid: { at: 'back', say: 'Keep your chest up', src: ['ace-squat', 'squat-assessment'], safety: true },
+    },
+    also: { at: 0.5, say: 'Arms just hang', src: ['common'] },
+    first: 'avoid',
+    more: 'The dumbbells go straight down beside your legs. If your heels lift or your back starts to round, stop a little higher.',
+    moreSrc: ['ace-squat', 'squat-assessment'],
+    differ: 'Coaches agree on the arms and the feet. We found no study of this exact lift; depth and lean come from other squats.',
+  },
   'split-squat': {
     family: 'split',
     grip: 'A dumbbell in each hand, arms hanging. Palms face your legs.',
     cues: {},
     also: { at: 'setup', say: 'One long step forward', src: ['step-length', 'nsca-lunge', 'hk-split-squat'] },
-    first: 'in',
+    first: 'avoid', // how far apart the feet are can't be seen from the side
     more: 'Step about as long as your leg, and keep the back heel up. If you start to fall, put the back knee down and stop.',
     moreSrc: ['step-length', 'hk-split-squat', 'common'],
     differ: 'Width: NSCA and ACE say hip width, Human Kinetics shoulder width; hip width fits the picture. NSCA keeps the front knee over the ankle; Human Kinetics lets it travel forward. The step length study let it travel too, heel down, so we do not hold it back.',

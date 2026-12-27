@@ -11,7 +11,7 @@ export default {
   work: (s) => levered(s),
   cameraWrong: { front: FOOT_END }, // where wide elbows show
   wrong: 'His elbows go straight out to the sides, a T.',
-  pose: (k, { breath = 1, wrong = 0 }) => ({ ...lying(k, { ...PRESS, open: mix(50, 88, wrong), dip: mix(PRESS.dip, 8, wrong) }, { breath }), legs: footing(-0.33, 0.25) }),
+  pose: (k, { breath = 1, wrong = 0 }) => ({ ...lying(k, { ...PRESS, apart: 0.034, open: mix(50, 88, wrong), dip: mix(PRESS.dip, 8, wrong) }, { breath }), legs: footing(-0.33, 0.25) }),
   camera: { three: [-0.74, 0.62, 0.62] },
   sourced: ['The numbers of the bench press sheet (src/strength/technique-sheets/db-bench.js).'], ours: ['See PRESS in ../poses.js; the elbow opens 50 from the ribs here, the middle of what the sheet allows; the feet stand 6 cm wider here, because the calves went into the seat pad.'],
 };

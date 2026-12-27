@@ -112,7 +112,8 @@
 .st-fill { fill: var(--text); opacity: 0.9; transition: width 0.95s linear; }
 .cl-st[data-ask="on"] { fill: var(--mark-cyan); }
 .cl-st[data-far="true"] { fill: var(--warn); }
-.st-n[data-soon="true"] { font-size: 17px; font-weight: 700; fill: var(--mark-cyan); }
+.st-to { font-size: 18px; font-weight: 700; fill: var(--mark-cyan); }
+.st-next[data-soon="true"] { fill: var(--mark-cyan); }
 .cl-avg { fill: var(--text); opacity: 0.8; }
 .ov-tab { stroke-width: 6; }
 .cl-corner { font-size: 18px; font-weight: 800; fill: var(--text); }

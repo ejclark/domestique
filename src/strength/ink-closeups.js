@@ -111,15 +111,16 @@ function facing(p, { bar, band, alone }) {
   return [...one(-1), ...one(1), look(-1), look(1)];
 }
 
-/** One dumbbell on end, both hands a shelf under its top. */
-function shelf(p) {
+/** One dumbbell on end, both hands a shelf under its top. half: a wide plate, half of each palm under it, the thumbs up its sides and the handle free. */
+function shelf(p, half) {
+  const off = half ? 5 : 0;
   const one = (s) => {
-    const f = (l) => l.map(([a, b]) => [s * a, b]);
+    const f = (l) => l.map(([a, b]) => [s * (a + off), b]);
     return [
       p.form(f([[8.4, 25.4], [8.8, 15], [5.4, 8], [3.4, 1], [4.4, -4.6], [18.6, -4.8], [19.4, -1], [17.4, 6], [16, 14], [16.6, 21]])),
       ...[7.6, 11.4, 15.2].map((a, i) => p.line(f([[a, -4.6], [a - 0.2, 0], [a * 0.92, 4 - i * 0.6]]), 1.2, 0.2)), // four fingers, flat under the plate
       p.line(f([[9.4, 14.6], [12.4, 13.6], [15.6, 14.4]]), 1),
-      ...p.finger(f([[8, 7.4], [5.2, 3.8], [3, 0.6]]), 4.4), // the thumb, to the handle
+      ...(half ? [] : p.finger(f([[8, 7.4], [5.2, 3.8], [3, 0.6]]), 4.4)), // the thumb, to the handle
     ];
   };
   return [
@@ -127,6 +128,7 @@ function shelf(p) {
     p.block([[-11, 14], [11, 14], [11, 20.5], [-11, 20.5]]),
     ...one(-1), ...one(1),
     p.block([[-14.5, -17], [14.5, -17], [14.5, -7], [-14.5, -7]]),
+    ...(half ? [-1, 1].flatMap((s) => p.finger([[s * 22, 0], [s * 19.6, -5], [s * 17.6, -12]], 4.4)) : []),
   ];
 }
 
@@ -134,7 +136,7 @@ function shelf(p) {
  * The close-up for a grip (grips.js gripOf): a circle at [x, y], radius r, or
  * [] when there is nothing to hold.
  */
-export function closeup({ grip, bar = false, band = false, press = null, one = false } = {}, [x, y], r = 27) {
+export function closeup({ grip, bar = false, band = false, press = null, one = false, half = false } = {}, [x, y], r = 27) {
   if (!shows({ grip })) return [];
   const { at: up, k } = space([x, y], r);
   const at = press ? (a, b) => up(-a, -b) : up; // a press: the arm comes from below, and from in front you see the palm
@@ -145,7 +147,7 @@ export function closeup({ grip, bar = false, band = false, press = null, one = f
     up: () => [...held(p, kit, 1), ...palm(p, tilt)],
     down: () => (press ? [...held(p, kit, 1), ...palm(p, tilt)] : [...held(p, kit, -1), ...back(p, tilt)]),
     in: () => facing(p, kit),
-    cup: () => shelf(p),
+    cup: () => shelf(p, half),
   }[grip];
   return [
     { k: 'circle', at: [x, y], r, c: 'panel' },

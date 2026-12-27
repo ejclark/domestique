@@ -101,7 +101,9 @@ export class Difficulty {
 
   /** @param {Storage} storage @param {string} plan */
   save(storage, plan) {
-    storage.setItem(KEY + plan, String(this.kept()));
+    try {
+      storage.setItem(KEY + plan, String(this.kept()));
+    } catch { /* storage full: ending the ride matters more */ }
   }
 }
 

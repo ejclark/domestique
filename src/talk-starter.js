@@ -36,16 +36,16 @@ const RESUMED_MS = 300000;
 /** Zone 4 (threshold) and up is hard, by power or by heart rate. */
 const HARD_ZONE = 3;
 
-export const FIRST = 'Quick question to get us going. How do your legs feel today, fresh or heavy?';
+export const FIRST = 'How do your legs feel today, fresh or heavy?';
 export const UNCLEAR = 'I keep catching only bits of words. Is it the fans, or the class?';
 /** Asked in this order, each once a ride, when it fits. @type {{id: string, when?: (s: object) => boolean, text: (s: object) => string}[]} */
 export const QUESTIONS = [
-  { id: 'numbers', when: (s) => !s.known, text: () => 'Quick question. What does the bike say right now? Read me your watts or heart rate, and I can follow along.' },
-  { id: 'both', text: () => 'Quick question. Can you hear the class and me at the same time, or do we get in each other\'s way?' },
-  { id: 'feel', when: (s) => s.watts > 0, text: (s) => `Quick question. At ${s.watts} watts, how hard does this feel, from one to ten?` },
-  { id: 'wish', text: () => 'Quick question. What do you wish you could see or hear from me right now?' },
-  { id: 'aim', text: () => 'Quick question. What do you want from today, an easy spin or some work?' },
-  { id: 'much', text: () => 'Quick question. Am I talking too much, too little, or about right?' },
+  { id: 'numbers', when: (s) => !s.known, text: () => 'What does the bike say right now? Read me your watts or heart rate, and I can follow along.' },
+  { id: 'both', text: () => 'Can you hear the class and me at the same time?' },
+  { id: 'feel', when: (s) => s.watts > 0, text: (s) => `At ${s.watts} watts, how hard does this feel, from one to ten?` },
+  { id: 'wish', text: () => 'What do you wish you could see or hear from me right now?' },
+  { id: 'aim', text: () => 'What do you want from today, an easy spin or some work?' },
+  { id: 'much', text: () => 'Am I talking too much, too little, or about right?' },
 ];
 /** For a hard effort: one word answers it. */
 export const CHEERS = ['Looks like you\'re getting after it. Still good?', 'That\'s real work. Holding up?', 'Strong effort. All good?'];
@@ -115,6 +115,8 @@ export class Starter {
     const quiet = now - this.talkedAt;
     const held = now - this.since;
     if (effort === 'hard') {
+      // in an interval the coach has a target to talk about, and its rest is for breathing: no cheer from one into the other (critics, ADR 0094)
+      if (f.step?.kind === 'work' || f.step?.kind === 'rest') return null;
       const over = f[f.mode === 'hr' ? 'hr' : 'watts'] > f.band[1]; // the coach is asking for less: no cheering that on
       if (held < HARD_MS || over || quiet < SETTLED_MS || now - this.cheeredAt < CHEER_GAP_MS) return null;
       return { kind: 'cheer', text: CHEERS[this.cheers % CHEERS.length] };

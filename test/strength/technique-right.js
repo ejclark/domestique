@@ -65,7 +65,7 @@ const chest = (p) => shift(shoulder(p), [15 * Math.cos((p.lean * Math.PI) / 180)
 
 /** By lift, a move whose rep passes its sheet. */
 export const RIGHT = {
-  'db-bench': press('db-bench', { top: [[126, 73.3], [126, 100.2]], bottom: [[108, 106.8], [108, 133.8]] }),
+  'db-bench': press('db-bench', { top: [[126, 73.3], [126, 100.2]], bottom: [[112, 106.8], [112, 133.8]] }),
   'incline-press': press('incline-press', { top: [[125.6, 48.4], [125.6, 75.3]], bottom: [[112.1, 87.2], [112.1, 114.2]] }),
   'bodyweight-squat': squat(), row: row(), curl: curl(),
   rdl: posed('rdl', { hip: [96.9, 98.1], lean: 2 }, { hip: [83.6, 101.8], lean: 72 }, onLegs),

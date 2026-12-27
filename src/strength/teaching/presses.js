@@ -7,21 +7,24 @@
  */
 export const families = {
   'chest-press': {
+    breath: 'push',
+    least: 'feel', // how low is there to see; shoulder blades are not
     cues: {
-      in: { at: 'start', say: 'Shoulder blades back and down', src: ['ace-chest-press', 'ace-incline-press', 'nasm-close-grip', 'bench-shoulder-load'] },
+      in: { at: 'start', say: 'Shoulders back and down', src: ['ace-chest-press', 'ace-incline-press', 'nasm-close-grip', 'bench-shoulder-load'] },
       // the source is the flat dumbbell press; on the incline and the floor it is common practice
       avoid: { at: 'back', say: 'Finish over your shoulders', src: ['hk-db-bench', 'common'], safety: true },
     },
     also: { say: 'Knees kick the weights up', src: ['common'] },
   },
   'overhead-press': {
+    breath: 'push',
     cues: {
       in: { at: 'start', say: 'Elbows a little in front', src: ['ace-overhead-swap', 'ace-seated-ohp'] },
       feel: { at: 'far', say: 'Arms straight by your ears', src: ['nsca-overhead-reach', 'ace-seated-ohp'] },
       avoid: { at: 0.6, say: 'Keep glutes and belly tight', src: ['ace-overhead-swap', 'hk-overhead', 'common'], safety: true },
     },
   },
-  'push-up': { cues: {} },
+  'push-up': { breath: 'push', cues: {} },
 };
 
 export const lifts = {
@@ -34,7 +37,7 @@ export const lifts = {
     },
     also: { at: 'setup-2' },
     first: 'avoid',
-    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, turn your palms to face each other.',
+    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
     moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
   },
@@ -78,6 +81,7 @@ export const lifts = {
   },
   'close-press': {
     family: 'chest-press',
+    least: 'in',
     grip: 'One dumbbell in each hand, close together. Palms face each other.',
     down: 'Down to your chest, knees up, then rock up to sitting.',
     cues: {

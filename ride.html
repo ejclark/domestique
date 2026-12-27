@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="from.css">
+  <link rel="stylesheet" href="paused.css">
   <link rel="stylesheet" href="polish.css">
   <!-- Boot guard: if the app's code fails to load (a file missing for a moment
        while a new version publishes), reload once; if that fails too, say so.
@@ -164,8 +165,8 @@
     <h2 class="fork-q">What would you like to do?</h2>
     <button id="setup-bike" class="fork-go fork-ride"><b>Set up my bike</b><small>Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.</small></button>
     <button id="show-ride" class="show-go"><b>Show me a ride</b><small>Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed</small></button>
-    <button id="talk-first" class="fork-go fork-talk"><b>Talk with the coach</b><small>Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.</small></button>
     <p class="show-why">A demo ride runs on made-up sensor data. It is not saved to your history.</p>
+    <button id="talk-first" class="fork-go fork-talk"><b>Talk with the coach</b><small>Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.</small></button>
   </section>
   <p id="show-note" class="show-note" aria-live="polite"></p>
 
@@ -313,7 +314,7 @@
       <button id="effort-down" class="effort-btn" aria-label="This step 1 percent easier">&minus;1%</button>
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
         <span id="effort-pct" class="effort-pct">--%</span>
-        <span class="effort-meta"><span id="effort-band" class="effort-band"></span><small class="effort-again">Tap your number for this</small></span>
+        <span class="effort-meta"><span id="effort-band" class="effort-band"></span><small class="effort-again">Opens from your big number, too</small></span>
         <span class="track" aria-hidden="true"><i class="track-band"></i><i class="track-dot"></i></span>
       </button>
       <button id="effort-up" class="effort-btn" aria-label="This step 1 percent harder">+1%</button>
@@ -341,6 +342,9 @@
       <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
       <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
     </section>
+
+    <!-- Up only while paused, joined to the bar under it: what every view says the same way (paused.css, src/paused.js) -->
+    <p id="paused-sign" class="paused-sign"><i aria-hidden="true"></i><b>Paused</b><span>for <time id="paused-for">0:00</time></span></p>
 
     <!-- mid-ride, one bar: Pause and Stop (start-stop.js, ride-bar.css), the same on every view -->
     <section class="controls">
@@ -522,7 +526,7 @@
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
       <label><input id="glance-words" type="checkbox"> Show what to do in words on Loop</label>
       <p class="hint">Off: the dot and the zone strips show it and the voice says it. On: "Push above 212 W" shows too.</p>
-      <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="60" min="0" step="10"> seconds</label>
+      <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="0" min="0" step="10"> seconds</label>
       <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
       </details>
       <!-- What the coach says that can be switched off (says.js) -->

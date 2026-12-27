@@ -1,0 +1,32 @@
+/** "Is it the same man everywhere?" The start page's cards and the body page show the 3D lifter standing still (src/strength/stills.js), each picture showing what he really does. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { MOVED } from '../../src/strength/in3d.js';
+import { EXERCISES } from '../../src/strength/library.js';
+import { moveFor } from '../../src/strength/technique.js';
+import { hasStill, stillPic, stillUrl } from '../../src/strength/stills.js';
+import { stale } from '../../tools/lifter3d/stills.mjs';
+
+const DIR = new URL('../../src/lifter3d/stills/', import.meta.url);
+
+test('every lift has its picture, none left over, and each shows the pose and the side he has in a set today (else: node tools/lifter3d/stills.mjs)', async () => {
+  assert.deepEqual(await stale(), []);
+  assert.deepEqual(readdirSync(DIR).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
+  assert.ok(Object.keys(EXERCISES).every(hasStill));
+});
+
+test('they stay light: 20 KB a picture at most, a page of eight lifts under 100 KB, and they come only as he scrolls to them', () => {
+  const sizes = MOVED.map((id) => statSync(new URL(`${id}-far.webp`, DIR)).size).sort((a, b) => b - a);
+  assert.ok(sizes[0] < 20_000);
+  assert.ok(sizes.slice(0, 8).reduce((a, b) => a + b, 0) < 100_000, 'even the eight heaviest');
+  assert.match(stillPic(moveFor('rdl')), /loading="lazy"/);
+  assert.match(stillPic(moveFor('rdl')), /width="480" height="480"/, 'its room is kept, so nothing jumps when it comes');
+});
+
+test('a picture names its lift, so the drawing can take its place when it never comes; a lift with none is drawn', () => {
+  assert.match(stillPic(moveFor('row')), /row-far\.webp" data-lift="row"/);
+  assert.match(stillUrl('row'), /src\/lifter3d\/stills\/row-far\.webp$/);
+  assert.match(stillPic({ ...moveFor('row'), id: 'none' }), /^<svg/);
+  assert.match(readFileSync(new URL('../../src/strength/technique-ui.js', import.meta.url), 'utf8'), /addEventListener\?\.\('error'/);
+});

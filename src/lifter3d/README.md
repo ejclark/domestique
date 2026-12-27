@@ -33,6 +33,9 @@ Answer: `bones` (one `{p, q}` a bone), `joints.L/R.{shoulder, elbow, wrist, hip,
 - `repClock({ down, turn, up, top })` in `rep.js`: seconds to how far down, moving like a weight. `workAt(arm, most, push)`: the green, 0..1.
 - `MUSCLES` in `muscles.js`: each muscle is one or more heads, curves drawn on the body at rest, from the front or the back. `stage.lifter.work(["quads", "glutes"])` (or `{ quads: 1, glutes: 0.6 }`, second argument `"L"` or `"R"` for one side) lights them on the skin and through the shorts; `load` in `draw` runs them from dim to bright.
 - `makeStage(canvas, body, size)` then `stage.draw(solved, camera, { held, load })`, `stage.lifter.work('chest')`, `stage.bench.userData.set({ incline, seat })`, `fit(camera, points, aspect)` to fill the picture.
+- `stage.draw(solved, camera, { load, breath })`: `load` is how hard he works now, 0 to 1 (plain skin at rest, then shape, then fibers, then tone, never past half his skin's color). `breath` is 1 full, 0 let go; left out, he does not breathe. `perform(lift, body).at(seconds)` answers both, and `load` fades a little late on the way out.
+- `stage.lifter.worked({ biceps: 0.5 })`: sets done of sets planned, a faint trace that stays between sets, always under a third of a hard rep.
+- `stage.lifter.grown({ chest: 0.4 })`: how far each group has grown, 0 day one, 1 about three months of lifting (`growth.js` names the source). Not called, he is the body as it was made. It bends the skin once, about 50 ms, so call it before a set, not in a frame.
 
 ## The gym: gear, looks, camera pauses, lines to hold
 - `stage.set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step, lb, bells: 'round' or 'dial' })` puts the gear out; `stage.bell(lb)` makes one dumbbell for a lift that places its own.
@@ -66,9 +69,9 @@ all come from one place, `weight.js`: `stage.set({ lb })` loads every dumbbell a
 dumbbell on end, so there only the words carry it.
 
 ## Holding the dialed dumbbell on end
-`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms half under the top one, fingers up round its
+`dialCup(lift)` (`dial-cup.js`) gives the goblet squat a hold that fits thin wide plates: palms side by side under the top one, fingers hooked over its
 front edge. Wrap a lift in it when `bells` is `dial`; other lifts come back untouched. It needs the biggest plate, so 20 lb or more.
-`tools/lifter3d/cup.mjs` is the search that found it.
+`tools/lifter3d/cup.mjs` is the search that found it, `cup-thumb.mjs` the one for the thumbs.
 
 ## Reading the bench's slots
 Every slot has its angle etched beside it: seat -15, 0, 10, 20 and back 0, 15, 30, 45, 60, 75, 85. The pin really stands in the slot of the angle set.
@@ -83,12 +86,34 @@ From the maker's size drawing: roller 0.14 across and 0.24 long, horns 0.177 lon
 photographs, so about right: where the axle sits, the angles between the three arms, the base. Ours: plate thicknesses, colors.
 Not the same as the plain `lever` in `lifts/gear.js`, which the two lift files still use on their own.
 
+## The lesson in a rest
+
+`tour.js` holds it: for each lift where the lesson begins (`home`), and one or two stops. At a stop he stands still, the camera waits at the angle that shows the step, and
+`tour-marks.js` draws the line or angle to keep, a word with a check, then a cross and a word while he drifts into the lift's own mistake (`wrong` in its pose) and back. It ends
+in the set's view, and the clean reps follow. Rules the tests hold: a lying lifter's head never lower in the picture than his hips, he moves only while the camera stands, no cut.
+- Look at one: `tools/lifter3d/tour.html?lift=row&play` (add `&one` for the short one between two sets).
+- In the app: `src/strength/lesson3d.js` puts it in the rest as a film (`film.js`); before a new lift all of it, between two sets of a lift still new only the step that matters most,
+  none once the lift is known. No room, no 3D, or "Got it": the flat film as before.
+- A new lift: a line in `TOURS`, and its mistake in the lift's own file (`wrong` in words, and 0..1 of it in `pose`). Without one the rest is still in 3D, in the set's own view,
+  on the flat film's clock. Taught so far: the five of the easy day and every lift of the four-day week.
+- Where a lesson comes from: the step is a cue of the lift or words from its technique sheet, and the mistake is the sheet's red picture (`dont`), far enough in to be read as it by the
+  ruler. The tests hold both; a step in words of our own names the check it stands for (`OURS`), a mistake only the second view shows is listed (`SECOND`).
+- `near` comes in close (hands, shins, below the hips); after a close stop the camera goes out first and he moves second, or he leaves the picture.
+- All of them at one look: each stop right and wrong, at phone size. Four Chromes at once are slower than two one after the other: the pictures are drawn without a graphics card here.
+
 ## In the running workout
 
-`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. Off for everybody (`IN_3D`); one page asks with `strength.html?lifter=3d`. A lift is moved by adding it to `MOVED`, and only once both checks below pass for it; any other lift shows the flat figure.
+`src/strength/in3d.js` puts him where the flat figure stands, in a set and in the rest before one. On for everybody (`IN_3D`); one page asks for or against it with `strength.html?lifter=3d` or `=flat`. `MOVED` lists the lifts he does: every one in the library since Dec 25, and a test holds a new lift to it. The flat figure is only what is left when 3D can't run.
 
 - It loads on the start page, before the workout, and draws every lift once. A picture that takes longer than 34 ms there: a plainer one is tried (one dot a point), then the flat figure.
 - Nothing but `technique-ui.js` `showDemo` asks for it, and it answers yes or no for each picture. On a no the flat figure is drawn in the same place at the same moment of the rep. A lost graphics card, anything thrown, or a second and a half under 29 pictures a second is a no until the page opens again.
 - `live.js` holds all of the day's lifts on one stage and draws them with `lift.js`, `stage.js` and `spots.js`, as the TV scenes do. The app's tempo is kept part by part (`warp`), so the number goes up where his rep ends. The other arm's set is the same picture mirrored, with the numbers on the weights turned back.
+- **From which side** (Eric's rule for a set: the angle that shows the worked muscle best): `node tools/lifter3d/worked.mjs <lift>` measures how much of the muscle's light shows from every 30 degrees round him. Take the best side that still shows how the lift goes: a band, both hands and a back foot on the bench must be in sight. The view goes in `spots.js`.
+- **Still pictures** (start page, body page): `node tools/lifter3d/stills.mjs` draws the lifts whose pose or view changed; a test fails while one is out of date. The how-to sheet keeps its drawings: three fresh readers would rather copy a lift from those, because the working muscle hardly shows on him (lesson 178).
+- **Before a new lift ships**: six moments of the rep from its main view on one sheet, to a fresh reader who isn't told the lift: what is it, which muscle glows, what is wrong. The ruler passed all 48 lifts; fresh readers still named 12 (hands that held nothing, a bar inside the thighs, a shoulder caved in overhead).
 - Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
-- Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>`: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.
+- Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>[,<lift>..]`, any lift in the library: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.
+
+A set with the light fixed pair (3, 5 or 8 lb, `fixedLine` in `src/strength/words.js`) shows round fixed dumbbells with their number on the ends, not the adjustable one at its nearest setting.
+
+The overhead triceps extension stays with a small fixed dumbbell. The adjustable one, 42 cm long at every weight, was tried in the same hold on the 75 degree back pad: at the bottom it goes into the pad and near the top into the back of his head, however far forward or back the elbows are. With no back pad and the arms held 20 degrees behind upright it clears by about 2 cm.

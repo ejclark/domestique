@@ -44,7 +44,9 @@ export function loadCoach(storage) {
 /** @param {Storage} storage @param {Coach} coach */
 export function saveCoach(storage, coach) {
   coach.bands[coach.mode] = [coach.low, coach.high];
-  storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+  try {
+    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+  } catch { /* storage full: ending the ride matters more */ }
 }
 
 /** The dial's 100%: max heart rate or FTP. @param {Coach} coach */
@@ -95,7 +97,7 @@ export function resizeBand(mode, low, high, dir) {
  * @param {string} [kind] the step's kind (instructions.js sets it on #plan): a rest shows its ceiling
  */
 export function effortBandText(coach, gone = false, kind = '') {
-  if (coach.hot?.kind === 'ease' && coach.hot.to) return coach.hot.to.effort; // "ease to 150 W", under its own label (views.css)
+  if (!coach.paused && coach.hot?.kind === 'ease' && coach.hot.to) return coach.hot.to.effort; // "ease to 150 W", under its own label (views.css)
   if (gone) return 'no signal';
   const unit = coach.mode === 'hr' ? 'bpm' : 'W';
   // a rest names its ceiling, as the step header and the voice do ("Under 110 W"), not a band (P-311)
@@ -131,8 +133,9 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     const at = (v) => Math.min(100, Math.max(0, ((v / anchor) * 100 - min) / (max - min) * 100)).toFixed(1);
     bar.dataset.zone = value === null ? '' : zone ?? '';
     // near max the track shows the easy band to ride to (F-35); the label above it says so (views.css)
-    const ease = coach.hot?.kind === 'ease' && coach.mode === 'power' ? coach.hot.to?.band : null;
-    bar.dataset.hot = String(Boolean(coach.hot?.kind === 'ease'));
+    const hot = !coach.paused && coach.hot?.kind === 'ease'; // a pause asks nobody to ease off
+    const ease = hot && coach.mode === 'power' ? coach.hot.to?.band : null;
+    bar.dataset.hot = String(hot);
     bar.style.setProperty('--b0', at(ease ? ease[0] : coach.low));
     bar.style.setProperty('--b1', at(ease ? ease[1] : coach.high));
     bar.style.setProperty('--v', value === null ? '-1' : at(value));

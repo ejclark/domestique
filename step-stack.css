@@ -3,7 +3,6 @@
 .ss-name { font-size: 18px; font-weight: 700; fill: var(--text); }
 .ss-t { font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
 .ss-left { font-size: 20px; font-weight: 700; fill: var(--text); letter-spacing: 0; }
-.ss-left[data-held="true"] { fill: var(--mark-cyan); }
 .ss-aim { font-size: 21px; font-weight: 800; fill: var(--mark-cyan); font-variant-numeric: tabular-nums; }
 .ss-row rect { fill: var(--cl-quiet); opacity: 0.75; }
 .ss-row text { font-size: 18px; font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }

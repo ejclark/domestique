@@ -4,8 +4,8 @@
  * own on this phone, and nowhere else: not in the lifts' value or their rows, because rows are copied online once signed in
  * (home/sync.js). saved-keys.js marks the name as one that never travels, and test/strength/body-log.test.js holds it to that.
  *
- *   { hard: [{ at, n }], full: at, energy: [{ at, n }], tape: [{ day: '2026-01-31', arm, chest }], hurt: [{ at, where: { arms: 'load' } }] }
- *   at: the workout's own start, or when they answered; full: they kept a workout full that two hard ones had made shorter, by the second one's start; inches; where: {} is "nothing hurts"; oldest first
+ *   { hard: [{ at, n }], energy: [{ at, n }], tape: [{ day: '2026-01-31', arm, chest }], hurt: [{ at, where: { arms: 'load' } }] }
+ *   at: the workout's own start, or when they answered; inches; where: {} is "nothing hurts"; oldest first
  */
 import { K } from '../saved.js';
 import { AREAS } from './areas.js';
@@ -24,7 +24,7 @@ const HOWS = ['move', 'load', 'rest'];
 const list = (v) => (Array.isArray(v) ? v : []);
 const inRange = (part, v) => Number.isFinite(v) && v >= TAPE_RANGE[part][0] && v <= TAPE_RANGE[part][1];
 
-/** @param {Storage} storage @returns {{hard: {at: number, n: number}[], full?: number, energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, string>}[]}} */
+/** @param {Storage} storage @returns {{hard: {at: number, n: number}[], energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, string>}[]}} */
 export function readBody(storage) {
   let v = null;
   try {
@@ -55,8 +55,6 @@ export const rateEnergy = (storage, at, n) => edit(storage, (v) => ({ ...v, ener
 
 /** How hard the workout that began at `at` was; null takes it off. A second answer replaces the first. */
 export const rateHard = (storage, at, n) => edit(storage, (v) => ({ ...v, hard: [...v.hard.filter((e) => e.at !== at), ...(n ? [{ at, n }] : [])] }));
-/** They keep the next workout full, though the last two were hard. @param {number} at the second one's start */
-export const keepFull = (storage, at) => edit(storage, (v) => ({ ...v, full: at }));
 
 /** What hurts before the workout answered for at `at`; {} is nothing. Old answers go as new ones come. */
 export const saveHurt = (storage, at, where) => edit(storage, (v) => ({ ...v, hurt: [...v.hurt.filter((h) => h.at !== at && at - h.at < HURT_DAYS * 86400000), { at, where }] }));

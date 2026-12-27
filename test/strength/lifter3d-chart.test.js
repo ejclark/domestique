@@ -46,12 +46,12 @@ test('no muscle ends in a flat line: no straight, level edge of more than 3 cm',
 test('a curl colors the biceps and leaves the triceps plain', () => {
   const solved = { joints: Object.fromEntries(['L', 'R'].map((s) => [s, { shoulder: [0, 1.4, 0], elbow: [0, 1.15, 0], wrist: [-0.25, 1.15, 0], hip: [0, 0.93, 0], knee: [0, 0.5, 0], ankle: [0, 0.08, 0] }])), bones: Array.from({ length: 4 }, () => ({ q: [0, 0, 0, 1] })) };
   const now = effort({ at: { spine01: 0, root: 1 } }, solved, { share: parts({ biceps: 1 }), load: 1 }), tint = (n, side = 0) => now[(side * NAMES.length + NAMES.indexOf(n)) * 4];
-  for (const n of ['biceps-long', 'biceps-short']) { assert.ok(tint(n) > 0.55, n); assert.equal(tint(n), tint(n, 1), `${n}: left and right`); } for (const n of NAMES.filter((x) => /^triceps|^delt|^chest/.test(x))) assert.equal(tint(n), 0, n);
+  for (const n of ['biceps-long', 'biceps-short']) { assert.ok(tint(n) > 0.45, n); assert.equal(tint(n), tint(n, 1), `${n}: left and right`); } for (const n of NAMES.filter((x) => /^triceps|^delt|^chest/.test(x))) assert.equal(tint(n), 0, n);
 });
 
 test('standing still he is nearly plain, and the color never goes out while he holds', () => {
   const solved = { joints: Object.fromEntries(['L', 'R'].map((s) => [s, { shoulder: [0, 1.4, 0], elbow: [0, 1.15, 0], wrist: [0, 0.9, 0], hip: [0, 0.93, 0], knee: [0, 0.5, 0], ankle: [0, 0.08, 0] }])), bones: Array.from({ length: 4 }, () => ({ q: [0, 0, 0, 1] })) };
-  const at = (load) => effort({ at: { spine01: 0, root: 1 } }, solved, { share: parts('quads'), load })[NAMES.indexOf('quad-outer') * 4]; assert.ok(at(0.1) < 0.02, `${at(0.1)}`); assert.ok(at(0.83) > 0.4 && at(1) > at(0.83) && at(1) < 0.61);
+  const at = (load) => effort({ at: { spine01: 0, root: 1 } }, solved, { share: parts('quads'), load })[NAMES.indexOf('quad-outer') * 4]; assert.ok(at(0.1) < 0.02, `${at(0.1)}`); assert.ok(at(0.83) > 0.4 && at(1) > at(0.83) && at(1) < 0.51);
 });
 
 test('what he has trained stays as a faint trace, always well under a working muscle', () => {

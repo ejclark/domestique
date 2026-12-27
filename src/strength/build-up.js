@@ -66,14 +66,14 @@ function toldBy({ usual, lifts, sessions }) {
   return { told: Object.fromEntries(now), fresh: Object.fromEntries(now.filter(([ex]) => !since.has(ex))) };
 }
 
+/** What is known of their weights, as a day is filled in with it (program.js withNumbers). */
+export const numbersOf = (s) => ({ lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
+
 /** How close to failure they train, as they chose it, or as someone who knows their own weights does; null: a new lifter's 2 to 3 (library.js RIR). */
 export const effortOf = ({ effort, usual }) => effort ?? (Object.keys(usual?.weights ?? {}).length ? KNOWS_EFFORT : null);
 
 /** "Go easy today": a set less of everything, never under 2, and a rep further from failure. The weights stay. */
 export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.items.map((it) => ({ ...it, open: false, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1), ...(it.rir && { rir: it.rir.map((n) => Math.min(4, n + 1)) }) })) });
-
-/** After two very hard workouts in a row (finish/hard.js): a set less of each lift, never under 2. The weights and the effort stay. */
-export const lessDay = (workout) => (DAYS[workout.id].outside ? workout : { ...workout, less: true, items: workout.items.map((it) => ({ ...it, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1) })) });
 
 /**
  * Its last set is open: as many as they can, leaving their usual one or two, and the count. The one place the app asks how a
@@ -84,7 +84,7 @@ const opens = (it, s) => it.sets > 1 && !it.light && !it.guess && Boolean(s.lift
 
 /** A day as it is to be done now. @param {string} id @param {{days: number, kit: object, lifts: object, sessions: object[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null}} s */
 export function dayPlan(id, s) {
-  const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
+  const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, ...numbersOf(s) });
   const effort = effortOf(s);
   const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
   const eased = isEased(s) ? easeDay(at, buildWeek(s)) : at;

@@ -124,6 +124,8 @@ export const MEASURES = {
   handFromChest: ({ S }, s) => { const t = S.torso; const n = [t[1] * S.face, -t[0] * S.face, 0].map((x) => x / size(t)); return dot(S[s].hand, n) / (SEG.upper + SEG.fore); },
   /** The hand ahead of the shoulder joint, level with the floor, in units (+ = the way the lifter faces; lying down: toward the feet). */
   handAhead: ({ S }, s) => S[s].hand[0] * S.face,
+  /** How far the hand has gone from where the rep began, level with the floor, in units of about 1.1 cm (+ = the way the lifter faces; lying down: toward the feet). */
+  travel: ({ S, first }, s) => (S.front ? NaN : (S.j[s].wrist[0] - first.j[s].wrist[0]) * S.face),
   /** Elbow behind the line of the back: + units past the torso's middle line. */
   elbowBehind: ({ S }, s) => { const t = S.torso; const n = [t[1] * S.face, -t[0] * S.face, 0].map((x) => x / size(t)); return -dot(S[s].upper, n); },
   /** Torso off upright: 0 standing tall, 90 level. */

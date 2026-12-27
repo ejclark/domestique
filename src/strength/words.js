@@ -116,9 +116,29 @@ export function gearStep(from, next, kit = DEFAULT_KIT) {
     return `${down} ${up}`.trim();
   }
   if (next.load === 'band') return `${down} Get the ${BANDS[next.weight] ?? 'band'}.`.trim();
-  if (next.load === 'ez') return `${down} Load the bar: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
+  if (next.load === 'ez') return `${down} Load the bar on the floor: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
   const how = loadHow(next, kit);
   return `${down} ${how ? `Load ${how}.` : ''}`.trim();
+}
+
+/** After new numbers on the dials, before anything is lifted. What the plates do when a dial isn't home is in the owner's manual (sources.js dumbbell-steps). */
+export const LOCK_LINE = 'Check the plates are locked.';
+/**
+ * Have the adjustable dumbbells new numbers on them for this set? Read from what was lifted: a fixed pair, a bar or a band in between
+ * leaves them as they stood, and before the first lift nobody knows how that is.
+ * @param {{load: string, weight: number}[]} log the sets done @param {object|null} next
+ * @returns {string} which change it is, so it is said once for each; '' when nothing was turned, and always for a fixed pair
+ */
+export function turned(log, next, kit = DEFAULT_KIT) {
+  if (!inHands(next) || fixed(next, kit)) return '';
+  let at = null; // what the dials say, and whether both of them say it
+  let both = false;
+  for (const r of log) {
+    if (!inHands(r) || fixed(r, kit)) continue;
+    both = r.load === 'each' || (both && r.weight === at);
+    at = r.weight;
+  }
+  return at === next.weight && (both || next.load === 'one') ? '' : `${log.length} ${next.load} ${next.weight}`;
 }
 
 /** Is the next set the same lift, one half of a pair they go back and forth between, or something new to set up? */
@@ -233,15 +253,18 @@ export function nextText(n, ex) {
   }
   if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
   if (n.action === 'hold') {
-    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
+    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'unsure' ? ': one set never got its count' : n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
   }
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
+
+/** Next time in one line, when nothing gets heavier or lighter: a rep more only if that is what every lift done brings (summary.js nextMark). */
+export const sameLine = (lifts = []) => `Same weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
 
 /** The spoken wrap-up. */
 export function finishLine(sum) {
   const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
   const down = sum.downCount ? `${n(sum.downCount, 'lift')} lighter` : '';
-  const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : 'Same weights next time, a rep more';
+  const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : sameLine(sum.lifts);
   return `${n(sum.setsDone, 'set')} in ${n(sum.minutes, 'minute')}. ${up}.`;
 }

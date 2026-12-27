@@ -3,7 +3,7 @@ export default {
   id: 'goblet-squat',
   job: 'Build the thighs and glutes with a squat made harder by one dumbbell hugged to the chest, which also helps you stay upright.',
   phases: {
-    in: 'Dumbbell standing on its end by your feet. Bend the knees with a flat back, pick it up, bring it to your chest, palms under the top plate.',
+    in: 'Dumbbell standing on its end by your feet. Bend the knees with a flat back, pick it up, bring it to your chest, palms half under the top plate.',
     start: 'Tall, feet about shoulder width, toes out a little. Weight against the chest, elbows down. Breathe in and brace the belly.',
     lowering: 'Sit down between your feet over about 2 seconds. Knees follow the toes, whole foot stays down, the weight stays where it is on your chest.',
     bottom: 'Thighs about level, or lower if heels and back allow. Elbows just inside the knees, chest tall with some lean, back flat.',
@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'cup' },
   checks: [
+    { at: [0, 1], measure: 'travel', min: -5, max: 5, aim: 1, guards: 'both', part: 'lower back',
+      fault: 'the dumbbell swings out or in as you go down', why: 'Held close over the middle of the feet, it goes straight down and up. The distance is ours.',
+      backing: 'ours', src: ['nasm-goblet'] },
     { at: [0, 1], measure: 'balance', min: 0.2, max: 0.6, aim: 0.36, guards: 'both', part: 'whole body',
       fault: 'the weight hangs over the heels, so a real person would tip backward', why: 'You can only hold a squat with your weight over the middle of the foot. The dumbbell in front helps, but only by a few inches.',
       backing: 'motion', src: ['cop-natural', 'com-squat'], one: 'It protects from a fall, not one joint. The bodyweight squat asks 0.25 at least. The ruler leaves the dumbbell out, and one of a tenth to a third of body weight at the chest adds about 0.06 to 0.18 (our sum), so 0.2 here is the same demand.' },

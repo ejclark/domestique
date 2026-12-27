@@ -1,5 +1,5 @@
 /**
- * Friday's workout in the page itself, by a made-up lifter who has done none of its lifts, for the lesson tests: by voice, or
+ * One day's workout in the page itself, by a made-up lifter who has done none of its lifts, for the lesson tests: by voice, or
  * with the buttons alone. The clock is Node's; the figure draws eight frames a second. Import page-dom.js's page once a file.
  */
 import { mock } from 'node:test';
@@ -9,7 +9,7 @@ import { KEY } from '../../../src/strength/store.js';
 const DAY = 86400000;
 export const FRI = new Date(2030, 0, 11, 8).getTime();
 const day = (dayId, ago) => ({ dayId, name: dayId, at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: [] });
-export const did = (lifts, ago) => ({ dayId: 'l4b', name: 'Lower 2', at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: lifts.map((ex) => ({ ex, name: ex, done: 3, sets: '3 × 10', nextText: '' })) });
+export const did = (lifts, ago) => ({ dayId: 'l4b', name: 'Hips and core', at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: lifts.map((ex) => ({ ex, name: ex, done: 3, sets: '3 × 10', nextText: '' })) });
 export const $ = (id) => byId[id];
 export const said = []; // { at, text }: every line out loud, seconds since the page opened
 export const shown = []; // { at, text, tone }: every line that was up beside the figure
@@ -43,7 +43,7 @@ export async function wait(sec) {
     mock.timers.tick(60);
     if (t % 240 === 0) await micro();
     const [text, tone] = [$('steps').hidden ? '' : $('steps').textContent, $('steps').dataset.tone];
-    if (text !== (shown.at(-1)?.text ?? '')) shown.push({ at: at(), text, tone });
+    if (text !== (shown.at(-1)?.text ?? '')) shown.push({ at: at(), text, tone, on: $('steps').children[0]?.dataset.on });
   }
 }
 /** A line out loud, heard whole. */

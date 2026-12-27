@@ -3,6 +3,7 @@
 - Status: accepted to build (the owner, Dec 22, 2026); not live: that waits for his accounts and his word
 - Date: 2026-12-22
 - Structural: the first server of our own, a sign-in, a new page (`devices.html`), a new workflow
+- Changed by: ADR 0085 (it asks for the whole list, and copied means seen on it)
 - Extends: ADR 0008 (the site stays static, no dependencies), 0065 (the door and the rows this copies). Changes the reasoning of 0004 on Strava
 
 ## Context
@@ -39,6 +40,9 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 - A device that was signed in before says "Signed out" at the door, not "By invite". Other open tabs follow at once.
 - Weighed: asking after each ride whether to copy it. A question every time, for an answer that rarely changes.
 - Known gap: with copying off or signed out for over a week, a ride discarded meanwhile stays online until it is discarded again.
+- A second security look (Dec 25, 2026) added: a row still on its way when its person deletes everything isn't kept; someone off the invite
+  list can still delete or sign out; a lift or ride that comes in joins its list and bests at once, not when the whole round ends; and the
+  service worker keeps only good answers, and gives its copy while the host is down.
 - Next, not here: Garmin, the Claude key, day or night and feedback move to You.
 
 ## Options weighed (prices read Dec 22, 2026)

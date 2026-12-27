@@ -84,7 +84,7 @@ for (const ex of Object.keys(LESSONS)) {
   });
 }
 
-test('Friday\'s five cues, word for word: the ones the readers read', () => {
+test('Five cues, word for word: the ones the readers read', () => {
   assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Hips back, stop before back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
 });
 

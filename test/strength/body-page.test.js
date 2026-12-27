@@ -1,6 +1,7 @@
 /** The body map on the page: the row, taps on the names and on the figure itself, and a picked area through the coach to what is saved. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { byId, storage, nothingHurts } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { BOX } from '../../src/strength/body-map.js';
@@ -30,7 +31,8 @@ test('the row says which area has had the least of its share, and opens the map 
   assert.equal($('body-pick').textContent, 'Back is next to fill in');
   assert.equal($('body-line').textContent, '0 of 9 planned sets in the last 7 days.');
   assert.match($('body-fig').innerHTML, /from behind/);
-  assert.equal($('body-lifts').childElementCount, 2, 'the two lifts, in pictures');
+  assert.equal($('body-go').childElementCount, 3, 'each lift by itself, and both');
+  assert.deepEqual([$('body-back').dataset.far, $('body-chest').dataset.far], ['false', 'true'], 'the chest is on the other side now');
 });
 
 test('the names and the body itself both pick; turning shows the other side; the core has lifts of its own', () => {
@@ -42,7 +44,7 @@ test('the names and the body itself both pick; turning shows the other side; the
   thumb(100, 135);
   assert.deepEqual(lit(), ['core']);
   assert.equal($('body-line').textContent, 'Not part of your week: extra, whenever you like.');
-  assert.equal($('body-go').childElementCount, 2);
+  assert.equal($('body-go').childElementCount, 3);
   $('body-turn').click();
   thumb(85, 120);
   assert.deepEqual(lit(), ['back']);
@@ -54,8 +56,9 @@ test('the names and the body itself both pick; turning shows the other side; the
 test('one lift runs with the coach, is saved with its sets, fills the map, and Day C is still next', () => {
   const next = $('start').textContent;
   $('body-row').click();
-  assert.match($('body-go').children[0].textContent, /^1 lift, 10 min$/);
-  assert.match($('body-go').children[1].textContent, /^2 lifts, \d+ min$/);
+  assert.match($('body-go').children[0].textContent, /^One-arm dumbbell rowStart, 10 min$/);
+  assert.match($('body-go').children[1].textContent, /^Chest-supported rowStart, \d+ min$/);
+  assert.match($('body-go').children[2].textContent, /^Start both, \d+ min$/);
   $('body-go').children[0].click();
   nothingHurts(mock);
   assert.equal($('body').hidden, true);
@@ -77,4 +80,10 @@ test('"I did it without the coach" fills the map too', () => {
   $('mark').click();
   assert.ok(kept().sessions[0].lifts.length > 4);
   assert.match(kept().sessions[0].lifts[0].sets, /planned$/);
+});
+
+test('no button on the body page can be read as "go back": the muscle says "Back muscles", turning the figure says "Turn around"', () => {
+  const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), sheet = html.slice(html.indexOf('<section id="body"'), html.indexOf('</section>', html.indexOf('<section id="body"')));
+  const names = [...sheet.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  assert.ok(names.includes('Back muscles') && names.includes('Turn around')); assert.deepEqual(names.filter((n) => /\bback\b/i.test(n)), ['Back muscles']);
 });

@@ -23,39 +23,39 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in its scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 162]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 159]
+- Quote what a source says a number means, in its scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
 - A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Know why a source leads; answers differ: settle the key first [68, 89]
+- Know why a source leads; settle the key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 157, 160, 168]
-- Pin numbers and timing edges both sides, file formats field by field (vendor decoder); pin odd timing, log fix [11, 13, 14]
-- Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
-- Test what CI tests (clean checkout, one commit deep); tests never load app.js; fail fast; all views [60, 76, 82, 134, 136, 155]
-- Flaky = a bug: force its moment; slow: profile; teardown waits [35, 111, 123, 140, 153]
-- A new check fails first; edge fixtures hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 167]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
-- Logic (screen lines too): pure functions, tested in both modes, given values; load()/main() read [28, 79]
+- Test the shortest real case, both modes live, his window, server, day, cold, done wrong [4, 10, 159, 162, 170, 187]
+- Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
+- Test the outcome or every writer of a field; find a line by what it is [21, 52, 188, 189, 190]
+- Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
+- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 196]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 194]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
+- Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eye lands on the instruction (live), on one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 166]
+- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live line, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 195]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
-- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149]
+- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, speakers; heard = to its end [101, 103, 115, 128]
+- The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
 - A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
-- Compute a judgment or number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 158]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 164]
+- Compute a judgment or number once for every reader [31, 44, 51, 186]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 185]
+- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating a file; after mutating or stash pop, git status; fan-out scratch: /tmp/<variant>/; public repo: invented data [48, 61, 77, 78, 110]
+- ls before creating; git status after mutate or stash; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 193]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
+- Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 191, 192]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
@@ -63,12 +63,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
-- Render the page, not a part; pixel diffs need a control; fixed clock, animations done; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure what words claim; film what moves; a reader each for picture, words [49, 64, 69, 70, 105, 154, 156, 161, 163, 165]
+- Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after numbers; what roles load: context.mjs [83, 84, 137, 148]
-- Script a step done twice; derived renders run after first paint [66, 74]
+- Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
+- Script a step done twice; derived renders after first paint [66, 74]
 
 ## Numbers and sources
 - **1. Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -552,6 +552,10 @@ A feature went out switched off, with a browser check that said "no page mention
 "Discard, then an instant Start" and "undo that" went red now and then on the same code, and read as slow machines. Forcing the unlucky moment made both fail every time: a phone slow to put a ride away took a late second tap as Start, and a line the phone's voice refused left the coach deaf to its words for as long as the line would have lasted. Rule: sweep the gap between a flaky check's steps until it always fails; then decide whether app or check is wrong, and keep the unlucky moment as the check. A third, "feedback sent from a pause", spoke in the quarter second while the microphone reopened (`ear.lost`): a script that means to be heard says `open: true`.
 A fourth, Dec 23: the lift check read "5 of 22" while the sixth set was landing, then failed because the reopened page rightly said 6.
 A check that reads a moving count allows for the one in flight, both ways.
+A fifth, Dec 25: the moving figure, slowed four times on a machine already half as fast, drew four pictures a second and "jumped" by its own rule.
+A check that slows the machine on purpose measures the page and slows it less when it is slow already.
+A sixth, Dec 26, stopped a release: the same check and the figure's clock each counted slow pictures by their own reading, a few ms apart, and disagreed where a picture took just the limit.
+A check that repeats the app's rule is run against the app's own code, with the two clocks out of step.
 
 ## 141. A browser check that hung on a question nobody saw (Dec 22, ride night, twice)
 Leaving a ride that a finger has touched, Chrome asks "leave this page?", and headless it waits for an answer for ever: one rehearsal sat there five minutes, the next builder's two. Rule: in a browser check, end the ride before leaving its page, or answer with Page.handleJavaScriptDialog as pause-notes.mjs does, and set `p.doing` so a stuck check names its spot.
@@ -646,12 +650,22 @@ All 46 lifts passed rules for what a body and its gear can do, and four fresh re
 raise with empty hands, a deadlift bar inside the shins, elbows folding under a hanging weight, a curl that read as another lift.
 Rule: after "can this happen?" ask "is it clearly this, done well?" of someone who hasn't seen the code, with planted faults to show how far to trust them; each kind they find becomes a check.
 
-## 157. Right to those who knew, unreadable to him (Dec 24, the first dry run on his laptop)
+## 157. What a round takes in must count row by row, not when the round ends (Dec 25, a second look at the home online)
+Lifts coming to a new phone were saved one by one, and marked as taken in one by one, but told to the lifting list only when the whole
+round was over. A page closed in between left lifts on the phone that no list showed, for good. Every test ended its rounds.
+Rule: a test of anything that copies or files many things stops it in the middle, opens the page again, and looks at the screen's own list.
+
+## 158. A check that stops its own process breaks its neighbours (Dec 25, the check of a new phone cut short)
+A new browser check fetched the live version's files with a call that waits. Six checks share that process: it stood still for about 0.9 s,
+so another's 200 ms brush on Finish lasted past a second and ended the ride. That check went red twice; the app was right.
+Rule: a check that suddenly fails beside a new one: look first at what the new one holds up; anything slow in a shared runner is awaited.
+
+## 159. Right to those who knew, unreadable to him (Dec 24, the first dry run on his laptop)
 The laptop coach passed every check, and he hit ten things in twenty minutes: a 560 px column, a coach that wasn't signed in, an answer gone
 before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
 sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
 Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.
-## 158. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
+## 160. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
 Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
 page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
 from another device lost its count of planned sets, and a 25-second move lost the words that belonged to a 15-second one. Rule: when a
@@ -659,48 +673,169 @@ screen starts to depend on the date, list who else reads or keeps "today" (other
 Hours later a walk from the live version's own data found an eleventh: set up on a Thursday, the week began that night and Monday asked about
 a weekend nobody had planned. Walk it from the day it will really be opened.
 
-## 159. The progress screen gave bad news too early (Dec 24, before it went live)
+## 161. The progress screen gave bad news too early (Dec 24, before it went live)
 Its own tests passed, and an outside read still found one missed workout in the first week called "not on track" beside "you can miss 5
 more", and a lift called stalled after one session because three of another lift had stood in for it. The tests held each rule at its own
 numbers, never the first day it could fire. Rule: try a judgment with the least data that can set it off, and read it beside everything
 else on the screen: if two lines disagree, one is wrong.
 
-## 160. Every screen right, the minutes between them wrong (Dec 24, the first whole-workout read)
+## 162. Every screen right, the minutes between them wrong (Dec 24, the first whole-workout read)
 Written down as one script, screen by screen and line by line, the workout had what no check had seen: a lift that promised to wait and
 began after four minutes, "Go" while he was still turning dials, "done" after four seconds saved as ten reps, a question only its own name could answer.
 Rule: before a lifting release, walk the whole workout with a lifter who does it wrong (`tools/rehearse/hear.mjs`), and read it in order: what now, what next, waiting for what.
 
-## 161. A label stated a number the drawing didn't have (Dec 24, the bench press)
+## 163. A label stated a number the drawing didn't have (Dec 24, the bench press)
 "Elbows 45°" stood beside an arm drawn at 19°, with 2,900 tests green and four rounds of readers; "the knee stays put" was drawn as a pinned
 point and three deadlifts became squats; "low back arches" was drawn sagging and the ruler was happy with the size of the bend. Rule: a test that a
 drawing is possible is no test that it is right: measure what the words name (signed, at every moment of the rep) off what is drawn.
 
-## 162. A page was cited that said less (Dec 24, the lift cues)
+## 164. A page was cited that said less (Dec 24, the lift cues)
 Two checkers reopened 83 sourced cues: every page was real, and a third of the lines leaned on something it didn't say (a wall, a finish, a depth).
 Rule: someone who didn't write a sourced line reopens its page with a neutral question; what isn't there is marked common practice.
 
-## 163. Every still was right and the film was wrong (Dec 25, the moving figure)
+## 165. Every still was right and the film was wrong (Dec 25, the moving figure)
 Screens passed at seven sizes. Watched as film they cut from a lying man to a standing one, raced after a stall, and a press went toward the head.
 Rule: judge a screen that moves by a film of the page's own drawing, at its own speed: the largest step between two pictures, and "which way does it go?".
 
-## 164. Saved sets nobody did (Dec 25, lifting chaos)
+## 166. Saved sets nobody did (Dec 25, lifting chaos)
 A "done" over the coach's own "Go", "one" read as one left, "three left" keeping 4 of 10, two yeses at squats silencing the bench: each took one
 ordinary word at a bad moment, and tests written from the code's own phrases found none. Rule: before something is saved, ask what must be true for it
 to be real; follow the one word that did it; let made-up lifters who talk like people try it fresh, 100 at a time.
 
-## 165. The picture passed, its words didn't (Dec 25, the way in; the ink figure)
+## 167. The picture passed, its words didn't (Dec 25, the way in; the ink figure)
 Readers shown the frames could copy the way into a lift; one shown the words found 36 misses, three that could hurt someone. Ink said "feet wide"
 while the teaching said "shoulder width". Rule: a picture with words gets two readers, one a half, and both halves read from one place.
 
-## 166. The list that was liked went out with the wall of text (Dec 25, the three steps)
+## 168. The list that was liked went out with the wall of text (Dec 25, the three steps)
 "Too much text" led to one lit line at a time, and the three steps he read while getting ready were gone. "Upper 1" stood on every screen for a day
 and meant nothing. Rule: before cutting or naming, list what each line is for; what answers "what do I do" stays, in words two fresh readers get.
 
-## 167. The critics worked and nobody had to run them (Dec 24, the critics)
+## 169. The critics worked and nobody had to run them (Dec 24, the critics)
 One evening of real use found 33 faults on a page every check had passed. Rule: a check counts from the day something refuses to go on without it;
 show it refuse a planted fault. One reader with seven questions finds more than five readers with one, and settles only what it was shown.
 
-## 168. Every rehearsal used the side door (Dec 25, the first lift)
+## 170. Every rehearsal used the side door (Dec 25, the first lift)
 Six kinds of made-up lifter and three whole walks opened `?day=easy`. Opened as he would, two days before the plan starts, the page said "No workout
 today". The laptop's own server also refused a new file type that the test server gave out. Rule: once before a release, open it the way he
 will: his address, his server, his calendar day, nothing in the link.
+
+## 171. A stop with no program behind it stopped the test run (Dec 25, the lifting page's release)
+Stopping a `claude` that had never started sent the stop signal to a number left over in memory. Here that number was nobody; on GitHub it was at times
+the whole run, nine times in a day, with no failing test to show for it. Rule: a run cut off at the same place twice is a fault of ours, not bad luck:
+trace the signals (`strace -f -e trace=kill`), don't press retry. And stop only a program that has a process number.
+
+## 172. The critics never saw the 3D (Dec 25, the camera swing)
+The walk that makes the critics' pictures runs with no graphics card, so it draws the flat figure, and a new camera swing got a free "nothing changed"
+receipt. A fresh reader with pictures from the running 3D app found the cross that hid the very knees it was about. Rule: before trusting a free receipt,
+check that the walk can show what changed; if it can't, photograph the running app and have those pictures read.
+
+## 173. Every lift passed the ruler, and twelve still looked wrong (Dec 25, the 3D lifter on the rest of the lifts)
+All 48 lifts met every measured rule (joints, balance, contact, no weight through anything) and waited, unseen, while the app showed the flat figure for 43.
+Fresh readers who weren't told the lift named 12 in two minutes: open hands, an EZ bar inside the thighs (the ruler checks dumbbells only), a shoulder that caves
+in overhead, a camera that hid the back foot or the band. Rule: a drawn thing that passes its numbers goes to a fresh reader the same day; the numbers say it isn't broken, not that it reads.
+
+## 174. A test that read our own history broke the day the history changed (Dec 25, the first merged pull request)
+The close-out test ran on "the newest commit that touches push.mjs". The first change to come in by pull request made that a merge of a whole release,
+which close-out rightly held, so the test failed in every full clone and the push tool stopped every job. GitHub was green: with one commit checked out
+the test skipped itself. Rule: a test builds the history it needs (two commits in a temp folder, `GIT_DIR` pointed at it), and a skip on GitHub means nobody is checking.
+
+## 175. A guideline placed by rule landed on the bench (Dec 25, the words beside the ring)
+The words of a guideline were set clear of the lifter's body, looked right on the squat, and lay over the bench on every press. All 135 of them drawn on
+one sheet showed it in a glance, and three lifts whose words named no part of the body.
+Rule: when code places something on every lift's picture, draw every lift on one sheet and look, before looking at the one screen.
+
+## 176. "Options shows no options" (Dec 25, a reader of the rest screen's pictures)
+With the microphone on, a touch in a rest brought three things to one place: the last set, a question about it, and the options, drawn over each other;
+with two weights to pick from, the options landed on the clock. Each had been photographed alone, by touch or by voice, never a touch while the voice was on.
+Rule: parts that share a place are photographed in pairs, each with each, in both ways of using the screen (walk `rest-touched`).
+
+## 177. Three good drafts, joined: the lesson never began (Dec 25, the lifting screens)
+Each draft passed its own tests. Joined, one gave the line under the lifter to how to hold the weight, the other waited for that line before it
+moved, so a new lift's lesson stood still for the whole rest. Later the same line said "Weights end over your face", the mistake, with nothing
+to tell it from an instruction. Rule: after a join, live each side's own walk on the joined page, and look at every place two sides now share.
+
+## 178. The better-looking picture was the worse teacher (Dec 25, the 3D lifter as still pictures)
+Swapping the drawings on the how-to sheet for pictures of the 3D lifter dropped some 30 cues written inside the drawings, and every arrow; it looked right to its builder.
+Three fresh readers in a row would rather copy from the old drawings (6, 6 and 5 of 7 against 5, 5 and 4), also after the words and arrows were back: the working muscle hardly shows.
+Rule: before replacing a picture that teaches, list what the old one says (words, arrows, marks, color) and have a test hold the new one to it; then ask a fresh reader to copy from each.
+
+## 179. The wrong way he showed was not wrong enough (Dec 25, the camera swing on the rest of the week)
+The live curl lesson leaned him back 9 degrees and said "swinging"; its own technique sheet calls it that mistake from 12. Nothing compared the two until every lesson's
+mistake was read by the ruler the sheets use. Rule: a picture of "wrong" is measured against the line its source draws, as "right" is.
+
+## 180. At 6 PM the short night was gone (Dec 26, the ride page's readiness)
+"Which day is it" was asked of `toISOString()`, the day in Greenwich, so from 6 PM in Iowa last night's sleep was yesterday's and "Moderate session" became
+"Hard session is fine". The Today page had met it and worked round it in its own caller; every test ran at 3 PM UTC. Rule: the rider's day comes from `localDay` (day.js),
+windows count calendar days, and a rule about today is tested at every half hour of a day in two time zones, clock changes included.
+Same day, same kind: Overview chose its drawing by one sum of the slot's height and drew it by another, so a laptop got its parts on top of each other.
+
+## 181. The release was photographed, except the part it changed (Dec 26, the lifting screens go live)
+The pictures of a workout, taken after every release, had stopped working when the new screens and the question about usual weights came in; the note
+said "Not shot" for thirteen of them and nobody was asked to read it. Working again, the same walk found the set screen 5 px too tall and four
+rests cut off at the edge. Rule: whatever runs only after a release runs once before it too (`tools/e2e/release-shots.mjs`).
+
+## 182. The check passed the very arm he had turned down (Dec 26, teaching the judges his eye)
+A first check held the chart of the muscles against the bones and called the arm with the red on the triceps side fine: the chart's heights held, the color on the skin did not. Run on the version he
+had seen, it said so in a second; run only on today's, it would have looked like proof. Rule: a new check meets the version the owner objected to before anything else, and measures what he sees.
+
+## 183. Nothing was photographed, and it passed (Dec 26, the browser on GitHub)
+The first three asks for a browser on GitHub misspelt what they wanted. The lifting screens' tool matched no screen, took no picture and ended green;
+three asks in the same second got one name, so the one that failed was handed to all three. Tests had passed each part alone. Rule: a run that did
+nothing fails and names what it knows, and a name that has to be the only one is tried twice in the same second.
+
+## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
+The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
+
+## 185. A third button hid the tip (Dec 26, the four-day plan)
+"Swap this lift" joined a row of two on the get-ready screen, wrapped to a second row, and the shorter figure pushed the squat's one tip off the
+phone. Every test passed: each piece was right alone. A walk of the live page and the new one side by side (`tools/critic/walk.mjs --root`) showed
+it as one line, "GONE". Rule: after adding anything to a screen, walk old and new, and read what is gone, not only what is new.
+
+## 186. The bench number nobody held to the bench (Dec 26, the leg lifts)
+The words and the small drawing said back pad 85 for the leg extension and flat for the leg curl; the how-to, the big drawing and the 3D man all had one 15 degree slope. Four of
+the five agreed because a test read them against one table; the fifth had a table of its own. Rule: a fact shown in several places is read from one table, and the test walks every place.
+
+## 187. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
+A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
+holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
+alone, before it goes on the ladder; what isn't named safe is refused.
+
+## 188. The close-up nobody could open (Dec 26, the coach's questions and the goblet hold)
+A close-up of the goblet grip was drawn, tested and called done, on a card the app never shows; the moving figure still had a fist round the handle. Two of the coach's
+questions were only heard. All of it passed, because the tests read the parts and not the screen. Rule: a picture or a question is done when a walk through the running app
+has it on the screen, from the way a person gets there; a test goes through a whole workout and fails on any question that is only heard.
+
+## 189. The ten nobody did (Dec 26, a set stopped early)
+A set stopped at five asked how many it was, got no answer and was saved as ten; the next weight went up on it. A default written over a missing answer looks like the answer
+to everything that reads it: 14 places did. Two of the coach's own shortcuts then cleared the mark again ("two left", a yes to an earlier quick set). Rule: what nobody said is kept
+as a question on the record itself, every reader of the record is listed and checked, and only the person's own word takes it off.
+
+## 190. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
+Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
+at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
+
+## 191. Three quarters understood, until somebody else wrote the lines (Dec 26, talking to the coach without its name)
+The plain words for "done" and "ready" were written beside the lines that tested them: 75% taken at the first try. On lines written apart, 44%. Nine hundred more lines, again written
+apart, brought the unseen ones level. Then two fresh reviewers, each writing and running their own lines, found eight faults apiece that none of it had shown, the second as many as the first. The rehearsal had faults of its own: a lifter who did one side of a two-sided set, so honest sets looked cut short.
+The words for pain had never been scored at all: one in three ways of saying it was noticed, on the live version too. Rule: what people say, pain first, is scored on lines the builder has never read, counts only; when old and new are compared, both get the same lines, and a surprising miss is first checked in the rehearsal.
+
+## 192. "How am I doing" was read as "what's next" (Dec 26, plain questions to the lifting coach)
+A wider pattern for "what's next" also caught "how am I doing", the very question it was meant to leave alone, and read the next set out. All 3,816 tests passed, and the score went up: answered is answered.
+Rule: after widening a pattern, count what it takes from its neighbours as well as what it gains; and wordings written by its builder gained 17 points on seen lines, none on new ones, where weights learned from lines gained 19.
+
+## 193. The filter judged a line's first words, and the next line walked in behind them (Dec 26, what goes to Claude)
+Lines about money and family were left out by their words, but only where a new thought began. An open one took any line that followed: "how much is it", then an account number, and both went. The count of calls that reached Claude didn't show it; playing private lines close behind harmless ones did.
+Rule: what must never leave is a hard rule at the last door, over the whole message (newest words, earlier talk, asides), and is tested by reading what was sent.
+
+## 194. A stuck weight was noticed every time, because nothing was being lifted (Dec 26, the coach without its name joins the laptop)
+The score for pain and stuck weights jumped to 100% after a merge that hadn't touched them. The coach's first line had grown to 20 seconds; the pretend lifter said "ready" into it at 16, it was taken for the coach's own voice, and every line was scored before a set had begun.
+Rule: a tool that puts somebody in a place checks that he got there, and says so instead of scoring; a number that gets better by itself is looked into like one that got worse.
+
+## 195. The way in was on the page and out of sight (Dec 26, lifts from the laptop)
+The laptop's start screen got its Sign in at the foot, where the phone has it. There the page is one screen that doesn't scroll, so nobody could have reached it; every unit
+test passed. The first browser walk looked for its words and found them. Rule: a walk checks that the thing to press is inside the window and that nothing lies under or over it.
+
+## 196. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
+The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
+where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
+break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.

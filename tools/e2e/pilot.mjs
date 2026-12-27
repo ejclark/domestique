@@ -37,7 +37,7 @@ export const liftScenario = {
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
     const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`); // the marks along the top, one a set
-    check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done: ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
+    check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done, the microphone missed: ${(await p.evaluate("rehearsal.ear.lost.join(' ')")) || 'nothing'}: ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 
     await open(p, `${page}?back`, ready); // the phone closed the page, with no warning
@@ -55,7 +55,7 @@ export const liftScenario = {
     check(sessions[0].minutes < 45, `the four minutes away counted: ${sessions[0].minutes} min`);
     check((await p.evaluate(`localStorage.getItem('domestique:strength:open')`)) === null, 'a saved lift is still open');
     await clean(p);
-    return { sets: sessions[0].setsDone, minutes: sessions[0].minutes };
+    return { sets: sessions[0].setsDone, minutes: sessions[0].minutes, missed: [...one.log, ...two.log].filter(([, who]) => who === 'the microphone was closed').map((l) => l[2]) }; // said into a closed microphone, and said again
   },
 };
 
@@ -84,7 +84,7 @@ export const rideScenario = {
     const answers = [['How did getting set up', { tap: 1 }], ['got in the way', 'the text was too small'], ['How did', 'that worked fine'], ['How are my push', { tap: 0 }], ['on the trainer, or', 'on the trainer'], ['How long is left', 'about eight minutes'], ['How hard is this', { tap: -1 }], ['feel most', 'my legs are burning']];
     const one = await ride({ min: 26, script: [{ at: 690, open: true, say: 'lap' }, { at: 1000, open: true, say: "how's my power" }], answers });
     const asked = (log) => log.filter(([, who, said]) => who === 'it says' && /^(How long is left|How hard is this|What do you feel)|out on the road\?$/.test(said)).map(([, , said]) => said.split(' ').slice(0, 3).join(' '));
-    check(asked(one.log).join(', ') === 'Quick question to, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
+    check(asked(one.log).join(', ') === 'Are you on, How long is, How hard is, How long is, What do you', `the questions came as: ${asked(one.log).join(', ')}`);
     check(one.log.some(([, who, said]) => who === 'I tap' && said === '10'), `the answers to tap were not up: ${JSON.stringify(one.log.filter(([, who]) => who === 'I tap'))}`);
     check(one.log.some(([, who, said]) => who === 'it says' && /^Lap 1/.test(said)), 'no lap by voice');
 

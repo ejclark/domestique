@@ -16,7 +16,7 @@ import { pads, BENCH } from '../bench.js';
  *   ahead       metres the hand ends toward the feet (or in front of a sitter) of the shoulder joint
  * Answers a function (S, arm) -> { elbow, wrist }, S the shoulder joint.
  */
-export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.02, inward = 9, ahead = 0, sweep = 0.5, under = 0 }) {
+export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.034, inward = 9, ahead = 0, sweep = 0.5, under = 0 }) {
   const o = sign(s), l = rad(lean), down = Math.cos(rad(open)), behind = Math.sin(rad(dip));
   const low = { a: -down * Math.sin(l) + behind * Math.cos(l), u: -down * Math.cos(l) - behind * Math.sin(l) };
   return (S, { l1, l2 }) => {
@@ -64,7 +64,7 @@ export const lyingOn = (y = BENCH.top, wide = BENCH.wide / 2 - 0.01, sunk = 0.01
 /** The blades of a presser: held back and low, they give a little with the arm. k: how far down. */
 export const pinned = (k, { back = 13, give = 5, up = -3 } = {}) => ({ back: back - give * (1 - smooth(0, 0.9, k)), up: up + 2 * (1 - k) });
 /** The blades of an overhead press: they turn up with the arm, about a third of the way it goes, and settle back by the shoulders. k: how high. */
-export const reaching = (k) => ({ back: 4 - 6 * k, up: 14 * smooth(0.05, 1, k) });
+export const reaching = (k) => ({ back: 4 - 6 * k, up: 30 * smooth(0.05, 1, k) });
 /** The trunk's breath over a rep, -1..1: ribs fill on the way down, brace to push. */
 export const breath = (k, push) => clamp(k) * (1 - 0.6 * push);
 /**

@@ -3,7 +3,7 @@ export default {
   id: 'ez-rdl',
   job: 'The same hinge as the dumbbell version with more weight: hips back and forward, everything else still.',
   phases: {
-    in: 'Bar on the end of the bench, clips on. Stand close, bend your knees, back flat, take it.',
+    in: 'Load the bar on the floor, clips on, then lay it across the end of the bench. Stand close, bend your knees, back flat, take it.',
     start: 'Stand tall a step away from the bench, feet hip-width, small knee bend, bar on your thighs.',
     lowering: 'Hips back, bar sliding down your legs, knees keep their small bend. About 2 seconds.',
     bottom: 'A strong stretch behind the thighs, back flat, bar around or just below the knees.',
@@ -13,6 +13,9 @@ export default {
   },
   hold: { grip: 'down' },
   checks: [
+    { at: [0, 1], measure: 'travel', min: -8, max: 8, aim: 0, guards: 'joint', part: 'lower back',
+      fault: 'the weight swings out in front or back between the legs', why: 'In measured deadlifts the bar moved 3 to 9 cm front to back, so it goes up and down along the legs. More than that and it has swung away from them.',
+      backing: 'motion', src: ['deadlift-bar-drift', 'ace-rdl'] },
     { at: [0, 1], measure: 'backBend', max: 10, aim: 0, guards: 'joint', part: 'lower back',
       fault: 'the back rounds to get lower', why: 'Hold one flat shape from hips to head. A bent back is how the low back gets its biggest bend, and every coaching source names it as the main fault. Nobody has proven how often it hurts people.',
       backing: 'coaching', src: ['ace-rdl', 'nasm-bar-rdl', 'kingma-lift-2006'] },
@@ -58,6 +61,6 @@ export default {
     main: { view: 'side', shows: 'flat back, hips back, small knee bend, bar against the legs, where to stop' },
     second: null,
   },
-  differ: 'Same as the dumbbell version. NASM names a straight bar for this lift and stops short of standing tall; we use the EZ bar he has and stand tall, as ACE does. ACE starts from a rack and not the floor; the bench end does that job here.',
+  differ: 'Same as the dumbbell version. NASM names a straight bar for this lift and stops short of standing tall; we use the EZ bar he has and stand tall, as ACE does. ACE starts from a rack and not the floor; the bench end does that job here. Plates go on and off on the floor: across the bench, about 10 lb on one side alone tips it (our own sum).',
   honest: 'Nobody has tested an EZ bar against dumbbells or a straight bar in this lift. The bent grips are a comfort choice. No trial shows a flat back prevents injury here.',
 };

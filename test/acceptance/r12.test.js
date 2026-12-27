@@ -196,18 +196,18 @@ test('Q7 a strap-only ride hears tomorrow too, and doubtful numbers hear that in
   assert.match(summaryScreen({ ride: 'strap' }).heard[0], /Most riders recover by tomorrow\./);
   const ok = { tss: 200, trust: [], loadCheck: null };
   assert.equal(closingTomorrow(ok), 'some tiredness tomorrow, gone in 2 days');
-  assert.equal(closingTomorrow({ ...ok, trust: [{ kind: 'ftp', text: 'x' }] }), 'check the numbers on screen first');
+  assert.equal(closingTomorrow({ ...ok, trust: [{ kind: 'ftp', text: 'x' }] }), 'check the numbers on screen');
   assert.equal(closingTomorrow({ tss: null, hrLoad: null, trust: [] }), null);
 });
 
 test('Q5 losing the coached signal opens with "Keep riding"', () => {
-  assert.match(lossLine('power', 'lost', { mode: 'power', planned: true }).say, /^Keep riding, power signal lost\. .* Steps still change on time\.$/);
+  assert.match(lossLine('power', 'lost', { mode: 'power', planned: true }).say, /^Keep riding, power lost\. Go by feel: /);
 });
 
 test('Q7 "How hard was it, and will I be all right tomorrow?" is answered by voice as the summary opens', () => {
-  assert.equal(closingLine('Moderate ride', 'most riders recover by tomorrow'), 'Ride done. Moderate ride. Most riders recover by tomorrow. Your summary is ready.');
-  assert.equal(closingLine('Hard ride', null), 'Ride done. Hard ride. Your summary is ready.'); // no load, no promise
-  assert.equal(closingLine(null, 'most riders recover by tomorrow'), 'Ride done. Your summary is ready.');
+  assert.equal(closingLine('Moderate ride', 'most riders recover by tomorrow'), 'Ride done. Moderate ride. Most riders recover by tomorrow.');
+  assert.equal(closingLine('Hard ride', null), 'Ride done. Hard ride.'); // no load, no promise
+  assert.equal(closingLine(null, 'most riders recover by tomorrow'), 'Ride done.');
   const { screen, heard } = summaryScreen({ ride: 'steady' });
   assert.match(heard[0], /Moderate ride.*Most riders recover by tomorrow\./);
   assert.match(screen, /Most riders recover by tomorrow\./, 'the same words on screen');

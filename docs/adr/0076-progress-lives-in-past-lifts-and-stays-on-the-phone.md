@@ -25,3 +25,8 @@ answered from memory. On the app map, Past lifts was a room with no page. Saved 
 - The nine weeks are written in code (`LINE`). A second line, or someone else's, needs it to become a setting.
 - A browser that keeps no rows counts workouts and says it can't compare lifts.
 - An outside read found it calling a lift stalled after a kit swap, and one missed workout "not on track"; both are tests now.
+
+## Added Dec 25: nobody is behind before they began
+Somebody whose first workout falls inside the nine weeks was told "Not on track, 4 missed" the same evening. A workout can be
+missed only from the first one on: earlier weeks owe nothing, and the week of the first one owes the planned days still to
+come. The goal stays 30, so a late start has less room, and when 30 is out of reach the screen says that a late start did it.

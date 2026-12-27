@@ -53,7 +53,7 @@ const BY = { power: 'power', hr: 'heart rate', feel: 'feel' };
 export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null, hrOk = false, recentHr = null, anchors = null }) {
   if (kind !== mode || kind === 'speed') return null;
   const verb = mode === 'power' ? 'keep the effort by' : 'ride by';
-  const make = (by, detail, said) => ({ by, detail, screen: `${verb} ${BY[by]}, ${detail}`, say: `${verb[0].toUpperCase()}${verb.slice(1)} ${BY[by]} now: ${said}` });
+  const make = (by, detail, said) => ({ by, detail, screen: `${verb} ${BY[by]}, ${detail}`, say: `Go by ${BY[by]}: ${said}` });
   if (mode === 'hr' && powerOk) {
     if (step && ftp > 0) {
       const [lo, hi] = bandOf(step, 'power', ftp);
@@ -80,7 +80,7 @@ export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, 
   }
   if (step?.kind === 'rest' || step?.kind === 'cooldown') return make('feel', 'spin easy', 'spin easy');
   const feel = step ? feelCue(step) : '';
-  if (feel) return make('feel', feel, feel.replace('\u2013', ' to ').replace(' of 10 (10 = all out)', ' out of 10, where 10 is all out'));
+  if (feel) return make('feel', feel, feel.replace('\u2013', ' to ').replace(' of 10 (10 = all out)', ' out of 10'));
   return make('feel', 'same effort as before', 'the same effort as the last few minutes');
 }
 
@@ -121,25 +121,28 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * Speed falls back to the estimate from power (app.js).
  * @param {'power'|'hr'|'speed'} kind
  * @param {'lost'|'back'} change
- * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null}} s
+ * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}} s
+ *   target: the interval's own target in words (workout.js target), said again as the coached sensor is back: what he rode by until then was another
  *   reads: the strap still sends this, too low to believe (strap-check.js), so the line names it, not a lost signal
  * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean}}
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
-export function lossLine(kind, change, { mode, planned, fallback = null, reads = null }) {
+export function lossLine(kind, change, { mode, planned, fallback = null, reads = null, target = '' }) {
   const n = NAME[kind];
   const coached = kind === mode;
   const wrong = reads === null ? null : { screen: `Heart rate ${reads} looks wrong`, say: `Your strap says ${reads}, too low for this effort.` };
   if (change === 'back') {
     if (kind === 'speed') return { screen: '', say: null, kind: 'warn', tone: 'warn' };
-    return { screen: '', say: coached ? `${n.short} back. Coaching resumes.` : `${n.short} back.`, kind: 'warn', tone: 'warn' };
+    // the step's own target counts again, and he was last told to ride by another: that has to reach him, so it waits its turn as a step does
+    if (coached && planned && target) return { screen: '', say: `${n.short} back: ${target}.`, kind: 'step', tone: 'warn' };
+    return { screen: '', say: `${n.short} back.`, kind: 'warn', tone: 'warn' };
   }
   if (kind === 'speed') return { screen: 'Speed sensor lost: speed estimated from power', say: null, kind: 'warn', tone: 'warn' };
   if (coached) {
     const f = fallback ?? fallbackTarget({ mode, kind, ftp: 0 });
     return {
       screen: `${wrong?.screen ?? `No ${n.signal} signal`}: ${f.screen}`,
-      say: `${wrong?.say ?? `Keep riding, ${n.signal} signal lost.`} ${f.say}.${wrong ? ' Check the strap.' : planned ? ' Steps still change on time.' : ''}`,
+      say: `${wrong?.say ?? `Keep riding, ${n.signal} lost.`} ${f.say}.${wrong ? ' Check the strap.' : ''}`,
       kind: 'step',
       tone: 'warn', // amber: act now (brand), not the red of "over your band"
       act: true,
@@ -147,7 +150,7 @@ export function lossLine(kind, change, { mode, planned, fallback = null, reads =
   }
   const other = mode === 'hr' ? 'Heart rate' : 'Power';
   if (wrong) return { screen: `${wrong.screen}: ${other.toLowerCase()} still leads, ride on`, say: `${wrong.say} ${other} still leads; check the strap.`, kind: 'warn', tone: 'warn' };
-  return { screen: `No ${n.signal} signal: ${other.toLowerCase()} still leads, ride on`, say: `${n.short} signal lost. ${other} still leads; ride on.`, kind: 'warn', tone: 'warn' };
+  return { screen: `No ${n.signal} signal: ${other.toLowerCase()} still leads, ride on`, say: `${n.short} lost. Keep riding.`, kind: 'warn', tone: 'warn' };
 }
 
 /**

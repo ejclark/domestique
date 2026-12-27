@@ -24,6 +24,11 @@ const FOR_COACH = new Set(['answer', 'setting', 'note', 'hush', 'update']);
 
 export const CHECKS = [
   {
+    id: 'paused-look', v: 1, name: 'Seeing that the ride is paused', ask: 'Could you tell at a glance that the ride was paused?', anyway: true,
+    answers: [['Yes', 'worked'], ['Not always', 'friction'], ['No', 'friction']],
+    used: (type) => type === 'resume' && 'tap',
+  },
+  {
     id: 'heard', v: 1, name: 'Seeing that the coach heard you', ask: 'Could you tell when I had heard you?', least: 3,
     answers: [['Yes', 'worked'], ['Sometimes', 'friction'], ['No', 'friction']],
     used: (type, d) => type === 'talk:answered' && (d.by === 'tap' ? 'tap' : 'voice'),
