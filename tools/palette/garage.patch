@@ -539,7 +539,7 @@ index 2c359d31..c82c704f 100644
      time: spentLine(sum),
      worked: sum.worked,
 diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
-index 4ffa90ca..9cedcfe6 100644
+index 4ffa90ca..3629b58c 100644
 --- a/src/strength/rest-wire.js
 +++ b/src/strength/rest-wire.js
 @@ -6,10 +6,13 @@
@@ -553,7 +553,7 @@ index 4ffa90ca..9cedcfe6 100644
  /** The place on the list of what to avoid (part-film.js). */
  const AVOID = 3;
 +/** The glow round a live wire: the blue of an arc. */
-+const ARC = [64, 170, 255];
++const ARC = { wire: [126, 212, 255], glow: [64, 170, 255] };
  const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); }, out = (v) => 1 - (1 - clamp(v)) ** 3;
  /** Seconds into a step: the light's way there, when it lands, when what it draws may begin; and how long it takes to leave. */
  export const TIMES = { go: 1.15, land: 1.05, draw: 1.3, leave: 0.45 };
@@ -585,7 +585,14 @@ index 4ffa90ca..9cedcfe6 100644
    };
    const clear = () => { if (was === '') return; was = ''; x?.clearRect(0, 0, canvas.width, canvas.height); };
  
-@@ -55,22 +65,55 @@ export function restWire(canvas) {
+@@ -49,28 +59,56 @@ export function restWire(canvas) {
+     const p = x && look(performance.now()); if (!p || !p.steps.length) return clear();
+     const { box, steps, unit, bar } = p, dots = Math.min(globalThis.devicePixelRatio || 1, 1.5), [W, H] = [box.width, box.height], step = moment && moment.step >= 0 ? moment.step : -1;
+     if (step !== lit) { lit = step; looked = 0; }
+-    const left = steps[0].l - 9 * unit, gutter = steps[0].t - 24 * unit, y = (bar.t + bar.b) / 2, xOf = (u) => bar.l + (bar.r - bar.l) * u, base = (n) => steps[n].b + 3 * unit;
++    const left = steps[0].l - 9 * unit, gutter = steps[0].t - 24 * unit, y = (bar.t + bar.b) / 2, xOf = (u) => bar.l + (bar.r - bar.l) * u, base = (n) => steps[n].b + 5.5 * unit; // clear of the tails of y and p
+     const key = step < 0 ? `asleep|${[W, H, left, gutter, base(steps.length - 1), tec === null ? '' : Math.round(xOf(Math.max(tec, now)))].join()}` : ''; if (key && key === was) return;
+     was = key || 'lit';
      if (canvas.width !== Math.round(W * dots) || canvas.height !== Math.round(H * dots)) { canvas.width = Math.round(W * dots); canvas.height = Math.round(H * dots); }
      x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, H);
      const from = tec === null ? null : { x: xOf(Math.max(tec, now)), y }, ends = steps.map((_, n) => base(n));
@@ -594,7 +601,6 @@ index 4ffa90ca..9cedcfe6 100644
 -    drawRail(x, rail, { color: quiet, power: step < 0 ? 0.5 : 0.6, width: 2.7 * unit });
 -    x.globalAlpha = 0.6; x.fillStyle = `rgb(${quiet})`; for (const e of ends) { x.beginPath(); x.arc(left, e, 3.2 * unit, 0, 7); x.fill(); }
 +    const style = document.documentElement.dataset.line ?? 'chalk'; // chalk | light | air: three tries for Eric, one stays
-+    if (style === 'light') drawRail(x, route([...(from ? [[from.x, y + 2 * unit], [from.x, gutter], [left, gutter]] : [[left, steps[0].t]]), [left, ends.at(-1)]], 8 * unit), { color: quiet, power: 0.5, width: 2.7 * unit });
      x.globalAlpha = 1;
      if (step < 0 || !steps[step]) return;
      color = step === AVOID ? red : cue; // the mistake is never in the technique's own light
@@ -606,13 +612,13 @@ index 4ffa90ca..9cedcfe6 100644
 -    const last = spot ? way.length - way.pts.reduce((far, p, i, all) => (i && Math.abs(p[1] - base(step)) < 1 ? way.lengthTo(i) : far), 0) : 0; // from the words' line on it may lie over him
 -    const to = way.length * out((u - 0.1) / TIMES.go); drawWire(x, way, { ...shine, width: 3.6 * unit, to, head: ease((way.length - last - to) / (60 * unit)), bare: last }); // the bright head goes out before it reaches him
 -    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit, bare: true });
-+    const r = 15 * unit, words = { l: steps[step].l + 33 * unit, r: steps[step].r + 4 * unit }, go = out((u - 0.1) / TIMES.go), at = base(step);
++    const r = 15 * unit * (style === 'light' ? 0.9 : 1), words = { l: steps[step].l + 33 * unit, r: steps[step].r + 4 * unit }, go = out((u - 0.1) / TIMES.go), at = base(step);
 +    /** Where a line from there meets the loop round the spot. */
 +    const rim = (p) => { const l = Math.hypot(p[0] - spot[0], p[1] - spot[1]) || 1; return [spot[0] + ((p[0] - spot[0]) / l) * r, spot[1] + ((p[1] - spot[1]) / l) * r]; };
-+    if (style === 'light') { const way = wayOf({ bar: from, left, gutter, base: at, end: words.r, spot, unit }); lamp(way, { to: way.length * go, power, unit, spot, land, rim }); }
++    if (style === 'light') lamp(route([[words.l, at], [words.r, at], ...(spot ? [[Math.min(Math.max(words.r + 14 * unit, spot[0] - Math.abs(spot[1] - at) * 0.8), spot[0] - 10 * unit), at], rim([spot[0] - 60 * unit, spot[1] + 75 * unit])] : [])], 8 * unit), { go, power, unit, spot, land, r });
 +    else {
-+      const way = sweepOf({ words, at, spot: spot && (style === 'chalk' ? rim([spot[0] - 60 * unit, spot[1] + 46 * unit]) : spot), unit });
-+      if (style === 'air') air(way, { go, power, unit, at, words, spot, land });
++      const way = sweepOf({ words, at, spot: spot && rim([spot[0] - 60 * unit, spot[1] + 46 * unit]), unit });
++      if (style === 'air') air(way, { go, power, unit, spot, land, r });
 +      else {
 +        drawChalk(x, way.cut(0, way.length * go), { ...shine, width: 6.8 * unit, ends: [30 * unit, spot && go > 0.98 ? 1 : 16 * unit] });
 +        if (land > 0) drawLoop(x, spot, { ...shine, r, width: 5.6 * unit, share: ease((u - TIMES.land) / 0.55) });
@@ -621,36 +627,32 @@ index 4ffa90ca..9cedcfe6 100644
      if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
    }
 +  const pen = (pts, w, c, a) => { if (pts.length < 2 || a < 0.01) return; x.globalAlpha = a; x.strokeStyle = `rgb(${c})`; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); };
-+  /** The garage's own wiring: the clock sends the current, and at the joint a lamp comes on. The wire glows only where it isn't over him. */
-+  function lamp(way, { to, power, unit, spot, land, rim }) {
-+    x.save(); x.lineCap = x.lineJoin = 'round'; const r = 13 * unit, all = spot ? way.cut(0, way.length).filter((p) => Math.hypot(p[0] - spot[0], p[1] - spot[1]) > r) : way.pts, line = route([...all, ...(spot ? [rim(all.at(-1)).map((v, i) => spot[i] + (v - spot[i]) * (13 / 15))] : [])], 0.1), lit = line.cut(0, line.length * (to / way.length));
-+    const bare = spot ? line.length - Math.hypot(spot[0] - all.at(-1)[0], spot[1] - all.at(-1)[1]) - 60 * unit : line.length, off = line.cut(0, Math.min(bare, line.length * (to / way.length)));
-+    pen(line.pts, 5.4 * unit, night, 0.8 * power); pen(line.pts, 3.6 * unit, quiet, 0.45 * power); // the cable
-+    x.globalCompositeOperation = 'lighter'; for (const [w, o] of [[22, 0.05], [13, 0.09], [7, 0.16]]) pen(off, w * unit, color === red ? red : ARC, o * power); x.globalCompositeOperation = 'source-over';
-+    pen(lit, 2.2 * unit, color, power);
-+    if (spot && land > 0) { const ring = Array.from({ length: 49 }, (_, i) => [spot[0] + Math.cos((i / 24) * Math.PI) * r, spot[1] + Math.sin((i / 24) * Math.PI) * r]); pen(ring, 5.2 * unit, night, 0.62 * land * power); pen(ring, 2.6 * unit, color, land * power);
-+      for (let i = 0; i < 8; i++) { const v = (i / 8) * Math.PI * 2 + Math.PI / 8, ray = [18, 18 + 7 * land].map((q) => [spot[0] + Math.cos(v) * q * unit, spot[1] + Math.sin(v) * q * unit]); pen(ray, 5 * unit, night, 0.62 * land * power); pen(ray, 2.4 * unit, color, land * power); } }
++  /** A live wire: electricity burning blue-white, as an arc does. It glows only where it isn't over him, and closes round the joint in two rings. */
++  function lamp(way, { go, power, unit, spot, land, r }) {
++    const blue = color === red ? red : ARC.wire, to = way.length * go, off = way.cut(0, Math.max(1, Math.min(to, way.length - (spot ? 34 * unit : 0))));
++    x.save(); x.lineCap = x.lineJoin = 'round'; x.globalCompositeOperation = 'lighter'; for (const [w, o] of [[24, 0.06], [14, 0.1], [7.5, 0.2]]) pen(off, w * unit, color === red ? red : ARC.glow, o * power); x.globalCompositeOperation = 'source-over';
++    pen(way.cut(0, to), 5.4 * unit, night, 0.5 * power); pen(way.cut(0, to), 3.4 * unit, blue, power); pen(way.cut(0, to), 1.3 * unit, ink, 0.9 * power);
++    const ring = (q) => Array.from({ length: 49 }, (_, i) => [spot[0] + Math.cos((i / 24) * Math.PI) * q, spot[1] + Math.sin((i / 24) * Math.PI) * q]);
++    if (spot && land > 0) { for (const [q, w, o] of [[r, 3.4, 1], [r + 6 * unit, 1.5, 0.7]]) { pen(ring(q), w * unit + 2.4 * unit, night, 0.55 * o * land * power); pen(ring(q), w * unit, blue, o * land * power); } pen(ring(r), 1.2 * unit, ink, 0.9 * land * power); }
 +    x.restore();
 +  }
-+  /** The wind: it runs under the words, meets the joint and parts round it. Nothing swirls: every line goes one way. */
-+  function air(way, { go, power, unit, at, words, spot, land }) {
-+    x.save(); x.lineCap = x.lineJoin = 'round'; const L = way.length, dir = spot ? (([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; })([way.at(L - 12 * unit), way.at(L)]) : [1, 0], after = spot ? 46 * unit : 0;
-+    for (const [d, from, w, o] of [[-2, 0.3, 1.5, 0.55], [2, 0.16, 1.5, 0.55], [-1, 0.1, 2.3, 0.85], [1, 0.03, 2.3, 0.85], [0, 0, 3.2, 1]]) {
-+      const past = d ? after * (Math.abs(d) === 1 ? 1 : 0.7) : 0, first = -10 * unit * Math.abs(d) + from * L * (d ? 1 : 0), stop = first + (L + past - first) * go, pts = [], start = Math.max(0, first);
-+      for (let s = start; s <= stop; s += 3 * unit) {
-+        const p = way.at(Math.min(s, L)), a = way.at(Math.max(0, Math.min(s, L) - 3 * unit)), b = way.at(Math.min(L, s + 3 * unit)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], over = Math.max(0, s - L);
-+        const near = spot ? Math.exp(-(((s - L) / (30 * unit)) ** 2)) : 0, h = (d * 4.2 + Math.sign(d) * near * (13 - Math.abs(d) * 0.4)) * unit; // round the joint, as wind goes round a rider
-+        pts.push([p[0] + dir[0] * over + n[0] * h, p[1] + dir[1] * over + n[1] * h + 8.4 * unit * Math.max(0, 1 - s / (L * 0.72))]); // under the words, never through them
-+      }
-+      for (const [wide, c, k] of [[w + 2.2, night, 0.5], [w, color, 1]]) for (let i = 0; i < pts.length - 1; i += 2) { const u = i / (pts.length - 1), f = Math.min(1, u * 4, d ? (1 - u) * 5 : 1); x.lineCap = 'butt'; pen(pts.slice(i, i + 3), wide * unit, c, k * o * f * power); }
++  /** The wind: it runs under the words and parts round the joint, as air does round a rider. The strands thin out before they are over him. */
++  function air(way, { go, power, unit, spot, land, r }) {
++    x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; const L = way.length;
++    for (const [d, from, w, o] of [[2, 0.2, 1.4, 0.6], [-1.6, 0.34, 1.4, 0.6], [1, 0.05, 2.3, 0.95], [-0.8, 0.14, 2.3, 0.95], [0, 0, 3.4, 1]]) {
++      const first = from * L, stop = first + (L - first) * go, pts = [];
++      for (let s = first; s <= stop; s += 3 * unit) { const p = way.at(s), a = way.at(Math.max(0, s - 3 * unit)), b = way.at(Math.min(L, s + 3 * unit)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, near = spot ? Math.exp(-(((s - L) / (34 * unit)) ** 2)) : 0, h = (d * 4.4 + Math.sign(d) * near * 13) * unit; pts.push([p[0] - ((b[1] - a[1]) / l) * h, p[1] + ((b[0] - a[0]) / l) * h + 7 * unit * Math.max(0, 1 - s / (L * 0.72))]); }
++      if (pts.length < 3) continue;
++      const [p, q] = [pts[0], pts.at(-1)], fade = (c, k) => { const g = x.createLinearGradient(p[0], 0, q[0], 0), at = (v, m) => g.addColorStop(v, `rgba(${c.join()},${m * k * o * power})`); at(0, 0); at(0.25, 1); at(d ? 0.82 : 1, 1); if (d) at(1, 0.12); return g; };
++      for (const [wide, c, k] of [[w + 2.2, night, 0.5], [w, color, 1]]) { x.globalAlpha = 1; x.strokeStyle = fade(c, k); x.lineWidth = wide * unit; x.beginPath(); pts.forEach((v, i) => (i ? x.lineTo(...v) : x.moveTo(...v))); x.stroke(); }
 +    }
-+    x.lineCap = 'round'; if (spot && land > 0) for (const [w, c, o] of [[8.8, night, 0.7], [5.6, color, 1]]) pen([spot, [spot[0] + 0.1, spot[1]]], w * unit, c, o * land * power);
++    if (spot && land > 0) { const ring = Array.from({ length: 49 }, (_, i) => [spot[0] + Math.cos((i / 24) * Math.PI) * r * 0.72, spot[1] + Math.sin((i / 24) * Math.PI) * r * 0.72]); pen(ring, 5.8 * unit, night, 0.55 * land * power); pen(ring, 3.4 * unit, color, land * power); }
 +    x.restore();
 +  }
    /** Over the spot, once it is wrong there: never the color alone. */
    function cross([a, b], r, o, width) {
      x.save(); x.lineCap = 'round'; x.globalAlpha = o;
-@@ -84,8 +127,8 @@ export function restWire(canvas) {
+@@ -84,8 +122,8 @@ export function restWire(canvas) {
      for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
      x.setLineDash([]); x.globalAlpha = 1;
      if (o > 0.01) {
@@ -703,7 +705,7 @@ index 1839296f..dd114ab9 100644
    $('sum-facts').replaceChildren(...vm.facts.flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), fact(t)]));
    drawRecap($('sum-menu'), vm.menu, kit);
 diff --git a/src/strength/week-ui.js b/src/strength/week-ui.js
-index 89728065..13d278c8 100644
+index 89728065..ae7bef79 100644
 --- a/src/strength/week-ui.js
 +++ b/src/strength/week-ui.js
 @@ -6,6 +6,7 @@
@@ -714,7 +716,27 @@ index 89728065..13d278c8 100644
  
  const $ = (id) => document.getElementById(id);
  export const el = (tag, props = {}, ...kids) => {
-@@ -97,7 +98,7 @@ export function drawWeek(w, onPick) {
+@@ -66,11 +67,18 @@ export function stillOf(ex, className) {
+ }
+ const words = (className, textContent) => (textContent ? el('span', { className, textContent }) : null);
+ 
++/** "done" in words, with the paint beside it in place of the text's check. */
++function stateOf(state) {
++  const n = words('st-wk-state', state?.replace(' ✓', ''));
++  if (state?.endsWith('✓')) n.append(mark('done'));
++  return n;
++}
++
+ /** One column: a card to press, or a day with nothing to press. */
+ function column(c, onPick, pictures) {
+   const press = ['day', 'extra'].includes(c.kind);
+   const n = el(press ? 'button' : 'span', { className: 'st-wk' },
+-    words('st-wk-when', c.when), words('st-wk-state', c.state), words('st-wk-name', c.name),
++    words('st-wk-when', c.when), stateOf(c.state), words('st-wk-name', c.name),
+     press && pictures ? stillOf(c.ex, 'st-wk-pic') : null,
+     c.lifts ? el('span', { className: 'st-wk-lifts' }, ...c.lifts.map((l) => el('span', { textContent: l }))) : null,
+     words('st-wk-line', c.line), words('st-wk-min', c.minutes), words('st-wk-act', c.act));
+@@ -97,7 +105,7 @@ export function drawWeek(w, onPick) {
  export function drawStrip(strip) {
    $('strip').hidden = !strip.length;
    $('strip').replaceChildren(...strip.map((c) => {
@@ -1013,3 +1035,22 @@ index 00000000..ec9cef3f
 +  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head.set([8, 4, 0, 0, 0], 8);
 +  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 +}
+diff --git a/week.css b/week.css
+index fdce52b1..a3c8fffe 100644
+--- a/week.css
++++ b/week.css
+@@ -108,10 +108,10 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
+   .st-week > .st-wk:is([data-kind="rest"], [data-kind="missed"], [data-kind="did"]) { flex: 0 0 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 2px; border-radius: 12px; }
+   .st-week > .st-wk:is([data-kind="missed"], [data-kind="did"]) { flex-basis: 68px; }
+   .st-wk:is([data-kind="missed"], [data-kind="did"]) .st-wk-state { order: 1; }
+-  /* Five cards, the week done and the next one beside it: how long goes under the name */
+-  .st-week[data-narrow="true"] > [data-kind="day"] { grid-template: "when" auto "name" auto "min" auto "pic" auto "lifts" 1fr "act" auto / minmax(0, 1fr); }
+-  .st-week[data-narrow="true"] > [data-kind="day"] > .st-wk-min { justify-self: start; }
+-  .st-week[data-narrow="true"] > [data-kind="day"] > .st-wk-pic { height: 46px; }
++  /* How long goes under the name: beside it, four long names ran over their minutes */
++  .st-week > [data-kind="day"] { grid-template: "when" auto "name" auto "min" auto "pic" auto "lifts" 1fr "act" auto / minmax(0, 1fr); }
++  .st-week > [data-kind="day"] > .st-wk-min { justify-self: start; }
++  .st-week > [data-kind="day"] > .st-wk-pic { height: 60px; }
+   /* Two or three workouts and no calendar: the lift stands beside its list */
+   .st-week[data-calendar="false"] > [data-kind="day"] { grid-template: "when when" auto "name min" auto "lifts pic" 1fr "act act" auto / minmax(0, 1fr) auto; }
+   .st-week[data-calendar="false"] > [data-kind="day"] > .st-wk-pic { width: 118px; height: 118px; align-self: center; }
