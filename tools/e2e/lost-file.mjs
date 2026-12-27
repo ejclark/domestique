@@ -3,12 +3,11 @@
  * one line, a button that loads again, never round and round. Found on Dec 27: a script refused by the host left "Start" on the screen, and it did nothing.
  * The page opens with some 280 files, and losing each takes a machine four minutes. The gate loses a dozen, of every kind: a sheet, each script the page
  * names, and modules from near and far down. All of them, after a change to the guard or to how the page loads (a quarter is a good minute):
- *   node tools/look/ask.mjs run tools/e2e/lost-file.mjs --part 1/4        and 2/4, 3/4, 4/4 beside it
+ *   node tools/look/ask.mjs run tools/e2e/lost-files.mjs --part 1/4        and 2/4, 3/4, 4/4 beside it
  */
-import { pathToFileURL } from 'node:url';
+import { launch, Cdp, findChrome } from './run.mjs';
 import { pickDevices } from './devices.mjs';
 
-const tools = () => import('./run.mjs'); // when it is needed: run.mjs lists this file's check, and each would wait for the other
 const AT_ONCE = 8;
 const READY = `document.documentElement?.dataset.ready === 'strength'`;
 const START = `(() => { const s = document.getElementById('start'), l = document.getElementById('boot-failed'); return { word: s?.textContent, off: s?.disabled, line: Boolean(l && !l.hidden && l.getClientRects().length), pick: !document.getElementById('pick').hidden }; })()`;
@@ -43,7 +42,6 @@ export const lostFileScenario = {
   name: 'any file of the lifting page lost once: it comes up, and Start starts',
   here: true, // it breaks files on purpose, for a page served here
   async run(first, base, _device, part = null) {
-    const { launch, Cdp, findChrome } = await tools();
     const page = `${base}strength.html`, [device] = pickDevices();
     await first.send('Network.setBypassServiceWorker', { bypass: true });
     await first.go(page);
@@ -95,10 +93,3 @@ export const lostFileScenario = {
     return { files: files.length, lost: mine.length, loadedAgain: again };
   },
 };
-
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [n, of] = (process.argv[process.argv.indexOf('--part') + 1] ?? '1/1').split('/').map(Number);
-  const { launch, Cdp, findChrome, serve } = await tools(), site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
-  const code = await lostFileScenario.run(await cdp.page(pickDevices()[0]), site.url, null, { n: n || 1, of: of || 1 }).then((r) => { console.log(JSON.stringify(r)); return 0; }, (e) => { console.log(`FAIL ${e.message}`); return 1; });
-  await browser.stop(); site.close(); process.exit(code);
-}

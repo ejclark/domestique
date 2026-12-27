@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import '../../tools/e2e/run.mjs'; // first: it lists the check, which needs it
 import { pick } from '../../tools/e2e/lost-file.mjs';
 
 const page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
