@@ -13,7 +13,8 @@ import { drawSaid } from '../tour-marks.js';
 import { perform } from '../lifts/move.js';
 import { kneelIn } from './split-squat.js';
 import { slideIn } from './hip-thrust.js';
-import { smooth, mix } from '../maths.js';
+import { smooth, mix, add, mul } from '../maths.js';
+import { DIAL, SLOTS, stackFor } from '../dial-stack.js';
 
 const VIEWS = { side: { way: [0, 0.14, 1], fov: 7 }, three: { way: [-0.72, 0.3, 0.8], fov: 26 }, front: { way: [-1, 0.16, 0.0001], fov: 14 } };
 
@@ -23,6 +24,21 @@ export const WAYS = {
   'db-hip-thrust': { make: slideIn, bench: { incline: 0, seat: 0 }, bells: false, views: { side: { way: [1, 0.16, 0.0001], fov: 9 }, three: { way: [0.8, 0.35, 0.72], fov: 24 } }, looks: (way) => way.names.flatMap((n) => [way.moment(n, 0.5), way.moment(n, 1)]) },
 };
 
+/**
+ * A dumbbell that lies there and is not in use yet: its outline in chalk, seen from beside it. at: the middle of its handle, axis: along it, ink: 0..1.
+ * As many plates as the real one has, so that nothing changes its size when it turns to iron.
+ */
+export function outline({ at, axis }, ink, lb) {
+  const out = SLOTS.filter((_, i) => stackFor(lb).on[i]), far = Math.max(DIAL.clear + 0.02, ...out.map((s) => s.at + s.thick)), near = out.length ? out[0].at : DIAL.clear, r = out[0]?.r ?? 0.05, p = (x, y) => add(at, add(mul(axis, x), [0, y, 0]));
+  const run = (list, wide) => { const pts = list.slice(1).flatMap((b, i) => { const a = list[i], n = 10; return Array.from({ length: n + (i === list.length - 2) }, (_, j) => a.map((v, k) => mix(v, b[k], j / n))); }); return { pts, wide: () => wide, ink: () => ink, tone: TONE }; };
+  const plates = (s) => run([p(s * near, r), p(s * far, r), p(s * far, -r), p(s * near, -r), p(s * near, r)], 0.013), knob = (s) => run([p(s * far, 0.02), p(s * DIAL.half, 0.02), p(s * DIAL.half, -0.02), p(s * far, -0.02)], 0.009);
+  return [plates(-1), plates(1), knob(-1), knob(1), run([p(-near, 0.016), p(near, 0.016)], 0.009), run([p(-near, -0.016), p(near, -0.016)], 0.009)];
+}
+/** Lets a thing be anything between not there and solid. Its own materials, copied once: the same steel is on other things. */
+function faded(g) {
+  const all = []; g.traverse((x) => { if (x.isMesh) { x.material = Array.isArray(x.material) ? x.material.map((m) => m.clone()) : x.material.clone(); all.push([x, x.castShadow, [x.material].flat().map((m) => [m, m.transparent, m.opacity])]); } }); let was = 1;
+  return (v) => { g.visible = v > 0.01; if (v === was) return; was = v; for (const [x, cast, list] of all) { x.castShadow = cast && v > 0.5; for (const [m, clear, o] of list) { m.transparent = clear || v < 1; m.opacity = o * v; m.needsUpdate = true; } } };
+}
 /** A lift's first mark from the side, and no other. */
 const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1) } : null);
 
@@ -54,16 +70,25 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
     if (!top || (!say && !lit)) return; const dots = Math.min(globalThis.devicePixelRatio || 1, 2), x = top.getContext('2d'); top.width = Math.round(W * dots); top.height = Math.round(H * dots); lit = Boolean(say);
     if (say) { x.setTransform(dots, 0, 0, dots, 0, 0); drawSaid(x, W, H, stage.project, { ...say, font, mirrored: turned }); }
   };
-  let turned = false, deep = 0;
+  const bellsOf = gear.list.filter((x) => x.g.kind === 'bell').map((x) => faded(x.m.g)); // once: every one of them is loaded by now
+  /** The weights that are not in use yet: the nearer one plain, the farther one fainter behind it. */
+  const ghosts = (bells, ink) => (!waits || ink < 0.02 ? [] : [...outline(bells.R, ink * 0.4, lb), ...outline(bells.L, ink * 0.95, lb)]);
+  let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,
     /** @param {object} m way.at() or a lesson's at() @param {{chalked?: number, empty?: boolean, mirrored?: boolean}} [o] chalked: seconds since the chalk began; empty: no dumbbells anywhere; mirrored: the other foot in front; rep: he is in the rep, going down, and what is drawn beside him there stands in place of the line on the floor; by: ms since the last picture */
-    put(m, { chalked = 0, empty = false, mirrored = false, rep = false, by = 0 } = {}) {
+    put(m, o = {}) {
+      const { chalked = 0, empty = false, mirrored = false, rep = false, by = 0 } = o, solid = m.solid ?? (empty ? 0 : 1); last = [m, o];
       const solved = { ...m.solved, bells: m.bells }; turned = mirrored; stage.mirrored(mirrored);
       if (hand && (!rep || (m.k ?? 0) < deep - 0.3)) hand.clear(); deep = rep ? m.k ?? 0 : 0; // gone back to the top: drawn afresh
       const pen = hand && rep ? hand.at({ k: m.k ?? 0, back: false, by }) : null;
-      for (const { g, m: made } of gear.list) if (g.kind === 'bell') made.g.visible = !empty;
-      gear.put(solved, m.k ?? 0); chalk.draw(pen ? pen.strokes : step3(chalked), cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
+      for (const f of bellsOf) f(solid);
+      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(way.rest ?? {}, 1 - solid), ...(pen ? pen.strokes : step3(chalked))], cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
+    },
+    /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.js). */
+    keep(into) {
+      if (!last) return false; this.put(last[0], { ...last[1], by: 0 }); into.width = canvas.width; into.height = canvas.height; const x = into.getContext('2d');
+      x.drawImage(canvas, 0, 0); if (top && lit) x.drawImage(top, 0, 0, into.width, into.height); return true;
     },
     size(w, h, r = room) { W = w; H = h; stage.size(w, h); seat(w, h, r); },
     stop() { stage.renderer.dispose(); stage.renderer.forceContextLoss?.(); },

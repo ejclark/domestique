@@ -9,6 +9,7 @@ import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
 import { DIALED } from '../../src/lifter3d/lifts/where.js';
 import { add, turn } from '../../src/lifter3d/maths.js';
 import { kneelIn } from '../../src/lifter3d/way-in/split-squat.js';
+import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
 import { moments } from '../../tools/lifter3d/way-in.mjs';
 
 const body = await readBody(), lift = (await loadLifts(['split-squat']))['split-squat'], way = kneelIn(body, lift), off = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
@@ -38,3 +39,13 @@ test('the dumbbells wait on the floor, then hang in his hands, and never go thro
   }
 });
 test('the pictures asked for: a list, or every frame', () => { assert.deepEqual(moments({ at: '1,2.5', total: 9 }), [1, 2.5]); assert.deepEqual(moments({ fps: 2, total: 1.6 }), [0, 0.5, 1]); });
+test('the weights are there from the first moment: chalk until he bends for them, iron in his hands, chalk again on the floor', () => {
+  const parts = partsOf('split-squat'), lesson = Object.fromEntries(parts.map((p) => [p, lessonOf(way, p)])), solid = (p, t) => lesson[p].at(t).solid, end = (p) => solid(p, lesson[p].sec);
+  assert.deepEqual([solid('kneel', 0), end('kneel'), solid('take', 0), end('take'), solid('stand', 0), end('freeze'), solid('put', 0), end('put'), solid('out', 0)], [0, 0, 0, 1, 1, 1, 1, 0, 0]);
+  for (const p of parts) { const l = lesson[p]; for (let t = 0; t <= l.sec; t += 0.02) { const m = l.at(t), held = ['L', 'R'].some((s) => off(m.bells[s].at, way.rest[s].at) > 1e-6); if (held) assert.equal(m.solid, 1, `${p} at ${t.toFixed(2)}: never chalk in his hands`); assert.equal(l.at(t, { empty: true }).solid, 0); } }
+  for (const [a, b] of [['kneel', 'take'], ['take', 'stand'], ['freeze', 'put'], ['put', 'out']]) { assert.equal(end(a), solid(b, 0), `${a} to ${b}`); for (const s of ['L', 'R']) assert.ok(off(lesson[a].at(lesson[a].sec).bells[s].at, lesson[b].at(0).bells[s].at) < 0.004, `${a} to ${b}: they stay where they are`); }
+});
+test('where they wait, neither the back knee nor a foot can come down on them', () => {
+  const skin = skinOf(body, /lowerleg|foot|knee/, { every: 2 }), l = lessonOf(way, 'kneel'), clear = 0.103 + 0.02;
+  for (let t = 0; t <= l.sec; t += 0.05) for (const p of skin.at(l.at(t).solved)) for (const s of ['L', 'R']) { const [x, y, z] = way.rest[s].at, far = Math.hypot(p[1] - y, p[2] - z); if (Math.abs(p[0] - x) < 0.21) assert.ok(far > clear, `${s} at ${t.toFixed(2)}: ${((far - 0.103) * 100).toFixed(1)} cm from its plates`); }
+});

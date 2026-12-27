@@ -9,7 +9,7 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
 import { kneelIn } from '../../src/lifter3d/way-in/split-squat.js';
 import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
-import { LESSONS, after, asksFor, begin, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';
+import { LESSONS, after, asksFor, begin, flows, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';
 
 const ID = 'split-squat', ROUNDS = LESSONS[ID].rounds, walk = () => { const all = []; for (let at = begin(ID); at; at = after(at, 'next')) all.push(at); return all; };
 
@@ -70,3 +70,7 @@ test('each move begins where the one before ended, with and without the dumbbell
   }
 });
 void mock;
+test('he never jumps: only a step that grows out of the one before is played straight on', () => {
+  const at = begin('split-squat'), next = after(at, 'next'); assert.equal(flows(at, next, true), true); assert.equal(flows(at, next, false), false, 'half way down'); assert.equal(flows(at, after(at, 'again'), true), false);
+  assert.equal(flows(at, after(at, 'rep'), true), false); assert.equal(flows({ ...at, round: 0, step: 4 }, { ...at, round: 1, step: 0 }, true), true, 'he stands as he stood'); assert.equal(flows({ ...at, round: 1, step: 5 }, { ...at, round: 2, step: 0 }, true), false, 'the other foot');
+});

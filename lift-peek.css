@@ -16,9 +16,9 @@
   body.st-lift #live[data-screen="set"] .st-peek-say { font-size: 22px; }
   #live[data-peek="true"]:not([data-count="finished"]) > :is(.st-set-cue, .st-steps-3), body.st-lift #live[data-screen="set"][data-peek="true"]:not([data-count="finished"]) > .st-set-say { visibility: hidden; }
   #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.js) */
-  /* with the buttons there (a touch, or no microphone) it stands over them */
-  body.st-lift #live[data-screen="set"][data-buttons="true"] > .st-peek { align-self: start; margin: 6px 0 0; }
-  body.st-lift #live[data-screen="set"][data-buttons="true"] .st-peek-fig { height: 146px; }
+  /* with the options open it stands over their buttons */
+  body.st-lift #live[data-screen="set"][data-options="true"] > .st-peek { align-self: start; margin: 6px 0 0; }
+  body.st-lift #live[data-screen="set"][data-options="true"] .st-peek-fig { height: 146px; }
 }
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) { .st-lift .st-peek { position: absolute; z-index: 3; left: 12px; bottom: 12px; } }
 /* the last rep is done: how to end the set is all there is to say */

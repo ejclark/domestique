@@ -11,7 +11,7 @@ import { open } from './film.mjs';
 
 /** What is said, and when, seconds. */
 export const SCRIPTS = {
-  'split-squat': { sec: 41.6, says: [[5.4, 'next'], [8.7, 'next'], [13.2, 'next'], [16, 'next'], [20.2, 'next'], [25.2, 'next'], [29.4, 'next'], [32.4, 'next'], [37.2, 'again']] },
+  'split-squat': { sec: 53, says: [[5.4, 'next'], [8.7, 'next'], [13.2, 'next'], [16, 'next'], [20.4, 'next'], [25.4, 'next'], [31, 'next'], [34.4, 'next'], [38.6, 'again'], [42.6, 'next'], [49, 'next']] },
   'db-hip-thrust': { sec: 24, says: [[4.4, 'next'], [9.4, 'next'], [13.2, 'next'], [16.4, 'next']] },
 };
 /** From `go()` on nothing moves by itself: tick(ms) is all the time there is. Until then the page runs as it is, and loads. */

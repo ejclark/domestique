@@ -29,12 +29,15 @@ body.st-lift:has(#position:not([hidden])) { overflow: hidden; }
 .st-pos-mic > [data-heard="true"] { color: var(--mark-cyan); font-size: 20px; font-weight: 700; } /* it was taken: seen from the floor */
 .st-pos-mic { color: var(--text); font: 600 15px/1.25 var(--font-text); }
 @media (orientation: landscape), (min-width: 600px) {
-  .st-pos:not([hidden]) { grid-template: "bar fig" auto "words fig" minmax(0, 1fr) "ctl fig" auto / 340px minmax(0, 1fr); gap: 0 12px; padding: 14px 14px 16px 24px; width: calc(100 * var(--vw, 1vw)); height: calc(100 * var(--dvh, 1dvh)); }
+  .st-pos:not([hidden]) { grid-template: "bar fig" auto "words fig" minmax(0, 1fr) "ctl fig" auto / 404px minmax(0, 1fr); gap: 0 8px; padding: 14px 14px 16px 24px; width: calc(100 * var(--vw, 1vw)); height: calc(100 * var(--dvh, 1dvh)); }
   .st-pos-bar { grid-column: 1 / -1; } /* Close stands in the far corner, as on every sheet */
   .st-pos-fig { grid-row: 1 / -1; grid-column: 2; margin: -14px -14px -16px 0; }
   .st-pos-words { align-self: start; padding-top: 18px; }
-  .st-pos-say { font-size: 40px; }
-  .st-pos-more { font-size: 19px; }
+  .st-pos-round { font-size: 19px; }
+  .st-pos-say { font-size: 50px; line-height: 1.02; }
+  .st-pos-more { font-size: 22px; line-height: 1.28; }
+  .st-lift .st-pos-steps > button { font-size: 16px; }
+  .st-lift .st-pos-go > button { font-size: 20px; }
 }
 /* upright: its door has a row of its own on the how-to, or a long name pushes Close off the screen;
    two lines of each kept free, so he stays the same size from step to step */

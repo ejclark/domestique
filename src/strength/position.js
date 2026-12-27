@@ -75,6 +75,8 @@ export function nextWords(at) {
 /** The round, in one line. */
 export const roundWords = (at) => { const { front, bells } = roundOf(at), hands = bells ? 'with dumbbells' : 'empty hands'; return front ? `${cap(front)} foot in front, ${hands}` : cap(hands); };
 /** Is the lifter the other way round? */
+/** Does one step grow out of the other, so that it is one unbroken move? Else the picture melts into the next one: he never jumps. @param {boolean} whole the first one was played to its end */
+export const flows = (from, to, whole) => { const next = after(from, 'next'); return Boolean(whole && next && next.round === to.round && next.step === to.step && mirrored(from) === mirrored(to)); };
 export const mirrored = (at) => roundOf(at).front !== LESSONS[at.lift].first;
 
 /** Words before and after the one that counts. */
