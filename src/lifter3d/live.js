@@ -17,6 +17,7 @@ import { liftFor } from './lift.js';
 import { camera, seatOf, between } from './swing.js';
 import { SPOTS, PLAIN } from './spots.js';
 import { TOURS, tourOf } from './tour.js';
+import { SET_SPOTS } from './set-spots.js';
 import { ROUNDS, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
 import { along, drawStop, TURNS } from './tour-marks.js';
 import { clamp, mix } from './maths.js';
@@ -106,7 +107,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
+    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, ...(m && { look: m }), ...(r && { round: r }) };
     draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
@@ -134,6 +135,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
     return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
   };
+  /** Where a set's cue is on him in the picture that is up now (set-spots.js), in shares of the picture, or null. */
+  const spot = (name) => { const at = last && !last.round && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null; return at ? { at: stage.project(at.at(last.solved)), line: at.line(last.solved).map(stage.project) } : null; };
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**
@@ -152,5 +155,5 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
   /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
   const rounds = (ex, o) => (lifts[ex] ? roundsOf(ex, o) : null);
-  return { draw, lesson, rounds, light, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { draw, lesson, rounds, light, spot, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }
