@@ -108,6 +108,19 @@ index 9d5f1329..044adc5b 100644
    .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
    .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: "✓"; } /* in the number's place: a mark after the words would break them elsewhere, and the steps would move */
    .st-lift #live#live[data-busy="true"] > .st-steps-3 li { visibility: hidden; }
+diff --git a/lift-strip.css b/lift-strip.css
+index a35e4caf..c3e086ca 100644
+--- a/lift-strip.css
++++ b/lift-strip.css
+@@ -13,7 +13,7 @@
+   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-fix="true"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px auto minmax(100px, 1fr) auto auto auto auto; }
+ 
+   /* A question about the last set, by tap: what it was keeps its place under the clock, the question stands on the free strip of floor, the answers on the line of words */
+-  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 54px auto auto auto; }
++  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 102px auto auto auto; }
+   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask:not([hidden]) { display: contents; }
+   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { grid-area: line; display: grid; justify-items: start; gap: 3px; align-self: start; margin: 22px 0 0; height: 0; }
+   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row > .st-ask-did { margin: 0; font-size: 18px; }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
 index d39dccaf..97bf764d 100644
 --- a/src/lifter3d/live.js
@@ -1021,6 +1034,28 @@ index b11627ba..637caf87 100644
        w.after?.(in3d);
        every = in3d ? FPS_3D_MS : FPS_MS;
        if (in3d) { was = ''; mine.raf = raf(frame); return; }
+diff --git a/strength-set.css b/strength-set.css
+index 00e04804..0be35146 100644
+--- a/strength-set.css
++++ b/strength-set.css
+@@ -80,7 +80,7 @@
+ /* A phone held upright */
+ @media (orientation: portrait) and (max-width: 599px) {
+   .st-lift #live[data-screen="set"]:not([hidden]) { display: grid; position: relative; overflow: hidden; column-gap: 8px; grid-template-columns: 92px minmax(0, 1fr);
+-    grid-template-rows: auto auto 24px calc(0.92 * var(--num)) 24px minmax(0, 1fr) 54px auto auto auto;
++    grid-template-rows: auto auto 24px calc(0.92 * var(--num)) 24px minmax(0, 1fr) 102px auto auto auto;
+     grid-template-areas: "bar bar" "track track" "word word" "num num" "line line" "stage stage" "say say" "count count" "ctl ctl" "opts done"; }
+   .st-lift #live[data-screen="set"] > .st-bar, .st-lift #live[data-screen="ready"] > .st-bar { grid-area: bar; }
+   .st-lift #live[data-screen="set"] > .st-track, .st-lift #live[data-screen="ready"] > .st-track { grid-area: track; }
+@@ -91,7 +91,7 @@
+   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin: 6px 0 0; }
+   .st-lift #live[data-screen="set"] > .st-count-ctl { grid-area: count; }
+   /* with the gym buddy on they stand beside the microphone, at the foot of the screen (lift-strip.css) */
+-  .st-lift #live[data-screen="ready"]:not([hidden], :has(> .st-ask-box:not([hidden]))) { display: grid; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(120px, 1fr) 40px auto auto;
++  .st-lift #live[data-screen="ready"]:not([hidden], :has(> .st-ask-box:not([hidden]))) { display: grid; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(120px, 1fr) minmax(40px, auto) auto auto;
+     grid-template-areas: "bar bar" "track track" "words name" "words target" "stage stage" "say say" "ctl ctl" "done done"; }
+   .st-lift #live[data-screen="ready"] > .st-stage { grid-area: stage; }
+   .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; }
 diff --git a/strength-wide.css b/strength-wide.css
 index 59490b17..56210b63 100644
 --- a/strength-wide.css
