@@ -67,6 +67,7 @@ import { dayPlan, effortOf, goEasy, numbersOf } from './build-up.js';
 import { backupOf, swapAgain, swapDay, swapItem, swapSteps } from './swap.js';
 import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, sureSpoken, way, wireStill } from './still-ui.js';
 import { drawSummary } from './summary-ui.js';
+import { weightWays } from './lift-tile.js';
 import { tileWeight } from './tile-weight.js';
 import { liftCard, openSheet, sheetOf, sheetOff, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
@@ -255,7 +256,7 @@ function drawPick() {
   $('plan-how').replaceChildren(el('b', { textContent: vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
-    ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aims.of(vm.workout.items.find((it) => it.ex === l.id), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) }) })))));
+    ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aimOf(l.id) })))));
   labeled($('guess'), vm.guess);
   $('guess').hidden = !vm.guess;
   labeled($('effort'), vm.effort);
@@ -284,8 +285,10 @@ function drawDay() {
   $('day-lifts').replaceChildren(...rows.map((l) => {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
-    return el('li', {}, el('span', {}, name, el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of)),
-      el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
+    const lb = el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of), aim = aimOf(l.id);
+    const ways = aim && weightWays({ name: l.name, weight: Number(l.weight.n), aim }, lb);
+    if (aim?.open) return el('li', { className: 'st-day-aim' }, aim.ask ? say('ask', aim.ask) : el('span', {}, el('b', { textContent: l.name })), ways); // the row is the weight's until it is set
+    return el('li', {}, el('span', {}, name, ways ?? lb), el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
   }));
   const many = rows.length > 5;
   const doneToday = vm.today.rest ? store.sessions.find((x) => dayAt(x.at) === dayAt(Date.now()))?.dayId ?? null : null; // what is on the screen then is the next one, not today's
@@ -512,6 +515,8 @@ function labeled(node, text) {
   node.replaceChildren(...(i > 0 ? [el('b', { textContent: text.slice(0, i + 1) }), text.slice(i + 1)] : [text]));
 }
 
+/** @param {string} ex a lift of the day on the screen */
+const aimOf = (ex) => aims.of(vm.workout.items.find((it) => it.ex === ex), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) });
 /** The weight on a lift's own tile (tile-weight.js); a tap anywhere else puts the steps away. */
 const aims = tileWeight({ save: (ex, weight) => { store.setLifts({ [ex]: { weight, guess: false } }); drawPick(); }, draw: () => drawPick() });
 globalThis.addEventListener?.('click', (e) => { if (aims.open && !e.target?.closest?.('.st-tile-aim, .st-tile-set')) aims.close(); });

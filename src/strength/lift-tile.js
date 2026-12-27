@@ -33,6 +33,14 @@ export function tileName(l, day = [l]) {
   return TWINS[l.id] && day.some((o) => o.id !== l.id && plainest(o) === name) ? TWINS[l.id] : name;
 }
 
+/** A weight that can be changed where it stands: a button round what is drawn, then a step lighter or heavier. Also on the laptop's list of words (main.js drawDay). @param {{name: string, weight: number, aim: object}} o aim: tile-weight.js of() @param {HTMLElement} drawn */
+export function weightWays({ name, weight, aim }, drawn) {
+  if (!aim.open) return button('st-tile-set', `Weight of the ${name.toLowerCase()}. Change it`, aim.toggle, quiet(drawn));
+  return el('span', 'st-tile-aim', button('st-tile-less', 'Lighter', aim.down, '−'), button('st-tile-lb', `${weight} pounds. Done`, aim.toggle, el('b', '', String(weight)), ' lb'), button('st-tile-more', 'Heavier', aim.up, '+'));
+}
+/** A short word with a hyphen stays in one piece: "One-arm", not "One-" and "arm". */
+const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.includes('-') && w.length <= 11 ? el('span', 'st-whole', w) : w));
+
 /**
  * @param {{id: string, name: string, tag?: string, dose?: string, each?: string, load?: {load: string, weight: number}|null, brief?: string, up?: boolean, said?: string}} l
  *   dose: "3 × 10"; brief: a word or two, nothing longer; up: that is good news; said: all of it in words, for a screen reader
@@ -50,13 +58,11 @@ export function liftTile(l, kit, { day, onTap = null, aim = null } = {}) {
     n.innerHTML = loadSvg(l.load, kit, null, { each: true });
     return n;
   };
-  const load = !l.load ? null : !aim ? quiet(drawn())
-    : aim.open ? el('span', 'st-tile-aim', button('st-tile-less', 'Lighter', aim.down, '−'), button('st-tile-lb', `${l.load.weight} pounds. Done`, aim.toggle, el('b', '', String(l.load.weight)), ' lb'), button('st-tile-more', 'Heavier', aim.up, '+'))
-      : button('st-tile-set', `Weight of the ${tileName(l, day).toLowerCase()}. Change it`, aim.toggle, quiet(drawn()));
+  const load = !l.load ? null : aim ? weightWays({ name: tileName(l, day), weight: l.load.weight, aim }, drawn()) : quiet(drawn());
   const go = onTap && move ? button('st-tile-go', '', () => onTap(tile), el('span', 'st-off', said)) : null;
   const tile = el('div', 'st-lift-card', go, quiet(pic), el('span', 'st-tile-words',
     go ? null : el('span', 'st-off', said),
-    quiet(el('span', 'st-tile-name', l.tag ? el('span', 'st-ptag', l.tag) : null, el('b', '', tileName(l, day)))),
+    quiet(el('span', 'st-tile-name', l.tag ? el('span', 'st-ptag', l.tag) : null, el('b', '', ...whole(tileName(l, day))))),
     load,
     l.dose ? quiet(el('span', 'st-tile-dose', el('b', '', l.dose), l.each ? el('span', '', l.each) : null)) : null,
     l.brief ? quiet(el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief)) : null));

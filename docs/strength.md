@@ -11,7 +11,7 @@ The need it answers: "structure in what lifts to do, how many reps". The
 start screen is today first (the owner: a wall of text doesn't help, visuals
 first), and on a laptop (1512 by 860, cast to a TV) it needs no scrolling (`lift-start.css`): what today is, how long and
 when it would be over, what to get out (`gearOut`), Start, whether the gym buddy will listen; beside it every lift of the
-day as a tile: the lifter, sets x reps, the weight as a picture. One line over them says how a pair runs. Until the first
+day as a tile: the lifter, the short name, the weight as a picture (tap it for a step lighter or heavier, `tile-weight.js`), sets x reps small. One line over them says how a pair runs. Until the first
 workout two rows by Start show the gear and a workout that plays by itself. With nothing left to do today it says "Done"
 or "Rest day", what was done, and what comes next, on every split. Under it rows: progress, the week, the plan settings
 and the body map; below those what is read once. A phone held upright has the same order in one column.
@@ -137,7 +137,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   alone (`frame.js`): under the name, or beside it with all the height for a squat and a curl. `in3d.js` reads it and frames him in it, near and cut at the thighs where only
   his arms work (`cutAt`); the room behind stays.
 - **In a set** the lift's name is small and quiet over the reps. The seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
-- **The end** (`finish/scene-end.js`): his side is given to the day's lifts in pictures, done or skipped (`finish/recap.js`, the tiles of the day's own list, `lift-tile.js`; every screen size), "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
+- **The end** (`finish/scene-end.js`): his side is given to the day's lifts in pictures, done or skipped (`finish/recap.js`, the tiles of the day's own list, `lift-tile.js`; every screen size): picture and name, a word only when there is news, the rest on a tap; three fifths of a big screen, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
   less), what is next, a tap away in the same pictures, how hard it was. The climb and each lift are under it, behind "Details". The coach asks how hard it was first,
   and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
 - **"Don't count this workout"** (`not-counted.js`) stands small in the corner where "End workout" was. Pressed, how hard it was and "Each lift" go, and the goodbye names what comes next now.
