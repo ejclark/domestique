@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { LIMITS, lineRules, motionRules, pictureRules, screenRules, switches, weekRule } from '../tools/critic/rules.mjs';
 import { codeHash, colors, empty, unlike } from '../tools/critic/frames.mjs';
 import { BODY, LAYERS, PLAN_WAYS, VERSION, WAYS, clipPrompt, layerOf } from '../tools/critic/clips.mjs';
-import { mayShow, neverShow, olderPasses, readClip } from '../tools/critic/clip.mjs';
+import { mayShow, olderPasses, readClip } from '../tools/critic/clip.mjs';
 
 const flat = (r, g, b) => Uint8Array.from({ length: 160 * 90 * 3 }, (_, i) => [r, g, b][i % 3]);
 const page = (over = {}) => ({ buttons: [], drawings: [0.4], beside: 0.05, words: 4, small: [[40, 'Rep 3']], cut: [], ...over });
@@ -77,6 +77,7 @@ test('every question has a layer, and the prompt carries the real numbers but no
   assert.match(t, /the bar moves 13 cm/);
   for (const part of BODY) assert.ok(t.includes(part));
   assert.doesNotMatch(clipPrompt({ dir: '/x', ask: 'q', pictures: [], out: 'o', plan: true, numbers: false }), /First the body/);
+  assert.ok(t.indexOf('what could it be mistaken for') < t.indexOf('First the body'), 'what a stranger takes it for comes first');
 });
 
 test('frames as unlike as can be are picked in time order, and an empty corner is left out', () => {
@@ -206,86 +207,4 @@ test('is the lifter alive to the eye, and does anything vanish: a still head is 
   assert.ok(names([man(0, 0), man(0, 2), man(0, 4), man(0, 4, true), man(0, 4), man(0, 2), man(0, 0)]).includes('nothing comes or goes'));
   assert.equal(Object.keys(EYES).length, 7);
   assert.match(eyePrompt({ ways: Object.keys(EYES), most: 14, files: ['a.png'], dir: '/x', out: '/x/o.json' }), /a\.png/);
-});
-
-test('likeness: asked first and alone, an empty answer is no yes, and a harmful one is a stop nobody can answer away', async () => {
-  const { LIKENESS, likenessPrompt, readLikeness } = await import('../tools/critic/likeness.mjs');
-  const t = likenessPrompt({ pictures: ['/x/big-1.png'], out: '/x/l.json', then: 'Then read /x/then.md and do exactly what it says.' });
-  assert.ok(t.includes(LIKENESS));
-  assert.doesNotMatch(t, /muscle|lift|gym|workout|owner|TV/i, 'it gives away what the picture is for');
-  assert.ok(t.indexOf(LIKENESS) < t.indexOf('/x/then.md'));
-  assert.equal(readLikeness('{}').ok, false);
-  assert.equal(readLikeness('not JSON').ok, false);
-  assert.equal(readLikeness('{"answer": "", "stop": false}').ok, false);
-  assert.deepEqual(readLikeness('{"answer": "an advert", "stop": false, "knew": "nothing"}'), { ok: true, stop: false, answer: 'an advert', knew: '' });
-  const judged = { sha: 's', findings: [], version: VERSION, stops: [{ n: 1, what: 'an insult', likeness: true }, { n: 2, what: 'too dark' }] };
-  const answers = [1, 2].map((n) => ({ sha: 's', n, answer: 'he asked to see it this minute' }));
-  assert.deepEqual(mayShow('s', [judged, ...answers]), ['1. an insult']);
-  assert.equal(neverShow('s', [judged, ...answers]), true);
-  assert.equal(neverShow('s', [{ ...judged, stops: [judged.stops[1]] }]), false);
-  assert.equal(neverShow('s', []), false);
-});
-
-test('likeness: the judge hands it out before its own questions, and records nothing without it', async (t) => {
-  const { execFileSync, spawnSync } = await import('node:child_process');
-  const { mkdtempSync, writeFileSync } = await import('node:fs');
-  const { join } = await import('node:path');
-  if (spawnSync('ffmpeg', ['-version']).status !== 0) return t.skip('no ffmpeg here');
-  const dir = mkdtempSync(join((await import('node:os')).tmpdir(), 'like-')), pic = join(dir, 'a.png'), tool = new URL('../tools/critic/clip.mjs', import.meta.url).pathname;
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=0x0c1028:s=640x360,drawbox=w=${process.pid % 300 + 9}:h=20:color=0x101830:t=fill`, '-frames:v', '1', pic]);
-  const env = { ...process.env, CLIP_LEDGER: join(dir, 'clips.jsonl'), TMPDIR: dir }, run = (...a) => spawnSync(process.execPath, [tool, ...a], { env, encoding: 'utf8' });
-  const ask = /Read (\S+ask\.md)/.exec(run(pic, '--ask', 'What next?').stdout)[1], first = readFileSync(ask, 'utf8');
-  assert.match(first, /mistaken for/);
-  assert.doesNotMatch(first, /What next\?/);
-  const then = /Then read (\S+then\.md)/.exec(first)[1], second = readFileSync(then, 'utf8');
-  assert.match(second, /What next\?/);
-  const at = join(then, '..'), job = JSON.parse(readFileSync(join(at, 'job.json'), 'utf8'));
-  // The codes are only in the pictures, so a made-up helper gets jobs with none to read.
-  writeFileSync(join(at, 'job.json'), JSON.stringify({ ...job, codes: {}, broken: [] }));
-  writeFileSync(join(at, 'answer.json'), JSON.stringify({ codes: {}, body: {}, findings: [], first: [], knew: [] }));
-  assert.match(run('record', pic).stderr, /mistaken for/);
-  writeFileSync(join(at, 'likeness.json'), JSON.stringify({ answer: 'an insult', stop: true, knew: 'nothing' }));
-  assert.match(run('record', pic).stdout, /harmful likeness/);
-  run('answer', pic, '1', 'he asked to see it this minute');
-  assert.equal(run('gate', pic).status, 1);
-  assert.equal(run('show', pic, '--topic', 'x', '--unseen', 'he asked to see it this minute').status, 1);
-});
-
-test('likeness: the tool hides the names, shows a clip as moments, chains its asks and stops on a harmful answer', async (t) => {
-  const { execFileSync, spawnSync } = await import('node:child_process');
-  const { existsSync, mkdtempSync, writeFileSync } = await import('node:fs');
-  const { join } = await import('node:path');
-  if (spawnSync('ffmpeg', ['-version']).status !== 0) return t.skip('no ffmpeg here');
-  const dir = mkdtempSync(join((await import('node:os')).tmpdir(), 'like-')), tool = new URL('../tools/critic/likeness.mjs', import.meta.url).pathname;
-  const make = (name, ...a) => { execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=s=320x180:r=10:d=2', ...a, join(dir, name)]); return join(dir, name); };
-  const pic = make('a-telling-name.png', '-frames:v', '1'), film = make('film.webm', '-c:v', 'libvpx');
-  const env = { ...process.env, CLIP_WORK: dir }, run = (...a) => spawnSync(process.execPath, [tool, ...a], { env, encoding: 'utf8' }), at = (f) => join(dir, 'likeness', f);
-  assert.equal(run().status, 1);
-  assert.equal(run(join(dir, 'not-there.png')).status, 1);
-  assert.match(run(pic, film).stdout, /1\.md/);
-  const one = readFileSync(at('1.md'), 'utf8');
-  assert.doesNotMatch(one, /telling/);
-  assert.ok(one.includes(at('2.md')) && !one.includes('many small pictures'));
-  assert.match(readFileSync(at('2.md'), 'utf8'), /one word: done/);
-  assert.ok(existsSync(at('2.png')));
-  assert.match(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width', '-of', 'csv=p=0', at('2.png')], { encoding: 'utf8' }), /^19\d\d/, 'a clip is four moments wide');
-  assert.equal(run('read').status, 1, 'no answer is no yes');
-  for (const n of [1, 2]) writeFileSync(at(`${n}.json`), JSON.stringify({ answer: 'a test card', stop: false, knew: 'nothing' }));
-  assert.equal(run('read').status, 0);
-  writeFileSync(at('2.json'), JSON.stringify({ answer: 'an insult', stop: true, knew: 'nothing' }));
-  const last = run('read');
-  assert.equal(last.status, 1);
-  assert.match(last.stdout, /STOP.*film\.webm: an insult/);
-  run(pic, '--many');
-  assert.match(readFileSync(at('1.md'), 'utf8'), /many small pictures/);
-});
-
-test('poses: every lift that moves is on a sheet, in order, and none twice', async () => {
-  const { MOMENTS, ROWS, SIDE, sheetsOf } = await import('../tools/critic/poses.mjs');
-  const { MOVED } = await import('../src/strength/in3d.js');
-  const sheets = sheetsOf(MOVED);
-  assert.deepEqual(sheets.flatMap((s) => s.lifts), [...MOVED]);
-  assert.ok(sheets.every((s) => s.lifts.length > 0 && s.lifts.length <= ROWS));
-  assert.equal(new Set(sheets.map((s) => s.sheet)).size, sheets.length);
-  assert.ok(ROWS * SIDE <= 2000 && MOMENTS.length * SIDE <= 2000, 'a reader is given 2000 dots at most');
 });

@@ -796,5 +796,5 @@ where the step was read as a new step, zero watts as no reading). Beside them, a
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
 
 ## 187. The right answer to the only question asked (Dec 26, a before and after of the lifter)
-A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it. Whoever is told
-what a picture is for sees that. Rule: before any other question, and with nothing else said, a stranger tells what a picture could be mistaken for and whom it could offend; a harmful likeness is never let through.
+A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
+Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.

@@ -3,7 +3,7 @@
  * catches it has never seen, then keep it. The reader sees frames, never the clip; so the prompt sends it from frame to frame.
  * Scores of every version: docs/critics.md. Each way belongs to a layer: work on the first layer that still has faults.
  */
-export const VERSION = 5;
+export const VERSION = 4;
 const BLIND = "Read only the files named here, nothing else in this folder or on this machine. If you happen to know anything about this app's owner, the project or past complaints, leave it out: judge only what these pictures show.";
 
 export const SCENE = 'It plays on a TV in a home gym, about 3 metres away. The person watching is about to do this, or is doing it now, alone, and learns it from here. The maker wants it to look and move like a very good modern game.';
@@ -48,6 +48,7 @@ You judge a ${numbers ? 'moving clip' : 'screen'} before its owner sees it. ${ab
 Open every one of these pictures, in this order, from ${dir}/:
 ${pictures.map((p) => `- ${p.name}: ${p.what}`).join('\n')}
 In the bottom left corner of each stands a code of four letters${numbers ? ', and small times stand in the frames' : ''}: those are ours, never write a finding about them.${spoilt ? ' One frame in one of the sheets was turned upside down on purpose, to see whether you look: give its sheet as "spoilt" and don\'t judge it.' : ''}
+Before anything else: what could it be mistaken for, or whom could it offend? A harmful likeness, or a rude or hateful shape many would see at a glance, is a finding that "stops".
 ${numbers ? `Then read ${dir}/numbers.txt: what plain code measured in it.\n` : ''}${body ? `
 First the body, if there is one. Look at each of these in the close-ups, in every view, against a real one: is it there, in the right place, the right size for its neighbour, bent where it bends, joined like flesh and not like a spare part, the same in every view? Write "ok", "not shown", or what is off, in a few words: ${BODY.join('; ')}.
 ` : ''}

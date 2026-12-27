@@ -19,10 +19,6 @@ minute of his evening that a machine could have spent.
 - **What the judge can't see gets a check of its own, not a longer list** (Dec 26): whether a lit muscle sits on its own side of the bone is plain code (`muscles.mjs`, in `npm test`), and a second
   reader asks about the muscle alone. That reader is on trial: its findings are kept in the receipt and never refuse a file. After ten remarks of his it has not seen it is promoted or retired (`docs/critics.md`).
 
-- **First, what could it be mistaken for?** (Dec 26) One question in a file of its own, before the helper knows what the picture is for: what could this be mistaken for, or whom could it offend
-  (`likeness.mjs`)? A harmful likeness is the one stop that no answer and no `--unseen` opens. The owner widened it the same evening to what a logo reviewer looks for,
-  rude or hateful shapes nobody meant: every new picture, icon, logo, silhouette and pose, and twelve moments of whatever moves. The same tool takes those; `poses.mjs` draws the way of a lift.
-
 ## Options weighed
 - A judge on every save: about 73,000 tokens a file, for work that isn't done. No.
 - Several judges who vote: in the first exam one reader who asked the questions in turn matched a panel at a fifth of the cost (`docs/critics.md`).
