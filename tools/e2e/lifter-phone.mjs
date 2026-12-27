@@ -36,7 +36,8 @@ export const lifterSwapScenario = {
     await p.evaluate(`show('bodyweight-squat|again')`); await p.evaluate('new Promise((ok) => setTimeout(ok, 400))');
     const again = await shows(); if (again !== 'flat') throw new Error(`he was waited for once already, and the next screen shows ${again}`);
     await p.evaluate('window.let()');
-    await p.waitFor(`import('/src/strength/in3d.js').then((m) => m.has('bodyweight-squat'))`, 'him to be ready', 60000); // the gate runs several pages at once on a machine with no graphics card
+    await p.waitFor(`import('/src/strength/in3d.js').then((m) => m.has('bodyweight-squat') || Boolean(m.state().why))`, 'him to be ready', 60000); // the gate runs several pages at once on a machine with no graphics card
+    const at = await p.evaluate(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`), why = JSON.parse(at).why; if (why) throw new Error(`he can't be drawn here: ${why}`);
     await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
     const kept = await shows(); if (kept !== 'flat') throw new Error(`the flat figure was being read, and ${kept} took its place`);
     await p.evaluate(`show('bodyweight-squat|next')`); await until('.st-3d', 'him, on the next screen');
