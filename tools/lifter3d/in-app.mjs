@@ -57,7 +57,7 @@ export function faults(got, flat) {
   return out;
 }
 if (process.argv[1]?.endsWith('in-app.mjs')) {
-  const only = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2].split(',') : Object.keys(WAYS).slice(1), site = await serve(), all = {}, todo = ['flat', ...only];
+  const only = process.argv[2] && !process.argv[2].startsWith('--') ? Object.keys(WAYS).filter((w) => w !== 'flat' && process.argv[2].includes(w)) : Object.keys(WAYS).slice(1), site = await serve(), all = {}, todo = ['flat', ...only];
   const lane = async () => { for (let way = todo.shift(); way; way = todo.shift()) { const t = Date.now(); all[way] = await walk(site.url, way).catch((e) => ({ way, saved: [], errors: [String(e)], end: {}, seen: {} })); all[way].took = Math.round((Date.now() - t) / 1000); } };
   await Promise.all(Array.from({ length: 4 }, lane));
   let bad = 0; for (const way of ['flat', ...only]) { const f = faults(all[way], all.flat); bad += f.length; console.log(`${f.length ? 'FAULT' : 'ok   '} ${way}: ${all[way].sets} sets, ${all[way].saved[0]?.setsDone ?? 0} saved; 3D on screen ${Math.round((all[way].seen.solid ?? 0) / 10)} s, flat ${Math.round((all[way].seen.flat ?? 0) / 10)} s; ${all[way].end.why || 'no stop'} (${all[way].took} s)${f.map((x) => `\n        ${x}`).join('')}`); }
