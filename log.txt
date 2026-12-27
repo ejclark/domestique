@@ -1,0 +1,7 @@
+pass  a ride on two devices  39000 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":40480,"results":[{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":39000,"detail":{"readings":900}}]}
+(node:2909) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+home full
+home full
+home full
