@@ -1,1 +1,251 @@
-<!doctype html><html lang="en"><title>Start</title><body style="background:#060a12;color:#fff"><img src="../shared/rdl.webp" width="400"><p>stub</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day A, Monday</title>
+<meta name="theme-color" content="#060a12">
+<link rel="preload" href="../shared/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Space Grotesk";src:url(../shared/space-grotesk.woff2) format("woff2");font-weight:500 700;font-display:block}
+@font-face{font-family:Manrope;src:url(../shared/manrope.woff2) format("woff2");font-weight:500 800;font-display:block}
+:root{
+  --page:#060a12;--panel:#0f1724;--main:#f3f0e9;--words:#c6ccd6;--quiet:#8490a4;--press:#2b6c9b;--chalk:#fff;
+  --line:#26303f;--floor:#171c28;
+  --head:"Space Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+/* 1rem is 10px on a phone; on a laptop it grows with the window */
+html{font-size:62.5%;background:var(--page);-webkit-text-size-adjust:100%}
+body{font:600 1.7rem/1.35 Manrope,system-ui,sans-serif;color:var(--words);background:var(--page);min-height:100vh}
+ol,ul{list-style:none}
+button,a{font:inherit;color:inherit}
+h1,h2,h3,.big{font-family:var(--head)}
+:focus-visible{outline:.3rem solid var(--chalk);outline-offset:.4rem}
+
+/* The man, with the day standing behind him */
+.stage{--P:min(60rem,145vw);position:relative;isolation:isolate}
+.fig{position:absolute;z-index:-1;width:var(--P);height:var(--P);left:calc(var(--P)*-.0227);top:calc(var(--P)*-.159)}
+.fig img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wall{-webkit-mask:linear-gradient(90deg,#000 69%,transparent 90%),linear-gradient(#000 96%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 69%,transparent 90%),linear-gradient(#000 96%,transparent);mask-composite:intersect}
+.cut{clip-path:polygon(41.56% 26.43%,41.93% 25.78%,42.71% 25.1%,43.75% 24.69%,45.05% 24.43%,46.61% 24.43%,47.92% 24.74%,48.96% 25.39%,49.6% 26.17%,49.92% 27.21%,50.12% 28.39%,50% 29.81%,49.79% 30.85%,49.34% 31.64%,49.08% 32.29%,49.27% 33.44%,49.74% 35%,50.39% 36.32%,51.3% 37.24%,52.6% 37.76%,54.17% 38.02%,55.73% 38.75%,57.03% 39.69%,58.2% 41.01%,58.8% 42.45%,59.06% 44.79%,59.38% 46.88%,59.32% 48.44%,58.96% 52.08%,39.69% 52.08%,39.9% 48.44%,40.16% 46.35%,39.95% 44.27%,40% 41.67%,40.36% 40.36%,41.15% 39.32%,42.45% 38.41%,44.38% 37.66%,44.38% 37.08%,43.75% 36.93%,42.05% 36.56%,41.46% 36.2%,41.41% 35.42%,41.09% 34.64%,41.2% 33.59%,40.78% 33.07%,40.73% 32.03%,40.73% 31.25%,40.36% 30.59%,40.16% 29.79%,40.42% 28.65%,40.62% 27.71%,41.15% 27.08%)}
+.ground{position:absolute;z-index:-2;left:0;right:0;top:calc(var(--P)*.8);bottom:0;background:linear-gradient(var(--floor),var(--page));-webkit-mask:linear-gradient(90deg,#000 calc(var(--P)*.67),transparent calc(var(--P)*.88));mask:linear-gradient(90deg,#000 calc(var(--P)*.67),transparent calc(var(--P)*.88))}
+h1{position:absolute;inset:0;font-weight:700;font-size:calc(var(--P)*.212);line-height:1;letter-spacing:-.03em;color:var(--main);white-space:nowrap}
+h1 span{position:absolute;top:calc(39.2% - .84em)}
+h1 .d{left:5.3%}
+h1 .a{left:50%}
+.today{position:absolute;left:1.8rem;top:1.4rem;font:600 2.2rem/1.2 var(--head);color:var(--main)}
+.sum{position:absolute;left:1.8rem;top:calc(var(--P)*.302);font-size:1.7rem;line-height:1.2}
+.sum .big{font-weight:700;font-size:3.2rem;color:var(--main);letter-spacing:-.02em}
+
+/* One lift, told the same way everywhere: number, name, weight, sets */
+.lift h2,.lift h3{font-weight:600;color:var(--main);white-space:nowrap;letter-spacing:-.01em;line-height:1.2}
+.lift .n{color:var(--quiet);font-weight:500;margin-right:.3em}
+.load{white-space:nowrap}
+.load b{font-family:var(--head);font-weight:700;color:var(--main)}
+.go{padding:calc(var(--P)*.8 + 1rem) 1.8rem 0}
+.first h2{font-size:3rem}
+.first .load{font-size:1.8rem}
+.first .load b{font-size:2.6rem}
+
+.act{margin-top:1.4rem}
+.start{position:relative;overflow:hidden;display:block;width:100%;height:8rem;border:0;border-radius:1.4rem;background:var(--press);color:#fff;font:700 4rem/1 var(--head);letter-spacing:-.01em;cursor:pointer;transition:transform .12s}
+.start::before{content:"";position:absolute;inset:0;background:var(--chalk);transform:scaleX(0);transform-origin:left}
+.start span{position:relative}
+.start:hover{background:#317aae}
+.start:active{transform:scale(.98)}
+.ear{display:flex;align-items:center;justify-content:center;gap:.8rem;width:100%;height:4.4rem;border:0;background:none;color:var(--words);font-size:1.7rem;font-weight:600;white-space:nowrap;cursor:pointer;border-radius:1rem}
+.ear svg{width:2rem;height:2rem;flex:none}
+.ear:hover,.ear.on{color:var(--main)}
+
+/* He is heard: the button turns chalk, the rest of the day steps back */
+.on-now .start::before{transform:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.on-now .start{color:var(--page);cursor:default}
+.on-now .ear{color:var(--main);cursor:default}
+.next,.sum,.wk{transition:opacity .35s}
+.on-now .next,.on-now .sum,.on-now .wk{opacity:.42}
+
+/* The seven that follow */
+.rest{padding:2.4rem 1.8rem 3rem}
+.next{display:grid;gap:1rem}
+.next .lift{position:relative;overflow:hidden;background:var(--panel);border-radius:1.4rem;display:grid;grid-template-columns:13rem 1fr;gap:1.6rem;align-items:center;height:13rem}
+.pic{position:relative;overflow:hidden;height:100%}
+.pic img{position:absolute;width:calc(var(--w)*1%);aspect-ratio:1;left:calc(50% - var(--w)*var(--c)*1%);top:0;margin-top:calc(var(--t)*1%);display:block}
+.next h3{font-size:2.1rem}
+.next .load b{font-size:2.1rem}
+
+.week{margin-top:2.4rem}
+.wk{display:flex;gap:.4rem}
+.wk li{flex:1;min-width:0;border-radius:1rem;padding:1rem 0;text-align:center;font-size:1.5rem;line-height:1.3;color:var(--quiet);white-space:nowrap}
+.wk b{display:block;font-weight:700}
+.wk .do{background:var(--panel);color:var(--words)}
+.wk .do b{font-family:var(--head);color:var(--main)}
+.wk .is{box-shadow:inset 0 0 0 .2rem var(--chalk);color:var(--main)}
+.wk i{display:block;font-style:normal}
+.more{display:flex;justify-content:space-between;align-items:center;margin-top:1.6rem}
+.plan{color:var(--main);font-weight:700;padding:1.1rem 0;text-underline-offset:.35em;text-decoration-color:var(--quiet);white-space:nowrap}
+.plan:hover{text-decoration-color:var(--main)}
+.pre{font-size:1.5rem;color:var(--quiet)}
+
+dialog{margin:auto;width:min(44rem,calc(100vw - 4rem));padding:3rem;border:.1rem solid var(--line);border-radius:1.8rem;background:var(--panel);color:var(--words)}
+dialog::backdrop{background:rgb(6 10 18/.8)}
+dialog h2{font-size:3rem;color:var(--main);margin-bottom:.8rem}
+dialog button{margin-top:2rem;padding:1rem 2.2rem;border:.2rem solid var(--quiet);border-radius:1rem;background:none;color:var(--main);font-weight:700;cursor:pointer}
+
+/* Between phone and laptop */
+@media (min-width:700px){.next{grid-template-columns:1fr 1fr}}
+
+/* Laptop: one view, sized from the window so it holds at any screen */
+@media (min-width:1000px) and (min-height:600px){
+  html{font-size:min(calc(1000vw/1512),calc(1000vh/860))}
+  body{height:100vh;overflow:hidden;display:grid;grid-template-columns:61.2rem 1fr}
+  .stage{--P:88rem;height:100vh}
+  .today{left:3.6rem;top:2.2rem;font-size:2.8rem}
+  .sum{left:3.6rem;top:26.2rem;font-size:2.2rem}
+  .sum .big{font-size:4.8rem}
+  .go{position:absolute;left:3.6rem;right:2.4rem;bottom:2.4rem;padding:0;display:grid;grid-template-columns:1fr 26.4rem;gap:2rem;align-items:end}
+  .first{padding-bottom:.5rem}
+  .first h2{font-size:3.2rem}
+  .first .load{font-size:2rem}
+  .first .load b{font-size:3rem}
+  .first .sets{font-size:1.9rem}
+  .act{margin:0}
+  .start{height:9rem;font-size:4.8rem;border-radius:1.6rem}
+  .ear{height:3.6rem;margin-top:.4rem;font-size:1.8rem}
+  .rest{position:relative;z-index:1;height:100vh;padding:2.8rem 2.8rem 2.8rem 0;display:flex;flex-direction:column;gap:1.6rem}
+  .next{flex:1;min-height:0;grid-template-columns:repeat(12,1fr);grid-template-rows:1fr 1fr;gap:1.2rem}
+  .next .lift{grid-column:span 3;display:block;height:auto;border-radius:1.6rem}
+  .next .lift:nth-child(-n+3){grid-column:span 4}
+  .pic{position:absolute;inset:0 0 auto;height:25rem;-webkit-mask:linear-gradient(#000 74%,transparent 92%);mask:linear-gradient(#000 74%,transparent 92%)}
+  .cap{position:absolute;left:1.5rem;right:.8rem;bottom:1.3rem}
+  .next h3{font-size:2.4rem;letter-spacing:-.02em}
+  .next .load b{font-size:2.4rem}
+  .next .lift .n{position:absolute;bottom:calc(100% + .2rem);left:0;font-size:2.4rem;color:var(--words)}
+  .week{margin:0;display:grid;grid-template-columns:1fr auto;gap:2.4rem;align-items:center}
+  .wk{gap:.6rem}
+  .wk li{padding:.9rem 0 1rem;font-size:1.8rem}
+  .wk .do{flex:1.7}
+  .wk b{font-size:2.2rem}
+  .wk li:not(.do) b{font-size:1.8rem;font-weight:600}
+  .wk i{display:inline}
+  .more{display:block;margin:0;font-size:1.8rem;line-height:1.4}
+  .plan{display:block;padding:.2rem 0}
+  .pre{font-size:1.6rem}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  h1 span{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+  h1 .a{animation-delay:.12s}
+  @keyframes rise{from{transform:translateY(38%);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="top">
+  <div class="fig">
+    <img class="wall" src="../shared/split-squat.webp" width="960" height="960" alt="Split squat: one foot forward, back knee low, a dumbbell in each hand">
+    <h1 aria-label="Day A"><span class="d" aria-hidden="true">Day</span><span class="a" aria-hidden="true">A</span></h1>
+    <img class="cut" src="../shared/split-squat.webp" width="960" height="960" alt="">
+  </div>
+  <div class="ground"></div>
+  <p class="today">Monday</p>
+  <ul class="sum">
+    <li><span class="big">8</span> lifts</li>
+    <li><span class="big">22</span> sets</li>
+    <li>about <span class="big">40</span> min</li>
+  </ul>
+  <div class="go">
+    <div class="lift first">
+      <h2><span class="n">1</span>Split squat</h2>
+      <p class="load"><b>15 lb</b> each hand</p>
+      <p class="sets">3 sets of 8–12 each side</p>
+    </div>
+    <div class="act">
+      <button class="start" id="start" type="button"><span id="word">Start</span></button>
+      <button class="ear" id="ear" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="1.5" width="6" height="10" rx="3"/><path d="M3.5 9.5a6.5 6.5 0 0 0 13 0M10 16v2.5"/></svg><span id="say" role="status">or say “start”</span></button>
+    </div>
+  </div>
+</main>
+
+<section class="rest">
+  <ol class="next" start="2" aria-label="The lifts that follow">
+    <li class="lift"><div class="pic" style="--w:104;--c:.5;--t:-1"><img src="../shared/row.webp" alt=""></div><div class="cap"><h3><span class="n">2</span>One-arm row</h3><p class="load"><b>25 lb</b></p><p class="sets">3 sets of 8–12 each side</p></div></li>
+    <li class="lift"><div class="pic" style="--w:112;--c:.5;--t:-2"><img src="../shared/db-bench.webp" alt=""></div><div class="cap"><h3><span class="n">3</span>Bench press</h3><p class="load"><b>40 lb</b> each hand</p><p class="sets">3 sets of 8–12</p></div></li>
+    <li class="lift"><div class="pic" style="--w:135;--c:.54;--t:-39"><img src="../shared/rdl.webp" alt=""></div><div class="cap"><h3><span class="n">4</span>Romanian deadlift</h3><p class="load"><b>25 lb</b> each hand</p><p class="sets">3 sets of 8–12</p></div></li>
+    <li class="lift"><div class="pic" style="--w:108;--c:.515;--t:3"><img src="../shared/leg-extension.webp" alt=""></div><div class="cap"><h3><span class="n">5</span>Leg extension</h3><p class="load"><b>20 lb</b> of plates</p><p class="sets">3 sets of 12–15</p></div></li>
+    <li class="lift"><div class="pic" style="--w:134;--c:.53;--t:-1"><img src="../shared/ez-curl.webp" alt=""></div><div class="cap"><h3><span class="n">6</span>EZ curl</h3><p class="load"><b>40 lb</b> with the bar</p><p class="sets">3 sets of 10–12</p></div></li>
+    <li class="lift"><div class="pic" style="--w:112;--c:.495;--t:3"><img src="../shared/lateral-raise.webp" alt=""></div><div class="cap"><h3><span class="n">7</span>Lateral raise</h3><p class="load"><b>10 lb</b> each hand</p><p class="sets">2 sets of 12–20</p></div></li>
+    <li class="lift"><div class="pic" style="--w:112;--c:.495;--t:3"><img src="../shared/band-pull-apart.webp" alt=""></div><div class="cap"><h3><span class="n">8</span>Pull-apart</h3><p class="load"><b>Medium</b> band</p><p class="sets">2 sets of 15–20</p></div></li>
+  </ol>
+  <div class="week">
+    <ol class="wk" aria-label="This week">
+      <li class="do is" aria-current="date">Mon <i>today</i><b>Day A</b></li>
+      <li>Tue<b>Rest</b></li>
+      <li class="do">Wed<b>Day B</b></li>
+      <li>Thu<b>Rest</b></li>
+      <li class="do">Fri<b>Day C</b></li>
+      <li>Sat<b>Rest</b></li>
+      <li>Sun<b>Rest</b></li>
+    </ol>
+    <div class="more"><a class="plan" id="plan" href="#settings">Plan and settings</a><span class="pre">pretend data</span></div>
+  </div>
+</section>
+
+<dialog id="settings" aria-labelledby="st">
+  <h2 id="st">Plan and settings</h2>
+  <p>Nothing to change here yet.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const say = t => { $('say').textContent = t; };
+  let going = false, ear = null;
+
+  function go() {
+    if (going) return;
+    going = true;
+    if (ear) { const e = ear; ear = null; e.stop(); }
+    document.body.classList.add('on-now');
+    $('word').textContent = 'Heard you';
+    say('Set 1 of 3 is up');
+    if (navigator.vibrate) navigator.vibrate(40);
+  }
+
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function listen() {
+    if (going || ear) return;
+    if (!Rec) return say('No voice here, press Start');
+    const r = new Rec();
+    r.lang = 'en-US';
+    r.continuous = true;
+    r.interimResults = true;
+    r.onstart = () => { $('ear').classList.add('on'); say('Listening for “start”'); };
+    r.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++)
+        if (/\bstart\b/i.test(e.results[i][0].transcript)) return go();
+    };
+    r.onerror = e => {
+      if (going || e.error === 'no-speech') return;
+      ear = null;
+      $('ear').classList.remove('on');
+      say('Can’t hear you, press Start');
+    };
+    r.onend = () => { if (ear === r && !going) { try { r.start(); } catch { ear = null; } } };
+    ear = r;
+    try { r.start(); } catch { ear = null; }
+  }
+
+  $('start').addEventListener('click', go);
+  $('ear').addEventListener('click', listen);
+  /* Once he has allowed the microphone, the page listens as soon as it opens */
+  if (Rec && navigator.permissions)
+    navigator.permissions.query({ name: 'microphone' }).then(p => { if (p.state === 'granted') listen(); }).catch(() => {});
+
+  $('plan').addEventListener('click', e => { e.preventDefault(); $('settings').showModal(); });
+})();
+</script>
+</body>
+</html>
