@@ -1,0 +1,8 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/look/try/../../../../../home/x"
+ ],
+ "code": 1,
+ "seconds": 2
+}
