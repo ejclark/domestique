@@ -35,9 +35,10 @@ export function stillWords(v, say = '') {
 }
 
 /** What ending does with the sets not done: skipped, unless too few were done for the plan to call the day done (program.js didDay). @param {string} day the plan's workout, '' when it is none */
-function restWord({ setsDone, setsTotal }, day) {
+function restWord({ setsDone, setsTotal }, day, keeps) {
   const rest = setsTotal - setsDone;
   if (!rest) return '';
+  if (keeps && setsDone) return ` The rest keeps until ${keeps}.`;
   if (day && !didDay({ setsDone, setsPlanned: setsTotal })) return ` Under half, so ${day} is still to do.`;
   return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
 }
@@ -45,10 +46,10 @@ function restWord({ setsDone, setsTotal }, day) {
 /** What they said about the app itself. @param {number} n */
 export const notesWord = (n) => (n === 1 ? '1 note' : `${n} notes`);
 
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {number|null} [notes] what they told the coach to pass on, in the report that can be copied after it (buddy-report.js); null: there is none */
-export const endWords = (v, day = '', say = '', notes = null) => ({
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {number|null} [notes] what they told the coach to pass on, in the report that can be copied after it (buddy-report.js); null: there is none @param {string} [keeps] until when what is left stays open (visits.js) */
+export const endWords = (v, day = '', say = '', notes = null, keeps = '') => ({
   title: 'End here?',
-  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}${say ? ` ${say}` : ''}`,
+  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day, keeps)}${say ? ` ${say}` : ''}`,
   go: ['End workout', notes === null || !v.setsDone ? keptWord(v.setsDone) : `${keptWord(v.setsDone)}. Next, copy your report${notes ? ` with ${notesWord(notes)} in it` : ''}`],
   stay: ['Keep going', ''],
 });

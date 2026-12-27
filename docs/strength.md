@@ -142,6 +142,8 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
 - **"Don't count this workout"** (`not-counted.js`) stands small in the corner where "End workout" was. Pressed, how hard it was and "Each lift" go, and the goodbye names what comes next now.
   `tools/e2e/lift-end.mjs` reads every word on the finish for cut edges and overlaps, on days 1, 25 and 61, and holds the button in view, over nothing and far from Done.
+- **Stopped with lifts left** (`visits.js`, ADR 0108): "Done for now", how many are left and until when, and the tiles say how many sets each still has. The start screen opens on the same tiles with
+  "Carry on" and "Not now"; the next go is an ordinary workout of what is left, saved with `partOf`.
 - Phones keep the layout below.
 
 ### The rest, moment by moment

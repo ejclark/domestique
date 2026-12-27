@@ -23,6 +23,7 @@ export function liftDetail(workout, lifts, session, before = null) {
  */
 async function follow(store, rows, lift, row) {
   const when = lift.changed ?? lift.at;
+  if (row?.partOf && !lift.partOf) store.edit((d) => { const s = d.sessions.find((x) => x.at === lift.at); if (s) s.partOf = row.partOf; }); // a version from before the goes (visits.js) made this list
   if (!row) await rows.put({ ...lift, id: lift.at }, { changed: when });
   else if (adds(lift, row) && when >= changedAt(row)) {
     const changed = when > changedAt(row) ? when : changeTime(when);
@@ -51,7 +52,7 @@ export const keepLift = (store, rows, lift) => inTurn(async () => {
   if (!rows) return false;
   try {
     await follow(store, rows, lift, await rows.get(lift.at));
-    if (store.sessions.some((s) => s.at === lift.at)) done(store, lift.at);
+    if (store.data.sessions.some((s) => s.at === lift.at)) done(store, lift.at);
     return true;
   } catch {
     return false; // full or blocked: the value has the lift
@@ -67,7 +68,7 @@ export const takeIn = (store, rows) => inTurn(async () => {
   if (!rows) return 0;
   try {
     const had = new Map((await rows.all()).map((r) => [r.id, r]));
-    for (const s of [...store.sessions]) {
+    for (const s of [...store.data.sessions]) {
       if (!s.at) continue;
       await follow(store, rows, { ...store.data.forRows?.find((x) => x.at === s.at), ...s }, had.get(s.at) ?? (await rows.get(s.at)));
       done(store, s.at);
