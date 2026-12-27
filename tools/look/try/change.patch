@@ -536,6 +536,19 @@ index eb2b7b49..163d097d 100644
    };
    return {
      ex, lesson, sec, says, at: rep, rep: repSec(ex), over: intro?.over,
+diff --git a/src/strength/lesson/lines.js b/src/strength/lesson/lines.js
+index 81e9aea7..08fa7077 100644
+--- a/src/strength/lesson/lines.js
++++ b/src/strength/lesson/lines.js
+@@ -8,7 +8,7 @@
+  *   why     what it does to them, at most ten words, no anatomy
+  *           It is up while the body does it right, so it says what right does: words about the mistake there made readers doubt the picture
+  *   look    where the eye should be when it is put right, a part of the figure: a ring there. Never in the mistake
+- *   risk    the joint it puts at risk, for the red spot: a part of the figure, or 'low back'. None: it only makes the lift weaker
++ *   risk    the joint it puts at risk, for the cross: a part of the figure, or 'low back'. None: it only makes the lift weaker
+  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
+  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
+  *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
 diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
 index b30af285..2a7395e5 100644
 --- a/src/strength/live-ui.js
@@ -794,10 +807,10 @@ index 2142b631..f1394847 100644
    clearInterval(run.timer);
 diff --git a/src/strength/part-film.js b/src/strength/part-film.js
 new file mode 100644
-index 00000000..e95da5e2
+index 00000000..b85f924b
 --- /dev/null
 +++ b/src/strength/part-film.js
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,96 @@
 +/**
 + * A lift's steps as the walk-through's controls (Eric, Dec 26: "the ability to see and target the individual steps ... or what to avoid"): tap a step, or name it, and the
 + * film goes there, plays it, and carries on from there. After the steps stands the one mistake to avoid. The rest's clock knows nothing of it.
@@ -817,7 +830,8 @@ index 00000000..e95da5e2
 +import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
 +import { teachingFor } from './teaching/index.js';
 +import { moveFor } from './technique.js';
-+import { cardSvg, repBox, repPhase, title } from './card.js';
++import { cardSvg, jointsOf, repBox, repPhase, title, toCard } from './card.js';
++import { partPoint } from './figure.js';
 +import { repSec } from './count.js';
 +
 +/** The place of the mistake on the list, after the steps. */
@@ -862,12 +876,15 @@ index 00000000..e95da5e2
 +
 +/** The card's own amber mark on the body becomes the cross that every mistake has. */
 +const WARN = /<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*--warn[^>]*\/>/g;
-+const crossedCard = (svg) => [...svg.matchAll(WARN)].reduce((all, [, x, y]) => crossed(all, [Number(x), Number(y)], 1), svg.replace(WARN, ''));
++const crossedCard = (move, svg) => {
++  const marks = [...svg.matchAll(WARN)].map(([, x, y]) => [Number(x), Number(y)]);
++  return (marks.length ? marks : [toCard(move, partPoint(jointsOf(move, 'mistake'), move.mistake.parts[0] ?? 'knee'))]).reduce((all, at) => crossed(all, at, 1), svg.replace(WARN, ''));
++};
 +
 +/** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
 +function cardFilm(ex) {
 +  const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
-+  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? crossedCard : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
++  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? (v) => crossedCard(move, v) : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
 +}
 +
 +function wrongFilm(ex, avoid) {
@@ -1513,7 +1530,7 @@ index 894c0d13..cb987972 100644
      }
      if (!mainLesson(ex).wrong) continue;
 diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
-index 767700b5..7b21a082 100644
+index 767700b5..2595155d 100644
 --- a/tools/critic/rest.mjs
 +++ b/tools/critic/rest.mjs
 @@ -3,9 +3,10 @@
@@ -1524,7 +1541,7 @@ index 767700b5..7b21a082 100644
   * --time also draws the light 120 times over, with the picture waited for each time, and says how long one takes: he must never see it stutter.
   *
 - *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--flat] [--time] [--css "rules to try"]
-+ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
++ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--day l4a] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
   *
   * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
   */
@@ -1537,6 +1554,15 @@ index 767700b5..7b21a082 100644
  mkdirSync(out, { recursive: true });
  
  /** Page code: what a rest shows now. */
+@@ -33,7 +34,7 @@ writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-g
+ const browser = await launch(chrome);
+ const cdp = await Cdp.open(browser.ws), rows = [], times = [];
+ try {
+-  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
++  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=${opt('--day', 'easy')}&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
+   // only the pictures that are kept are really drawn: in between everything runs but the graphics card
+   await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
+   const h = hands(p, true), snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };
 @@ -57,6 +58,7 @@ try {
        was = 'rest';
        if (now.held === 'true') { if (h.want.length) { await h.run(2); await snap(`${h.name}-held`); } await h.say('ready'); continue; }
