@@ -225,6 +225,11 @@ export function setupBuddy({ storage, voice, wanted }) {
     say: (line) => buddy?.reply(line, { passing: true }),
     /** The question about what hurts, tapped along: its next line, and then the first lift. */
     ownWords: (line) => buddy?.ownWords(line),
+    /** An answer to the coach's open question, by tap (buddy-asks.js). @returns {boolean} taken */
+    tapped: (id) => buddy?.tapped(id) ?? false,
+    askAgain: () => buddy?.askAgain() ?? false,
+    /** "End here?" is up by tap: a spoken yes or no counts for it too. */
+    askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },
     hurtDone: (go) => buddy?.hurtDone(go),
     /** What they usually lift, by tap: the line they could have said ("bench press 40, row 35"), so both ways end the same. @param {string} line */
     usual(line) {
@@ -240,6 +245,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     free: () => !buddy || buddy.idle(Date.now()),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy?.skipLift(ex, true),
+    swapLift: () => Boolean(buddy?.swapLift()),
     /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
     setUp: () => buddy?.setUp() ?? false,
     /** The workout is about to be saved. */

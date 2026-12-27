@@ -63,3 +63,17 @@ test('a tap on the number gets the goodbye too, and so does a no', async () => {
   assert.equal(no.g.last(), BYE);
   assert.equal(no.g.stopped, 1);
 });
+
+test('a set nobody spoke for: "I got six" puts it right, and a bare number still says how hard it was', async () => {
+  const { g, did } = await ended();
+  const fixed = [];
+  Object.assign(g.buddy.how, { open: () => (fixed.length ? null : { i: 0, reps: 10 }), fix: (i, reps) => { fixed.push([i, reps]); return true; } });
+  await g.wait(9);
+  await g.say('I got six');
+  await g.wait(4);
+  assert.deepEqual([fixed, did.rated], [[[0, 6]], []]);
+  assert.equal(g.last(), 'Got it.');
+  await g.say('seven');
+  await g.wait(4);
+  assert.deepEqual([fixed.length, did.rated], [1, [7]]);
+});

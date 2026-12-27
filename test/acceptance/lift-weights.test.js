@@ -235,11 +235,11 @@ test('Q: "It started by itself." The end of its own line coming back off the TV,
   for (const t of ["I'm set", 'all set', 'ready', "let's go"]) assert.equal(parseHeard(t)?.type, 'ready', t);
 });
 
-test('Q: "What do I set up while I rest?" Before the incline press it says which number the bench goes to, as the rest starts', async () => {
+test('Q: "What do I set up while I rest?" Before the incline press it says which number the bench goes to, once they have landed', async () => {
   const g = gym({ workout: easy, warmup: true, key: null });
   await g.wait(12);
   await toLift(g, 'incline-press');
-  await g.wait(4);
+  await g.wait(22);
   assert.match(g.all(), /Incline press next\. Back to 30\. Seat to 10\. Get the second dumbbell and dial it to 15 pounds too\./);
 });
 

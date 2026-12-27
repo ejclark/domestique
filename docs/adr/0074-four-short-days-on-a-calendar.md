@@ -39,4 +39,10 @@ a setting on Monday morning.
   `tools/strength/change-times.mjs` reads what each change of lift took from a saved workout.
 - `tools/rehearse/new-week.mjs` walks the first week from the live version's data; run it after a change to days, calendar or saving.
 - `tools/rehearse/hear.mjs` writes down one whole workout, every screen and spoken line with its time, with a lifter who does ordinary things wrong. Before a lifting release, one fresh reader lives through it and each find is checked against the walk.
+- Changed Dec 26: the days are named for what they train (Bench and rows, Thighs and calves, Incline and curls, Hips and core), because
+  "Upper 1" told nobody what to get out; the ids stay, so saved workouts still fit. Tuesday's first lift is the two-dumbbell squat. The start
+  Each lift has one backup for today only, by "swap" (`swap.js`), so a grip that doesn't suit never costs a lift its sets. Small lifts rest a
+  minute (our own number, for the clock). The overhead triceps extension uses only the short fixed dumbbells: the adjustable one is long enough
+  to reach the pad and the head, so it tops out at 8 lb and adds reps. The start
+  screen's seven cells begin with today, on the phone as on the laptop; a missed day is told in its own note, not in the strip.
 - Reversal: drop `on` and `by` from `SPLITS[4]` for the calendar; the note's "Back to 3 days" for the setting.

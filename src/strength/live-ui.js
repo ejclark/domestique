@@ -409,8 +409,8 @@ export function drawClock(host, text, soon) {
   show(host, `${text}|${soon}`, () => (zero ? [el('span', 'st-off', zero), sec] : [text]));
 }
 
-/** A set as it is kept: "10 reps · 20 lb". @param {{reps: number, weight: number}} row */
-export const didText = (row) => `${row.reps} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
+/** A set as it is kept: "10 reps · 20 lb"; "10? reps" while nobody has said so (session.js, unsure). @param {{reps: number, weight: number, unsure?: boolean}} row */
+export const didText = (row) => `${row.reps}${row.unsure ? '?' : ''} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
 
 /**
  * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
@@ -425,7 +425,8 @@ export function drawKept(host, row, { first = '', hears = false, open = true, ne
   const lift = row.ex && row.ex !== next ? shortName(row) : '';
   host.disabled = !open;
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
-  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
+  const mine = (w) => `“${first ? `${first}, ` : ''}${w}”`;
+  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say ${mine('yes')} or ${mine(`I got ${fewer(row.reps)}`)}` : `Fix: ${mine(`I got ${fewer(row.reps)}`)}`)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */

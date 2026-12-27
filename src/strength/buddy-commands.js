@@ -33,8 +33,9 @@ export const commands = {
       return true;
     }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
-    if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
-      const yes = this.confirm;
+    if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
+    const yes = this.confirm ?? this.lateYes();
+    if (yes && (cmd.type === 'yes' || cmd.type === 'no')) {
       const { ending } = this;
       this.confirm = null;
       this.ending = 0;
@@ -43,8 +44,8 @@ export const commands = {
         this.reply('Okay.');
         this.goesOn();
       }
-      else if (this.wantReps) {
-        this.fewer = true;
+      else if (this.wantReps || this.openRow()) {
+        this.fewer = this.wantReps = true;
         this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }
@@ -105,11 +106,14 @@ export const commands = {
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
         return true;
+      case 'swap':
+        return this.swapLift();
       case 'repeat':
         if (this.repeat()) return true;
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
+        if (this.rest) this.rest.due = false;
         this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false), this.bench()));
         return true;
       case 'recount':
@@ -220,11 +224,7 @@ export const commands = {
         this.play(s.undo(t));
         return true;
       case 'finish':
-        this.confirm = () => {
-          this.play(s.finish(this.now()));
-        };
-        this.ending = t;
-        this.queue = this.queue.filter((q) => q.kind !== 'ask'); // one question at a time: a yes could mean either
+        this.askEnd();
         this.reply('End the workout here?');
         return true;
       case 'quiet':
@@ -349,6 +349,15 @@ export const commands = {
     return true;
   },
 
+  /** Before it ends for good: by voice the question is said and shown, by tap it is only shown, and a yes or no counts either way. */
+  askEnd() {
+    this.confirm = () => {
+      this.play(this.session.finish(this.now()));
+    };
+    this.ending = this.now();
+    this.queue = this.queue.filter((q) => q.kind !== 'ask' && !(q.kind === 'cue' && this.session.phase === 'set')); // one question at a time: a yes could mean either. A set's own lines would talk over it, and come too late after it
+  },
+
   /** A guessed weight, found by the count of its first set: the next sets are at the right one, the same day. @returns {boolean} it said so */
   settles(row) {
     const to = found(this.session, row, this.kit);
@@ -464,6 +473,7 @@ export const commands = {
     if (EXERCISES[ex].load === 'body') return 'No weight on this one. Tell me when the next lift comes up.';
     if (!step) return "There's nothing left to change on that one.";
     const most = maxFor(EXERCISES[ex], this.kit);
+    if (want > most && EXERCISES[ex].fixedOnly) return `This one stops at ${most} pounds: a longer dumbbell hits the pad and your head. Go for more reps instead.`;
     if (want > most) return `${W.loadSay({ load: step.load, weight: most }, this.kit)} is the most your gear sets. Staying at ${W.loadSay(step, this.kit)}.`;
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
@@ -515,6 +525,20 @@ export const commands = {
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
   },
 
+  /** "Swap": the lift's backup in its place, by voice or by tap (swap.js). @returns {boolean} handled */
+  swapLift() {
+    const did = this.swap();
+    if (!did) return false;
+    if (typeof did === 'string') return this.reply(did), true;
+    const { from, next } = did;
+    this.log.add('swap', { lift: from, to: next.name });
+    this.queue = this.queue.filter((q) => q.kind !== 'cue');
+    this.loads[next.ex] = next.weight;
+    if (this.rest) Object.assign(this.rest, { gate: this.canHear, ex: next.ex, headed: null, due: false });
+    this.reply(this.session.phase === 'ready' ? W.introLine(next, this.kit, '', this.guide(next, true)) : `${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, guide: this.guide(next, true) }).replace(/^Rest 60\. /, '')} ${W.READY}`);
+    return true;
+  },
+
   /** A weight in a line nothing else understood: said plainly that nothing changed, and what does it. @param {string} said @returns {string|null} */
   unchanged(said) {
     const s = this.session;
@@ -536,7 +560,7 @@ export const commands = {
     const next = this.session.phase === 'rest' ? this.session.next : null;
     if (next && this.rest) {
       const gate = this.canHear && !this.seen.has(next.ex);
-      Object.assign(this.rest, { gate, ex: next.ex, headed: null });
+      Object.assign(this.rest, { gate, ex: next.ex, headed: null, due: false });
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
       if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() }).replace(/^Rest 60\. /, '')}`);
     } else if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()} after this.`);

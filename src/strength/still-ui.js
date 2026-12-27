@@ -42,10 +42,10 @@ function restWord({ setsDone, setsTotal }, day) {
   return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
 }
 
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] */
-export const endWords = (v, day = '') => ({
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud */
+export const endWords = (v, day = '', say = '') => ({
   title: 'End here?',
-  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}`,
+  sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}${say ? ` ${say}` : ''}`,
   go: ['End workout', keptWord(v.setsDone)],
   stay: ['Keep going', ''],
 });
@@ -96,7 +96,7 @@ export function wireStill(act) {
   $('still-done').addEventListener('click', act.done);
   $('still-finish').addEventListener('click', act.finish);
   $('sure-go').addEventListener('click', () => { const go = sure?.onGo; sureOff(); go?.(); });
-  $('sure-stay').addEventListener('click', sureOff);
+  $('sure-stay').addEventListener('click', () => { const stay = sure?.onStay; sureOff(); stay?.(); });
 }
 
 /** @param {object|null} session or null: no workout on @param {object|null} v session.view() @param {{kit: object, say: string}} [o] say: the words that carry it on, when the microphone hears */
@@ -120,8 +120,8 @@ export function drawStill(session, v = null, { kit, say = '' } = {}) {
 /** The question before something that can't be taken back: { onGo, about }, or null. */
 let sure = null;
 /** @param {ReturnType<typeof endWords>} words @param {{onGo: () => void, session?: object|null, about?: string, loses?: boolean}} o about: the moment it was asked in; loses: something is thrown away, so its button is in the caution colour. Staying is the bright one either way: green never ends anything */
-export function askSure(words, { onGo, session = null, about = '', loses = false }) {
-  sure = { onGo, about };
+export function askSure(words, { onGo, onStay = null, session = null, about = '', loses = false, spoken = false }) {
+  sure = { onGo, onStay, about, spoken };
   $('sure-title').textContent = words.title;
   $('sure-sub').textContent = words.sub;
   $('sure-marks').hidden = !session;
@@ -140,3 +140,5 @@ export function sureOff() {
 }
 /** What it was asked about, or null when it isn't up. */
 export const sureAbout = () => sure?.about ?? null;
+/** Was it asked out loud? Then it goes when the coach lets it go. */
+export const sureSpoken = () => Boolean(sure?.spoken);

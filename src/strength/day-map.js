@@ -11,7 +11,7 @@ import { benchFor } from './bench-set.js';
 import { EXERCISES } from './library.js';
 import { DAYS, SPLITS, nextDay, weeklySets } from './program.js';
 import { moveFor } from './technique.js';
-import { WEEKDAYS, dayAt, dowOf, keepsDays, planWeek } from './week-plan.js';
+import { WEEKDAYS, dayAt, dowOf, keepsDays, nextSeven } from './week-plan.js';
 import { BANDS } from './library.js';
 
 /** Muscles as the areas anyone names. */
@@ -77,12 +77,12 @@ export function benchIcon(back) {
  * @param {{days: number, sessions: object[], planAt: number, now: number}} s @param {string|null} pick the workout on the screen: today's, when the plan has none
  */
 export function sevenDays(s, pick = null) {
-  const cells = keepsDays(s.days) ? [...planWeek(s).cells, ...planWeek({ ...s, now: dayAt(s.now, 7 - dowOf(s.now)) }).cells] : null;
+  const cells = keepsDays(s.days) ? nextSeven(s) : null;
   const { days, week } = SPLITS[s.days];
   let turn = days.indexOf(days.includes(pick) ? pick : nextDay(s.days, s.sessions)) + (days.includes(pick) ? 1 : 0);
   return Array.from({ length: 7 }, (_, n) => {
     const at = dayAt(s.now, n);
-    const cell = cells?.find((c) => c.at === at);
+    const cell = cells?.[n];
     const suggested = () => (n && week.includes(WEEKDAYS[dowOf(at)]) ? days[turn++ % days.length] : null);
     const planned = cells ? (['plan', 'done'].includes(cell?.state) ? cell.id : null) : suggested();
     const id = !n && pick && (!cells || DAYS[pick]?.outside) ? pick : planned;

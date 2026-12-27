@@ -41,6 +41,7 @@ export function drawSummary(vm, kit) {
   $('sum-title').textContent = vm.title;
   $('sum-still').textContent = vm.still;
   $('sum-facts').replaceChildren(...vm.facts.flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), fact(t)]));
+  $('sum-time').textContent = vm.time;
   $('sum-body').innerHTML = workedSvg(vm.worked);
   $('sum-up').textContent = vm.any ? vm.up : '';
   $('sum-lifts').replaceChildren(...vm.lifts.map((l) => liftRow(l, kit)));

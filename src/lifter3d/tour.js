@@ -100,7 +100,7 @@ export const TOURS = {
     { at: 1, view: { round: 4, up: 3 }, step: 'Keep your chest up', mark: spine, wrong: 'chest drops', cross: upperBack },
   ] },
   'goblet-squat': { home: { round: 38, up: 5 }, stops: [
-    { at: 0, near: onHands, view: { round: 66, up: -6 }, step: 'Palms under the top plate', mark: (good, now, gear) => palmsUnder(good, gear) },
+    { at: 0, near: onHands, view: { round: 66, up: -6 }, step: 'Half under the top plate', mark: (good, now, gear) => palmsUnder(good, gear) },
     { at: 1, view: { round: 4, up: 3 }, step: 'Keep your chest up', mark: spine, wrong: 'chest drops', cross: upperBack },
   ] },
   'split-squat': { home: { round: 38, up: 5 }, stops: [
