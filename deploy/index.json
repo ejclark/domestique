@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5659e2e",
+    "at": "2026-12-27T09:52:29.892Z",
+    "run": "52090742738",
+    "note": "Hold a draft that owes a reading instead of failing it; Call a check test only when a reading is known to be done; Trial: a draft that owes a reading, with one browser part broken once; +8 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "3e2ec20",
     "at": "2026-12-27T02:53:32.021Z",
     "run": "52046841699",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T17:55:43.748Z",
     "run": "51825055468",
     "note": "Save the ride on a phone with no room, or say it isn't; Never let an old page, Undo or the next ride cost a kept ride. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9ecb918",
-    "at": "2026-12-25T17:36:47.266Z",
-    "run": "51822866887",
-    "note": "Judge a feedback change from an event GitHub still allows; Ask the live site gently at night, and only what it can answer. Nothing to rate: docs/test/tooling only."
   }
 ]
