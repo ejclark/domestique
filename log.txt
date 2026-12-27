@@ -1,0 +1,23 @@
+pass  first run  1572 ms
+pass  voice check (mock)  8539 ms
+pass  a whole ride of feedback, one send (mock)  2802 ms
+pass  laps by voice (mock)  8381 ms
+pass  coach strip keeps every view clear (vo2, group)  39175 ms
+pass  an open ride waits  7185 ms
+pass  ride bar, every view  55124 ms
+pass  paused, every view  37548 ms
+pass  a ride on two devices  45769 ms
+pass  today page  4997 ms
+pass  lifts from the laptop, on the phone  55979 ms
+pass  the big screen  8518 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  94902 ms
+pass  a new version mid-ride that fails  61611 ms
+pass  a new version mid-ride, no sensors  18159 ms
+pass  a new version in a practice ride, by tap  19265 ms
+pass  the release's workout pictures  53908 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":123400,"results":[{"name":"first run","device":"pixel6","ok":true,"ms":1572,"detail":{"view":"412x915","preflight":"No sensors? See a demo","start":"Start without sensorsclock and voice cues only, not saved"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":8539,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"a whole ride of feedback, one send (mock)","device":"pixel6","ok":true,"ms":2802,"detail":{"taps":2}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":8381,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":39175,"detail":{"checked":27}},{"name":"an open ride waits","device":"pixel6","ok":true,"ms":7185,"detail":{"note":"resume, discard, undo, save"}},{"name":"ride bar, every view","device":"pixel6","ok":true,"ms":55124,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":37548,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"1:00"}},{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":45769,"detail":{"readings":900}},{"name":"today page","device":"pixel6","ok":true,"ms":4997,"detail":{"h":915,"page":915,"button":850.9500122070312}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":55979,"detail":{"lifts":2}},{"name":"the big screen","device":"pixel6","ok":true,"ms":8518,"detail":{"ms":90}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":94902,"detail":{"looked":41,"sizes":7,"most":12}},{"name":"a new version mid-ride that fails","device":"pixel6","ok":true,"ms":61611,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":18159,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version in a practice ride, by tap","device":"pixel6","ok":true,"ms":19265,"detail":{"done":["demo-workout free at 70 s","demo free at 40 s","show-ride free at 70 s"],"sha":"ddddddd"}},{"name":"the release's workout pictures","device":"pixel6","ok":true,"ms":53908,"detail":{"pictures":13}}]}
+(node:2582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+home full
+home full
+home full
