@@ -19,8 +19,8 @@ const GONE = ['id', 'form', 'changed', 'discarded'];
 const HUSH = {
   lift: (row) => ({
     ...row,
-    ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (asIs || !light ? it : { ...it, light })) }),
-    ...(row.log && { log: row.log.map(({ cut, ...set }) => (cut === 'stuck' ? { ...set, cut } : set)) }),
+    ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
+    ...(row.log && { log: row.log.map(({ cut, ...set }) => (cut ? { ...set, toldReps: true, told: true } : set)) }), // like any set that ended early: fewer reps that nobody had told would stand out too
   }),
   ride: (row) => ({
     ...row,

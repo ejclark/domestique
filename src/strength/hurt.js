@@ -70,7 +70,7 @@ export function dayWith(workout, hurts, kit) {
     if (!use && !on.some(([a]) => helps(it.ex, a))) return [it];
     const weight = use || on.some(([a, how]) => how !== 'load' && helps(it.ex, a)) ? lighter(it, kit) : it.weight;
     if (weight !== it.weight) less.push(name);
-    return [{ ...it, weight, light: true, asIs: true }];
+    return [{ ...it, weight, light: true, asIs: it.light ? 'light' : true }]; // 'light': the plan had it light already, so that much may be told (HUSH in home/sync.js)
   });
   return { workout: { ...workout, items }, out, less };
 }

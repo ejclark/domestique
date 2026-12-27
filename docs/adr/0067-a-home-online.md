@@ -17,8 +17,9 @@ GitHub, places near a visitor and posting to Strava each need somewhere online a
   opened there. Each person's changes carry a running number, so a device asks "what is new since 41?" and no clock decides what is news.
   Of two copies the newer `changed` wins, as ADR 0065 says.
 - **What goes is a list, field by field** (`TRAVELS` in `src/home/sync.js`). What was said to the coach isn't on it, nor any key.
-  Since Dec 26 `HUSH` beside it also takes out marks only pain or feeling unwell leaves (a set cut short for it, a lift held light, the question on a ride) and the words the voice said;
-  copies sent before that are replaced once. Known: a day that was lightened still shows lower weights than the program's.
+  Since Dec 26 `HUSH` beside it also takes out what only pain or feeling unwell leaves: why a set was cut short (it then looks like any set with fewer reps, with the same fields), that a lift
+  was held light for it, the question on a ride, and the words the voice said. Copies sent before that are replaced once; reps, weights, dates and readings in them stay as they were.
+  Known: on a sore day lighter weights go up as ordinary lift data. No field or label says why, but beside the numbers for next time, which stay as they were, somebody could guess.
 - **Google sign-in and an invite list.** The server checks Google's signature itself; the emails that may enter are a secret, read at
   every request. Google's script loads on `devices.html` only. The device keeps a token of ours, the server only its fingerprint.
 - **Off by one line.** `src/home/where.js` holds the address and the Google client ID. While it says null, no page mentions a home and nothing leaves the phone.
