@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/again.mjs",
+  "--only",
+  "a whole lift, closed",
+  "--times",
+  "24"
+ ],
+ "code": 0,
+ "seconds": 617
+}
