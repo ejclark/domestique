@@ -136,8 +136,8 @@ export function drawWay({ doc = document, storage = phone, where = WHERE, round,
 if (globalThis.document?.querySelector) addEventListener('domestique:kept', () => protect());
 
 if (globalThis.document?.querySelector && WHERE.home) {
-  // the part of the page shown at the tap, which may have changed since this was drawn
-  document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-home] a'); if (a) a.href = wayTo(location.href); }, true);
+  // every way to the page You brings back here; as it is at the tap, since the part of the page that shows may have changed
+  document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="devices.html"]'); if (a) a.href = wayTo(location.href); }, true);
   let timer = null;
   let round = null;
   let again = false; // something was saved or discarded while a round was going
