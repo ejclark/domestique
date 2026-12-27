@@ -132,6 +132,13 @@ function drawDoneBy() {
 }
 setInterval(drawDoneBy, 20000)?.unref?.();
 
+/** The start screen with what is saved now: a lift from another device may have come while a workout or its finish was on the screen. */
+function drawAgain() {
+  store.edit(() => {}, { again: false });
+  drawPick();
+  progress.refresh();
+}
+
 function drawPick() {
   drawnOn = dayAt(Date.now());
   vm = view();
@@ -677,7 +684,7 @@ function hurtOver({ go, off }) {
     buddy.stop();
     $('live').hidden = true;
     $('pick').hidden = false;
-    return drawPick();
+    return drawAgain();
   }
   if (run.buddy) return buddy.hurtDone(go);
   speaker.say(run.watch ? START_LINE : 'Here we go.', PRIORITY.step);
@@ -1220,7 +1227,7 @@ function wireLive() {
       draw();
     });
   }
-  const back = () => { finish.hide(); buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawPick(); };
+  const back = () => { finish.hide(); buddy.stop(); $('summary').hidden = true; $('pick').hidden = false; drawAgain(); };
   $('again').addEventListener('click', back);
   $('sum-progress').addEventListener('click', () => { back(); progress.open(); });
 }
@@ -1304,7 +1311,7 @@ if (linked) {
 drawPick();
 goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); progress.refresh(); } }); // a lift from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) drawAgain(); }); // a lift from another device (home/follow.js)
 for (const s of [weekSheet, settingsSheet]) s.look();
 tookIn = takeIn(store, liftRows);
 tookIn.then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
