@@ -6,6 +6,10 @@
 /* The ways out of an open workout: the two that don't count it side by side when nothing is left to do, else beside End */
 .st-lift .st-ways:has(> #open-go[hidden]):has(> #open-not:not([hidden])) > #open-drop { grid-column: auto; }
 .st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) > #open-drop { grid-column: 1 / -1; }
+@media (min-width: 600px) { /* no third row where the picture stands beside them: the set would go under it */
+  .st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) { grid-template-columns: repeat(3, 1fr); }
+  .st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) > #open-drop { grid-column: auto; }
+}
 
 #progress-last .st-pg-list li { padding: 6px 0; }
 #progress-last .st-sub { display: block; margin: 0; }
