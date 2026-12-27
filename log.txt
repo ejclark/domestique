@@ -1,0 +1,85 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves  62009 ms  51 flips. phone, before the first set, off: buddy-mic 69 px
+phone, a set, about to begin, off: buddy-mic 69 px
+phone, a set, counting, off: buddy-mic 69 px
+phone, a set, counting, on again: buddy-mic 69 px
+phone, a set, shown how, off: buddy-mic 69 px
+phone, a set, shown how, on again: buddy-mic 69 px
+phone, a set, finished, off: buddy-mic 69 px
+phone, a rest, off: buddy-mic 69 px
+phone, its options open, off: buddy-mic 69 px
+phone, its options open, on again: something lies over buddy-mic (skip)
+phone, putting the last set right, off: buddy-mic 69 px
+phone, putting the last set right, on again: something lies over buddy-mic (skip)
+phone, a rest, a question, off: buddy-mic 69 px
+phone, after the last set, off: buddy-mic 69 px
+phone, after the last set, on again: buddy-mic 69 px
+phone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 69 px
+phone, address bar gone, before the first set, off: buddy-mic 69 px
+phone, address bar gone, a set, about to begin, off: buddy-mic 69 px
+phone, address bar gone, a set, about to begin, on again: buddy-mic 69 px
+phone, address bar gone, a set, counting, off: buddy-mic 69 px
+phone, address bar gone, a set, counting, on again: buddy-mic 69 px
+phone, address bar gone, a set, shown how, off: buddy-mic 69 px
+phone, address bar gone, a set, shown how, on again: buddy-mic 69 px
+phone, address bar gone, a set, finished, off: buddy-mic 69 px
+phone, address bar gone, a rest, off: buddy-mic 69 px
+phone, address bar gone, its options open, off: buddy-mic 69 px
+phone, address bar gone, its options open, on again: something lies over buddy-mic (skip)
+phone, address bar gone, putting the last set right, off: buddy-mic 69 px
+phone, address bar gone, putting the last set right, on again: something lies over buddy-mic (skip)
+phone, address bar gone, a rest, a question, off: buddy-mic 69 px
+phone, address bar gone, after the last set, off: buddy-mic 69 px
+phone, address bar gone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 69 px
+phone on its side, before the first set, off: buddy-mic 68 px
+phone on its side, before the first set, on again: buddy-mic 68 px
+phone on its side, a set, about to begin, off: buddy-mic 68 px
+phone on its side, a set, about to begin, on again: buddy-mic 68 px
+phone on its side, a set, counting, off: buddy-mic 68 px
+phone on its side, a set, counting, on again: buddy-mic 68 px
+phone on its side, a set, shown how, off: buddy-mic 68 px
+phone on its side, a set, finished, off: buddy-mic 68 px
+phone on its side, a set, finished, on again: buddy-mic 68 px
+phone on its side, a rest, off: buddy-mic 68 px
+phone on its side, its options open, off: buddy-mic 68 px
+phone on its side, its options open, on again: buddy-mic 68 px
+phone on its side, putting the last set right, off: buddy-mic 68 px
+phone on its side, a rest, a question, off: buddy-mic 68 px
+phone on its side: the workout never ended: {"hands":"on","buttons":"true","parts":"false","options":"false","screen":"checkin","felt":"true","lesson":"false","count":"","tall":"true","over":false,"walks":"false","same":"false","beside":"false","idle":"false","wait":"false","held":"false","beat":"false","busy":"true","wired":"false","side":"1","down":"false","late":"false","soon":"false","long":"false","into":"false","fix":"false","ask":true,"reps":0,"n":0,"how":true} [{"at":1798357504935,"text":"Got it.","cut":true,"end":1798357505325},{"at":1798357507935,"text":"Got it.","cut":false,"end":1798357509045},{"at":1798357513935,"text":"Got it.","cut":true,"end":1798357514345},{"at":1798357516935,"text":"Got it.","cut":false,"end":1798357518045}]
+phone on its side, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 68 px
+laptop, before the first set, off: buddy-mic 119 px
+laptop, before the first set, on again: buddy-mic 119 px
+laptop, a set, about to begin, off: buddy-mic 119 px
+laptop, a set, about to begin, on again: buddy-mic 119 px
+laptop, a set, counting, off: buddy-mic 119 px
+laptop, a set, counting, on again: buddy-mic 119 px
+laptop, a set, shown how, off: buddy-mic 119 px
+laptop, a set, shown how, on again: buddy-mic 119 px
+laptop, a set, finished, off: buddy-mic 119 px
+laptop, a rest, off: buddy-mic 119 px
+laptop, a rest, on again: buddy-mic 119 px
+laptop, its options open, off: buddy-mic 119 px
+laptop, putting the last set right, off: buddy-mic 119 px
+laptop, putting the last set right, on again: buddy-mic 119 px
+laptop, a rest, a question, off: buddy-mic 119 px
+laptop, after the last set, off: buddy-mic 119 px
+laptop, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 119 px
+TV, before the first set, off: buddy-mic 150 px
+TV, before the first set, on again: buddy-mic 150 px
+TV, a set, about to begin, off: buddy-mic 150 px
+TV, a set, about to begin, on again: buddy-mic 150 px
+TV, a set, counting, off: buddy-mic 150 px
+TV, a set, counting, on again: buddy-mic 150 px
+TV, a set, shown how, off: buddy-mic 150 px
+TV, a set, finished, off: buddy-mic 150 px
+TV, a set, finished, on again: buddy-mic 150 px
+TV, a rest, off: buddy-mic 150 px
+TV, a rest, on again: buddy-mic 150 px
+TV, its options open, off: buddy-mic 150 px
+TV, putting the last set right, off: buddy-mic 150 px
+TV, putting the last set right, on again: buddy-mic 150 px
+TV, a rest, a question, off: buddy-mic 150 px
+TV, after the last set, off: buddy-mic 150 px
+TV, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): buddy-mic 150 px; 1 did not load, first 404 http://127.0.0.1:42471/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":62799,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":false,"ms":62009,"why":"51 flips. phone, before the first set, off: buddy-mic 69 px\nphone, a set, about to begin, off: buddy-mic 69 px\nphone, a set, counting, off: buddy-mic 69 px\nphone, a set, counting, on again: buddy-mic 69 px\nphone, a set, shown how, off: buddy-mic 69 px\nphone, a set, shown how, on again: buddy-mic 69 px\nphone, a set, finished, off: buddy-mic 69 px\nphone, a rest, off: buddy-mic 69 px\nphone, its options open, off: buddy-mic 69 px\nphone, its options open, on again: something lies over buddy-mic (skip)\nphone, putting the last set right, off: buddy-mic 69 px\nphone, putting the last set right, on again: something lies over buddy-mic (skip)\nphone, a rest, a question, off: buddy-mic 69 px\nphone, after the last set, off: buddy-mic 69 px\nphone, after the last set, on again: buddy-mic 69 px\nphone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 69 px\nphone, address bar gone, before the first set, off: buddy-mic 69 px\nphone, address bar gone, a set, about to begin, off: buddy-mic 69 px\nphone, address bar gone, a set, about to begin, on again: buddy-mic 69 px\nphone, address bar gone, a set, counting, off: buddy-mic 69 px\nphone, address bar gone, a set, counting, on again: buddy-mic 69 px\nphone, address bar gone, a set, shown how, off: buddy-mic 69 px\nphone, address bar gone, a set, shown how, on again: buddy-mic 69 px\nphone, address bar gone, a set, finished, off: buddy-mic 69 px\nphone, address bar gone, a rest, off: buddy-mic 69 px\nphone, address bar gone, its options open, off: buddy-mic 69 px\nphone, address bar gone, its options open, on again: something lies over buddy-mic (skip)\nphone, address bar gone, putting the last set right, off: buddy-mic 69 px\nphone, address bar gone, putting the last set right, on again: something lies over buddy-mic (skip)\nphone, address bar gone, a rest, a question, off: buddy-mic 69 px\nphone, address bar gone, after the last set, off: buddy-mic 69 px\nphone, address bar gone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 69 px\nphone on its side, before the first set, off: buddy-mic 68 px\nphone on its side, before the first set, on again: buddy-mic 68 px\nphone on its side, a set, about to begin, off: buddy-mic 68 px\nphone on its side, a set, about to begin, on again: buddy-mic 68 px\nphone on its side, a set, counting, off: buddy-mic 68 px\nphone on its side, a set, counting, on again: buddy-mic 68 px\nphone on its side, a set, shown how, off: buddy-mic 68 px\nphone on its side, a set, finished, off: buddy-mic 68 px\nphone on its side, a set, finished, on again: buddy-mic 68 px\nphone on its side, a rest, off: buddy-mic 68 px\nphone on its side, its options open, off: buddy-mic 68 px\nphone on its side, its options open, on again: buddy-mic 68 px\nphone on its side, putting the last set right, off: buddy-mic 68 px\nphone on its side, a rest, a question, off: buddy-mic 68 px\nphone on its side: the workout never ended: {\"hands\":\"on\",\"buttons\":\"true\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"checkin\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"true\",\"over\":false,\"walks\":\"false\",\"same\":\"false\",\"beside\":\"false\",\"idle\":\"false\",\"wait\":\"false\",\"held\":\"false\",\"beat\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\",\"ask\":true,\"reps\":0,\"n\":0,\"how\":true} [{\"at\":1798357504935,\"text\":\"Got it.\",\"cut\":true,\"end\":1798357505325},{\"at\":1798357507935,\"text\":\"Got it.\",\"cut\":false,\"end\":1798357509045},{\"at\":1798357513935,\"text\":\"Got it.\",\"cut\":true,\"end\":1798357514345},{\"at\":1798357516935,\"text\":\"Got it.\",\"cut\":false,\"end\":1798357518045}]\nphone on its side, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 68 px\nlaptop, before the first set, off: buddy-mic 119 px\nlaptop, before the first set, on again: buddy-mic 119 px\nlaptop, a set, about to begin, off: buddy-mic 119 px\nlaptop, a set, about to begin, on again: buddy-mic 119 px\nlaptop, a set, counting, off: buddy-mic 119 px\nlaptop, a set, counting, on again: buddy-mic 119 px\nlaptop, a set, shown how, off: buddy-mic 119 px\nlaptop, a set, shown how, on again: buddy-mic 119 px\nlaptop, a set, finished, off: buddy-mic 119 px\nlaptop, a rest, off: buddy-mic 119 px\nlaptop, a rest, on again: buddy-mic 119 px\nlaptop, its options open, off: buddy-mic 119 px\nlaptop, putting the last set right, off: buddy-mic 119 px\nlaptop, putting the last set right, on again: buddy-mic 119 px\nlaptop, a rest, a question, off: buddy-mic 119 px\nlaptop, after the last set, off: buddy-mic 119 px\nlaptop, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 119 px\nTV, before the first set, off: buddy-mic 150 px\nTV, before the first set, on again: buddy-mic 150 px\nTV, a set, about to begin, off: buddy-mic 150 px\nTV, a set, about to begin, on again: buddy-mic 150 px\nTV, a set, counting, off: buddy-mic 150 px\nTV, a set, counting, on again: buddy-mic 150 px\nTV, a set, shown how, off: buddy-mic 150 px\nTV, a set, finished, off: buddy-mic 150 px\nTV, a set, finished, on again: buddy-mic 150 px\nTV, a rest, off: buddy-mic 150 px\nTV, a rest, on again: buddy-mic 150 px\nTV, its options open, off: buddy-mic 150 px\nTV, putting the last set right, off: buddy-mic 150 px\nTV, putting the last set right, on again: buddy-mic 150 px\nTV, a rest, a question, off: buddy-mic 150 px\nTV, after the last set, off: buddy-mic 150 px\nTV, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): buddy-mic 150 px; 1 did not load, first 404 http://127.0.0.1:42471/favicon.ico","errors":[]}]}
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
