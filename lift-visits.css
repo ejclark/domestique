@@ -7,19 +7,28 @@ body.st-lift:has(#pick:not([hidden]) > #left-over:not([hidden])) > :is(p[data-bu
 .st-visit-say h1 { margin: 6px 0 4px; color: var(--strong); font: 700 clamp(44px, 13vw, 64px)/1 var(--font-num); letter-spacing: -0.04em; }
 .st-visit-say p { margin: 0; color: var(--text); font: 600 18px/1.35 var(--font-text); text-wrap: balance; }
 .st-visit > .st-recap { margin: 0; }
-/* What is still to do is not something skipped: its name is bright and its picture a step up. What comes with another workout stays back */
-.st-lift .st-visit .st-recap [data-did="false"]:not([data-later]) .st-tile-name { color: var(--strong); }
-.st-lift .st-visit .st-recap [data-did="false"]:not([data-later]) .st-note { color: var(--text); }
-.st-visit .st-recap [data-did="false"]:not([data-later]) .st-tile-pic > * { opacity: 0.85; }
+/* What is still to do is not something skipped: its name is bright and its picture a step up. */
+.st-lift .st-visit .st-recap [data-did="false"] .st-tile-name { color: var(--strong); }
+.st-lift .st-visit .st-recap [data-did="false"] .st-note { color: var(--text); }
+.st-visit .st-recap [data-did="false"] .st-tile-pic > * { opacity: 0.85; }
 .st-lift .st-visit > .st-ways > button { grid-column: 1 / -1; }
 .st-lift .st-visit > .st-ways > button:not(.st-primary) { min-height: 58px; }
+/* Ending it for good: there, and nobody's first tap */
+.st-lift .st-visit > .st-ways > #left-end { justify-self: center; min-height: 44px; padding: 4px 14px; border: 0; background: none; color: var(--text); font: 600 16px/1.2 var(--font-text); }
+/* What moved to another workout is a line under the pictures, never one of them */
+#left-moved { margin: 0; color: var(--text); font: 600 15px/1.35 var(--font-text); }
+#left-moved:empty { display: none; }
+#pick[data-wait="true"] { visibility: hidden; }
 
 @media (orientation: landscape), (min-width: 600px) {
   .st-lift main:has(> #pick:not([hidden]) > #left-over:not([hidden])) { padding-bottom: 10px; }
   #pick[data-open="true"] > #left-over:not([hidden]) { box-sizing: border-box; min-height: calc(100 * var(--dvh) - 24px); grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); gap: 0 34px; padding: 8px 6px; }
   .st-visit > .st-visit-say { grid-area: 2 / 1; margin-bottom: 20px; }
   .st-visit > .st-ways { grid-area: 3 / 1; }
-  .st-visit > .st-recap { grid-area: 1 / 2 / 5 / 3; align-self: center; }
+  .st-visit > #left-moved { grid-area: 4 / 2; align-self: start; padding-top: 14px; }
+  .st-visit > .st-recap { grid-area: 1 / 2 / 5 / 3; align-self: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .st-lift .st-visit .st-recap .st-lift-card { grid-template-columns: 92px minmax(0, 1fr); }
+  .st-visit > .st-recap:has(+ #left-moved:not(:empty)) { grid-area: 1 / 2 / 4 / 3; align-self: end; }
 }
 /* A phone on its side: the tiles a size smaller, three across */
 @media (orientation: landscape) and (max-height: 420px) {

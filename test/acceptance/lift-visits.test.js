@@ -1,13 +1,14 @@
-/** W-strength: a workout in two or three goes inside 24 hours (ADR 0109). Every lifter, day and number here is made up. */
+/** W-strength: a workout in two or three goes before the day is over (ADR 0109). Every lifter, day and number here is made up. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { DEFAULT_KIT as kit, EXERCISES } from '../../src/strength/library.js';
 import { didDay, nextDay, resolveDay } from '../../src/strength/program.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { missedDay, planWeek, dayAt } from '../../src/strength/week-plan.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
-import { OPEN_MS, goOn, restOf, stillOpen, whole, wholeRows } from '../../src/strength/visits.js';
-import { leftWords, menuOf, restWords } from '../../src/strength/visits-ui.js';
+import { closesAt, goOn, restOf, stillOpen, whole, wholeRows } from '../../src/strength/visits.js';
+import { leftWords, menuOf, openWord, restWords } from '../../src/strength/visits-ui.js';
 import { endWords } from '../../src/strength/still-ui.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { forTheRoad, pack, sync } from '../../src/home/sync.js';
@@ -27,11 +28,11 @@ const next = (id, day) => ({ id, at: day, items: resolveDay(id, { kit }).items }
 const names = (open) => open?.left.map((x) => x.item.ex) ?? null;
 const two = { 'db-bench': 4, row: 4 };
 
-test('Q: "I did two lifts before work. What is left tonight?" The other three, until 24 hours after my first set, and then nothing', () => {
+test('Q: "I did two lifts before work. What is left tonight?" The other three, until the day is over, and then nothing', () => {
   const rows = [go(at, 'u4a', two)];
   assert.deepEqual(names(stillOpen(rows, { now: at + 11 * H })), ['close-press', 'hammer-curl', 'lateral-raise']);
-  assert.ok(stillOpen(rows, { now: at + OPEN_MS - 1 }));
-  assert.equal(stillOpen(rows, { now: at + OPEN_MS }), null, 'gone by itself');
+  assert.ok(stillOpen(rows, { now: closesAt(at) - 1 }));
+  assert.equal(stillOpen(rows, { now: closesAt(at) }), null, 'gone by itself');
   assert.equal(stillOpen([go(at, 'u4a', { 'db-bench': 4, row: 4, 'close-press': 4, 'hammer-curl': 4, 'lateral-raise': 3 })], { now: at + H }), null, 'all of it done');
 });
 
@@ -41,7 +42,7 @@ test('Q: "And in a third go?" What two goes did is off the list; a lift stopped 
   assert.deepEqual(open.left.map((x) => [x.item.ex, x.left]), [['close-press', 2], ['hammer-curl', 4], ['lateral-raise', 3]]);
   const w = restOf(open), steps = goOn(buildSteps(w, { kit }), w.items).filter((s) => s.kind === 'work' && s.ex === 'close-press');
   assert.deepEqual(steps.map((s) => `${s.set} of ${s.of}`), ['3 of 4', '4 of 4']);
-  assert.equal(stillOpen(rows, { now: at + OPEN_MS }), null, 'a later go doesn’t stretch the 24 hours');
+  assert.equal(stillOpen(rows, { now: closesAt(at) }), null, 'a later go doesn’t stretch the day');
 });
 
 test('Q: "It was too heavy, so I went lighter, then had to leave. What do I pick up tonight?" The lighter one', () => {
@@ -69,16 +70,39 @@ test('Q: "Sunday, and Monday has bench. Do I bench today?" No, it comes back Mon
   const open = stillOpen(rows, { now: sunday, next: next('u4a', MON) });
   assert.deepEqual(names(open), ['rdl', 'leg-extension', 'band-pull-apart']);
   assert.deepEqual(open.back, ['db-bench', 'ez-curl', 'lateral-raise']);
-  assert.deepEqual(menuOf(open.goes, open, kit, sunday).filter((l) => l.later).map((l) => l.brief), Array(3).fill('Monday instead'));
+  const words = leftWords(open, { now: sunday, minutes: 19 });
+  assert.deepEqual([words.title, words.sub, words.moved], ['3 for now', '3 moved to Monday', 'Monday: Bench press, EZ curl and lateral raise']);
+  assert.deepEqual(menuOf(open.goes, open, kit).map((l) => [l.id, l.did]), [['split-squat', true], ['row', true], ['rdl', false], ['leg-extension', false], ['band-pull-apart', false]], 'what moved is not among today’s');
+  assert.match(restWords(open, sunday).still, /^3 lifts left, open today\. 3 moved to Monday\.$/);
+  const all = stillOpen([...rows, go(sunday - H, 'f3a', { rdl: 3, 'leg-extension': 3, 'band-pull-apart': 2 }, { partOf: rows[0].at })], { now: sunday, next: next('u4a', MON) });
+  assert.deepEqual([all.left.length, restWords(all, sunday).still, menuOf(all.goes, all, kit).every((l) => l.did)], [0, '3 moved to Monday.', true], 'today’s done, and nothing in it reads as skipped');
   assert.equal(names(stillOpen(rows, { now: sunday, next: next('u4a', MON + 24 * H) })).length, 6, 'not before the day after tomorrow');
   for (const [a, b] of [['u4a', 'l4a'], ['l4a', 'u4b'], ['u4b', 'l4b'], ['l4b', 'u4a']]) assert.deepEqual(stillOpen([go(at, a, { [resolveDay(a, { kit }).items[0].ex]: 1 })], { now: at + H, next: next(b, MON + 24 * H) }).back, []);
 });
 
-test('Q: "It’s Tuesday morning and yesterday isn’t finished. What does the page open on?" Tuesday’s own workout; yesterday’s rest is a row. On a free day the rest leads, unless I put it aside', () => {
-  const rows = [go(at + 11 * H, 'u4a', two)], tue = MON + 31 * H;
-  assert.equal(stillOpen(rows, { now: tue, next: next('l4a', MON + 24 * H) }).leads, false);
-  assert.equal(stillOpen(rows, { now: at + 13 * H, next: next('l4a', MON + 24 * H) }).leads, true);
-  assert.equal(stillOpen(rows, { now: at + 13 * H, letGo: at + 11 * H }).leads, false, 'put aside, and still there as a row');
+test('Q: "Until when is it open?" Until the day is over, at 3 at night; begun in the evening, through the next day. In words, never by the clock', () => {
+  const on = (d, h, m = 0) => new Date(2027, 0, d, h, m).getTime();
+  for (const [from, until, why] of [
+    [on(11, 7), on(12, 3), '7 AM: today'], [on(11, 17, 59), on(12, 3), '5:59 PM: today'], [on(11, 18), on(13, 3), '6 PM: through tomorrow'],
+    [on(11, 23, 20), on(13, 3), '11:20 PM: through tomorrow'], [on(12, 1), on(13, 3), '1 AM counts as the evening before'], [on(12, 3), on(13, 3), '3 AM: a new day'],
+  ]) assert.equal(closesAt(from), until, why);
+  assert.equal(openWord(closesAt(on(11, 23, 20)), on(11, 23, 50)), 'through tomorrow');
+  assert.equal(openWord(closesAt(on(11, 23, 20)), on(12, 0, 30)), 'through tomorrow', 'half past midnight is the same evening');
+  assert.equal(openWord(closesAt(on(11, 23, 20)), on(12, 10)), 'today');
+  assert.equal(openWord(closesAt(on(11, 7)), on(12, 1)), 'today');
+});
+
+test('The clocks change: it still closes at 3 by the phone’s own clock', () => {
+  const code = `import { closesAt } from './src/strength/visits.js'; const t = (...a) => new Date(...a).getTime(); const h = (x) => { const d = new Date(x); return [d.getDate(), d.getHours()].join(':'); };
+    console.log(JSON.stringify([h(closesAt(t(2027, 2, 13, 9))), h(closesAt(t(2027, 2, 13, 22))), h(closesAt(t(2027, 10, 6, 9))), h(closesAt(t(2027, 10, 6, 22))), h(closesAt(t(2027, 10, 7, 1, 30)))]));`;
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, TZ: 'America/Chicago' }, cwd: new URL('../../', import.meta.url), encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(out), ['14:3', '15:3', '7:3', '8:3', '8:3']);
+});
+
+test('Ended for good, nothing of it is offered; until then a day with a workout of its own changes nothing but what trains the same muscles', () => {
+  const rows = [go(MON + 19 * H, 'u4a', two)], tue = MON + 31 * H;
+  assert.equal(names(stillOpen(rows, { now: tue, next: next('l4a', MON + 24 * H) })).length, 3);
+  assert.equal(stillOpen(rows, { now: tue, letGo: MON + 19 * H }), null);
 });
 
 test('Something hurt, it wasn’t to count, or a newer workout began: nothing of it is offered', () => {
@@ -161,15 +185,15 @@ test('A device with an older version drops whose go it is: the list gets it from
 
 test('Q: "What does it say?" How many are left and until when, the lifts bright or faded, and nothing about what I didn’t do', () => {
   const now = at + 11 * H, open = stillOpen([go(at, 'u4a', two)], { now });
-  const words = leftWords(open, { now, minutes: 22, next: 'Next is Thighs and calves' }), end = restWords(open, now);
-  assert.equal(words.title, '3 left');
-  assert.match(words.sub, /^Bench and rows\. Open until 7:00\s?AM tomorrow\.$/);
+  const words = leftWords(open, { now, minutes: 22 }), end = restWords(open, now);
+  assert.deepEqual([words.title, words.sub, words.moved], ['3 left', 'Bench and rows', '']);
+  assert.deepEqual(words.later, ['Later', 'Open today'], 'what it does, and no other workout in it');
   assert.equal(end.title, 'Done for now');
-  assert.match(end.still, /^3 lifts left, open until/);
-  assert.match(end.say, /^Good work\. The other three keep until/);
-  const menu = menuOf(open.goes, open, kit, now);
+  assert.equal(end.still, '3 lifts left, open today.');
+  assert.equal(end.say, 'Good work. The other three stay open today.');
+  const menu = menuOf(open.goes, open, kit);
   assert.deepEqual(menu.map((l) => [l.did, l.brief ?? '']), [[true, ''], [true, ''], [false, '4 sets'], [false, '4 sets'], [false, '3 sets']]);
-  assert.match(endWords({ setsDone: 8, setsTotal: 19 }, 'Bench and rows', '', null, '7:00 AM tomorrow').sub, /The rest keeps until 7:00 AM tomorrow\./);
+  assert.match(endWords({ setsDone: 8, setsTotal: 19 }, 'Bench and rows', '', null, 'through tomorrow').sub, /The rest stays open through tomorrow\./);
   assert.doesNotMatch(JSON.stringify([words, end, menu]), /only|miss|fail|didn|skip|incomplete|behind|early/i);
   assert.ok(open.left.every((x) => EXERCISES[x.item.ex]) && dayAt(now) === MON);
 });

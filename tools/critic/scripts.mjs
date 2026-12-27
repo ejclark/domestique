@@ -135,14 +135,14 @@ export async function LIFT(w) {
   await take('where I stopped');
   // enough for today: end it, read what it says about the workout, and go back to where it began
   for (const [line, wait] of [['end workout', 6], ['yes', 8]]) if (await p.evaluate(shown('live'))) { await say(line); await pass(wait, { until: shown('summary') }); }
-  if (!await p.evaluate(shown('summary'))) throw new Error('the walk could not end the workout (tools/critic/scripts.mjs)');
+  if (!await p.evaluate(shown('summary'))) { await take('could not end it'); throw new Error(`the walk could not end the workout (tools/critic/scripts.mjs). The coach's last lines: ${await p.evaluate(`rehearsal.says.slice(-6).map((x) => x.text).join(' / ')`)}`); }
   await pass(3);
   await take('the workout is over');
   await pass(10);
   await tap('again');
   await pass(2);
   await take('back at the start page, one workout done');
-  if (await tap('left-aside')) { await pass(2); await take('the lifts left put aside'); } // what is left of a workout stopped early has the first screen to itself (visits-ui.js)
+  if (await tap('left-later')) { await pass(2); await take('the lifts left kept for later'); } // what is left of a workout stopped early has the first screen to itself (visits-ui.js)
   if (await tap('day-more')) await pass(1);
   if (!await tap('progress-row')) throw new Error('the walk found no way to Your progress (tools/critic/scripts.mjs)');
   await pass(3);

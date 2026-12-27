@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="limits.css">
   <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
   <link rel="stylesheet" href="strength-lesson.css">
+  <link rel="stylesheet" href="position.css"><!-- practice the position: in and out of a lift, no reps -->
   <link rel="stylesheet" href="strength-places.css"><!-- the way back out of a workout, and its card on the first screen -->
   <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
@@ -39,6 +40,7 @@
   <link rel="stylesheet" href="lift-visits.css"><!-- what is left of a workout they stopped, on the first screen -->
   <link rel="stylesheet" href="lift-strip.css"><!-- a phone held upright: the buttons beside the microphone, so nothing above makes room for them -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
+  <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side -->
   <script type="module" src="src/strength/main.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
@@ -63,11 +65,12 @@
         </div>
         <div class="st-ways"><button id="open-go" class="st-primary" type="button"></button><button id="open-done" type="button"></button><button id="open-not" type="button"></button><button id="open-drop" type="button"></button></div>
       </div>
-      <!-- What is left of a workout they stopped (visits.js): the day in the recap's own pictures, and the way on. Alone here unless today has a workout of its own; then it is #left-row -->
+      <!-- What is left of a workout they stopped (visits.js): the day in the recap's own pictures, and the way on. First here whenever something is; Later makes it #left-row -->
       <div id="left-over" class="st-visit" hidden>
         <div class="st-visit-say"><h1 id="left-title"></h1><p id="left-sub" class="st-stop-sub"></p></div>
         <ol id="left-menu" class="st-recap" aria-label="The workout so far"></ol>
-        <div class="st-ways"><button id="left-go" class="st-primary" type="button"></button><button id="left-aside" type="button"></button></div>
+        <p id="left-moved"></p>
+        <div class="st-ways"><button id="left-go" class="st-primary" type="button"></button><button id="left-later" type="button"></button><button id="left-end" class="st-quiet" type="button"></button></div>
       </div>
       <!-- Today, all of it on one screen of a laptop (render.js programView, lift-start.css): what it is, how long, what to get
            out and Start; beside it every lift. Seldom used things are rows under it -->
@@ -80,14 +83,14 @@
         <p id="today-gear" class="st-get"></p>
         <p id="build-up" class="st-sub"></p>
         <p id="dropped" class="st-sub"></p>
+        <!-- What is left of the last workout, once they said later (visits.js): above Start, which never means it -->
+        <button id="left-row" class="st-row-btn st-easy-row" type="button" hidden><b id="left-row-title"></b><span id="left-row-sub"></span></button>
         <button id="start" class="st-primary st-huge" type="button">Start</button>
         <button id="day-more" class="st-ghost" type="button" aria-expanded="false">Plan and settings</button><!-- only on a laptop or a TV, where the rest waits behind it (strength-start.css) -->
         <!-- The one note a week can carry: the plan changed, or a day was missed (week-plan.js) -->
         <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
         <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
         <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
-        <!-- What is left of the last workout, put aside or on a day with its own (visits.js) -->
-        <button id="left-row" class="st-row-btn st-easy-row" type="button" hidden><b id="left-row-title"></b><span id="left-row-sub"></span></button>
         <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
         <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
         <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
@@ -316,13 +319,25 @@
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-position" class="st-ghost" type="button" hidden>Practice the position</button><button id="tech-close" class="st-ghost" type="button">Close</button></div>
       <p id="tech-meta" class="st-sub"></p>
       <p id="tech-note" class="st-tech-note"></p><!-- what the day's list has to say about this lift: "Instead of ..." -->
       <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
       <p id="tech-steps" class="st-tech-side"></p>
       <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the program</button></div>
+    </section>
+
+    <!-- Getting into a lift and out again, before any reps (position-ui.js, position.css). Nothing here is counted or saved -->
+    <section id="position" class="st-pos" role="dialog" aria-labelledby="position-title" hidden>
+      <div class="st-pos-bar"><h1 id="position-title"></h1><button id="position-close" class="st-ghost" type="button">Close</button></div>
+      <div id="position-fig" class="st-pos-fig" aria-hidden="true"></div>
+      <div class="st-pos-words" aria-live="polite"><p id="position-round" class="st-pos-round"></p><p id="position-say" class="st-pos-say"></p><p id="position-more" class="st-pos-more"></p></div>
+      <div class="st-pos-ctl">
+        <div id="position-steps" class="st-pos-steps" role="group" aria-label="The steps"></div>
+        <div class="st-pos-go"><button id="position-next" class="st-primary" type="button">Next</button><button id="position-again" class="st-ghost" type="button">Again</button><button id="position-part" class="st-ghost" type="button">Just the rep</button></div>
+        <div class="st-pos-mic gears"><button id="position-mic" class="gear-sw st-mic" data-gear="mic" data-state="off" type="button"></button><span id="position-ears" role="status"></span></div>
+      </div>
     </section>
 
     <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>

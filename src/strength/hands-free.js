@@ -20,6 +20,6 @@ export function handsFree({ phase, hears, touchedAt, now, open = false, asks = f
 export function canSay({ phase, counting = false, canFix = false }) {
   const four = [['ready', { ready: 'start', rest: 'go now' }[phase] ?? 'count me in again'], ['wait', phase === 'rest' ? '30 s more' : 'more time'], ['back', 'undo the last thing'], ['note', 'stop the clock, tell me an idea']]; // the ones that always work, and what each does
   if (phase === 'ready') return [...four, 'swap', 'skip this lift', 'go easy'];
-  if (phase === 'rest') return [...four, 'step two', 'what should I avoid', 'skip this lift', ...(canFix ? ['fix last set'] : []), 'stop', 'end workout'];
-  return [['done', 'set over'], ...four, 'stop', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
+  if (phase === 'rest') return [...four, 'side view', 'what should I avoid', 'skip this lift', ...(canFix ? ['fix last set'] : []), 'stop', 'end workout'];
+  return [['done', 'set over'], ...four, 'stop', 'show me how', 'side view', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
 }

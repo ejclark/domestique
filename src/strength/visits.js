@@ -1,16 +1,26 @@
 /**
- * A workout in two or three goes (ADR 0109). Whatever is left of the last one stays open for 24 hours from its first set: two lifts before
+ * A workout in two or three goes (ADR 0109). Whatever is left of the last one stays open until the end of the day: two lifts before
  * work, the rest at night. Each go is saved as a workout of its own, as always, with `partOf`: the first go's time. What is left is worked
- * out from the saved sets, so nothing is kept for it, one saved by an older version opens the same way, and after the 24 hours nothing has to
+ * out from the saved sets, so nothing is kept for it, one saved by an older version opens the same way, and after that nothing has to
  * happen: it is only no longer offered. No count of what was left.
  *
- * The same sets split over a day build about the same muscle (in-goes, next-day in sources.js). The 24 hours are the owner's rule, not a sourced one. Pure.
+ * The same sets split over a day build about the same muscle (in-goes, next-day in sources.js). How long it stays open is the owner's rule, not a sourced one. Pure.
  */
 import { EXERCISES } from './library.js';
 import { DAYS } from './program.js';
 import { dayAt } from './week-plan.js';
 
-export const OPEN_MS = 24 * 3600000;
+/** A day of lifting ends at 3 at night, by this phone's clock, not at midnight; from 6 in the evening on, a workout has the next day too (our own numbers). */
+const NIGHT = 3, EVENING = 18;
+/** The day a moment belongs to: 1 at night is still the evening before. */
+const liftDay = (t) => dayAt(t, new Date(t).getHours() < NIGHT ? -1 : 0);
+/** When a workout begun at `at` closes: the end of its day, or of the next one for one begun in the evening. By the calendar, so a change of the clocks moves nothing. */
+export function closesAt(at) {
+  const d = new Date(liftDay(at)), h = new Date(at).getHours();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (h >= EVENING || h < NIGHT ? 2 : 1), NIGHT).getTime();
+}
+/** Does it close today, or tomorrow? */
+export const lastDay = (until, now) => liftDay(until - 1) <= liftDay(now);
 
 /** The first go's time: what all the goes of one workout share. */
 export const rootOf = (s) => s.partOf ?? s.at;
@@ -29,13 +39,13 @@ export const toGo = (goes) => goes[0].items.map((item) => ({ item, done: doneOf(
 const sameMuscle = (ex, items) => items.some((it) => EXERCISES[it.ex].muscles.some((m) => EXERCISES[ex].muscles.includes(m)));
 
 /**
- * What is still open of the last workout, or null.
+ * What is still open of the last workout, or null. `left` can be empty: then all that is left of it moved to the next workout (back), and nothing is offered.
  * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order
  * @param {{now: number, shut?: number|null, letGo?: number|null, next?: {id: string, at: number, items: object[]}|null}} o shut: the workout
- *   in which something hurt, on this device: nothing more of it is offered; letGo: the one whose rest they put aside: it no longer leads;
+ *   in which something hurt, on this device: nothing more of it is offered; letGo: the one they ended for good;
  *   next: the next workout of a plan with a calendar. One due today or tomorrow has first call on its muscles: a lift for the same ones comes back with it.
- * @returns {{at: number, dayId: string|null, name: string, until: number, goes: object[], left: ReturnType<typeof toGo>, back: string[], nextAt: number|null, leads: boolean}|null}
- *   back: the lifts that come back at nextAt; leads: nothing else is planned today, so it is what the start screen opens on
+ * @returns {{at: number, dayId: string|null, name: string, until: number, goes: object[], left: ReturnType<typeof toGo>, back: string[], nextAt: number|null}|null}
+ *   back: the lifts that moved to nextAt
  */
 export function stillOpen(rows, o) {
   const kept = rows.filter((r) => !r.discarded && r.at <= o.now).toSorted((a, b) => b.at - a.at);
@@ -46,15 +56,15 @@ export function stillOpen(rows, o) {
 function openOf(kept, last, { now, shut = null, letGo = null, next = null }) {
   const lifted = kept.filter((r) => r.log?.some((l) => l.kind === 'work') && r.items?.every((it) => EXERCISES[it.ex]));
   if (!lifted.includes(last)) return null; // nothing yet, or a day marked done by hand since: that closes the one before
-  const at = rootOf(last), until = at + OPEN_MS;
+  const at = rootOf(last), until = closesAt(at);
   const goes = lifted.filter((r) => rootOf(r) === at).toSorted((a, b) => a.at - b.at);
-  if (now >= until || at === shut || goes[0].at !== at) return null; // the first go is gone, or isn't counted: nothing says what the day was
+  if (now >= until || at === shut || at === letGo || goes[0].at !== at) return null; // the first go is gone, or isn't counted: nothing says what the day was
   const other = next && next.id !== last.dayId && next.at <= dayAt(now, 1) ? next : null;
   const all = toGo(goes);
   const back = other ? all.filter((x) => sameMuscle(x.item.ex, other.items)).map((x) => x.item.ex) : [];
   const left = all.filter((x) => !back.includes(x.item.ex));
-  if (!left.length) return null;
-  return { at, dayId: last.dayId ?? null, name: goes[0].name ?? DAYS[last.dayId]?.name ?? 'Workout', until, goes, left, back, nextAt: other?.at ?? null, leads: at !== letGo && !(other && other.at <= dayAt(now)) };
+  if (!all.length) return null;
+  return { at, dayId: last.dayId ?? null, name: goes[0].name ?? DAYS[last.dayId]?.name ?? 'Workout', until, goes, left, back, nextAt: other?.at ?? null };
 }
 
 /** The weight a lift was last done at, over the goes: a lift made lighter halfway goes on lighter. */

@@ -162,11 +162,11 @@ async function twoLifts({ p, srv, show, old, open, begin, walk, day, HOUR, name 
 }
 
 /**
- * "I had time for two lifts. Can I do the rest tomorrow?" He ends a workout in the old version after eight sets, warm-ups in them. This version, in the same tab at #done
+ * "I had time for two lifts. Can I do the rest tomorrow?" In the evening he ends a workout in the old version after eight sets, warm-ups in them. This version, in the same tab at #done
  * and on its first screen a night later, has what is left; he carries on to the end, and the two goes are one day with every set of it.
  */
 async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
-  const evening = Date.now(); // the page's clock never goes back before the real one
+  const at = new Date().setHours(19, 0, 0, 0), evening = at > Date.now() ? at : at + 24 * HOUR; // 7 PM keeps it open through the next day (visits.js closesAt); the next one, as the page's clock never goes back before the real one
   await open(evening);
   await begin();
   const some = await walk(8);

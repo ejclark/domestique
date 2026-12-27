@@ -399,7 +399,7 @@ function leftLine(sum, dayId) {
 }
 
 /** Every lift of the day for the recap's tiles (finish/recap.js): what was done of it, or that it was skipped. @param {{lifts: object[]}} sum @param {object} [beat] by lift, how it beat its last time */
-export const dayMenu = (sum, beat = {}) => sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), load: l.last, ...newsOf(l, beat[l.ex]), said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) }));
+export const dayMenu = (sum, beat = {}) => sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), load: l.last, ...newsOf(l, beat?.[l.ex]), said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) }));
 
 /**
  * After the workout. @param {object} sum
@@ -407,7 +407,7 @@ export const dayMenu = (sum, beat = {}) => sum.lifts.map((l) => ({ id: l.ex, nam
  *   beat: by lift, how it beat its last time (last-time.js beats);
  *   next: the plan's next workout and its day, as the start screen has it now (programView after); due: the one still to do and when (programView due); rest: a workout in goes (visits-ui.js): the day's tiles over all of them, and its title and line while something is left
  */
-export function summaryView(sum, { demo = false, kept = true, dayId = null, next = '', due = null, rest = {}, beat = {} } = {}) {
+export function summaryView(sum, { demo = false, kept = true, dayId = null, next = '', due = null, beat = {}, rest = {} } = {}) {
   return {
     screen: 'summary',
     title: rest.title ? rest.title : !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day

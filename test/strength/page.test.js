@@ -283,7 +283,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   $('finish').click();
   assert.equal($('summary').hidden, true, 'one tap only asks');
   assert.equal($('sure').hidden, false);
-  assert.match(`${text('sure-title')} ${text('sure-sub')}`, /^End here\? 1 of 22 sets done\. The rest keeps until \d+:\d\d [AP]M( tomorrow)?\.$/); // 24 hours from the first set (visits.js)
+  assert.match(`${text('sure-title')} ${text('sure-sub')}`, /^End here\? 1 of 22 sets done\. The rest stays open (today|through tomorrow)\.$/); // by when it began (visits.js)
   assert.match(text('sure-go'), /^End workout\s*Your set is kept$/, 'the button says what becomes of the set');
   $('sure-stay').click();
   assert.deepEqual([$('sure').hidden, $('live').hidden], [true, false], 'Keep going: nothing happened');

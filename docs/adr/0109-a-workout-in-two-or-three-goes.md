@@ -1,4 +1,4 @@
-# 0109. A workout in two or three goes, inside 24 hours
+# 0109. A workout in two or three goes, until the day is over
 
 Status: accepted to build, in draft (Dec 27, 2026)
 
@@ -8,20 +8,23 @@ page closed a workout for good at "End workout", and Start then offered a whole 
 one study that tested it (`sources.js` `split-day`); breaks of an hour weren't tested.
 
 ## Decision
-- **What is left stays open for 24 hours from the first set** (the owner's rule), then is no longer offered. Nothing says how much was left behind.
+- **What is left stays open until the end of the day** (the owner's rule, "a simple rule of thumb"; it replaced 24 hours the same night), then is no longer offered. The day
+  ends at 3 AM by the phone's clock; begun from 6 PM on, it has the next day too (`closesAt`, our numbers). Said in days, "Open today" or "Open through tomorrow", never by the clock.
 - **Each go is saved as a workout of its own** with `partOf`, the first go's time. What is left is worked out from the saved sets (`visits.js`), so there is no state to
   keep in step, and a workout saved by an older version opens the same way. The first plan joined the goes into one saved workout; a critic showed that a second
   device then overwrites a whole go, since the copy online keeps the newest of an id and never merges.
 - **Whatever counts reads the goes as one, on the day it began** (`store.sessions`, `whole()`); whatever looks a workout up by its time reads `store.data.sessions`.
   Whatever reads the sets themselves (last time, a lift's progress) reads the rows through `wholeRows()`, which leaves out what isn't counted before it joins.
-- **A lift the plan's next workout trains today or tomorrow comes back with it** instead of being done twice in a day. Inside the four-day week this never happens.
-- **A day with its own workout opens on that one**, with the rest as a row; otherwise the page opens on what is left. "Not now" makes it that row.
+- **A lift the plan's next workout trains today or tomorrow moves to it** instead of being done twice in a day. It leaves today's pictures for one line under them: "3 for now, 3 moved
+  to Monday". Among them, faded, it read as undone. Inside the four-day week this never happens.
+- **Opening Lifting lands on what is left**, by the front door, a bookmark or a refresh, also on a day with a workout of its own; an address that names a day goes there. "Later" makes
+  it a row above Start until the page is opened again, writes nothing and starts nothing. "End this workout", small, closes it for good after one question.
 - **After something hurt, nothing more of that workout is offered** on that device; the mark stays with the other body answers and never leaves it.
 - **A day begun and put down is never asked "what got in the way?"** Under half its sets it still comes round again whole.
 
 ## Consequences
-- In made-up weeks through the real planner a messy week reached 92% of its planned sets, from 71%; two lifts before work and the rest at night 100%, from 87%.
-  "Before" takes stopping as ending. Letting a day go that was under half done would have cost 5 to 11 points, so that rule stays.
+- In made-up weeks through the real planner a messy week reached 92% of its planned sets, from 71%; two lifts before work and the rest at night 100%, from 87%,
+  both with the first rule of 24 hours. "Before" takes stopping as ending. Letting a day go that was under half done would have cost 5 to 11 points, so that rule stays.
 - Two goes are two rows under Your progress and two answers to "how hard was it". The watch gives reps to one go only.
 - A page from before this counts the second go as a workout of its own.
   It also drops `partOf` from a list or a copy it sends: the row a newer page holds keeps it (`lift-rows.js`, `sync.js`).

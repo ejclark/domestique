@@ -158,3 +158,11 @@ only({ 'leg-extension': [-30, 14], 'leg-curl': [30, 22], 'db-hip-thrust': [44, 8
 only({ 'reverse-crunch': [16, 40], 'dead-bug': [22, 45] });
 /** The main view of a lift whose main view hides nothing: no swing, the set and the rest look the same. */
 export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };
+
+/**
+ * Where the camera stands while he still learns it: in a rest, and in the first reps of a set (Eric, Dec 27: from the diagonal he "couldn't quite tell" how wide the stance was, nor
+ * whether the back knee touched). It is the side from which each technique sheet says the lift is judged (views.main; a test holds them together); then it goes round to the main view, where
+ * the working muscle and the number on the weight show. Left out: a main view that stands there already, the two presses he sees from above (his own rule), and the squat with no weight, whose one cue in a set is read from the main view.
+ */
+export const OPENS = Object.fromEntries(['row', 'cs-row', 'ez-row', 'band-row', 'split-squat', 'reverse-lunge', 'goblet-squat', 'db-squat', 'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'leg-extension', 'leg-curl',
+  'curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl', 'incline-curl', 'preacher-curl', 'triceps', 'skull-crusher', 'close-press', 'face-pull'].map((id) => [id, 'side']));

@@ -34,13 +34,25 @@ const LATER = Date.UTC(2027, 1, 4, 6);
 
 /** The Sunday before a Monday of the four-day plan, a little after ten in the morning. */
 const SUNDAY = Date.UTC(2027, 0, 10, 16);
-/** Two lifts of a full-body day done late on the Saturday, the rest left; made up. */
-function sundaySaved(now) {
-  const at = now - 11 * 3600000, row = { ...madeUpRow('f3a', at, (it) => ({ weight: it.weight, reps: it.reps })), changed: at };
-  row.log = row.log.filter((l) => ['split-squat', 'row'].includes(l.ex));
-  Object.assign(row, { setsDone: row.log.length, setsPlanned: row.log.length, lifts: row.items.map((it) => ({ ex: it.ex, name: it.ex, done: row.log.filter((l) => l.ex === it.ex).length, sets: '', nextText: '' })) });
+/** One go at a full-body day, as the page keeps it: these lifts done, the rest left; made up. */
+function goOf(at, done, partOf = null) {
+  const row = { ...madeUpRow('f3a', at, (it) => ({ weight: it.weight, reps: it.reps })), changed: at, ...(partOf && { partOf }) };
+  row.log = row.log.filter((l) => done.includes(l.ex));
+  Object.assign(row, { setsDone: row.log.length, setsPlanned: row.items.reduce((n, it) => n + it.sets, 0), lifts: row.items.map((it) => ({ ex: it.ex, name: it.ex, done: row.log.filter((l) => l.ex === it.ex).length, sets: '', nextText: '' })) });
   const { items, log, end, id, ...said } = row;
-  return { [KEY]: { days: 4, planAt: Date.UTC(2027, 0, 11, 6), startAt: at, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [said], forRows: [{ at, items, log, end }] } };
+  return { said, forRow: { at, items, log, end } };
+}
+/** @param {ReturnType<typeof goOf>[]} goes newest first */
+const goesSaved = (goes, o) => ({ [KEY]: { buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: goes.map((g) => g.said), forRows: goes.map((g) => g.forRow), ...o } });
+/** Two lifts done late on the Saturday, before the four-day plan's first Monday. */
+const sundaySaved = (now) => goesSaved([goOf(now - 11 * 3600000, ['split-squat', 'row'])], { days: 4, planAt: Date.UTC(2027, 0, 11, 6), startAt: now - 11 * 3600000 });
+/** The same day in goes: two lifts, then three more. */
+const fiveDone = (now) => goesSaved([goOf(now - 3 * 3600000, ['db-bench', 'rdl', 'leg-extension'], now - 8 * 3600000), goOf(now - 8 * 3600000, ['split-squat', 'row'])], { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000 });
+/** And the last three, their last set just in. */
+function lastGo(now) {
+  const saved = lastSetIn(now, { 'ez-curl': [10, 10, 10], 'lateral-raise': [12, 12], 'band-pull-apart': [15, 15] }), open = saved[K.liftOpen];
+  open.workout = { ...open.workout, items: open.workout.items.filter((it) => ['ez-curl', 'lateral-raise', 'band-pull-apart'].includes(it.ex)) };
+  return { ...fiveDone(now), [K.liftOpen]: { ...open, partOf: now - 8 * 3600000 } };
 }
 
 /** Somebody five weeks in, as the page keeps them. */
@@ -540,25 +552,34 @@ export const WALKS = [
       await h.tap('sum-next'); await h.run(1);
       await snap(`recap-${name}-next`, 'The workout is over and you tapped what comes next.');
     } })),
+  { name: 'visits', now: FIRST, saved: lastSetIn(FIRST, { 'split-squat': [10, 10, 10], row: [9, 10, 10] }), async go(h, snap) { // a workout in two goes (visits.js)
+    await h.tap('open-done'); await h.run(3);
+    await snap('visits-stop', 'You did two lifts and have to go. The workout is put down.');
+    await h.tap('again'); await h.run(2);
+    await snap('visits-left', 'You come back to the page some time later, with ten minutes to lift.');
+    await h.tap('left-later'); await h.run(1);
+    await snap('visits-later', 'You want to do the rest later today.');
+    await h.tap('left-row'); await h.run(1); await h.tap('left-end'); await h.run(1);
+    await snap('visits-end', 'You do not want to do the rest of this workout at all.');
+    await h.tap('sure-stay'); await h.run(1); await h.tap('left-go'); await h.run(2);
+    await snap('visits-on', 'You went on with the rest of the workout.');
+  } },
+  { name: 'visits-five', now: FIRST + 9 * 3600000, saved: fiveDone(FIRST + 9 * 3600000), async go(h, snap) {
+    await snap('visits-five', 'You open the page in the evening. You lifted this morning and again after lunch.');
+  } },
+  { name: 'visits-all', now: FIRST + 9 * 3600000, saved: lastGo(FIRST + 9 * 3600000), async go(h, snap) {
+    await h.tap('open-done'); await h.run(3);
+    await snap('visits-all', 'You just did the last lifts of today’s workout, on your third visit.');
+  } },
+  { name: 'visits-sunday', now: SUNDAY, saved: sundaySaved(SUNDAY), async go(h, snap) {
+    await snap('visits-sunday', 'It is Sunday. You did two lifts late last night, and your next workout is on Monday.');
+  } },
   { name: 'day-list', now: FIRST, saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h, snap) { // the day before it starts: names, weights, and a weight changed on its tile (lift-tile.js, tile-weight.js)
     await snap('day-list', 'You are about to lift and look at what is coming.');
     await h.press('#plan .st-tile-set'); await h.run(1);
     await snap('day-list-weight', 'You tapped the weight of the first lift.');
     await h.press('#plan .st-tile-more'); await h.run(1); await h.press('#plan .st-tile-more'); await h.run(1);
     await snap('day-list-big-step', 'You tapped + twice on the first lift.');
-  } },
-  { name: 'visits', now: FIRST, saved: lastSetIn(FIRST, { 'split-squat': [10, 10, 10], row: [9, 10, 10] }), async go(h, snap) { // a workout in two goes (visits.js)
-    await h.tap('open-done'); await h.run(3);
-    await snap('visits-stop', 'You did two lifts and have to go. The workout is put down.');
-    await h.tap('again'); await h.run(2);
-    await snap('visits-left', 'You come back to the page some time later, with ten minutes to lift.');
-    await h.tap('left-aside'); await h.run(1);
-    await snap('visits-aside', 'You put the rest of the workout aside.');
-    await h.tap('left-row'); await h.run(1); await h.tap('left-go'); await h.run(2);
-    await snap('visits-on', 'You went on with the rest of the workout.');
-  } },
-  { name: 'visits-sunday', now: SUNDAY, saved: sundaySaved(SUNDAY), async go(h, snap) {
-    await snap('visits-sunday', 'It is Sunday. You did two lifts late last night, and your next workout is on Monday.');
   } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
