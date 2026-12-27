@@ -1,0 +1,5 @@
+0: 0 of 5 went wrong
+1: 0 of 5 went wrong
+3: 0 of 5 went wrong
+2: FAIL  every moving figure: never back, never a jump, on a slow computer #1  74609 ms  the next lift, from standing to clean reps: db-bench|rest2|db-bench jumps 394 ms at 1.7 s (waits and steps up to it: 399/56 114/40 370/40 330/40 380/394); db-bench|rest2|db-bench jumps 391 ms at 2.1 s (waits and steps up to it: 399/56 114/40 370/40 330/40 380/394 368/391); 1 did not load, first 404 http://127.0.0.1:45993/favicon.ico
+2: 1 of 5 went wrong
