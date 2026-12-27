@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/around-app.mjs",
+  "--buttons",
+  "--size",
+  "1920x1080",
+  "--lifts",
+  "ohp,row,split-squat",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 104
+}
