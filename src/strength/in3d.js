@@ -186,7 +186,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     const how = roomIn(w, h, ...besides(host, at, mirrored));
     place(canvas, how, mirrored, Math.min(1, live.at()?.near ?? 0));
     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
-    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
+    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room, mirrored };
     small(want, by, mirrored);
     live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
     breathe(host, live.at()?.breath, by);
@@ -245,6 +245,10 @@ export function spotNow(name) {
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
   return { at: s.at.map(on), line: s.line.map((l) => l.map(on)) };
 }
+/** The lift he is doing in the picture that is up. */
+export const liftNow = () => live?.at()?.ex ?? null;
+/** Where he goes in a whole rep, on the window, px (../lifter3d/live.js reach); none with no 3D. */
+export function reachNow() { if (!canTurn() || !live.reach) return []; const b = canvas.getBoundingClientRect(); return live.reach().map(([u, v]) => [b.left + (shot?.mirrored ? 1 - u : u) * b.width, b.top + v * b.height]); }
 /** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
 export const goesRound = (ex) => Boolean(live?.opens(ex));
 /** Is he on his way for this lift? Then the flat figure isn't shown first, only to be swapped for him. */

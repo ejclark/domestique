@@ -34,7 +34,7 @@ import { AVOID_AT, partFilm, partsOf } from './part-film.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
 import { mark } from '../marks.js';
-import { lightNow, spotNow, goesRound, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
+import { lightNow, spotNow, goesRound, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside, reachNow, liftNow as liftUp } from './in3d.js';
 import { wirePeek } from './peek-ui.js';
 import { drawsNow, wireLook, LOOK_REPS } from './look-round.js';
 import { Asker } from './ask-lift.js';
@@ -1130,7 +1130,7 @@ function lookFrom(name) {
 /** "Show me again" in a set: the lift once more, small, beside the one they keep time with. */
 const peek = wirePeek({ live: $('live'), show: showBeside, turn: turnBeside });
 const byHand = (move) => (by) => { turnedAt = Date.now(); return move(by); };
-const allRound = wireLook({ stage: $('stage'), fig: $('demo-fig'), turn: (name) => { if (run?.free) touchedAt = Date.now(); return lookFrom(name); }, drag: byHand(dragView), zoom: byHand(zoomView), now: viewNow, can: () => Boolean(run) && canTurn(),
+const allRound = wireLook({ stage: $('stage'), fig: $('demo-fig'), turn: (name) => { if (run?.free) touchedAt = Date.now(); return lookFrom(name); }, drag: byHand(dragView), zoom: byHand(zoomView), now: viewNow, can: () => Boolean(run) && canTurn(), reach: reachNow, what: () => `${liftUp()} ${$('live').dataset.side}`,
   after: () => { if (run?.free) touchedAt = null; draw(); } }); // the hand was for him: the buttons it brought out go again
 
 const PART_OF = { step1: 0, step2: 1, step3: 2, avoid: 'avoid', that: 'again' };

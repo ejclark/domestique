@@ -8,3 +8,8 @@
 .st-lift .st-look-to:focus-visible { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }
 .st-look-now { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; margin: 0; padding: 6px 12px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--strong); font: 600 15px/1.2 var(--font-text); white-space: nowrap; pointer-events: none; }
 @media (min-width: 1200px) { .st-look-now, .st-lift .st-look-to { font-size: 18px; } }
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) { /* one under the other in the corner he leaves free (look-round.js cornerFor): over the middle they lay on his head */
+  .st-look, .st-look-now { left: auto; right: 0; translate: none; }
+  .st-look { flex-direction: column; }
+  [data-corner="left"] > :is(.st-look, .st-look-now) { right: auto; left: 0; }
+}

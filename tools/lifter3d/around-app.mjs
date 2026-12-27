@@ -3,6 +3,7 @@
  * The lifter from any side in the running workout (../../src/strength/look-round.js): said, dragged and pressed, in a rest and in a set, with a picture after each, and proof that
  * the set and the clock never heard of it. Made-up lifter, made-up time.
  *   node tools/lifter3d/around-app.mjs --out <dir> [--lifts split-squat,row] [--size 1512x860]
+ *   ... --buttons     only the buttons for a view, in a rest and in a set of each lift: do they stand clear of him all through the rep? Laptop and TV.
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,7 +36,15 @@ const did = new Set(); let since = 0;
 for (let i = 0; i < 900 && did.size < ids.length * 2; i++) {
   const v = await at(), ex = (await three('m.state()')).now?.ex; if (!v.screen) break; const key = `${ex} ${v.screen}`;
   if (ids.includes(ex) && ['rest', 'set'].includes(v.screen) && !did.has(key) && (v.screen === 'rest' ? ++since > 3 : v.count === 'follow')) {
-    did.add(key); since = 0; await run(1500); await shot(`${ex}-${v.screen}-opens`);
+    did.add(key); since = 0;
+    if (process.argv.includes('--buttons')) {
+      const out_ = () => p.run("document.getElementById('demo-fig').dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }))"); await run(2500); await out_(); await run(300); await out_(); await shot(`${ex}-${v.screen}-buttons`);
+      const saw = JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => { const him = m.reachNow(), at = [...document.querySelectorAll('.st-look:not([hidden]) .st-look-to:not([hidden])')].map((b) => b.getBoundingClientRect()), wide = document.getElementById('stage').getBoundingClientRect().height * 0.04;
+        return JSON.stringify({ there: at.length, points: him.length, corner: document.getElementById('stage').dataset.corner, near: Math.round(Math.min(...at.flatMap((b) => him.map(([x, y]) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)))))), wide: Math.round(wide) }); })`));
+      console.log(ex, v.screen, JSON.stringify(saw)); lines.push(`${ex} ${v.screen} ${JSON.stringify(saw)}`); if (!saw.points || (saw.there && saw.near < saw.wide) || (!saw.there && v.screen === 'rest')) { console.error(`${ex}, ${v.screen}: the buttons lie on him or aren't there`); process.exitCode = 1; }
+      continue;
+    }
+    await run(1500); await shot(`${ex}-${v.screen}-opens`);
     for (const t of ['from the front', 'zoom in', 'go back']) { await say(t); await run(2200); await shot(`${ex}-${v.screen}-${t.replace(/ /g, '-')}`); }
     if (v.screen === 'set') { await run(9000); await shot(`${ex}-set-later`); await drag(-160); await run(900); await shot(`${ex}-set-dragged`); await say('normal view'); await run(1500); }
     else { await say(ex === 'row' ? 'should the weight go in an arc or straight up' : 'does my back knee touch the floor'); await run(5000); await shot(`${ex}-rest-asked`); await p.run(`document.getElementById('demo-fig').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))`); await run(300); await shot(`${ex}-rest-buttons`); }

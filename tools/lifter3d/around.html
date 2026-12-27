@@ -13,6 +13,7 @@ if (q.has('main')) { const [round, up] = q.get('main').split(',').map(Number); S
 if (q.has('within')) for (const m of MARKS[id].side) if (m.trail?.drop) m.trail.drop.within = +q.get('within'); // to judge how the plumb line looks before the pose allows it
 if (q.has('front')) STANCE.front = +q.get('front'); // to try a stance before it is written down
 const live = await makeLive($('#c'), [id], { marks: $('#m'), font: 'system-ui, sans-serif', quality: q.get('quality') ?? 'laptop' });
+if (q.has('loop')) live.stage.floor.children[0].scale.set(4, 4, 1); // a loop's picture is whole: the edge of the mat drew a line across the bottom of it
 const wide = innerWidth > innerHeight * 1.2, side = wide ? Math.min(0.2, 230 / innerWidth) : 0.03, room = q.has('room') ? q.get('room').split(',').map(Number) : [side, side, 0.05, 0.05], asks = (q.get('views') ?? '').split(',').filter(Boolean).map((v) => { const [name, at = 0] = v.split('@'); return { name, at: +at }; });
 let now = null; const STEP = 1 / 30;
 const one = (t, by) => { live.draw({ ex: id, lb: lb || null, sec: t, tempo, draws: q.has('draws'), loop: q.has('loop') }, { width: innerWidth, height: innerHeight, room, by: by * 1000, mirrored: q.has('mirrored') }); for (const a of asks) if (!a.done && t >= a.at) { a.done = true; for (const n of a.name.split('+')) live.turn(n); } };

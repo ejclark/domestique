@@ -49,11 +49,20 @@ const STARTS = 6;
 const SAID_MS = 4000;
 
 /**
- * @param {{stage: HTMLElement, fig: HTMLElement, turn: (name: string) => boolean, drag: (way: [number, number]) => boolean, zoom: (by: number) => boolean, now: () => string|null, can: () => boolean, after?: () => void}} o
- *   can: is the 3D lifter there to be turned; after: a drag is over
+ * The top corner of his place where the buttons stand clear of him, on a laptop or a TV: on his right unless he comes too near it there and not on the left (a bent back
+ * leaves one corner free, a man who stands tall both). points: where he goes, px; box: his place; size: what the buttons take, px.
+ */
+export function cornerFor(points, box, [w, h] = [130, 220], near = 40) {
+  const gap = (from) => Math.min(Infinity, ...points.map(([x, y]) => Math.hypot(Math.max(from - x, 0, x - from - w), Math.max(box.top - y, 0, y - box.top - h)))), right = gap(box.right - w);
+  return right >= near || right >= gap(box.left) ? 'right' : 'left';
+}
+
+/**
+ * @param {{stage: HTMLElement, fig: HTMLElement, turn: (name: string) => boolean, drag: (way: [number, number]) => boolean, zoom: (by: number) => boolean, now: () => string|null, can: () => boolean, after?: () => void, reach?: () => number[][], what?: () => string}} o
+ *   can: is the 3D lifter there to be turned; after: a drag is over; reach: where he goes, px on the window; what: the lift and its side: the buttons keep their corner as long as it is the same
  * @returns {{draw: (o: {buttons: boolean, hears: boolean}) => void}}
  */
-export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {} }) {
+export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {}, reach = () => [], what = () => '' }) {
   if (!stage?.append || !globalThis.document?.createElement) return { draw() {} };
   const make = (tag, props) => Object.assign(document.createElement(tag), props);
   const box = make('div', { className: 'st-look', hidden: true }), line = make('p', { className: 'st-look-now', hidden: true });
@@ -64,7 +73,7 @@ export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () =>
     b.addEventListener('click', () => turn(name)); box.append(b); return [name, b];
   });
   stage.append(box, line);
-  const held = new Map(); let moving = false, apart = 0, saidAt = 0, was = null;
+  const held = new Map(); let moving = false, apart = 0, saidAt = 0, was = null, stands = null;
   const gap = () => { const [a, b] = [...held.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   fig.addEventListener('pointerdown', (e) => { if (!can() || (e.button ?? 0) > 0) return; held.set(e.pointerId, [e.clientX, e.clientY]); if (held.size === 2) { apart = gap(); moving = true; } });
   fig.addEventListener('pointermove', (e) => {
@@ -80,6 +89,7 @@ export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () =>
   return {
     draw({ buttons, hears }) {
       const view = can() ? now() : null, t = Date.now(); if (view !== was) { was = view; saidAt = view ? t : 0; }
+      if (can() && view === null && stands !== what()) { stands = what(); stage.dataset.corner = cornerFor(reach(), stage.getBoundingClientRect?.() ?? { left: 0, right: 0, top: 0 }); }
       box.hidden = !can() || !buttons; stage.dataset.turned = String(Boolean(view));
       for (const [name, b] of chips) { b.setAttribute('aria-pressed', String(name === view)); if (name === 'home') b.hidden = !view; }
       line.hidden = !view || !box.hidden || t - saidAt > SAID_MS;

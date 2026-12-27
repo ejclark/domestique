@@ -1,7 +1,7 @@
 /** "A pure side view", "zoom in on that" (Eric, Dec 26): said or done by hand, in a set and in a rest, and never taken for something else. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { viewIn, drawsNow, wireLook, LOOK_MS } from '../../src/strength/look-round.js';
+import { viewIn, drawsNow, wireLook, cornerFor, LOOK_MS } from '../../src/strength/look-round.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { meantFor } from '../../src/strength/plain-talk.js';
 
@@ -45,4 +45,10 @@ for (const room of [false, true]) test(`said with hands full${room ? ', on the l
   await g.wait(40); await g.say('done'); await g.wait(12); assert.equal(g.session.phase, 'rest'); const log = g.session.log.length, said = g.spoken.length;
   await g.say('show me from the front'); await g.wait(2); assert.deepEqual(asked.splice(0), ['view:front']); await g.say('go back'); await g.wait(1); assert.deepEqual([asked.pop(), g.session.phase, g.session.log.length], ['view:back', 'rest', log], 'his set is not taken back'); assert.ok(g.spoken.length - said <= 1, 'the picture is the answer');
   await g.say('go back'); await g.wait(1); assert.equal(g.session.phase, 'set', 'nothing turned: it means the set, as before');
+});
+
+test('the buttons stand in the corner he leaves free, on his right when both are', () => {
+  const box = { left: 700, right: 1400, top: 200 }, tall = [[1040, 230], [1060, 500], [1050, 760]], bent = (head) => [[head, 260], [1050, 250], [1050, 600]];
+  assert.equal(cornerFor(tall, box), 'right'); assert.equal(cornerFor(bent(1330), box), 'left'); assert.equal(cornerFor(bent(770), box), 'right');
+  assert.equal(cornerFor([[1300, 300], [780, 300]], box), 'right', 'in both: no jump for nothing'); assert.equal(cornerFor([], box), 'right');
 });
