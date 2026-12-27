@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/reps.mjs",
+  "{out}",
+  "1:0-5,2:1-5,3:1-6",
+  "--lift",
+  "curl",
+  "--fps",
+  "2",
+  "--where",
+  "1"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 819
+}
