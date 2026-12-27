@@ -10,7 +10,7 @@ const body = await loadBody(), img = new Image(); img.src = '/src/lifter3d/skin/
 const pic = document.createElement('canvas'); pic.width = pic.height = 512; pic.getContext('2d').drawImage(img, 0, 0);
 window.shot = async ({ lift: id = 'curl', secs = [0.9], view, size: [w, h], look = {}, times = 0 }) => {
   const scan = look.scan ? Object.assign(new T.CanvasTexture(pic), { wrapS: 1000, wrapT: 1000, anisotropy: 4 }) : null, L = { ...LOOKS.garage, ...look, scan };
-  const c = document.createElement('canvas'), stage = makeStage(c, body, { width: w, height: h, look: L, quality: 'film' }); stage.set({ bells: 'round', lb: 25 });
+  const c = document.createElement('canvas'), stage = makeStage(c, body, { width: w, height: h, look: L, quality: 'film' }); stage.set({ bells: 'round', lb: 15 });
   const lift = await liftFor(id, body, stage, 'round', {}), out = [];
   for (const part of secs) { const sec = part * lift.when.far, s = lift.solved(sec); stage.draw(s, view, { load: lift.load(sec), breath: lift.breath(sec) }); out.push(c.toDataURL('image/png')); }
   const gl = stage.renderer.getContext(), dot = new Uint8Array(4), t = []; const s = lift.solved(secs[0] * lift.when.far);

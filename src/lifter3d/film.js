@@ -7,6 +7,8 @@
  * Without them every material is as it was. Proof and cost: tools/lifter3d/live-look.mjs.
  */
 
+import * as T from './vendor/three.js';
+
 /** The film's finish (film-path/scene/grade.py), without what needs the neighboring dots: bright color goes pale, a soft toe and shoulder, cool shadows. */
 const CURVE = (exposure) => `
 { vec3 a = max(gl_FragColor.rgb, 0.0) * ${exposure.toFixed(3)}; vec3 hot = max(a - 0.9, 0.0); a += 0.24 * hot / (1.0 + 0.12 * hot);
@@ -34,10 +36,10 @@ vec3 calm = vec3(0.0, 0.0, 1.0); float bareSkin = 1.0;
 #define RE_Direct RE_Direct_Flesh
 // red light travels about a centimeter in skin, blue a millimeter: red sees a smoother body and goes round the edge of the light
 void RE_Direct_Flesh(const in IncidentLight lamp, const in vec3 P, const in vec3 n, const in vec3 v, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight r) {
-  float into = ${flesh.toFixed(3)} * bareSkin; vec3 L = lamp.direction, wrap = into * vec3(0.30, 0.10, 0.05);
+  float into = ${flesh.toFixed(3)} * bareSkin; vec3 L = lamp.direction, wrap = into * vec3(0.17, 0.09, 0.06);
   vec3 d = vec3(dot(normalize(mix(n, calm, 0.75 * into)), L), dot(normalize(mix(n, calm, 0.35 * into)), L), dot(normalize(mix(n, calm, 0.15 * into)), L));
   vec3 lit = clamp((d + wrap) / ((1.0 + wrap) * (1.0 + wrap)), 0.0, 1.0) * lamp.color; float hard = saturate(dot(n, L));
-  PhysicalMaterial oil = m; oil.roughness = m.roughness * 0.55; vec3 shine = mix(BRDF_GGX(L, v, n, m), 0.62 * BRDF_GGX(L, v, n, m) + 0.38 * BRDF_GGX(L, v, n, oil), into);
+  PhysicalMaterial oil = m; oil.roughness = m.roughness * 0.68; vec3 even = normalize(mix(n, calm, 0.6)), shine = mix(BRDF_GGX(L, v, n, m), 0.7 * BRDF_GGX(L, v, n, m) + 0.3 * BRDF_GGX(L, v, even, oil), into);
   r.directSpecular += hard * lamp.color * shine; r.directDiffuse += lit * BRDF_Lambert(m.diffuseContribution) * 0.97;
 }`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${scan ? 'uniform sampler2D scan; vec3 scanned = vec3(0.0);' : ''}`);
@@ -49,12 +51,32 @@ void RE_Direct_Flesh(const in IncidentLight lamp, const in vec3 P, const in vec3
   vec3 w = pow(abs(normalize(vRestN)), vec3(4.0)); w /= w.x + w.y + w.z; vec3 p = vRest / 0.30, q = vRest.zxy / 0.115 + 0.37;
   scanned = 0.72 * 8.0 * (w.x * texture2D(scan, p.zy).rgb + w.y * texture2D(scan, p.xz).rgb + w.z * texture2D(scan, p.xy).rgb - 0.5) + 0.55 * 8.0 * (w.x * texture2D(scan, q.xy).rgb + w.y * texture2D(scan, q.yz).rgb + w.z * texture2D(scan, q.xz).rgb - 0.5);
   float b = 1.0 - clamp(worn, 0.0, 1.0); scanned *= b; float redder = (noise(vRest * 13.0) - 0.5) * 2.2 + 0.16 * scanned.b;
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.02, 0.80, 0.78), 0.42 * b * smoothstep(0.0, 0.9, redder)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.05, 0.98), 0.34 * b * smoothstep(0.0, -0.9, redder));
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.0, 0.88, 0.85), 0.42 * b * smoothstep(0.0, 0.9, redder)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.05, 0.98), 0.34 * b * smoothstep(0.0, -0.9, redder));
   diffuseColor.rgb *= 1.0 + 0.055 * clamp(scanned.r, -3.2, 2.0); }
 #include <roughnessmap_fragment>`)
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.roughness = clamp(material.roughness - 0.045 * scanned.g, 0.25, 1.0);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.roughness = clamp(material.roughness - 0.03 * scanned.g, 0.42, 1.0);')
       .replace('calm = normal;', `calm = normal;
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float up = 0.00011 * scanned.b, det = dot(px, a) * faceDirection; normal = normalize(abs(det) * normal - sign(det) * (dFdx(up) * a + dFdy(up) * b)); }`);
   };
   const key = `${before}`; m.customProgramCacheKey = () => `flesh ${flesh} ${!!scan} ${key.length}`; m.needsUpdate = true; return m;
+}
+
+/**
+ * The garage behind him, out of focus: a wall all round him with shelves, boxes and two warm lamps, painted once and never sharp, so it says
+ * "a place" and pulls no eye. It stands in the room, so it goes past as the camera swings round him. warm, power: how much of it to see.
+ */
+export function blurredRoom({ power = 1 } = {}) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'), roll = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(23);
+  const fill = (color, ...box) => { x.fillStyle = color; x.fillRect(...box); }, glow = (cx, cy, r, color) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  fill('#07090e', 0, 0, 2048, 512); x.filter = 'blur(9px)';
+  for (const at of [130, 1150]) { // two walls of shelves
+    glow(at + 250, 170, 420, 'rgba(150,84,38,0.42)');
+    for (let row = 0; row < 3; row += 1) { const y = 120 + row * 95; fill('#4a2c17', at, y + 70, 520, 12); for (let k = at + 8; k < at + 500;) { const w = 26 + roll() * 56, h = 28 + roll() * 38; fill(['#5b1f1a', '#1d2f49', '#5a3a1f', '#2b2d31', '#3c2418', '#24333a'][Math.floor(roll() * 6)], k, y + 70 - h, w, h); k += w + 6 + roll() * 18; } }
+  }
+  fill('#10161f', 760, 60, 300, 380); for (let k = 0; k < 5; k += 1) fill('#0a0e15', 760, 60 + k * 76, 300, 8); // the door, shut
+  glow(1850, 110, 230, 'rgba(255,190,120,0.35)'); glow(700, 90, 180, 'rgba(255,190,120,0.22)');
+  x.filter = 'none'; const low = x.createLinearGradient(0, 330, 0, 512); low.addColorStop(0, 'rgba(5,7,12,0)'); low.addColorStop(1, 'rgba(5,7,12,1)'); x.fillStyle = low; x.fillRect(0, 330, 2048, 182);
+  const high = x.createLinearGradient(0, 0, 0, 110); high.addColorStop(0, 'rgba(4,7,13,1)'); high.addColorStop(1, 'rgba(4,7,13,0)'); x.fillStyle = high; x.fillRect(0, 0, 2048, 110);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+  const m = new T.Mesh(new T.CylinderGeometry(4.2, 4.2, 4.2, 48, 1, true), new T.MeshBasicMaterial({ map: t, side: T.BackSide, depthWrite: false })); m.material.color.setScalar(power); m.position.y = 1.75; m.renderOrder = -4; return m;
 }
