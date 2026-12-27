@@ -1,0 +1,24 @@
+{
+ "name": "red-ink",
+ "said": {
+  "lift": {
+   "took": [
+    "rest-46",
+    "rest-41",
+    "rest-36",
+    "rest-30",
+    "rest-24",
+    "set-6",
+    "set-13"
+   ],
+   "state": {
+    "on": "any",
+    "ready": true,
+    "why": ""
+   },
+   "errors": []
+  }
+ }
+}
+(node:2448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
