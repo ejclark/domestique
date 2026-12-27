@@ -8,7 +8,7 @@
  *   cueNow(...)     how lit it is right now, null for not at all
  *
  * The number changes as a rep ends, half a second before the next begins. The cue comes up after that and is gone before the next change, so there is only ever one
- * thing that changes on the screen. Between its moments it stands where it always does, quiet. Pure: set-wire.js draws it, ../lifter3d/set-spots.js knows where on him it is.
+ * thing that changes on the screen. Between its moments it stands where it always does, quiet. Pure: set-ring.js draws it, ../lifter3d/set-spots.js knows where on him it is.
  */
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 
@@ -39,19 +39,19 @@ export function repsWith({ reps, set, of }, level = 1) {
   return [...new Set(want)].filter((r) => r >= 2 && r < reps).sort((a, b) => a - b);
 }
 
-/** Seconds: from the start of the rep until the words come up, until the line sets out; how long before the far end it lands; how long after he turns back it stays, and takes to go. */
-export const TIMES = { words: 0.35, go: 0.5, before: 0.45, stay: 0.1, leave: 0.5 };
+/** Seconds: from the start of the rep until the words come up; how long before the far end the ring begins to close, and takes to; how long after he turns back it stays, and takes to go. */
+export const TIMES = { words: 0.35, before: 0.6, close: 0.45, stay: 0.1, leave: 0.5 };
 /** The stop at each end of a rep, seconds (count.js). */
 const HOLD = 0.5;
 
 /**
  * @param {object} step @param {{state: string, reps?: number, at: number}|null} v count.js view() @param {{down: number, up: number}} tempo @param {{level?: number, starts?: string}} [o]
- * @returns {{cue: object, way: number, land: number, power: number}|null} way: how far the line has come, 0..1; land: the ring has closed on the spot; power: 1 lit .. 0 gone
+ * @returns {{cue: object, land: number, power: number}|null} land: how far the ring has closed on the spot, 0..1; power: 1 lit .. 0 gone
  */
 export function cueNow(step, v, tempo, { level = 1, starts = 'top' } = {}) {
   const cue = setCueOf(step);
   if (!cue || v?.state !== 'follow' || !repsWith(step, level).includes(Math.floor(v.reps + 1e-9) + 1)) return null;
   const out = starts === 'bottom' ? tempo.up : tempo.down, land = out - TIMES.before, end = out + HOLD + TIMES.stay, t = v.at;
   if (t < TIMES.words || t >= end + TIMES.leave) return null;
-  return { cue, way: 1 - (1 - clamp((t - TIMES.go) / (land - TIMES.go))) ** 3, land: ease((t - land) / 0.3), power: ease((t - TIMES.words) / 0.25) * (1 - ease((t - end) / TIMES.leave)) };
+  return { cue, land: ease((t - land) / TIMES.close), power: ease((t - TIMES.words) / 0.25) * (1 - ease((t - end) / TIMES.leave)) };
 }

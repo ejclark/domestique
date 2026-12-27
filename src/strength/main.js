@@ -33,7 +33,7 @@ import { filmRounds } from './rounds-film.js';
 import { restWire } from './rest-wire.js';
 import { lightNow, spotNow } from './in3d.js';
 import { setCueOf, cueNow } from './set-cues.js';
-import { setWire } from './set-wire.js';
+import { setRing } from './set-ring.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, threeOf, farStep, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -859,7 +859,7 @@ let cueLight = null, cueLevel = 3;
 function drawCueNow(step, c) {
   const live = $('live').dataset, busy = live.cued !== 'true' || $('set-say').textContent || live.options === 'true';
   const now = busy ? null : cueNow(step, c, moveFor(step.ex).tempo, { level: cueLevel, starts: moveFor(step.ex).starts });
-  (cueLight ??= setWire($('wire'))).draw(now, now && spotNow(now.cue.spot));
+  (cueLight ??= setRing($('wire'))).draw(now, now && spotNow(now.cue.spot));
 }
 
 /** The lift this rest walks away from: over for today, in a rest where things can move. */

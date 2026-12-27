@@ -5,7 +5,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SET_CUES, setCueOf, repsWith, cueNow } from '../../src/strength/set-cues.js';
-import { wayTo } from '../../src/strength/set-wire.js';
 import { SET_SPOTS } from '../../src/lifter3d/set-spots.js';
 import { ROUNDS } from '../../src/lifter3d/rounds.js';
 import { RepCount, repSec } from '../../src/strength/count.js';
@@ -53,16 +52,11 @@ test('Q: "Can I still follow the count?" The number and the cue never change tog
 test('Q: "Does it come when it is of use?" The ring has closed as he gets to the bottom, and it all leaves as he stands up', () => {
   const step = stepOf('bodyweight-squat', 1), at = (t) => cueNow(step, { state: 'follow', n: 1, reps: 1 + t / 4, at: t }, { down: 2, up: 1 });
   assert.equal(at(0.2), null); assert.ok(at(0.7).power === 1 && at(0.7).land === 0, 'the words first, so they are read before the moment');
-  assert.ok(at(2).land === 1 && at(2).way === 1, 'at the bottom the light is there'); assert.ok(at(2.9).power < 0.5); assert.equal(at(3.2), null);
+  assert.ok(at(1.9).land === 1, 'at the bottom the ring has closed'); assert.ok(at(2.9).power < 0.5); assert.equal(at(3.2), null);
 });
 
 test('Q: "Do I have to look at this forever?" New: three reps. Getting to know it: one. Known: none', () => {
   assert.deepEqual(repsWith(stepOf('x', 1), 1), [2, 3, 10]); assert.deepEqual(repsWith(stepOf('x', 3), 1), [2, 9, 11], 'the last set: late, when it slips');
   assert.deepEqual(repsWith(stepOf('x', 1), 2), [2]); assert.deepEqual(repsWith(stepOf('x', 1), 3), []);
   assert.deepEqual(repsWith(stepOf('x', 1, { reps: 5 })), [2, 3], 'a short set never gets more of it than a long one');
-});
-
-test('Q: "Which words, which spot?" The light goes on under the words, level, and only then to him', () => {
-  const way = wayTo({ left: 100, end: 400, base: 800, spot: [1500, 950], unit: 2 });
-  assert.deepEqual(way[0], [100, 800]); assert.equal(way[1][1], 800); assert.ok(way[1][0] > 400 && way[1][0] < 1500); assert.deepEqual(way.at(-1), [1500, 950]);
 });

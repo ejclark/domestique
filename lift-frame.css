@@ -41,7 +41,7 @@
   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue { visibility: hidden; }
-  /* its moment in the rep: the words light where they stand, and the light goes to the spot they name (src/strength/set-wire.js). Nothing moves, comes or goes */
+  /* its moment in the rep: the words light where they stand, and a ring closes on the spot they name (src/strength/set-ring.js). Nothing moves, comes or goes */
   #live[data-cued="true"] > .st-set-cue:not([hidden]) { color: color-mix(in srgb, var(--wire-lit) calc(100% * var(--lit, 0)), var(--muted)); }
   #live[data-screen="set"][data-cued="true"] { position: relative; }
   #live[data-screen="set"][data-cued="true"] > .st-wire { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
