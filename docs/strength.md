@@ -66,6 +66,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
   to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
 - **A day counts** once half its planned sets are done (`didDay`): one set and Finish keeps the numbers, and the day stays next.
+  For "back after a break?" three sets are enough (`longAway`): whoever did a lift last night isn't coming back to lifting.
 - **The end of a workout** (`src/strength/finish/`, ADR 0099): his own climb since day one, a step a workout (`climb.js`), the three
   lifts that went up most (`grew.js`), drawn by `scene.js` in a wide and a tall shape from the saved rows. Then **"How hard was it,
   1 to 10?"** by tap or voice, or no answer; the workout is saved before it shows. It is only kept (`hard.js`).

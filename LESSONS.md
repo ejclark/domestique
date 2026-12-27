@@ -34,7 +34,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff alone [11, 18, 54, 120]
+- Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
 - Marks answer in words, found, still; know a line's job; live instruction first, one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210]
@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
-- Trace new state to readers; saved = read back; rehearse whole, cut, mid-ask, mute; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208]
+- Trace new state to readers; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -64,7 +64,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
+- Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
@@ -890,3 +890,7 @@ A picture for him showed two stops of one day and, third, a Sunday with three li
 ## 211. We asked him to choose between two pages that looked the same (Dec 27, Eric: "I don't see the difference")
 A was today's split of the finish page and B gave the lifts three fifths; the room went into gaps, the pictures stayed the same size, and we knew where to look. Rule: before a comparison goes
 to him, a fresh viewer gets both for five seconds and says what is different. If they can't, there is nothing to choose; and room that is won goes to the thing that matters, not to the space round it.
+
+## 212. The day after a lift, the page asked if he was back after a break (Dec 27, a rehearsal of the Monday found it)
+One rule, "half its sets", answered two questions: is the day done, and has he lifted lately. A workout put down after two lifts was right for the first and wrong for the second, so the next
+morning opened on an easy day with the same lifts. Rule: a rule that answers a second question gets its own test for that question; and rehearse the day after, not only the day.

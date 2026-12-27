@@ -242,7 +242,7 @@ function drawPick() {
   $('easy-row').hidden = !vm.easy.offer;
   $('easy-title').textContent = `${vm.easy.title} ›`;
   $('easy-sub').textContent = vm.easy.sub;
-  $('bonus-row').hidden = !vm.bonus.offer;
+  $('bonus-row').hidden = !vm.bonus.offer || Boolean(open); // what is left goes before anything extra
   $('bonus-title').textContent = `${vm.bonus.title} ›`;
   $('bonus-sub').textContent = vm.bonus.sub;
   drawDay();

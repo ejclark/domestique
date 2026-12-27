@@ -123,8 +123,10 @@ const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
 const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
 /** Long enough between two workouts to start easy again. */
 export const isAway = (a, b) => daysBetween(a, b) >= AWAY_DAYS;
-/** No lift done in the last two weeks. */
-export const longAway = (sessions, now) => !sessions.some((s) => didDay(s) && !isAway(s.at, now));
+/** One lift's worth of sets: fewer is a workout opened and barely touched. */
+const A_LIFT = 3;
+/** No lift done in the last two weeks. One put down after a lift or two leaves its day to do (didDay), but whoever did it has lifted. */
+export const longAway = (sessions, now) => !sessions.some((s) => (didDay(s) || s.setsDone >= A_LIFT) && !isAway(s.at, now));
 
 /**
  * Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. A split with `on` keeps
