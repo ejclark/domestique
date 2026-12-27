@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/film.mjs",
+  "{out}/x.png",
+  "/tools/lifter3d/swing.html?lift=db-bench&words=0&bells=fixed&lb=8&quality=laptop",
+  "(async()=>{from(0,32,26);return true})()",
+  "0",
+  "0",
+  "24",
+  "2560",
+  "1600"
+ ],
+ "code": 0,
+ "seconds": 21
+}
