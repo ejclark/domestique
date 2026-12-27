@@ -1,0 +1,3 @@
+FAIL  the workout never ended; 2 did not load, first 404 http://127.0.0.1:38761/favicon.ico  /home/runner/work/domestique/domestique/out
+(node:2944) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
