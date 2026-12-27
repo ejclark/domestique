@@ -1,0 +1,9 @@
+the picture: {"state":"on","at":"0.kneel.moving"}
+too wide: kneel ["position-mic"]
+too wide: stand ["position-mic"]
+too wide: freeze ["position-mic"]
+too wide: knee ["position-mic"]
+too wide: out ["position-mic"]
+closed: back at the how-to, 0 microphones on
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
