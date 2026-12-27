@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/position-clip.mjs",
+  "--out",
+  "{out}",
+  "--fps",
+  "0.5",
+  "--size",
+  "412x915",
+  "--tabs",
+  "2"
+ ],
+ "code": 0,
+ "seconds": 83
+}
