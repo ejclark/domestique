@@ -1,0 +1,23 @@
+seed 4 (hr steady 406s; 72s lock:asleep 221s, 127s bursts:power 79s, 139s lock:awake 130s, 237s pause:tap 34s, 364s effort:-1)
+   clock-wrong at 76s: the ride clock shows 80 s and 297 s were ridden
+seed 9 (hr steady 328s; 14s zeros:hr 13s, 135s lock:awake 151s, 261s lock:asleep 201s, 288s slowlink:power 76s, 328s endload:unsaved 8s)
+   clock-wrong at 265s: the ride clock shows 269 s and 466 s were ridden
+seed 26 (power threshold 318s; 22s reload:paused 61s, 200s voice:noend 66s, 222s spikes:hr 5s, 236s lock:asleep 181s)
+   clock-wrong at 240s: the ride clock shows 243 s and 417 s were ridden
+seed 29 (power threshold 214s; 32s drop:power 66s, 70s music 88s, 118s lock:asleep 13s, 168s full:small 165s)
+   clock-wrong at 122s: the ride clock shows 126 s and 135 s were ridden
+seed 49 (hr threshold 153s; 26s music 109s, 30s clock:20, 80s lock:asleep 69s, 89s legs 27s, 99s call 54s)
+   clock-wrong at 84s: the ride clock shows 92 s and 153 s were ridden
+seed 69 (hr threshold 232s; 44s bursts:hr 58s, 86s clock:-3600, 117s claude:empty 149s, 167s claude:junk 55s)
+   wrong-number at 153s: power shows 184, and it sent 97 to 108
+   silent-coach at 167s: the step changed 26 s ago and nothing was said
+seed 89 (power steady 203s; 82s call 84s, 86s nomic:taken 77s, 115s voice:drops 68s, 156s offline 146s, 163s lock:asleep 123s)
+   clock-wrong at 167s: the ride clock shows 171 s and 290 s were ridden
+seed 88 (hr sweetspot 392s; 32s reload:closed 86s, 112s voice:fails 17s, 202s lock:asleep 36s, 209s lock:awake 56s)
+   clock-wrong at 206s: the ride clock shows 213 s and 242 s were ridden
+seed 100 (hr sweetspot 260s; 21s pause:long 58s, 33s clock:-3600, 163s offline 97s, 170s effort:1, 208s replan:vo2)
+   wrong-number at 92s: power shows 23, and it sent 117 to 132
+   step-wrong at 100s: the screen says Warm-up, 24 s left; it should be warmup, 8 s left
+{"rides":100,"withTrouble":9,"broke":0,"hours":8,"seconds":214,"rules":{"clock-wrong":7,"wrong-number":2,"silent-coach":1,"step-wrong":1}}
+(node:2623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
