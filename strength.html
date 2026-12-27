@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="limits.css">
   <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
   <link rel="stylesheet" href="strength-lesson.css">
+  <link rel="stylesheet" href="position.css"><!-- practice the position: in and out of a lift, no reps -->
   <link rel="stylesheet" href="strength-places.css"><!-- the way back out of a workout, and its card on the first screen -->
   <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
@@ -304,12 +305,24 @@
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-position" class="st-ghost" type="button" hidden>Practice the position</button><button id="tech-close" class="st-ghost" type="button">Close</button></div>
       <p id="tech-meta" class="st-sub"></p>
       <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
       <p id="tech-steps" class="st-tech-side"></p>
       <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the program</button></div>
+    </section>
+
+    <!-- Getting into a lift and out again, before any reps (position-ui.js, position.css). Nothing here is counted or saved -->
+    <section id="position" class="st-pos" role="dialog" aria-labelledby="position-title" hidden>
+      <div class="st-pos-bar"><h1 id="position-title"></h1><button id="position-close" class="st-ghost" type="button">Close</button></div>
+      <div id="position-fig" class="st-pos-fig" aria-hidden="true"></div>
+      <div class="st-pos-words" aria-live="polite"><p id="position-round" class="st-pos-round"></p><p id="position-say" class="st-pos-say"></p><p id="position-more" class="st-pos-more"></p></div>
+      <div class="st-pos-ctl">
+        <div id="position-steps" class="st-pos-steps" role="group" aria-label="The steps"></div>
+        <div class="st-pos-go"><button id="position-next" class="st-primary" type="button">Next</button><button id="position-again" class="st-ghost" type="button">Again</button></div>
+        <div class="st-pos-mic gears"><button id="position-mic" class="gear-sw st-mic" data-gear="mic" data-state="off" type="button"></button><span id="position-ears" role="status"></span></div>
+      </div>
     </section>
 
     <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>

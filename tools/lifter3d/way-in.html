@@ -1,37 +1,16 @@
 <!doctype html><meta charset="utf-8"><title>way in</title><style>html,body{margin:0;background:#04070e;height:100%;overflow:hidden}canvas{position:absolute;left:0;top:0;width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas><canvas id="m"></canvas>
 <script type="module">
 // Getting into a lift, before any rep (src/lifter3d/way-in/). ?lift=split-squat&view=side&lb=25&words=0  picture(seconds)  ?play
-import { makeStage, fit } from '/src/lifter3d/stage.js';
-import { loadBody } from '/src/lifter3d/body.js';
-import { loadLifts } from '/src/lifter3d/lifts/index.js';
-import { makeGear } from '/src/lifter3d/lifts/gear.js';
-import { edges } from '/src/lifter3d/lifts/where.js';
-import { makeChalk } from '/src/lifter3d/chalk.js';
-import { kneelIn } from '/src/lifter3d/way-in/split-squat.js';
+import { makeWay } from '/src/lifter3d/way-in/scene.js';
 import { STANCE } from '/src/lifter3d/lifts/split-squat.js';
-import { smooth, mix, clamp } from '/src/lifter3d/maths.js';
-const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = 'split-squat', $ = (s) => document.querySelector(s), body = await loadBody(), lift = (await loadLifts([id]))[id];
+import { smooth, clamp } from '/src/lifter3d/maths.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = 'split-squat', $ = (s) => document.querySelector(s);
 if (q.has('low')) STANCE.low = q.get('low').split(',').map(Number); // another bottom, tried before it is written down
-const stage = makeStage($('#c'), body, { width: W, height: H, quality: q.get('quality') ?? 'film', ratio: 1 }), way = kneelIn(body, lift), chalk = makeChalk(stage.scene), step = Object.fromEntries(way.steps.map((s) => [s.id, s]));
-stage.set({ bells: 'dial', lb: +(q.get('lb') ?? 25), bench: false }); stage.lifter.work([]);
-const gear = makeGear(stage, { id: 'way-in', muscles: [], gear: [{ kind: 'bell', at: (s) => s.bells.L }, { kind: 'bell', at: (s) => s.bells.R }, { kind: 'toes' }] });
-const now = (sec) => { const m = way.at(sec); return { ...m, solved: { ...m.solved, bells: m.bells } }; };
-// the camera: square from the side through a long lens, so what lines up in the picture lines up in the room; a little above, so the floor shows
-const VIEWS = { side: { way: [0, 0.14, 1], fov: 7 }, three: { way: [-0.72, 0.3, 0.8], fov: 26 }, front: { way: [-1, 0.16, 0.0001], fov: 14 } }, view = VIEWS[q.get('view') ?? 'side'];
-const keep = []; for (const s of way.steps) { const { solved: { joints: j }, bells } = now(mix(s.from, s.to, 0.5)); keep.push([j.crown[0] - 0.08, j.crown[1], 0], [j.crown[0] + 0.12, j.crown[1], 0]); for (const d of ['L', 'R']) { const a = j[d].ankle; keep.push(j[d].knee, j[d].elbow, [a[0] - 0.21, 0, a[2]], [a[0] + 0.13, a[1], a[2]], ...edges({ kind: 'bell', r: 0.103, size: 1.4 }, bells[d])); } }
-const mid = [0, 1, 2].map((a) => (Math.min(...keep.map((p) => p[a])) + Math.max(...keep.map((p) => p[a]))) / 2), cam = fit({ from: mid.map((m, i) => m + view.way[i] * 9), to: mid, fov: view.fov }, keep, W / H, [0.06, 0.06, 0.13, 0.05]);
-// chalk on the floor where the tip of the front shoe and the ball of the back foot stand: drawn once he is down, left there to the end
-const { L, R } = way.kneel.joints, TONE = 0x9be9f6, marks = { front: L.ankle[0] - 0.205, back: R.ankle[0] - 0.02 }, side = L.ankle[2], line = (a, b, show, wide = 0.02) => ({ pts: Array.from({ length: 25 }, (_, i) => a.map((v, k) => mix(v, b[k], (i / 24) * show))), wide: () => wide, ink: () => 1, tone: TONE });
-const drawn = (t) => {
-  const near = side + 0.13, u = smooth(step.knelt.from + 0.1, step.knelt.from + 0.85, t), ends = smooth(step.knelt.from, step.knelt.from + 0.2, t), done = smooth(step.knelt.from + 0.8, step.knelt.from + 0.95, t), at = (x, z) => [x, 0.004, z], out = [];
-  if (ends > 0.02) out.push(line(at(marks.front, near - 0.1), at(marks.front, near + 0.1), ends));
-  if (u > 0.02) out.push(line(at(marks.front, near), at(marks.back, near), u)); if (done > 0.02) out.push(line(at(marks.back, near - 0.1), at(marks.back, near + 0.1), done));
-  return out;
-};
+const { way, stage, marks, step, put } = await makeWay($('#c'), id, { width: W, height: H, quality: q.get('quality') ?? 'film', ratio: 1, lb: +(q.get('lb') ?? 25), view: q.get('view') ?? 'side' }), side = marks.side;
 const SAY = [{ text: 'this is your step', from: step.knelt.from + 0.85, to: step.reach.to }, { text: 'same feet, knee just off the floor', from: step.low.from - 0.3, to: way.total + 1 }];
 const top = $('#m'), x = top.getContext('2d'); top.width = W; top.height = H;
 window.shot = (T) => {
-  const m = now(T); gear.put(m.solved, m.k ?? 0); chalk.draw(drawn(T), cam.from); stage.draw(m.solved, cam, { held: false }); x.clearRect(0, 0, W, H);
+  put(way.at(T), { chalked: T - step.knelt.from }); x.clearRect(0, 0, W, H);
   if (q.get('words') !== '0') for (const s of SAY) { const show = smooth(s.from, s.from + 0.3, T) * (1 - smooth(s.to - 0.3, s.to, T)); if (show < 0.01) continue; const [a, b] = stage.project([(marks.front + marks.back) / 2, 0, side + 0.2]), size = H / 24; x.globalAlpha = clamp(show); x.font = `700 ${size}px system-ui, "Liberation Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.lineJoin = 'round'; x.lineWidth = size * 0.28; x.strokeStyle = '#04070e'; x.strokeText(s.text, a * W, b * H + size * 0.3); x.fillStyle = '#9be9f6'; x.fillText(s.text, a * W, b * H + size * 0.3); x.globalAlpha = 1; }
   return true;
 };

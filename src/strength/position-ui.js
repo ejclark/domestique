@@ -1,0 +1,172 @@
+/**
+ * The page of "Practice the position" (position.js says what each step is, ../lifter3d/way-in/scene.js draws him). It opens from a lift's how-to and has its own
+ * address. Every step is a button and a word: Next, Again, a step by its name; "next", "again", "back", "stop". The microphone is on only while this is open,
+ * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D the words do it alone, beside the lift's own picture.
+ */
+import { after, asksFor, begin, LESSONS, mirrored, nextWords, ROUNDS, roundWords, stepsOf, teaches } from './position.js';
+import { asked, noCard } from './in3d.js';
+import { moveFor } from './technique.js';
+import { stillPic } from './stills.js';
+import { standsStill } from './technique-ui.js';
+import { go, here, leave, onPlace, placeOf, positionHash } from './places.js';
+import { Listener } from '../talk-listen.js';
+import { holdWakeLock, releaseWakeLock } from '../wake.js';
+
+const $ = (id) => document.getElementById(id);
+/** A word is taken as it comes in, and comes in once more as a finished line, this much later at most: that is not a second ask. */
+const TWICE_MS = 4000;
+const HEARD = { next: 'Heard “next”', again: 'Heard “again”', back: 'Heard “back”' };
+const EARS = { listening: 'Say “next”, “again” or “back”', blocked: 'Microphone blocked: use the buttons', 'no-mic': 'No microphone: use the buttons', offline: 'I can’t hear you offline: use the buttons', unsupported: 'This browser can’t listen: use the buttons', off: 'Microphone off' };
+
+let at = null; // where they are, or null: closed
+let t = 0; // seconds into the move of this step
+let shown = null; // the scene: { lift, way, lessons }
+let ear = null, byTap = false, taken = null, raf = 0, was = 0, told = 0;
+
+const say = (words) => { $('position-ears').textContent = words; };
+
+/** Everything but the picture. */
+function draw() {
+  const steps = stepsOf(at), s = steps[at.step];
+  $('position-round').textContent = roundWords(at);
+  $('position-say').textContent = s.say;
+  $('position-more').textContent = s.more;
+  $('position-next').textContent = nextWords(at);
+  $('position-steps').replaceChildren(...steps.map((x, i) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: x.name, className: 'st-ghost' });
+    if (i === at.step) b.setAttribute('aria-current', 'step');
+    b.addEventListener('click', () => act(i));
+    return b;
+  }));
+}
+
+/** A word or a button. */
+function act(what) {
+  if (!at) return;
+  const to = after(at, what);
+  if (!to) return close();
+  at = to; t = 0;
+  draw();
+}
+
+function heard(text, whole) {
+  const what = asksFor(text), now = Date.now(), twice = taken?.what === what && now - taken.at < TWICE_MS;
+  if (!what || !at) return;
+  taken = whole ? null : twice ? taken : { what, at: now };
+  if (twice) return;
+  act(what);
+  if (!at || !HEARD[what]) return;
+  say(HEARD[what]);
+  clearTimeout(told); told = setTimeout(() => at && ear?.on && say(EARS.listening), 1800);
+}
+function listen(on) {
+  ear?.stop(); ear = null;
+  $('position-mic').dataset.state = on ? 'on' : 'off';
+  $('position-mic').setAttribute('aria-pressed', String(on));
+  $('position-mic').setAttribute('aria-label', on ? 'Microphone on: tap to turn it off' : 'Microphone off: tap to turn it on');
+  if (!on) return say('Microphone off: tap it to go on by voice');
+  const mine = new Listener({
+    Recognition: globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null,
+    onHeard: (text) => heard(text, true), onWords: (text) => heard(text, false),
+    onState: (s) => { if (ear !== mine) return; say(EARS[s] ?? ''); $('position-mic').dataset.state = s === 'listening' ? 'on' : s === 'off' ? 'off' : 'lost'; },
+  });
+  ear = mine;
+  mine.start();
+}
+
+/* ---------- the picture ---------- */
+
+const host = () => $('position-fig');
+/** What is left free round him, shares of the picture: his shoes and the chalk stay clear of its edge. */
+const ROOM = [0.04, 0.04, 0.09, 0.05];
+function plain(why) {
+  shown = null;
+  host().dataset.state = 'plain'; host().dataset.why = why;
+  host().innerHTML = stillPic(moveFor(at.lift));
+}
+async function load(lift) {
+  try {
+    const how = asked(), none = how === 'off' ? 'off' : how === 'any' ? '' : noCard();
+    if (none) return plain(none);
+    host().dataset.state = 'loading';
+    host().replaceChildren();
+    const [{ makeWay }, { lessonOf, PARTS }] = await Promise.all([import('../lifter3d/way-in/scene.js'), import('../lifter3d/way-in/lesson.js')]);
+    if (at?.lift !== lift) return;
+    const canvas = document.createElement('canvas'), { width, height } = host().getBoundingClientRect(), size = [Math.round(width), Math.round(height)];
+    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: ROOM });
+    if (at?.lift !== lift) return scene.stop();
+    canvas.addEventListener('webglcontextlost', () => at && plain('the graphics card let go'));
+    shown = { lift, scene, size, lessons: Object.fromEntries(PARTS.map((p) => [p, lessonOf(scene.way, p)])) };
+    host().replaceChildren(canvas);
+    host().dataset.state = 'on';
+    t = 0; was = 0;
+  } catch (e) { if (at) plain(String(e?.message ?? e)); }
+}
+/** Seconds the chalk has been on the floor: it is drawn as he comes to rest on his knee, and stays for as long as his feet do. */
+const chalked = (part) => (part === 'kneel' ? t - shown.lessons.kneel.sec : part === 'out' ? (t < 0.4 ? 9 : 0) : 9);
+function frame(now) {
+  if (!at) return;
+  raf = requestAnimationFrame(frame);
+  const by = was ? Math.min((now - was) / 1000, 0.1) : 0; was = now;
+  if (!shown) return;
+  const { scene, lessons } = shown, { width, height } = host().getBoundingClientRect(), size = [Math.round(width), Math.round(height)], { part } = stepsOf(at)[at.step], l = lessons[part], still = standsStill();
+  if (size[0] < 2 || size[1] < 2) return;
+  if (size[0] !== shown.size[0] || size[1] !== shown.size[1]) { shown.size = size; scene.size(...size); }
+  t = still ? l.sec : t + by;
+  const empty = !ROUNDS[at.round].bells;
+  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), chalked: still && part === 'kneel' ? 9 : chalked(part) });
+  host().dataset.at = `${at.round}.${part}.${t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
+}
+
+/* ---------- open and closed ---------- */
+
+function show(lift) {
+  if (at?.lift === lift) return;
+  if (at) hide();
+  at = begin(lift); t = 0; was = 0;
+  $('position-title').textContent = LESSONS[lift].name;
+  for (const x of ['pick', 'tech', 'summary']) $(x).hidden = true;
+  $('position').hidden = false;
+  draw();
+  load(lift);
+  if (byTap) listen(true); else listen(false);
+  byTap = false;
+  holdWakeLock(() => Boolean(at), () => {});
+  $('position-next').focus?.({ preventScroll: true }); // Enter and Space are Next
+  if (globalThis.requestAnimationFrame) raf = requestAnimationFrame(frame);
+}
+function hide() {
+  if (!at) return;
+  at = null;
+  globalThis.cancelAnimationFrame?.(raf);
+  clearTimeout(told);
+  ear?.stop(); ear = null;
+  shown?.scene.stop(); shown = null;
+  releaseWakeLock();
+  $('position').hidden = true;
+}
+/** Back to where it was opened from. */
+const close = () => at && leave();
+
+function look() {
+  const { name, lift } = placeOf(here());
+  if (name === 'position') show(lift); else hide();
+  const door = $('tech-position');
+  door.hidden = !(name === 'how' && teaches(lift));
+}
+
+/** Wire the screen and its door on the how-to (call once, before the page looks at its address). */
+export function wirePosition() {
+  onPlace(look);
+  $('tech-position').addEventListener('click', () => { byTap = true; go(positionHash(placeOf(here()).lift)); });
+  $('position-close').addEventListener('click', close);
+  $('position-next').addEventListener('click', () => act('next'));
+  $('position-again').addEventListener('click', () => act('again'));
+  $('position-mic').addEventListener('click', () => listen(!ear));
+  document.addEventListener?.('keydown', (e) => {
+    if (!at || e.altKey || e.ctrlKey || e.metaKey) return;
+    const what = { ArrowRight: 'next', ArrowLeft: 'back', Escape: 'done' }[e.key];
+    if (what) { e.preventDefault(); act(what); }
+  });
+  document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible' && at) { was = 0; holdWakeLock(() => Boolean(at), () => {}); } });
+}

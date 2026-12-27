@@ -7,6 +7,7 @@
  *
  *   const way = kneelIn(body, lift)
  *   way.at(sec) -> { solved, bells: { L, R }: { at, axis }, k: how far down the rep (null before it), step: the step he is in, u: 0..1 of it }
+ *   way.moment(step, u, { empty, breath }) -> the same for one moment of one step, with empty hands too (lesson.js)
  *   way.steps -> [{ id, from, to }], way.total, way.kneel: him solved on his knee, way.rest: where the dumbbells wait
  */
 import { solve } from '../rig.js';
@@ -76,24 +77,30 @@ export function kneelIn(body, lift) {
     kneel: (u) => ({ ...going(glide(u) * 0.35 + 0.65 * smooth(0, 1, u)), shut: 0 }),
     knelt: () => ({ ...knelt, shut: 0 }),
     reach: (u) => ({ ...sat(glide(u)), reach: glide(clamp(u * 1.02)), wrists, shut: 0 }),
-    take: (u) => ({ ...sat(1), reach: 1, wrists, shut: smooth(0, 0.85, u) }),
+    take: (u) => ({ ...sat(1), reach: 1, wrists, shut: smooth(0, 0.85, u), held: smooth(0, 0.85, u) }), // the handle turns the last few degrees into his palm as it closes
     tall: (u) => ({ ...sat(1 - glide(u)), reach: 1 - glide(u), wrists, shut: 1, held: true }),
     ready: () => ({ ...knelt, shut: 1, held: true }),
     up: (u) => ({ k: 1 - RISE(clamp((u - 0.06) / 0.94)), drop: 1 - glide(clamp(u / 0.55)), push: hump(u) * 0.7, shut: 1, held: true }),
     top: () => ({ k: 0, shut: 1, held: true }),
     down: (u) => ({ k: LOWER(u), shut: 1, held: true }),
     low: () => ({ k: 1, shut: 1, held: true }),
+    settle: (u) => ({ k: 1, drop: glide(u), shut: 1, held: true }), // not in the film: out of the bottom the way he came in, the back knee let down to the floor
   };
   /** Standing (0) to kneeling (1): the front foot never moves, the back one goes to its place on its ball, and only then does the knee come down. */
   function going(v) {
     const air = clamp((v - 0.1) / 0.66), go = glide(air), heel = v < 0.1 ? mix(0, 26, smooth(0, 0.1, v)) : mix(26, onFloor.heel, smooth(0, 0.9, air));
     return { hip: back(v), lean: through([[0, 2], [0.5, 15], [1, 14]])(v), turned: -4 * smooth(0.1, 0.8, v), low: 1, high: -1, look: 0.4, bend: smooth(0.15, 0.7, v), back: { x: mix(-0.1343, STANCE.back, go), heel, up: 0.055 * Math.sin(Math.PI * air) ** 2 } };
   }
-  const at = (sec) => {
-    const t = clamp(sec, 0, t0 - 1e-6), step = steps.find((s) => t < s.to), u = (t - step.from) / (step.to - step.from), m = STEPS[step.id](u);
-    let p; if (m.k === undefined) p = pose(m); else { p = lift.pose(m.k, { push: m.push ?? 0, breath: 1 }); if (m.drop) { const R = pose(knelt).legs.R, r = p.legs.R; p = { ...p, hips: add(p.hips, [0, -drop * m.drop, 0]), legs: { ...p.legs, R: { ...r, ankle: lerp(r.ankle, R.ankle, m.drop), foot: slerp(r.foot, R.foot, m.drop) } } }; } }
-    const solved = him(p, m.shut), bells = Object.fromEntries(SIDES.map((s) => { const g = solved.grip[s], axis = unit(g.axis); return [s, m.held ? { at: add(g.at, mul(axis, OFF)), axis } : rest[s]]; }));
-    return { solved, bells, k: m.k ?? null, step: step.id, u };
+  /**
+   * One moment of one step. empty: the same move with nothing in his hands and nothing taken. breath: 1 a full chest, 0 let go, for whoever holds him still.
+   * @param {string} id a step, by its name in TIMES, or 'settle' @param {number} u 0..1 of it
+   */
+  const moment = (id, u, { empty = false, breath = 1 } = {}) => {
+    const m = STEPS[id](u), shut = empty ? 0 : m.shut, held = empty ? 0 : +(m.held ?? 0);
+    let p; if (m.k === undefined) p = pose({ ...m, breath }); else { p = lift.pose(m.k, { push: m.push ?? 0, breath }); if (m.drop) { const R = pose(knelt).legs.R, r = p.legs.R; p = { ...p, hips: add(p.hips, [0, -drop * m.drop, 0]), legs: { ...p.legs, R: { ...r, ankle: lerp(r.ankle, R.ankle, m.drop), foot: slerp(r.foot, R.foot, m.drop) } } }; } }
+    const solved = him(p, shut), bells = Object.fromEntries(SIDES.map((s) => { const g = solved.grip[s], axis = unit(g.axis), hand = { at: add(g.at, mul(axis, OFF)), axis }; return [s, held === 1 ? hand : held ? { at: lerp(rest[s].at, hand.at, held), axis: unit(lerp(rest[s].axis, axis, held)) } : rest[s]]; }));
+    return { solved, bells, k: m.k ?? null, step: id, u };
   };
-  return { at, steps, total: t0, rest, drop, kneel: at(steps.find((s) => s.id === 'knelt').from + 0.01).solved };
+  const at = (sec) => { const t = clamp(sec, 0, t0 - 1e-6), { id, from, to } = steps.find((s) => t < s.to); return moment(id, (t - from) / (to - from)); };
+  return { at, moment, steps, total: t0, rest, drop, kneel: moment('knelt', 0).solved };
 }
