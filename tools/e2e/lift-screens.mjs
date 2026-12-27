@@ -162,6 +162,7 @@ export const liftHandsScenario = {
     const look = async () => { await new Promise((ok) => setTimeout(ok, 350)); return p.evaluate(LOOK); }; // they fade
     const must = (ok, why) => { if (!ok) throw new Error(why); };
     const place = () => p.evaluate(`(() => { const b = document.getElementById('stage').getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(); })()`);
+    const rows = () => p.evaluate(`[...document.querySelectorAll('#live > *, #live .st-bar > *, #left')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').map((e) => { const b = e.getBoundingClientRect(); return (e.id || e.className) + ' ' + [b.x, b.y, b.width, b.height].map(Math.round).join() + (e.children.length ? '' : ' "' + e.textContent.trim().slice(0, 40) + '"'); }).join(' | ')`);
     let inSet = 0;
     for (const size of [SIZES[2], SIZES[5], SIZES[6]]) {
       await p.send('Emulation.setDeviceMetricsOverride', size);
@@ -174,7 +175,7 @@ export const liftHandsScenario = {
         for (let k = 0; k < 4 && await p.evaluate(`Boolean(document.querySelector('#ask-box[data-kind="coach"]:not([hidden])'))`); k += 1) await say('yes'); // a question has its answers to tap (buddy-asks.js), and is gone once it is answered
         // a rest has its line of text under the floor, so the lifter is a little smaller there: never by more than this
         const size = await p.evaluate(`document.querySelector('#demo-fig svg').getBoundingClientRect().height`);
-        if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < inSet * 0.15, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest`);
+        if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < inSet * 0.15, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest, on ${await p.evaluate('innerWidth + "x" + innerHeight')}: ${await rows()}`);
         const none = await look();
         must(!none.buttons.length, `${screen}: ${none.buttons.join(', ')} drawn while it listens`);
         must(await p.evaluate(`(() => { const e = document.getElementById('finish'), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })()`), `${screen}: no way to end it in sight`);
