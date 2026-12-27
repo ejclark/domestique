@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "tools/critic/rest.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "tv",
+  "--rests",
+  "10,12",
+  "--left",
+  "41,38",
+  "--tap",
+  "0,2"
+ ],
+ "code": 0,
+ "seconds": 481
+}
