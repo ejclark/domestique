@@ -1,0 +1,87 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0033",
+   "n": 3,
+   "t": 13.42,
+   "cue": "Wrists straight",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0129",
+   "n": 4,
+   "t": 17.42,
+   "cue": "Wrists straight",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0225",
+   "n": 5,
+   "t": 21.42,
+   "cue": "Wrists straight",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0033",
+   "n": 3,
+   "t": 13.42,
+   "cue": "Body still",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0129",
+   "n": 4,
+   "t": 17.42,
+   "cue": "Body still",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0225",
+   "n": 5,
+   "t": 21.42,
+   "cue": "Body still",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0033",
+   "n": 5,
+   "t": 21.42,
+   "cue": "Elbows at your sides",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0129",
+   "n": 6,
+   "t": 25.42,
+   "cue": "Elbows at your sides",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0225",
+   "n": 7,
+   "t": 29.42,
+   "cue": "Elbows at your sides",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0321",
+   "n": 8,
+   "t": 33.42,
+   "cue": "Elbows at your sides",
+   "lit": 0,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
