@@ -33,10 +33,11 @@ body { background: ${l.bg}; }
 .st-lift .st-goflash, .st-count-in[data-go="true"] > b { color: ${l.work}; }
 .st-track .st-marks .st-mark[data-at="now"] { border-color: ${l.work}; }
 .st-lift #summary #sum-line, .st-lift #summary .st-end-line { color: ${l.text}; }
-.st-hard-row i { background: ${l.muted} !important; opacity: 0.7; }
-/* The stand-in for the finished mark: one stroke of the app's own brush, the same shape in every look, so only the color is judged */
+.st-hard-row i { background: ${l.muted} !important; opacity: 0.55; }
+/* The stand-in for the finished mark: one stroke of the app's own brush, the same shape in every look, so only the color is judged.
+   A swipe in the free corner: level and at the foot it was read as a video's progress bar */
 .done-pic::before { display: none; }
-.done-pic::after { left: 8%; right: auto; bottom: 1%; width: 60%; height: 8%; aspect-ratio: auto; background: ${l.finished}; -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
+.done-pic::after { left: 6%; right: auto; top: 8%; bottom: auto; width: 32%; height: 11%; rotate: -12deg; aspect-ratio: auto; background: ${l.finished}; -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 .st-lift #summary .done-word { display: inline; width: auto; height: auto; overflow: visible; font: inherit; color: inherit; background: none; -webkit-mask: none; mask: none; }
 body.st-lift #summary[data-scene="true"][data-whole="true"]:not([hidden]) > #sum-title { font-size: 44px; letter-spacing: -0.03em; }
 body.st-lift #summary[data-scene="true"][data-whole="true"]:not([hidden]) > #sum-title::after { display: block; height: 12px; max-width: 230px; background: ${l.finished}; }

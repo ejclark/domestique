@@ -8,11 +8,11 @@
  "looks": {
   "lights-on": {
    "name": "Lights On",
-   "says": "Finished means the lamp is lit.",
-   "finished": "#ffb445",
+   "says": "Finished means a lamp came on. Blue is what you press.",
+   "finished": "#f2ae4a",
    "press": "#2b6c9b",
    "onPress": "#ffffff",
-   "work": "#8ff5e6",
+   "work": "#ffffff",
    "warn": "#ff5f4d",
    "bg": "#060a12",
    "panel": "#0f1724",
@@ -63,16 +63,16 @@
      "plate": "0x858a94"
     },
     "body": {
-     "cloth": "0x27405c",
-     "band": "0x5d7a99"
+     "cloth": "0x2e3a4a",
+     "band": "0x7c8a9c"
     }
    }
   },
   "red-ink": {
    "name": "Red Ink",
    "says": "Black, chalk and steel. Red only means finished.",
-   "finished": "#ee4d3c",
-   "press": "#98a3ac",
+   "finished": "#f25c47",
+   "press": "#bac5ce",
    "onPress": "#0b0c0d",
    "work": "#ffffff",
    "warn": "#ffc61a",
@@ -133,29 +133,29 @@
   "old-machine": {
    "name": "Old Machine",
    "says": "Green enamel means finished. Copper is what you press.",
-   "finished": "#3fc48c",
-   "press": "#cf8357",
-   "onPress": "#140a04",
+   "finished": "#3bbd92",
+   "press": "#a5603a",
+   "onPress": "#ffffff",
    "work": "#ffffff",
-   "warn": "#ffd02e",
-   "bg": "#06100d",
-   "panel": "#0f1d18",
+   "warn": "#ff7a5c",
+   "bg": "#080c0b",
+   "panel": "#141a18",
    "strong": "#f0ecdd",
    "text": "#c5cdc3",
    "muted": "#83968c",
-   "line": "165, 205, 185",
+   "line": "185, 200, 192",
    "room": {
     "back": {
-     "mid": "0x1b362d",
-     "edge": "0x040b08",
+     "mid": "0x222a27",
+     "edge": "0x060909",
      "at": [
       0.5,
       0.42
      ]
     },
     "floor": {
-     "color": "0x12201b",
-     "mat": "0x20302a"
+     "color": "0x151a18",
+     "mat": "0x252b29"
     },
     "rims": [
      {
@@ -179,7 +179,7 @@
     ],
     "warm": 0.5,
     "gear": {
-     "stand": "0x4d6a5d",
+     "stand": "0x4a5c54",
      "pad": "0x3a2417",
      "board": "0x16110d",
      "steel": "0x566460",
@@ -187,8 +187,8 @@
      "plate": "0x82908a"
     },
     "body": {
-     "cloth": "0x5a4a3a",
-     "band": "0x9a8a72"
+     "cloth": "0x39463f",
+     "band": "0x8a978f"
     }
    }
   }
