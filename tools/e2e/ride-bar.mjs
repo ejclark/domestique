@@ -17,24 +17,28 @@ export const rideBarScenario = {
     await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["dial","lap","all"]')`); // every view there is: a group ride, the Stamina trial, and all that can be added
     await p.go(`${base}ride.html`)
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
+    let sent = []; // when this side sent the last press, ms after its start
+    /** Every finger event the page heard: when the browser took it, and when the page did. A failure says them, or nobody can tell a slow machine from a deaf button. */
+    const HEARD = `window.fingers = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) document.addEventListener(t, (e) => { fingers.push(t + ' ' + Math.round(e.timeStamp) + ' heard ' + Math.round(performance.now())); }, true)`;
     const ride = async () => {
       await p.evaluate(`document.getElementById('demo-workout').click()`);
       await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride');
     };
+    await p.evaluate(HEARD);
     await ride();
     const at = (id) => p.evaluate(`(() => { const r = document.getElementById('${id}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; })()`);
     const state = () => p.evaluate(`(document.body.dataset.riding === 'true' ? 'riding' : 'stopped') + (document.body.dataset.paused === 'true' ? ' paused' : '')`);
-    const is = async (want, what) => { const got = await state(); need(got === want, `${await view()}: ${what}: ${got}, not ${want}`); };
+    const is = async (want, what) => { const got = await state(); if (got !== want) throw new Error(`${await view()}: ${what}: ${got}, not ${want}; sent at 0, ${sent.join(', ')} ms; ${await p.evaluate(`fingers.slice(-6).join(', ') + ', now ' + Math.round(performance.now())`)}`); };
     const view = () => p.evaluate(`(document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')).trim()`);
     const touch = (type, points) => p.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(({ x, y }, id) => ({ x, y, id })) });
     /** A finger down on a button, optionally sliding somewhere else, then up. */
     const press = async (id, ms, slide) => {
       const from = await at(id);
       // sent without waiting for the page's answer: on a busy machine that took most of a second, and a brush became a real hold
-      const sent = [touch('touchStart', [from])];
-      if (slide) { await wait(150); sent.push(touch('touchMove', [slide])); }
+      const t0 = Date.now(), going = [touch('touchStart', [from])]; sent = [];
+      if (slide) { await wait(150); going.push(touch('touchMove', [slide])); }
       await wait(ms);
-      await Promise.all([...sent, touch('touchEnd', [])]);
+      sent.push(Date.now() - t0); await Promise.all([...going, touch('touchEnd', [])]); sent.push(Date.now() - t0);
       await wait(60);
     };
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
