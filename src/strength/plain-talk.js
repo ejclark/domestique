@@ -110,7 +110,7 @@ export function only(t0) {
 }
 
 /** "Stop", however often and however loud: everything waits. It can be taken back with a word, a workout ended by mistake can't as easily. */
-export const STOP = /^(?=.*\b(stop|halt|whoa)\b)((oh|ok|okay|no|nope|just|please|now|hey|whoa|argh|right|halt|everything|it|all|there|here|stop|make|that|thats|enough|for|a|sec|second|moment|minute|god|wait|hold on|i|want|to|need|must|have) )*(stop|halt|whoa|please|now|it|all|there|everything|right|here|that|second|sec|moment|minute|enough)$/;
+export const STOP = /^(?=.*\b(stop|halt|whoa)\b)((oh|ok|okay|no|nope|just|please|now|hey|whoa|argh|right|halt|everything|it|all|there|here|stop|make|that|thats|enough|for|a|sec|second|moment|minute|god|wait|hold on|i|want|to|need|must|have|(the|this|my) set) )*(stop|halt|whoa|please|now|it|(the|this|my) set|all|there|everything|right|here|that|second|sec|moment|minute|enough)$/;
 
 /** Another lift in this one's place: never the same as leaving it out. */
 const SWAP = /\b(swap|switch|trade)\b.*\b(exercises?|lifts?|movements?|this|that|it|one|curls?|rows?|squats?|press(es)?|bench|lunges?|raises?|deadlifts?|bridges?|thrusts?|extensions?)\b|\b(a different|another|the other) (exercise|lift|movement)\b/;

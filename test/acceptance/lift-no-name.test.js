@@ -389,6 +389,48 @@ test('Q: "Stop." Does everything wait, and can I go on after?', async () => {
   }
 });
 
+test('Q: I stop a set at 3 and say so. It asks, I say the same again, sooner or later. Is that enough?', async () => {
+  for (const line of ['done, got 3', "I'm done, 3 reps", 'I got 3', 'stopped at 3']) for (const at of [20, 45, 70]) for (const gap of [3, 6, 12, 25]) {
+    const g = await lifting(at);
+    await g.say(line);
+    await g.wait(gap);
+    await g.say(line);
+    await g.wait(1);
+    assert.deepEqual([g.session.phase, g.session.log[0]?.reps], ['rest', 3], `${line}, ${at} s in, again after ${gap} s`);
+  }
+});
+
+test('Q: A class counts out loud, and says the same number twice. Does that end my set?', async () => {
+  for (const lines of [['drop those hips and breathe', 'great work everybody keep it up', 'two more rounds of this', 'done that is three', 'grab some water', 'done that is three', 'done that is three'], ['done got 3', 'okay everyone next we go to the mat', 'keep breathing through it all', 'done got 3', 'done got 3']]) {
+    const g = await lifting(12);
+    for (const w of lines) { await g.say(w); await g.wait(6); }
+    assert.equal(g.session.phase, 'set', lines[0]);
+  }
+});
+
+test('Q: It asked "Set done, 3?" and its own question comes back late from the TV. Is that my yes?', async () => {
+  const g = await lifting(20);
+  await g.say('done, got 3');
+  await g.wait(5);
+  assert.equal(g.last(), 'Set done, 3?');
+  await g.say('set done 3');
+  await g.wait(1);
+  assert.equal(g.session.phase, 'set');
+});
+
+test('Q: "Stop the set", with or without its name. Does everything wait?', async () => {
+  for (const line of ['stop the set', 'coach, stop the set', 'okay stop this set please', 'stop the set now']) for (const at of ['set', 'rest']) {
+    const g = await lifting(38);
+    if (at === 'rest') { await g.say('done'); await g.wait(8); }
+    await g.say(line);
+    await g.wait(5);
+    assert.notEqual(g.session.stillFrom, null, `${line}, in a ${at}`);
+    await g.say('carry on');
+    await g.wait(1);
+    assert.equal(g.session.stillFrom, null);
+  }
+});
+
 test('Q: It asks about my "done", and just then the TV cries for help. Is my yes to the first taken for the second?', async () => {
   const g = await lifting(26);
   await chat(g);
