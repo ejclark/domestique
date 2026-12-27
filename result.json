@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "the microphone on",
+  "--url",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 1,
+ "seconds": 73
+}

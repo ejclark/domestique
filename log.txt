@@ -1,0 +1,97 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves  56511 ms  50 flips. phone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, a set, counting, off: stage 74 px, demo-fig 74 px
+phone, a set, counting, on again: stage 74 px, demo-fig 74 px
+phone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px
+phone, a rest, off: stage 74 px, demo-fig 74 px
+phone, putting the last set right, off: stage 74 px, demo-fig 74 px
+phone, a rest, a question, off: stage 187 px, demo-fig 187 px
+phone, the end, off: the page scrolls by 574 px
+phone, the end, on again: the page scrolls by 574 px
+phone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): stage 74 px, demo-fig 74 px
+phone, address bar gone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, address bar gone, a set, about to begin, on again: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, address bar gone, a set, counting, off: stage 74 px, demo-fig 74 px
+phone, address bar gone, a set, counting, on again: stage 74 px, demo-fig 74 px
+phone, address bar gone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px
+phone, address bar gone, a set, finished, on again: stage 74 px, demo-fig 74 px, set-say 74 px
+phone, address bar gone, a rest, off: stage 74 px, demo-fig 74 px
+phone, address bar gone, a rest, on again: stage 74 px, demo-fig 74 px
+phone, address bar gone, putting the last set right, off: stage 45 px, demo-fig 45 px
+phone, address bar gone, putting the last set right, on again: stage 45 px, demo-fig 45 px
+phone, address bar gone, a rest, a question, off: stage 187 px, demo-fig 187 px
+phone, address bar gone, the end, off: the page scrolls by 407 px
+phone, address bar gone, the end, on again: the page scrolls by 407 px
+phone, address bar gone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): stage 74 px, demo-fig 74 px
+phone on its side, before the first set, off: something lies over buddy-mic (st-bar)
+phone on its side, before the first set, on again: something lies over buddy-mic (st-bar)
+phone on its side, a set, about to begin, off: something lies over buddy-mic (st-bar)
+phone on its side, a set, about to begin, on again: something lies over buddy-mic (st-bar)
+phone on its side, a set, counting, off: something lies over buddy-mic (st-bar)
+phone on its side, a set, counting, on again: something lies over buddy-mic (st-bar)
+phone on its side, a set, finished, off: something lies over buddy-mic (st-bar)
+phone on its side, a set, finished, on again: something lies over buddy-mic (st-bar)
+phone on its side, a rest, off: something lies over buddy-mic (st-bar)
+phone on its side, a rest, on again: something lies over buddy-mic (st-bar)
+phone on its side, its options open, off: something lies over buddy-mic (st-bar)
+phone on its side, its options open, on again: something lies over buddy-mic (st-bar)
+phone on its side, putting the last set right, off: something lies over buddy-mic (st-bar)
+phone on its side, putting the last set right, on again: something lies over buddy-mic (st-bar)
+phone on its side, a rest, a question, off: something lies over buddy-mic (st-bar)
+phone on its side, a rest, a question, on again: something lies over buddy-mic (st-bar)
+phone on its side, after the last set, off: something lies over buddy-mic (st-bar)
+phone on its side, after the last set, on again: something lies over buddy-mic (st-bar)
+phone on its side, the end, off: hard 66 px, hard > st-hard-row 1 66 px, st-hard-row > BUTTON 0 66 px, st-hard-row > BUTTON 1 66 px, st-hard-row > BUTTON 2 66 px, st-hard-row > BUTTON 3 66 px, st-hard-row > BUTTON 4 66 px
+phone on its side, the end, off: the page scrolls by 412 px
+phone on its side, the end, on again: hard 66 px, hard > st-hard-row 1 66 px, st-hard-row > BUTTON 0 66 px, st-hard-row > BUTTON 1 66 px, st-hard-row > BUTTON 2 66 px, st-hard-row > BUTTON 3 66 px, st-hard-row > BUTTON 4 66 px
+phone on its side, the end, on again: the page scrolls by 412 px
+laptop, before the first set, off: something lies over buddy-mic (st-bar)
+laptop, before the first set, on again: something lies over buddy-mic (st-bar)
+laptop, a set, about to begin, off: something lies over buddy-mic (st-bar)
+laptop, a set, about to begin, on again: something lies over buddy-mic (st-bar)
+laptop, a set, counting, off: something lies over buddy-mic (st-bar)
+laptop, a set, counting, on again: something lies over buddy-mic (st-bar)
+laptop, a set, finished, off: something lies over buddy-mic (st-bar)
+laptop, a set, finished, off: set-say 5 px
+laptop, a set, finished, on again: something lies over buddy-mic (st-bar)
+laptop, a set, finished, on again: set-say 5 px
+laptop, a rest, off: something lies over buddy-mic (st-bar)
+laptop, a rest, on again: something lies over buddy-mic (st-bar)
+laptop, its options open, off: something lies over buddy-mic (st-bar)
+laptop, its options open, on again: something lies over buddy-mic (st-bar)
+laptop, putting the last set right, off: something lies over buddy-mic (st-bar)
+laptop, putting the last set right, on again: something lies over buddy-mic (st-bar)
+laptop, a rest, a question, off: something lies over buddy-mic (st-bar)
+laptop, a rest, a question, on again: something lies over buddy-mic (st-bar)
+laptop, after the last set, off: something lies over buddy-mic (st-bar)
+laptop, after the last set, on again: something lies over buddy-mic (st-bar)
+laptop, the end, off: sum-title 4 px, hard 634 px, hard > st-hard-row 1 634 px, st-hard-row > BUTTON 0 634 px, st-hard-row > BUTTON 1 634 px, st-hard-row > BUTTON 2 634 px, st-hard-row > BUTTON 3 634 px
+laptop, the end, off: the page scrolls by 695 px
+laptop, the end, on again: sum-title 4 px, hard 634 px, hard > st-hard-row 1 634 px, st-hard-row > BUTTON 0 634 px, st-hard-row > BUTTON 1 634 px, st-hard-row > BUTTON 2 634 px, st-hard-row > BUTTON 3 634 px
+laptop, the end, on again: the page scrolls by 695 px
+TV, before the first set, off: something lies over buddy-mic (st-bar)
+TV, before the first set, on again: something lies over buddy-mic (st-bar)
+TV, a set, about to begin, off: something lies over buddy-mic (st-bar)
+TV, a set, about to begin, on again: something lies over buddy-mic (st-bar)
+TV, a set, counting, off: something lies over buddy-mic (st-bar)
+TV, a set, counting, on again: something lies over buddy-mic (st-bar)
+TV, a set, finished, off: something lies over buddy-mic (st-bar)
+TV, a set, finished, off: set-say 5 px
+TV, a set, finished, on again: something lies over buddy-mic (st-bar)
+TV, a set, finished, on again: set-say 5 px
+TV, a rest, off: something lies over buddy-mic (st-bar)
+TV, a rest, on again: something lies over buddy-mic (st-bar)
+TV, its options open, off: something lies over buddy-mic (st-bar)
+TV, its options open, on again: something lies over buddy-mic (st-bar)
+TV, putting the last set right, off: something lies over buddy-mic (st-bar)
+TV, putting the last set right, on again: something lies over buddy-mic (st-bar)
+TV, a rest, a question, off: something lies over buddy-mic (st-bar)
+TV, a rest, a question, on again: something lies over buddy-mic (st-bar)
+TV, after the last set, off: something lies over buddy-mic (st-bar)
+TV, after the last set, on again: something lies over buddy-mic (st-bar)
+TV, the end, off: hard 123 px, hard > st-hard-row 1 123 px, st-hard-row > BUTTON 0 123 px, st-hard-row > BUTTON 1 123 px, st-hard-row > BUTTON 2 123 px, st-hard-row > BUTTON 3 123 px, st-hard-row > BUTTON 4 123 px
+TV, the end, off: the page scrolls by 880 px
+TV, the end, on again: hard 123 px, hard > st-hard-row 1 123 px, st-hard-row > BUTTON 0 123 px, st-hard-row > BUTTON 1 123 px, st-hard-row > BUTTON 2 123 px, st-hard-row > BUTTON 3 123 px, st-hard-row > BUTTON 4 123 px
+TV, the end, on again: the page scrolls by 880 px; 1 did not load, first 404 https://ejclark.github.io/favicon.ico
+{"ok":false,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":70282,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":false,"ms":56511,"why":"50 flips. phone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, a set, counting, off: stage 74 px, demo-fig 74 px\nphone, a set, counting, on again: stage 74 px, demo-fig 74 px\nphone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px\nphone, a rest, off: stage 74 px, demo-fig 74 px\nphone, putting the last set right, off: stage 74 px, demo-fig 74 px\nphone, a rest, a question, off: stage 187 px, demo-fig 187 px\nphone, the end, off: the page scrolls by 574 px\nphone, the end, on again: the page scrolls by 574 px\nphone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): stage 74 px, demo-fig 74 px\nphone, address bar gone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, address bar gone, a set, about to begin, on again: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, address bar gone, a set, counting, off: stage 74 px, demo-fig 74 px\nphone, address bar gone, a set, counting, on again: stage 74 px, demo-fig 74 px\nphone, address bar gone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px\nphone, address bar gone, a set, finished, on again: stage 74 px, demo-fig 74 px, set-say 74 px\nphone, address bar gone, a rest, off: stage 74 px, demo-fig 74 px\nphone, address bar gone, a rest, on again: stage 74 px, demo-fig 74 px\nphone, address bar gone, putting the last set right, off: stage 45 px, demo-fig 45 px\nphone, address bar gone, putting the last set right, on again: stage 45 px, demo-fig 45 px\nphone, address bar gone, a rest, a question, off: stage 187 px, demo-fig 187 px\nphone, address bar gone, the end, off: the page scrolls by 407 px\nphone, address bar gone, the end, on again: the page scrolls by 407 px\nphone, address bar gone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): stage 74 px, demo-fig 74 px\nphone on its side, before the first set, off: something lies over buddy-mic (st-bar)\nphone on its side, before the first set, on again: something lies over buddy-mic (st-bar)\nphone on its side, a set, about to begin, off: something lies over buddy-mic (st-bar)\nphone on its side, a set, about to begin, on again: something lies over buddy-mic (st-bar)\nphone on its side, a set, counting, off: something lies over buddy-mic (st-bar)\nphone on its side, a set, counting, on again: something lies over buddy-mic (st-bar)\nphone on its side, a set, finished, off: something lies over buddy-mic (st-bar)\nphone on its side, a set, finished, on again: something lies over buddy-mic (st-bar)\nphone on its side, a rest, off: something lies over buddy-mic (st-bar)\nphone on its side, a rest, on again: something lies over buddy-mic (st-bar)\nphone on its side, its options open, off: something lies over buddy-mic (st-bar)\nphone on its side, its options open, on again: something lies over buddy-mic (st-bar)\nphone on its side, putting the last set right, off: something lies over buddy-mic (st-bar)\nphone on its side, putting the last set right, on again: something lies over buddy-mic (st-bar)\nphone on its side, a rest, a question, off: something lies over buddy-mic (st-bar)\nphone on its side, a rest, a question, on again: something lies over buddy-mic (st-bar)\nphone on its side, after the last set, off: something lies over buddy-mic (st-bar)\nphone on its side, after the last set, on again: something lies over buddy-mic (st-bar)\nphone on its side, the end, off: hard 66 px, hard > st-hard-row 1 66 px, st-hard-row > BUTTON 0 66 px, st-hard-row > BUTTON 1 66 px, st-hard-row > BUTTON 2 66 px, st-hard-row > BUTTON 3 66 px, st-hard-row > BUTTON 4 66 px\nphone on its side, the end, off: the page scrolls by 412 px\nphone on its side, the end, on again: hard 66 px, hard > st-hard-row 1 66 px, st-hard-row > BUTTON 0 66 px, st-hard-row > BUTTON 1 66 px, st-hard-row > BUTTON 2 66 px, st-hard-row > BUTTON 3 66 px, st-hard-row > BUTTON 4 66 px\nphone on its side, the end, on again: the page scrolls by 412 px\nlaptop, before the first set, off: something lies over buddy-mic (st-bar)\nlaptop, before the first set, on again: something lies over buddy-mic (st-bar)\nlaptop, a set, about to begin, off: something lies over buddy-mic (st-bar)\nlaptop, a set, about to begin, on again: something lies over buddy-mic (st-bar)\nlaptop, a set, counting, off: something lies over buddy-mic (st-bar)\nlaptop, a set, counting, on again: something lies over buddy-mic (st-bar)\nlaptop, a set, finished, off: something lies over buddy-mic (st-bar)\nlaptop, a set, finished, off: set-say 5 px\nlaptop, a set, finished, on again: something lies over buddy-mic (st-bar)\nlaptop, a set, finished, on again: set-say 5 px\nlaptop, a rest, off: something lies over buddy-mic (st-bar)\nlaptop, a rest, on again: something lies over buddy-mic (st-bar)\nlaptop, its options open, off: something lies over buddy-mic (st-bar)\nlaptop, its options open, on again: something lies over buddy-mic (st-bar)\nlaptop, putting the last set right, off: something lies over buddy-mic (st-bar)\nlaptop, putting the last set right, on again: something lies over buddy-mic (st-bar)\nlaptop, a rest, a question, off: something lies over buddy-mic (st-bar)\nlaptop, a rest, a question, on again: something lies over buddy-mic (st-bar)\nlaptop, after the last set, off: something lies over buddy-mic (st-bar)\nlaptop, after the last set, on again: something lies over buddy-mic (st-bar)\nlaptop, the end, off: sum-title 4 px, hard 634 px, hard > st-hard-row 1 634 px, st-hard-row > BUTTON 0 634 px, st-hard-row > BUTTON 1 634 px, st-hard-row > BUTTON 2 634 px, st-hard-row > BUTTON 3 634 px\nlaptop, the end, off: the page scrolls by 695 px\nlaptop, the end, on again: sum-title 4 px, hard 634 px, hard > st-hard-row 1 634 px, st-hard-row > BUTTON 0 634 px, st-hard-row > BUTTON 1 634 px, st-hard-row > BUTTON 2 634 px, st-hard-row > BUTTON 3 634 px\nlaptop, the end, on again: the page scrolls by 695 px\nTV, before the first set, off: something lies over buddy-mic (st-bar)\nTV, before the first set, on again: something lies over buddy-mic (st-bar)\nTV, a set, about to begin, off: something lies over buddy-mic (st-bar)\nTV, a set, about to begin, on again: something lies over buddy-mic (st-bar)\nTV, a set, counting, off: something lies over buddy-mic (st-bar)\nTV, a set, counting, on again: something lies over buddy-mic (st-bar)\nTV, a set, finished, off: something lies over buddy-mic (st-bar)\nTV, a set, finished, off: set-say 5 px\nTV, a set, finished, on again: something lies over buddy-mic (st-bar)\nTV, a set, finished, on again: set-say 5 px\nTV, a rest, off: something lies over buddy-mic (st-bar)\nTV, a rest, on again: something lies over buddy-mic (st-bar)\nTV, its options open, off: something lies over buddy-mic (st-bar)\nTV, its options open, on again: something lies over buddy-mic (st-bar)\nTV, putting the last set right, off: something lies over buddy-mic (st-bar)\nTV, putting the last set right, on again: something lies over buddy-mic (st-bar)\nTV, a rest, a question, off: something lies over buddy-mic (st-bar)\nTV, a rest, a question, on again: something lies over buddy-mic (st-bar)\nTV, after the last set, off: something lies over buddy-mic (st-bar)\nTV, after the last set, on again: something lies over buddy-mic (st-bar)\nTV, the end, off: hard 123 px, hard > st-hard-row 1 123 px, st-hard-row > BUTTON 0 123 px, st-hard-row > BUTTON 1 123 px, st-hard-row > BUTTON 2 123 px, st-hard-row > BUTTON 3 123 px, st-hard-row > BUTTON 4 123 px\nTV, the end, off: the page scrolls by 880 px\nTV, the end, on again: hard 123 px, hard > st-hard-row 1 123 px, st-hard-row > BUTTON 0 123 px, st-hard-row > BUTTON 1 123 px, st-hard-row > BUTTON 2 123 px, st-hard-row > BUTTON 3 123 px, st-hard-row > BUTTON 4 123 px\nTV, the end, on again: the page scrolls by 880 px; 1 did not load, first 404 https://ejclark.github.io/favicon.ico","errors":[]}]}
+(node:2625) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
