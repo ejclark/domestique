@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--walk",
+  "visits,visits-five,visits-all,visits-sunday",
+  "--size",
+  "laptop",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 17
+}
