@@ -1,0 +1,870 @@
+{
+ "rows": [
+  {
+   "state": "recap-full",
+   "size": "4k",
+   "moment": "You did every lift of the day and the workout is over.",
+   "picture": "4k/recap-full.png",
+   "words": [
+    "Done at 2:59",
+    "Day A done",
+    "22 sets in 40 minutes",
+    "Split squat 3 × 10 10 lb each",
+    "One-arm dumbbell row 3 × 10 20 lb",
+    "Dumbbell bench press 3 × 10 20 lb each",
+    "Dumbbell Romanian deadlift 3 × 10 15 lb each",
+    "Leg extension 3 × 14 5 5 10 lb",
+    "EZ-bar curl 10, 8, 6 5 5 30 lb",
+    "Lateral raise 2 × 16 5 lb each",
+    "Band pull-apart 2 × 18 medium",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Next Hip thrust, incline press]",
+    "[Done]",
+    "[Details ›]",
+    "Same weights next time, a rep more",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "day one Jan 4 still to come Feb 28 Up the most since day one Bench press 8 → 10 reps (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Split squat : 3 × 10, 10, 10 at 10 lb each hand, each side 3",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       128,
+       1401,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row : 3 × 10, 10, 10 at 20 lb dumbbell, eac",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       128,
+       1885,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press : 3 × 10, 10, 10 at 20 lb each hand 3 ×",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       373,
+       1401,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift : 3 × 10, 10, 10 at 15 lb each ha",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       373,
+       1885,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension : 3 × 14, 14, 14 at 10 lb of plates 3 × 14 5 5",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       618,
+       1401,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl : 3 × 10, 8, 6 at 30 lb total on the EZ bar 10, ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       618,
+       1885,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise : 2 × 16, 16 at 5 lb each hand 2 × 16 5 lb eac",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       862,
+       1401,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart : 2 × 18, 18 with the medium band 2 × 18 med",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       862,
+       1885,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A done",
+      "share": 3.7,
+      "letters": 97,
+      "box": [
+       106,
+       224,
+       862,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Next Hip thrust, incline press",
+      "share": 3.2,
+      "letters": 38,
+      "box": [
+       106,
+       453,
+       669,
+       571
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 sets in 40 minutes",
+      "share": 2.3,
+      "letters": 48,
+      "box": [
+       106,
+       339,
+       862,
+       402
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 2,
+      "letters": 49,
+      "box": [
+       106,
+       705,
+       831,
+       763
+      ],
+      "cut": false
+     },
+     {
+      "what": "Same weights next time, a rep more",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       106,
+       633,
+       838,
+       676
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 1.4,
+      "letters": 44,
+      "box": [
+       106,
+       945,
+       370,
+       1058
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 41
+   },
+   "plain": [],
+   "said": [
+    "Good work. Next time is hip thrust and incline press."
+   ]
+  },
+  {
+   "state": "recap-full-answered",
+   "size": "4k",
+   "moment": "The workout is over and you said how hard it was.",
+   "picture": "4k/recap-full-answered.png",
+   "words": [
+    "Done at 2:59",
+    "Day A done",
+    "22 sets in 40 minutes",
+    "Split squat 3 × 10 10 lb each",
+    "One-arm dumbbell row 3 × 10 20 lb",
+    "Dumbbell bench press 3 × 10 20 lb each",
+    "Dumbbell Romanian deadlift 3 × 10 15 lb each",
+    "Leg extension 3 × 14 5 5 10 lb",
+    "EZ-bar curl 10, 8, 6 5 5 30 lb",
+    "Lateral raise 2 × 16 5 lb each",
+    "Band pull-apart 2 × 18 medium",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "Kept on this device only.",
+    "[Next Hip thrust, incline press]",
+    "[Done]",
+    "[Details ›]",
+    "Same weights next time, a rep more",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "day one Jan 4 still to come Feb 28 2 workouts in Bench press is up already Up the most since day one Bench press 8 → 10 reps (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Split squat : 3 × 10, 10, 10 at 10 lb each hand, each side 3",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       128,
+       1401,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row : 3 × 10, 10, 10 at 20 lb dumbbell, eac",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       128,
+       1885,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press : 3 × 10, 10, 10 at 20 lb each hand 3 ×",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       373,
+       1401,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift : 3 × 10, 10, 10 at 15 lb each ha",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       373,
+       1885,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension : 3 × 14, 14, 14 at 10 lb of plates 3 × 14 5 5",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       618,
+       1401,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl : 3 × 10, 8, 6 at 30 lb total on the EZ bar 10, ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       618,
+       1885,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise : 2 × 16, 16 at 5 lb each hand 2 × 16 5 lb eac",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       862,
+       1401,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart : 2 × 18, 18 with the medium band 2 × 18 med",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       862,
+       1885,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A done",
+      "share": 3.7,
+      "letters": 97,
+      "box": [
+       106,
+       224,
+       862,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Next Hip thrust, incline press",
+      "share": 3.2,
+      "letters": 38,
+      "box": [
+       106,
+       453,
+       669,
+       571
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 sets in 40 minutes",
+      "share": 2.3,
+      "letters": 48,
+      "box": [
+       106,
+       339,
+       862,
+       402
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 2,
+      "letters": 49,
+      "box": [
+       106,
+       661,
+       831,
+       719
+      ],
+      "cut": false
+     },
+     {
+      "what": "Kept on this device only.",
+      "share": 1.6,
+      "letters": 33,
+      "box": [
+       106,
+       859,
+       831,
+       904
+      ],
+      "cut": false
+     },
+     {
+      "what": "Same weights next time, a rep more",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       106,
+       633,
+       838,
+       676
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 39
+   },
+   "plain": [],
+   "said": [
+    "Good work. Next time is hip thrust and incline press."
+   ]
+  },
+  {
+   "state": "recap-full-next",
+   "size": "4k",
+   "moment": "The workout is over and you tapped what comes next.",
+   "picture": "4k/recap-full-next.png",
+   "long": "4k/recap-full-next.long.png",
+   "screens": 2.1,
+   "words": [
+    "Lifting",
+    "Today, Monday Done",
+    "Day A: 22 sets in 40 min.",
+    "Next: Day B after a day off, about 46 min.",
+    "Hip thrust, incline press, shoulders · 22 sets",
+    "[Start Day B early]",
+    "[Back to today]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Next time: 8 lifts, in pairs: do A, then B, then rest 75 s. The weights are guesses: change them after set 1. Tap a lift to see how.",
+    "[1A Dumbbell hip thrust 3 × 10 25 lb]",
+    "[1B Chest-supported row 3 × 10 20 lb each]",
+    "[2A Incline dumbbell press 3 × 10 15 lb each]",
+    "[2B Lying leg curl 3 × 13 2.5 2.5 5 lb]",
+    "[3A Goblet squat 3 × 13 25 lb]",
+    "[3B Seated dumbbell shoulder press 3 × 10 15 lb each]",
+    "[4A Dumbbell kickback 2 × 13 each side 5 lb]",
+    "[4B Rear-delt fly 2 × 18 5 lb each]",
+    "[Your progress › 2 of 30 workouts · lifts, tape]",
+    "[This week › 1 of 3 done · Day B next]",
+    "[Plan settings › 3 days · Build · supersets]",
+    "[Pick what to work › Your week is even so far]",
+    "[How heavy, how hard] (below the screen)",
+    "[How the weights go up] (below the screen)",
+    "[Edit weights] (below the screen)",
+    "[Where these rules come from] (below the screen)",
+    "[I did Day B without the coach] (below the screen)",
+    "[Your gear: what the cards call each part] (below the screen)",
+    "[Watch a 1-minute made-up workout] (below the screen)",
+    "Last: Day A, Jan 4, 22 sets in 40 min. (below the screen)",
+    "[Ride coach] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s ",
+      "share": 10.8,
+      "letters": 35,
+      "box": [
+       770,
+       99,
+       1867,
+       304
+      ],
+      "cut": false
+     },
+     {
+      "what": "2. Superset (alternate 2A and 2B) · rest 15 s between, 75 s ",
+      "share": 10.8,
+      "letters": 35,
+      "box": [
+       770,
+       304,
+       1867,
+       508
+      ],
+      "cut": false
+     },
+     {
+      "what": "3. Superset (alternate 3A and 3B) · rest 15 s between, 75 s ",
+      "share": 10.8,
+      "letters": 35,
+      "box": [
+       770,
+       508,
+       1867,
+       712
+      ],
+      "cut": false
+     },
+     {
+      "what": "4. Superset (alternate 4A and 4B) · rest 15 s between, 75 s ",
+      "share": 10.8,
+      "letters": 35,
+      "box": [
+       770,
+       712,
+       1867,
+       917
+      ],
+      "cut": false
+     },
+     {
+      "what": "TODAY, MONDAY · Done",
+      "share": 5.6,
+      "letters": 75,
+      "box": [
+       53,
+       88,
+       704,
+       267
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1ADumbbell hip thrust (back on the bench) : 3 × 8-12 (aim 10",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       770,
+       101,
+       1297,
+       304
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1BChest-supported row (incline bench) : 3 × 8-12 (aim 10) · ",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1341,
+       101,
+       1867,
+       304
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2AIncline dumbbell press : 3 × 8-12 (aim 10) · 15 lb each ha",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       770,
+       306,
+       1297,
+       508
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2BLying leg curl (bench attachment) : 3 × 10-15 (aim 13) · 5",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1341,
+       306,
+       1867,
+       508
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3AGoblet squat : 3 × 10-15 (aim 13) · 25 lb dumbbell 3 × 13 ",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       770,
+       510,
+       1297,
+       712
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3BSeated dumbbell shoulder press : 3 × 8-12 (aim 10) · 15 lb",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1341,
+       510,
+       1867,
+       712
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4ADumbbell kickback : 2 × 10-15 each side (aim 13) · 5 lb du",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       770,
+       714,
+       1297,
+       917
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4BRear-delt fly (light dumbbells) : 2 × 15-20 (aim 18) · 5 l",
+      "share": 5.1,
+      "letters": 35,
+      "box": [
+       1341,
+       714,
+       1867,
+       917
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next time: 8 lifts, in pairs: do A, then B, then rest 75 s. ",
+      "share": 4.5,
+      "letters": 29,
+      "box": [
+       770,
+       0,
+       1867,
+       86
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [],
+   "said": [
+    "Good work. Next time is hip thrust and incline press."
+   ]
+  },
+  {
+   "state": "recap-full-tapped",
+   "size": "4k",
+   "moment": "The workout is over and you tapped the second lift.",
+   "picture": "4k/recap-full-tapped.png",
+   "words": [
+    "Done at 2:59",
+    "Day A done",
+    "22 sets in 40 minutes",
+    "Split squat 3 × 10 10 lb each",
+    "One-arm dumbbell row 3 × 10 20 lb",
+    "Dumbbell bench press 3 × 10 20 lb each",
+    "Dumbbell Romanian deadlift 3 × 10 15 lb each",
+    "Leg extension 3 × 14 5 5 10 lb",
+    "EZ-bar curl 10, 8, 6 5 5 30 lb",
+    "Lateral raise 2 × 16 5 lb each",
+    "Band pull-apart 2 × 18 medium",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Next Hip thrust, incline press]",
+    "[Done]",
+    "[Details ›]",
+    "Same weights next time, a rep more",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "day one Jan 4 still to come Feb 28 2 workouts in Bench press is up already Up the most since day one Bench press 8 → 10 reps (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Split squat : 3 × 10, 10, 10 at 10 lb each hand, each side 3",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       128,
+       1401,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row : 3 × 10, 10, 10 at 20 lb dumbbell, eac",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       128,
+       1885,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press : 3 × 10, 10, 10 at 20 lb each hand 3 ×",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       373,
+       1401,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift : 3 × 10, 10, 10 at 15 lb each ha",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       373,
+       1885,
+       591
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension : 3 × 14, 14, 14 at 10 lb of plates 3 × 14 5 5",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       618,
+       1401,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl : 3 × 10, 8, 6 at 30 lb total on the EZ bar 10, ",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       618,
+       1885,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise : 2 × 16, 16 at 5 lb each hand 2 × 16 5 lb eac",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       952,
+       862,
+       1401,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart : 2 × 18, 18 with the medium band 2 × 18 med",
+      "share": 4.7,
+      "letters": 35,
+      "box": [
+       1436,
+       862,
+       1885,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A done",
+      "share": 3.7,
+      "letters": 97,
+      "box": [
+       106,
+       224,
+       862,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Next Hip thrust, incline press",
+      "share": 3.2,
+      "letters": 38,
+      "box": [
+       106,
+       453,
+       669,
+       571
+      ],
+      "cut": false
+     },
+     {
+      "what": "22 sets in 40 minutes",
+      "share": 2.3,
+      "letters": 48,
+      "box": [
+       106,
+       339,
+       862,
+       402
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 2,
+      "letters": 49,
+      "box": [
+       106,
+       705,
+       831,
+       763
+      ],
+      "cut": false
+     },
+     {
+      "what": "Same weights next time, a rep more",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       106,
+       633,
+       838,
+       676
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 1.4,
+      "letters": 44,
+      "box": [
+       106,
+       945,
+       370,
+       1058
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 41
+   },
+   "plain": [],
+   "said": [
+    "Good work. Next time is hip thrust and incline press."
+   ]
+  }
+ ],
+ "trouble": []
+}
