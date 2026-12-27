@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4424431",
+    "at": "2026-12-27T16:21:12.367Z",
+    "run": "52136484720",
+    "note": "Walk a lift that comes while the phone shows its finish; Read the saved lifts again as the start screen comes back; Keep the workout with a ride saved after the page closed; +22 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "d3800ea",
     "at": "2026-12-27T16:04:35.784Z",
     "run": "52134595628",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T21:41:43.771Z",
     "run": "51851899651",
     "note": "Show every lift with the 3D lifter. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "4fe0664",
-    "at": "2026-12-25T21:28:08.199Z",
-    "run": "51850326544",
-    "note": "Swing the 3D camera to the technique in each rest. Nothing to rate: no screen or spoken line differs."
   }
 ]

@@ -1,40 +1,58 @@
 {
-  "before": "7c3511d3bafda089171164ae8b1f3c7460d3cf38",
-  "after": "4fe066449f20feed73045862d396abf220031e78",
-  "paths": 14,
+  "before": "d3800ea5c712c69c95d80e9e95b7e6ccc4c27260",
+  "after": "4424431a9a76af9ed366335d23eb261c37489f3d",
+  "paths": 48,
   "kinds": {
     "visual": true,
-    "voice": false,
+    "voice": true,
     "numbers": false,
     "other": [
       "LESSONS.md",
+      "docs/adr/0046-finish-and-keep-every-ride.md",
+      "docs/adr/0098-rides-are-broken-on-purpose.md",
       "metrics/critic.jsonl",
-      "test/strength/lifter3d-tour.test.js",
-      "tools/lifter3d/tour.html"
+      "metrics/critic/K-60.json",
+      "metrics/critic/K-60.txt",
+      "metrics/critic/K-61.json",
+      "metrics/critic/K-61.txt",
+      "metrics/critic/K-62.json",
+      "metrics/critic/K-62.txt",
+      "test/acceptance/lost-words.test.js",
+      "test/acceptance/reloaded-save.test.js",
+      "test/ship/e2e.test.js",
+      "test/strength/in3d.test.js",
+      "tools/chaos/ride/drive.js",
+      "tools/chaos/ride/finish.js",
+      "tools/chaos/ride/fixed.mjs",
+      "tools/chaos/ride/rules.mjs",
+      "tools/chaos/ride/run.mjs",
+      "tools/chaos/ride/seed.mjs",
+      "tools/e2e/lifter-phone.mjs",
+      "tools/e2e/lifts-across.mjs",
+      "tools/e2e/ride-bar.mjs",
+      "tools/e2e/run.mjs",
+      "tools/lifter3d/film.mjs",
+      "tools/lifter3d/in-app.mjs",
+      "tools/lifter3d/phone.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 60129,
-    "total": 60706
+    "voice": 1177,
+    "screens": 78812,
+    "total": 79611
   },
-  "skipped": [
-    "lift-today (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-body (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-ready (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-set (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-rest (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-feedback (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-next (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-bar (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-last (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-done (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-watch (day): page: Error: never reached: /^Set 2 of 3/.test($('label').textContent) && /row/.test($('exercise').textContent)",
-    "lift-taps (day): page: Error: never reached: /^Set 1 of 3/.test($('label').textContent)",
-    "lift-taps-rest (day): page: Error: never reached: /^Set 1 of 3/.test($('label').textContent)"
-  ],
+  "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",
@@ -112,28 +130,43 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5234,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2323
+      }
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5724,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4143,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
     },
     {
       "screen": "workout",
@@ -218,6 +251,123 @@
     },
     {
       "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-today",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-body",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-set",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-feedback",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-next",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-last",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-done",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps-rest",
       "theme": "day",
       "kept": false,
       "changed": 0,
