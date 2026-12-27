@@ -902,3 +902,8 @@ walk had tried a closed phone and a full one, never one in use. Rule: a screen t
 ## 214. A line that touched one thing too many read as a menu row (Dec 27, a fresh viewer)
 The line to the elbow in light also ran up to the clock, because the older line did. A fresh viewer took the box it made for a chosen row and the lamp at its end for a button; the one in air had no end anybody could find. Rule: a pointer joins two things
 and nothing else, and its end is a ring round the spot. And after a repair, ask again before saying what viewers think: the second two put another version first for speed.
+
+## 215. The tool gave the old answer for us (Dec 27, an audit of the lifting checks)
+A critic said the lifting page doesn't name the lift just before a set. Two rechecks found it still there, our own tool copied the first answer onto both, and the owner
+then couldn't tell which lift he was on. 52 of 83 answers on that page were for a point already answered. Rule: an answer in words holds for the release it was given for;
+the same point after that is fixed or asked once, never repeated.

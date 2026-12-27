@@ -158,3 +158,8 @@ on the same day adds no row. Breach sparks in findings.jsonl carry
 "ceil"}`; `ratchet` `{runs, margin, step}`; `layers.<id>.corrected` (judge
 afresh from then) or `.keep` (why a zero-catch layer stays); `ratchets` logs
 each tightening.
+
+## bench.jsonl
+Checks off by default for lifting (ADR 0113), read with `node tools/loop/bench.mjs`. A check: `{"id", "state": "benched" | "back" | "retired", "at": date,
+"name", "why", "run": how to run it, "sign": last sign of life}`; a later row with the same id moves it. A miss tried on them: `{"miss": generic words, "at",
+"sha": the version with the fault, "caught": ids, "how": what was run and what it said}`; an id under `caught` is back in use from then on.
