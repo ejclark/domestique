@@ -42,7 +42,7 @@ export const homeSetsScenario = {
 
       p.doing = 'setting them, signed out';
       await ride(p);
-      check(await p.evaluate(`[...document.querySelectorAll('.settings [data-only]')].some((e) => !e.hidden && /this browser only/.test(e.textContent))`), 'signed out, the numbers don’t say that nobody copies them');
+      check(await p.evaluate(`[...document.querySelectorAll('.settings [data-only]')].some((e) => !e.hidden && /this device only/.test(e.textContent))`), 'signed out, the numbers don’t say that nobody copies them');
       for (const [id, v] of [['ftp', 231], ['max-hr', 187], ['lthr', 169], ['weight', 171.5]]) await type(p, id, v);
       const boxes = await p.evaluate(BOXES);
       check(boxes === '231 187 169 171.5 lb', `the boxes read ${boxes}`);

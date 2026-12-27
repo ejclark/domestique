@@ -66,7 +66,7 @@ export function finishHtml(m) {
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
     ${m.asked.length ? `<p class="fin-asked">${esc(m.asked.join(' '))}</p>` : ''}
-    ${m.read ? '<p class="fin-only" data-only hidden>Rides are kept in this browser only. <a href="devices.html">Sign in to keep a copy</a></p>' : ''}
+    ${m.read ? '<p class="fin-only" data-only hidden>Rides are kept on this device only. <a href="devices.html">Sign in to keep a copy</a></p>' : ''}
     <div class="fin-acts">${act(m.main, 'fin-main')}
     <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
 }

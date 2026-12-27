@@ -25,7 +25,7 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 - **A page writes only the numbers it changed** (`saveCoach`): an open page wrote all of them from memory. What a page from before this wrote over them is asked about, never sent.
 - **A home emptied, or put back to an older day**, is sent the newer ones again. Each version names the one its device knew (`from`), so an old number sent first is asked about, not taken.
 - **An open question waits**: nothing of that group is sent or taken until he answers, whatever else changes.
-- **Signed out, it says so where it matters**: at the numbers, in the lifting plan's settings, and as a ride or lift ends: "in this browser only".
+- **Signed out, it says so where it matters**: at the numbers, in the lifting plan's settings, and as a ride or lift ends: "in this device only".
 - **Not sent**: keys, what is said to the coach, pain, energy and tape, why a day was missed, target bands, ride screens, sensors, dinner.
 
 ## Options weighed
