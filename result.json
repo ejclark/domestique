@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/opens.mjs",
+  "fast",
+  "9",
+  "--at",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 34
+}
