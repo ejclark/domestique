@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = fileURLToPath(new URL('../../', import.meta.url)), a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
-const root = resolve(opt('--root', HERE)), out = resolve(opt('--out', 'out')), scheme = a.includes('--day') ? 'light' : 'dark', PAGES = 'index.html,ride.html,ride.html?page=feedback,today.html,dinner.html,devices.html,strength.html';
+const root = resolve(opt('--root', HERE)), out = resolve(opt('--out', 'out')), scheme = a.includes('--day') ? 'light' : 'dark', PAGES = 'index.html,ride.html,today.html,dinner.html,devices.html,strength.html';
 const { Cdp, findChrome, launch, serve } = await import(pathToFileURL(join(root, 'tools/e2e/run.mjs')).href), { deviceOf, pictureName } = await import(pathToFileURL(join(root, 'tools/look/shots.mjs')).href);
 /** A sensor radio, so that the ride page shows its first page and not its warning. */
 const READY = `Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { getAvailability: async () => true, getDevices: async () => [], requestDevice: async () => { throw new Error('none'); }, addEventListener() {} } });`;
@@ -43,6 +43,9 @@ try {
       const bare = JSON.parse(await p.evaluate(BARE)); await p.evaluate("(() => { const s = document.createElement('style'); s.textContent = '* { color: transparent !important; text-shadow: none !important; }'; document.head.append(s); })()"); await wait(700);
       words.push(...JSON.parse(await p.evaluate(lightest(await shoot(p), bare))).map((w) => ({ at, size, ...w }))); await done(p, `${at} ${size}`);
     }
+    // the two feet that stay in sight: something has to scroll under them, and the front door's last line
+    const setup = await open('ride.html', size); await setup.evaluate("document.getElementById('setup-bike').click()"); await wait(1200); keep(`a-start.${size}.png`, await shoot(setup)); await setup.evaluate('scrollBy(0, 160)'); await wait(500); keep(`a-start-scrolled.${size}.png`, await shoot(setup)); await done(setup, `start ${size}`);
+    const door = await open('index.html', size); await door.evaluate('scrollTo(0, 1e5)'); await wait(700); keep(`a-door-foot.${size}.png`, await shoot(door)); await done(door, `door ${size}`);
     const ride = await open('ride.html', size); await ride.evaluate("document.getElementById('demo').click()"); await wait(6000); keep(`a-ride.${size}.png`, await shoot(ride)); await done(ride, `ride ${size}`);
     const set = await open('strength.html', size); await set.evaluate("document.getElementById('start').click()"); await wait(6000); keep(`a-set.${size}.png`, await shoot(set)); await done(set, `set ${size}`);
   }
