@@ -92,6 +92,8 @@ const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
 /** In place of anything about what hurts before the workout: the report can be shared, and that answer stays on the phone (hurt-ask.js). */
 const OWN = '(what hurts: kept out of the report)';
 const DIRECT = /\b(buddy|coach|domestique)\b|^(what|whats|how|hows|should|can|could|is|am|do|does|which|where|why) /;
+/** A question about how a lift is done that no note answers, with no one else to ask. */
+const NO_NOTE = "I don't have a checked answer to that. I kept your question.";
 
 export class Buddy {
   /**
@@ -105,11 +107,12 @@ export class Buddy {
    *   guide: the guidelines a lift is still taught (teach.js), in place of its usual cues, or null
    *   lastTime: the same set last time, or null (last-time.js)
    *   handsUp: a set just over left the weights up over them (put-down.js); tellHurt: that a word stops a set when it hurts, '' when they know
+   *   technique: { asks, answer }: a question about how a lift is done, answered from the app's own notes (ask-lift.js), or null; turned: is the 3D lifter turned from his own side now (look-round.js)
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', check = null }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, leave, counting, guide, lastTime, handsUp, tellHurt, check });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', technique = null, turned = () => false, check = null }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, leave, counting, guide, lastTime, handsUp, tellHurt, technique, turned, check });
     this.hurtLine = ''; // said once, in front of the first lift
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
@@ -788,6 +791,13 @@ export class Buddy {
     if (!named && isPrivate(mine)) { // nor kept: the record leaves with a tap
       if (!this.room) this.reply(PRIVATE_LINE);
       return this.log.add('heard', { act: 'private' });
+    }
+    const told = this.session.phase !== 'set' && !this.turn && this.technique?.asks(mine) ? this.technique.answer(mine) ?? (this.getKey() ? null : NO_NOTE) : null; // the rest is when he asks
+    if (told) {
+      this.wordsAt = -Infinity;
+      if (over) this.cutOff();
+      keep('technique', { note: told === NO_NOTE ? 'none' : 'found' });
+      return this.reply(told);
     }
     if (this.session.phase === 'set' && !this.turn && wordsIn(mine) < TALK_WORDS && !DIRECT.test(normal(mine))) {
       this.aside = [...this.aside, mine].slice(-6);

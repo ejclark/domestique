@@ -4,7 +4,7 @@
  * upright and a phone on its side. The walk (walk.mjs) lives through 14 minutes in order; this opens the doors it never does:
  * the week, the finish, what hurts, behind, paused, a workout left open, progress and the tape. No tokens, about a minute.
  *
- *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv] [--walk name,name] [--only words]
+ *   node tools/critic/states.mjs --out <dir> [--root <checkout>] [--size laptop|phone|side|tv|4k] [--walk name,name] [--only words]
  *
  * Leaves <size>/<state>.png, <state>.long.png where the page is longer than the window, and states.json: for each picture the
  * moment in a person's words, the words on the screen, how much room each part takes, and any fault plain code can see.
@@ -26,7 +26,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const KEY = 'domestique:strength:v2';
 const phone = (width, height) => ({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, width, height, deviceScaleFactor: 2 } });
 const desk = (width, height) => ({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, width, height, deviceScaleFactor: 1 } });
-export const SIZES = { laptop: desk(1512, 860), tv: desk(1920, 1080), phone: phone(412, PAGE_HEIGHT), side: phone(780, 328) };
+export const SIZES = { laptop: desk(1512, 860), tv: desk(1920, 1080), '4k': { ...desk(1920, 1080), metrics: { ...desk(1920, 1080).metrics, deviceScaleFactor: 2 } }, phone: phone(412, PAGE_HEIGHT), side: phone(780, 328) };
 
 /** Made-up days: somebody's first Monday, and a Thursday five weeks in. */
 const FIRST = Date.UTC(2027, 0, 4, 15);

@@ -33,7 +33,9 @@ import { filmRounds } from './rounds-film.js';
 import { AVOID_AT, partFilm, partsOf } from './part-film.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
-import { lightNow } from './in3d.js';
+import { lightNow, turnView, dragView, zoomView, viewNow, canTurn } from './in3d.js';
+import { drawsNow, wireLook } from './look-round.js';
+import { Asker } from './ask-lift.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -80,6 +82,7 @@ import { framed, standsTall } from './frame.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, backLine, wasHere, isHere } from './open-lift.js';
 import { ringOn, noRing } from './cue-tag.js';
+import { wirePosition } from './position-ui.js';
 import { backTo, tried } from './step-back.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
@@ -94,6 +97,8 @@ import { CATALOG } from '../part-catalog.js';
 import { setupUpdateNote } from '../update-note.js';
 import { phone, records } from '../saved.js';
 
+/** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
+const asker = new Asker();
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
   const n = Object.assign(document.createElement(tag), props);
@@ -242,6 +247,7 @@ function drawPick() {
   drawDay();
   drawStrip(vm.strip);
   drawNote();
+  asker.prepare(vm.workout.items.map((it) => it.ex));
   prepare3d(vm.workout.items.map((it) => it.ex)); // the 3D lifter, when he is switched on: ready before the workout, or not at all
   drawWeek(vm.weekScreen, (id) => { store.setPrefs({ pick: id }); drawPick(); weekSheet.close({ up: true }); });
   $('gear-row').hidden = !vm.gear.first;
@@ -762,6 +768,7 @@ function teachDo(what) {
   if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
   if (['options', 'fixset', 'fixed'].includes(what)) return restOpen(what);
   if (PART_OF[what] !== undefined) return partGo(PART_OF[what]);
+  if (what.startsWith('view:')) return lookFrom(what.slice(5));
   if (what !== 'show') {
     if (what !== 'known' && !teaching()) return false;
     taughtOf(step.ex).hid = what;
@@ -865,6 +872,7 @@ function begin(demo, picked = null, open = null, rest = null) {
       if (!hurt.open) startAlone(go);
     }
   }
+  asker.prepare(run.session.steps.map((x) => x.ex));
   prepare3d(run.session.steps.map((x) => x.ex));
   isHere(!demo);
   readPast(run);
@@ -984,6 +992,8 @@ function swapDo() {
 
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
+  technique: { asks: (text) => asker.asks(text), answer: (text) => { const s = run?.session; return s ? asker.answer(text, [s.phase === 'rest' ? s.next?.ex : s.step?.ex, s.step?.ex].filter(Boolean))?.say ?? null : null; } },
+  turned: () => Boolean(viewNow()),
   count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, counting,
   /** "Back" with nothing to undo: out to today's page, and the workout goes on. */
   leave: () => { leave(); return true; },
@@ -1090,6 +1100,20 @@ function drawWireNow(v, seen) {
   wire.draw({ moment: film.moment(t), tec: rest && $('live').dataset.held !== 'true' ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
 }
 
+/** When he last turned the lifter: in a set the chalk beside him comes back for a moment. */
+let turnedAt = -Infinity;
+/** Another side of the lifter, by a word or a button. "Back" with nothing turned is about something else. @returns {boolean} */
+function lookFrom(name) {
+  if (name === 'back' && !viewNow()) return false;
+  if (!turnView(name === 'back' ? 'home' : name)) return false;
+  turnedAt = Date.now();
+  draw();
+  return true;
+}
+const byHand = (move) => (by) => { turnedAt = Date.now(); return move(by); };
+const allRound = wireLook({ stage: $('stage'), fig: $('demo-fig'), turn: (name) => { if (run?.free) touchedAt = Date.now(); return lookFrom(name); }, drag: byHand(dragView), zoom: byHand(zoomView), now: viewNow, can: () => Boolean(run) && canTurn(),
+  after: () => { if (run?.free) touchedAt = null; draw(); } }); // the hand was for him: the buttons it brought out go again
+
 const PART_OF = { step1: 0, step2: 1, step3: 2, avoid: 'avoid', that: 'again' };
 const parted = new Map();
 /** The lines of a lift's list, and what to avoid in it (part-film.js), worked out once with the 3D lifter and once without. */
@@ -1104,6 +1128,7 @@ function partGo(which) {
   const n = which === 'avoid' ? AVOID_AT : which === 'again' ? run.film?.last ?? 0 : which, { steps } = linesOf(step.ex);
   if (!(n >= 0 && (n < steps.length || n === AVOID_AT))) return false;
   run.look = null;
+  turnView('home'); // the step has a view of its own
   draw(); // the film that is on, if there is none yet
   const room = v.phase === 'rest' && !(run.buddy && buddy.view()?.gate && buddy.view()?.waiting) ? leftNow() : Infinity, was = run.film;
   if (!was) return false;
@@ -1235,7 +1260,8 @@ function draw() {
   drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c)); // the last thing the rest showed
   const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : setAsk ? `${setAsk}\nSet done` : 'Set done'; // asked out loud, and answered here
-  const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
+  const c3 = run.count && !run.count.isOff && !run.count.own ? run.count.view(Date.now()) : null, draws = !run.demo && drawsNow({ phase: v.phase, reps: c3 && c3.state !== 'finished' ? c3.reps ?? 0 : null, turnedAt, now: Date.now() });
+  const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)), draws });
   const figure = (id) => { // the figure, doing what the count says
     $('stage').hidden = !id;
     const move = id && moveFor(id);
@@ -1336,7 +1362,7 @@ function draw() {
     drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
-    const said = b?.answer ?? '';
+    const said = asker.short(b?.answer ?? '');
     $('talk').hidden = !said;
     $('talk-said').textContent = said;
     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
@@ -1484,6 +1510,7 @@ function drawHands(v, question) {
   $('live').dataset.hands = free ? 'free' : 'on';
   $('live').dataset.buttons = String(buttons);
   if (now - listAt >= LIST_MS || question || run.open === run.session.i) listAt = 0; // a question to answer goes first
+  allRound.draw({ buttons: buttons || run.demo, hears: !run.demo && buddy.hears() });
   const says = canSay({ phase: v.phase, counting: Boolean(run.count && !run.count.isOff && !run.count.own), canFix: canFix(v) });
   const first = !listAt && v.phase === 'ready' && !question && run.buddy && buddy.hears(); // before the first set the four words stand there by themselves
   drawCanSay($('can-say'), listAt ? says : first ? says.filter(Array.isArray) : [], Boolean(first));
@@ -1743,7 +1770,7 @@ function voiceNote(h) {
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel', 'position'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); else awaySince ||= Date.now(); });
@@ -1760,6 +1787,7 @@ wireLeft();
 wireLive();
 wireLiftCtl();
 wireTechnique();
+wirePosition();
 wireGear({ canOpen, onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });
 const linked = dayFromQuery(globalThis.location?.search, store.data.days);
 if (linked) {

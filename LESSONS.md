@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found, still; know a line's job; live instruction first, one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 209, 210]
+- Marks answer in words, found, still; know a line's job; live instruction first, one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 209]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -58,13 +58,13 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
+- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151, 211]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
+- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 210]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
@@ -880,9 +880,13 @@ A tap by mistake had its own small undo in one state and none in the others. Rul
 ## 208. Two saves under one id would have lost half a workout (Dec 27, before it was built)
 A plan joined a workout's second go into the first one's saved row. The copy online keeps the newest of an id and never merges, so a second device whose copy was late wiped a whole go; a fresh critic ran it and showed it. Rule: what two devices can both write gets a row each and a pointer to its first; joining is done by whoever reads. Later the same day a second reader found eight more: each reader of the old shape (list, rows, older version, page closed halfway) needed the pointer, and four of them lost it. Grep every reader before the first push, not after.
 
-## 209. The green patches came off the 3D lifter and stayed on the flat one (Dec 27, seen in our own hand-over picture)
+## 209. Three pictures side by side read as one story (Dec 27, he read it so)
+A picture for him showed two stops of one day and, third, a Sunday with three lifts moved to Monday, all of them faded. He counted on five done by then and took the third for a mistake; "Not now, next is Day B" left him unsure whether it skips ahead. Rule: pictures in a row are one story in order, and the odd case stands apart with its name; a button says what it does here, never what comes after it.
+
+## 210. The green patches came off the 3D lifter and stayed on the flat one (Dec 27, seen in our own hand-over picture)
 "No color on a working muscle" was applied to the 3D body and its check draws that body only. The flat figure, which stands in while 3D loads, kept its green; tests even
 demanded it, and the picture handed over showed it. Rule: a rule about the lifter goes to every way he is drawn (3D, flat, from the feet), and a test that demands the old look is part of the old look.
 
-## 210. Three pictures side by side read as one story (Dec 27, he read it so)
-A picture for him showed two stops of one day and, third, a Sunday with three lifts moved to Monday, all of them faded. He counted on five done by then and took the third for a mistake; "Not now, next is Day B" left him unsure whether it skips ahead. Rule: pictures in a row are one story in order, and the odd case stands apart with its name; a button says what it does here, never what comes after it.
+## 211. We asked him to choose between two pages that looked the same (Dec 27, Eric: "I don't see the difference")
+A was today's split of the finish page and B gave the lifts three fifths; the room went into gaps, the pictures stayed the same size, and we knew where to look. Rule: before a comparison goes
+to him, a fresh viewer gets both for five seconds and says what is different. If they can't, there is nothing to choose; and room that is won goes to the thing that matters, not to the space round it.

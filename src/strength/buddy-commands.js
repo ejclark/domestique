@@ -34,6 +34,7 @@ export const commands = {
 
   /** "Back": the last thing undone, whatever it was. "I wasn't done" goes on back to that set. @param {'back'|'undo'} [type] */
   back(type = 'back') {
+    if (type === 'back' && this.teach('view:back')) return true; // he had turned the lifter: that goes back first, not the set
     const s = this.session;
     const t = this.now();
     if (type === 'undo' && (s.phase === 'set' || !s.log.length)) return false;
@@ -154,6 +155,8 @@ export const commands = {
       case 'slower':
       case 'faster':
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
+      case 'view': // the picture is the answer
+        return this.teach(`view:${cmd.view}`);
       case 'show':
       case 'step1':
       case 'step2':

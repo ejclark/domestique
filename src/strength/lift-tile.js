@@ -6,7 +6,7 @@
  */
 import { moveFor } from './technique.js';
 import { loadSvg } from './load-ui.js';
-import { stillPic } from './stills.js';
+import { nearPic, stillPic } from './stills.js';
 
 const el = (tag, className, ...kids) => {
   const n = Object.assign(document.createElement(tag), { className });
@@ -23,10 +23,10 @@ const button = (className, label, onTap, ...kids) => {
 
 /** The same lift with other equipment, for a day that has both: only then does the name say which. */
 const TWINS = {
-  rdl: 'Dumbbell RDL', 'ez-rdl': 'EZ-bar RDL', 'db-hip-thrust': 'Dumbbell hip thrust', 'ez-hip-thrust': 'EZ-bar hip thrust',
-  'rfe-split-squat': 'Split squat, foot up', 'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
+  rdl: 'Dumbbell RDL', 'ez-rdl': 'EZ-bar RDL', 'db-hip-thrust': 'Dumbbell thrust', 'ez-hip-thrust': 'EZ-bar hip thrust',
+  'rfe-split-squat': 'Bulgarian squat', 'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
 };
-/** Two names that would stand on three lines beside their picture. */
+/** Two names that were too long for a tile. */
 const SHORTER = { 'cs-row': 'Supported row', 'ez-ohp': 'Overhead press' };
 const plainest = (l) => SHORTER[l.id] ?? (moveFor(l.id)?.short ?? l.name.replace(/ \(.*\)$/, '')).replace(/^Dumbbell (.)/, (_, c) => c.toUpperCase());
 /** What a lift is called on its tile: the name the workout's own screens use. The gear is in the drawing beside it. @param {{id: string, name: string}} l @param {{id: string, name: string}[]} [day] all of the day's */
@@ -48,11 +48,11 @@ const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.in
  *   dose: "3 × 10"; brief: a word or two, nothing longer; up: that is good news; said: all of it in words, for a screen reader
  * @param {object} kit
  * @param {{day?: object[], onTap?: (tile: HTMLElement) => void, aim?: {open: boolean, toggle: () => void, up: () => void, down: () => void}|null}} [o]
- *   day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
+ *   near: the picture stands large (stills.js nearPic); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
  */
-export function liftTile(l, kit, { day, onTap = null, aim = null } = {}) {
+export function liftTile(l, kit, { day, onTap = null, aim = null, near = false } = {}) {
   const move = moveFor(l.id), pic = el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
-  if (move) pic.innerHTML = stillPic(move);
+  if (move) pic.innerHTML = near ? nearPic(move) : stillPic(move);
   const said = `${l.tag ? `${l.tag} ` : ''}${l.name}${l.said ? `: ${l.said}` : ''}`;
   const drawn = () => {
     if (l.load.load === 'body') return el('span', 'st-tile-load', 'no weight');

@@ -158,7 +158,7 @@ test('the Don\'t card names the fault in its title, says the fix in a few words,
   assert.ok(MOVES['db-bench'].cards.mistake.behind, 'the bench Don\'t ghosts the right spot behind the wrong path');
 });
 
-// The owner's rule for every figure, the flat one too: no color on a working muscle, ever, one even tone (LESSONS 198, 209).
+// The owner's rule for every figure, the flat one too: no color on a working muscle, ever, one even tone (LESSONS 198, 210).
 test('nothing colors a working muscle: at work he is the same figure as at rest', () => {
   const PLAIN = ['body', 'far', 'bg', 'ghost', 'kit', 'panel', 'rule', 'none', 'mood', 'ink', 'sub', 'text']; // him, his clothes, his gear and the room
   const speck = (p) => p.k === 'line' || p.k === 'text' || p.k === 'arrow' || (p.k === 'circle' && p.r <= 3); // where to go and how far: thin marks beside him, too small to be a patch

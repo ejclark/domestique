@@ -165,7 +165,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   }
   assert.ok(cardOf(m, 'setup').cues.some((q) => /opposite hand/.test(q.word)), 'the dumbbell in the hand opposite the standing leg');
   for (const c of cardsOf(m)) assert.doesNotMatch(`${m.setup} ${m.finish} ${cardOf(m, c).say ?? ''} ${(cardOf(m, c).cues ?? []).map((q) => q.word).join(' ')}`, /front (leg|heel|knee)/i, `${c}: says standing leg, never front leg`);
-  assert.match(m.perSide, /^All reps standing on your right foot\. Then put both feet down, pass it/);
+  assert.match(m.perSide, /^All reps standing on your left foot\. Then put both feet down, pass it/);
   // r5: the kickstand toe just behind the standing heel (not lunge-far), sides named, the hand-over standing tall
   for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
     const j = joints(m.cards[c].pose);
@@ -173,7 +173,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     assert.ok(j.near.heel[0] - j.far.toe[0] > 0 && j.near.heel[0] - j.far.toe[0] < 10, `${c}: back toes just behind the standing heel (${(j.near.heel[0] - j.far.toe[0]).toFixed(1)})`);
     assert.ok(j.far.toe[1] > FLOOR - 5, `${c}: back toes on the floor`);
   }
-  assert.match(m.setup, /^The reps start on your right foot, dumbbell in the left hand/); // r8: leads Get in 1, so a preview
+  assert.match(m.setup, /^The reps start on your left foot, dumbbell in the right hand/); // r8: leads Get in 1, so a preview
   assert.match(m.finish, /^Both feet down, pass it to the other hand\./);
   assert.match(m.setup, /Back toes by your standing heel, as a kickstand only\./);
   assert.ok(!scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'no foot-up version on the way out');
