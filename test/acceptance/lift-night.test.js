@@ -222,7 +222,7 @@ test('Q: Back after ten minutes, it says "Say ready". Does the next set of the s
   const tick = g.b.tick.bind(g.b);
   g.b.tick = () => {}; // as on the page: the workout's clock first, then the coach
   for (let k = 0; k < 4 * 180; k += 1) { await g.wait(0.25); tick(); }
-  assert.match(g.all(), /Rest 30\. .*Say ready\.$/m);
+  assert.match(g.all(), /One-arm row next\. .*Say ready\.$/m);
   assert.equal(g.session.phase, 'rest', 'for as long as it takes');
   g.b.tick = tick;
   await g.say('ready');
