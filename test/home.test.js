@@ -361,16 +361,16 @@ test('"Where do I sign in?" At the top of the front door, in those words, and it
 test('"Am I signed in, and is it copied?" The same place says so in words, never with an email', () => {
   const min = 60_000;
   const at = (ago, did, since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
-  assert.deepEqual(at(null), { state: 'going', title: 'You', note: 'Syncing…' });
-  assert.deepEqual(at(4 * min), { state: 'copied', title: 'You', note: 'Synced 4 min ago' });
+  assert.deepEqual(at(null), { state: 'going', title: 'Signed in', note: 'Syncing…' });
+  assert.deepEqual(at(4 * min), { state: 'copied', title: 'Signed in', note: 'Synced 4 min ago' });
   assert.deepEqual(at(10 * min).state, 'copied');
   assert.deepEqual(at(10 * min + 1).state, 'going', 'an old answer isn’t ticked before it is asked again');
   assert.equal(at(3 * 60 * min).note, 'Synced 3 h ago');
-  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'You', note: 'Will sync later' }, did);
+  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'Signed in', note: 'Will sync later' }, did);
   assert.equal(at(1, 'all').state, 'copied');
   assert.deepEqual(at(1 * min, 'later', 2 * min).state, 'copied', 'another tab’s copy since then counts');
   assert.equal(at(null, 'later').note, 'Will sync later');
-  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'You', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
+  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'Signed in', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
   assert.doesNotMatch(wayHtml(at(0)), /@|rider/);
 });
 
@@ -429,6 +429,17 @@ test('"Am I signed in?" First thing on the page; a copy that worked needs no but
   assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
 });
 
+/** Eric, Dec 26: "It gives the illusion that I'm already signed in". Google's button showed his name while he wasn't. */
+test('"Am I signed in here?" Signed out, the page says no and that nothing is copied, before Google’s button, which names nobody', () => {
+  const html = page({ me: null });
+  assert.ok(html.indexOf('You’re not signed in') < html.indexOf('Nothing is being copied') && html.indexOf('Nothing is being copied') < html.indexOf('dv-google'));
+  assert.doesNotMatch(html, /You’re signed in/);
+  assert.match(html, /data-in="out"/);
+  assert.match(page(), /data-in="in"/);
+  const src = readFileSync(new URL('../src/home/page.js', import.meta.url), 'utf8');
+  assert.ok(Number(/PLAIN_PX = (\d+)/.exec(src)[1]) < 200 && /renderButton\([^)]*width: PLAIN_PX/.test(src), 'from 200 px up Google writes a name and an address on it');
+});
+
 test('"Can a ride stay on this phone only?" One switch, said where it shows; signed out has none', () => {
   assert.match(page(), /role="switch" data-do="auto" checked/);
   const off = page({ off: true });
@@ -438,8 +449,10 @@ test('"Can a ride stay on this phone only?" One switch, said where it shows; sig
   assert.doesNotMatch(page({ me: null }), /role="switch"/);
 });
 
-test('a device that was signed out says that at the door, not "By invite" as to a stranger', () => {
-  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Signed out');
+test('a device that was signed out says what that means at the door, not "By invite" as to a stranger', () => {
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Nothing is copied');
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { some: true }).note, 'Nothing is copied', 'nor to someone whose rides are only here');
+  assert.equal(homeWay({ home: HOME, door: 'd' }, null, {}, null, T, { some: true }).note, 'See lifts on your phone', 'the laptop says what signing in is for, before and after its lifts are counted');
   assert.equal(homeWay({ home: HOME }, null, {}, null, T).note, 'By invite');
 });
 

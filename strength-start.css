@@ -74,3 +74,19 @@
     .st-day-week li[data-on="false"] b { color: var(--muted); font-weight: 500; }
   }
 }
+
+/* The way to sign in (src/home/follow.js) stands beside the app's name, on the same screen as Start: who comes back from signing in finds both
+   (the owner, Dec 26). With something else up there, a new version or a way back, it is at the page's foot as on the other screens */
+body.st-lift:has(> #update-note[hidden]):has(#pick:not([hidden], [data-more="true"], [data-open="true"])):not(:has(#pick > .fr-bar a:not(.fr-home))) {
+  @media (orientation: portrait) and (max-width: 599px) {
+    position: relative;
+    & > p[data-home] { position: absolute; top: 8px; right: 16px; z-index: 5; width: auto; margin: 0; }
+    & > p[data-home] a { padding-block: 3px; }
+  }
+  @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
+    & > p[data-home] { position: fixed; top: 14px; left: 140px; z-index: 5; width: auto; margin: 0; }
+    & > p[data-home] a { min-height: 40px; padding: 2px 9px; gap: 6px; }
+    & > p[data-home] svg { width: 20px; }
+    & > p[data-home] a[data-state="out"] svg { display: none; }
+  }
+}
