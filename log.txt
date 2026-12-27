@@ -1,0 +1,4 @@
+the quiet button {"shown":true,"inView":true,"doneInView":true,"fromDone":522,"over":[],"box":{"x":32.125,"y":70.6875,"r":343.109375,"b":134.953125}}
+/home/runner/work/domestique/domestique/out/finish-day60-laptop.png {"tall":896,"high":789,"on":740.78125,"wide":-15}
+(node:2635) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
