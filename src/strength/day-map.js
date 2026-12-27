@@ -1,34 +1,16 @@
 /**
- * What a workout works, for the start screen: the lifter from the front and from behind with every muscle lit by its
- * sets, the lifts in order (each with its muscle, its bench and its weight on its own row), and the next seven days, today
- * first. Pure: a workout in, a view out. The body is the 3D lifter's own.
- *
- * On the body a set counts whole for a muscle the lift trains and half for one that helps (program.js weeklySets), so the light says
- * how many sets, not how hard. Only areas a row names are lit, so body and list agree. Light, not color: what the day works stands in
- * the lamp and the rest of him a step back, as in a set (../lifter3d/lifter.js LAMP). A red wash read as sunburn, and six lit islands as a face.
+ * What a workout works, for the start screen: the lifter from the front and from behind, the lifts in order (each with its muscle, its
+ * bench and its weight on its own row), and the next seven days, today first. Pure: a workout in, a view out. The body is the 3D lifter's own.
  */
 import { benchFor } from './bench-set.js';
 import { EXERCISES } from './library.js';
-import { DAYS, SPLITS, nextDay, weeklySets } from './program.js';
+import { DAYS, SPLITS, nextDay } from './program.js';
 import { moveFor } from './technique.js';
 import { WEEKDAYS, dayAt, dowOf, keepsDays, planWeek } from './week-plan.js';
 import { BANDS } from './library.js';
 
 /** Muscles as the areas anyone names. */
 const AREAS = { Chest: ['chest'], Back: ['back'], Shoulders: ['shoulders', 'rear-delts'], Arms: ['biceps', 'triceps'], Core: ['core'], Legs: ['quads', 'hamstrings', 'glutes', 'calves'] };
-
-/** The pictures of the lifter's own body, a layer a muscle (day-body/README.md). */
-const LAYERS = {
-  front: { shoulders: 'shoulders', chest: 'chest', biceps: 'biceps', core: 'core', quads: 'quads' },
-  back: { back: 'back', 'rear-delts': 'rear-delts', shoulders: 'shoulders', triceps: 'triceps', glutes: 'glutes', hamstrings: 'hamstrings', calves: 'calves' },
-};
-
-/** Sets by muscle in one workout, and how deep each is shaded: 0 to 1 against the day's most. */
-export function shadesOf(workout) {
-  const sets = weeklySets([workout]);
-  const most = Math.max(1, ...Object.values(sets));
-  return Object.fromEntries(Object.entries(sets).map(([m, n]) => [m, n / most]));
-}
 
 /** The area a lift is there for: its first muscle's. */
 const areaOf = (ex) => Object.keys(AREAS).find((a) => AREAS[a].includes(EXERCISES[ex].muscles[0]));
@@ -40,13 +22,11 @@ export function areasOf(workout) {
   return all.map((a) => ({ ...a, of: a.sets / all[0].sets }));
 }
 
-/** The lifter from the front and from behind, today's muscles lit, as HTML. */
+/** The lifter from the front and from behind, as HTML: one skin, no muscle colored or lit (ADR 0096). What the day works is in the words beside him, and here for a screen reader. */
 export function dayBodyHtml(workout) {
-  const listed = areasOf(workout).flatMap((a) => AREAS[a.name]);
-  const deep = Object.fromEntries(Object.entries(shadesOf(workout)).filter(([m]) => listed.includes(m))); // lit and listed are the same: a muscle that only helps, with no line of its own, stays dark
   const at = (f) => new URL(`./day-body/${f}.webp`, import.meta.url).href;
   const words = `Works ${areasOf(workout).map((a) => a.name.toLowerCase()).join(', ')}, most first.`;
-  const side = (view) => `<span class="st-day-fig"><img src="${at(view)}" alt="" width="536" height="1155"><i class="st-day-head" style="--lit:url(${at(view)})"></i>${Object.entries(LAYERS[view]).filter(([m]) => deep[m] > 0).map(([m, f]) => `<i data-m="${m}" style="--deep:${deep[m].toFixed(2)};--lit:url(${at(view)});--mask:url(${at(`${view}-${f}`)})"></i>`).join('')}</span>`;
+  const side = (view) => `<span class="st-day-fig"><img src="${at(view)}" alt="" width="536" height="1155"></span>`;
   return `<div class="st-day-body" role="img" aria-label="${words}">${side('front')}${side('back')}</div>`;
 }
 

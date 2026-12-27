@@ -2,9 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { areasOf, benchIcon, dayBodyHtml, liftRowsOf, sevenDays, shadesOf } from '../../src/strength/day-map.js';
-import { DAYS, EASY, SPLITS, weeklySets } from '../../src/strength/program.js';
-import { EXERCISES } from '../../src/strength/library.js';
+import { areasOf, benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from '../../src/strength/day-map.js';
+import { DAYS, EASY, SPLITS } from '../../src/strength/program.js';
 import { pickLine } from '../../src/strength/buddy-ui.js';
 
 const easy = DAYS[EASY];
@@ -19,41 +18,14 @@ test('Q: "What gets worked today?" The areas in sets, most first, and they add u
   for (const day of Object.values(DAYS)) assert.equal(areasOf(day).reduce((t, a) => t + a.sets, 0), day.items.reduce((t, it) => t + it.sets, 0), `${day.name}: no set twice`);
 });
 
-test('Q: "Where on me?" Every muscle of an area on the list is lit, deeper with more sets, and what has no name on the list stays dark', () => {
+test('Q: "Why is he two colors?" The start screen shows one man in one skin: two plain pictures, nothing laid over him', () => {
   for (const day of Object.values(DAYS)) {
-    const html = dayBodyHtml(day);
-    const lit = new Set([...html.matchAll(/data-m="([\w-]+)"/g)].map((m) => m[1]));
-    const named = new Set(liftRowsOf(day).map((r) => r.area));
-    const area = (m) => ({ chest: 'chest', back: 'back', core: 'core', biceps: 'arms', triceps: 'arms', shoulders: 'shoulders', 'rear-delts': 'shoulders' }[m] ?? 'legs');
-    assert.deepEqual([...lit].sort(), Object.keys(weeklySets([day])).filter((m) => named.has(area(m))).sort(), day.name);
-    assert.deepEqual([...new Set([...lit].map(area))].sort(), [...named].sort(), `${day.name}: every name on the list has its light`);
+    const html = dayBodyHtml(day), files = [...html.matchAll(/file:\/\/[^")]+\.webp/g)].map((m) => new URL(m[0]));
+    assert.equal(files.length, 2, day.name); for (const f of files) assert.ok(existsSync(f), f.pathname);
+    assert.doesNotMatch(html, /<i[ >]|style=|mask|data-m/, `${day.name}: nothing colors or lights a muscle`);
+    for (const a of areasOf(day)) assert.ok(html.includes(a.name.toLowerCase()), `${day.name}: ${a.name} is said in words`);
   }
-  const deep = shadesOf(easy);
-  assert.equal(deep.chest, 1);
-  assert.ok(deep.chest > deep.quads && deep.quads > deep.back && deep.back > deep['rear-delts'], 'one step deeper each');
-});
-
-test('Q: "Is he sunburned?" No color on his skin, only light: the muscle is his own picture, brighter, and his face stays lit', () => {
-  const css = readFileSync(new URL('../../strength-start.css', import.meta.url), 'utf8'), rule = (of) => new RegExp(`\\.st-day-fig ${of} \\{([^}]*)\\}`).exec(css)[1];
-  assert.match(rule('i'), /background: var\(--lit\)/); assert.doesNotMatch(rule('i'), /#[0-9a-f]{3,6}|rgb|background-color|--work/);
-  assert.ok(+/brightness\(([\d.]+)\)/.exec(rule('img'))[1] < 0.75 && +/brightness\(([\d.]+)\)/.exec(rule('i'))[1] >= 1, 'what works is the brighter one');
-  for (const side of dayBodyHtml(easy).split('</span>').slice(0, 2)) {
-    const own = /img src="([^"]+)"/.exec(side)[1], lit = [...side.matchAll(/--lit:url\(([^)]+)\)/g)].map((m) => m[1]);
-    assert.ok(lit.length > 1 && lit.every((u) => u === own), 'the light shows the very picture under it'); assert.match(side, /class="st-day-head"/);
-  }
-});
-
-test('a mask lies on the picture dot for dot', () => {
-  const wide = (f) => { const b = readFileSync(new URL(`../../src/strength/day-body/${f}.webp`, import.meta.url)); assert.equal(b.toString('latin1', 12, 16), 'VP8X', f); return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; };
-  const files = readdirSync(new URL('../../src/strength/day-body/', import.meta.url)).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)); assert.equal(files.length, 14);
-  for (const f of files) assert.deepEqual(wide(f), [536, 1155], f); assert.match(dayBodyHtml(easy), /width="536" height="1155"/);
-});
-
-test('the body has a picture for every muscle in the library, and each is there', () => {
-  const all = { items: Object.values(EXERCISES).map((e) => ({ ex: e.id, sets: 1 })) };
-  const files = [...new Set([...dayBodyHtml(all).matchAll(/file:\/\/[^")]+\.webp/g)].map((m) => m[0]))].map((u) => new URL(u));
-  assert.equal(files.length, 14);
-  for (const f of files) assert.ok(existsSync(f), f.pathname);
+  const css = readFileSync(new URL('../../strength-start.css', import.meta.url), 'utf8'); assert.doesNotMatch(css, /\.st-day-fig[^{]*\{[^}]*(filter|brightness|opacity|mask|blend)/);
 });
 
 test('Q: "What do I do, and what do I get out?" Every lift on its own row: short name, muscle, sets, weight, and the bench as it stands', () => {

@@ -46,6 +46,21 @@ export function makeFloor({ floor, under, shade = 0.62 }, { fine = true } = {}) 
 }
 
 /** The lamps, and what the steel reflects. Answers { key, all, reflect, front }. */
+/**
+ * How much light falls on skin that faces the camera, for a camera in direction d (a unit line from him to it). The lamp hangs over him, so
+ * seen from above he was a much paler man than from the side; stage.js dims or lifts the lamps by this, and his skin keeps one tone.
+ */
+export function onSkin(look, d) {
+  const bright = (c) => 0.2126 * ((c >> 16) & 255) / 255 + 0.7152 * ((c >> 8) & 255) / 255 + 0.0722 * (c & 255) / 255, len = Math.hypot(...d) || 1, u = d.map((v) => v / len);
+  // a body is round: the side to the camera and what is turned half away from it, up, down, left and right
+  const side = Math.hypot(u[0], u[2]) > 0.05 ? [u[2] / Math.hypot(u[0], u[2]), 0, -u[0] / Math.hypot(u[0], u[2])] : [1, 0, 0], high = [u[1] * side[2] - u[2] * side[1], u[2] * side[0] - u[0] * side[2], u[0] * side[1] - u[1] * side[0]], half = Math.SQRT1_2;
+  const faces = [u, u, ...[[high, 1], [high, -1], [side, 1], [side, -1]].map(([v, s]) => u.map((x, i) => (x + s * v[i]) * half))];
+  const one = (n) => [look.key, ...look.rims].reduce((sum, { color, power, at }) => { const l = Math.hypot(...at); return sum + power * bright(color) * Math.max((n[0] * at[0] + n[1] * at[1] + n[2] * at[2]) / l, 0); }, 0)
+    + look.sky.power * (bright(look.sky.below) + (bright(look.sky.above) - bright(look.sky.below)) * (0.5 + 0.5 * n[1])) + (look.front ?? 0) * Math.max(n[0] * u[0] + n[1] * u[1] + n[2] * u[2], 0);
+  return faces.reduce((sum, n) => sum + one(n), 0) / faces.length;
+}
+/** The view every other is matched to: a man standing, seen from his front, a little to the side. */
+export const PLAINLY = [-0.905, 0.052, 0.422];
 export function makeLights(renderer, scene, look, { shadow = 2048 } = {}) {
   const lamp = ({ color, power, at }) => { const l = new T.DirectionalLight(color, power); l.position.set(...at); scene.add(l); return l; };
   const key = lamp(look.key); key.target.position.set(0.1, 0.4, 0); scene.add(key.target); key.castShadow = shadow > 0; key.shadow.mapSize.set(shadow || 1, shadow || 1); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.03; key.shadow.radius = 5; key.shadow.intensity = 0.62; // a shadow on him is a shade, never a hole

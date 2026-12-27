@@ -799,6 +799,6 @@ break with what the app itself wrote down; mend a wrong rule by what it should h
 Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
 at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
 
-## 188. "He looks like he's sunburned" (Dec 26, Eric on the start screen)
-Muscles washed in red on skin read as sore, and the back's six patches as a face with a moustache. Critics had read that screen for its words and its order; nobody was asked what the man himself looks like. A flat gray
-man with any color on him failed too: tan lines, a bra, armor. What held: his own skin, with more light where it works. Rule: a figure is shown once to someone who is asked only "what does this remind you of?", before anyone is told what it means. Second round: more light did not show the row's back, because the camera saw only its edge; look for what hides a thing before making it louder.
+## 188. "He looks like he's sunburned", then two skin colors (Dec 26 and 27, Eric on the lifter)
+Muscles washed in red read as sore, and the back's patches as a face. The next version lit the muscle and darkened the rest of him: worse, two skin colors on one man. Four fresh viewers in a row had said it ("a paler man", "two different
+skins") and each time only "did they find the muscle?" was counted. Rule: a figure is first asked what a stranger could take it for, and an answer about skin, race, injury or body stops the version, however well it does its job. A person's skin is never a gauge.

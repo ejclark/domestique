@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
-import { FOLD, TONE, effort, shortness } from '../../src/lifter3d/effort.js';
+import { FOLD, effort, shortness } from '../../src/lifter3d/effort.js';
 import { NAMES, SHEET, paintParts, parts } from '../../src/lifter3d/muscles.js';
 import { turn, add, sub } from '../../src/lifter3d/maths.js';
 import { SHADES } from '../../src/lifter3d/lifts/shades.js';
@@ -54,9 +54,13 @@ test('a bent arm keeps its fullness: what bending the skin takes away above the 
   for (const id of ['row', 'curl']) { const lost = thick(id, 0) - thick(id, 1); assert.ok(lost < FOLD, `${id}: ${(lost * 100).toFixed(1)} cm lost`); }
 });
 
-test('Q: "Is he sunburned?" the muscle that works gets light, not color, and no hue on offer is a red one', () => {
-  const src = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8');
-  assert.match(src, /lamp = \{ value: 1 \}/, 'light is what he starts with'); const [, rest, glow, cloth, even] = /LAMP = \{ rest: ([\d.]+), glow: ([\d.]+), cloth: ([\d.]+), even: ([\d.]+)/.exec(src).map(Number);
-  assert.ok(rest >= 0.4 && rest <= 0.65, 'the rest of him steps back, never in the dark'); assert.ok(glow > 0.4 && glow < 0.55 && cloth > glow, 'bright, not washed out, and more of it where cloth swallows it'); assert.ok(even > 0.7 && even <= 1, 'a biceps in shade comes up as far as a chest under the lamp');
-  const hues = /TINTS = (\{[^;]+\});/.exec(src)[1].match(/0x[0-9a-f]{6}/g); assert.ok(hues.length > 3); for (const h of hues) { const n = Number(h), [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]; assert.ok(r < Math.max(g, b), h); }
+test('Q: "Is he one man in one skin?" the work gives a muscle shape, never a color, a light or a shine: only a map of the muscles has a color', () => {
+  const code = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8');
+  assert.match(code, /mapped = \{ value: 0 \}/, 'he starts as himself, not as a map');
+  // every line that sets his color, roughness or shine, and hears how hard a muscle works, is out unless he is a map
+  const hears = code.split('\n').filter((l) => /(diffuseColor|roughnessFactor|outgoingLight|specular\w*)(\.rgb)? *[*+]?=/.test(l) && /\b(effort|taut|full|seamed|shows|glow)\b/.test(l));
+  assert.match(code, /float w = [^;]*\* mapped;/, 'how much of the tint shows');
+  assert.ok(hears.length > 0);
+  for (const l of hears) assert.match(l, /mapped|\* min\(w /, l.trim().slice(0, 160));
+  assert.doesNotMatch(code, /blood:|LAMP/);
 });
