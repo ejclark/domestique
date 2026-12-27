@@ -1,0 +1,12 @@
+asked {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb dumbbell","up":false,"box":[0,0,0,0],"words":""}
+down {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb dumbbell","up":true,"box":[106,500,532,462],"words":""}
+buttons {"screen":"set","count":"follow","reps":"1 / 8 reps × 10 lb dumbbell","up":true,"box":[106,500,532,462],"words":""}
+held {"screen":"set","count":"follow","reps":"1 / 8 reps × 10 lb dumbbell","up":true,"box":[106,500,532,462],"words":""}
+front {"screen":"set","count":"follow","reps":"1 / 8 reps × 10 lb dumbbell","up":true,"box":[106,500,532,462],"words":""}
+front-later {"screen":"set","count":"follow","reps":"2 / 8 reps × 10 lb dumbbell","up":true,"box":[106,500,532,462],"words":""}
+second {"screen":"set","count":"follow","reps":"2 / 8 reps × 10 lb dumbbell","up":true,"box":[106,500,532,462],"words":""}
+gone {"screen":"set","count":"follow","reps":"5 / 8 reps × 10 lb dumbbell","up":false,"box":[0,0,0,0],"words":""}
+written down: [{"kind":"work","ex":"db-hip-thrust","name":"Dumbbell hip thrust (back on the bench)","load":"one","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":92800,"by":"count","wait":43500,"ready":45000,"go":47600}] 
+the same set in both tabs, to the last moment | errors: [] | after it: {"screen":"rest","count":"","reps":""}
+(node:2897) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/peek-app.mjs",
+  "--lift",
+  "db-hip-thrust",
+  "--size",
+  "1920x1080",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 251
+}
