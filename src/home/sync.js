@@ -116,7 +116,7 @@ const aboutTheRow = (status) => [400, 404, 413].includes(status);
 const ENOUGH = 3;
 
 /** Everything the home holds for this person, by name, without what is in it. @returns {Promise<Map<string, {kind: string, id: string, changed: number, seq: number, gone: number|null}>>} */
-async function look(ask) {
+export async function look(ask) {
   const holds = new Map();
   for (let after = 0; ;) {
     const page = await (await ask(`/since/${after}`)).json();
