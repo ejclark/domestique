@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "a page that loads again"
+ ],
+ "code": 0,
+ "seconds": 9
+}
