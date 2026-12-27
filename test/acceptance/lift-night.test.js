@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { Session } from '../../src/strength/session.js';
+import { getInSec } from '../../src/strength/count.js';
 import { Pace } from '../../src/strength/pace.js';
+import { restFoot } from '../../src/strength/live-ui.js';
 
 const MIN = 60_000;
 const lift = (ex, set, of, restSec, more = {}) => ({ kind: 'work', ex, name: ex, load: 'each', set, of, reps: 10, low: 8, high: 12, weight: 20, rir: [1, 2], restSec, ...more });
@@ -164,4 +166,36 @@ test('Q: I stopped at 3 of 10 and the page loaded again before it could ask. Are
   await g.say('three');
   await g.wait(2);
   assert.equal(g.session.log.at(-1).reps, 3);
+});
+
+test('Q: "Did you get them all?" "No." "Two." I had done 8 of 10 and meant two left. Are 2 reps saved, and the weight taken down?', async () => {
+  const start = async (sec) => {
+    const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] }, key: null });
+    g.session.getIn = (x) => getInSec(x.ex);
+    g.session.reached = (less) => Math.floor((sec - getInSec('db-bench') - less) / 4); // the page's own count
+    await g.wait(16);
+    await g.say('ready');
+    await g.wait(sec);
+    await g.say('done');
+    for (let k = 0; k < 100 && !/Did you get/.test(g.last()); k += 1) await g.wait(0.25);
+    assert.match(g.last(), /Did you get them all/);
+    await g.wait(2);
+    await g.say('no');
+    await g.say('two');
+    await g.wait(5);
+    return g;
+  };
+  const far = await start(getInSec('db-bench') + 36);
+  assert.equal(far.session.log.at(-1).reps, 10, 'the count had got far past two, so it is not taken for the reps');
+  assert.match(far.last(), /How many in all\?/);
+  assert.equal(far.session.next.weight, 20);
+  await far.say('eight');
+  await far.wait(2);
+  assert.equal(far.session.log.at(-1).reps, 8);
+  const short = await start(getInSec('db-bench') + 9);
+  assert.equal(short.session.log.at(-1).reps, 2, 'stopped at two, two it is');
+});
+
+test('Q: The laptop put its clock right by a second in the middle of a rest. Does the screen still draw?', () => {
+  assert.deepEqual(restFoot({ ms: -900, setup: ['Dial both to 20.', 'Bench flat.'] }), { say: 'Dial both to 20.', hint: '' });
 });

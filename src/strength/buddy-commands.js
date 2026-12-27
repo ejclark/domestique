@@ -273,11 +273,13 @@ export const commands = {
 
   /**
    * "I wasn't done", a rep or two more, and to "How many did you get?" a small number: one more, one in all, or one left? Only
-   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left).
+   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left). The same when the
+   * count had got far past that number: "no" and then "two" after nine reps is what was left (chaos seed 310074 kept 2).
    */
   twoWays(n) {
     const s = this.session;
-    return Boolean(!this.inAll && s.phase !== 'set' && this.wantReps && this.askedCount && this.backIn === s.i && n * 2 < (this.lastWork()?.reps ?? 0));
+    if (this.inAll || s.phase === 'set' || !this.wantReps || n * 2 >= (this.lastWork()?.reps ?? 0)) return false;
+    return (this.askedCount && this.backIn === s.i) || ((this.askedCount || this.fewer) && s.quick && s.got >= n + 4);
   },
 
   /**
