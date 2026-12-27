@@ -56,7 +56,7 @@ export const homeCutScenario = (serve) => ({
     const h = await serveHome(new URL(site.url).origin);
     const home = await relay(`${h.url}/`);
     const browser = await launch(findChrome());
-    const online = () => h.db.prepare('SELECT kind, id FROM rows WHERE length(body) > 0 AND kind != 'set' ORDER BY id').all();
+    const online = () => h.db.prepare(`SELECT kind, id FROM rows WHERE length(body) > 0 AND kind != 'set' ORDER BY id`).all();
     const ids = (kind) => online().filter((r) => r.kind === kind).map((r) => Number(r.id));
     try {
       const cdp = await Cdp.open(browser.ws);
