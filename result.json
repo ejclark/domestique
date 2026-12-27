@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "index.html",
+  "--size",
+  "phone,412x732,820x1100,1512x860,1920x1080",
+  "--seed",
+  "tools/look/night.json"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 20
+}
