@@ -39,6 +39,8 @@
   /* the one place for words */
   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
+  #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; justify-self: start; align-self: start; margin: 136px 0 0; width: 430px; text-align: left; } /* "show me" before the first rep: it had no place of its own and stood over the count */
+  #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue { visibility: hidden; }
   /* when it ends stands where it always does */

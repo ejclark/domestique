@@ -30,7 +30,11 @@
   .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
   #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
   #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
-  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
+  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) { gap: 0.5em; white-space: nowrap; }
+  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) > .st-kept-lift { display: none; }
+  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) b::before { content: none; }
+  #live#live[data-screen="rest"] > .st-kept > .st-fix-word[data-ask="true"] { margin: 0; color: var(--mark-cyan); font: 600 17px/1.2 var(--font-text); } /* "10? reps": nobody has said so yet, and this is how */
+  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word:not([data-ask="true"])), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
 
   /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
   #live#live[data-screen="rest"] .st-next { --bg: inherit; --strong: inherit; --text: inherit; --muted: inherit; --mark-cyan: inherit; --kit: inherit; grid-area: next; display: grid; align-self: start; grid-template: 26px 64px 38px / max-content max-content minmax(0, 1fr); column-gap: 24px; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }

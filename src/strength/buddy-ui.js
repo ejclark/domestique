@@ -12,6 +12,7 @@ import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { WRAP_LINE } from './buddy-words.js';
 import { framed } from './frame.js';
+import { GOES_UNDER, UP_LINE } from './out-of-sight.js';
 
 const TICK_MS = 250;
 const $ = (id) => document.getElementById(id);
@@ -62,6 +63,9 @@ export function micSwitch(v, mic) {
 
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
 export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? 'Say “ready”' : 'Waiting');
+
+/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{paused?: boolean, gate?: boolean}} v @param {string} [ex] the lift that comes */
+export const heldOver = (v, ex) => (v.gate && !v.paused && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
