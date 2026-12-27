@@ -1,0 +1,25 @@
+1 | it says | Rolling. 3 × 8 min threshold. Warm-up. 50 seconds at 112 to 150 watts.
+41 | it says | Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+51 | it says | Go. 190 to 210 watts.
+59 | it says | Are you on the trainer, or out on the road?
+75 | he says | my legs feel really heavy today what should I do
+80 | trouble | quiet:power 47s
+81 | it says | Answer 1. Hold it steady there and breathe.
+81 | trouble | effort:1 0s
+83 | it says | Effort 101 percent. Power 192 to 212 watts.
+86 | it says | Keep riding, power lost. Go by feel: 4 to 5 out of 10.
+127 | he says | what's next
+130 | it says | Power back: 190 to 210 watts.
+133 | it says | Rest in 10 seconds. You get 45 seconds.
+136 | it says | Next: Rest, 45 seconds, 80 to 110 watts.
+141 | it says | Rest. Ease under 110 watts.
+157 | trouble | voice:fails 28s
+178 | he says | what's my heart rate
+186 | it says | Go. 190 to 210 watts.
+256 | trouble | endload:unsaved
+256 | at the end | 
+seed 314 (power threshold 256s; 80s quiet:power 47s, 81s effort:1, 157s voice:fails 28s, 256s endload:unsaved 36s)
+   target-wrong at 135s: said "Power back: 190 to 210 watts.", the screen asks 192–212 W
+{"rides":1,"withTrouble":1,"broke":0,"hours":0.1,"seconds":19,"rules":{"target-wrong":1}}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
