@@ -75,7 +75,7 @@ test('Q: Swapped halfway through the lift: the sets I did stay, the rest are the
 test('Q: I say swap in the rest, and swap again. Does it say what to do, wait for me, and bring the first one back?', async () => {
   const w = { name: 'S', items: [day('l4b').items[3], { ...day('l4a').items[0], sets: 2 }] };
   const state = { w, was: {} };
-  const g = gym({ workout: w, named: true, key: null });
+  const g = gym({ workout: w, room: true, key: null });
   g.buddy.swap = () => { // what the page does (main.js swapDo), without the page
     const s = g.session;
     if (s.phase !== 'rest') return 'Say swap in the rest.';
@@ -101,7 +101,7 @@ test('Q: I say swap in the rest, and swap again. Does it say what to do, wait fo
   await g.say('coach, swap');
   await g.wait(10);
   assert.equal(g.session.next.ex, 'goblet-squat');
-  assert.match(g.last(), /^Goblet squat next.*25.*Say “coach, ready”/s);
+  assert.match(g.last(), /^Goblet squat next.*25.*when you're set/s);
   await g.wait(200);
   assert.equal(g.session.phase, 'rest', 'it waits while I set the other one up');
   await g.say('coach, swap back');

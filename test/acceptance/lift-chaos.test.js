@@ -11,7 +11,7 @@ import { getInSec } from '../../src/strength/count.js';
 const S = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
 /** One set in, by name, with the first set cut short: "done" after so many seconds. */
 async function short(sec, o = {}) {
-  const g = gym({ workout: S, named: true, key: null, ...o });
+  const g = gym({ workout: S, room: true, key: null, ...o });
   await g.wait(16);
   await g.say('coach ready');
   await g.wait(sec);
@@ -86,21 +86,22 @@ test('Q: It answers "2" when I say "two". Does the digit count, in every place a
 
 test('Q: The laptop hears its own speakers. Can a piece of its own sentence start my set?', async () => {
   const check = () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null });
-  for (const named of [true, false]) {
-    const g = gym({ workout: S, named, key: null, check });
+  for (const room of [true, false]) {
+    const g = gym({ workout: S, room, key: null, check });
     await g.wait(14);
     g.b.cue(() => 'Not your day? Say go easy.');
     while (!/go easy/.test(g.last() ?? '')) await g.wait(0.25);
-    g.b.heard(named ? 'coach, go' : 'go', 0.9, true); // the first half of "go easy"
-    if (named) g.b.heard('coach, go', 0.9, false); // or written down just after it
+    await g.wait(1.75); // it has got that far
+    g.b.heard('go', 0.9, true); // the first half of "go easy"
+    if (room) g.b.heard('go', 0.9, false); // or written down just after it
     await g.wait(8);
     assert.equal(g.session.phase, 'ready', 'nobody said go');
     g.b.cue(() => 'Or say not sure.');
     await g.wait(5);
-    await g.say(named ? 'coach not sure' : 'not sure');
+    await g.say('not sure');
     await g.wait(12);
     assert.match(g.all(), /settle/, 'the very words it taught me are mine, right after it');
-    await g.say(named ? 'coach ready' : 'ready');
+    await g.say('ready');
     assert.equal(g.session.phase, 'set', 'mine still works');
   }
 });
@@ -129,7 +130,7 @@ test('Q: I closed the page after my last set and opened it later. Is the time I 
 });
 
 test('Q: The laptop heard "Koch, ready". Is that my "coach, ready"?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+  const g = gym({ workout: S, room: true, key: null });
   await g.wait(16);
   await g.say('Koch, ready');
   await g.wait(3);
@@ -138,7 +139,7 @@ test('Q: The laptop heard "Koch, ready". Is that my "coach, ready"?', async () =
 
 test('Q: After a whole last set it asks how many I got, and I say "two", meaning two left. Is that ever saved as two reps?', async () => {
   const workout = { name: 'S', items: [{ ...S.items[0], sets: 1, open: true }, { ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 15 }] };
-  const g = gym({ workout, named: true, key: null });
+  const g = gym({ workout, room: true, key: null });
   await g.wait(16);
   await g.say('coach ready');
   await g.wait(60);

@@ -147,8 +147,8 @@ test('Q: The set is counted through and it asks "Through?" Is there a button?', 
 test('Q: Does the screen say how to answer out loud too?', async () => {
   const g = await rested({ quick: 4 });
   await g.wait(7);
-  const q = questionOf({}, { view: { ...view(g), named: true }, hears: true });
-  assert.equal(q.say, 'Say “coach, yes” or “coach, I got eight”');
+  const q = questionOf({}, { view: { ...view(g) }, hears: true });
+  assert.equal(q.say, 'Say “yes” or “I got eight”');
   assert.ok(q.buttons.every(([id]) => id.startsWith('coach:')));
 });
 

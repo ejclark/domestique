@@ -28,7 +28,7 @@ test('Q: Did I turn the dials for this set? Read from what I lifted, not from th
 });
 
 test('Q: I changed the weight. Does anybody tell me to look before it is over my chest? Once, while I am at the dials', async () => {
-  const g = gym({ workout: { name: 'S', items: [lift('db-bench', 20), lift('row', 30)] }, named: false, key: null });
+  const g = gym({ workout: { name: 'S', items: [lift('db-bench', 20), lift('row', 30)] }, key: null });
   await g.wait(16);
   assert.match(g.all(), /20 pounds each hand\. Check the plates are locked\. Bench flat\./, 'while I am at the dials, before how to hold them');
   for (let i = 0; i < 60 && g.b.mode === 'lift'; i++) {
@@ -40,7 +40,7 @@ test('Q: I changed the weight. Does anybody tell me to look before it is over my
 });
 
 test('Q: I make it lighter after it has said so. New weight, new look?', async () => {
-  const g = gym({ workout: { name: 'S', items: [lift('db-bench', 20)] }, named: false, key: null });
+  const g = gym({ workout: { name: 'S', items: [lift('db-bench', 20)] }, key: null });
   await g.wait(16);
   await g.say('make it 17.5');
   await g.wait(6);
@@ -54,7 +54,7 @@ test('Q: I make it lighter after it has said so. New weight, new look?', async (
 });
 
 test('Q: These are my fixed 8s. Does it still tell me to check?', async () => {
-  const g = gym({ workout: { name: 'S', items: [lift('curl', 8)] }, kit: { ...gym().b.kit, lightdb: true }, named: false, key: null });
+  const g = gym({ workout: { name: 'S', items: [lift('curl', 8)] }, kit: { ...gym().b.kit, lightdb: true }, key: null });
   await g.wait(16);
   await g.say('ready');
   await g.wait(45);

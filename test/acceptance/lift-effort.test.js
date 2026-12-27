@@ -22,7 +22,7 @@ async function room(state = {}) {
   const s = S(state);
   const seen = { usual: null, easy: false };
   const lay = (session) => { const w = dayPlan('u4a', s); session.steps = buildSteps(seen.easy ? goEasy(w) : w, { kit }); };
-  const g = gym({ key: null, named: true, workout: dayPlan('u4a', s), check: (session) => ({
+  const g = gym({ key: null, room: true, workout: dayPlan('u4a', s), check: (session) => ({
     asks: !s.usual,
     onUsual: (weights) => { s.usual = { at: NOW, weights }; seen.usual = weights; lay(session); },
     onEasy: () => { seen.easy = true; lay(session); },
