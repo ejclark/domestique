@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "parts.html",
+  "--size",
+  "1512x992",
+  "--long"
+ ],
+ "code": 0,
+ "seconds": 9
+}
