@@ -1,0 +1,54 @@
+pass  first run  1901 ms
+pass  demo ride  10391 ms
+pass  group ride sheet opens where it can be tapped  3071 ms
+pass  icu connect (mock)  2185 ms
+pass  icu refused (mock)  1120 ms
+pass  wrong key box (mock)  3391 ms
+pass  talk (mock)  9892 ms
+pass  voice check (mock)  8629 ms
+pass  open mic (mock)  8773 ms
+pass  coach asks first (mock)  27833 ms
+pass  newcomer sends feedback (mock)  2563 ms
+pass  a whole ride of feedback, one send (mock)  1731 ms
+pass  laps by voice (mock)  9011 ms
+pass  coach strip keeps every view clear (vo2, group)  33111 ms
+pass  coach strip keeps every view clear (steady, group)  33100 ms
+pass  coach strip keeps every view clear (vo2)  23018 ms
+pass  an open ride waits  7061 ms
+pass  stop, resume, done  7251 ms
+pass  ride bar, every view  29344 ms
+pass  paused, every view  14462 ms
+pass  the Lab, in Settings and on the ride  5771 ms
+pass  discard a saved ride  7938 ms
+pass  what the phone already holds  8869 ms
+pass  a ride on two devices  44843 ms
+pass  copying cut short on two devices  32313 ms
+pass  today page  4852 ms
+pass  front door  22647 ms
+pass  lifting from the laptop  20753 ms
+pass  new looks in a real lift, and the old ones back  23789 ms
+pass  the big screen  7473 ms
+pass  every moving figure: never back, never a jump, on a slow computer  64584 ms
+pass  no buttons while the microphone works, and back at once when it dies  15404 ms
+pass  a page that loads again in the middle of a lift goes on by itself  3496 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  116661 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  137856 ms
+pass  dinner game  9204 ms
+pass  a whole lift, closed midway  104238 ms
+pass  a whole ride, closed midway  56178 ms
+pass  hush the coach (mock)  26803 ms
+pass  a new version  18378 ms
+pass  a new version mid-ride, by voice  67374 ms
+pass  a new version mid-ride that fails  60858 ms
+pass  a new version mid-ride, no sensors  15244 ms
+pass  a new version in a practice ride, by tap  19211 ms
+pass  feedback sent from a pause  15228 ms
+pass  views wait for their sensor  11781 ms
+pass  the release's workout pictures  45466 ms
+pass  from the live version, mid-ride  25734 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":224371,"results":[{"name":"first run","device":"pixel6","ok":true,"ms":1901,"detail":{"view":"412x915","preflight":"No sensors? See a demo","start":"Start without sensorsclock and voice cues only, not saved"}},{"name":"demo ride","device":"pixel6","ok":true,"ms":10391,"detail":{"smoke":"pass"}},{"name":"group ride sheet opens where it can be tapped","device":"pixel6","ok":true,"ms":3071,"detail":{"note":"demo, build"}},{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":2185,"detail":{"head":"Connected. Read today at 1:21 AM.","calls":5,"blobBytes":3401}},{"name":"icu refused (mock)","device":"pixel6","ok":true,"ms":1120,"detail":{"head":"Couldn't read today at 1:21 AM. intervals.icu turned the key down. Check the key and athlete ID in its Developer Settings."}},{"name":"wrong key box (mock)","device":"pixel6","ok":true,"ms":3391,"detail":{"refused":"A Claude key was saved here by mistake, and it may have been sent to intervals.icu. It is gone from this box now. Delete that key in the Claude Console, then paste your intervals.icu key here."}},{"name":"talk (mock)","device":"pixel6","ok":true,"ms":9892,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":8629,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"open mic (mock)","device":"pixel6","ok":true,"ms":8773,"detail":{"heard":"did I go out too hard","report":50}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":27833,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"newcomer sends feedback (mock)","device":"pixel6","ok":true,"ms":2563,"detail":{"sent":"The beeps are too loud, tell me at [redacted]"}},{"name":"a whole ride of feedback, one send (mock)","device":"pixel6","ok":true,"ms":1731,"detail":{"taps":2}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":9011,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":33111,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":33100,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":23018,"detail":{"checked":18}},{"name":"an open ride waits","device":"pixel6","ok":true,"ms":7061,"detail":{"note":"resume, discard, undo, save"}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":7251,"detail":{"h":915,"page":915,"last":875}},{"name":"ride bar, every view","device":"pixel6","ok":true,"ms":29344,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":14462,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"1:00"}},{"name":"the Lab, in Settings and on the ride","device":"pixel6","ok":true,"ms":5771,"detail":{"seen":["overview","heart","pwr","power","dial","lap","data"]}},{"name":"discard a saved ride","device":"pixel6","ok":true,"ms":7938,"detail":{"best":320}},{"name":"what the phone already holds","device":"pixel6","ok":true,"ms":8869,"detail":{"lifts":3,"readings":900}},{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":44843,"detail":{"readings":900}},{"name":"copying cut short on two devices","device":"pixel6","ok":true,"ms":32313,"detail":{"from":"4e21a85","rides":9,"lifts":2}},{"name":"today page","device":"pixel6","ok":true,"ms":4852,"detail":{"h":915,"page":915,"button":911.797607421875}},{"name":"front door","device":"pixel6","ok":true,"ms":22647,"detail":{"wide":0}},{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":20753,"detail":{"back":"Easy day, ended early","file":"lift 2026-12-27T01-22-10 1798334530873.json"}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":23789,"detail":{"file":"lift 2026-12-27T01-22-04 1798334524581.json"}},{"name":"the big screen","device":"pixel6","ok":true,"ms":7473,"detail":{"ms":61}},{"name":"every moving figure: never back, never a jump, on a slow computer","device":"pixel6","ok":true,"ms":64584,"detail":{"a set, from picking up to counting":"273 pictures, at most 62 ms apart, slowed 4 to 4 times","a rest between two sets":"96 pictures, at most 98 ms apart, slowed 4 to 4 times","the next lift, from standing to clean reps":"298 pictures, at most 130 ms apart, slowed 1.5 to 4 times"}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":15404,"detail":{"sizes":3}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":3496,"detail":{"sets":1}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":116661,"detail":{"looked":38,"sizes":7,"most":12}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":137856,"detail":{"looked":41,"sizes":7,"most":12}},{"name":"dinner game","device":"pixel6","ok":true,"ms":9204,"detail":{"list":15}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":104238,"detail":{"sets":22,"minutes":40,"missed":[]}},{"name":"a whole ride, closed midway","device":"pixel6","ok":true,"ms":56178,"detail":{"minutes":49,"said":"Ride resumed. Interval 2 of 3, 4 minutes left, 190 to 210 watts. Tap power pedals and heart rate strap at the top of the screen to connect.","asked":"You answered 5 of 5 questions, 2 by tap. Your first word took 3.1 s fresh and 3.1 s mid-effort. New features: 2 worked, 1 to fix, 12 still to try."}},{"name":"hush the coach (mock)","device":"pixel6","ok":true,"ms":26803,"detail":{"hot":"Heart rate 180, near your max of 185. Stay under 155 watts and let it come down."}},{"name":"a new version","device":"pixel6","ok":true,"ms":18378,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":67374,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version mid-ride that fails","device":"pixel6","ok":true,"ms":60858,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":15244,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version in a practice ride, by tap","device":"pixel6","ok":true,"ms":19211,"detail":{"done":["demo-workout free at 70 s","demo free at 40 s","show-ride free at 70 s"],"sha":"ddddddd"}},{"name":"feedback sent from a pause","device":"pixel6","ok":true,"ms":15228,"detail":{"minutes":11,"title":"Feedback: feedback the beeps are too loud over the class"}},{"name":"views wait for their sensor","device":"pixel6","ok":true,"ms":11781,"detail":{"bare":"overview,data"}},{"name":"the release's workout pictures","device":"pixel6","ok":true,"ms":45466,"detail":{"pictures":13}},{"name":"from the live version, mid-ride","device":"pixel6","ok":true,"ms":25734,"detail":{"live":"4e21a85","readings":1049,"step":"1 / 1 / 0,1,0,1,0,1,0"}}]}
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+home full
+home full
+home full
