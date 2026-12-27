@@ -1,0 +1,4 @@
+pass  every moving figure: never back, never a jump, on a slow computer  59619 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":70436,"results":[{"name":"every moving figure: never back, never a jump, on a slow computer","device":"pixel6","ok":true,"ms":59619,"detail":{"a set, from picking up to counting":"301 pictures, at most 34 ms apart, slowed 4 to 4 times","a rest between two sets":"110 pictures, at most 40 ms apart, slowed 4 to 4 times","the next lift, from standing to clean reps":"616 pictures, at most 46 ms apart, slowed 4 to 4 times"}}]}
+(node:2652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
