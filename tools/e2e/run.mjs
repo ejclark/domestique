@@ -1049,6 +1049,17 @@ const AT_ONCE_LIVE = 1;
 const LIVE_REST_MS = 60000;
 
 /**
+ * Who goes when, as places in the list: the long ones first, so the run ends when the last short one does; and one that watches time
+ * (`alone`) by itself once the others are through. Beside four of the heaviest, the moving figures were held up for a quarter of a
+ * second at a time and a right step was called a jump (Dec 27).
+ * @param {{long?: boolean, alone?: boolean}[]} list
+ */
+export function turns(list) {
+  const all = [...list.keys()];
+  return { queue: all.filter((i) => !list[i].alone).sort((a, b) => (list[b].long ? 1 : 0) - (list[a].long ? 1 : 0)), alone: all.filter((i) => list[i].alone) };
+}
+
+/**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
@@ -1065,8 +1076,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const all = url ? asked.filter(liveToo) : asked;
     const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
-    // the long ones first, so the run ends when the last short one does; the report keeps the list's order
-    const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
+    const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
@@ -1093,6 +1103,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
+    for (const i of alone) results[i] = await runOne(runs[i]);
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
