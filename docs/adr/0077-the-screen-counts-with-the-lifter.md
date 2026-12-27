@@ -25,7 +25,7 @@ long to scroll and wordy, at the moment it is needed most.
   the first rep. A new weight or another lift keeps the whole rest, for the dials and the bench. The other way, a second countdown after 0:00, had a
   rehearsed lifter hold the weights up for 15 s, and cost the easy day two minutes.
 - **The end of a side or a set says what to do with the weights** (`put-down.js`, `out-of-sight.js` sayAfter): how they come down after a press on the back, and
-  which arm is next, with 20 s to walk round. The figure does the first and is mirrored for the second.
+  which arm is next, with 5 s to change over (20 until Dec 27: it stopped a set he could have gone on with). The figure does the first and is mirrored for the second.
 - **One lifter who never leaves the screen** (Dec 25, `film.js`, `passage.js`). Stills that jumped, changed size and raced after a stall read as
   a glitch, and a cut from a lying figure to a standing one said nothing. A rest is now one film: a look at the lift just done, up, over to the
   next place, into it, one slow rep with each point lit as it passes, then clean reps, quietly counted beside the figure (`7/10`), to the end of

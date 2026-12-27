@@ -133,9 +133,9 @@ export function dayList(workout, { kit, superset, steps = [] }) {
 }
 
 /** What to call each piece of the kit when it is fetched, in the order it is set up: the bench first, it is the heaviest. */
-const FETCH = [['bench', 'bench'], ['legext', 'leg attachment'], ['legcurl', 'leg attachment'], ['preacher', 'preacher pad'], ['ezbar', 'EZ bar and plates'], ['dumbbells', 'adjustable dumbbells'], ['lightdb', 'light dumbbells'], ['bands', 'band'], ['anchor', 'door anchor']];
+const FETCH = [['bench', 'bench'], ['legext', 'leg attachment'], ['legcurl', 'leg attachment'], ['preacher', 'preacher pad'], ['ezbar', 'EZ bar and plates'], ['dumbbells', 'adjustable dumbbells'], ['lightdb', 'fixed dumbbells'], ['bands', 'band'], ['anchor', 'door anchor']];
 
-/** What a workout needs within reach, before Start: "Get out: bench, adjustable dumbbells, light dumbbells (5 lb)". */
+/** What a workout needs within reach, before Start: "Get out: bench, adjustable dumbbells, fixed dumbbells (8 lb)". */
 export function gearOut(workout, kit) {
   const needs = new Set();
   const fixed = new Set();

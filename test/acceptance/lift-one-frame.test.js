@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FRAME, cutAt, lettersIn, standsTall, underName } from '../../src/strength/frame.js';
 import { endWords } from '../../src/strength/still-ui.js';
+import { toGo } from '../../src/strength/live-ui.js';
 import { shortName } from '../../src/strength/buddy-words.js';
 import { goodbye, resultLine } from '../../src/strength/finish/line.js';
 import { againstLast } from '../../src/strength/last-time.js';
@@ -21,6 +22,17 @@ test('Q: "What am I lifting, and how many?" The set says it under the name, in t
   assert.deepEqual(underName(step('curl')), ['8 lb each hand', '13 reps']);
   assert.deepEqual(underName(step('bodyweight-squat', { weight: 0 })), ['no weight', '13 reps']);
   assert.deepEqual(underName(step('row', { weight: 15, reps: 10 })), ['15 lb dumbbell', '10 reps each side']);
+});
+
+test('Q: "Which lift is this, and how many are left?" The reps lead, how many to go is second, and the name is small and quiet over them', () => {
+  const v = (state, n, of = 13) => ({ state, n, of });
+  assert.deepEqual([toGo(v('watch', 0)), toGo(v('follow', 5)), toGo(v('follow', 12)), toGo(v('switch', 13))], ['13 to go', '8 to go', '1 to go', '13 to go']);
+  assert.deepEqual([toGo(v('finished', 13)), toGo(v('follow', 14)), toGo(v('own', 0)), toGo(v('off', 0)), toGo(null)], ['', '', '', '', ''], 'nothing counted, nothing left: no words');
+  const set = readFileSync(new URL('../../strength-set.css', import.meta.url), 'utf8');
+  const size = (sheet, sel) => Number(new RegExp(`${sel}[^{]*\\{[^}]*font(?:-size)?: (?:\\d+ )?(\\d+)px`).exec(sheet)?.[1]);
+  assert.match(set, /st-label\[data-lift\][^{]*::before \{ content: attr\(data-lift\)/);
+  assert.ok(size(css, '> \\.st-set-togo') < 68, 'smaller than the reps done');
+  assert.ok(size(set, '> \\.st-label') < 20, 'the name is the smallest of the three');
 });
 
 test('Q: "Why did he move?" He doesn’t: his box goes by the lift alone, so the rest, the set and the last question give him the same one; the end has his side for what was lifted', () => {

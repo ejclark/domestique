@@ -89,13 +89,14 @@ test('Q: I said done and the figure sits there with the weights on its thighs. D
 
 /* ---------- the other arm ---------- */
 
-test('Q: I face the floor and row. Right arm done: what now, and have I time to walk round?', () => {
-  assert.ok(switchSec('row') >= 20, 'set it down, walk round the bench, kneel, take it up');
+test('Q: I face the floor and row. Right arm done: what now, and how long do I wait?', () => {
+  assert.equal(switchSec('row'), 5, 'time to change hands, not to rest');
+  assert.ok(switchSec('rfe-split-squat') > 5 && switchSec('rfe-split-squat') < 10, 'a foot to put up behind');
   const c = new RepCount({ ex: 'row', reps: 3, side: true }, { now: 0 });
   const said = [];
   let was = null;
   for (let t = 0; t < 200e3; t += 100) { const v = c.view(t); const s = sayAfter(v, was, step({ ex: 'row', side: true })); said.push(...s); was = v; }
-  assert.deepEqual(said, ['Set it down.', 'Now your left arm, from the other side.']);
+  assert.deepEqual(said, ['Left arm.']);
 });
 
 test('Q: Which arm does the picture row with?', async () => {

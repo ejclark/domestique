@@ -81,7 +81,7 @@ import { ringOn, noRing } from './cue-tag.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
-import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
+import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -1146,7 +1146,7 @@ function draw() {
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
   $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
-  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : ''); // the last thing the rest showed
+  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c)); // the last thing the rest showed
   const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : setAsk ? `${setAsk}\nSet done` : 'Set done'; // asked out loud, and answered here
   const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)) });
@@ -1214,7 +1214,7 @@ function draw() {
   $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
   $('live').dataset.long = String(Boolean(vm.long));
   const isSet = vm.screen === 'set';
-  if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0));
+  if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0), shortName(v.step));
   else $('label').textContent = vm.label ?? '';
   const after = vm.screen === 'checkin' && framed(); // the last set is in, its question is up: he and the set keep their places
   drawName($('exercise'), after ? shortName(v.step) : isSet ? (framed() ? shortName(v.step) : vm.exercise) : ''); // in the frame, the rest's own name for it
@@ -1579,6 +1579,7 @@ function end({ not = false } = {}) {
 }
 
 /** The workout just finished: as it ends, and again after a refresh, from what this tab kept of it (done-again.js). It is saved already. */
+/* d.steps and d.line: an older version kept neither, and a workout ended in it is still shown whole. */
 function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.times), d.spent && { spent: d.spent }), saved = null, not = false } = {}) {
   keepDone(d);
   const { demo, kept, dayId, kit, rates, row } = d;
@@ -1588,7 +1589,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   $('rir-row').replaceChildren();
   showDemo(null);
   $('stage').hidden = true;
-  openEnd({ steps: d.steps ?? [], log: d.log, title: vm.title, line: d.line ?? '', at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }, framed());
+  openEnd({ steps: d.steps ?? d.log, log: d.log, title: vm.title, line: d.line ?? resultLine(sum), at: `Done at ${clockAt(d.endedAt ?? Date.now())}` }, framed());
   $('sum-more').open = demo || !rates; // nothing above it, or it says why it isn't saved
   $('pick').hidden = true;
   $('summary').hidden = false;

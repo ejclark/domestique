@@ -3,7 +3,7 @@
    on the screen". Sizes are the 864 by 491 drawing's (strength-wide.css). Phones keep their own layout.
      the big number, top left      seconds left, or reps done; over it what it counts, under it one quiet line
      the bar beside it             the same number, drawn
-     the name                      the lift, with its weight and reps under it
+     beside the bar                the lift that is next, or how many reps are to go; its weight and reps under it. In a set the name is small, over the number
      left, under them              words: how to start, one cue, how to end it
      right                         the lifter, in one box from set to end (--fr-him-*). in3d.js reads where it is and frames him in it */
 .st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-weights, #sum-under, #sum-copy { display: none; }
@@ -28,10 +28,10 @@
   body.st-lift #live[data-screen="set"] > .st-label { grid-area: word; align-self: end; font-size: var(--fr-word); }
   body.st-lift #live[data-screen="set"] > .st-target { grid-area: num; align-self: center; }
   body.st-lift #live[data-screen="set"] > .st-target .st-n { font-size: var(--fr-big); line-height: 0.95; }
-  body.st-lift #live[data-screen="set"] > .st-target .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* how many stands under the name, and on the bar */
+  body.st-lift #live[data-screen="set"] > .st-target .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* how many stands beside it, and on the bar */
   body.st-lift #live[data-screen="set"] > .st-set-line { grid-area: line; width: 152px; align-self: center; }
-  body.st-lift #live[data-screen="set"] > .st-exercise { position: static; width: auto; height: auto; overflow: visible; clip-path: none; grid-area: name; align-self: center; margin: 0; white-space: nowrap;
-    font: 700 min(var(--fr-big), 467px / (var(--n, 11) * 0.575))/0.95 var(--font-num); letter-spacing: -0.03em; }
+  /* where a rest has the next lift's name, a set has how many are to go: second to the reps done, and the name is over those (strength-set.css) */
+  #live[data-screen="set"] > .st-set-togo { display: block; grid-area: name; align-self: center; margin: 0; white-space: nowrap; color: var(--text); font: 700 40px/1 var(--font-num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .st-set-last { left: -164px; top: 48px; width: auto; text-align: left; font-size: var(--fr-small); }
   #live:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { grid-area: what; display: flex; gap: 0 24px; margin: 0; align-items: center; color: var(--strong); font: 700 22.5px/38px var(--font-text); white-space: nowrap; }
   #live[data-tall="true"]:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { display: block; height: 0; font-size: 20px; line-height: 27px; padding-top: 5px; } /* beside him there is no width for one line: they stack */

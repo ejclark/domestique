@@ -103,13 +103,21 @@ export const isWaiting = (v) => ['watch', 'lead', 'switch'].includes(v?.state);
 export function countWords(v, step, since = 0) {
   const [name, of] = step.kind === 'warmup' ? ['Warm-up', ` ${step.set} of ${step.of}`] : [`Set ${step.set} of ${step.of}`, ''];
   if (!v || ['off', 'own'].includes(v.state)) return [name, `${of}${step.pair ? ` · superset ${step.pair}` : ''}`];
-  if (isWaiting(v)) return [name, `${of} · ${v.state === 'switch' ? `now the ${sideName(step, v.side)}, ` : ''}start in ${v.left}`];
+  if (isWaiting(v)) return [name, `${of} · ${v.side > 1 ? `now the ${sideName(step, v.side)}, ` : ''}start in ${v.left}`];
   if (v.state === 'finished') return [name, `${of} · that's ${v.of}${putsDown(step.ex) ? ` · ${downStep(since)}` : ''}`]; // how a press comes down, the step the figure is doing
   return [name, `${of} · count with me`];
 }
 
-/** That line, with only its word seen. */
-export function drawLabel(host, [word, rest]) {
+/** Second to the reps done: how many are still to come, "8 to go"; '' where nothing counts, and once they are done. @returns {string} */
+export function toGo(v) {
+  if (!v || ['off', 'own', 'finished'].includes(v.state)) return '';
+  const left = v.of - (v.state === 'switch' ? 0 : v.n);
+  return left > 0 ? `${left} to go` : '';
+}
+
+/** That line, with only its word seen, after the lift's name: quiet, over the reps, there when it is looked for (Eric, Dec 27; strength-set.css). */
+export function drawLabel(host, [word, rest], name = '') {
+  if (host.dataset.lift !== name) host.dataset.lift = name;
   if (host.children.length !== 2 || host.textContent !== word + rest) host.replaceChildren(el('b', '', word), el('span', 'st-off', rest)); // other screens write there too
 }
 
@@ -256,8 +264,9 @@ function nameKid(tag, className, step) {
   return kid;
 }
 
-/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] */
-export function drawUnder(step, cue = '') {
+/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] @param {string} [left] how many are to go */
+export function drawUnder(step, cue = '', left = '') {
+  document.getElementById('set-togo').textContent = left || '\u200b'; // its place stays
   const what = document.getElementById('set-what'), said = document.getElementById('set-cue');
   what.hidden = !step;
   said.hidden = !step || !cue;

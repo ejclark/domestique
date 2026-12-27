@@ -296,7 +296,7 @@ test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then 
   assert.match(m.setup, /^Back to 45, seat to 0\./, 'the numbers on the bench');
   assert.match(m.setup, /one, then the other/);
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
-  assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');
+  assert.match(m.tooHeavy, /: do one arm at a time\.$/, 'the way to make it lighter: 5 lb is the lightest there is');
 });
 
 test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, knees bend to get the bar on and off the bench', () => {

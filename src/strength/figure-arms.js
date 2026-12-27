@@ -264,7 +264,7 @@ export function ezLight(at, { faint = false } = {}) {
  */
 export const hammerDb = (j, side = 'near', opts = {}) => dbInHand(j, side, opts);
 
-/** A light fixed dumbbell (3, 5 or 8 lb) seen end-on: a small plate face. */
+/** A light fixed dumbbell (8 or 15 lb) seen end-on: a small plate face. */
 export const lightDb = (at) => dbEnd(at, { size: 1.1 });
 
 /**

@@ -18,7 +18,7 @@ and the body map; below those what is read once. A phone held upright has the sa
 
 ## The kit it is built for
 Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb
-steps to 25 then 5 lb), light dumbbells (3, 5, 8 lb), an EZ curl bar with one
+steps to 25 then 5 lb), fixed pairs of 8 and 15 lb, an EZ curl bar with one
 pair each of 45, 25, 10, 5, 2.5 lb plates (bar weight 20 lb is an estimate:
 weigh yours and set it in Equipment), an adjustable bench with a plate-loaded
 leg attachment (leg extension; leg curl and a preacher pad are "if yours has
@@ -131,14 +131,14 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
 
 ### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
-- **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, the lift's name, weight and reps
+- **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, then the next lift's name or how many reps are to go, with its weight and reps
   under it, words on the left, the lifter on the right. Only what is lit changes. `tools/e2e/lift-frame.mjs` measures it in a browser.
-- **He never leaves**: no fade between a rest and its set, no dimming at the last rep, no "Go" over the whole screen. His box goes by the lift
+- **He never leaves a workout**: no fade between a rest and its set, no dimming at the last rep, no "Go" over the whole screen. His box goes by the lift
   alone (`frame.js`): under the name, or beside it with all the height for a squat and a curl. `in3d.js` reads it and frames him in it, near and cut at the thighs where only
   his arms work (`cutAt`); the room behind stays.
-- **In a set** the seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
-- **The end** (`finish/scene-end.js`): he is still there, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
-  less), what is next, how hard it was. The climb and each lift are under it, behind "Each lift today". The coach asks how hard it was first,
+- **In a set** the lift's name is small and quiet over the reps. The seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
+- **The end** (`finish/scene-end.js`): his side is given to the day's lifts in pictures, done or skipped (`finish/recap.js`, the tiles of the day's own list, `lift-tile.js`; every screen size), "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
+  less), what is next, a tap away in the same pictures, how hard it was. The climb and each lift are under it, behind "Details". The coach asks how hard it was first,
   and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
 - **"Don't count this workout"** (`not-counted.js`) stands small in the corner where "End workout" was. Pressed, how hard it was and "Each lift" go, and the goodbye names what comes next now.
   `tools/e2e/lift-end.mjs` reads every word on the finish for cut edges and overlaps, on days 1, 25 and 61, and holds the button in view, over nothing and far from Done.

@@ -114,6 +114,6 @@ in the set's view, and the clean reps follow. Rules the tests hold: a lying lift
 - Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
 - Is it the scene from the TV? `node tools/lifter3d/in-app-look.mjs <out> <lift>[,<lift>..]`, any lift in the library: the app and the scene at the same second and size, dot by dot, with a side by side for a judge.
 
-A set with the light fixed pair (3, 5 or 8 lb, `fixedLine` in `src/strength/words.js`) shows round fixed dumbbells with their number on the ends, not the adjustable one at its nearest setting.
+A set with the fixed pairs (8 or 15 lb, `fixedLine` in `src/strength/words.js`) shows round fixed dumbbells with their number on the ends, not the adjustable one at its nearest setting.
 
 The overhead triceps extension stays with a small fixed dumbbell. The adjustable one, 42 cm long at every weight, was tried in the same hold on the 75 degree back pad: at the bottom it goes into the pad and near the top into the back of his head, however far forward or back the elbows are. With no back pad and the arms held 20 degrees behind upright it clears by about 2 cm.

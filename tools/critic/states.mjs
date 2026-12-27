@@ -195,7 +195,7 @@ export const WALKS = [
     await h.run(18);
     await snap('side-lifting', 'You are in a set that is done one arm at a time.');
     await h.until(counts('switch'), 90);
-    await h.run(3);
+    await h.run(1);
     await snap('side-switch', 'You just did the last rep with your first arm.');
     await h.until(counts('follow'), 30);
     await h.run(10);
@@ -294,7 +294,7 @@ export const WALKS = [
     await h.toLift(/row/i);
     await h.run(3);
     await snap('moment-one-side', 'A lift that is done one arm at a time is about to begin.');
-    await h.until(counts('switch'), 120); await h.run(3);
+    await h.until(counts('switch'), 120); await h.run(1);
     await snap('moment-switch', 'You finished one arm. The other one is still to do.');
   } },
   { name: 'asked', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)

@@ -61,10 +61,10 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
   startWell(mock);
-  await advance(19000);
+  await advance(24000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Check the plates are locked\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
   assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
