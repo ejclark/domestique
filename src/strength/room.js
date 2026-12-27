@@ -44,6 +44,8 @@ const HURT_YES = /^((oh|ah|ow|um|uh|i think|god) )*((yes|yeah|yep|yup|yea|aye|mh
 export const YES_MS = 5000;
 /** Nobody said yes: it isn't asked again for this long, unless they say the same thing again at once. */
 export const ASK_AGAIN_MS = 12000;
+/** Alone, the same thing said again is the yes for this long after it was asked about, the question over or not. */
+const SAME_AGAIN_MS = 45000;
 /** "And why is that?", "what about tomorrow". */
 const GOES_ON = /^(and|but|so|because|why|really|what about|how about|are you sure|for how long|how long|how many|which one|like what|okay but|then what)\b/;
 /** What people want different next time. */
@@ -106,14 +108,14 @@ function startsIn(line, said) {
 /** Methods of Buddy; `this` is the buddy. */
 export const room = {
   /** Talk that wasn't for the coach. Only when, and how many words: what was said is not kept. */
-  overheard(text, t, most = Infinity) {
+  overheard(text, t, most = Infinity, asked = false) {
     if (gymTalk(text) || ['done', 'ready', 'log', 'number'].includes(meantFor(text, this.session.phase)?.type)) this.alikes = [...(this.alikes ?? []).filter((x) => t - x < ALIKE_MS), t];
-    this.others = [...(this.others ?? []).filter((o) => t - o.t < ROOM_MS), { t, n: Math.min(most, normal(text).split(' ').filter((w) => !/^\d+$/.test(w)).length) }];
+    this.others = [...(this.others ?? []).filter((o) => t - o.t < ROOM_MS), { t, asked, n: Math.min(most, normal(text).split(' ').filter((w) => !/^\d+$/.test(w)).length) }];
   },
 
-  /** Is somebody else being talked to, or a TV on? Two lines of it, or a long one. */
-  busy(t) {
-    const near = (this.others ?? []).filter((o) => t - o.t < ROOM_MS);
+  /** Is somebody else being talked to, or a TV on? Two lines of it, or a long one. @param {boolean} [sure] without the lines it asked about */
+  busy(t, sure = false) {
+    const near = (this.others ?? []).filter((o) => t - o.t < ROOM_MS && !(sure && o.asked));
     const words = near.reduce((n, o) => n + o.n, 0);
     return words >= ROOM_WORDS * (near.length > 1 ? 1 : 2);
   },
@@ -409,6 +411,22 @@ export const room = {
     return { cmd: count ? { ...w.cmd, reps: count } : again && (now.reps || w.cmd.reps < this.session.step.reps / 2) ? now : w.cmd, text: w.text }; // a small number is taken from a yes only
   },
 
+  /**
+   * "Done, got three." "Set done, 3?" "Done, got three." He was asked, and says it again: that is the yes, however late, or he can say it all evening.
+   * Only where nobody else is about: a class counts out loud too. @returns {{text: string, cmd: object}|null}
+   */
+  saidAgain(text, t) {
+    const w = this.askedLast;
+    if (!w?.cmd || !w.said || t - w.t > SAME_AGAIN_MS || w.when !== `${this.session.phase}${this.session.i}`) return null;
+    if (t - (this.otherAt ?? -Infinity) < COMPANY_MS || this.busy(t, true) || normal(text) === normal(w.line)) return null; // its own question, late from the speakers, is no answer to it
+    const now = this.readsAs(text) ?? parseHeard(text);
+    const kind = (c) => (c?.type === 'log' ? 'done' : c?.type);
+    if (normal(text) !== normal(w.text) && !(now && kind(now) === kind(w.cmd) && (now.reps ?? null) === (w.cmd.reps ?? null))) return null;
+    this.askedLast = this.wonder = null;
+    this.others = this.others?.filter((o) => !o.asked);
+    return { text, cmd: w.cmd };
+  },
+
   /** With nobody about, the question names what it heard: "Set done, 6?" */
   quietLine(cmd) {
     if (this.session.phase === 'set' && cmd?.reps && ['done', 'log'].includes(cmd.type)) return `Set done, ${cmd.reps}?`;
@@ -422,7 +440,7 @@ export const room = {
     const twice = same && !this.wonder && !this.wonderedAt.again && ['done', 'ready'].includes(type); // said again once the question had lapsed: they are waiting
     if (same && !twice) return false;
     this.wonderedAt = { t, type, again: twice };
-    this.wonder = { cmd, text, t, until: t + UNSAID_MS, line, when: `${this.session.phase}${this.session.i}` };
+    this.wonder = this.askedLast = { cmd, text, t, until: t + UNSAID_MS, line, when: `${this.session.phase}${this.session.i}` };
     this.reply(line, { whose: !['pause', 'more'].includes(type) });
     return true;
   },
@@ -446,6 +464,8 @@ export const room = {
     const settled = this.settledBy(text, t);
     if (settled === 'no') return { act: 'not theirs' };
     if (settled) return settled;
+    const again = this.saidAgain(text, t);
+    if (again) return again;
     const risk = alarm(text, { lifting });
     if (risk && !(risk === 'stuck' && this.wonder && this.busy(t))) return { text, cmd: null }; // the plain words for it count at once, whoever is talking: stopping for a film costs a word, going on past pain costs more
     const maybe = risk ?? this.mayBeHurt(text);
@@ -456,7 +476,7 @@ export const room = {
       if (!cmd && !this.turn && !isFeedback(text) && !ASKS.test(normal(text))) this.overheard(text, t, 3); // "I do three sets of ten" can be said to a friend: two of those, and what comes next is weighed
       return { text, cmd, unsure };
     }
-    this.overheard(text, t, to === 'ask' ? 3 : Infinity); // until they say it was for the coach
+    this.overheard(text, t, to === 'ask' ? 3 : Infinity, to === 'ask'); // until they say it was for the coach
     if (to === 'other' && !cmd && this.conversation(t)) this.otherAt = t;
     if (line) this.dueAsked = `${this.session.phase}${this.session.i}`;
     if (to === 'ask') return { act: this.askIfMine(cmd, text, t, line) ? 'asked' : 'let go' };

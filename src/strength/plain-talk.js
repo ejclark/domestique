@@ -110,7 +110,7 @@ export function only(t0) {
 }
 
 /** "Stop", however often and however loud: everything waits. It can be taken back with a word, a workout ended by mistake can't as easily. */
-export const STOP = /^(?=.*\b(stop|halt|whoa)\b)((oh|ok|okay|no|nope|just|please|now|hey|whoa|argh|right|halt|everything|it|all|there|here|stop|make|that|thats|enough|for|a|sec|second|moment|minute|god|wait|hold on|i|want|to|need|must|have) )*(stop|halt|whoa|please|now|it|all|there|everything|right|here|that|second|sec|moment|minute|enough)$/;
+export const STOP = /^(?=.*\b(stop|halt|whoa)\b)((oh|ok|okay|no|nope|just|please|now|hey|whoa|argh|right|halt|everything|it|all|there|here|stop|make|that|thats|enough|for|a|sec|second|moment|minute|god|wait|hold on|i|want|to|need|must|have|(the|this|my) set) )*(stop|halt|whoa|please|now|it|(the|this|my) set|all|there|everything|right|here|that|second|sec|moment|minute|enough)$/;
 
 /**
  * What a line says to a trainer at this moment, or null.
