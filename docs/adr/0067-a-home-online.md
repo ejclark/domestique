@@ -38,6 +38,7 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 - **"Delete my account…" opens a screen of its own**: what goes, what stays, the way to discard one ride, and Keep first. Taps in its first 0.7 s don't count.
 - **One switch, "Copy online"**, for a rider who wants rides on the phone only (`domestique:home-off`, this device). Off, nothing new goes or comes; what is online stays.
 - Signed out, with rides or lifts on the device or an account before, the door says "Nothing is copied", not "By invite" (Dec 26: he had been signed out for days and hadn't seen it). Other open tabs follow at once.
+- **Signing in ends where it began** (Dec 26: it left him on the account page with a small link back). The way in carries its page's address (`src/home/return.js`, only our own three pages), and that spot then says "Signed in" and how copying goes. Opened by itself, the account page stays. A lift's end screen has no address: it is still there only if the browser kept the page.
 - **Signed in or not is a shape, a title and a sentence at the top of "You"**, before Google's button. That button is kept under 200 px wide: wider, Google writes the name and address of an
   account that was here before on it, and he read that as signed in (Dec 26).
 - Weighed: asking after each ride whether to copy it. A question every time, for an answer that rarely changes.

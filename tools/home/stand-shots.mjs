@@ -48,7 +48,7 @@ try {
     await p.waitFor(`document.getElementById('google')`, 'Google’s button');
     await shot('you-out');
     await p.tap('#google');
-    await p.waitFor(`/^You’re signed in/.test(document.querySelector('#devices h1')?.textContent) && /^(Done|Everything)/.test(document.getElementById('dv-said')?.textContent)`, 'signed in');
+    await p.waitFor(`document.getElementById('dv-said')?.textContent.startsWith('Done')`, 'signed in');
     await p.go(`${site.url}devices.html?in`);
     await p.waitFor(`/checked/.test(document.querySelector('.dv-now')?.textContent)`, 'the page, signed in');
     await shot('you-in');

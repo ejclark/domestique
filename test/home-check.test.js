@@ -434,7 +434,7 @@ test('made-up weeks of two devices: bad signal, pages closing, a home wiped, put
 
 test('"Which ones are only on my phone?" The door gives the number, the page the days, and a lift its name', () => {
   const at = (mark, round) => homeWay({ home: HOME }, { token: 't' }, { at: T, ...mark }, round, T + 1000);
-  assert.deepEqual(at({ only: 2 }), { state: 'waits', title: 'You', note: '2 only on this phone' });
+  assert.deepEqual(at({ only: 2 }), { state: 'waits', title: 'Signed in', note: '2 only on this phone' });
   assert.equal(at({ only: 1 }, { did: 'later', at: T + 500 }).note, '1 only on this phone');
   assert.equal(at({ only: 0 }).state, 'copied');
   assert.equal(at({ only: 0 }, { did: 'later', at: T }).state, 'waits', 'a round’s bad end in the same millisecond as its look');
