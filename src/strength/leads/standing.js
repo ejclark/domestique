@@ -112,12 +112,12 @@ export const STANDING_LEADS = {
     const held = (j) => ({ near: dumbbell(add(j.near.wrist, [0, 4])), far: [] });
     return {
       then: ['start'],
-      says: { start: 'Step up on it, left foot tucked behind, and let your heel sink' },
+      says: { start: 'Step up on it, right foot tucked behind, and let your heel sink' },
       steps: [
-        { pose: stand(x, feet), say: 'Stand facing the wall, the plate at your toes, dumbbell by your right foot', hold: none, kit: () => dumbbell(at) },
-        { pose: { ...floorPick({ wrist: add(at, [0, -4]), hip: [x - 28, 145], lean: 54, feet: [feet.near[0], feet.far[0]] }) }, say: 'Squat down, back flat, and take it in your right hand', hold: held },
+        { pose: stand(x, feet), say: 'Stand facing the wall, the plate at your toes, dumbbell by your left foot', hold: none, kit: () => dumbbell(at) },
+        { pose: { ...floorPick({ wrist: add(at, [0, -4]), hip: [x - 28, 145], lean: 54, feet: [feet.near[0], feet.far[0]] }) }, say: 'Squat down, back flat, and take it in your left hand', hold: held },
         { pose: stand(x, feet), say: 'Stand tall, the dumbbell at your side', hold: held },
-        { pose: { ...stand(start.hip[0] - 10, feet), hip: [start.hip[0] - 10, start.hip[1] + 1.6], lean: 3, legs: { near: start.legs.near, far: { ankle: feet.far, foot: 0, bend: -1 } }, arms: { near: arm([start.hip[0] - 6, 105], 1), far: start.arms.far } }, say: 'Left hand on the wall, ball of your right foot on the plate', hold: held },
+        { pose: { ...stand(start.hip[0] - 10, feet), hip: [start.hip[0] - 10, start.hip[1] + 1.6], lean: 3, legs: { near: start.legs.near, far: { ankle: feet.far, foot: 0, bend: -1 } }, arms: { near: arm([start.hip[0] - 6, 105], 1), far: start.arms.far } }, say: 'Right hand on the wall, ball of your left foot on the plate', hold: held },
       ],
     };
   },
