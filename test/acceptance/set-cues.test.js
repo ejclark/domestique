@@ -88,8 +88,9 @@ test('Q: "Does the picture show what the words say?" The knee is over the toes o
   assert.ok(drawn > 10, 'long enough to be seen');
 });
 
-test('Q: "Am I doing it wrong?" The cue is in no red or pink, not in the green of Go, and not in the white of the count', () => {
+test('Q: "Am I doing it wrong?" The cue is in no red or pink, and not in the green of what is finished', () => {
   const css = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8'), all = [...css.matchAll(/--cue: #(..)(..)(..)/g)].map((m) => m.slice(1).map((h) => parseInt(h, 16)));
-  assert.equal(all.length, 2, 'by night and by day');
-  for (const [r, g, b] of all) assert.ok(b > g && g > r && b - r > 90, `${r} ${g} ${b}`);
+  const chalk = all.filter((c) => c.every((v) => v === 255)), blue = all.filter((c) => !chalk.includes(c)); // the lifting pages draw it in chalk, like everything that is still to do (docs/palette.md)
+  assert.equal(blue.length, 2, 'by night and by day'); assert.ok(chalk.length <= 1);
+  for (const [r, g, b] of blue) assert.ok(b > g && g > r && b - r > 90, `${r} ${g} ${b}`);
 });
