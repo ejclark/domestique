@@ -28,7 +28,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 /** The site over one connection, squeezed where that helps. line: { down, wait } makes the line itself slow, so that Chrome's own brake isn't needed. */
 export async function host(root = ROOT, line = null) {
   let free = 0; // when the line has room again
-  const send = (res, body) => { if (!line) return res.end(body); const PIECE = 4096; let at = 0; const next = () => { if (res.destroyed || res.closed) return; const now = performance.now(), from = Math.max(now, free), part = body.subarray(at, at += PIECE); free = from + (part.length * 8000) / line.down; setTimeout(() => { if (at >= body.length) res.end(part); else { res.write(part); next(); } }, free - now); }; next(); };
+  /** One answer after the other goes down the line, in pieces, as a server does that knows which file was asked for first. */
+  const send = (res, body) => {
+    if (!line) return res.end(body);
+    const from = Math.max(performance.now(), free), PIECE = 8192; free = from + (body.length * 8000) / line.down;
+    for (let at = 0; at < body.length || !at; at += PIECE) setTimeout(() => { if (!res.destroyed) at + PIECE >= body.length ? res.end(body.subarray(at)) : res.write(body.subarray(at, at + PIECE)); }, from - performance.now() + (Math.min(at + PIECE, body.length) * 8000) / line.down);
+  };
   const dir = mkdtempSync(join(tmpdir(), 'phone-')), [key, cert] = ['key', 'cert'].map((n) => join(dir, n)), ready = new Map(), sent = new Map();
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
   const server = createSecureServer({ key: readFileSync(key), cert: readFileSync(cert) }, async (req, res) => {
@@ -54,12 +59,11 @@ const STATE = `import('/src/strength/in3d.js').then((m) => JSON.stringify({ ...m
 
 /** One visit. @param {{ net?: string, day?: string, cpu?: number, wait?: number, root?: string, ex?: string }} o wait: ms on the start page before the tap; change: he picks the easy day by hand first */
 export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, root = ROOT, change = false, ex = 'bodyweight-squat' } = {}) {
-  const site = await host(root), { down, wait: latency } = NETS[net];
+  const site = await host(root, NETS[net]);
   const p = await open(`${site.url}strength.html${day ? `?day=${day}` : ''}`, 412, 915, {
     before: CARD.replace('SLOWER', cpu), ready: `document.documentElement?.dataset.ready === 'strength'`, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],
     first: async (send) => {
       await send('Network.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
-      await send('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: down / 8, uploadThroughput: down / 16 });
       await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }); await send('Emulation.setTouchEmulationEnabled', { enabled: true }); await send('Emulation.setCPUThrottlingRate', { rate: cpu });
     },
   });
