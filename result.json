@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/position.mjs",
+  "--lift",
+  "split-squat",
+  "--rounds",
+  "0",
+  "--out",
+  "{out}",
+  "--size",
+  "1512x860"
+ ],
+ "code": 1,
+ "seconds": 52
+}
