@@ -1,0 +1,261 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "r1-00",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|>Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-01",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-02",
+   "ex": "db-bench",
+   "steps": ">Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-03",
+   "ex": "db-bench",
+   "steps": ">Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-04",
+   "ex": "db-bench",
+   "steps": ">Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-05",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|>Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-06",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|>Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-07",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|>Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-08",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|>Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-09",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-10",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|>Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-11",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|>Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-12",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|>Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-13",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-14",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-15",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-16",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-17",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-18",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "r1-19",
+   "ex": "db-bench",
+   "steps": "Shoulders back and down|Elbows halfway out|Finish over your shoulders|Avoid: elbows too wide"
+  },
+  {
+   "name": "s1-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Shoulders back and down",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "r2-00",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-01",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-02",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-03",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-04",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-05",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-06",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-07",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-08",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-09",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-10",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-11",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-12",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "s2-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Feet flat",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "r3-00",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-01",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-02",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-03",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-04",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-05",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-06",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-07",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-08",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-09",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-10",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-11",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-12",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "s3-0052",
+   "n": 5,
+   "t": 22.21,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
