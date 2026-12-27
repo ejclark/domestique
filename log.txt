@@ -1,0 +1,22 @@
+split-squat
+row
+db-bench
+rdl
+leg-extension
+ez-curl
+lateral-raise
+band-pull-apart
+8 lifts drawn
+{
+ "name": "old-machine",
+ "said": {
+  "finish": {
+   "pictures": 3,
+   "trouble": []
+  }
+ }
+}
+(node:2798) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
