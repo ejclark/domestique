@@ -1,0 +1,23 @@
+1 | it says | Rolling. 3 × 8 min threshold. Warm-up. 50 seconds at 112 to 150 watts.
+40 | he says | what's next
+41 | it says | Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+47 | it says | Next: Interval 1 of 3, 2 minutes, 190 to 210 watts.
+51 | it says | Go. 190 to 210 watts.
+56 | trouble | effort:1 0s
+58 | it says | Effort 101 percent. Power 192 to 212 watts.
+59 | trouble | drop:power 41s
+65 | it says | Keep riding, power lost. Go by feel: 4 to 5 out of 10.
+97 | it says | Are you on the trainer, or out on the road?
+108 | it says | Power back: 192 to 212 watts.
+131 | it says | Rest in 10 seconds. You get 45 seconds.
+135 | he says | how's my power
+137 | it says | 199 watts. Zone 4, threshold. 100 percent of FTP.
+141 | it says | Rest. Ease under 110 watts.
+176 | it says | Interval 2 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+186 | it says | Go. 190 to 210 watts.
+221 | trouble | legs 18s
+234 | it says | Stopped. On hold until you pedal.
+245 | at the end | 3:53 ride saved.See it
+{"rides":1,"withTrouble":0,"broke":0,"hours":0.1,"seconds":6,"rules":{}}
+(node:2712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

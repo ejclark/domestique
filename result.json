@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/chaos/ride/run.mjs",
+  "--seed",
+  "25",
+  "--only",
+  "reload,endload,drop,voice,effort,legs,quiet",
+  "--log"
+ ],
+ "code": 0,
+ "seconds": 9
+}
