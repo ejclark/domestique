@@ -1,0 +1,33 @@
+seed 2 (power anaerobic 412s; 26s pause:tap 16s, 214s pause:tap 17s, 299s pause:tap 34s, 412s endload:unsaved 82s)
+   wrong-record at 412s: an interval ridden at 254 W is saved as 238 W
+seed 27 (power anaerobic 414s; 258s reload:closed 15s, 352s pause:tap 14s)
+   wrong-record at 414s: an interval ridden at 252 W is saved as 223 W
+seed 38 (power anaerobic 295s; 14s pause:long 40s, 98s pause:tap 56s, 149s pause:long 44s, 250s reload:killed 73s)
+   wrong-record at 295s: an interval ridden at 240 W is saved as 221 W
+seed 57 (power anaerobic 199s; 119s pause:long 8s, 199s endload:unsaved 51s)
+   wrong-record at 199s: an interval ridden at 241 W is saved as 225 W
+seed 116 (power threshold 190s; 115s reload:paused 51s, 163s reload:killed 58s, 190s endload:paused 41s)
+   lost-ride at 190s: after the page closed at 190 s the phone holds 180 seconds
+seed 151 (power anaerobic 293s; 19s pause:long 43s, 50s reload:closed 63s, 153s pause:tap 60s, 293s endload:paused 22s)
+   wrong-record at 293s: an interval ridden at 242 W is saved as 226 W
+seed 166 (power vo2 168s; 10s reload:killed 44s, 115s reload:killed 44s, 117s reload:killed 4s, 141s reload:closed 60s)
+   lost-ride at 119s: after the page closed at 119 s the phone holds 110 seconds
+seed 222 (hr anaerobic 213s; 21s pause:tap 26s, 88s pause:double 19s, 100s pause:double 72s, 125s pause:tap 31s)
+   wrong-record at 213s: an interval ridden at 254 W is saved as 230 W
+seed 227 (power anaerobic 159s; 89s pause:long 9s, 101s pause:double 21s)
+   wrong-record at 159s: an interval ridden at 253 W is saved as 230 W
+seed 231 (hr anaerobic 242s; 28s reload:closed 70s, 113s pause:tap 34s, 165s pause:tap 19s, 182s reload:killed 36s, 195s reload:paused 10s)
+   wrong-record at 242s: an interval ridden at 225 W is saved as 204 W
+## Chaos rides: 3 new causes
+240 made-up rides, 19 hours ridden, 10 broke a rule.
+
+### New
+- **wrong-record** (12): what is saved is the ride he rode: its workout, its intervals, its time. Takes the rider pauses. 5 rides; `--seed 222` at 213 s: an interval ridden at 254 W is saved as 230 W
+- **lost-ride** (10): a ride is never lost: saved, or on the phone, or he is told and given the file. Takes the page loads again as the ride ends: before Finish, before Save, or right after it + the page loads again mid-ride, or in a pause. 1 ride; `--seed 116` at 190 s: after the page closed at 190 s the phone holds 180 seconds
+- **wrong-record** (8): what is saved is the ride he rode: its workout, its intervals, its time. Takes the page loads again mid-ride, or in a pause. 3 rides; `--seed 27` at 414 s: an interval ridden at 252 W is saved as 223 W
+
+### Did not repeat
+- lost-ride, `--seed 166`: after the page closed at 119 s the phone holds 110 seconds
+{"rides":240,"withTrouble":10,"broke":0,"hours":19,"seconds":475,"rules":{"wrong-record":8,"lost-ride":2}}
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
