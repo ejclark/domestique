@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/opens.mjs",
+  "slow",
+  "20",
+  "--together",
+  "2"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 83
+}
