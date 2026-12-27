@@ -1,0 +1,19 @@
+1 | it says | Rolling. 5 × 3 min VO2. Warm-up. 50 seconds at heart rate 118 to 145.
+41 | it says | Interval 1 of 5 in 10 seconds. Then 6 to 7 out of 10, for 1 minute.
+51 | it says | Go. Feel 6 to 7 of 10. Stay under 183 beats.
+58 | he says | coach how is my ride going so far
+59 | it says | Are you on the trainer, or out on the road?
+63 | it says | Answer 1. Hold it steady there and breathe.
+72 | trouble | offline 125s
+101 | it says | Rest in 10 seconds. You get 45 seconds.
+111 | it says | Rest. Spin easy.
+128 | trouble | pause:long 32s
+133 | trouble | lock:asleep 72s
+134 | it says | Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes.
+176 | it says | Interval 2 of 5 in 10 seconds. Then 6 to 7 out of 10, for 1 minute.
+186 | it says | Go. Feel 6 to 7 of 10. Stay under 183 beats.
+236 | it says | Rest in 10 seconds. You get 45 seconds.
+245 | at the end | 3:32 ride saved.See it
+{"rides":1,"withTrouble":0,"broke":0,"hours":0.1,"seconds":18,"rules":{}}
+(node:2420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
