@@ -1,113 +1,13 @@
-diff --git a/asks.css b/asks.css
-index 94ed1ad2..f453f356 100644
---- a/asks.css
-+++ b/asks.css
-@@ -129,19 +129,8 @@ main:has(> #live > .st-ask-box[data-first="true"]:not([hidden])) > .st-buddy:not
- .st-tech-words b { color: var(--mark-cyan); }
- .st-tech-side { margin: 10px 0; color: var(--text); font: 600 16px/1.4 var(--font-text); }
- .st-tech-side:empty { display: none; }
--.st-tech-say { margin: 0 18px 0 auto; color: var(--ok); font: 700 16px/1.2 var(--font-text); white-space: nowrap; }
--.st-tech-say:empty { display: none; }
--.st-tech-clock { margin: 0; color: var(--muted); font: 700 17px/1 var(--font-text); white-space: nowrap; }
--.st-tech-clock b { margin-left: 4px; color: var(--strong); font: 700 30px/1 var(--font-num); font-variant-numeric: tabular-nums; }
--.st-tech-clock:is([data-soon="true"], [data-held="true"]) b { color: var(--warn); }
- @media (orientation: landscape), (min-width: 600px) {
--  .st-lift .st-sheet-bar:has(> .st-tech-clock) h1 { flex: 1; font-size: 21px; }
--  .st-tech-clock { font-size: 16px; }
--  .st-tech-clock b { font-size: 34px; }
-   .st-lift #tech-cards > .st-tech-card { grid-template-columns: 26% minmax(0, 1fr); }
--  .st-lift[data-sheet] .st-sheet-bar { height: var(--head); padding-right: 0; }
--  main:has(> .st-buddy:not([hidden])) > #tech :is(.st-tech-clock, .st-tech-say:has(+ .st-tech-clock[hidden])) { margin-right: 84px; } /* the microphone stands between the clock, or the words that close it, and Close */
--  .st-lift[data-sheet="live"] main > .st-buddy:not([data-state="trouble"]) .st-buddy-text { visibility: hidden; } /* and nothing it says lies over them */
- }
- @media (min-width: 900px) and (min-height: 560px) {
-   /* All of them at once, whole: up to five abreast, and more in two rows */
 diff --git a/docs/adr/0107-the-steps-are-the-control.md b/docs/adr/0107-the-steps-are-the-control.md
-new file mode 100644
-index 00000000..cbdd79ba
---- /dev/null
+index 2af9fcf7..cbdd79ba 100644
+--- a/docs/adr/0107-the-steps-are-the-control.md
 +++ b/docs/adr/0107-the-steps-are-the-control.md
-@@ -0,0 +1,27 @@
-+# 0107 A lift's steps are the way to see it again; the how-to page is gone from a workout
-+
-+- Status: accepted
-+- Date: 2026-12-27
-+- Structural: one page less in a workout, and one place for "how do I do this"
-+
-+## Context
-+"How to do it" opened a page of stills over the workout, while the rest beside it already walked through the same steps. Eric, Dec 26: "Isn't the tell me more already
-+provided now with the video demo walking you through the process?" and "having the ability to see and target the individual steps would be adequate to advance the video as
-+needed ... or what to avoid could be enough".
-+
-+## Decision
-+- **Each line of the list is a button**, and has a name to say ("step two", "what should I avoid", "show me that again"). `src/strength/part-film.js` goes to that part,
-+  plays it, and carries on from there. The rest's clock is never touched, and "ready" starts the set as before.
-+- **After the steps stands the one mistake to avoid**, in red with a cross, never in the technique's own light.
-+- **What the page said and the steps don't** stands under the line it belongs to, once that line is asked for: `src/strength/teaching/under.js`, 44 letters at most.
-+  Bench settings, tempo, grip and how the weight gets down already had a place.
-+- **Every lift has it.** With no 3D rounds: his 3D lesson for that step; with no 3D at all: the flat figure.
-+
-+## Options
-+- **A button that plays it all again**: one more thing on the screen, and the step he wants is last.
-+- **Keep the page behind "tell me more"**: the same lesson in two places, and the clock runs behind it.
-+
-+## Consequences
-+- The page is still there from the program's list, outside a workout.
-+- On a phone on its side there is no room for the list: "How to do it" stays, and says the steps one at a time.
+@@ -24,4 +24,4 @@ needed ... or what to avoid could be enough".
+ ## Consequences
+ - The page is still there from the program's list, outside a workout.
+ - On a phone on its side there is no room for the list: "How to do it" stays, and says the steps one at a time.
+-- A new lift needs its four lines in `under.js` and a mistake of 23 letters at most, or `test/acceptance/tap-a-step.test.js` fails.
 +- A new lift needs its four lines in `under.js` and a mistake of 22 letters at most, or `test/acceptance/tap-a-step.test.js` fails.
-diff --git a/docs/adr/README.md b/docs/adr/README.md
-index 388177fb..959d65b9 100644
---- a/docs/adr/README.md
-+++ b/docs/adr/README.md
-@@ -128,5 +128,6 @@ What gets easier, what gets harder, what to watch.
- | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
- | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
- | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
-+| [0107](0107-the-steps-are-the-control.md) | A lift's steps are the way to see it again; the how-to page is gone from a workout | accepted |
- | [0106](0106-one-frame-for-a-whole-workout.md) | One frame for a whole workout on a big screen: nothing changes places, and he stays at the end | accepted |
- | [0100](0100-you-talk-to-the-coach-as-to-a-trainer.md) | You talk to the lifting coach as to a trainer, with no name first: the words, the moment and the other talk in the room say who a line is for, and in doubt it asks "Was that for me?" | proposed, in draft |
-diff --git a/lift-rest.css b/lift-rest.css
-index 9d5f1329..044adc5b 100644
---- a/lift-rest.css
-+++ b/lift-rest.css
-@@ -42,26 +42,30 @@
-   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell { position: static; order: 1; display: inline; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0; border: 0; white-space: nowrap; }
-   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-by ~ .st-cell { order: 0; }
-   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { margin: 0; color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
--  #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-u, .st-per)::before { content: " "; white-space: pre; }
-   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
-   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) .st-load-mark { order: 1; width: auto; }
-   #live#live :is(.st-next-target, [data-screen="ready"] > .st-target) .st-load-mark > svg, #live#live .st-load-mark::before, #live#live .st-load-mark[data-note="each hand"]::after { display: none; }
--  #live#live .st-bench { display: none; } /* the words say it: "Back to 30, seat to 10" */
--  #live#live .st-bench-box { display: block; order: 3; }
--  #live#live .st-bench-box > .st-off, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
-+  #live#live .st-bench { display: none; }
-+  #live#live:is([data-screen="rest"], [data-screen="ready"]) .st-bench-say { display: block; order: 3; }
-+  #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; margin-left: -24px; } /* the row before it ends in a gap of its own */
-+  #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
-+  #live#live .st-bench-say[data-flat="true"] { font: 700 22.5px/38px var(--font-text); } /* as the rest of its line; an angle and a seat take more room */
-   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
--  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
-+  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-say) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
- 
-   /* Beside him, in the lifts that give him all the height (lift-frame.css), there is no width for one line: they stack */
-   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) { display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 0; height: 0; padding-top: 5px; }
-   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell { display: block; line-height: 27px; }
-   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { font-size: 20px; line-height: 27px; } /* clear of the dumbbell at the top of a curl */
-+  #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin: 59px 0 0; font: 700 20px/27px var(--font-text); }
- 
--  /* What to do: three steps, up from the first second to the last */
--  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 24px; width: 433px; max-width: none; height: auto; margin: 36px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
-+  /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */
-+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 27px; width: 433px; max-width: none; height: auto; margin: 22px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
-+  .st-lift #live#live > .st-steps-3[data-list="true"] li.st-avoid[data-on="true"] { color: color-mix(in srgb, var(--bad), var(--strong) 35%); } /* the mistake has the color of a mistake, and its cross */
-+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 35px; top: calc(100% + 7px); color: var(--text); font: 600 18px/20px var(--font-text); white-space: nowrap; }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: "✓"; } /* in the number's place: a mark after the words would break them elsewhere, and the steps would move */
-   .st-lift #live#live[data-busy="true"] > .st-steps-3 li { visibility: hidden; }
 diff --git a/lift-strip.css b/lift-strip.css
 index a35e4caf..c3e086ca 100644
 --- a/lift-strip.css
@@ -122,19 +22,10 @@ index a35e4caf..c3e086ca 100644
    .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { grid-area: line; display: grid; justify-items: start; gap: 3px; align-self: start; margin: 22px 0 0; height: 0; }
    .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row > .st-ask-did { margin: 0; font-size: 18px; }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index d39dccaf..9af01c99 100644
+index 97bf764d..9af01c99 100644
 --- a/src/lifter3d/live.js
 +++ b/src/lifter3d/live.js
-@@ -17,7 +17,7 @@ import { liftFor } from './lift.js';
- import { camera, seatOf, between } from './swing.js';
- import { SPOTS, PLAIN } from './spots.js';
- import { TOURS, tourOf } from './tour.js';
--import { ROUNDS, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
-+import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
- import { along, drawStop, TURNS } from './tour-marks.js';
- import { clamp, mix } from './maths.js';
- 
-@@ -66,12 +66,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -66,7 +66,6 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
    stage.set({ bells: 'dial' });
    for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
@@ -142,46 +33,14 @@ index d39dccaf..9af01c99 100644
    let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
    /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
    const seat = (id, place, { width: w, height: h, room }) => {
-     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
--    const tour = TOURS[id], step = place[0] === 'r' ? ROUNDS[id][+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-+    const tour = TOURS[id], step = place[0] === 'r' ? partsOf(id)[+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-     l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
-   };
-   /** The lift's second at an end of its rep. */
-@@ -89,9 +88,9 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
-   const held = (l, k, b) => { l.poses ??= new Map(); const key = `${k}|${b}`; if (!l.poses.has(key)) l.poses.set(key, l.solved(secondAt(k, false, l.clock, l.own), 0, bladesOf(l, b))); return l.poses.get(key); };
-   const bladesOf = (l, b) => (l.sets && b != null ? { back: mix(LOOSE.back, SET.back, b), up: mix(LOOSE.up, SET.up, b) } : undefined);
-   /** What must be in the picture of a step of the rounds: him wherever he goes while the camera has that place. */
--  const pointsOf = (l, step, id) => [0, 0.5, 1].flatMap((k) => { const s = held(l, k, 1), all = [...l.outline(s, secondAt(k, false, l.clock, l.own)), ...(ROUNDS[id].some((x) => x.near) && !step.near ? l.keep() : [])]; return step.near ? step.near(s, all) : all; });
-+  const pointsOf = (l, step, id) => [0, 0.5, 1].flatMap((k) => { const s = held(l, k, 1), all = [...l.outline(s, secondAt(k, false, l.clock, l.own)), ...(partsOf(id).some((x) => x.near) && !step.near ? l.keep() : [])]; return step.near ? step.near(s, all) : all; });
-   /** Everything the rounds of a lift need, worked out before they begin: nothing may stand still once he moves. */
--  const readyFor = (id, l, at) => { const key = [at.width, at.height, ...at.room].join(); if (l.ready === key) return; l.ready = key; l.sets = ROUNDS[id].some((s) => s.blades); for (const p of ['set', ...ROUNDS[id].map((_, n) => `r${seatOfStep(id, n)}`)]) seat(id, p, at); held(l, 0, 0); l.path ??= Array.from({ length: 13 }, (_, i) => held(l, i / 12, 1)); };
-+  const readyFor = (id, l, at) => { const key = [at.width, at.height, ...at.room].join(); if (l.ready === key) return; l.ready = key; l.sets = partsOf(id).some((s) => s.blades); for (const p of ['set', ...partsOf(id).map((_, n) => `r${seatOfStep(id, n)}`)]) seat(id, p, at); held(l, 0, 0); l.path ??= Array.from({ length: 13 }, (_, i) => held(l, i / 12, 1)); };
-   const turnTo = (ex, lb, fixed) => {
-     if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
-     if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
-@@ -102,10 +101,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
-   const show = (want, { width, height, room }) => {
-     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
-     const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
--       stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => seat(on, p === 'set' ? p : `r${p}`, at); if (r) readyFor(on, l, at);
-+       stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
+@@ -105,7 +104,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
      const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
--    const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
--    stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
-+    const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
+     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
+-    const hurts = (stop?.sore && m.drift) || (r?.drift && partsOf(on)[r.step]?.sore && r.drift) || 0; stage.mark(hurts > 0.4 ? { sore: { at: SORE, show: clamp(hurts * 1.5 - 0.4) } } : {});
 +    stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
      stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
      draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
-   };
-@@ -130,7 +129,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
-    * between two steps. @returns {{at: number[], guide: number[][][], line: number[][][], fan: number[][]|null, label: {at: number[], text: string}|null, grow: string}|null}
-    */
-   const light = () => {
--    const r = last?.round, step = r && r.step >= 0 ? ROUNDS[last.ex][r.step] : null; if (!step || fade < 1) return null;
-+    const r = last?.round, step = r && r.step >= 0 ? partsOf(last.ex)[r.step] : null; if (!step || fade < 1) return null;
-     const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
-     return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
    };
 diff --git a/src/lifter3d/marks.js b/src/lifter3d/marks.js
 index e5fc6b35..597680f9 100644
@@ -197,136 +56,26 @@ index e5fc6b35..597680f9 100644
    x.setLineDash([0.1, 14 * k]); for (const [a, b] of mark?.holds ?? []) stroke(on(a), on(b), 7); x.setLineDash([]); // round dots
    if (mark?.edges?.length) { x.save(); x.strokeStyle = TONE.bad; x.setLineDash([16 * k, 13 * k]); for (const [a, b] of mark.edges) stroke(on(a), on(b), 6); x.restore(); } // dashes: where too far begins to be seen without the red
 diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
-index 88ce9d3c..9460197d 100644
+index 795784e1..9460197d 100644
 --- a/src/lifter3d/rounds.js
 +++ b/src/lifter3d/rounds.js
-@@ -4,6 +4,9 @@
-  * from the clock's bar under the lit words to the very joint they name (../strength/rest-wire.js), so the camera brings that joint to the line's side.
-  * Two slow rounds, then one plain rep at the lift's own speed in the set's own view, without a word. Then he stands ready until they go.
-  *
-+ * A step tapped or asked for (Eric, Dec 26: "see and target the individual steps ... or what to avoid"): the camera goes to it, it plays, and the walk goes on
-+ * from there. After the steps stands AVOID, the lift's one mistake: he does it right, then lets it go wrong, then right again. It is never part of the walk by itself.
-+ *
-  * Data only here, and a clock: nothing draws, nothing loads three.js. live.js poses him and says where the joints are in the picture.
-  *
-  * A step: { say: the words, as the list has them (a test holds them to it), view: { round, up } (swing.js), at: where in the rep he waits, move: seconds to
-@@ -83,17 +86,47 @@ export const ROUNDS = {
-     { say: 'Stop near your shoulders', view: CURL, at: 1, move: 0, hold: 3.4, home: 1.8, spot: (s) => j(s, 'R', 'shoulder'), mark: gap, grow: 'hold' },
-   ],
- };
-+/** How far out his upper arm is, on the side it is drawn on: past the 45 degrees it should keep, which stay there as a guide. */
-+const tooWide = ({ s, good }) => {
-+  const S = j(good, 'R', 'shoulder'), ribs = unit(sub(good.joints.hips, good.joints.neck)), arm = unit(sub(j(good, 'R', 'elbow'), S)), way = unit(sub(j(s, 'R', 'elbow'), j(s, 'R', 'shoulder')));
-+  return { guide: [[S, add(S, mul(arm, 0.42))]], line: [[S, add(S, mul(ribs, 0.36))], [j(s, 'R', 'shoulder'), add(j(s, 'R', 'shoulder'), mul(way, 0.42))]] };
-+};
-+/** Where the knees should be, over the toes, and where they are. */
-+const caving = ({ s, good }) => ({ guide: knees({ s: good, good }).line, line: knees({ s, good }).line });
-+/** Level across his shoulders as they should be, and as they are. */
-+const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')]] });
-+/** Where the upper arm hangs, and where it has gone. */
-+const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
+@@ -97,14 +97,14 @@ const caving = ({ s, good }) => ({ guide: knees({ s: good, good }).line, line: k
+ const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')]] });
+ /** Where the upper arm hangs, and where it has gone. */
+ const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
+-const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold', sore: true });
 +const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold' });
-+/** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
-+export const AVOID = {
-+  'db-bench': wide(68),
-+  'incline-press': wide(50),
-+  'bodyweight-squat': { say: 'Knees caving in', view: { round: 98, up: 6 }, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'knee'), mark: caving, grow: 'hold' },
-+  row: { say: 'Chest twisting open', view: ROW, at: 1, move: 2.1, hold: 5.2, spot: (s) => j(s, 'R', 'shoulder'), mark: twisted, grow: 'hold' },
+ /** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
+ export const AVOID = {
+   'db-bench': wide(68),
+   'incline-press': wide(50),
+   'bodyweight-squat': { say: 'Knees caving in', view: { round: 98, up: 6 }, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'knee'), mark: caving, grow: 'hold' },
+   row: { say: 'Chest twisting open', view: ROW, at: 1, move: 2.1, hold: 5.2, spot: (s) => j(s, 'R', 'shoulder'), mark: twisted, grow: 'hold' },
+-  curl: { say: 'Elbows swinging forward', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
 +  curl: { say: 'Elbows swinging', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
-+};
-+/** Every part of the walk by its number: the steps, then the mistake. */
-+export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];
-+/** Seconds: him right, on his way to wrong or back, and wrong, once he is where the mistake shows. */
-+export const DRIFT = { right: 0.9, way: 0.8, wrong: 2.4 };
-+const driftAt = (s) => Math.min(ease((s - DRIFT.right) / DRIFT.way), 1 - ease((s - DRIFT.right - DRIFT.way - DRIFT.wrong) / DRIFT.way));
-+
- /** The step that matters most, for a rest between two sets of the same lift: the one the camera's lesson shows wrong and right (tour.js). */
- const MOST = { 'db-bench': 1, 'incline-press': 1, 'bodyweight-squat': 1, row: 1, curl: 1 };
- 
- const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
- const sameView = (a, b) => a.view.round === b.view.round && a.view.up === b.view.up;
- /** Which steps share a place to look from: the first of them is its name. */
--export const seatOfStep = (ex, n) => ROUNDS[ex].findIndex((s) => sameView(s, ROUNDS[ex][n]));
-+export const seatOfStep = (ex, n) => { const all = partsOf(ex); return all.findIndex((s) => sameView(s, all[n])); };
-+
-+/** Where in the rep a step begins: where the one before it left him. */
-+const beginsAt = (ex, n) => { const { move, at, blades: b } = partsOf(ex)[n]; return move && !b ? 1 - at : at; };
- 
--function beatsOf(ex, rounds, only) {
--  const all = ROUNDS[ex], list = Array.from({ length: rounds }, () => (only ? [MOST[ex]] : all.map((_, n) => n))).flat(), beats = [];
--  let t = 0, k = 0;
-+/** list: the parts to play, one after the other; only: one alone, there and back; at: where in the rep he is when it begins */
-+function beatsOf(ex, list, only, at = 0) {
-+  const all = partsOf(ex), beats = [];
-+  let t = 0, k = at;
-   const push = (sec, b) => { if (sec > 0) beats.push({ from: t, to: t + sec, k0: k, k1: k, step: -1, go: 1, ...b }); t += sec; };
-   list.forEach((n, i) => {
-     const s = all[n], here = seatOfStep(ex, n), next = list[i + 1], sec = s.move + s.hold + (s.home ?? 0);
-@@ -102,8 +135,8 @@ function beatsOf(ex, rounds, only) {
-       push(sec, { k1: s.at, cam: [here, here], step: n, u0: 0, whole: sec, moved: s.move, home: s.home ?? 0 }); k = s.home ? 0 : s.at;
-     }
-     if (alone && k) { push(alone, { k1: 0, cam: [here, here] }); k = 0; }
--    const to = next === undefined ? 'set' : seatOfStep(ex, next);
--    if (to !== here) push(PACE.swing, { cam: [here, to] });
-+    const to = next === undefined ? 'set' : seatOfStep(ex, next), needs = next === undefined ? 0 : beginsAt(ex, next);
-+    if (to !== here || k !== needs) { push(PACE.swing, { cam: [here, to], k1: needs }); k = needs; }
-   });
-   return { beats, sec: t, first: seatOfStep(ex, list[0]) };
- }
-@@ -111,31 +144,46 @@ function beatsOf(ex, rounds, only) {
- /** Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean}} o one: only that step */
- export function roundsOf(ex, { room = Infinity, one = false } = {}) {
-   if (!ROUNDS[ex]) return null;
--  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const b = beatsOf(ex, rounds, only); if (b.sec <= room) return clockOf(ex, b, { rounds, only }); }
-+  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [MOST[ex]] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return clockOf(ex, b, { rounds, only }); }
-   return null;
- }
- 
-+/**
-+ * From wherever he is to part n, and on from there: the steps that follow it, round and round, for as long as the room lasts, and n itself whatever there is.
-+ * @param {string} ex @param {number} n which of partsOf @param {{room?: number, from?: object}} o room: seconds, the way there not counted; from: the moment he is in now (at(t)), or none: the set's own view
-+ */
-+export function jumpTo(ex, n, { room = Infinity, from = null } = {}) {
-+  if (!ROUNDS[ex]?.[n] && n !== ROUNDS[ex]?.length) return null;
-+  const count = ROUNDS[ex].length, list = [n], begin = beginsAt(ex, n);
-+  let b = beatsOf(ex, list, false, begin);
-+  for (let next = n >= count - 1 ? 0 : n + 1; Number.isFinite(room) && list.length < 3 * count; next = (next + 1) % count) { const more = beatsOf(ex, [...list, next], false, begin); if (more.sec > room) break; list.push(next); b = more; }
-+  return clockOf(ex, b, { rounds: 1, only: false, from: from ?? { k: 0, blades: 1, cam: ['set', 'set'], go: 1 }, begin });
-+}
-+
- /**
-  * at(t): t seconds since the first step was lit; before 0 he waits in the set's own view, and just before it the camera goes to the first step's place; after sec he is in the set's own view and does a plain rep.
-  * @returns {{k: number, back: boolean, sec?: number, blades: number, cam: [number|'set', number|'set'], go: number, step: number, u: number, whole: number, share: number, there: number}}
-  *   sec: seconds into a plain rep; blades: 0 loose .. 1 set; go: the camera's way; step: the one that is lit, -1 none; u: seconds it has been, whole: of how many; done: how many steps of this round are behind him;
-  *   share: how far he has moved in it, there: seconds he has been where he waits
-  */
--function clockOf(ex, { beats, sec, first }, { rounds, only }) {
--  const all = ROUNDS[ex], starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
-+function clockOf(ex, { beats, sec, first }, { rounds, only, from = null, begin = 0 }) {
-+  const all = partsOf(ex), starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
-   const bladesAt = (t) => { if (!starts.length) return 1; const s = starts.filter((x) => x - PACE.swing <= t).at(-1); if (s === undefined) return 1; const u = t - s; return u < 0.5 ? 1 - ease((u + (s ? PACE.swing : 0)) / (s ? PACE.swing : 0.5)) : ease((u - 0.8) / 1.1); };
--  const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0 };
--  const behind = (t) => { const last = beats.filter((x) => x.step >= 0 && x.to <= t).at(-1); return only || !last ? 0 : last.step + 1; };
-+  const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0, drift: 0 };
-+  /** How many steps of the list have been shown one after the other, from its first: what was jumped over was not. */
-+  const behind = (t) => { if (only) return 0; let n = 0; for (const x of beats) { if (x.step < 0 || x.to > t) continue; n = x.step === 0 ? 1 : x.step === n && n ? n + 1 : 0; } return n; };
-+  const before = (b) => { const n = behind(b.from + 1e-6); return n === b.step ? n : 0; };
-   return {
--    ex, sec, rounds, only, steps: all.map((s) => s.say),
-+    ex, sec, rounds, only, steps: ROUNDS[ex].map((s) => s.say), avoid: AVOID[ex].say, jump: (n, o) => jumpTo(ex, n, o),
-     at(t) {
-+      if (from && t < 0) { const u = clamp((t + PACE.swing) / PACE.swing); return { ...still, k: mix(from.k, begin, ease(u)), back: begin < from.k, blades: mix(from.blades ?? 1, all[beats[0].step].blades ? 0 : 1, ease(u)), cam: [from.go < 1 ? [...from.cam, from.go] : from.cam[1], first], go: u, drift: (from.drift ?? 0) * (1 - ease(u * 2)), to: beats[0].step }; }
-       if (t < 0) return { ...still, blades: 1, cam: ['set', first], go: clamp((t + PACE.swing) / PACE.swing) };
-       if (t >= sec) return { ...still, blades: 1, cam: ['set', 'set'], sec: t - sec };
-       const b = beats.find((x) => t < x.to), s = t - b.from;
-       if (b.step < 0) { const u = s / (b.to - b.from); return { ...still, k: mix(b.k0, b.k1, ease(u)), back: b.k1 < b.k0, blades: bladesAt(t), cam: b.cam, go: b.cam[0] === b.cam[1] ? 1 : u, done: behind(t) }; }
-       const u = b.u0 + s, len = b.to - b.from, moves = b.k1 !== b.k0, move = b.moved ?? len, home = b.home ?? 0, gone = home ? ease((s - (len - home)) / home) : 0;
-       const out = moves ? ease(s / (all[b.step].move || len)) : 1, own = all[b.step].blades ? ease((u - 0.8) / 1.1) : out;
--      return { k: moves ? mix(mix(b.k0, b.k1, out), 0, gone) : mix(b.k0, 0, gone), back: (moves && b.k1 < b.k0) || gone > 0, blades: bladesAt(t), cam: b.cam, go: 1, step: b.step, done: only ? 0 : b.step, u, whole: b.whole, share: moves || all[b.step].blades ? own * (1 - gone) : 1 - gone, there: b.u0 ? s : Math.max(0, s - move) };
-+      return { k: moves ? mix(mix(b.k0, b.k1, out), 0, gone) : mix(b.k0, 0, gone), back: (moves && b.k1 < b.k0) || gone > 0, blades: bladesAt(t), cam: b.cam, go: 1, step: b.step, done: before(b), u, drift: b.step === ROUNDS[ex].length ? driftAt(Math.max(0, s - move)) : 0, whole: b.whole, share: moves || all[b.step].blades ? own * (1 - gone) : 1 - gone, there: b.u0 ? s : Math.max(0, s - move) };
-     },
-   };
- }
+ };
+ /** Every part of the walk by its number: the steps, then the mistake. */
+ export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];
 diff --git a/src/lifter3d/tour-marks.js b/src/lifter3d/tour-marks.js
 index 00df95cf..e070a23a 100644
 --- a/src/lifter3d/tour-marks.js
@@ -343,7 +92,7 @@ index 00df95cf..e070a23a 100644
    if (x.globalAlpha > 0.01) for (const p of cross) { const [a, b] = on(p), r = 26 * k; for (const [c, w] of [['#04070e', 21], ['#f2f7ff', 15], [BAD, 10]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.moveTo(a - r, b - r); x.lineTo(a + r, b + r); x.moveTo(a + r, b - r); x.lineTo(a - r, b + r); x.stroke(); } }
    const word = bad ? wrong : `✓ ${ok}`.trim(), size = 34 * k, o = show * (wrong ? wordAt(drift) : 1);
 diff --git a/src/lifter3d/tour.js b/src/lifter3d/tour.js
-index fdc75a97..92321351 100644
+index 48ad9f05..92321351 100644
 --- a/src/lifter3d/tour.js
 +++ b/src/lifter3d/tour.js
 @@ -10,7 +10,7 @@
@@ -364,144 +113,6 @@ index fdc75a97..92321351 100644
  const finish = { at: 0, view: { round: 0, up: 4 }, step: 'Finish over your shoulders', mark: overShoulders };
  const curl = { home: { round: 65, up: 3 }, stops: [
    { at: 0, view: { round: 2, up: 3 }, step: 'Arms hang straight down', mark: hang },
-@@ -174,21 +174,22 @@ const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
-  * The lesson as a clock, or null for a lift without one.
-  * @param {string} ex @param {{room?: number, brief?: number, one?: boolean, cut?: number}} [o] room: the most seconds it may take; one: only the step that matters most;
-  *   brief: the seconds there are when no rep has to follow it, as in the short walk to the second lift of a pair: then he is there already, in the place that step is about;
-- *   cut: sent away at this second: the move under way is finished, and the camera goes to the set's view
-+ *   stop: that step alone, from the set's own view and back to it (../strength/part-film.js); cut: sent away at this second: the move under way is finished, and the camera goes to the set's view
-  * @returns {{ex: string, sec: number, steps: string[], at: (t: number) => object, without: (t: number) => object}|null}
-  *   at(t): { k: how far the rep is, 0..1, back: on the way home, from, to: 'home', 'set' or a stop's number, go: 0..1 of the way between them,
-  *            stop: whose lines are up or null, show: 0..1 of them, drift: 0..1 from right to wrong, step: which of steps, or -1 }
-  */
--export function tourOf(ex, { room = Infinity, brief = 0, one = false, cut = Infinity } = {}) {
-+export function tourOf(ex, { room = Infinity, brief = 0, one = false, cut = Infinity, stop = null } = {}) {
-   const tour = TOURS[ex]; if (!tour) return null;
--  const all = tour.stops, whole = one ? null : build(all, all, cut); if (whole && whole.sec <= room) return wrap(whole, false);
-+  const all = tour.stops; if (stop !== null) return wrap(build(all, [all[stop]], cut, false, 'set'), false, false, all[stop]);
-+  const whole = one ? null : build(all, all, cut); if (whole && whole.sec <= room) return wrap(whole, false);
-   const short = build(all, [main(all)], cut); if (short.sec <= room) return wrap(short, true);
-   const there = build(all, [main(all)], cut, true); return there.sec <= brief ? wrap(there, true, true) : null;
--  function wrap(b, only, quick) { return { ex, ...b, without: (t) => { const c = Math.min(cut, t); return wrap(build(all, only ? [main(all)] : all, c, quick), only, quick); } }; }
-+  function wrap(b, only, quick, its = null) { return { ex, wrong: main(all).wrong, wrongStep: all.findIndex((s) => s.wrong), ...b, without: (t) => { const c = Math.min(cut, t); return its ? wrap(build(all, [its], c, false, 'set'), only, quick, its) : wrap(build(all, only ? [main(all)] : all, c, quick), only, quick); } }; }
- }
- 
--function build(all, stops, cut, quick = false) {
--  const beats = []; let t = 0, k = quick ? stops[0].at : 0, cam = 'home', back = false;
-+function build(all, stops, cut, quick = false, begins = 'home') {
-+  const beats = []; let t = 0, k = quick ? stops[0].at : 0, cam = begins, back = false;
-   const push = (secs, b) => { beats.push({ from: t, to: t + secs, k0: k, k1: k, cam0: cam, cam1: cam, back, stop: null, step: -1, ...b }); t += secs; };
-   const move = (to) => { if (to === k) return; back = to < k; push(PACE.slow, { k1: to, back }); k = to; };
-   const go = (to, more) => { if (to === cam) return; push(PACE.go, { cam1: to, ...more }); cam = to; };
-@@ -205,7 +206,7 @@ function build(all, stops, cut, quick = false) {
-     push(Math.min(secs, Math.max(cut - t + SHOW, SHOW * 2)), { stop: i, step, whole: secs });
-   });
-   if (quick && k === 1 && !stops[0].near) go('set', { k1: 0, back: true }); // no time for one after the other
--  else if (k === 1 && cam !== 'home') { go('set'); move(0); } else { move(0); go('set'); }
-+  else if (k === 1 && cam !== begins) { go('set'); move(0); } else { move(0); go('set'); }
-   const length = t;
-   return {
-     sec: length, steps: stops.map((s) => s.step),
-diff --git a/src/strength/buddy-commands.js b/src/strength/buddy-commands.js
-index 2b2a9add..bdc39748 100644
---- a/src/strength/buddy-commands.js
-+++ b/src/strength/buddy-commands.js
-@@ -130,13 +130,19 @@ export const commands = {
-       case 'faster':
-         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
-       case 'show':
--        return this.teach('show');
-+      case 'step1':
-+      case 'step2':
-+      case 'step3':
-+      case 'avoid':
-+      case 'that':
-+        return this.teach(cmd.type);
-       case 'fixset':
-       case 'options':
-         return this.teach(cmd.type);
-       case 'more-on-it': {
-         const more = teachingFor((s.phase === 'rest' ? s.next : s.step).ex)?.more;
-         if (!more) return false;
-+        this.teach('that'); // and it is shown once more, while they rest
-         this.reply(more);
-         return true;
-       }
-diff --git a/src/strength/film.js b/src/strength/film.js
-index 366068cb..b048c07d 100644
---- a/src/strength/film.js
-+++ b/src/strength/film.js
-@@ -43,12 +43,12 @@ function pointsOf(ex, core) {
- 
- /**
-  * @param {string} ex @param {{lead?: boolean, teach?: 'all'|'core'|null, cut?: number}} [o] lead: from standing; teach: the slow rep's guidelines; from: the lift
-- *   just finished, whose last picture this one goes on from (passage.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
-+ *   just finished, whose last picture this one goes on from (passage.js); begin: the first guideline to stop at (part-film.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
-  * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
-  */
--export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS } = {}) {
-+export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS, begin = 0 } = {}) {
-   const pass = from && passage(from, ex, down);
--  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing }));
-+  if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing, begin }));
-   const move = moveFor(ex);
-   if (!move) return null;
-   const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.js): back down with the weights, and on
-@@ -67,7 +67,7 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from =
-     was = 1;
-     far = true;
-   };
--  for (const p of teach ? pointsOf(ex, teach === 'core') : []) {
-+  for (const p of teach ? pointsOf(ex, teach === 'core').filter((x) => x.step >= begin) : []) {
-     if (t > cut) break;
-     if (p.back && !far) onToFar(); // a step on the way back comes after the far end
-     far ||= p.to === 1;
-@@ -107,7 +107,8 @@ export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from =
-   const spin = (s) => round.over(at(s), turnAt(s), { sec: s, phase: (q) => at(Math.max(q, inSec)) });
-   const box = (s) => (turnAt(s) ? spin(s).box(flat(s)) : flat(s)).map((v) => v.toFixed(2)).join(' ');
-   return {
--    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down, swing }),
-+    ex, sec, rep: repSec(ex), at, without: (s) => filmOf(ex, { lead, teach, cut: s, stand, down, swing, begin }),
-+    shows: (step) => legs.some((l) => l.step === step), // does it stop at that guideline
-     step: (s) => legAt(s)?.step ?? -1,
-     joints: (s) => onCard(move, s < inSec ? wayFrame(way, wayAt(s)).j : jointsOf(move, at(s))), // for the check that nothing jumps
-     box: (s) => box(s).split(' ').map(Number),
-diff --git a/src/strength/hands-free.js b/src/strength/hands-free.js
-index 9f5bdccd..2de64c5f 100644
---- a/src/strength/hands-free.js
-+++ b/src/strength/hands-free.js
-@@ -18,6 +18,6 @@ export function handsFree({ phase, hears, touchedAt, now, open = false, asks = f
- 
- /** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {string[]} */
- export function canSay({ phase, counting = false, canFix = false }) {
--  if (phase === 'rest') return ['ready', 'more rest', 'show me how', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
-+  if (phase === 'rest') return ['ready', 'more rest', 'step two', 'what should I avoid', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
-   return ['done', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
- }
-diff --git a/src/strength/heard.js b/src/strength/heard.js
-index d29017b1..27c5c352 100644
---- a/src/strength/heard.js
-+++ b/src/strength/heard.js
-@@ -17,6 +17,7 @@
-  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
-  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
-  *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
-+ *   "step two" / "what should I avoid" / "show me that again"   that line of the lift's list, shown (part-film.js)
-  *   "fix last set" / "options"               what the rest's own buttons open
-  *   "show me" / "I know this one"            the lift's stills / no more teaching on it
-  *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
-@@ -170,6 +171,11 @@ const SHORT = [
-   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
-   ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
-   ['more-on-it', /^(tell me more|more about (it|this|that|this lift)|why)$/],
-+  ['step1', /^(show me |go (back )?to |back to |play )?((step|number|part) (one|1)|(the )?first (step|one|part))( again)?$/],
-+  ['step2', /^(show me |go (back )?to |back to |play )?((step|number|part) (two|to|too|2)|(the )?second (step|one|part))( again)?$/],
-+  ['step3', /^(show me |go (back )?to |back to |play )?((step|number|part) (three|3)|(the )?(third|last) (step|part))( again)?$/],
-+  ['avoid', /^((and )?what (should|must|do|shouldnt|cant) i (avoid|not do|watch( out)? for|look out for)|what to avoid|avoid|(show me |whats )?(the )?mistake( to avoid)?|show me (what to avoid|the wrong way))$/],
-+  ['that', /^(show me (that|it|this|that one)( one)? again|show (that|it) again|(that|once more|one more time) again|(play|do) (that|it) again|once more)$/],
-   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
-   ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
-   ['options', /^((show |open |close )?(the )?options|close)$/],
 diff --git a/src/strength/lesson/film.js b/src/strength/lesson/film.js
 index eb2b7b49..163d097d 100644
 --- a/src/strength/lesson/film.js
@@ -549,331 +160,48 @@ index 81e9aea7..08fa7077 100644
   *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
   *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
   *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
-diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
-index b30af285..2a7395e5 100644
---- a/src/strength/live-ui.js
-+++ b/src/strength/live-ui.js
-@@ -292,13 +292,17 @@ export function drawTank(host, step) {
- /** The rest left, as a line that gets shorter. part: seconds at its end that are for the technique (rounds-film.js): a tint of their own, lit once they have begun (lift-rest.css). */
- export const drawRest = (host, v, part = 0) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%; --part: ${(100 * Math.min(1, part / (v.restSec || 1))).toFixed(1)}%`);
- 
--/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
--export function drawSteps(host, says, on = -1, list = false, done = 0) {
-+/** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. avoid: the lift's one mistake, last on the list; under: a few more words for the one that is on. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
-+export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid = '', under = '' } = {}) {
-   host.hidden = !says.length;
-   host.dataset.list = String(list);
-   host.dataset.wait = 'false';
--  show(host, says.join('|'), () => says.map((s) => el('li', '', s)));
--  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < done); });
-+  show(host, `${list}|${[...says, avoid].join('|')}`, () => [...says, ...(avoid ? [avoid] : [])].map((s, k) => {
-+    const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', `Avoid: ${s[0].toLowerCase()}${s.slice(1)}`);
-+    if (list) Object.assign(li, { tabIndex: 0, role: 'button' }).dataset.part = k; // each is its own button: he goes there (part-film.js)
-+    return li;
-+  }));
-+  [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < Math.min(done, says.length)); li.dataset.under = k === on ? under : ''; });
- }
- 
- /** What can be said, for a moment, after "options" (hands-free.js). [] puts it away. @param {string[]} says */
-@@ -315,7 +319,8 @@ function benchKid(bench) {
-   const seat = /seat .*(?=\.$)/i.exec(bench.say)?.[0].toLowerCase();
-   const seen = el('span', 'st-bench', el('b', '', 'Bench'), pic, ...(seat ? [el('span', '', seat)] : []));
-   seen.setAttribute('aria-hidden', 'true');
--  return [seen, el('span', 'st-off', ` ${bench.say} `)];
-+  const short = Object.assign(el('span', 'st-bench-say', bench.say.toLowerCase().replace(/ to /g, ' ').replace(/\. /g, ', ').replace(/\.$/, '')), { ariaHidden: 'true' }); short.dataset.flat = String(!bench.back && !bench.seat); // "bench flat", "back 30, seat 10": beside the reps, where the page is wide (lift-rest.css)
-+  return [seen, short, el('span', 'st-off', ` ${bench.say} `)];
- }
- 
- /**
-diff --git a/src/strength/main.js b/src/strength/main.js
-index 2142b631..f1394847 100644
---- a/src/strength/main.js
-+++ b/src/strength/main.js
-@@ -30,10 +30,12 @@ import { Lessons } from './lesson/live.js';
- import { speechMs } from '../director.js';
- import { film3d } from './lesson3d.js';
- import { filmRounds } from './rounds-film.js';
-+import { AVOID_AT, partFilm, partsOf } from './part-film.js';
-+import { underOf } from './teaching/under.js';
- import { restWire } from './rest-wire.js';
- import { lightNow } from './in3d.js';
- import { handsFree, canSay, LIST_MS } from './hands-free.js';
--import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, threeOf, farStep, cueFor, stillsOf, figureNow } from './teach.js';
-+import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
- import { moveFor } from './technique.js';
- import { holdLine } from './hold-line.js';
- import { summarize, sessionLifts, plannedLifts } from './summary.js';
-@@ -64,7 +66,7 @@ import { effortOf, goEasy, numbersOf } from './build-up.js';
- import { backupOf, swapAgain, swapDay, swapItem, swapSteps } from './swap.js';
- import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, sureSpoken, way, wireStill } from './still-ui.js';
- import { drawSummary } from './summary-ui.js';
--import { liftCard, openSheet, closeSheet, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
-+import { liftCard, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
- import { wireGear } from './gear-ui.js';
- import { wireBody } from './body-ui.js';
- import { wireFinish } from './finish/page.js';
-@@ -450,7 +452,7 @@ function setBy() {
- function countTick(now) {
-   const c = run.count;
-   if (run.session.phase !== 'set') return void (run.looked = null);
--  if (document.body.dataset.sheet || run.look) { // reading how it is done: nobody is lifting, so the set stands still
-+  if (run.look) { // reading how it is done: nobody is lifting, so the set stands still
-     const by = now - (run.looked ?? now);
-     run.looked = now;
-     c?.slip(by);
-@@ -532,14 +534,14 @@ const teaching = () => !$('steps').hidden;
- 
- /**
-  * Teaching by a word or a tap. 'known' and 'gotit' and 'skip' send it away until tomorrow: the last two only when some is on the
-- * screen, since they mean other things too. 'show' brings the lift's stills back, or puts them away. @returns {boolean} it did something
-+ * screen, since they mean other things too. 'show' brings the lift's lesson back, or puts it away; 'step1' to 'step3', 'avoid' and 'that' go to a line of its list (partGo). @returns {boolean} it did something
-  */
- function teachDo(what) {
-   const step = run && !run.demo && liftNow(run.session.view(Date.now()));
-   if (!step) return false;
--  if (what === 'options' && document.body.dataset.sheet) return closeSheet(), true; // "close", said over the how-to sheet
-   if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
-   if (['options', 'fixset', 'fixed'].includes(what)) return restOpen(what);
-+  if (PART_OF[what] !== undefined) return partGo(PART_OF[what]);
-   if (what !== 'show') {
-     if (what !== 'known' && !teaching()) return false;
-     taughtOf(step.ex).hid = what;
-@@ -550,6 +552,7 @@ function teachDo(what) {
-     const { [step.ex]: _, ...known } = store.data.known ?? {};
-     store.setPrefs({ known });
-     if (run.lessons.again(run.film)) return true; // it is playing: from the top
-+    if (!run.lessons.has(step.ex) || in3d(step.ex)) if (partGo(0)) return true; // in a rest: the walk-through from its first step
-     run.look = run.look === step.ex ? null : step.ex;
-     if (run.look) taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
-     run.film = null; // from its beginning, each time it is asked for
-@@ -823,6 +826,7 @@ const litNow = (ex) => { const k = run.film.film.step(run.film.t); return run.fi
- /** The film moves on by so many seconds. It waits at a guideline while something else is said, and stands still first for what would leave its last rep unfinished at the end of the rest. */
- function filmOn(sec) {
-   if (run.film.film.rounds) return roundsOn(sec);
-+  if (run.film.film.parts) return void (run.film.t += sec);
-   if (run.film.held) return;
-   const { line } = run.film;
-   const held = Math.min(line?.wait ?? 0, sec);
-@@ -837,7 +841,9 @@ const leftNow = ({ session: s } = run) => s.toGo(s.asked ? s.stillFrom : Date.no
-  * are over while the clock stands and waits for a word, there is nothing to go by but their own time.
-  */
- function roundsOn(sec) {
--  const { film, t } = run.film, by = run.session.phase === 'rest' ? film.tOf(leftNow()) : t + sec;
-+  const { film, t } = run.film;
-+  if (film.own) return void run.lessons.move({ film, t }, (run.film.t += sec, sec)); // asked for: it goes at its own time (part-film.js)
-+  const by = run.session.phase === 'rest' ? film.tOf(leftNow()) : t + sec;
-   run.film.t = t >= film.sec && by >= film.sec - 1 ? t + sec : by;
-   run.lessons.move({ film, t }, run.film.t - t); // seen to its end: it counts as a lesson
- }
-@@ -854,6 +860,29 @@ function drawWireNow(v, seen) {
-   wire.draw({ moment: film.moment(t), tec: rest && $('live').dataset.held !== 'true' ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
- }
- 
-+const PART_OF = { step1: 0, step2: 1, step3: 2, avoid: 'avoid', that: 'again' };
-+const parted = new Map();
-+/** The lines of a lift's list, and what to avoid in it (part-film.js), worked out once with the 3D lifter and once without. */
-+const linesOf = (ex) => { const key = `${ex}|${in3d(ex)}`; if (!parted.has(key)) parted.set(key, partsOf(ex)); return parted.get(key); };
-+/**
-+ * To one line of the list: a tap on it, or its name. The camera and the figure go there, it plays, and the walk goes on from there; the clock never knows.
-+ * @param {number|'again'|'avoid'} which again: the one they saw last, or the first @returns {boolean} there is such a line now
-+ */
-+function partGo(which) {
-+  const v = run && !run.demo ? run.session.view(Date.now()) : null, step = v && liftNow(v);
-+  if (!step || !['rest', 'ready'].includes(v.phase) || run.hurt?.open || (v.phase === 'ready' && !run.buddy && !run.film)) return false;
-+  const n = which === 'avoid' ? AVOID_AT : which === 'again' ? run.film?.last ?? 0 : which, { steps } = linesOf(step.ex);
-+  if (!(n >= 0 && (n < steps.length || n === AVOID_AT))) return false;
-+  run.look = null;
-+  draw(); // the film that is on, if there is none yet
-+  const room = v.phase === 'rest' && !(run.buddy && buddy.view()?.gate && buddy.view()?.waiting) ? leftNow() : Infinity, was = run.film;
-+  if (!was) return false;
-+  const film = partFilm(step.ex, n, { now: was.film, t: was.t, room });
-+  Object.assign(was, { film, t: film.begins ?? 0, line: null, held: false, last: n, hidden: teach(step.ex).hidden });
-+  taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
-+  draw();
-+  return true;
-+}
- /** The lift this rest walks away from: over for today, in a rest where things can move. */
- const leaving = (v) => (v.phase === 'rest' && !standsStill() && !run.session.steps.slice(run.session.i + 1).some((s) => s.ex === v.step.ex) ? v.step.ex : null);
- 
-@@ -941,12 +970,13 @@ function draw() {
-   $('live').dataset.over = String(over);
-   $('live').dataset.walks = String(Boolean(film?.over)); // no fade: they walk over
-   $('live').dataset.same = String(v.phase === 'rest' && v.step.ex === v.next?.ex);
--  const one = lesson && !film.steps && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
-+  const one = lesson && !film.steps && !film.parts && run.lessons.has(lift.ex) ? run.lessons.line(run.film, { ex: lift.ex, before: Boolean(before), hidden: !run.look && teach(lift.ex).hidden }) : null; // a lesson is one line at a time, then the three steps to read
-   if (run.lit?.key !== run.film?.key) run.lit = { key: run.film?.key, k: -1 };
-   const steps = film?.steps ?? (lesson && run.lessons.has(lift.ex) ? [one?.text].filter(Boolean) : run.look ? stepsOf(lift.ex) : before ? stepsNow(lift.ex, teach(lift.ex)) : []); // the camera's own steps name what its pictures show
-   const single = oneLayout();
--  const beside = v.phase === 'rest' && Boolean(before || film?.steps?.length) || Boolean(single && setUp && film?.rounds); // the rest of a lift still being learnt, first set or not: what to do stands left of who shows it, all rest long (strength-wide.css)
--  const list = beside && !one && !over && steps.length ? threeOf(lift.ex, film?.all) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
-+  const beside = v.phase === 'rest' && Boolean(before || film?.steps?.length) || Boolean(single && setUp && film?.rounds) || Boolean(film?.parts); // the rest of a lift still being learnt, first set or not: what to do stands left of who shows it, all rest long (strength-wide.css)
-+  const list = beside && !one && !over && (steps.length || film?.parts) ? linesOf(lift.ex).steps : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
-+  const avoid = list.length ? linesOf(lift.ex).avoid : '';
-   $('steps').dataset.tone = one?.tone ?? '';
-   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
-   let lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
-@@ -955,8 +985,11 @@ function draw() {
-   }
-   $('live').dataset.beside = String(beside);
-   const slow = film?.rounds && !run.look ? film.moment(run.film.t) : null;
--  $('live').dataset.idle = String(Boolean(slow && v.phase === 'rest' && run.film.t < 0));
--  if (!list.length || setUp) drawSteps($('steps'), list.length ? list : steps, list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit, Boolean(list.length), slow?.done ?? 0); // the list waits for what the foot line has to say (footNow)
-+  $('live').dataset.idle = String(Boolean(slow && v.phase === 'rest' && run.film.t < 0 && !film.own));
-+  const up = film?.parts && !run.look ? (slow ? slow.to ?? slow.step : film.part(run.film.t)) : list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit; // which line of the list
-+  const under = film?.parts && list.length && up >= 0 ? underOf(lift.ex, up) : ''; // the walk they asked for says a little more under the line that is on
-+  if (up >= 0 && list.length) run.film.last = up;
-+  if (!list.length || setUp) drawSteps($('steps'), list.length ? list : steps, up, Boolean(list.length), slow?.done ?? 0, { avoid, under }); // the list waits for what the foot line has to say (footNow)
-   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
-   $('shown').textContent = counted ? `Rep ${counted}` : '';
-   $('shown').hidden = !counted;
-@@ -983,7 +1016,7 @@ function draw() {
-       showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, svg: putDown(ex, sec).svg, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
-     } else if (id && film) {
-       const was = v.step; // the lift this rest walks away from
--      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), get svg() { return v.phase === 'rest' ? restFrame(one ? [] : steps) : f.svg(t); }, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
-+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), get svg() { return v.phase === 'rest' ? restFrame(one ? [] : steps) : f.svg(t); }, solid: f.flat ? null : f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
-     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
-       const now = run?.count?.view(at);
-       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
-@@ -1067,7 +1100,7 @@ function draw() {
-     if (held) $('label').textContent = ''; // the word in the clock's place says it
-     drawRest($('next'), v); // its name comes up as the rest runs out (lift-rest.css)
-     drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
--    $('rest-line').dataset.lit = String(Boolean(slow && run.film.t >= 0));
-+    $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));
-     $('why-rest').textContent = ask ? '' : vm.why;
-     drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
-     $('wait').textContent = b ? waitLine(b) : '';
-@@ -1078,7 +1111,7 @@ function draw() {
-     $('talk-heard').textContent = said && b.asked ? `“${b.asked}”` : '';
-     const says = question ? { say: '', hint: '' } : offer ? { say: '', hint: run.free ? ['shorter rests', 'keep going'].map((w) => `“${w}”`).join(' or ').replace(/^/, 'Say ') : '' } : footNow(v, { b, ask, said, now, list: beside, step: one?.text ?? (at < 0 ? '' : steps[at] ?? ''), more: before && !lesson && !run.look && b?.gate && b.waiting ? [steps[farStep(lift.ex, steps)] ?? ''].filter(Boolean) : [] });
-     says.tone = one && [says.say, says.aside].includes(one.text) ? $('live').dataset.lesson === 'true' ? one.tone : '' : '';
--    if (list.length) drawSteps($('steps'), list, lit < 0 ? -1 : list.indexOf(steps[lit]), true, slow?.done ?? 0);
-+    if (list.length) drawSteps($('steps'), list, up, true, slow?.done ?? 0, { avoid, under });
-     $('steps').dataset.wait = String(!says.list || Boolean(into)); // upright they share the foot line's place, and what presses goes first
-     if (into) drawCount(into, false, { say: says.say || says.hint });
-     drawFoot($('foot'), into ? { say: '', hint: '' } : says);
-@@ -1178,7 +1211,7 @@ function pickLoad(weight) {
- const liftNow = (v) => (v.phase === 'rest' ? v.next : v.step);
- /** The second tap on Skip this lift has to come within this. */
- const SKIP_MS = 4000;
--const HOW = 'How to do it';
-+const HOW = 'How to do it', HOW_OFF = 'Back to the set';
- const SKIP = 'Skip this lift';
- const SKIP_SURE = 'Tap again to skip';
- let dropAt = 0;
-@@ -1192,7 +1225,8 @@ function drawLiftCtl(v, question) {
-   if (dropAt && (Date.now() - dropAt >= SKIP_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
-   $('drop').textContent = dropAt ? SKIP_SURE : SKIP;
-   const ex = liftNow(v)?.ex;
--  $('how').textContent = $('live').dataset.lesson === 'true' && stillsOf(ex) ? 'Tell me more' : HOW;
-+  $('how').textContent = run.look ? HOW_OFF : HOW;
-+  $('live').dataset.parts = String(v.phase !== 'set' && $('steps').dataset.list === 'true' && !$('steps').hidden); // the steps are up, and each is its own button (partGo): no other to show it (strength.css)
-   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
-   $('undo').hidden = v.phase !== 'rest';
-   $('swap').hidden = v.phase === 'set' || !ex || !(run.swapped?.[ex] ?? backupOf(ex, run.kit, run.workout.items.map((it) => it.ex)));
-@@ -1245,18 +1279,13 @@ function restOpen(what) {
- }
- 
- function wireLiftCtl() {
--  const how = () => {
--    const step = run && !run.demo && liftNow(run.session.view(Date.now()));
--    if (step) openSheet(step.ex, { start: startText(step, run.kit), live: true, fixed: fixedLine(step, run.kit), say: buddy.hears() ? 'close' : '' });
--  };
--  $('how').addEventListener('click', () => { // first the lift's own few stills, then everything
--    const step = run && !run.demo && liftNow(run.session.view(Date.now()));
--    if (step && stillsOf(step.ex) && $('live').dataset.lesson !== 'true') {
--      if (run.free) touchedAt = null; // they want to look: the buttons they came through are out of the way
--      return void teachDo('show');
--    }
--    how();
-+  $('how').addEventListener('click', () => {
-+    if (run?.free) touchedAt = null; // they want to look: the buttons they came through are out of the way
-+    teachDo('show');
-   });
-+  const to = (e) => { const li = e.target.closest?.('li[data-part]'); if (!li || !run || !settled()) return false; if (run.free) touchedAt = null; /* the buttons that a touch brings out are not what they came for */ return partGo(Number(li.dataset.part)); };
-+  $('steps').addEventListener('click', to);
-+  $('steps').addEventListener('keydown', (e) => { if (['Enter', ' '].includes(e.key) && to(e)) e.preventDefault(); });
-   $('options').addEventListener('click', () => { if (run && settled()) { touchedAt = Date.now(); restOpen('options'); } }); // pressed, however: what it unfolds is seen
-   $('set-was').addEventListener('click', () => { if (run && settled()) { touchedAt = Date.now(); if (run.buddy && run.session.log.at(-1)?.unsure && buddy.askAgain()) draw(); else restOpen('fixset'); } });
-   $('count-again').addEventListener('click', () => settled() && countDo('again'));
-@@ -1352,7 +1381,6 @@ const END_SEC = 60;
- 
- function end() {
-   if (!run) return;
--  if (document.body.dataset.sheet) closeSheet();
-   goOff();
-   const { session, workout, kit, demo, dayId, watch: counted, past = [] } = run;
-   clearInterval(run.timer);
 diff --git a/src/strength/part-film.js b/src/strength/part-film.js
-new file mode 100644
-index 00000000..b85f924b
---- /dev/null
+index 3ccc2df3..b85f924b 100644
+--- a/src/strength/part-film.js
 +++ b/src/strength/part-film.js
-@@ -0,0 +1,96 @@
-+/**
-+ * A lift's steps as the walk-through's controls (Eric, Dec 26: "the ability to see and target the individual steps ... or what to avoid"): tap a step, or name it, and the
-+ * film goes there, plays it, and carries on from there. After the steps stands the one mistake to avoid. The rest's clock knows nothing of it.
-+ *
-+ *   partsOf(ex, shown) -> { steps: the three steps on the list, avoid: the mistake, in a few words }
-+ *   partFilm(ex, n, o) -> a film like any other (film.js), and parts: true, part(t): which line of the list is up, -1 none. n: 0..2 a step, 3 the mistake
-+ *     o.now, o.t: the film that is on and how far it is, so nothing jumps; o.room: seconds of rest left, or none: no clock
-+ *
-+ * How it is shown, the first that can: the 3D lifter's slow rounds (rounds-film.js), his lesson for that one step (lesson3d.js), the flat figure's own film. The
-+ * mistake is the lift's own Don't card where the 3D lifter has none to show.
-+ */
-+import { roundsNow, lessonOf } from './in3d.js';
-+import { filmRounds, jumped } from './rounds-film.js';
-+import { filmOf } from './film.js';
+@@ -12,27 +12,28 @@
+ import { roundsNow, lessonOf } from './in3d.js';
+ import { filmRounds, jumped } from './rounds-film.js';
+ import { filmOf } from './film.js';
+-import { lessonFilm, wrongAt } from './lesson/film.js';
 +import { lessonFilm, wrongAt, crossed } from './lesson/film.js';
-+import { LESSONS } from './lesson/lines.js';
-+import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
-+import { teachingFor } from './teaching/index.js';
-+import { moveFor } from './technique.js';
+ import { LESSONS } from './lesson/lines.js';
+ import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
+ import { teachingFor } from './teaching/index.js';
+ import { moveFor } from './technique.js';
+-import { cardSvg, repBox, repPhase, title } from './card.js';
 +import { cardSvg, jointsOf, repBox, repPhase, title, toCard } from './card.js';
 +import { partPoint } from './figure.js';
-+import { repSec } from './count.js';
-+
-+/** The place of the mistake on the list, after the steps. */
-+export const AVOID_AT = 3;
-+/** Don't cards whose name is too long to stand on one line, said shorter. */
-+const SHORT = {
+ import { repSec } from './count.js';
+ 
+ /** The place of the mistake on the list, after the steps. */
+ export const AVOID_AT = 3;
+ /** Don't cards whose name is too long to stand on one line, said shorter. */
+ const SHORT = {
+-  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Pressing over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
+-  'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
 +  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Arms over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
 +  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
-+  triceps: 'Elbows flaring out', 'calf-raise-bw': 'Knees bending', 'calf-raise': 'Knee bending', kickback: 'Upper arm dropping',
-+};
-+/** A card says what happens ("Heels come up"); after "Avoid" it is what not to do. */
-+const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
-+const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
-+/** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
+   triceps: 'Elbows flaring out', 'calf-raise-bw': 'Knees bending', 'calf-raise': 'Knee bending', kickback: 'Upper arm dropping',
+ };
+ /** A card says what happens ("Heels come up"); after "Avoid" it is what not to do. */
+ const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
+ const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
+ /** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
+-const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging forward', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
 +const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
-+
-+const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
-+
-+/** @param {string} ex @param {{rounds?: Function, lesson?: Function}} [ask] who knows the 3D lifter's (a test's own) */
-+export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
-+  const r = rounds(ex, {}), l = r ? null : lesson(ex, {});
-+  const move = moveFor(ex), name = move && title(move, 'mistake');
-+  return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
-+}
-+
-+/** From where he is in the rep to where the film begins, without a jump. */
-+function fromHere(film, k0, n, ex) {
-+  const lead = k0 > 0.02 ? 0.3 + 1.1 * k0 : 0, move = moveFor(ex), { sec, step } = film, s = (t) => t - lead;
-+  const at = (t) => (t < lead ? k0 * (1 - ease(t / lead)) : film.at(s(t)));
-+  const shown = film.says ? () => n : (t) => film.part?.(t) ?? step(t); let first = 0; while (first < sec && shown(first) !== n) first += 0.1;
-+  const list = (t) => (t < first && first < sec ? n : shown(t)); // it is lit from the tap on, also while he gets there
-+  return {
-+    ex, sec: sec + lead, rep: repSec(ex), parts: true, at,
-+    part: (t) => (t >= sec + lead ? -1 : t < lead ? n : list(s(t))),
-+    step: () => -1,
-+    without: (t) => fromHere(film.without(Math.max(0, s(t))), k0, n, ex),
-+    svg: (t) => (t < lead ? cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }) : film.svg(s(t))),
-+    ...(film.solid && { solid: (t) => (t < lead ? { k: at(t), back: true } : film.solid(s(t))) }),
-+    ...(film.flat && { flat: true }),
-+  };
-+}
-+
+ 
+ const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
+ 
+@@ -60,10 +61,17 @@ function fromHere(film, k0, n, ex) {
+   };
+ }
+ 
 +/** The card's own amber mark on the body becomes the cross that every mistake has. */
 +const WARN = /<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*--warn[^>]*\/>/g;
 +const crossedCard = (move, svg) => {
@@ -881,69 +209,22 @@ index 00000000..b85f924b
 +  return (marks.length ? marks : [toCard(move, partPoint(jointsOf(move, 'mistake'), move.mistake.parts[0] ?? 'knee'))]).reduce((all, at) => crossed(all, at, 1), svg.replace(WARN, ''));
 +};
 +
-+/** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
-+function cardFilm(ex) {
-+  const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
+ /** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
+ function cardFilm(ex) {
+   const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
+-  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box }) };
 +  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? (v) => crossedCard(move, v) : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
-+}
-+
-+function wrongFilm(ex, avoid) {
-+  const move = moveFor(ex), own = LESSONS[ex], right = own?.right ?? teachingFor(ex)?.cues.find((c) => c.role === 'avoid')?.say ?? stepsOf(ex)[0];
-+  if (wrongAt(move) === null) return { ...cardFilm(ex), flat: true };
-+  const film = lessonFilm({ ex, wrong: avoid, right, why: '', risk: own?.risk ?? null, look: own?.look ?? own?.risk ?? move.mistake.parts[0] ?? partIn(avoid) ?? 'hips' });
-+  return { ...film, flat: true };
-+}
-+
-+export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} } = {}) {
-+  const { rounds = roundsNow, lesson = lessonOf } = ask;
-+  const r = filmRounds(ex, {}, rounds);
-+  if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });
-+  const { steps, avoid } = partsOf(ex, ask), k0 = now ? now.at(t) : 0;
-+  const l = lesson(ex, {}), one = l && (n === AVOID_AT ? l.wrongStep : l.steps.indexOf(steps[n]));
-+  if (l && one >= 0) { const tour = lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
-+  if (n === AVOID_AT) return fromHere(wrongFilm(ex, avoid), k0, n, ex);
-+  const taught = taughtIn(ex), k = taught.findIndex((s) => s.say === steps[n]), place = (film) => { const f = film; return { ...f, part: (s) => { const i = f.step(s); return i < 0 ? -1 : steps.indexOf(taught[i].say); } }; };
-+  const film = filmOf(ex, { teach: 'all', begin: k, stand: 0.3 });
-+  if (film.sec > 0.31 && film.shows(k)) return fromHere(place(film), k0, n, ex);
-+  return fromHere({ ...place(filmOf(ex, { lead: true, teach: 'all', begin: k })), part: () => n }, 0, n, ex); // how to get into it is seen on the way in
-+}
+ }
+ 
+ function wrongFilm(ex, avoid) {
 diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
-index b8c504ff..22667eab 100644
+index fc98a0b9..22667eab 100644
 --- a/src/strength/rest-wire.js
 +++ b/src/strength/rest-wire.js
-@@ -8,6 +8,8 @@
-  */
- import { route, drawRail, drawWire, drawLanding, glow } from '../wire.js';
- 
-+/** The place on the list of what to avoid (part-film.js). */
-+const AVOID = 3;
- const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); }, out = (v) => 1 - (1 - clamp(v)) ** 3;
- /** Seconds into a step: the light's way there, when it lands, when what it draws may begin; and how long it takes to leave. */
- export const TIMES = { go: 1.15, land: 1.05, draw: 1.3, leave: 0.45 };
-@@ -30,15 +32,15 @@ export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
- 
- export function restWire(canvas) {
-   const live = canvas.parentNode, x = canvas.getContext?.('2d'), $ = (id) => document.getElementById(id);
--  let page = null, looked = 0, was = '', color = [255, 255, 255], quiet = color, ink = color, night = color, lit = -1;
-+  let page = null, looked = 0, was = '', pink = [255, 255, 255], red = pink, color = pink, quiet = color, ink = color, night = color, lit = -1;
-   /** Where the parts of the page are, px from the canvas's own corner. */
-   const look = (now) => {
-     if (page && now - looked < LOOK_MS) return page;
-     looked = now;
-     const box = canvas.getBoundingClientRect(); if (box.width < 2) return (page = null);
-     const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top }; };
--    const steps = [...$('steps').children].map((li) => { const words = document.createRange(); words.selectNodeContents(li); return { ...rect(li), r: rect(words).r }; }), unit = box.width / live.offsetWidth || 1, css = getComputedStyle(live);
--    [color, quiet, ink, night] = ['--wire', '--muted', '--strong', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
-+    const steps = [...$('steps').children].map((li) => { const words = document.createRange(); words.selectNodeContents(li); const u = box.width / live.offsetWidth || 1; if (li.dataset.under) x.font = '600 18px sans-serif'; return { ...rect(li), r: Math.max(rect(words).r, li.dataset.under ? rect(li).l + (35 + x.measureText(li.dataset.under).width) * u : 0) }; }), unit = box.width / live.offsetWidth || 1, css = getComputedStyle(live);
-+    [pink, red, quiet, ink, night] = ['--wire', '--bad', '--muted', '--strong', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
-     return (page = { box, steps, unit, bar: rect($('rest-line')) });
-   };
-   const clear = () => { if (was === '') return; was = ''; x?.clearRect(0, 0, canvas.width, canvas.height); };
-@@ -59,12 +61,22 @@ export function restWire(canvas) {
-     x.globalAlpha = 0.6; x.fillStyle = `rgb(${quiet})`; for (const e of ends) { x.beginPath(); x.arc(left, e, 3.2 * unit, 0, 7); x.fill(); }
+@@ -62,12 +62,14 @@ export function restWire(canvas) {
      x.globalAlpha = 1;
      if (step < 0 || !steps[step]) return;
-+    color = step === AVOID ? red : pink; // the mistake is never in the technique's own light
+     color = step === AVOID ? red : pink; // the mistake is never in the technique's own light
 +    const plain = step === AVOID; // red is a line and a cross: no glow, nothing filled in, so none of it lands on his skin
      const { u, whole, there } = moment, rest = whole - u, power = 1 - ease((TIMES.leave - rest) / TIMES.leave), on = ([a, b]) => [a - box.left, b - box.top];
      const spot = light ? on(light.at) : null, way = wayOf({ bar: from, left, gutter, base: base(step), end: steps[step].r + 4 * unit, spot, unit }), land = spot ? ease((u - TIMES.land) / 0.35) : 0;
@@ -955,17 +236,10 @@ index b8c504ff..22667eab 100644
 +    const last = plain && spot ? way.length - way.pts.reduce((far, p, i, all) => (i && Math.abs(p[1] - base(step)) < 1 ? way.lengthTo(i) : far), 0) : 0; // from the words' line on it may lie over him
 +    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: plain ? 0 : 1 - ease((u - 0.95) / 0.4), bare: last });
 +    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit, bare: plain });
-+    if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
-+  }
-+  /** Over the spot, once it is wrong there: never the color alone. */
-+  function cross([a, b], r, o, width) {
-+    x.save(); x.lineCap = 'round'; x.globalAlpha = o;
-+    for (const [w, c] of [[width * 2.4, night], [width, ink]]) { x.strokeStyle = `rgb(${c})`; x.lineWidth = w; x.beginPath(); for (const s of [1, -1]) { x.moveTo(a - r, b - r * s); x.lineTo(a + r, b + r * s); } x.stroke(); }
-+    x.restore();
+     if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
    }
-   /** What the light draws once it is there. */
-   function draws({ guide, line, fan, label }, { on, unit, power, land, o, shine }) {
-@@ -73,9 +85,9 @@ export function restWire(canvas) {
+   /** Over the spot, once it is wrong there: never the color alone. */
+@@ -83,9 +85,9 @@ export function restWire(canvas) {
      for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
      x.setLineDash([]); x.globalAlpha = 1;
      if (o > 0.01) {
@@ -977,186 +251,6 @@ index b8c504ff..22667eab 100644
        if (label) { const [a, c] = on(label.at); x.globalAlpha = ease((o - 0.6) / 0.4) * power; x.font = `700 ${26 * unit}px ${getComputedStyle(live).getPropertyValue('--font-num') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5.4 * unit; x.strokeStyle = `rgb(${night})`; x.strokeText(label.text, a, c); x.fillStyle = `rgb(${ink})`; x.fillText(label.text, a, c); }
      }
      x.restore();
-diff --git a/src/strength/rounds-film.js b/src/strength/rounds-film.js
-index 2d72b81b..7084bbfe 100644
---- a/src/strength/rounds-film.js
-+++ b/src/strength/rounds-film.js
-@@ -6,6 +6,7 @@
-  *   filmRounds(ex, o) -> a film with rounds: true, or null: the lift, or the rest, has none
-  *   film.at(t), step(t), solid(t), svg(t)   as every film; t is 0 when the first step lights up, less before it
-  *   film.tOf(left)      where it is with this much rest left, seconds
-+ *   jumped(ex, film, n, o)  from wherever he is to part n (rounds.js partsOf), then on through the steps while the rest lasts: its own time, not the clock's
-  *   film.part           seconds at the end of the rest that are the technique's
-  * With no 3D the flat films stay: they have the lessons that are spoken. If he goes in the middle of a rest, the flat figure does the same steps.
-  */
-@@ -28,13 +29,21 @@ export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, sam
-   return clock && filmed(ex, clock, free ? clock.sec + ENDS : 0);
- }
- 
--function filmed(ex, clock, part) {
-+/** @param {string} ex @param {object} film any of the lift's @param {number} n @param {{now?: object|null, t?: number, room?: number}} o now, t: the film that is on and where it is; room: seconds until the next set comes on, Infinity where nothing counts */
-+export function jumped(ex, film, n, { now = null, t = 0, room = Infinity } = {}) {
-+  const from = now && { ...now.moment(t), k: now.solid(t).k ?? now.at(t), back: false }, clock = film.clock.jump(n, { room: room - ENDS - PACE_IN, from });
-+  return { ...filmed(ex, clock, now?.part ?? 0, room - PACE_IN), own: true, begins: -PACE_IN, parts: true };
-+}
-+/** The camera's way to the part, seconds (../lifter3d/rounds.js PACE.swing; a test holds them together: nothing here loads the lifter). */
-+export const PACE_IN = 1.45;
-+
-+function filmed(ex, clock, part, ends = Infinity) {
-   const move = moveFor(ex), rep = repSec(ex), { sec } = clock;
-   /** Seconds into a plain rep, or null where he stands ready: the first one a moment after the camera has come, the next ones only while nobody says go. */
--  const plain = (t) => { const s = (t - sec - 0.4) % (rep + STANDS); return t >= sec + 0.4 && s < rep ? s : null; };
-+  const plain = (t) => { const s = (t - sec - 0.4) % (rep + STANDS); return t >= sec + 0.4 && s < rep && t - s + rep < ends ? s : null; };
-   const at = (t) => { const s = plain(t); return s === null ? clock.at(Math.min(t, sec)).k : repPhase(move.tempo, s, move.starts); };
-   return {
--    ex, sec, rep, rounds: true, steps: clock.steps, all: clock.steps, at,
-+    ex, sec, rep, rounds: true, clock, steps: clock.steps, all: clock.steps, at,
-     /** Seconds of the rest, counted from its end, that are for the technique. */
-     part,
-     tOf: (left) => sec + ENDS - left,
-diff --git a/src/strength/teaching/under.js b/src/strength/teaching/under.js
-new file mode 100644
-index 00000000..2bcc3572
---- /dev/null
-+++ b/src/strength/teaching/under.js
-@@ -0,0 +1,58 @@
-+/**
-+ * A few more words under each line of a lift's list, while that line is being shown because they asked for it (part-film.js): what the lift's sheet says and its
-+ * three steps don't. In this order, whatever the steps are called: how to get into it, how far or what to feel, how to stop or get out of it, and for the
-+ * mistake how to put it right or when it is too heavy. One line, 44 letters at most. Every one is the sheet's own (moves/, teaching/), said shorter; nothing new
-+ * is claimed here. '' where the sheet has no more to say.
-+ */
-+export const UNDER = {
-+  'band-curl': ['Band under mid-foot, not your toes', 'Palms forward, a little tension already', 'Hands all the way down, then step off', 'Drifting? A lighter band'],
-+  'band-lateral-raise': ['Stand on the band, never the handles', 'Out and a little forward, elbows lead', 'Can\'t reach the top? Feet closer together', 'Shrugging? A lighter band'],
-+  'band-pull-apart': ['Check it for nicks. Can\'t reach? Hands wider', 'Arms almost straight, elbows soft', 'Hands together before you let go', 'Still shrugging? Hands wider on the band'],
-+  'band-row': ['Sit tall, knees a little bent', 'Feel it between your shoulder blades', 'Let the band go slack before you take it off', 'Leaning back means a lighter band'],
-+  'bodyweight-squat': ['Feet shoulder width, arms out for balance', 'Toes turned out a little', 'Heels lift? That is as deep as you go', 'Go shallower, weight on mid-foot'],
-+  'calf-raise': ['Ball of your foot on one flat plate', 'Hand on the wall, squeeze at the top', 'Lower your heel below the edge, slowly', 'Knee bends? Go lighter'],
-+  'calf-raise-bw': ['Balls of both feet on one flat plate', 'Fingertips on a wall, squeeze at the top', 'Too easy? Do it on one leg', 'Knees straight, rise slowly'],
-+  'close-press': ['Lie back, kick one up with each knee', 'Weights by your lower chest, wrists straight', 'Stuck? Down to your chest, knees up, rock up', 'Stop 2 to 3 reps before your form goes'],
-+  'cs-row': ['Chin clear of the top of the pad', 'Squeeze your shoulder blades together', 'Set them down one at a time, then stand', 'Lifts to swing them? 2.5 lb lighter'],
-+  curl: ['Pick them up with bent knees, back flat', 'Feel it in the front of your upper arms', 'Set them down with bent knees, never drop', 'Too heavy? 2.5 lb lighter'],
-+  'db-bench': ['Shake-test the dials, kick one up a knee', 'Dumbbells by your mid-chest, light stretch', 'Stuck? Down to your chest, knees up, rock up', 'Too heavy? 2.5 lb lighter'],
-+  'db-hip-thrust': ['Bench against a wall, towel on your hips', 'Push through your heels, ribs down', 'Hips to the floor, roll it down your thighs', 'Ribs down. Still arching? 2.5 lb lighter'],
-+  'db-squat': ['Heels lift? Stop a little higher', 'Arms just hang, down beside your legs', 'Stuck? Back between the cradles, back flat', 'Too heavy? 2.5 lb lighter'],
-+  'dead-bug': ['Knees over your hips, bent to a right angle', 'One leg and the other arm, then swap', 'Too hard? Move only the leg', 'Press it down, keep the leg higher'],
-+  'ez-curl': ['Plates and clips on the floor, back flat', 'Until your forearms are nearly upright', 'Bend your knees to set it down', 'Leaning back? Take 5 lb off'],
-+  'ez-floor-press': ['Sit, bar on your thighs, then lie back', 'Upper arms touch the floor, pause a beat', 'Stuck? Bar to your chest, then your thighs', 'Knuckles up, wrists straight'],
-+  'ez-hip-thrust': ['Bench against a wall, thick pad on the bar', 'Push through your heels, ribs down', 'Hips to the floor, bar onto your thighs', 'Still arching? Take the 10s off'],
-+  'ez-ohp': ['Take the bar from the bench, back flat', 'Chin back a little to let the bar by', 'Stuck? Down to your shoulders, then thighs', 'Ribs down, squeeze your glutes'],
-+  'ez-rdl': ['Brace your belly, bar on your legs', 'A strong stretch behind your thighs', 'Stuck? Bend your knees, set it down', 'Stop higher. Too heavy? Take the 5s off'],
-+  'ez-reverse-curl': ['Palms down, elbows close to your ribs', 'Until your forearms are nearly upright', 'Outside of your elbow sore? Skip this one', 'Still bending? One pair of plates lighter'],
-+  'ez-row': ['Lean to about halfway, knees soft', 'Elbows back past your sides, no shrug', 'Back tired? Do the chest-supported row', 'Swinging? Take the 5s off'],
-+  'face-pull': ['Never a door handle. Tug it hard first', 'Hands end beside your ears', 'Step in before you unhook it', 'Dropping? A lighter band, or step closer'],
-+  'floor-press': ['Sit, dumbbells on your thighs, lie back', 'Upper arms touch the floor, pause a beat', 'Stuck? Down to your chest, knees up, rock up', 'Touch lightly, pause, press'],
-+  'glute-bridge': ['Feet a hand\'s length from your glutes', 'Your glutes lift it, not your back', 'Thighs cramp? Feet a little closer', 'Heels down. Toes push? Feet closer'],
-+  'goblet-squat': ['Shake-test the dial, squat to pick it up', 'Elbows just reach inside your knees', 'Back rounds? Stop a little higher', 'Too heavy? 2.5 lb lighter'],
-+  'hammer-curl': ['Pick them up with bent knees, back flat', 'Thumbs on top, like two hammers', 'Set them down with bent knees, never drop', 'Too heavy? 2.5 lb lighter'],
-+  'incline-curl': ['Head, shoulders and hips on the pad', 'A stretch down your arms is right', 'Shoulders pinch? Stop, pad more upright', 'Elbows point down. Swinging? Go lighter'],
-+  'incline-press': ['Shake-test the dials, kick one up a knee', 'Dumbbells by your upper chest, light stretch', 'Stuck? Down to your chest, knees up, rock up', 'Too heavy? 2.5 lb lighter'],
-+  kickback: ['Left knee and hand on the bench', 'Hold it straight for a second', 'Back flat, don\'t let your body twist', 'Too heavy? The fixed 3 lb'],
-+  'lateral-raise': ['Squat to pick them up, knees soft', 'Never turn your thumbs down', 'Shoulder pinches? Stop the set', 'Too heavy? The fixed 3 lb pair'],
-+  'lean-lateral-raise': ['Feet close to the frame, lean away', 'Hips in line with your shoulders', 'All reps on one side, then turn round', 'Shoulder away from your ear, or go lighter'],
-+  'leg-curl': ['Knees just past the high end of the pad', 'Head at the low end, hold the bench', 'Down to just short of straight', 'Still lifting? The attachment alone'],
-+  'leg-extension': ['Sit on the high end, hold the handles', 'Down until your knees make a right angle', 'Squeeze at the top, no snap', 'Too heavy? 2.5 lb on each side'],
-+  ohp: ['Feet hip width, curl them to your shoulders', 'Upper arms beside your ears', 'Stuck? Down to your shoulders, then thighs', 'Ribs down, squeeze your glutes'],
-+  'preacher-curl': ['Armpits snug on the pad', 'It is hardest near the bottom: go slowly', 'Lighter than your standing curl', 'Slide your armpits down, or go lighter'],
-+  'push-up': ['Hands a bit wider than your shoulders', 'Squeeze your glutes and thighs', 'Too hard? Knees down, or hands on the bench', 'Glutes tight. Still sagging? Knees down'],
-+  rdl: ['Feet hip width, palms facing you', 'A strong stretch behind your thighs', 'Stuck? Bend your knees, set them down', 'Hips back. Too heavy? 2.5 lb lighter'],
-+  'rear-delt-fly': ['Chest down on the pad, head clear', 'Feel it behind your shoulders, not your neck', 'Elbows bend more? Go lighter', 'Lifting? The 3 lb pair'],
-+  'reverse-crunch': ['Arms flat by your sides', 'A small curl is enough', 'Stop with your knees over your hips', 'Swinging? Smaller curl, or fewer reps'],
-+  'reverse-lunge': ['Wobbly? Start with no weights', 'Most of your weight on the front foot', 'Reach back with your leg, not your body', 'Step back farther, or 2.5 lb lighter'],
-+  'rfe-1half': ['A long step in front, back foot on the pad', 'Lighter than your plain split squat', 'All the way up again is one rep', 'Back knee near the floor both times'],
-+  'rfe-split-squat': ['A long step in front, back foot on the pad', 'Wobbly? No weights', 'Front heel lifts? That foot farther out', 'A longer stride, or 2.5 lb lighter'],
-+  row: ['Left knee and hand on the bench', 'If your body turns, you pulled far enough', 'Feel it down the side of your back', 'Chest still, or 2.5 lb lighter'],
-+  'seated-ohp': ['Shake-test the dials, dumbbells on thighs', 'Head slightly forward between your arms', 'Stuck? Down to your shoulders, then thighs', 'Ribs down. Still arching? 2.5 lb lighter'],
-+  'skull-crusher': ['Keep it light: the bar passes your face', 'Upper arms move? You went far enough', 'Stuck? Elbows forward, bar to your chest', 'No wider than your hands'],
-+  'sl-rdl': ['Back toes are only a kickstand', 'A strong stretch behind that thigh', 'Stuck? Bend your knees, set it down', 'Stop higher. Too heavy? 2.5 lb lighter'],
-+  'split-squat': ['Front foot a long step ahead', 'Back heel up all the time', 'Falling? Back knee down, and stop', 'Hips straight down, or 2.5 lb lighter'],
-+  triceps: ['Use a fixed one: its ends can\'t slide', 'Behind your head, clear of your neck', 'Down in front of you, to your chest', 'Shoulder width. Too heavy? The fixed 5 lb'],
-+};
-+/** @param {string} ex @param {number} n which line: 0..2 a step, 3 the mistake */
-+export const underOf = (ex, n) => UNDER[ex]?.[n] ?? '';
-diff --git a/src/strength/technique-ui.js b/src/strength/technique-ui.js
-index b11627ba..637caf87 100644
---- a/src/strength/technique-ui.js
-+++ b/src/strength/technique-ui.js
-@@ -150,33 +150,15 @@ export function tapWay(node, move, card, dir, start = null) {
-   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
- }
- 
--let clock = null;
--/** The workout goes on under the sheet: its rest stays in sight, and the set it leads to brings the workout back. */
--function watchRest() {
--  const { screen } = $('live').dataset;
--  const now = () => {
--    const rest = $('live').dataset.screen === 'rest';
--    $('tech-clock').hidden = !rest;
--    $('tech-left').textContent = rest ? $('clock').textContent : '';
--    $('tech-clock').dataset.held = $('live').dataset.held ?? 'false'; // words in the clock's place: it waits for them
--    $('tech-clock').dataset.soon = String($('clock').classList.contains('st-soon'));
--    if (screen === 'rest' && !rest) closeSheet();
--  };
--  clock = setInterval(now, 250);
--  now();
--}
--
--/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; say: the words that close it, while the microphone hears). */
--export function openSheet(id, { start = null, live = false, fixed = '', say = '' } = {}) {
-+/** Open the technique sheet for a lift, from the day's plan (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). In a workout the rest's own list shows it (part-film.js). */
-+export function openSheet(id, { start = null, fixed = '' } = {}) {
-   const drawn = moveFor(id);
-   const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
-   if (!move) return;
--  if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
-   stopCard();
-   $('tech-title').textContent = move.name;
-   $('tech-meta').textContent = `${tempoLine(move)}. Tap ▶ to see it move.`;
--  $('tech-say').textContent = live && say ? `Say “${say}”` : '';
--  $('tech-done').textContent = live ? 'Back to the workout' : 'Back to the program';
-+  $('tech-done').textContent = 'Back to the program';
-   const reps = repCards(move);
-   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
-   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
-@@ -195,20 +177,15 @@ export function openSheet(id, { start = null, live = false, fixed = '', say = ''
-   $('tech-cards').dataset.n = String(cardsOf(move).length);
-   $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
-   $('tech').hidden = false;
--  clearInterval(clock);
--  $('tech-clock').hidden = true;
--  if (live) watchRest();
--  if (!live) $('pick').hidden = true;
-+  $('pick').hidden = true;
-   globalThis.scrollTo?.(0, 0);
- }
- 
- /** Close the sheet, back to the program. */
- export function closeSheet() {
-   stopCard();
--  clearInterval(clock);
-   $('tech').hidden = true;
--  if (document.body.dataset.sheet) delete document.body.dataset.sheet;
--  else $('pick').hidden = false;
-+  $('pick').hidden = false;
- }
- 
- /** Wire the sheet's close buttons (call once). */
-@@ -255,11 +232,11 @@ export function showDemo(id, where = null, solid = {}) {
-     if (demo !== mine) return;
-     if (now - last >= every) {
-       last = now;
--      const by = figureClock.frame(Date.now());
-+      const at = Date.now(), by = figureClock.frame(at);
-       sec += by / 1000;
-       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
--      host.filmed = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
--      const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
-+      host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
-+      const in3d = paint(host, w.solid === null ? null : { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
-       w.after?.(in3d);
-       every = in3d ? FPS_3D_MS : FPS_MS;
-       if (in3d) { was = ''; mine.raf = raf(frame); return; }
 diff --git a/src/wire.js b/src/wire.js
 index 9f920840..d23e33be 100644
 --- a/src/wire.js
@@ -1233,266 +327,36 @@ index 00e04804..0be35146 100644
      grid-template-areas: "bar bar" "track track" "words name" "words target" "stage stage" "say say" "ctl ctl" "done done"; }
    .st-lift #live[data-screen="ready"] > .st-stage { grid-area: stage; }
    .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; }
-diff --git a/strength-wide.css b/strength-wide.css
-index 59490b17..56210b63 100644
---- a/strength-wide.css
-+++ b/strength-wide.css
-@@ -96,7 +96,6 @@
- 
-   /* "How to do it": every card whole, side by side */
-   .st-lift .st-sheet-bar h1 { font-size: 20px; }
--  .st-lift[data-sheet] #tech-meta { display: none; }
-   .st-lift .st-tech-cards { grid-auto-columns: calc((100 * var(--dvh) - 84px) * 0.727); }
-   .st-lift .st-sheet-foot { position: static; }
-   .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */
-diff --git a/strength.css b/strength.css
-index ec9597ad..14b974aa 100644
---- a/strength.css
-+++ b/strength.css
-@@ -61,7 +61,6 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
- /* The page's own foot (which build, your account) waits: under a workout it made the page taller than the phone, and Finish slid off the top */
- body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
- /* "How to do it" opened mid-workout: the workout goes on underneath, and the sheet scrolls like any page */
--body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
- .st-lift main:has(> #live:not([hidden])) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box; padding: 8px 16px max(10px, env(safe-area-inset-bottom)); }
- .st-lift #live:not([hidden]) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
- .st-lift #live > * { flex: none; }
-@@ -95,6 +94,14 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
- .st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
- .st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
- .st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
-+/* Each is a button that takes him there (src/strength/part-film.js): a quiet ground under every one, the light only on the one that plays */
-+.st-lift .st-steps-3[data-list="true"] li[data-part] { border-radius: 8px; background: color-mix(in srgb, var(--panel-solid) 55%, transparent); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-+.st-lift .st-steps-3[data-list="true"] li[data-part]:active { background: var(--panel-solid); }
-+.st-lift .st-steps-3[data-list="true"] li[data-part]:focus-visible { outline: 2px solid var(--mark-cyan); outline-offset: 1px; }
-+@media (hover: hover) { .st-lift .st-steps-3[data-list="true"] li[data-part]:hover { background: var(--panel-solid); } }
-+.st-lift .st-steps-3[data-list="true"] li.st-avoid::before { content: "✕"; color: inherit; }
-+.st-lift .st-steps-3[data-list="true"] li.st-avoid[data-on="true"] { color: color-mix(in srgb, var(--bad), var(--strong) 35%); }
-+@media not all and (orientation: landscape) and (max-height: 420px) and (pointer: coarse) { #live[data-parts="true"] #how { display: none; } } /* on its side a phone has no room for the list */
- .st-shown { grid-area: said; align-self: end; margin: 0; color: var(--muted); font: 600 22px/1.2 var(--font-num); font-variant-numeric: tabular-nums; } /* the figure's reps, not theirs: small and quiet, away from the clock */
- .st-label { font: 700 14px/1.3 var(--font-text); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
- .st-lift .st-exercise { text-transform: none; font: 700 clamp(30px, 9vw, 40px)/1.05 var(--font-num); letter-spacing: -0.02em; color: var(--strong); margin: 4px 0 0; }
-@@ -108,7 +115,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
- :is(.st-count-in, .st-count-ctl, .st-adj)[hidden] { display: none; }
- @media (orientation: portrait) and (max-width: 599px) {
-   /* A rest, upright: the clock and what comes next side by side, the lifter under them, then the line of text and the buttons */
--  .st-lift #live[data-screen="rest"]:not([hidden]) { display: grid; position: relative; overflow-x: hidden; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 54px auto auto auto; /* the lifter's floor and size are the same with the last set shown or not */
-+  .st-lift #live[data-screen="rest"]:not([hidden]) { display: grid; position: relative; overflow-x: hidden; column-gap: 18px; grid-template-columns: 138px minmax(0, 1fr); grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 102px auto auto auto; /* the lifter's floor and size are the same with the last set shown or not */
-     grid-template-areas: "bar bar" "track track" "label next" "clock next" "line next" "stage stage" "foot foot" "said said" "pick pick" "act act"; }
-   #live[data-screen="rest"] > .st-bar { grid-area: bar; }
-   #live[data-screen="rest"] > .st-track { grid-area: track; }
-@@ -136,11 +143,13 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
-   #live .st-foot { display: grid; align-content: center; font-size: 20px; line-height: 1.25; white-space: normal; }
-   #live .st-foot > b + span { margin: 0; }
-   #live .st-foot:not([data-long=""]) { font-size: 15.5px; line-height: 1.15; }
--  .st-lift #live > .st-steps-3[data-list="true"] { flex-direction: column; align-items: flex-start; gap: 0; width: max-content; margin: 0 auto; padding-bottom: 3px; } /* the letters' own box reaches 2 px under the last line, and the page ends there */
-+  .st-lift #live > .st-steps-3[data-list="true"] { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 6px; position: relative; white-space: normal; }
-   .st-lift #live > .st-steps-3[data-list="true"][data-wait="true"] { display: none; }
-   #live:not(:has(> .st-steps-3[data-list="true"])) .st-foot[data-aside="true"]:not([hidden]) { display: grid; } /* a lesson's one line */
--  .st-lift .st-steps-3[data-list="true"] li { height: 17px; font-size: 15.5px; line-height: 17px; }
--  .st-lift .st-steps-3[data-list="true"] li::before { line-height: 0; } /* three lines in the 54 px there are: the number's own font made each a little taller */
-+  /* two by two, each as large as a finger; what more there is to say of the one that is on stands over them, at the lifter's feet, and moves nothing */
-+  .st-lift #live > .st-steps-3[data-list="true"] li { grid-area: auto; box-sizing: border-box; display: flex; align-items: center; height: 48px; padding: 0 8px; font-size: 15.5px; line-height: 17px; white-space: normal; }
-+  .st-lift #live > .st-steps-3[data-list="true"] li::before { flex: 0 0 20px; margin: 0; }
-+  .st-lift #live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 0; bottom: calc(100% + 4px); width: 100%; font: 600 15.5px/18px var(--font-text); color: var(--text); text-align: center; white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
- }
- /* In a rest: the clock, what is next, and that lift moving */
- #live[data-screen="rest"] > .st-label { grid-area: label; }
-@@ -394,6 +403,7 @@ body.st-lift[data-sheet] #live:not([hidden]) { display: none; }
- /* Lighter than the plan on purpose: it says so as loudly as the weight */
- .st-next > .st-next-set.st-warm { color: var(--strong); font-weight: 700; font-size: 19px; }
- .st-bench-box { display: contents; }
-+.st-bench-say { display: none; }
- .st-bench b { color: var(--mark-cyan); font: 700 20px/1.3 var(--font-text); }
- .st-bench > span { color: var(--text); font: 600 16px/1.2 var(--font-text); }
- 
-diff --git a/strength.html b/strength.html
-index ec53ea95..9228c9fd 100644
---- a/strength.html
-+++ b/strength.html
-@@ -301,12 +301,12 @@
-     </section>
- 
-     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
--      <div class="st-sheet-bar"><h1 id="tech-title"></h1><p id="tech-say" class="st-tech-say"></p><p id="tech-clock" class="st-tech-clock" hidden>Rest <b id="tech-left"></b></p><button id="tech-close" class="st-ghost" type="button">Close</button></div>
-+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-close" class="st-ghost" type="button">Close</button></div>
-       <p id="tech-meta" class="st-sub"></p>
-       <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
-       <p id="tech-steps" class="st-tech-side"></p>
-       <p class="st-sub">Standard coaching cues, not results from a study. Drawings are our own.</p>
--      <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the workout</button></div>
-+      <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the program</button></div>
-     </section>
- 
-     <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>
-diff --git a/test/acceptance/look-up.test.js b/test/acceptance/look-up.test.js
-index 4d20efa9..6929788c 100644
---- a/test/acceptance/look-up.test.js
-+++ b/test/acceptance/look-up.test.js
-@@ -16,22 +16,21 @@ const advance = async (ms) => { for (let t = 0; t < ms; t += 250) { mock.timers.
- const live = () => $('live').dataset;
- const reps = () => (/^Go/.test($('target').textContent) ? 0 : Number($('target').textContent.match(/\d+/)[0])); // "Go" until the first is done
- const until = async (state) => { for (let k = 0; k < 400 && live().count !== state; k += 1) await advance(250); assert.equal(live().count, state); };
--/** First the lift's own points on the figure, then every card: this long, then back to the set. */
--const lookUp = async (ms) => {
-+/** The lift shown on the figure, to its end: then the set is back by itself. */
-+const lookUp = async () => {
-   $('how').click();
-   await advance(500);
--  if (!document.body.dataset.sheet) $('how').click();
--  assert.equal(document.body.dataset.sheet, 'live');
--  await advance(ms);
--  $('tech-close').click();
-+  assert.deepEqual([live().screen, live().lesson, $('how').textContent], ['set', 'true', 'Back to the set']);
-+  for (let k = 0; k < 400 && $('how').textContent !== 'How to do it'; k += 1) await advance(250);
-+  assert.equal($('how').textContent, 'How to do it');
- };
- 
--test('Q: "I only looked up how it goes. Why does it say five?" Opened before the first rep, nothing is counted, however long they read', async () => {
-+test('Q: "I only looked up how it goes. Why does it say five?" Opened before the first rep, nothing is counted, however long they look', async () => {
-   $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
-   startWell(mock);
-   for (let k = 0; k < 20 && live().screen !== 'set'; k += 1) { if (live().screen === 'ready' && !$('done').hidden) $('done').click(); await advance(1000); }
-   assert.match(live().count, /watch|lead/);
--  await lookUp(90000);
-+  await lookUp();
-   await advance(500);
-   assert.match(live().count, /watch|lead/, 'back before the first rep');
-   await until('follow');
-@@ -41,7 +40,7 @@ test('Q: "I only looked up how it goes. Why does it say five?" Opened before the
- test('Q: "And in the middle?" The reps they had stand; there is time to get into place, and a 3, 2, 1 before the next one', async () => {
-   for (let k = 0; k < 200 && reps() < 4; k += 1) await advance(250);
-   assert.equal(reps(), 4);
--  await lookUp(60000);
-+  await lookUp();
-   await advance(250);
-   assert.match(live().count, /watch|lead/);
-   await until('follow');
 diff --git a/test/acceptance/rest-screen.test.js b/test/acceptance/rest-screen.test.js
-index 425981b2..d6888517 100644
+index 5347767a..d6888517 100644
 --- a/test/acceptance/rest-screen.test.js
 +++ b/test/acceptance/rest-screen.test.js
 @@ -66,7 +66,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
    for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
    assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
    assert.equal(under(), first, 'what stands under the weight is there from the first second: a line that comes later reads as a new screen, and pushes the bench down');
--  assert.deepEqual(listed(), stepsOf('db-bench'), 'then clean reps, and its three short steps to read, to the end of the rest');
+-  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: pressing over your face'], 'then clean reps, and its three short steps to read, to the end of the rest');
 +  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: arms over your face'], 'then clean reps, and its three short steps to read, to the end of the rest');
    assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
    assert.equal($('steps').dataset.list, 'true', 'all three up at once');
    assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');
-diff --git a/test/acceptance/rest-wire.test.js b/test/acceptance/rest-wire.test.js
-index 6944d3c5..8ddec844 100644
---- a/test/acceptance/rest-wire.test.js
-+++ b/test/acceptance/rest-wire.test.js
-@@ -90,3 +90,9 @@ test('Q: "Will it stay put?" One layout for the whole rest and for what stands b
-   assert.match(sheet, /\.st-wire \{ display: none; \}/, 'on a phone there is no room for the line');
-   assert.ok(PACE.swing > 1);
- });
-+
-+test('Q: "How should the bench stand?" Beside the weight and the reps, short: "bench flat", "back 30, seat 10"', async () => {
-+  const { benchChange } = await import('../../src/strength/bench-set.js');
-+  const says = [[{ ex: 'db-bench' }], [{ ex: 'incline-press' }]].map((steps) => benchChange(steps, 0).say); assert.deepEqual(says, ['Bench flat.', 'Back to 30. Seat to 10.']);
-+  assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
-+});
 diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
-new file mode 100644
-index 00000000..4bb9e84a
---- /dev/null
+index c169d2bf..4bb9e84a 100644
+--- a/test/acceptance/tap-a-step.test.js
 +++ b/test/acceptance/tap-a-step.test.js
-@@ -0,0 +1,106 @@
-+/**
-+ * The steps are the control (Eric, Dec 26: "having the ability to see and target the individual steps would be adequate to advance the video as needed ... the handful of
-+ * sections of the lift technique and or what to avoid"). Tap a step, or name it: the walk goes there, plays it, and carries on. No other button, no other page.
-+ */
-+import { test, mock } from 'node:test';
-+import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
-+import { byId } from '../strength/page-dom.js';
-+import { partFilm, partsOf, AVOID_AT } from '../../src/strength/part-film.js';
-+import { PACE_IN } from '../../src/strength/rounds-film.js';
-+import { UNDER } from '../../src/strength/teaching/under.js';
-+import { PACE, ROUNDS, roundsOf } from '../../src/lifter3d/rounds.js';
-+import { tourOf } from '../../src/lifter3d/tour.js';
-+import { MOVES } from '../../src/strength/technique.js';
-+import { filmFor } from '../../src/strength/film.js';
-+import { parseHeard } from '../../src/strength/heard.js';
-+
-+const FLAT = { rounds: () => null, lesson: () => null }, SOLID = { rounds: roundsOf, lesson: tourOf }, LIFTS = Object.keys(MOVES);
-+const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
-+/** The lines a film goes through from where it begins, and the largest move from one picture to the next. */
-+const walk = (f, dt = 1 / 30) => {
-+  const seen = [], kOf = (t) => (f.rounds ? (f.solid(t).sec === undefined ? f.solid(t).k : 0) : f.at(t)); let was = kOf(f.begins ?? 0), jump = 0;
-+  for (let t = f.begins ?? 0; t < f.sec + 1; t += dt) { const n = f.rounds ? f.moment(t).step : f.part(t); if (n >= 0 && seen.at(-1) !== n) seen.push(n); jump = Math.max(jump, Math.abs(kOf(t) - was)); was = kOf(t); }
-+  return { seen, jump };
-+};
-+
-+test('Q: "Show me just that part." On every one of the lifts each step and the mistake can be gone to, drawn in 3D or flat, and the figure never jumps there', () => {
-+  assert.ok(LIFTS.length >= 48);
-+  for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
-+    const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
+@@ -28,7 +28,7 @@ test('Q: "Show me just that part." On every one of the lifts each step and the m
+   assert.ok(LIFTS.length >= 48);
+   for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
+     const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
+-    assert.ok(avoid && avoid.length <= 23, `${ex}: "Avoid: ${avoid}" stands on one line`);
 +    assert.ok(avoid && avoid.length <= 22, `${ex}: "Avoid: ${avoid}" stands on one line`);
-+    for (const n of [0, 1, 2, AVOID_AT]) {
-+      const now = ask === FLAT ? filmFor(ex, { level: 3, room: 60 }) : null, { seen, jump } = walk(partFilm(ex, n, { now, t: 1.3, room: 50, ask }));
-+      assert.equal(seen[0], n, `${name} ${ex}: line ${n} comes first, not ${seen}`); if (n !== AVOID_AT || ask === SOLID && roundsOf(ex, {})) assert.ok(jump < 0.09, `${name} ${ex} ${n}: jumps ${jump.toFixed(2)}`); // flat, the mistake bends the body itself, not the rep (lesson/film.js, tested there)
-+    }
-+  }
-+});
-+
-+test('Q: "And then?" It carries on from there: after step two comes step three, and it ends with the rest', () => {
-+  for (const ex of Object.keys(ROUNDS)) {
-+    const f = partFilm(ex, 1, { room: 60, ask: SOLID }); assert.deepEqual(walk(f).seen.slice(0, 2), [1, 2], ex); assert.equal(walk(partFilm(ex, AVOID_AT, { room: 60, ask: SOLID })).seen[0], AVOID_AT);
-+    for (const room of [50, 30, 14]) { const g = partFilm(ex, 0, { room, ask: SOLID }); assert.ok(g.solid(g.sec + 30).k !== undefined || g.solid(g.sec + 30).sec !== undefined, 'something to see to the end'); }
-+  }
-+  assert.equal(PACE_IN, PACE.swing, 'the camera goes to a step they asked for as steadily as to any other');
-+});
-+
-+test('Q: "Where did the old page\'s words go?" Under the step they belong to, one short line each; what every lift says is said once', () => {
-+  assert.deepEqual(Object.keys(UNDER).sort(), [...LIFTS].sort());
-+  for (const ex of LIFTS) { assert.equal(UNDER[ex].length, 4, ex); for (const line of UNDER[ex]) assert.ok(line.length >= 8 && line.length <= 44, `${ex}: "${line}"`); }
-+});
-+
-+test('Q: "Step two." It can be asked for from across the room, in a few ways', () => {
-+  const heard = (t) => { const h = parseHeard(t); return JSON.stringify(h); };
-+  for (const [words, what] of [['step two', 'step2'], ['show me step three', 'step3'], ['step 1', 'step1'], ['what should I avoid', 'avoid'], ['show me that again', 'that']]) assert.match(heard(words), new RegExp(`"${what}"`), words);
-+});
-+
-+test('Q: "Can I hit it with my thumb?" On a phone each is as large as a finger; the one that plays is the lit one, the others only have a quiet ground', () => {
-+  const sheet = css('strength');
-+  assert.match(sheet, /\.st-steps-3\[data-list="true"\] li \{[^}]*height: 48px/);
-+  assert.match(sheet, /li\[data-part\] \{[^}]*cursor: pointer/); assert.match(sheet, /li\[data-part\]:focus-visible/);
-+  assert.match(css('lift-rest'), /li\.st-avoid\[data-on="true"\] \{ color: color-mix\(in srgb, var\(--bad\)/, 'the mistake is never in the technique\'s own light');
-+});
-+
-+// The page itself, with the flat figure: a made-up lifter in the first rest of the easy day
-+globalThis.fetch = async () => ({ ok: false });
-+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
-+const { startWell, storage } = await import('../strength/page-dom.js');
-+storage.set('domestique:strength:v2', JSON.stringify({ usual: { at: 0, weights: {} } }));
-+await import('../../src/strength/main.js');
-+const $ = (id) => byId[id], live = () => $('live').dataset, advance = async (ms) => { for (let t = 0; t < ms; t += 250) { mock.timers.tick(250); await new Promise((ok) => setImmediate(ok)); } };
-+const lines = () => $('steps').children, lit = () => lines().findIndex((li) => li.dataset.on === 'true');
-+const tap = (n) => { const li = lines()[n]; for (const fn of $('steps').listeners.click) fn({ target: { closest: () => li } }); };
-+const left = () => { const [m, s] = $('clock').textContent.split(':').map(Number); return m * 60 + s; };
-+
-+test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with its words under it; the clock runs on as if nothing happened, and "ready" still starts the set', async () => {
-+  $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
-+  startWell(mock);
-+  for (let set = 0; set < 3; set += 1) {
-+    for (let k = 0; k < 60 && live().screen !== 'set'; k += 1) { if (live().screen === 'ready' && !$('done').hidden) $('done').click(); if (live().screen === 'rest') $('skip').click(); await advance(1000); }
-+    await advance(20000); $('done').click(); await advance(1000); assert.equal(live().screen, 'rest');
-+  }
-+  for (let k = 0; k < 60 && lines().length !== 4; k += 1) await advance(1000);
-+  assert.equal(lines().length, 4, 'three steps and what to avoid'); assert.match(lines()[3].textContent, /^Avoid: /);
-+  assert.equal(live().parts, 'true', 'and no other button to see it');
-+  for (const n of [2, 0, 3, 1]) {
-+    const was = left(); tap(n); assert.equal(left(), was, 'the clock');
-+    await advance(2000);
-+    assert.equal(lit(), n); assert.ok(lines()[n].dataset.under, 'a little more under it'); assert.equal(lines().filter((li) => li.dataset.under).length, 1); assert.equal(was - left(), 2);
-+  }
-+  $('skip').click(); await advance(500);
-+  assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
-+});
+     for (const n of [0, 1, 2, AVOID_AT]) {
+       const now = ask === FLAT ? filmFor(ex, { level: 3, room: 60 }) : null, { seen, jump } = walk(partFilm(ex, n, { now, t: 1.3, room: 50, ask }));
+       assert.equal(seen[0], n, `${name} ${ex}: line ${n} comes first, not ${seen}`); if (n !== AVOID_AT || ask === SOLID && roundsOf(ex, {})) assert.ok(jump < 0.09, `${name} ${ex} ${n}: jumps ${jump.toFixed(2)}`); // flat, the mistake bends the body itself, not the rep (lesson/film.js, tested there)
+@@ -90,3 +90,17 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
+   $('skip').click(); await advance(500);
+   assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
+ });
 +
 +test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the cross and the words: on every lift no color lands on the body itself', async () => {
 +  for (const ex of LIFTS) {
@@ -1530,31 +394,19 @@ index 894c0d13..cb987972 100644
      }
      if (!mainLesson(ex).wrong) continue;
 diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
-index 767700b5..2595155d 100644
+index 7b21a082..2595155d 100644
 --- a/tools/critic/rest.mjs
 +++ b/tools/critic/rest.mjs
-@@ -3,9 +3,10 @@
-  * Every rest of a workout from end to end, photographed by how much of it is left: does the bar say what the clock says, is each step lit while he does it, and does
-  * the light end on the joint? (docs/critics.md; src/strength/rest-wire.js.) The clock is turned by hand, so a slow machine makes the same pictures.
-  *
-+ * --tap taps those lines of the list, one after the other, once the first of --left is there (0 to 2 a step, 3 what to avoid), with a picture 1.5, 3.5 and 5.5 s after each.
+@@ -6,7 +6,7 @@
+  * --tap taps those lines of the list, one after the other, once the first of --left is there (0 to 2 a step, 3 what to avoid), with a picture 1.5, 3.5 and 5.5 s after each.
   * --time also draws the light 120 times over, with the picture waited for each time, and says how long one takes: he must never see it stutter.
   *
-- *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--flat] [--time] [--css "rules to try"]
+- *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
 + *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--day l4a] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
   *
   * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
   */
-@@ -20,7 +21,7 @@ import { laptop } from './walk.mjs';
- 
- const ROOT = fileURLToPath(new URL('../../', import.meta.url));
- const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), out = resolve(opt('--out', 'out')), list = (f, d) => opt(f, d).split(',').map(Number);
--const left = list('--left', '80,46,43,41,38,35,32,30,27,24,20,15,10,3'), only = a.includes('--rests') ? list('--rests', '') : null;
-+const left = list('--left', '80,46,43,41,38,35,32,30,27,24,20,15,10,3'), only = a.includes('--rests') ? list('--rests', '') : null, taps = a.includes('--tap') ? list('--tap', '') : [];
- mkdirSync(out, { recursive: true });
- 
- /** Page code: what a rest shows now. */
-@@ -33,7 +34,7 @@ writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-g
+@@ -34,7 +34,7 @@ writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-g
  const browser = await launch(chrome);
  const cdp = await Cdp.open(browser.ws), rows = [], times = [];
  try {
@@ -1563,103 +415,3 @@ index 767700b5..2595155d 100644
    // only the pictures that are kept are really drawn: in between everything runs but the graphics card
    await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
    const h = hands(p, true), snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };
-@@ -57,6 +58,7 @@ try {
-       was = 'rest';
-       if (now.held === 'true') { if (h.want.length) { await h.run(2); await snap(`${h.name}-held`); } await h.say('ready'); continue; }
-       while (h.want.length && now.left !== null && now.left <= h.want[0]) { const at = h.want.shift(); if (now.left === at) { await snap(`${h.name}-${String(at).padStart(2, '0')}`); if (a.includes('--time') && now.lit) await time(`${h.name}-${at}`); } }
-+      if (taps.length && h.tapped !== rest && h.want.length < left.length) { h.tapped = rest; for (const n of taps) { await h.press(`#steps li[data-part="${n}"]`); for (const [k, sec] of [1.5, 2, 2].entries()) { await h.run(sec); await snap(`${h.name}-tap${n}-${k}`); } } }
-       await h.run(h.want.length ? 0.5 : 2);
-     } else { was = now.screen; if (now.screen === 'ready') await h.say('ready'); else { await h.until(`document.getElementById('live').dataset.count === 'finished' || document.getElementById('live').dataset.screen !== 'set'`, 100); await h.run(1); await h.say('done'); } }
-   }
-diff --git a/tools/critic/states.mjs b/tools/critic/states.mjs
-index 1be33f3f..7a080d19 100644
---- a/tools/critic/states.mjs
-+++ b/tools/critic/states.mjs
-@@ -150,12 +150,8 @@ export const WALKS = [
-     await h.tap('options');
-     await snap('options', 'You are resting and pressed Options.');
-     await h.tap('options');
--    await h.tap('how');
--    await h.run(1);
--    await snap('how-stills', 'You are resting and asked how the lift is done.');
--    await h.tap('how');
--    await h.run(1);
--    if (await h.up('tech')) { await snap('how-sheet', 'You asked to be told more about how the lift is done.'); await h.tap('tech-done'); }
-+    if (await h.press('#steps li[data-part="1"]')) { await h.run(3); await snap('step-tapped', 'You are resting and tapped the second step of the lift, to see that part.'); }
-+    if (await h.press('#steps li[data-part="3"]')) { await h.run(4); await snap('avoid-tapped', 'You are resting and tapped what to avoid.'); }
-     await h.oneSet();
-     await h.oneSet();
-     await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.same === 'false'`, 30);
-diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
-index 713386aa..2025e614 100644
---- a/tools/e2e/lift-screens.mjs
-+++ b/tools/e2e/lift-screens.mjs
-@@ -25,7 +25,7 @@ export const LOOK = `(() => {
-   const seen = (e) => e.getClientRects().length > 0 && !off(e);
-   const texts = []; const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-   for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('[hidden]') && seen(n.parentElement)) texts.push(n);
--  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #ask-box, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target, #exercise, #set-what, #set-cue, .st-bar)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
-+  const words = texts.filter((n) => !n.parentElement.closest('button, #talk, #coach-said, #ask, #ask-box, #load-pick, #can-say, #foot, .st-hold, .st-bench, .st-bench-say, .st-demo-fig, .st-pose-pic, .st-count-in, .st-steps-3, #set-say, #set-last, #live[data-screen="set"] > :is(#label, #target, #exercise, #set-what, #set-cue, .st-bar)')).map((n) => n.textContent).concat([...document.querySelectorAll('main *')].filter((e) => !e.closest('[hidden], .st-load-mark') && seen(e)).map((e) => getComputedStyle(e, '::before').content).filter((c) => /^".*[a-z]/i.test(c))).flatMap((t) => t.match(/[A-Za-z][A-Za-z\\u2019'-]*/g) ?? []).filter((w) => !/^(reps?|lb|min|s|am|pm)$/i.test(w));
-   /** The figure's ink, but for the floor under it, a place it walks past (passage.js) and the stroke behind a weight: the square it is drawn in is mostly air, and may reach past an edge. */
-   const drawn = (svg) => { if (svg.matches('.st-turned')) return svg.closest('.st-stage').getBoundingClientRect(); /* seen from the feet the shins run out of the picture on purpose */ const all = [...svg.querySelectorAll('path, circle, ellipse, line, polyline, polygon')].filter((e) => !e.closest('defs, clipPath, mask, .st-goes-by, [opacity]')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.height > 6); const [left, top, right, bottom] = [Math.min(...all.map((b) => b.left)), Math.min(...all.map((b) => b.top)), Math.max(...all.map((b) => b.right)), Math.max(...all.map((b) => b.bottom))]; return { left, top, right, bottom, width: right - left, height: bottom - top }; };
-   const boxes = [...texts.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n.textContent.trim(), r.getBoundingClientRect(), n.parentElement]; }), ...[...document.querySelectorAll('main button, main svg')].filter((e) => !e.closest('[hidden]') && seen(e)).map((e) => [e.id || e.textContent.trim().slice(0, 20) || 'picture', e.closest('#demo-fig') ? drawn(e) : e.getBoundingClientRect(), e])].filter(([, b]) => b.width > 1);
-@@ -38,14 +38,14 @@ export const LOOK = `(() => {
-   /** Two lines of words in one place: neither can be read. A big number's box is taller than the number, so half of the taller one has to be covered. */
-   const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
-   const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
--  const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
-+  const steps = [...document.querySelectorAll('#steps:not([hidden]) li:not(.st-avoid)')].map((e) => e.textContent), avoid = [...document.querySelectorAll('#steps:not([hidden]) .st-avoid')].map((e) => e.textContent);
-   /** The step at the foot and on the list at once: the same words twice. */
-   const foots = plain.filter(([n]) => n.parentElement.closest('#foot')).map(([n]) => n.textContent.trim());
-   for (const [n] of plain) if (n.parentElement.closest('#steps') && foots.includes(n.textContent.trim())) twice.push('twice: ' + n.textContent.trim());
-   const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
-   /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
-   const lesson = Boolean(document.querySelector('#steps').dataset.tone);
--  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : 1; // left of the lifter they have a column
-+  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : matchMedia('(orientation: portrait) and (max-width: 599px)').matches ? 2 : 1; // left of the lifter they have a column; upright on a phone each is a button for a thumb, two beside each other
-   const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
-   /** Letters over the figure. Its box is a square; the ink in it is what counts. */
-   const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
-@@ -54,7 +54,7 @@ export const LOOK = `(() => {
-   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
-   /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
-   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
--  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
-+  return { avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
- })()`;
- 
- const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
-@@ -67,6 +67,7 @@ export const faults = (v) => [
-   ...(v.screen.startsWith('set') && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
-   ...((v.say ?? '').split(' ').length > SAY_WORDS ? [`a long line in a set: ${v.say}`] : []),
-   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > (v.lesson ? LESSON_WORDS : STEP_WORDS)) ? [`steps: ${v.steps.join(', ')}`] : []),
-+  ...((v.avoid ?? []).length > 1 || (v.avoid ?? []).some((t) => t.split(' ').length > STEP_WORDS) ? [`to avoid: ${v.avoid.join(', ')}`] : []),
-   ...(v.buttons.length && !v.options && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
-   ...(v.lit > 1 ? [`${v.lit} steps lit at once`] : []),
-   ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
-@@ -122,6 +123,12 @@ const walk = (name, store) => ({
-         if (['finished', 'own', ''].includes(s.count)) { if (s.count === 'own') await run(6000); await press('done', 'done'); } else await run(3000);
-       } else if (s.screen === 'rest') {
-         await once(`rest ${s.now}`, 'a rest');
-+        if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
-+          if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else await say(words);
-+          await run(2500);
-+          const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}`, ['1512x860']);
-+          await once(`part ${n}`, n === 3 ? 'what to avoid' : 'one step of it');
-+        }
-         if (!looked.has('options')) {
-           for (const [id, words] of [['options', 'options'], ['set-was', 'fix last set']]) { await press(id, words); await once(id, id === 'options' ? 'its options' : 'putting a set right'); }
-           if (store && await p.evaluate(`document.getElementById('rir-row').children.length === 0`)) { // over too soon, so pressing it asks how many first; answered, the next press opens the numbers
-diff --git a/tools/local/page.js b/tools/local/page.js
-index 022f43cd..a367671a 100644
---- a/tools/local/page.js
-+++ b/tools/local/page.js
-@@ -17,7 +17,7 @@ const ask = (path, body, signal) => fetch(path, { method: 'POST', headers: { 'co
- 
- /** The start screen, or a rest with nobody talking and nothing open over it. @param {boolean} [rests] a rest will do */
- function free(rests = true) {
--  if (document.body.dataset.sheet || document.querySelector('.st-sheet:not([hidden])')) return false;
-+  if (document.querySelector('.st-sheet:not([hidden])')) return false;
-   if (!$('pick').hidden) return true;
-   if (!rests) return false;
-   if ($('live').hidden || $('live').dataset.screen !== 'rest' || !$('demo-tag').hidden) return false;
