@@ -44,14 +44,16 @@ async function nameOf(keys) {
 }
 export async function stale() { const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), now = await nameOf(Object.keys(FILMS)); return Object.keys(FILMS).filter((k) => LOOPS[k]?.shows !== now[k] || ['mp4', 'webp'].some((e) => !existsSync(join(DIR, `${k}.${e}`)))); }
 
-async function shoot(keys, out) {
+/** Which pictures of a film: all, or --frames 0-119,240-300. A look keeps 60 MB, some 340 pictures, so a longer film is asked for in parts. */
+const some = (n, asked) => { const all = Array.from({ length: n + 1 }, (_, i) => i); if (!asked) return all; const parts = asked.split(',').map((x) => x.split('-').map(Number)); return all.filter((i) => parts.some(([a, b = a]) => i >= a && i <= b)); };
+async function shoot(keys, out, asked) {
   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
   try {
     for (const key of keys) {
       const f = filmOf(key), { sec, from } = roundOf(f.lift, f.angles), n = Math.round(sec * FPS), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
       const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
-      try { for (let i = 0; i <= n; i++) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push(p.said); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
-      writeFileSync(join(dir, 'words.json'), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
+      try { for (const i of some(n, asked)) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push([i, p.said]); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
+      writeFileSync(join(dir, `words-${words[0][0]}.json`), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
     }
   } finally { site.close(); }
 }
@@ -69,6 +71,8 @@ export function wordsOf(said, fps = FPS) {
 /** How different two pictures are, 0..255: the mean over the picture. */
 const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'error', '-i', a, '-i', b, '-filter_complex', 'blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-'], { encoding: 'utf8' }))[1];
 
+/** What stood beside him in each picture, out of the parts; a folder from before there were parts has one list. */
+function saidIn(dir, n) { const said = Array(n).fill(null); for (const file of readdirSync(dir).filter((x) => /^words.*json$/.test(x))) JSON.parse(readFileSync(join(dir, file), 'utf8')).forEach((x, i) => { const [k, v] = Array.isArray(x) ? x : [i, x]; if (k < n) said[k] = v; }); return said; }
 async function join_(from) {
   const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), keys = readdirSync(from).filter((k) => FILMS[k]), shows = await nameOf(keys), all = { ...LOOPS }; mkdirSync(DIR, { recursive: true });
   for (const key of keys) {
@@ -77,13 +81,13 @@ async function join_(from) {
     console.log(`${key}: seam ${seam}, a step at rest ${step}, a step on the move ${most}`); if (seam > Math.max(step * 2, 0.15)) throw new Error(`${key}: the round doesn't close`);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'crop=iw-8:ih-8:4:0,scale=iw+8:ih+8:flags=lanczos:out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(DIR, `${key}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]); // out of the film itself: the same colors, so nothing changes as it begins
-    all[key] = { sec, says: f.says, words: wordsOf(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')).slice(0, n)), ...(f.angles && { views: seenFrom({ ...moveFor(f.lift).tempo, hold: HOLD }, f.angles, begins).map(({ view, ...when }) => ({ text: CALLED[view], ...when })) }), shows: shows[key] };
+    all[key] = { sec, says: f.says, words: wordsOf(saidIn(dir, n)), ...(f.angles && { views: seenFrom({ ...moveFor(f.lift).tempo, hold: HOLD }, f.angles, begins).map(({ view, ...when }) => ({ text: CALLED[view], ...when })) }), shows: shows[key] };
   }
   writeFileSync(join(DIR, 'index.js'), `/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */\nexport const LOOPS = ${JSON.stringify(Object.fromEntries(Object.keys(FILMS).filter((k) => all[k]).map((k) => [k, all[k]])), null, 1)};\n`);
 }
 
 if (process.argv[1]?.endsWith('loops.mjs')) {
   const args = process.argv.slice(2), opt = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
-  if (opt('--from')) await join_(opt('--from')); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(FILMS).join()).split(','), opt('--out'));
+  if (opt('--from')) await join_(opt('--from')); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(FILMS).join()).split(','), opt('--out'), opt('--frames'));
   else { const old = await stale(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every film shows what he does'); process.exitCode = old.length ? 1 : 0; }
 }

@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found, still; know a line's job; live instruction first, one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210]
+- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 218]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -915,3 +915,8 @@ stopped the set, as it did on the public site. Every test had a line with pain o
 ## 217. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
 The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
 Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
+
+## 218. He asked for loops to teach with, and got loops to decorate with (Dec 27)
+Eric asked for the lift clips as endless loops, right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. He meant one loop
+that shows the lift from both sides. Two hours and five films later he said so.
+Rule: before building a format, say back in one line what it lets him see or do; the format alone (loop, card, page) isn't the job.
