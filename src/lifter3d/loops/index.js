@@ -4,7 +4,7 @@ export const LOOPS = {
   "sec": 4,
   "says": "One-arm row, from the side, going round: the weight comes back and up, the elbow stops level with the back.",
   "words": [],
-  "shows": "e6357293b59f"
+  "shows": "8dd79bbea155"
  },
  "row-plain": {
   "sec": 4,
@@ -24,7 +24,7 @@ export const LOOPS = {
     "to": 0.783
    }
   ],
-  "shows": "3dd7697419b9"
+  "shows": "b9f7a5d90542"
  },
  "split-squat-front": {
   "sec": 4,
@@ -38,7 +38,7 @@ export const LOOPS = {
     "to": 0.833
    }
   ],
-  "shows": "6a857494f21c"
+  "shows": "014f72876f6c"
  },
  "split-squat-angles": {
   "sec": 10,

@@ -31,6 +31,7 @@ export const FILMS = {
 };
 /** Tried, and not kept yet: filmed by name, and no test asks for them. */
 export const TRIALS = {
+  'row-angles': { lift: 'row', angles: ['front', 'side'], says: 'One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.' },
 };
 const filmOf = (key) => FILMS[key] ?? TRIALS[key];
 /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. A round from two sides is a lesson: it begins where the rep does. */
@@ -38,9 +39,9 @@ export function roundOf(lift, angles = null) { const { tempo: { down, up }, star
 /** What a view is called on the picture. */
 const CALLED = { front: 'From the front', side: 'From the side' };
 /** What a film shows, as a short name: another name, another film. */
-async function nameOf(keys) {
+export async function nameOf(keys) {
   const poses = await names([...new Set(keys.map((k) => FILMS[k].lift))]);
-  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], MARKS[f.lift]], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
+  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], f.angles ? MARKS[f.lift] : MARKS[f.lift]?.[f.view ?? 'side']], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
 }
 export async function stale() { const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), now = await nameOf(Object.keys(FILMS)); return Object.keys(FILMS).filter((k) => LOOPS[k]?.shows !== now[k] || ['mp4', 'webp'].some((e) => !existsSync(join(DIR, `${k}.${e}`)))); }
 
