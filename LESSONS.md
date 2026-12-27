@@ -332,7 +332,7 @@ Rule: a check runs the whole loop the rider will use, in the channel they will
 use, and names the link that failed.
 
 ## 100. We checked that a reading came, never that it could be true (Dec 21, a ride)
-Eric's strap said about 60 with his watch at 85. The app took anything above
+A strap read far below the watch worn with it. The app took anything above
 zero as real, so the coach would push a rider whose heart rate it could not
 see, and the near-max warning could never fire.
 Rule: check a sensor against the others before coaching by it.
