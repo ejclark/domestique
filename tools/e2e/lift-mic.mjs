@@ -122,7 +122,7 @@ export const liftStopScenario = {
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);
       const what = `${size}-${from}`;
       for (let k = 0; k < 2; k += 1) { // one set done, so there is something to keep
-        for (let i = 0; i < 14 && await on() !== 'set'; i += 1) { await say(await p.evaluate(`!document.getElementById('ask-box').hidden`) ? 'no' : 'ready'); await run(2500); }
+        for (let i = 0; i < 14 && await on() !== 'set'; i += 1) { await say(!await p.evaluate(`!document.getElementById('ask-box').hidden`) ? 'ready' : await on() === 'rest' ? 'yes' : 'no'); await run(3000); } // what hurts: nothing; did you get them all: yes
         if (k) break;
         await run(15000); await say('done'); await run(4000);
         if (from === 'rest') break;
