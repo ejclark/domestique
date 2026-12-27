@@ -31,3 +31,23 @@
 [data-home] a b { display: block; font: 700 16px/1.15 var(--font-text); color: var(--strong); }
 [data-home] a small { display: block; margin-top: 1px; font: 600 13px/1.2 var(--font-text); color: var(--text); white-space: nowrap; }
 .home-line { display: inline-block; padding: 12px 0; color: var(--text); font: 600 15px/1.4 var(--font-text); }
+
+/*
+ * The night behind every app: a touch of the front door's sky and water (Eric, Dec 27; docs/palette.md, "The household"). Scenery only: it means nothing, nothing is
+ * drawn on it but the page, and it is gone on a ride and in a set. By day there is no sky. A page with a room of its own asks for it with <html data-sky>.
+ * The picture is a piece of the front door's sky, darkened. The Milky Way in it: ESO/S. Brunier, CC BY 4.0, changed; the front door carries the credit.
+ */
+:root { --sky-far: 74vmax; --sky-pic: url("icons/marks/night.webp") 100% 0 / var(--sky-far) auto no-repeat;
+  --sky: var(--sky-pic), radial-gradient(90vmax 20vmax at 34% 104%, color-mix(in srgb, var(--sky-teal) 62%, transparent), transparent 76%), linear-gradient(to top, var(--sky-deep), transparent 46%), var(--sky-night); }
+/* the lights are on in a room, so there the night stands outside: less of it, in the corner, over the room's own dark */
+:root[data-room][data-sky] { --sky-far: 44vmax; --sky-veil: color-mix(in srgb, var(--bg) 30%, transparent);
+  --sky: linear-gradient(var(--sky-veil), var(--sky-veil)) 100% 0 / var(--sky-far) calc(var(--sky-far) * 0.42) no-repeat, var(--sky-pic), linear-gradient(to top, var(--sky-deep), transparent 26%), var(--bg); }
+:root:is([data-app][data-theme="night"]:not([data-room]), [data-room][data-sky]) {
+  & body { isolation: isolate; }
+  & body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--sky); transition: opacity 0.8s; }
+  & body[data-riding="true"]::before, & body:has(#live:not([hidden]))::before { opacity: 0; }
+  /* a foot that stays in sight hides what scrolls under it, so it wears the same sky and no strip of another dark */
+  & body:not([data-riding="true"]) :is(main.ride, .send-acts) { background: none; }
+  & body:not([data-riding="true"]) :is(main.ride, .send-acts)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sky); background-attachment: fixed; mask: linear-gradient(transparent, var(--mask) 18px); }
+}
+@media (prefers-contrast: more) { body::before { background: var(--bg) !important; } }

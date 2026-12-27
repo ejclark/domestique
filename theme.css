@@ -58,6 +58,7 @@
   --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
   --icon-bolt: #ffe680;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sky-night: #050310; --sky-deep: #04242c; --sky-teal: #005a68; /* the front door's night behind every app (family.css, docs/palette.md): scenery, never a mark */
   /* Product-line moods (parts.css [data-line]): identity only, on titles and
      a side rule, never on numbers or state, so status colours keep one job.
      Each sits >= 20 dE from every status, zone and metric colour, >= 15 dE
@@ -115,6 +116,8 @@
   --go: #a6d03c;
   --weave: #f3a873; --linen: #ffffff; --weave-soft: 58%; --weave-line: 58%;
 }
+/* The household at night: dark blue green cards under the front door's sky, and quiet words light enough for its clouds. Not on a ride, whose panels stay the ride's own */
+:root[data-app][data-theme="night"]:not([data-room]):not(:has(> body[data-riding="true"])) { --panel: rgba(5, 32, 40, 0.86); --panel-solid: #052028; --muted: #a3b1cf; }
 /*
  * The garage at night, with the lights on (Eric, Dec 27; docs/palette.md, ADR 0111): a page asks for it with <html data-room="garage">. Always dark. Four meanings, a color
  * each, and never the color alone: finished is a pass of green paint, press this a filled blue button with a word, working on it chalk, and what needs you a triangle.
