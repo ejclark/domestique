@@ -2,7 +2,7 @@
 Numbers marked (m) are measured or from physics, (t) came from our own viewer tests, (h) are habits that worked once.
 
 ## Far ground: a daylight photo turned to dusk
-Better than any terrain we coded: ground 1.2 to 5.0 of 10, light 2.0 to 6.4 (t). Script: `kit/plate.py`.
+Better than any terrain we coded: ground 1.3 to 6.7 of 10, light 2.7 to 7.0 (t). Script: `kit/plate.py`.
 1. Pick a photo taken from above with a clean horizon. Put its horizon on yours. Never show it wider than its own pixels.
 2. Cut the sky out by color; draw the outline by hand where far land is as pale as cloud. Look at the edge at full size.
 3. Take the sun out: split brightness into a wide blur and the fine detail. Keep the detail, shrink the blur to about 30%.
@@ -32,4 +32,4 @@ Better than any terrain we coded: ground 1.2 to 5.0 of 10, light 2.0 to 6.4 (t).
 ## People at 200 to 400 pixels
 - A body made from real people, posed by its bones, beats one built from shapes: no viewer said headless or masked again (t). `kit/riders.py`.
 - Let the afterglow draw their edge and leave the rest dim. Even light shows the doll.
-- Still the weakest part (4.0 of 10): plain cloth without folds, smooth skin. A scan of a rider on a bike would be the next source.
+- Still the weakest part (3.7 of 10): plain cloth without folds, smooth skin. A scan of a rider on a bike would be the next source.

@@ -10,7 +10,8 @@ viewers want to go there, say at once what the strokes are, and put the new pict
 
 Why this skill exists: a hand-coded coast with a bright wind cone was read as "laser", "searchlight" and "headless rider" by five viewers of five, on
 hills that looked like "a hole in the picture". Hours of tuning code had not moved it. Swapping in a real photo, real riders and simulated air, one
-at a time, put the new scene first for five of five. Both halves did work: the real place fixed ground and light, the new strokes fixed "what is it?".
+at a time, put the new scene first for all eight simulated viewers in two rounds. Both halves did work: the real place fixed ground (1.3 to 6.7 of 10) and light
+(2.7 to 7.0), the new strokes fixed "does it belong?" (2.3 to 6.7). The riders barely moved (2.7 to 3.7): the one part with no scan behind it.
 
 ## Order of work
 Each step hides the faults of the one before, so look at each before you go on.
@@ -61,6 +62,7 @@ first for four of five, and no stroke is called something you didn't mean. Helpe
 | "a hole", "a cardboard hill" | unlit black land: keep its shape readable down to the horizon |
 | "burn holes", "oil on fire" | puddles with a narrow shiny rim, lit by a sun that had set |
 | "brown plastic" | low light raking a road from below the horizon: link that lamp to people and plants only |
+| "needles", "broken spokes" | strokes drawn across the leader's own body and wheel: let nearly all pass behind |
 | "headless", "beheaded", "masked robbers" | figures built from balls with a cloth tube over the neck |
 | "confetti trees" | leaves larger than about 1.5 pixels at their distance |
 
