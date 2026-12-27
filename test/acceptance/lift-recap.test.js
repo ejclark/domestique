@@ -71,7 +71,7 @@ test('Q: "What is worth knowing about a lift I did?" That it beat last time, or 
   log.push(...[8, 5, 4].map((reps, k) => ({ kind: 'work', ex: 'db-bench', set: k + 1, reps, weight: it('db-bench').weight, rir: 0 })));
   const { menu } = summaryView(summarize(day, log, kit, { startedAt: 0, endedAt: 18 * 60000, setsPlanned: 22 }), { dayId: 'f3a', beat: { 'split-squat': { by: 'weight', more: 2.5 } } });
   const news = (id) => { const l = menu.find((x) => x.id === id); return [l.brief ?? '', Boolean(l.up)]; };
-  assert.deepEqual([news('split-squat'), news('row'), news('db-bench')], [['+2.5 lb', true], ['2 of 3 sets', false], ['8, 5, 4 reps', false]]);
+  assert.deepEqual([news('split-squat'), news('row'), news('db-bench')], [['+2.5 lb', true], ['2 of 3 sets', false], [`8, 5, 4 (aim ${it('db-bench').low})`, false]]);
   const plain = summaryView(summarize(day, day.items.flatMap((i) => Array.from({ length: i.sets }, (_, k) => ({ kind: 'work', ex: i.ex, set: k + 1, reps: i.reps, weight: i.weight, rir: 2 }))), kit, { startedAt: 0, endedAt: 1, setsPlanned: 22 }));
   assert.ok(plain.menu.every((l) => !l.brief && l.dose && l.said), 'as planned: no word, and all of it a tap away');
 });
