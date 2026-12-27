@@ -40,6 +40,7 @@ import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
 import { ASK_LINE, hardIn } from './finish/hard.js';
+import { WORDS, notCountedIn } from './not-counted.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -146,7 +147,7 @@ export class Buddy {
     this.hurried = false; // because the last set came too soon (rushed)
     this.owed = false; // and the page loaded again before that was answered
     this.lastKept = ''; // the number nobody gave, as it was said (leftAt)
-    this.bye = ''; // the goodbye, until it is said (goodbye)
+    this.bye = null; // the goodbye, until it is said (goodbye)
     this.askedCount = false; // and it was for a count of reps
     this.inAll = false; // asked a second time, in words with one meaning (twoWays): 'soon', then 'asked'
     this.askedAt = -Infinity; // the coach's own question ended about here (answering)
@@ -1172,13 +1173,13 @@ export class Buddy {
 
   /**
    * The summary is on screen. How hard it was is asked first and the goodbye is the last thing they hear: a question after it takes it back (Dec 26).
-   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
-   * @param {string} [bye] the goodbye
+   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
+   * @param {(() => string)|null} [bye] the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line, how = null, bye = '') {
+  finished(line, how = null, bye = null) {
     this.how = how;
-    this.bye = how && this.canHear ? bye : '';
-    const all = [this.lastKept, line, this.bye ? '' : bye].filter(Boolean).join(' ');
+    this.bye = how && this.canHear ? bye : null;
+    const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
     this.lastKept = '';
     this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : W.WRAP_LINE}`.trim() : all), ok: () => true });
@@ -1187,12 +1188,17 @@ export class Buddy {
   /** The goodbye, once; after that only its first words. */
   goodbye() {
     const { bye } = this;
-    this.bye = '';
-    return bye || W.GOOD_WORK;
+    this.bye = null;
+    return bye?.() || W.GOOD_WORK;
   }
 
   /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
+    const not = this.how?.not ? notCountedIn(text) : null;
+    if (not !== null) { // nobody asks for it
+      this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
+      return true;
+    }
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? 'Got it.' : 'It isn\'t saved, there is no room.');

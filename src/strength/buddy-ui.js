@@ -200,6 +200,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawReport,
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
     notes: () => log.workouts.at(-1)?.feedback.length ?? 0,
+    log,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
     start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
       if (buddy) close();
