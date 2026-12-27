@@ -39,7 +39,7 @@ export function stillWords(v, say = '', note = null) {
 function restWord({ setsDone, setsTotal }, day, keeps) {
   const rest = setsTotal - setsDone;
   if (!rest) return '';
-  if (keeps && setsDone) return ` The rest keeps until ${keeps}.`;
+  if (keeps && setsDone) return ` The rest stays open ${keeps}.`;
   if (day && !didDay({ setsDone, setsPlanned: setsTotal })) return ` Under half, so ${day} is still to do.`;
   return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
 }
@@ -47,7 +47,7 @@ function restWord({ setsDone, setsTotal }, day, keeps) {
 /** What they said about the app itself. @param {number} n */
 export const notesWord = (n) => (n === 1 ? '1 note' : `${n} notes`);
 
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {number|null} [notes] what they told the coach to pass on, in the report that can be copied after it (buddy-report.js); null: there is none @param {string} [keeps] until when what is left stays open (visits.js) */
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {number|null} [notes] what they told the coach to pass on, in the report that can be copied after it (buddy-report.js); null: there is none @param {string} [keeps] how long what is left stays open (visits.js) */
 export const endWords = (v, day = '', say = '', notes = null, keeps = '') => ({
   title: 'End here?',
   sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day, keeps)}${say ? ` ${say}` : ''}`,

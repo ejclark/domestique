@@ -81,8 +81,8 @@ import { ringOn, noRing } from './cue-tag.js';
 import { backTo, tried } from './step-back.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
-import { OPEN_MS, goOn as goOnSteps, restOf, stillOpen, wholeRows } from './visits.js';
-import { drawLeft, leftWords, menuOf, restWords, untilWord } from './visits-ui.js';
+import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } from './visits.js';
+import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords } from './visits-ui.js';
 import { readBody, shutRest } from './body-log.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
@@ -152,38 +152,52 @@ const sayFor = (step) => {
 
 /* ---------- a workout in two or three goes (visits.js) ---------- */
 
+/** The first screen waits this long at most for the sets of the last workouts, ms (our own number). */
+const WAIT_MS = 1500;
 let goes = []; // the saved workouts with their sets, newest known; what is left is worked out from them
-/** They tapped its row on a day that has a workout of its own. */
-let leftUp = false;
+/** They said later: it is a row until the page is opened again, or picked up after a while. It starts nothing, and what is left stays as it was. */
+let later = false;
 /** The workouts with their sets, read again. Where a browser keeps no rows, the last three wait in the page's value. @returns {Promise<void>} */
 const readGoes = () => tookIn.then(() => liftRows?.all()).catch(() => []).then((rows) => {
   const waiting = (store.data.forRows ?? []).map((r) => ({ ...store.data.sessions.find((s) => s.at === r.at), ...r }));
   goes = [...(rows ?? []), ...waiting.filter((w) => !rows?.some((r) => r.at === w.at))];
   if (!run && !$('pick').hidden) drawPick();
 });
-/** What is still open of the last workout, now. */
-function stillLeft(now = Date.now(), rows = goes) {
+/** The last workout while it is open, now: also when all that is left of it moved to the next one. */
+function openNow(now = Date.now(), rows = goes) {
   const s = { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, planAt: store.data.planAt ?? store.data.startAt, now };
   const up = keepsDays(s.days) ? nextUp(s) : null;
   return stillOpen(rows, { now, shut: readBody(phone).shut ?? null, letGo: store.data.letGo, next: up && { ...up, items: dayPlan(up.id, { ...s, now: Math.max(now, up.at) }).items } });
 }
+/** What is still to do of it, or null. */
+function stillLeft(now, rows) {
+  const open = openNow(now, rows);
+  return open?.left.length ? open : null;
+}
 function drawLeftOver() {
-  const now = Date.now(), open = loadOpen(phone) || run ? null : stillLeft(now), up = Boolean(open && $('pick').dataset.more !== 'true' && (open.leads || leftUp));
+  const now = Date.now(), open = loadOpen(phone) || run ? null : stillLeft(now), up = Boolean(open && $('pick').dataset.more !== 'true' && !later);
   const steps = open && stepsFor(restOf(open), store.kit);
-  drawLeft(open, up, open && leftWords(open, { now, minutes: Math.max(1, Math.round(planSec(steps, ownPace(store.sessions)) / 60)), next: `Next is ${vm.today.name}` }), store.kit, now);
+  drawLeft(open, up, open && leftWords(open, { now, minutes: Math.max(1, Math.round(planSec(steps, ownPace(store.sessions)) / 60)) }), store.kit);
   if (up) $('pick').dataset.open = 'true';
+  return open;
 }
 function wireLeft() {
   $('left-go').addEventListener('click', () => { const open = stillLeft(); if (open) begin(false, restOf(open), null, open); else drawPick(); });
-  $('left-aside').addEventListener('click', () => { const open = stillLeft(); leftUp = false; if (open) store.setPrefs({ letGo: open.at }); drawPick(); });
-  $('left-row').addEventListener('click', () => { leftUp = true; if ($('pick').dataset.more === 'true') go('', { replace: true }); drawPick(); globalThis.scrollTo?.(0, 0); });
+  $('left-later').addEventListener('click', () => { later = true; drawPick(); globalThis.scrollTo?.(0, 0); });
+  $('left-end').addEventListener('click', () => { const open = stillLeft(); if (open) askSure(closeWords(), { onGo: () => { store.setPrefs({ letGo: open.at }); drawPick(); } }); else drawPick(); });
+  $('left-row').addEventListener('click', () => { later = false; if ($('pick').dataset.more === 'true') go('', { replace: true }); drawPick(); globalThis.scrollTo?.(0, 0); });
 }
 
 /* ---------- program ---------- */
 
 /** The day the start screen was drawn for: a page left open overnight looks again when it is picked up. */
 let drawnOn = 0;
-const newDay = () => { if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); } };
+const newDay = () => {
+  if (later && !run && awaySince && Date.now() - awaySince > READY_MS) { later = false; drawPick(); } // picked up again after a while is opened again
+  awaySince = 0;
+  if (!run && !($('pick').hidden && $('progress-sheet').hidden) && drawnOn !== dayAt(Date.now())) { drawPick(); progress.refresh(); }
+};
+let awaySince = 0;
 
 /** A workout as its sets, the lifts they know at their own pace. */
 const stepsFor = (workout, kit) => atOwnPace(buildSteps(workout, { superset: store.data.superset, kit }), store.sessions, Date.now());
@@ -201,10 +215,11 @@ function drawPick() {
   drawnOn = dayAt(Date.now());
   vm = view();
   drawOpen();
-  drawLeftOver();
+  const open = drawLeftOver();
   const { rest } = vm.today;
-  dotted($('today-title'), rest?.title ?? vm.today.header);
-  $('pick').dataset.rest = rest ? rest.word.toLowerCase() : '';
+  const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
+  dotted($('today-title'), half ? rest.title.replace(rest.word, open.name) : rest?.title ?? vm.today.header);
+  $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
   $('today-did').textContent = rest?.did ?? vm.today.part;
   $('today-next').textContent = rest?.next ?? '';
   $('today-meta').textContent = vm.today.meta;
@@ -315,7 +330,7 @@ function drawOpen() {
   $('open-sub').textContent = l.sub;
   drawMarks($('open-marks'), open.session);
   drawWhere($('open-pic'), $('open-where'), l.on, store.kit);
-  const more = Boolean(l.on) && Date.now() - (open.session.startedAt ?? Date.now()) < OPEN_MS; // with every set in, or its day over, the way on is to end it
+  const more = Boolean(l.on) && Date.now() < closesAt(open.partOf ?? open.session.startedAt ?? Date.now()); // with every set in, or its day over, the way on is to end it
   way($('open-go'), more ? ['Carry on', store.data.buddy && buddy.ears ? 'The microphone listens again' : ''] : null);
   way($('open-done'), l.sets ? ['End workout', keptWord(l.sets)] : null);
   $('open-done').className = more ? '' : 'st-primary';
@@ -801,7 +816,7 @@ function begin(demo, picked = null, open = null, rest = null) {
   unlockAudio();
   if (!demo) tab.take();
   dropDone();
-  leftUp = false;
+  later = false;
   const now = Date.now();
   if (demo) {
     const driver = new DemoDriver(now);
@@ -1518,13 +1533,13 @@ function wireLiftCtl() {
 }
 
 /** Does what is left stay open if they end it now? Not when something hurt, nor in the made-up workout. */
-const leftKeeps = () => Boolean(run && !run.demo && run.session.startedAt && !hurtToday() && Date.now() < (run.partOf ?? run.session.startedAt) + OPEN_MS);
+const leftKeeps = () => Boolean(run && !run.demo && run.session.startedAt && !hurtToday() && Date.now() < closesAt(run.partOf ?? run.session.startedAt));
 const hurtToday = () => Boolean(run.wasHurt || (run.buddy && (buddy.paused() || buddy.view()?.calm))); // wasHurt: before the page closed
 
 /** "End here?", asked by tap or out loud: one screen, and yes or no works both ways. @param {object} v session.view() @param {boolean} [spoken] */
 function askEnd(v, spoken = false) {
   const { session } = run;
-  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? 'Say “yes” or “no”.' : '', run.buddy ? buddy.notes() : null, leftKeeps() ? untilWord((run.partOf ?? session.startedAt) + OPEN_MS, Date.now()) : ''), {
+  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? 'Say “yes” or “no”.' : '', run.buddy ? buddy.notes() : null, leftKeeps() ? openWord(closesAt(run.partOf ?? session.startedAt), Date.now()) : ''), {
     session, spoken, about: momentOf(v),
     onGo: () => { if (run?.session === session && !(run.buddy && buddy.view()?.ending && buddy.tapped('yes'))) play(session.finish(Date.now())); },
     onStay: () => { if (run?.buddy && buddy.view()?.ending) buddy.tapped('no'); draw(); },
@@ -1589,7 +1604,7 @@ function wireLive() {
   }
   $('sum-under').addEventListener('click', () => { $('sum-more').open = true; $('sum-more').scrollIntoView?.({ behavior: 'smooth' }); });
   $('again').addEventListener('click', () => { sumOff(); $('pick').hidden = false; leave(); });
-  $('sum-next').addEventListener('click', () => { sumOff(); if (stillLeft()?.leads) return void go('', { replace: true }); go('#plan', { replace: true }); look(); $('plan-how').scrollIntoView?.(); }); // the next day's lifts, in the same pictures
+  $('sum-next').addEventListener('click', () => { sumOff(); if (stillLeft()) { later = false; drawPick(); return void go('', { replace: true }); } go('#plan', { replace: true }); look(); $('plan-how').scrollIntoView?.(); }); // the next day's lifts, in the same pictures
   $('sum-progress').addEventListener('click', () => { sumOff(); progress.open(); }); // Close there comes back here
 }
 
@@ -1664,9 +1679,9 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   keepDone(d);
   const { demo, kept, dayId, kit, rates, row } = d;
   const plan = demo ? null : view();
-  const now = Date.now(), still = row && kept ? stillLeft(now, [row, ...goes.filter((r) => r.at !== row.at)]) : null, words = still && still.at === (row.partOf ?? row.at) ? restWords(still, now) : null;
+  const now = Date.now(), still = row && kept ? openNow(now, [row, ...goes.filter((r) => r.at !== row.at)]) : null, words = still && still.at === (row.partOf ?? row.at) ? restWords(still, now) : null;
   const mine = row ? goes.filter((r) => !r.discarded && (r.at === row.partOf || (r.partOf && r.partOf === row.partOf)) && r.at !== row.at) : [];
-  const rest = words || mine.length ? { ...words, menu: menuOf([...mine, row].toSorted((a, b) => a.at - b.at), words && still, kit, now) } : {};
+  const rest = words || mine.length ? { ...words, menu: menuOf([...mine, row].toSorted((a, b) => a.at - b.at), words && still, kit) } : {};
   const vm = summaryView(sum, { demo, kept, dayId, next: plan?.after ?? '', due: plan?.due, rest });
   drawSummary(vm, kit);
   $('rir-row').replaceChildren();
@@ -1703,7 +1718,7 @@ const updates = setupUpdateNote({
   isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); else awaySince ||= Date.now(); });
 globalThis.addEventListener?.('pageshow', newDay);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
 globalThis.addEventListener?.('beforeunload', (e) => {
@@ -1721,6 +1736,7 @@ wireGear({ canOpen, onFirst: () => { store.setPrefs({ gearSeen: true }); drawPic
 const linked = dayFromQuery(globalThis.location?.search, store.data.days);
 if (linked) {
   store.setPrefs({ pick: linked });
+  later = true; // the address asks for that day
   const at = new URL(location.href);
   at.searchParams.delete('day'); // used once: a reload tomorrow, or after the lift, is not asking for that day again
   globalThis.history?.replaceState(history.state, '', at);
@@ -1731,6 +1747,12 @@ goOn();
 watch.check();
 globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); readGoes(); progress.refresh(); } }); // a lift from another device (home/follow.js)
 tookIn = takeIn(store, liftRows);
-readGoes();
+// The list knows that one may be open before its sets are read: nothing is shown in between, or the first screen would change under their finger
+if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.setsDone < s.setsPlanned && Date.now() < closesAt(rootOf(s)))) {
+  $('pick').dataset.wait = 'true';
+  const show = () => { $('pick').dataset.wait = 'false'; };
+  readGoes().then(show, show);
+  setTimeout(show, WAIT_MS);
+} else readGoes();
 tookIn.then(() => liftRows && finishLeaving(phone, liftRows, store)).then((late) => { if (late && !run && $('summary').hidden) drawPick(); progress.look(); }); // nothing on the page waits for it but the progress screen, if the address opens it
 document.documentElement.dataset.ready = 'strength';

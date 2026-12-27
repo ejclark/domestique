@@ -29,7 +29,7 @@ const advance = (ms) => { for (let t = 0; t < ms; t += 250) mock.timers.tick(250
 test('Q: "I have to leave after two lifts. What happens to the rest?" It says how many are left and until when, and the page opens on them tonight', async () => {
   $('open-done').click(); await settle();
   assert.equal(text('sum-title'), 'Done for now');
-  assert.equal(text('sum-still'), '3 lifts left, open until 7:10 AM tomorrow.');
+  assert.equal(text('sum-still'), '3 lifts left, open today.');
   assert.match(text('sum-next'), /^Still open/);
   assert.equal(value().sessions.length, 1, 'saved, as any workout is');
   $('again').click(); await settle();
@@ -40,9 +40,15 @@ test('Q: "I have to leave after two lifts. What happens to the rest?" It says ho
 });
 
 test('Q: "It’s evening. How do I go on?" One button: only what is left, a question about aches as before any workout, and a light set first', async () => {
-  $('left-aside').click(); await settle();
+  $('left-later').click(); await settle();
   assert.equal($('left-over').hidden, true, 'put aside');
   assert.match(text('left-row-title'), /^3 lifts left in Bench and rows/);
+  assert.equal(text('left-row-sub'), 'Open today');
+  assert.match(text('today-title'), /Bench and rows/, 'its name, not Done: it isn’t over');
+  assert.equal($('live').hidden, true, 'and nothing began');
+  const was = JSON.stringify(value());
+  mock.timers.tick(20000);
+  assert.equal(JSON.stringify(value()), was, 'later writes nothing down');
   $('left-row').click();
   assert.equal($('left-over').hidden, false, 'and it comes back at a tap');
   assert.equal(text('left-title'), '3 left');
@@ -76,7 +82,7 @@ test('Q: "And when I stop again?" The second go is saved beside the first; the f
 
 test('Q: "It’s the next evening, and I never finished." It is gone without a word, and nobody asks what got in the way', async () => {
   $('again').click(); await settle();
-  mock.timers.setTime(MONDAY + 34 * H);
+  mock.timers.setTime(MONDAY + 25 * H);
   mock.timers.tick(20000); await settle();
   assert.equal($('left-over').hidden, true);
   assert.equal($('left-row').hidden, true);
