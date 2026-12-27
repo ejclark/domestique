@@ -1,0 +1,4 @@
+FAIL  lifts from the laptop, on the phone  49269 ms  timed out waiting for the first set on the phone; 1 did not load, first 404 http://127.0.0.1:40439/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":60020,"results":[{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":false,"ms":49269,"why":"timed out waiting for the first set on the phone; 1 did not load, first 404 http://127.0.0.1:40439/favicon.ico","errors":[]}]}
+(node:2716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
