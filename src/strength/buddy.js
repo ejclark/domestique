@@ -708,10 +708,10 @@ export class Buddy {
       const settled = this.wonder?.cmd?.risk ? this.settledBy(mine, t) : null;
       if (settled === 'no') return keep('not hurt');
       theirs = settled?.risk ?? null;
-      const maybe = theirs || danger(mine, { lifting }) ? null : mayBeDanger(mine, { lifting });
+      const maybe = theirs || danger(mine, { lifting, alone: true }) ? null : mayBeDanger(mine, { lifting, alone: true });
       if (maybe) return keep(this.askIfHurt(maybe, mine, t, true).act);
     }
-    const risk = theirs ?? danger(mine, { lifting });
+    const risk = theirs ?? danger(mine, { lifting, alone: !this.room });
     if (this.hurt?.open && risk !== 'unwell' && this.hurt.mine?.(mine) !== false) { // before the first lift: about to say what hurts, not hurt just now
       this.log.add('heard', { text: OWN, phase, act: 'asked' });
       this.wordsAt = -Infinity;

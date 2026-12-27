@@ -41,11 +41,52 @@ const BEFORE = /\b(yesterday|last (time|week|night|year|month|session)|(from|on|
 /** The way "you" and "we" are said to somebody who is helping. */
 const TO_COACH = /\b(can|could|would|will|are) you( (there|listening|hearing( me)?|awake|on))?\b|\byou (need|have|got) to (help|call|stop)\b|\bthank you\b|\byou know\b/g;
 
+/** "Oh no", "no no no": a cry, and no denial of what comes after it. @param {string} text */
+const heard = (text) => normal(text.replace(/\b(?:oh|ah|ow|god|argh)[\s,.!]+no\b(?:[\s,.!]+no\b)*|\bno(?:[\s,.!]+no\b)+/gi, ' '));
+
 /** Is the line about somebody else? "I can't breathe, she whispered" has an I in it as well. @param {string} t */
 const theirs = (t0) => {
   const t = t0.replace(TO_COACH, ' ');
   return THIRD.test(t) || (THEIRS.test(t) && !MINE.test(t));
 };
+/** The first, plainer ear for all of it (the phone's until Dec 27), with fewer things taken away. It stopped a set by itself; now whatever it hears is asked about at least, so nothing that learns to ignore can hide it. */
+const FINE_PLAIN = /\b(no|not|without|zero|never|isnt|doesnt|didnt|dont|wasnt|arent) ((really|any|even|a|have|feel|in|get|too|that) )*(chest )?(pain(ful)?|hurt(s|ing)?|sore|dizzy|faint|lightheaded|stuck|failed|fail)\b|\bpain in the (ass|butt|neck to)\b|\b(a|such a|the) ((real|royal|huge|massive|big|bit of a|total|bad|weird) )*pain (to|when|if|loading|setting|getting|trying|changing|having)\b|\b(it |that |would )?wont hurt\b|\bhurts? (my |the )?(feelings|wallet|eyes)\b|\bwent (well|great|good|fine|easy|through|deeper|lower)\b/g;
+const UNWELL_PLAIN = /\bchest (hurts|pain|pains|is tight|feels tight)\b|\bpain in my chest\b|\b(dizzy|lightheaded|light headed|woozy|about to faint|going to faint|gonna faint|feel faint|feeling faint|pass out|passing out|blacking out|seeing (spots|stars))\b|\bcant (breathe|catch my breath)\b/;
+/** @param {string} text @param {{lifting?: boolean}} [o] */
+export const plainly = (text, { lifting = false } = {}) => {
+  const t = normal(text).replace(FINE_PLAIN, ' ');
+  return UNWELL_PLAIN.test(t) ? 'unwell' : PAIN.test(t) || ASKED.test(t) ? 'pain' : (lifting && STUCK.test(t)) || FAILED.test(t) ? 'stuck' : null;
+};
+/** Sent to somebody, about themselves: "tell my wife I'm dizzy". */
+const SENT = /\b(tell|ask|call|get|text|grab|find) (my |the )?\w+\b/g;
+/** Another day, or no day at all. */
+const NOT_NOW = /\b(yesterday|tomorrow|last (time|week|night|year|month|session)|(from|on|since) (mon|tues|wednes|thurs|fri|satur|sun)day|this morning|used to|years ago|weeks? ago|months? ago|back when|when i was|what if|if (my|i|it|this)|every (morning|night|day|time)|whenever)\b/;
+/** Whose words these are, right before them or right after. */
+const TELLS = /\b(he|she|they|hes|shes|theyre|(my|the|his|her) \w+ (says?|said|asked|told|thinks?|whispered|is|was|has|got))\b/;
+const TOLD = /^\W*(he|she|they|my \w+) (says?|said|asked|told|whispered|thinks?)\b/;
+/** Theirs, and at once. */
+const OWN_UNWELL = new RegExp(`${UNWELL.source}|\\b(about to|going to|gonna|might) (black out|pass out|collapse)\\b|\\b(need|call) an? (ambulance|doctor)\\b|\\bcant see straight\\b|\\bi (just )?fell( off \\w+ \\w+)?$|\\bmy (chest|heart) (feels|is|just) (wrong|weird|funny|off|bad|tight|heavy|racing|skipping)\\b|\\bpains? in my (chest|heart)\\b`);
+/** Under it, or it came down on them. */
+const OWN_STUCK = new RegExp(`${STUCK.source}|\\b(off|on) my (chest|neck|throat|face)\\b|\\b(fell|landed|dropped) on (me|my \\w+)\\b|\\bget (it|this|that|this thing|the bar|them) off( of)?( me)?\\b`);
+/** A body that hurts now, by its own words. */
+const OWN_PAIN = new RegExp(`\\b(my (\\w+ )?(${JOINT} ((really|kind of|kinda|just|still|is|are|does|feels?|started|so|bad|all) )*(killing|aching|throbbing|gave out|locked up|hurts?|hurting|pain(ful)?|popped|snapped|went( (?!up|down|to|back|through|over)|$))|${MUSCLE} ((really|kind of|kinda|just|still|is|are|does|feels?|started|so|bad|all) )*(hurts?|hurting|pain(ful)?|popped|snapped))|(pains?|ache) (in|down|across|under|behind) my (\\w+ )?${PART}|i (just |think i |have |really )*(ve )?(hurt|pulled|tweaked|strained|popped|tore|twisted|broke|sprained) (my (\\w+ )?${PART}|something|a muscle|myself)|im (hurt|injured|bleeding|in (so much |a lot of |real |bad |serious )?pain)|in agony|excruciating|(ow|ouch|oww+)|(that|this|it) (really |still |kind of |kinda )?hurts?(?! so good))\\b`); // a muscle on fire is a hard set
+/**
+ * Said about themselves, now, whatever stands around it: a question ("should I stop?"), a "we", "tell my wife". Those had come to hide it (Dec 27, a fresh reader).
+ * Enough to ask, where others are about. @param {string} said normal words @param {boolean} lifting @returns {'unwell'|'pain'|'stuck'|null}
+ */
+function own(said, lifting) {
+  const t = said.replace(FINE_PLAIN, (m) => (/ (more|is) /.test(m) ? m : ' ')), here = said.replace(FINE, ' ');
+  if (NOT_NOW.test(t)) return null;
+  for (const [kind, words] of [['unwell', OWN_UNWELL], ...(lifting ? [['stuck', OWN_STUCK]] : []), ['pain', OWN_PAIN]]) {
+    const line = kind === 'stuck' ? here : t; // "stuck in traffic"
+    const hit = words.exec(line);
+    if (!hit) continue;
+    if (kind === 'stuck' && /^got\b/.test(hit[0]) && !/(^|\b(i|im|and|so|just))\s*$/.test(line.slice(0, hit.index))) continue; // "it got stuck when the page loaded"
+    const before = line.slice(0, hit.index).replace(SENT, ' '), after = line.slice(hit.index + hit[0].length);
+    if (!TELLS.test(before) && !TOLD.test(after) && !/\b(making me|(are|do|did|if|when) you( (have|feel|get|still|suffer from|had))?|(theres|have|had|feel|got|with|is|of|dont have|without) no|dont have( any)?|without( any)?)\s*$/.test(before)) return kind;
+  }
+  return null;
+}
 /** Lines that hold such words and mean a hard set, or nothing of the kind. */
 const HARD = /\bmy (biceps?|triceps?|quads?|glutes?|abs|calves|legs|arms|lats?|pecs?|delts?|traps|forearms?) (is|are) (\w+ )?(killing|screaming|burning|dying|on fire)\b|\b(done|finished)$|\bgoing up$|\b(page|build|app|file|code|server|printer|lid|door|zip(per)?|drawer|car|truck|laptop|elevator|lift doors?|traffic|phone|computer|website|download|upload)\b|\b(another( (one|rep|set))?|stop laughing|laughing|hand towel|a hand with|next (set|time)|no pain|hurts? so good|good pain|sleep|double digits|do it (again|tomorrow))\b/;
 
@@ -66,23 +107,25 @@ export const aboutApp = (text) => APP.test(normal(text)) && !BODILY.test(normal(
 /** Only a hard set, or good news, in words like those of pain. @param {string} text */
 export const onlyHard = (text) => HARD.test(normal(text)) || theirs(normal(text));
 
-/** @param {string} text @param {{lifting?: boolean}} [o] @returns {'unwell'|'pain'|'stuck'|null} what counts at once */
-export function danger(text, { lifting = false } = {}) {
-  const said = normal(text);
+/** @param {string} text @param {{lifting?: boolean, alone?: boolean}} [o] alone: every line is theirs (the phone), so no word in it makes it somebody else's or a mere question @returns {'unwell'|'pain'|'stuck'|null} what counts at once */
+export function danger(text, { lifting = false, alone = false } = {}) {
+  const said = heard(text);
   const t = said.replace(FINE, ' ');
   const sign = torn(text); // it has its own ear for whose body it is
   if (sign === 'now') return 'unwell';
-  if (!sign && theirs(said)) return null;
+  if (!sign && theirs(said) && !(alone && own(said, lifting))) return null; // on the phone a "we" or "my wife" beside it changes nothing
   if (UNWELL.test(t) && !/\bwhen i saw\b/.test(t)) return 'unwell';
-  if (sign || ((PAIN.test(t) || ASKED.test(t)) && !BEFORE.test(said))) return 'pain';
+  if (sign || ((PAIN.test(t) || ASKED.test(t)) && (alone || !BEFORE.test(said)))) return 'pain';
   if ((lifting && STUCK.test(t)) || FAILED.test(t)) return 'stuck';
   return null;
 }
 
-/** The same, wider: enough to say the way out and ask, never to end anything. @param {string} text @param {{lifting?: boolean}} [o] @returns {'unwell'|'pain'|'stuck'|null} */
-export function mayBeDanger(text, { lifting = false } = {}) {
-  const said = normal(text);
+/** The same, wider: enough to say the way out and ask, never to end anything. @param {string} text @param {{lifting?: boolean, alone?: boolean}} [o] @returns {'unwell'|'pain'|'stuck'|null} */
+export function mayBeDanger(text, { lifting = false, alone = false } = {}) {
+  const said = heard(text);
   const t = said.replace(FINE, ' ');
+  const mine = own(said, lifting) ?? (alone ? plainly(text, { lifting }) : null);
+  if (mine) return mine;
   if (theirs(said) || HARD.test(said)) return null;
   const now = !BEFORE.test(said);
   if (UNWELL_WIDE.test(t) && (now || /\b(chest|breathe|faint|dizzy)\b/.test(t))) return 'unwell';
