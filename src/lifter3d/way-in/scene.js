@@ -18,10 +18,10 @@ import { DIAL, SLOTS, stackFor } from '../dial-stack.js';
 
 const VIEWS = { side: { way: [0, 0.14, 1], fov: 7 }, three: { way: [-0.72, 0.3, 0.8], fov: 26 }, front: { way: [-1, 0.16, 0.0001], fov: 14 } };
 
-/** The lifts whose way in is made. bench: as stage.set takes it; views: where the camera may stand, the first one square from his side; bells: dumbbells wait beside him; looks: what the camera has to keep in the picture. */
+/** The lifts whose way in is made. bench: as stage.set takes it; views: where the camera may stand, the first one square from his side; bells: dumbbells wait beside him; lies: what the lift itself uses and this lesson doesn't, on the floor in chalk all the way through, clear of his hands and feet; looks: what the camera has to keep in the picture. */
 export const WAYS = {
   'split-squat': { make: kneelIn, bench: false, bells: true, views: VIEWS, looks: (way) => way.steps.map((s) => way.at(mix(s.from, s.to, 0.5))) },
-  'db-hip-thrust': { make: slideIn, bench: { incline: 0, seat: 0 }, bells: false, views: { side: { way: [1, 0.16, 0.0001], fov: 9 }, three: { way: [0.8, 0.35, 0.72], fov: 24 } }, looks: (way) => way.names.flatMap((n) => [way.moment(n, 0.5), way.moment(n, 1)]) },
+  'db-hip-thrust': { make: slideIn, bench: { incline: 0, seat: 0 }, bells: false, lies: [{ at: [0.95, SLOTS[0].r, 0.32], axis: [0, 0, 1] }], views: { side: { way: [1, 0.16, 0.0001], fov: 9 }, three: { way: [0.8, 0.35, 0.72], fov: 24 } }, looks: (way) => way.names.flatMap((n) => [way.moment(n, 0.5), way.moment(n, 1)]) },
 };
 
 /**
@@ -48,7 +48,7 @@ const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1) } : null);
  */
 export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif' }) {
   const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
-  const { make, bench, bells: waits, views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
+  const { make, bench, bells: waits, lies = [], views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
   stage.set({ bells: 'dial', lb, bench }); stage.lifter.work([]);
   const gear = makeGear(stage, { id: 'way-in', muscles: [], gear: [...(waits ? ['L', 'R'].map((d) => ({ kind: 'bell', at: (s) => s.bells[d] })) : []), { kind: 'toes' }] });
   // everywhere he and the weights go on the way, so the camera never has to move
@@ -72,7 +72,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   };
   const bellsOf = gear.list.filter((x) => x.g.kind === 'bell').map((x) => faded(x.m.g)); // once: every one of them is loaded by now
   /** The weights that are not in use yet: the nearer one plain, the farther one fainter behind it. */
-  const ghosts = (bells, ink) => (!waits || ink < 0.02 ? [] : [...outline(bells.R, ink * 0.4, lb), ...outline(bells.L, ink * 0.95, lb)]);
+  const ghosts = (ink) => (ink < 0.02 ? [] : [...(waits ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb)));
   let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,
@@ -83,7 +83,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
       if (hand && (!rep || (m.k ?? 0) < deep - 0.3)) hand.clear(); deep = rep ? m.k ?? 0 : 0; // gone back to the top: drawn afresh
       const pen = hand && rep ? hand.at({ k: m.k ?? 0, back: false, by }) : null;
       for (const f of bellsOf) f(solid);
-      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(way.rest ?? {}, 1 - solid), ...(pen ? pen.strokes : step3(chalked))], cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
+      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...(pen ? pen.strokes : step3(chalked))], cam.from); stage.draw(solved, cam, { held: false }); said(pen?.say?.show > 0.01 ? pen.say : null);
     },
     /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.js). */
     keep(into) {
