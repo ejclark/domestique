@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { partOf, shares } from '../../tools/e2e/parts.mjs';
 import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
+import { traffic } from '../../tools/lifter3d/phone.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
   assert.equal(findChrome({ CHROME: '' }), null);
@@ -122,4 +123,22 @@ test('the live site is asked what it can answer, and never what a stand-in on th
   assert.deepEqual(live.filter((s) => /two devices|on the phone/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
   const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
   assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');
+});
+
+// Dec 27: in one run of a release "the page never got ready". The same happened with a page of 290 made-up files: Chrome's own brake on the network hangs.
+test('a hung network brake is told from a page that never opens', () => {
+  const told = (events, wait = 20000) => {
+    let now = 0;
+    const t = traffic(() => now);
+    for (const [method, requestId, more] of events) { now += 10; t.heard({ method: `Network.${method}`, params: { requestId, ...more } }); }
+    now += wait;
+    return t.frozen();
+  };
+  const ask = (id, url) => ['requestWillBeSent', id, { request: { url } }];
+  const ours = ask(1, 'https://127.0.0.1:1/src/a.js'), theirs = ask(2, 'https://fonts.example/a.woff2'), got = (id) => ['loadingFinished', id];
+  assert.equal(told([ours, theirs]), true, 'nothing comes in any more, from two hosts');
+  assert.equal(told([ours, theirs], 9000), false, 'slow is not hung');
+  assert.equal(told([ours, theirs, got(1), got(2)]), false, 'everything came, and the page still isn\'t ready: its own fault');
+  assert.equal(told([ours, theirs, got(2)]), false, 'only a file of ours is missing: its own fault');
+  assert.equal(told([ours, theirs, ask(3, 'https://127.0.0.1:1/b.js'), ['loadingFailed', 3, { errorText: 'net::ERR_ABORTED' }]]), false, 'a file was refused');
 });
