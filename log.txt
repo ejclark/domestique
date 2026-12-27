@@ -1,0 +1,20 @@
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  32027 ms
+FAIL  every lifting screen: a dozen words, nothing cut, lifts they know  31392 ms  a rest (rest , Squat): cut off: No weight [412x780 412x780]
+its options (rest , Squat): cut off: No weight [412x780]
+putting a set right (rest , Squat): cut off: No weight [412x780]
+a rest (rest , Bench press): cut off: “Two left”, or say nothing [1000x700 1280x744 1512x860 1920x1200 780x328]
+a rest (rest , Bench press): 19 px from the left edge, -43 from the right [1000x700]
+a rest (rest , Bench press): 24 px from the left edge, -55 from the right [1280x744]
+a rest (rest , Bench press): 28 px from the left edge, -65 from the right [1512x860]
+a rest (rest , Bench press): 36 px from the left edge, -82 from the right [1920x1200]
+a rest (rest , Bench press): 16 px from the left edge, -121 from the right [780x328]
+a rest (rest , Row): cut off: 15, lb, 15lb [412x780 412x780 412x780]
+a rest (rest , Row): 16 px from the left edge, -3 from the right [412x780 412x780 412x780]
+waiting for them (rest  waiting, Row): cut off: 15, lb, 15lb [412x780]
+waiting for them (rest  waiting, Row): 16 px from the left edge, -3 from the right [412x780]
+a rest (rest , Row): cut off: “Two left”, or say nothing [1000x700 1280x744 1512x860 1920x1200 780x328]
+a rest (rest , Row): 19 px from the left edge, -43 from the right [1000x700]
+a rest (rest , Row): 24 px from the left edge, -55 from the right [1280x744]; 2 did not load, first net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":32979,"results":[{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":32027,"detail":{"looked":39,"sizes":7,"most":12}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":false,"ms":31392,"why":"a rest (rest , Squat): cut off: No weight [412x780 412x780]\nits options (rest , Squat): cut off: No weight [412x780]\nputting a set right (rest , Squat): cut off: No weight [412x780]\na rest (rest , Bench press): cut off: “Two left”, or say nothing [1000x700 1280x744 1512x860 1920x1200 780x328]\na rest (rest , Bench press): 19 px from the left edge, -43 from the right [1000x700]\na rest (rest , Bench press): 24 px from the left edge, -55 from the right [1280x744]\na rest (rest , Bench press): 28 px from the left edge, -65 from the right [1512x860]\na rest (rest , Bench press): 36 px from the left edge, -82 from the right [1920x1200]\na rest (rest , Bench press): 16 px from the left edge, -121 from the right [780x328]\na rest (rest , Row): cut off: 15, lb, 15lb [412x780 412x780 412x780]\na rest (rest , Row): 16 px from the left edge, -3 from the right [412x780 412x780 412x780]\nwaiting for them (rest  waiting, Row): cut off: 15, lb, 15lb [412x780]\nwaiting for them (rest  waiting, Row): 16 px from the left edge, -3 from the right [412x780]\na rest (rest , Row): cut off: “Two left”, or say nothing [1000x700 1280x744 1512x860 1920x1200 780x328]\na rest (rest , Row): 19 px from the left edge, -43 from the right [1000x700]\na rest (rest , Row): 24 px from the left edge, -55 from the right [1280x744]; 2 did not load, first net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap","errors":[]}]}
+(node:2477) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
