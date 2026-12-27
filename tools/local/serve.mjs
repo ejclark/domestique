@@ -66,8 +66,8 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  * @param {{root?: string, port?: number, ask: ((turn: object) => Promise<object>)|null, keeper: {save: (o: object) => Promise<object>}, mark?: string, practice?: boolean, home?: {url: string, door: string, get?: typeof fetch}|null, say?: (s: string) => void}} o
  *   practice: an address of its own that starts empty each time the server does, and no files
  *
- *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
  *   behind: an update changed this program since it was started, and the page says so (page.js)
+ *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
 export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
