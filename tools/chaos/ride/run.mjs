@@ -153,8 +153,12 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
   }
   return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) };
 
+  /** The seconds the phone has to hold: it is written down every five, so each time the page went without a word up to five are gone. */
+  function least() { return truth.sec - 8 - 5 * Math.max(0, (truth.loads ?? 0) - 1) - (truth.lost ?? 0); }
+
   /** The page is gone, and `t.sec` later it is loaded again. */
   async function reopen(t) {
+    truth.loads = (truth.loads ?? 0) + 1;
     if (t.of === 'closed') await p.evaluate('chaos.hide(true)');
     await p.evaluate(`chaos.sleep(${Math.max(1, t.sec)}); sessionStorage.setItem('rehearsal:clock', String(rehearsal.now()))`);
     await p.open(base);
@@ -168,7 +172,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     const saved = await p.evaluate(LOG);
     const there = await p.evaluate(`Boolean(document.querySelector('[data-finish-act="resume"]')?.getClientRects().length)`);
     if (!there && truth.on.some((o) => o.kind === 'tab' && o.of === 'save') && (await p.evaluate(ROWS)).some((x) => !x.gone && x.n >= truth.sec - 30)) return false; // he saved it in the other tab: over, and kept
-    if (!there || !saved || saved.n < truth.sec - 8 - (truth.lost ?? 0)) {
+    if (!there || !saved || saved.n < least()) {
       if (!blind) fail('lost-ride', `after the page closed at ${truth.sec} s the phone holds ${saved?.n ?? 'no'} seconds${there ? '' : ', and no way back to the ride'}`); // no room: he was told to keep the page open (the rule unsaved)
       truth.lost = truth.sec - (saved?.n ?? 0);
       truth.slack = truth.stepSlack = Infinity; // what comes after is that same loss, not another
@@ -223,10 +227,10 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     if (Math.abs(row.movingMs / 1000 - rode) > Math.min(truth.slack, 40) + 6) return fail('wrong-record', `${rode} s were ridden and ${Math.round(row.movingMs / 1000)} s are saved`);
     if (!name) return;
     const near = (i) => truth.into < 12 && i === truth.idx - 1; // ended as he did: either count is right
-    const reps = Object.entries(truth.reps ?? {}).filter(([i]) => truth.done || Number(i) < truth.idx).map(([i, s]) => ({ i: Number(i), watts: Math.round(s.w / s.n) }));
+    const reps = Object.entries(truth.reps ?? {}).filter(([i]) => truth.done || Number(i) < truth.idx).map(([i, s]) => ({ i: Number(i), watts: Math.round(s.w / s.n), give: 10 + (3 * s.w) / s.n / s.n })); // the app's power is a 3 s average: on 30 s from a standstill that is a tenth
     const least = reps.filter((r) => !near(r.i)).length;
     if (row.intervals.length < least || row.intervals.length > reps.length + 1) return fail('wrong-record', `${reps.length} intervals were finished and ${row.intervals.length} are saved`);
-    const off = reps.find((r, n) => n < row.intervals.length && Math.abs(row.intervals[n] - r.watts) > 15);
+    const off = reps.find((r, n) => n < row.intervals.length && Math.abs(row.intervals[n] - r.watts) > r.give);
     if (off) return fail('wrong-record', `an interval ridden at ${off.watts} W is saved as ${row.intervals[reps.indexOf(off)]} W`);
     if (least && row.onTarget === null) fail('wrong-record', 'its time on target is not saved');
   }
@@ -234,9 +238,9 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
   /** Saved: in Past rides, whole; or still on the phone, and the screen says it isn't saved yet. */
   async function kept(words) {
     let rows = [];
-    for (let i = 0; i < 20; i++) { rows = (await p.evaluate(ROWS)).filter((r) => !r.gone); if (rows.some((x) => x.n >= truth.sec - 8 - (truth.lost ?? 0))) break; await run(100); words = await p.evaluate(`document.getElementById('ride-note')?.textContent ?? null`) || words; }
+    for (let i = 0; i < 20; i++) { rows = (await p.evaluate(ROWS)).filter((r) => !r.gone); if (rows.some((x) => x.n >= least())) break; await run(100); words = await p.evaluate(`document.getElementById('ride-note')?.textContent ?? null`) || words; }
     const most = Math.max(0, ...rows.map((r) => r.n));
-    const want = truth.sec - 8 - (truth.lost ?? 0);
+    const want = least();
     if (most >= want) return right(rows.find((x) => x.n === most));
     const left = await p.evaluate(LOG);
     if (/not saved/.test(words ?? '') && (left?.n ?? 0) >= want) { // it says so, and it is still there: once there is room it has to be filed
