@@ -2,7 +2,7 @@
 /**
  * "Practice the position" as a film: the app's own page, frame by frame on a clock of our own, said to by a script (a stand-in microphone). For GitHub's machine;
  * the frames are joined where there is an ffmpeg. Each tab runs the whole script and draws only its own share, so two machines can take a part each.
- *   node tools/look/ask.mjs run tools/lifter3d/position-film.mjs --out "{out}" [--size 1920x1080] [--fps 25] [--part 1/4] [--tabs 3] [--lift split-squat] [--sec 40]
+ *   node tools/look/ask.mjs run tools/lifter3d/position-clip.mjs --out "{out}" [--size 1920x1080] [--fps 25] [--part 1/4] [--tabs 3] [--lift split-squat] [--sec 40]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,4 +51,4 @@ async function main(argv) {
   const began = Date.now(); try { await Promise.all(Array.from({ length: tabs }, (_, n) => one(n))); } finally { site.close(); }
   console.log(`frames ${from} to ${to} of ${total}, ${Math.round((Date.now() - began) / 1000)} s`);
 }
-if (process.argv[1]?.endsWith('position-film.mjs')) main(process.argv.slice(2)).catch((e) => { console.error(e); process.exitCode = 1; });
+if (process.argv[1]?.endsWith('position-clip.mjs')) main(process.argv.slice(2)).catch((e) => { console.error(e); process.exitCode = 1; });
