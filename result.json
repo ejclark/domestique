@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "a dozen words, nothing cut, lifts they know",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 40
+}
