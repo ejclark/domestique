@@ -1,8 +1,10 @@
 /** A lift going round for ever (src/lift-loop.js): which one plays, when its words show, and that the films are the lifts as they are. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { whoPlays, wordAt } from '../src/lift-loop.js';
-import { roundOf, wordsOf } from '../tools/lifter3d/loops.mjs';
+import { readFileSync } from 'node:fs';
+import { whoPlays, wordAt, loopKey, hasLoop } from '../src/lift-loop.js';
+import { LOOPS } from '../src/lifter3d/loops/index.js';
+import { FILMS, roundOf, stale, wordsOf } from '../tools/lifter3d/loops.mjs';
 import { makeHand } from '../src/lifter3d/drawn.js';
 
 const one = (o = {}) => ({ seen: true, lead: false, touched: 0, rested: false, ...o });
@@ -39,4 +41,10 @@ test('the chalk of the third round is the chalk of the fourth: the line has no s
     for (let i = 0; i < 4 * 240; i++) { const s = (i % 240) / 60, k = s < 1 ? s : s < 1.5 ? 1 : s < 3.5 ? 1 - (s - 1.5) / 2 : 0, d = hand.at({ k, back: s >= 1.25 && s < 3.75, by: 1000 / 60, always: true, front }); seen.push(JSON.stringify([d.strokes.map((x) => [x.pts, x.ink(0.3), x.ink(0.8), x.wide(0.5)]), d.say])); }
     for (let i = 480; i < 720; i++) assert.equal(seen[i], seen[i + 240], `${ex} ${front ? 'front' : 'side'}, picture ${i - 480}`);
   }
+});
+test('every film is there, light enough for a phone, and shows the lift as it is now', async () => {
+  assert.deepEqual(await stale(), [], 'node tools/lifter3d/loops.mjs says how to film them again');
+  assert.deepEqual(Object.keys(LOOPS), Object.keys(FILMS));
+  for (const k of Object.keys(LOOPS)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${k}.mp4`, import.meta.url)); assert.ok(b.length < 900_000, `${k}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k}: begins at once`); }
+  assert.ok(hasLoop('row') && hasLoop('split-squat', { view: 'front' }) && !hasLoop('curl')); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
 });

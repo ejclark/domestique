@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>loops</title>
+<link rel="stylesheet" href="/lift-loop.css">
+<style>html,body{margin:0;background:#0a0f1a;color:#f2f5fa;font-family:Manrope,system-ui,sans-serif}#p{display:grid;gap:14px;padding:14px;box-sizing:border-box}</style><div id="p"></div>
+<script type="module">
+// The part on a bare page, to look at and to time. ?lifts=row,split-squat:front,row:plain (the first leads)  &cols=2  &all: every one plays, which no page of ours does
+import '/src/lift-loop.js';
+const q = new URLSearchParams(location.search), p = document.querySelector('#p'), lifts = (q.get('lifts') ?? 'row').split(',');
+p.style.gridTemplateColumns = `repeat(${q.get('cols') ?? 1}, minmax(0, 1fr))`;
+p.innerHTML = lifts.map((l, i) => { const [id, how] = l.split(':'); return `<lift-loop lift="${id}"${how === 'plain' ? ' plain' : how ? ` view="${how}"` : ''}${i ? '' : ' lead'}></lift-loop>`; }).join('');
+window.loops = [...p.children]; if (q.has('all')) for (const l of loops) { l.rest = () => {}; l.go(); }
+window.states = () => loops.map((l) => l.dataset.state).join(' ');
+/** Every picture that is shown for `sec` seconds: when, and where in the round. */
+window.watch = (l, sec) => new Promise((ok) => { const v = l.film, seen = [], end = performance.now() + sec * 1000, on = (now, m) => { seen.push([+now.toFixed(1), +m.mediaTime.toFixed(4)]); if (now < end) v.requestVideoFrameCallback(on); else ok(seen); }; v.requestVideoFrameCallback(on); });
+window.ready = true;
+</script>
