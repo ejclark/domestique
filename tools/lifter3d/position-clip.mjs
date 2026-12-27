@@ -40,10 +40,10 @@ async function main(argv) {
       await new Promise((ok) => setTimeout(ok, 1500)); // the fonts
       await p.run(`document.getElementById('tech-position').click()`);
       for (let i = 0; ; i++) { if (await p.run(`document.getElementById('position-fig').dataset.state === 'on'`)) break; if (i > 360) throw new Error('the lifter never came'); await new Promise((ok) => setTimeout(ok, 250)); }
-      await p.run(`go(); window.noDrawing = true; document.getElementById('position-steps').children[0].click()`); // from the first move's first moment
+      await p.run(`go(); document.getElementById('position-steps').children[0].click()`); // from the first move's first moment
       for (let i = 0; i < b; i++) {
         const said = says.filter(([at]) => Math.round(at * fps) === i).map(([, words]) => `hear(${JSON.stringify(words)});`).join('');
-        await p.run(`window.noDrawing = ${i < a}; ${said} tick(${1000 / fps})`);
+        await p.run(`window.noDrawing = ${i < a - fps}; ${said} tick(${1000 / fps})`);
         if (i >= a) writeFileSync(join(out, `${String(i).padStart(5, '0')}.jpg`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 })).result.data, 'base64'));
       }
     } finally { await p.close(); }

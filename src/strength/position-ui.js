@@ -83,7 +83,7 @@ const host = () => $('position-fig');
  * What is left free round him, shares of the picture: his shoes and the chalk stay clear of its edge. Beside the words the whole of his way, back foot and all, stands
  * right of the middle: the words fill the other side, and a gap between them and him would be the only empty place on the page (Eric, Dec 27).
  */
-const roomIn = ({ left }) => (left > 60 ? [0.13, 0.09, 0.09, 0.05] : [0.04, 0.04, 0.09, 0.05]);
+const roomIn = ({ left, width, height }) => (left <= 60 ? [0.04, 0.04, 0.09, 0.05] : width > height * 0.88 ? [0.27, 0.11, 0.09, 0.05] : [0.12, 0.09, 0.09, 0.05]); // a narrow half: he keeps his size
 /** Seconds one picture takes to melt into the next, where he would have to jump. */
 const MELT = 0.45;
 let melting = 0; // what is left of it
