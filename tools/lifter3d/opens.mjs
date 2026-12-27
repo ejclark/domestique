@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Does the lifting page always open? Many visits, each in a Chrome that has seen nothing before, and what stood still in one that didn't get ready.
- *   node tools/lifter3d/opens.mjs [slow|fast|free] [visits] [--at https://…/] [--cpu 4] [--together 1] [--past 30]
+ *   node tools/lifter3d/opens.mjs [slow|fast|free] [visits] [--at https://…/] [--cpu 4] [--together 1] [--past 30] [--line slow]
  * --at: the site itself; without it this checkout, served as Pages does. --past: seconds until a page counts as stuck; it then gets a minute more, and a reload.
+ * --line: our own server is slow, and Chrome is left alone (say `free`): Chrome's own brake on the network can hang by itself.
  */
 import { open } from './film.mjs';
 import { host, NETS } from './phone.mjs';
@@ -51,12 +52,12 @@ export async function visit(url, { net = 'slow', cpu = 4, past = 30 } = {}) {
 
 if (process.argv[1]?.endsWith('opens.mjs')) {
   const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
-  const net = words[0] ?? 'slow', many = Number(words[1] ?? 10), site = o.at ? { url: o.at, close() {} } : await host(), out = [];
+  const net = words[0] ?? 'slow', many = Number(words[1] ?? 10), site = o.at ? { url: o.at, close() {} } : await host(undefined, NETS[o.line] ?? null), out = [];
   let next = 0;
   await Promise.all(Array.from({ length: Number(o.together ?? 1) }, async () => { while (next < many) { next += 1; out.push(await visit(`${site.url}strength.html`, { net, ...(o.cpu && { cpu: +o.cpu }), ...(o.past && { past: +o.past }) }).catch((e) => ({ ms: null, stuck: { error: String(e.message) } }))); } }));
   site.close();
   const good = out.filter((r) => r.ms).map((r) => r.ms).sort((a, b) => a - b), bad = out.filter((r) => !r.ms);
-  for (const b of bad) console.log(JSON.stringify(b));
-  console.log(`${o.at ?? 'this checkout'}, ${net}: ${good.length} of ${out.length} opened, ready after ${(good[0] / 1000).toFixed(1)} to ${(good.at(-1) / 1000).toFixed(1)} s, the middle one ${(good[good.length >> 1] / 1000).toFixed(1)} s; ${bad.length} stuck`);
+  for (const b of bad) console.log(JSON.stringify(b).slice(0, 4000));
+  console.log(`${o.at ?? 'this checkout'}, ${net}${o.line ? `, a ${o.line} line` : ''}: ${good.length} of ${out.length} opened, ready after ${(good[0] / 1000).toFixed(1)} to ${(good.at(-1) / 1000).toFixed(1)} s, the middle one ${(good[good.length >> 1] / 1000).toFixed(1)} s; ${bad.length} stuck`);
   process.exit(bad.length ? 1 : 0);
 }

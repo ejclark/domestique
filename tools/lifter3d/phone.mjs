@@ -25,17 +25,20 @@ export const NETS = { slow: { down: 1.6e6, wait: 150 }, fast: { down: 9e6, wait:
  */
 export const SOON = { stands: 20000, still: 4000, kb: 800 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain', '.bin': 'application/octet-stream' };
-/** The site over one connection, squeezed where that helps. */
-export async function host(root = ROOT) {
+/** The site over one connection, squeezed where that helps. line: { down, wait } makes the line itself slow, so that Chrome's own brake isn't needed. */
+export async function host(root = ROOT, line = null) {
+  let free = 0; // when the line has room again
+  const send = (res, body) => { if (!line) return res.end(body); const PIECE = 4096; let at = 0; const next = () => { if (res.destroyed || res.closed) return; const now = performance.now(), from = Math.max(now, free), part = body.subarray(at, at += PIECE); free = from + (part.length * 8000) / line.down; setTimeout(() => { if (at >= body.length) res.end(part); else { res.write(part); next(); } }, free - now); }; next(); };
   const dir = mkdtempSync(join(tmpdir(), 'phone-')), [key, cert] = ['key', 'cert'].map((n) => join(dir, n)), ready = new Map(), sent = new Map();
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
-  const server = createSecureServer({ key: readFileSync(key), cert: readFileSync(cert) }, (req, res) => {
+  const server = createSecureServer({ key: readFileSync(key), cert: readFileSync(cert) }, async (req, res) => {
+    if (line) await new Promise((ok) => { setTimeout(ok, line.wait); });
     const rel = normalize(decodeURIComponent(new URL(req.url, 'https://x').pathname)), file = join(root, rel);
     if (rel === '/version.json') return res.writeHead(200, { 'content-type': 'application/json' }).end('{"version":"phone"}');
     if (rel.includes('..') || !existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
     const kind = extname(file), small = /html|js|css|json|svg|txt/.test(kind);
     if (!ready.has(file)) ready.set(file, small ? gzipSync(readFileSync(file)) : readFileSync(file));
-    res.writeHead(200, { 'content-type': TYPES[kind] ?? 'application/octet-stream', 'cache-control': 'max-age=600', ...(small && { 'content-encoding': 'gzip' }) }); res.end(ready.get(file)); sent.set(rel, ready.get(file).length);
+    res.writeHead(200, { 'content-type': TYPES[kind] ?? 'application/octet-stream', 'cache-control': 'max-age=600', ...(small && { 'content-encoding': 'gzip' }) }); send(res, ready.get(file)); sent.set(rel, ready.get(file).length);
   });
   await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
   return { url: `https://127.0.0.1:${server.address().port}/`, sent, close: () => server.close() };
