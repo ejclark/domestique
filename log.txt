@@ -1,0 +1,4 @@
+pass  any file of the lifting page lost once: it comes up, and Start starts  13946 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":14756,"results":[{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"pixel6","ok":true,"ms":13946,"detail":{"files":281,"lost":12,"loadedAgain":9}}]}
+(node:3056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
