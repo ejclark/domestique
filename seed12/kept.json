@@ -1,0 +1,79 @@
+{
+ "name": "seed12",
+ "who": "anyone, seed 12",
+ "minutes": 75,
+ "end": "after 75 minutes it was still going",
+ "stuck": true,
+ "taps": 0,
+ "sets": [
+  {
+   "k": 1,
+   "lift": "Bodyweight squat",
+   "set": "set 1",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 2,
+   "lift": "Bodyweight squat",
+   "set": "set 2",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 3,
+   "lift": "Bodyweight squat",
+   "set": "set 3",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 4,
+   "lift": "Dumbbell bench press",
+   "set": "warm-up 1",
+   "asked": 8,
+   "sides": 1,
+   "did": 9,
+   "lb": 20,
+   "left": 2
+  }
+ ],
+ "notes": [],
+ "pauses": 0,
+ "wrote": [],
+ "heard": [
+  "ready",
+  "done",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on",
+  "carry on"
+ ],
+ "time": {
+  "lift": 187,
+  "rest": 204,
+  "questions": 84,
+  "setUp": 3821,
+  "countIn": 49,
+  "putDown": 35,
+  "end": 0
+ },
+ "saved": null,
+ "files": 0,
+ "errors": []
+}

@@ -1,0 +1,629 @@
+[
+ {
+  "name": "seed1",
+  "who": "anyone, seed 1",
+  "minutes": 34.2,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 808500,
+    "where": "after Dumbbell bench press, set 2 of 3",
+    "text": "not now I am busy feedback I would like it darker"
+   },
+   {
+    "id": 2,
+    "ms": 1915500,
+    "where": "after Dumbbell curl, set 1 of 2",
+    "text": "feedback the seven looked small"
+   }
+  ],
+  "time": {
+   "lift": 729,
+   "rest": 911,
+   "questions": 65,
+   "setUp": 0,
+   "countIn": 209,
+   "putDown": 103,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "began",
+    "s": 1183.3,
+    "what": "a set began and I was not ready"
+   }
+  ]
+ },
+ {
+  "name": "seed2",
+  "who": "anyone, seed 2",
+  "minutes": 35.2,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 1363750,
+    "where": "after One-arm dumbbell row, set 2 of 2",
+    "text": "take a note three was too loud"
+   },
+   {
+    "id": 2,
+    "ms": 1889500,
+    "where": "during Dumbbell curl, set 1 of 2",
+    "text": "feedback the seven looked small"
+   }
+  ],
+  "time": {
+   "lift": 704,
+   "rest": 907,
+   "questions": 30,
+   "setUp": 15,
+   "countIn": 280,
+   "putDown": 126,
+   "end": 49
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "twice",
+    "s": 874,
+    "what": "Dumbbell bench press: “rest 90” ran out, then 20 s more of counting in"
+   },
+   {
+    "kind": "warm",
+    "s": 421.5,
+    "what": "Dumbbell bench press, warm-up 1: 13 reps done, 10 kept"
+   }
+  ]
+ },
+ {
+  "name": "seed3",
+  "who": "anyone, seed 3",
+  "minutes": 35.4,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 726,
+   "rest": 933,
+   "questions": 57,
+   "setUp": 58,
+   "countIn": 209,
+   "putDown": 89,
+   "end": 50
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "deaf",
+    "s": 55.8,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "gap",
+    "s": 132,
+    "what": "said again: “done”"
+   }
+  ]
+ },
+ {
+  "name": "seed4",
+  "who": "anyone, seed 4",
+  "minutes": 34.7,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 1643000,
+    "where": "after Incline dumbbell press, set 2 of 3",
+    "text": "feedback I would like it darker"
+   },
+   {
+    "id": 2,
+    "ms": 1704500,
+    "where": "during Incline dumbbell press, set 3 of 3",
+    "text": "feedback the seven looked small"
+   }
+  ],
+  "time": {
+   "lift": 663,
+   "rest": 904,
+   "questions": 56,
+   "setUp": 46,
+   "countIn": 191,
+   "putDown": 158,
+   "end": 61
+  },
+  "files": 1,
+  "errors": [],
+  "faults": []
+ },
+ {
+  "name": "seed5",
+  "who": "anyone, seed 5",
+  "minutes": 33.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 1280250,
+    "where": "after Incline dumbbell press, set 2 of 3",
+    "text": "feedback I would like it darker"
+   }
+  ],
+  "time": {
+   "lift": 709,
+   "rest": 929,
+   "questions": 70,
+   "setUp": 9,
+   "countIn": 209,
+   "putDown": 70,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "kept",
+    "s": 589.8,
+    "what": "Dumbbell bench press, set 1: 12 reps done, 10 kept"
+   },
+   {
+    "kind": "deaf",
+    "s": 555.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "warm",
+    "s": 515,
+    "what": "Dumbbell bench press, warm-up 2: 2 reps done, 5 kept"
+   }
+  ]
+ },
+ {
+  "name": "seed6",
+  "who": "anyone, seed 6",
+  "minutes": 11.6,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 665250,
+    "where": "after Dumbbell bench press, set 1 of 3",
+    "text": "take a note three was too loud"
+   }
+  ],
+  "time": {
+   "lift": 201,
+   "rest": 274,
+   "questions": 97,
+   "setUp": 7,
+   "countIn": 81,
+   "putDown": 33,
+   "end": 0
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "gap",
+    "s": 263.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "warm",
+    "s": 442,
+    "what": "Dumbbell bench press, warm-up 1: 5 reps done, 8 kept"
+   }
+  ]
+ },
+ {
+  "name": "seed7",
+  "who": "anyone, seed 7",
+  "minutes": 75,
+  "end": "after 75 minutes it was still going",
+  "stuck": true,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 149750,
+    "where": "after Bodyweight squat, set 1 of 3",
+    "text": "feedback I would like it darker"
+   }
+  ],
+  "time": {
+   "lift": 223,
+   "rest": 192,
+   "questions": 57,
+   "setUp": 0,
+   "countIn": 65,
+   "putDown": 3689,
+   "end": 0
+  },
+  "files": 0,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 4225.5,
+    "what": "no lift was saved"
+   },
+   {
+    "kind": "stuck",
+    "s": 4225.5,
+    "what": "the workout never ended"
+   },
+   {
+    "kind": "deaf",
+    "s": 566.8,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 575.8,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 967.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 976.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1368.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1377.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1769.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 1778.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2170.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2179.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2571.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2580.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2972.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 2981.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 3373.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 3382.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 3774.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 3783.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 4175.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "deaf",
+    "s": 4184.3,
+    "what": "said again: “done, got 1”"
+   },
+   {
+    "kind": "twice",
+    "s": 173.3,
+    "what": "Bodyweight squat: “rest 45” ran out, then 11 s more of counting in"
+   },
+   {
+    "kind": "gap",
+    "s": 56.3,
+    "what": "said again: “ready”"
+   }
+  ]
+ },
+ {
+  "name": "seed8",
+  "who": "anyone, seed 8",
+  "minutes": 33.6,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 281750,
+    "where": "during Bodyweight squat, set 3 of 3",
+    "text": "feedback I would like it darker"
+   }
+  ],
+  "time": {
+   "lift": 742,
+   "rest": 911,
+   "questions": 47,
+   "setUp": 0,
+   "countIn": 210,
+   "putDown": 71,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "gap",
+    "s": 1834.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "warm",
+    "s": 388.3,
+    "what": "Dumbbell bench press, warm-up 1: 11 reps done, 8 kept"
+   },
+   {
+    "kind": "warm",
+    "s": 475.8,
+    "what": "Dumbbell bench press, warm-up 2: 8 reps done, 5 kept"
+   }
+  ]
+ },
+ {
+  "name": "seed9",
+  "who": "anyone, seed 9",
+  "minutes": 40,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 346500,
+    "where": "during Bodyweight squat, set 3 of 3",
+    "text": "feedback I would like it darker"
+   },
+   {
+    "id": 2,
+    "ms": 1557250,
+    "where": "after Incline dumbbell press, set 1 of 3",
+    "text": "feedback I would like it darker"
+   }
+  ],
+  "time": {
+   "lift": 687,
+   "rest": 971,
+   "questions": 99,
+   "setUp": 265,
+   "countIn": 221,
+   "putDown": 106,
+   "end": 50
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "down",
+    "s": 2033.3,
+    "what": "Incline dumbbell press: the last rep is up, and nothing says how to get the weights down"
+   },
+   {
+    "kind": "began",
+    "s": 1976.3,
+    "what": "a set began and I was not ready"
+   },
+   {
+    "kind": "twice",
+    "s": 1976.3,
+    "what": "Incline dumbbell press: “rest 90” ran out, then 17 s more of counting in"
+   },
+   {
+    "kind": "warm",
+    "s": 453,
+    "what": "Dumbbell bench press, warm-up 1: 4 reps done, 8 kept"
+   }
+  ]
+ },
+ {
+  "name": "seed10",
+  "who": "anyone, seed 10",
+  "minutes": 14,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 377250,
+    "where": "after Bodyweight squat, set 3 of 3",
+    "text": "feedback the seven looked small"
+   }
+  ],
+  "time": {
+   "lift": 213,
+   "rest": 402,
+   "questions": 48,
+   "setUp": 0,
+   "countIn": 126,
+   "putDown": 54,
+   "end": 0
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "kept",
+    "s": 760.3,
+    "what": "Dumbbell bench press, set 3: 4 reps done, 3 kept"
+   },
+   {
+    "kind": "down",
+    "s": 683.5,
+    "what": "Dumbbell bench press: the last rep is up, and nothing says how to get the weights down"
+   },
+   {
+    "kind": "deaf",
+    "s": 47.3,
+    "what": "said again: “ready”"
+   },
+   {
+    "kind": "gap",
+    "s": 399.5,
+    "what": "said again: “ready”"
+   }
+  ]
+ },
+ {
+  "name": "seed11",
+  "who": "anyone, seed 11",
+  "minutes": 34.8,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "id": 1,
+    "ms": 510750,
+    "where": "during Dumbbell bench press, warm-up 2 of 2",
+    "text": "feedback the seven looked small"
+   },
+   {
+    "id": 2,
+    "ms": 1606750,
+    "where": "during Incline dumbbell press, set 2 of 3",
+    "text": "feedback I would like it darker"
+   }
+  ],
+  "time": {
+   "lift": 742,
+   "rest": 911,
+   "questions": 57,
+   "setUp": 0,
+   "countIn": 210,
+   "putDown": 134,
+   "end": 33
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "down",
+    "s": 1602.3,
+    "what": "Incline dumbbell press: the last rep is up, and nothing says how to get the weights down"
+   }
+  ]
+ },
+ {
+  "name": "seed12",
+  "who": "anyone, seed 12",
+  "minutes": 75,
+  "end": "after 75 minutes it was still going",
+  "stuck": true,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [],
+  "time": {
+   "lift": 187,
+   "rest": 204,
+   "questions": 84,
+   "setUp": 3821,
+   "countIn": 49,
+   "putDown": 35,
+   "end": 0
+  },
+  "files": 0,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "lost",
+    "s": 4379.3,
+    "what": "no lift was saved"
+   },
+   {
+    "kind": "stuck",
+    "s": 4379.3,
+    "what": "the workout never ended"
+   }
+  ]
+ }
+]
