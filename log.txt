@@ -1,0 +1,27 @@
+pass  a whole lift, closed midway #1  199235 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #2  192513 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #3  198348 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #4  199842 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #5  180974 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #6  207122 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #7  189698 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #8  183005 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #9  191181 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #10  188518 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #11  198403 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #12  198435 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #13  166861 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #14  174258 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #15  191722 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #16  197471 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #17  174337 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #18  188951 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #19  200705 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #20  188047 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #21  177713 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #22  171342 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #23  165669 ms  {"sets":22,"minutes":40}
+pass  a whole lift, closed midway #24  159537 ms  {"sets":22,"minutes":40}
+0 of 24 went wrong
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
