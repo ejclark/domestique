@@ -1,0 +1,4 @@
+pass  one skin on the lifter, working or not, from every side  105705 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":113026,"results":[{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":true,"ms":105705,"detail":{"bodyweight-squat":"45,12,13","db-bench":"52,12,10","row":"50,12,13","incline-press":"51,12,11","curl":"48,12,10","push-up":"59,13,13"}}]}
+(node:3138) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
