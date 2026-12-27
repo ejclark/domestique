@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/lifter3d/frame-look.mjs",
+  "{out}",
+  "1512x860"
+ ],
+ "code": 0,
+ "seconds": 244
+}
