@@ -189,7 +189,7 @@ const SHORT = [
   ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^next (lift|exercise)$/],
   ['swap', /^(please |can we |lets |ill |i will )*(swap|switch)( (it|this|that|lifts?|the lift|exercises?|squats?|to|for|back)| the other( one)?| (the |a )?(goblet|dumbbell)( squats?)?| out)*( please)?$|^(do |give me |i want )?(the |a )?((other|different) (one|lift|exercise|squat)|another (lift|exercise|squat|one instead))( instead)?$|^something else( instead)?$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
-  ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
+  ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment)| (for )?(30|thirty)( s| sec| seconds)?)?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
   ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
   ['resume', /^(im |i am |its |its all |all |yeah |yes |no )*(ok|okay|fine|good|alright|carry on|keep going|resume|continue)( now)?$|^(resume|continue|carry on|keep going)( the workout)?$/],
   ['ready', /^(?!set$)(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go)( to go| now)?$/],
