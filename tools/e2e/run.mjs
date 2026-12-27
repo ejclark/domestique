@@ -54,6 +54,7 @@ import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
+import { homeSetsScenario } from './home-sets.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
@@ -970,6 +971,7 @@ export const SCENARIOS = [
   savedScenario,
   homeScenario,
   homeCutScenario(serve),
+  homeSetsScenario,
   todayScenario,
   appsScenario,
   laptopScenario,

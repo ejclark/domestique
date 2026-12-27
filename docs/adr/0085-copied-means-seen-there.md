@@ -53,4 +53,4 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - Known, not built for: a wiped home and another device's older version can bring back what was thrown away here over a week ago.
 - Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
 - Known: where the browser can't read one stored ride, Past rides still shows none; only the copying steps over it.
-- Known: settings, kit and what is under way still live on this phone only.
+- Known: what is under way, and settings but the ones in ADR 0108, still live on this phone only.
