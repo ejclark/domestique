@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/loops.mjs",
+  "--cut",
+  "--only",
+  "split-squat-angles",
+  "--frames",
+  "384-534",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 86
+}
