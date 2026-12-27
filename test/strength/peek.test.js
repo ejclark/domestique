@@ -45,7 +45,8 @@ test('it comes, plays, and goes; asked for again it starts over; a tap sends it 
 });
 test('a camera word turns the small picture while it is there, and "back" puts it right, then away', () => {
   const g = page(); assert.equal(g.peek.look('front'), false, 'not there: the word is for the big one');
-  g.peek.open('split-squat', 'set3'); assert.equal(g.peek.look('front'), true); assert.equal(g.peek.look('back'), true); assert.deepEqual(g.turned, ['front', 'home']); assert.equal(g.box.hidden, false);
+  g.peek.open('split-squat', 'set3'); g.shown().tell({ say: 'knee under hip' }); assert.equal(g.box.kids[1].textContent, 'knee under hip');
+  assert.equal(g.peek.look('front'), true); assert.equal(g.box.kids[1].textContent, '', 'the words were true from the side'); assert.equal(g.peek.look('back'), true); assert.deepEqual(g.turned, ['front', 'home']); assert.equal(g.box.hidden, false);
   assert.equal(g.peek.look('back'), true); assert.equal(g.box.hidden, true);
 });
 test('the set is over: so is the small picture', () => {

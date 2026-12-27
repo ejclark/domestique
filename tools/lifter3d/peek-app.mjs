@@ -43,7 +43,7 @@ const shot = async (name) => {
   await p.run('window.noDrawing = true'); console.log(name, JSON.stringify({ ...(await mine.at()), ...(await peek()) }));
 };
 /** What happens in the set, by the step it happens at. */
-const does = { 2: ['asked', () => (tap ? p.run(`document.getElementById('how').click()`) : say('show me again'))], 5: ['down'], 11: ['held'], 14: ['front', () => say('from the front')], 18: ['front-later'], 22: ['second'], 46: ['gone'] };
+const does = { 2: ['asked', () => (tap ? p.run(`document.getElementById('how').click()`) : say('show me again'))], 5: ['down'], 8: ['buttons', () => p.run(`window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))`)], 11: ['held'], 14: ['front', () => say('from the front')], 18: ['front-later'], 26: ['second'], 50: ['gone'] };
 const apart = []; let ended = null;
 for (let i = 0; i < 160 && !ended; i++) {
   const [name, act] = does[i] ?? []; if (act) await act();

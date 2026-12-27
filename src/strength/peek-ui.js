@@ -21,19 +21,21 @@ export function wirePeek({ live, show, turn }) {
   return {
     off,
     open(ex, moment) {
-      on = { ex, moment, sec: 0, turned: false }; const mine = on; say.textContent = ''; box.hidden = false; live.dataset.peek = 'true';
+      on = { ex, moment, sec: 0, nth: 0, turned: false }; const mine = on; say.textContent = ''; box.hidden = false; live.dataset.peek = 'true';
       show({
         ask(ms) {
-          if (on !== mine) return null; mine.sec += Math.min(ms, 250) / 1000; const { k, back, over } = peekAt(mine.sec); if (over) { off(); return null; }
+          if (on !== mine || globalThis.getComputedStyle?.(box).visibility === 'hidden') return null; // it waits while something else has its place
+          mine.sec += Math.min(ms, 250) / 1000; const { k, back, turn: nth, over } = peekAt(mine.sec); if (over) { off(); return null; }
+          if (nth !== mine.nth) { mine.nth = nth; say.textContent = ''; } // each time through has a line of its own drawn, and its own words
           const { width, height } = into.getBoundingClientRect(); return width < 2 ? null : { ex, k, back, into, width: Math.round(width), height: Math.round(height) };
         },
-        tell({ say: words }) { if (words && say.textContent !== words) say.textContent = words; }, // it stays once it has come: a line that goes while it is read is worse than none
+        tell({ say: words }) { if (words && say.textContent !== words) say.textContent = words; }, // they stay while that line is up: words that go while they are read are worse than none
         gone: off,
       });
       return true;
     },
     look(name) {
-      if (!on) return false;
+      if (!on) return false; say.textContent = ''; // from another side other words are true
       if (name === 'back' || name === 'home') { if (name === 'back' && !on.turned) { off(); return true; } on.turned = false; return turn('home') || true; }
       on.turned = true; return turn(name);
     },

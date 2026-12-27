@@ -12,13 +12,14 @@
 }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   body.st-lift #live[data-screen="set"] > .st-peek { grid-area: say; justify-self: start; align-self: end; margin: 0 0 4px; }
-  body.st-lift #live[data-screen="set"] .st-peek-fig { width: 196px; height: 154px; } /* "Go" stands clear over it */
+  body.st-lift #live[data-screen="set"] .st-peek-fig { width: 226px; height: 208px; }
   body.st-lift #live[data-screen="set"] .st-peek-say { font-size: 22px; }
-  #live[data-peek="true"] > .st-set-cue, #live[data-peek="true"] > .st-steps-3 { visibility: hidden; }
-  /* with the buttons there (a touch, or no microphone) it stands over them, and the line of words waits too */
+  #live[data-peek="true"]:not([data-count="finished"]) > :is(.st-set-cue, .st-steps-3), body.st-lift #live[data-screen="set"][data-peek="true"]:not([data-count="finished"]) > .st-set-say { visibility: hidden; }
+  #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.js) */
+  /* with the buttons there (a touch, or no microphone) it stands over them */
   body.st-lift #live[data-screen="set"][data-buttons="true"] > .st-peek { align-self: start; margin: 6px 0 0; }
   body.st-lift #live[data-screen="set"][data-buttons="true"] .st-peek-fig { height: 146px; }
-  #live[data-screen="set"][data-buttons="true"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1 first */
-  body.st-lift #live[data-screen="set"][data-buttons="true"][data-peek="true"] > .st-set-say { visibility: hidden; }
 }
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) { .st-lift .st-peek { position: absolute; z-index: 3; left: 12px; bottom: 12px; } }
+/* the last rep is done: how to end the set is all there is to say */
+#live[data-count="finished"] > .st-peek { visibility: hidden; }

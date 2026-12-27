@@ -159,7 +159,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const besideHim = { around: makeAround(), hands: new Map(), seats: {} };
   const peek = (want, { into, width: w, height: h, by = 0 }) => {
     const l = lifts[want.ex], dots = stage.renderer.getPixelRatio(); if (!l || on !== want.ex || fade < 1 || !frame || w > frame.width || h > frame.height) return null;
-    const at = { width: w, height: h, room: [0.07, 0.07, 0.07, 0.07] }, home = seat(on, OPENS[on] ? 'open' : 'set', at), asked = besideHim.around.at(on, by), cam = camera(asked ? between(home, ownSeat(on, l, asked, at, besideHim.seats), asked.go) : home);
+    const at = { width: w, height: h, room: [0.04, 0.04, 0.05, 0.05] }, home = seat(on, OPENS[on] ? 'open' : 'set', at), asked = besideHim.around.at(on, by), cam = camera(asked ? between(home, ownSeat(on, l, asked, at, besideHim.seats), asked.go) : home);
     if (!besideHim.hands.has(on)) besideHim.hands.set(on, handOf(l, on)); const pen = besideHim.hands.get(on), sec = secondAt(want.k, want.back, l.clock, l.own), solved = l.solved(sec); // last, as in show()
     const drawn = pen?.at({ k: l.clock(sec), back: want.back, by, on: true, front: isFront(l, seatOf(cam).round) }) ?? NOTHING; stage.mark({}); chalk.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, view: [0, 0, w, h] });
