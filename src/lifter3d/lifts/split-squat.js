@@ -1,7 +1,7 @@
 /** Split squat: feet planted a leg's length apart, hips straight down between them until the back knee is just off the floor, most of the weight on the front foot. */
 import { through, hump, gently, folded, trunk, riding, hangs, backLeg, frontLeg, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
 
-const WIDE = 0.108, FRONT = 0.108, BACK = 0.786; // how far the back foot and the front one are off the middle line: each sole then stands under its own hip joint, within 1.5 cm side to side; where the ball of the back foot stands
+const WIDE = 0.108, FRONT = 0.092, BACK = 0.786; // how far the back foot and the front one are off the middle line: each sole then stands under its own hip joint, within 1.5 cm side to side; where the ball of the back foot stands
 /** Where he stands: how far the back foot (wide) and the front one are off the middle line, where the ball of the back one is, and the front hip joint at the bottom, behind the front ankle and high. A page may try another `low` or `front` before it is written down here. */
 export const STANCE = { wide: WIDE, front: FRONT, back: BACK, low: [0.345, 0.522] };
 /** That hip joint k of the way down: straight down, so the back knee ends under the hip. */

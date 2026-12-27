@@ -100,14 +100,14 @@ function gap({ under, say }, { at }) {
 function drops({ from, say }, { at }) {
   const way = from.map((name) => some(20, (k) => at(name, k))), now = (list, k) => { const n = clamp(k) * 20, i = Math.min(19, Math.floor(n)); return list[i].map((v, a) => mix(v, list[i + 1][a], n - i)); }; let t = 0, reps = 0, was = null;
   return {
-    keep: () => way.map((l) => [l[0][0], -0.12, l[0][2]]),
+    keep: () => way.map((l) => [l[0][0], -0.18, l[0][2]]),
     clear() { t = 0; reps = 0; was = null; },
     draw({ k, back, by }, o) {
       if (was && was.back && !back) reps += 1; was = { back }; t += by / 1000; const [a, b] = way.map((l) => now(l, k)), across = smooth(0, 0.35, t - 0.1), fall = smooth(0.35, 0.35 + DRAW, t - 0.1), lands = smooth(0, 0.2, t - 0.1 - 0.35 - DRAW * 0.9), list = [];
       if (across > 0.02) list.push(line(some(12, (u) => a.map((v, i) => mix(v, b[i], u * across))), pressed(CHALK.drop, 0.05, 0.05), o));
       if (fall > 0.02) for (const p of [a, b]) { const low = [p[0], mix(p[1], 0.004, fall), p[2]]; list.push(line(some(30, (u) => [p[0], mix(p[1], low[1], u), p[2]]), pressed(CHALK.drop, 0.04, 0.04), o)); }
       if (lands) for (const p of [a, b]) list.push(tick([p[0], 0.004, p[2]], unit(sub(b, a).map((v, i) => (i === 1 ? 0 : v))), 0.05, CHALK.tick, o * lands));
-      return { strokes: list.map((s) => ({ ...s, over: true })), say: say && !reps ? { at: [mix(a[0], b[0], 0.5), 0.004, mix(a[2], b[2], 0.5)], text: say, show: o * lands * (1 - smooth(0.1, 0.4, back ? 1 - k : 0)), under: true } : null };
+      return { strokes: list.map((s) => ({ ...s, over: true })), say: say && !reps ? { at: [mix(a[0], b[0], 0.5), -0.06, mix(a[2], b[2], 0.5)], text: say, show: o * lands * (1 - smooth(0.1, 0.4, back ? 1 - k : 0)), under: true } : null };
     },
   };
 }
