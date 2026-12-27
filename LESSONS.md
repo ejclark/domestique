@@ -32,8 +32,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
+- Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; a check refuses; merges: random runs [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 187]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -794,3 +794,9 @@ test passed. The first browser walk looked for its words and found them. Rule: a
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
+
+## 187. Seventeen tests passed and a stranger's random weeks lost eight numbers (Dec 26, numbers kept online)
+Each test of the copying walked one path its builder had thought of. A reader who hadn't built it drove three made-up devices through 2,100 random weeks with three plain rules (never lost
+unasked, never asked twice, all the same in the end) and found eight; after the fixes the same kind of run, 80 lines, found a ninth in a minute. Rule: what merges state from several places gets
+a random run with rules a rider would state, before it is called built; give its made-up clock to every act, or the run blames the code for its own time.
+Again on Dec 27: a reader given only the question and its undo found six more in 3,000 random runs. Ask for one small part at a time, with rules a person would state.

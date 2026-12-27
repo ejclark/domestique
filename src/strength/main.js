@@ -1304,7 +1304,7 @@ if (linked) {
 drawPick();
 goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawPick(); progress.refresh(); } }); // a lift from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { store.edit(() => {}); drawKit(); drawPick(); progress.refresh(); } }); // a lift, or the plan and equipment, from another device (home/follow.js)
 for (const s of [weekSheet, settingsSheet]) s.look();
 tookIn = takeIn(store, liftRows);
 tookIn.then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it

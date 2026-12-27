@@ -55,6 +55,7 @@ const LIST = {
   sendAuto: ['ride-coach:send-as-i-ride', 'device', 'notes go out as they are said'],
   sendNotes: ['ride-coach:send-notes', 'device', 'notes waiting to go out'],
   homeMark: ['domestique:home-mark', 'device', 'which rides and lifts the home online has'],
+  homeSets: ['domestique:home-sets', 'device', 'numbers and lifting setup as last agreed with the home online, and what they were before'],
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],

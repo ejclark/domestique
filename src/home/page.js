@@ -7,10 +7,12 @@ import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
 import { asker, markOf, onlyHere, signedIn, SignedOut } from './sync.js';
 import { clockLabel, dayLabel } from '../format.js';
-import { alone, copyNow, homeLine, homeWay, HOME_KEYS } from './follow.js';
+import { alone, copyNow, hasSets, homeLine, homeWay, HOME_KEYS } from './follow.js';
 import { cardEmail, refusal, takeCard } from './signin.js';
 import { handOver, signInByWindow } from './laptop.js';
 import { leaveOut, putBack } from '../strength/leave-out.js';
+import { choose, putBack as putSetBack, setsPage } from './sets.js';
+import { setsHtml } from './sets-words.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
 import { cameFrom, goBack } from './return.js';
@@ -22,9 +24,9 @@ export const TAP_MS = 700;
 const NOT_IN = 'Not deleted: this phone was signed out before you tapped. Sign in again to delete your account.';
 
 /** What to say after a round. @param {{did: string, sent?: number, got?: number}} r */
-export function roundLine({ did, sent = 0, got = 0 }) {
+export function roundLine({ did, sent = 0, got = 0, sets }) {
   const n = (x, w) => `${x} ${w}`;
-  if (did === 'all') return sent + got ? `Done: ${[sent && n(sent, 'copied online'), got && n(got, 'came from your other devices')].filter(Boolean).join(', ')}.` : 'Everything is copied.';
+  if (did === 'all') return sent + got + (sets?.took.length ?? 0) ? `Done: ${[sent && n(sent, 'copied online'), got && n(got, 'came from your other devices'), sets?.took.length && 'your numbers and lifting setup are here'].filter(Boolean).join(', ')}.` : 'Everything is copied.';
   if (did === 'stopped') return 'A ride or lift is still open. Save or finish it, and copying goes on.';
   if (did === 'part') return 'Not everything could be copied. What is on this device is safe here, and it looks again by itself.';
   if (did === 'signed-out') return 'This device was signed out. Sign in to go on copying; what is here stays here.';
@@ -36,15 +38,16 @@ export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
-  + '<p><b>Stays here:</b> your coach and intervals.icu keys, what you say to the coach, and a ride or lift still open.</p>'
+  + '<p><b>Copied too:</b> FTP, heart rate limits, body weight, equipment, working weights and your lifting plan.</p>'
+  + '<p><b>Stays here:</b> your coach and intervals.icu keys, what you say to the coach, anything about pain or energy, and a ride or lift still open.</p>'
   + WHO
   + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
 
 const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p><p><b>Stays here:</b> what you say to the coach, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
 
 const LEFT = {
-  deleted: ['Your account is deleted', 'Everything copied online is gone, and you’re signed out on all your devices. The backups behind it run out within 7 days. Signing in again makes a new account and copies what is on this phone.'],
-  out: ['You’re signed out', 'New rides and lifts stay on this phone until you sign in again.'],
+  deleted: ['Your account is deleted', 'Everything copied online is gone, your numbers too, and you’re signed out on all your devices. The backups behind it run out within 7 days. Whoever signs in here next gets a new copy of what is on this phone: rides, lifts and these numbers.'],
+  out: ['You’re signed out', 'New rides, lifts and numbers stay on this phone until you sign in again.'],
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };
 
@@ -96,9 +99,9 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
  * The page's words and buttons.
  * @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, at: ''|'sure'|'deleted'|'out'|'elsewhere'|'other', round?: {did: string, at: number}|null, copied?: object|null, off?: boolean, only?: object[], was?: boolean, now?: number}} s
  *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); copied: how the round tapped for here ended, when it ended well; off: copying is switched off;
- *   only: what is on this device alone (onlyHere); was: someone was signed in here before, so some may be online; lifts: the lifts' rows, for the laptop's list
+ *   only: what is on this device alone (onlyHere); was: someone was signed in here before, so some may be online; lifts: the lifts' rows, for the laptop's list; sets: setsPage()
  */
-export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, lifts = [], now = Date.now() }) {
+export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, lifts = [], sets = null, now = Date.now() }) {
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
   const say = (text = said) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
@@ -117,7 +120,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}
-      <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, and every ride and lift copied online. You’re signed out on all your devices.</p>
+      <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, and every ride and lift copied online, with your numbers, equipment and lifting plan. You’re signed out on all your devices.</p>
       <p><b>Kept:</b> ${has} on this phone, and what is on your other devices.</p></div>
       <p>It can’t be undone. To clear one ride, <a href="ride.html#past">discard it in Past rides</a> instead.</p>${say()}
       <div class="dv-ends"><button class="dv-go" data-do="keep" type="button">Keep my account</button><button class="dv-bad" data-do="delete" type="button">Delete my account</button></div>`;
@@ -128,9 +131,9 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   const why = round?.did === 'all' ? '' : roundLine(round ?? { did: 'part' });
   const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck && !only.length && why ? why : homeLine(mark, now, only.length);
   return `${standing('in', 'You’re signed in', `<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>`)}${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
-    ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
+    ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}${sets ? setsHtml(sets) : ''}
     ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
-    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off.</small></span></label>
+    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save, your numbers and your lifting plan. A ride you discard is taken off.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
     <div class="dv-ends"><button data-do="out" type="button">Sign out on this device</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
@@ -155,8 +158,7 @@ export async function leave(how, { home, storage, get, tried = false }) {
         return NOT_IN;
       }
     }
-    storage.removeItem(K.homeWas);
-    storage.removeItem(K.homeMark);
+    for (const k of [K.homeWas, K.homeMark, K.homeSets]) storage.removeItem(k);
   } else await ask('/signin', { method: 'DELETE' }).catch(() => {}); // signed out here either way
   storage.removeItem(K.homeSignIn);
   return '';
@@ -222,6 +224,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   const from = cameFrom() || (WHERE.door ? 'strength.html' : ''); // the laptop has one app to go back to
   const s = { where: WHERE, said: '', at: '', round: null, copied: null };
   let sureAt = 0;
+  const setAt = {}; // when each was last answered
   let turn = 0;
   let html = '';
   let tried = false;
@@ -242,7 +245,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);
     const mark = { ...markOf(phone, me?.person), ...(unsure && { unsure }) };
-    const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)), lifts });
+    const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)), lifts, sets: me && hasSets() ? setsPage(phone, me.person) : null });
     if (next === html) return;
     const [open, held] = [root.querySelector('details')?.open, root.contains(document.activeElement) ? document.activeElement.dataset.do : null];
     root.innerHTML = html = next;
@@ -287,6 +290,18 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
       const said = await by;
       if (said === '') return void signedNow();
       s.said = said ?? '';
+      return void draw();
+    }
+    const { set, key } = e.target.closest('[data-do]').dataset;
+    if (set) { // which of two values is right, or the other after all: here at once, online with the round it starts
+      const { person } = signedIn(phone) ?? {};
+      if (setAt[set] && Date.now() - setAt[set] < TAP_MS) return; // the second half of a double tap, on the button that came in its place
+      setAt[set] = Date.now();
+      try {
+        const did = what === 'set-back' ? putSetBack(phone, person, set, { key }) : choose(phone, person, set, what === 'set-here' ? 'here' : 'online', { key });
+        if (!did) s.said = 'That changed just now, so nothing was picked. Look again.';
+      } catch { s.said = 'That couldn’t be saved. Try once more.'; }
+      dispatchEvent(new CustomEvent('domestique:set'));
       return void draw();
     }
     if (what === 'sure') [s.at, sureAt] = ['sure', Infinity];

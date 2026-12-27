@@ -8,6 +8,7 @@
  */
 import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
+import { drawOnly } from './home/follow.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -65,6 +66,7 @@ export function finishHtml(m) {
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
     ${m.asked.length ? `<p class="fin-asked">${esc(m.asked.join(' '))}</p>` : ''}
+    ${m.read ? '<p class="fin-only" data-only hidden>Rides are kept on this device only. <a href="devices.html">Sign in to keep a copy</a></p>' : ''}
     <div class="fin-acts">${act(m.main, 'fin-main')}
     <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
 }
@@ -97,6 +99,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   const draw = () => {
     const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
+    drawOnly(); // whether anybody copies it
     if (had) box.querySelector(`[data-finish-act="${had}"]`)?.focus(); // a redraw keeps a keyboard or screen-reader user where they were
   };
   const view = (v) => {

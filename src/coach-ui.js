@@ -26,26 +26,62 @@ const WIDTH = { hr: { step: 2, min: 6 }, power: { step: 10, min: 20 } };
  * @returns {Coach} with `bands` (band per mode) and `anchors` (max HR, FTP)
  */
 export function loadCoach(storage) {
-  let saved = {};
-  try {
-    saved = JSON.parse(storage.getItem(KEY)) ?? {};
-  } catch {
-    /* bad JSON: start fresh */
-  }
+  const saved = held(storage) ?? {};
   const bands = { ...DEFAULT_BAND, ...saved.bands };
   const mode = saved.mode === 'power' ? 'power' : 'hr';
   const coach = new Coach({ mode, low: bands[mode][0], high: bands[mode][1] });
   coach.bands = bands;
   coach.anchors = { ...DEFAULT_ANCHORS, ...saved.anchors };
   coach.anchorsAt = { ...saved.anchorsAt }; // the day FTP and threshold heart rate were last set (baseline.js)
+  coach.read = { anchors: { ...coach.anchors }, at: { ...coach.anchorsAt } }; // to tell what this page changes from what it only read
   return coach;
 }
 
-/** @param {Storage} storage @param {Coach} coach */
+/** What the phone holds, or null: nothing, or not to be read. */
+function held(storage) {
+  try {
+    return JSON.parse(storage.getItem(KEY)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The numbers this page didn't change follow what the phone holds: another tab, or another device (home/sets.js), may have set them since.
+ * @param {Coach} coach @param {object|null} now what the phone holds @returns {boolean} whether this page changed one
+ */
+export function followNumbers(coach, now) {
+  if (!coach.read) return true;
+  const at = (coach.anchorsAt ??= {});
+  let mine = false;
+  for (const k of new Set([...Object.keys(coach.anchors), ...Object.keys(now?.anchors ?? {})])) {
+    if (coach.anchors[k] !== coach.read.anchors[k] || at[k] !== coach.read.at[k]) mine = true;
+    else if (now?.anchors) {
+      coach.anchors[k] = now.anchors[k] ?? DEFAULT_ANCHORS[k];
+      if (coach.anchors[k] === undefined) delete coach.anchors[k]; // taken back there, so it isn't one here either
+      if (now.anchorsAt?.[k]) at[k] = now.anchorsAt[k];
+      else delete at[k];
+    }
+  }
+  coach.read = { anchors: { ...coach.anchors }, at: { ...at } };
+  return mine;
+}
+
+/** Read the numbers again. @param {Storage} storage @param {Coach} coach */
+export const readNumbers = (storage, coach) => followNumbers(coach, held(storage));
+
+/**
+ * fresh: nobody has set a number here since the phone held none, so these are the app's guesses. by: the page that set them knows of
+ * other devices (2); one from before that writes none, so what it writes over newer numbers can be told (home/sets.js).
+ * @param {Storage} storage @param {Coach} coach
+ */
 export function saveCoach(storage, coach) {
   coach.bands[coach.mode] = [coach.low, coach.high];
+  const now = held(storage);
+  const mine = followNumbers(coach, now);
+  const [fresh, by] = [!mine && (now ? now.fresh : true), mine || !now ? 2 : now.by];
   try {
-    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {}, ...(fresh && { fresh }), ...(by && { by }) }));
   } catch { /* storage full: ending the ride matters more */ }
 }
 
