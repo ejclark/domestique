@@ -44,6 +44,10 @@
   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue, #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
   body.st-lift #live[data-screen="set"] > .st-steps-3 li { text-align: left; font-size: 24px; line-height: 1.2; }
   #live[data-screen="set"] > .st-shown { display: none; }
+  /* its moment in the rep: the words light where they stand, and a ring closes on the spot they name (src/strength/set-ring.js). Nothing moves, comes or goes */
+  #live[data-cued="true"] > .st-set-cue:not([hidden]) { color: color-mix(in srgb, var(--cue) calc(100% * var(--lit, 0)), var(--muted)); }
+  #live[data-screen="set"][data-cued="true"] { position: relative; }
+  #live[data-screen="set"][data-cued="true"] > .st-wire { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   /* when it ends stands where it always does */
   body.st-lift #live[data-screen="set"]:not([data-options="true"]) > .st-bar > .st-time { position: static; width: 236px; height: auto; overflow: visible; clip-path: none; }
   #live[data-screen="set"] > .st-bar #progress { display: none; }
