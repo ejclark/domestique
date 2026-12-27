@@ -50,9 +50,10 @@
   #summary[data-scene="true"] .st-recap:is([data-rows="1"], [data-rows="2"]) { --pic: 112px; }
   #summary[data-scene="true"] .st-recap .st-tile-dose { white-space: normal; } /* "12, 12, 11, 10" goes on under itself: in one line it ran under the next picture, and took the name and the weight with it */
   #summary[data-scene="true"] .st-recap .st-tile-words { max-height: var(--pic); }
-  .st-lift #summary[data-scene="true"] .st-recap .st-tile-name { font-size: 19px; }
+  .st-lift #summary[data-scene="true"] .st-recap .st-tile-name { font-size: 18px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { width: var(--left); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-weights { max-width: var(--left); }
+  body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))):has(> .st-hard [aria-pressed="true"]) > #sum-weights { margin-top: 84px; } /* answered, the question stands a line higher */
   /* three buttons under the words, never under a lift */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { width: 92px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { margin-left: 98px; padding-inline: 8px; }
