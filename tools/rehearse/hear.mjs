@@ -36,7 +36,7 @@ const ROUGH = {
   10: { rest: { quiet: true, say: [[16, 'that was too light']] } },
   11: { set: { mid: "what's next" } },
   12: { rest: { tap: [[4, 'skip']] } },
-  13: { set: { say: "I'm done" } },
+  13: { set: { mid: 'my tummy hurts', say: "I'm done" } }, // nothing is wrong: the count stops, asks, and goes on
   14: { rest: { late: 70 } },
 };
 
