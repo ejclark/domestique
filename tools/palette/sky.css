@@ -17,8 +17,11 @@
 /* In the garage the lights are on, so the night stands outside: only the sky in the corner and the water's edge, over the room's own dark */
 :root[data-room] body::before {
   background:
-    var(--night) 100% 0 / calc(var(--sky-far) * 0.8) auto no-repeat,
+    linear-gradient(rgb(6 10 18 / 0.3), rgb(6 10 18 / 0.3)) 100% 0 / var(--sky-far) calc(var(--sky-far) * 0.42) no-repeat, var(--night) 100% 0 / var(--sky-far) auto no-repeat,
     linear-gradient(to top, var(--sky-deep), transparent 26%),
     var(--bg);
 }
+:root[data-room] { --sky-far: 44vmax; }
 :root body[data-riding="true"]::before, :root body:has(#live:not([hidden]))::before { opacity: 0; }
+/* A sheet that is put away below the page threw its shadow up onto the water */
+.sheet:not([data-open="true"]) .sheet-body { box-shadow: none; }
