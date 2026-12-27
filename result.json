@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/around-app.mjs",
+  "--buttons",
+  "--size",
+  "1512x860",
+  "--lifts",
+  "rdl,lateral-raise,incline-press,split-squat",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 53
+}
