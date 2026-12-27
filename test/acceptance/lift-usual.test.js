@@ -30,7 +30,7 @@ test('Q: "Do I have to tell it every lift?" The near ones follow, small muscles 
   const usual = said({ 'db-bench': 35 });
   const [u1, u2, l1] = ['u4a', 'u4b', 'l4a'].map((id) => plan(id, { usual }));
   assert.deepEqual([u1['close-press'].weight, u2['incline-press'].weight], [20, 25]);
-  assert.deepEqual([u2.triceps.weight, u1['lateral-raise'].weight], [10, 7.5], 'half more at most');
+  assert.deepEqual([u2.triceps.weight, u1['lateral-raise'].weight], [8, 7.5], 'half more at most, and the overhead one never past the light dumbbells');
   for (const [day, ex, w] of [[u1, 'row', 20], [u1, 'hammer-curl', 12.5], [l1, 'rdl', 15]]) assert.equal(day[ex].weight, w, `a press says nothing about ${ex}`);
   assert.equal(plan('u4b', { usual: said({ row: 40 }) })['cs-row'].weight, 40);
 });

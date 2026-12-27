@@ -6,11 +6,13 @@
  * by rep two. "Three more" after half a minute of quiet sounds sure and is off by as many reps as they have drifted.
  */
 import { moveFor } from './technique.js';
-import { WALK_ROUND } from './count.js';
 import { putsDown, DOWN_STEPS } from './put-down.js';
 
 const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'glute-bridge', 'db-hip-thrust', 'ez-hip-thrust', 'dead-bug', 'reverse-crunch'];
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
+/** On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. */
+export const GOES_UNDER = new Set(['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'db-hip-thrust', 'ez-hip-thrust']);
+export const UP_LINE = 'Stay standing.';
 export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 
 /** Said once a workout, before the first of them. */
@@ -39,8 +41,7 @@ export function countSay(v, was, ex) {
 export function sayAfter(v, was, { ex }) {
   if (!was || v.state === was.state) return [];
   if (v.state === 'finished' && putsDown(ex)) return DOWN_STEPS.map((x) => `${x}.`);
-  if (v.state !== 'switch' || !OUT_OF_SIGHT.has(ex)) return [];
-  if (!WALK_ROUND.has(ex)) return ['Other side.'];
-  const side = moveFor(ex)?.sides?.[1];
-  return ['Set it down.', `Now ${side ? `your ${side}` : 'the other arm'}, from the other side.`];
+  if (v.state !== 'switch') return []; // said for every lift with two sides: with five seconds to change, nobody should have to look for it
+  const side = moveFor(ex)?.sides?.[1]; // two words: the 3, 2, 1 is right behind them (count.js switchSec)
+  return [side ? `${side[0].toUpperCase()}${side.slice(1)}.` : 'Other side.'];
 }

@@ -61,7 +61,7 @@ test('the bench card draws every notch with its angle, flat and all the way up, 
   assert.match(named(gearFor('bench')), /2nd notch up is 30°/);
   assert.match(named(gearFor('bench')), /one notch up is 10°/);
   // the leg attachment holds the back pad's end up, so the bench is one slope, never flat or upright
-  assert.match(named(gearFor('leg-positions')), /back pad up a notch, seat down a notch/i);
+  assert.match(named(gearFor('leg-positions')), /back to 15°, seat down 15°/i);
   assert.equal(BACK_NOTCHES[1], -SEAT_NOTCHES[SEAT_NOTCHES.indexOf(0) - 1]);
 });
 
@@ -113,9 +113,9 @@ test('the dumbbell card says how the dial works and the shake-test; the leg atta
   assert.match(db.lines[2], /^Never drop one: it breaks the dials\.$/);
   // r7: the fixed light dumbbells the light lifts name, each weight on the picture
   const light = gearFor('light-dumbbells');
-  assert.match(light.lines.join(' '), /3, 5 and 8 lb, for the lightest lifts/);
+  assert.match(light.lines.join(' '), /a pair of 8 lb and a pair of 15 lb/);
   const lt = gearScene(light).filter((p) => p.k === 'text').map((p) => p.s);
-  for (const w of ['3 lb', '5 lb', '8 lb']) assert.ok(lt.includes(w), w);
+  for (const w of ['8 lb', '15 lb']) assert.ok(lt.includes(w), w);
   assert.deepEqual(db.parts.map((p) => p.word.split(/[,:\n]/)[0]), ['dial', 'plates', 'cradle']);
   const leg = gearFor('leg-attachment');
   assert.deepEqual(leg.parts.map((p) => p.word.split(/[:\n]/)[0]), ['pegs', 'pivot', 'lower', 'upper', 'handle']);

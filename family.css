@@ -25,6 +25,7 @@
 /* Sign in, then your account: one small button, the same on every page that has it (src/home/follow.js) */
 [data-home] a { display: inline-flex; align-items: center; gap: 9px; box-sizing: border-box; min-height: 48px; padding: 5px 14px 5px 11px; border: 1px solid var(--rule); border-radius: 16px; background: var(--panel-solid); color: var(--strong); text-decoration: none; }
 [data-home] svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+[data-home] a:not([data-state="out"]) svg > :is(circle:first-child, path:nth-child(2)) { fill: currentColor; } /* somebody is in: the same face, filled */
 [data-home] .hw-ok { stroke: var(--ok); stroke-width: 3; }
 [data-home] .hw-wait { fill: var(--warn); stroke: none; }
 [data-home] a b { display: block; font: 700 16px/1.15 var(--font-text); color: var(--strong); }

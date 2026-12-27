@@ -65,14 +65,20 @@ export const mins = (ms) => {
  */
 const feelSaid = (step) => effortWords(step).replace('\u2013', ' to ');
 
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+/** "by feel: 4 to 5 out of 10", what to ride by while the coached sensor is lost, inside a longer line. @param {{say: string}} lost */
+const bySaid = (lost) => lost.say.replace(/^Go by/, 'by');
+
 /** A rest's own line. @param {'hr'|'power'} mode @param {number} hi the rest's ceiling */
 export const restLine = (mode, hi) => (mode === 'hr' ? 'Rest. Spin easy.' : `Rest. Ease under ${hi} watts.`);
 
 /**
  * The "Go." line as an interval starts (after a heads-up), or a rest's line.
  * @param {object} step @param {'hr'|'power'} mode @param {number} lo @param {number} hi @param {boolean} [room] by heart rate, the last one stayed well under its ceiling (arc.js roomLeft)
+ * @param {ReturnType<typeof import('./spotlight.js').fallbackTarget>} [lost] what to ride by with the coached sensor gone: the screen shows that, so it is said too
  */
-export function goLine(step, mode, lo, hi, room = false) {
+export function goLine(step, mode, lo, hi, room = false, lost = null) {
+  if (lost) return step.kind === 'rest' && lost.by === 'feel' ? 'Rest. Spin easy.' : `${step.kind === 'rest' ? 'Rest' : 'Go'}. ${cap(bySaid(lost))}.`;
   if (step.kind === 'rest') return restLine(mode, hi);
   const feel = mode === 'hr' ? feelSaid(step) : '';
   // a ceiling, not a goal: "heart rate up to 181" is heard as "bring it up to 181" (critics, ADR 0094)
@@ -82,18 +88,21 @@ export function goLine(step, mode, lo, hi, room = false) {
 
 /** An interval with this many seconds of silent strap has no peak to go by. */
 const DEAF_REP_S = 10;
+/** An interval with more than this share of it unread has no average to grade. A design choice, not a sourced number. */
+const BLIND_REP = 0.25;
 
 /**
  * The heads-up's "then ..." for the next step: what to do, not only the numbers.
  * "then" ties the action to the change, so nobody eases off 10 s early (round 4 check);
  * A rest says how long it is, so the rider can decide what to spend now; its ceiling waits for its own line ten seconds later.
  */
-export function headsUpRange(next, mode, lo, hi) {
+export function headsUpRange(next, mode, lo, hi, lost = null) {
   const unit = mode === 'hr' ? 'beats' : 'watts';
   if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${mins(next.ms)}.` : '';
   const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
   // how long, because the rider paces by it: neither line of a 20-minute effort said it was one (critics, ADR 0094)
   const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${mins(next.ms)}` : '';
+  if (lost) return `Then ${bySaid(lost)}${long}.`;
   if (feel) return `Then ${feel.replace(' of ', ' out of ')}${long}.`;
   return `Then ${lo} to ${hi} ${unit}${long}.`;
 }
@@ -120,9 +129,11 @@ export function doneLine({ mode, checks, ridden = checks.length, reps, learned =
 
 export class Workout {
   /**
-   * @param {{say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage}} hooks
+   * @param {{say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage,
+   *   lost?: (step: object) => ReturnType<typeof import('./spotlight.js').fallbackTarget>|null}} hooks lost: what a step is ridden by while the coached sensor is gone, else null
    */
-  constructor({ say, tone = () => {}, onBand, storage }) {
+  constructor({ say, tone = () => {}, onBand, storage, lost = () => null }) {
+    this.lost = lost;
     this.say = say;
     this.tone = tone;
     this.onBand = onBand;
@@ -354,6 +365,7 @@ export class Workout {
     this.repW = []; // this interval's power, one a second (arc.js fading)
     this.repHrMax = 0;
     this.repDeaf = 0; // its seconds with no heart rate read
+    this.repBlind = 0; // and with no power read
     this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.js midDue)
     this.vo2At = vo2Ms();
     const gained = this.gained ?? '';
@@ -376,6 +388,7 @@ export class Workout {
     this.offered = new Set();
     this.hotSince = null;
     const mode = this.coach.mode;
+    const lost = this.lost(step);
     const warned = this.warned;
     this.warned = false;
     this.lastTick = null;
@@ -383,11 +396,12 @@ export class Workout {
     if (warned) {
       // the heads-up said what's coming: now just the go
       this.tone('go');
-      const go = step.kind === 'work' || step.kind === 'rest' ? goLine(step, mode, lo, hi, this.roomy) : `${stepName(step, this.plan.reps())}. ${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}.`;
+      const go = step.kind === 'work' || step.kind === 'rest' ? goLine(step, mode, lo, hi, this.roomy, lost) : `${stepName(step, this.plan.reps())}. ${lost ? cap(bySaid(lost)) : `${lo} to ${hi} ${mode === 'hr' ? 'beats' : 'watts'}`}.`;
       this.sayStep(now, `${lead}${go}${gained}`);
       return;
     }
     const name = stepName(step, this.plan.reps());
+    if (lost) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, ${bySaid(lost)}.${gained}`);
     // by heart rate an interval is said by feel with its ceiling, a rest with heart rate's window to come down (H3)
     const feel = mode === 'hr' && step.kind === 'work' ? feelSaid(step) : '';
     if (feel) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, feel ${feel}. Stay under ${hi} beats.${gained}`);
@@ -417,6 +431,15 @@ export class Workout {
     for (let i = this.plan.idx - 1; i >= 0; i--) if (this.plan.steps[i].kind === 'work') { prev = i; break; }
     if (prev < 0) return null;
     return { pts: this.log.points(prev), at: step.ms - this.plan.left() };
+  }
+
+  /** The interval's own target in words, "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
+  target() {
+    const step = this.plan && !this.plan.done && !this.warned ? this.plan.current() : null;
+    if (step?.kind !== 'work') return '';
+    const { mode, anchors } = this.coach;
+    const [lo, hi] = bandOf(step, mode, anchors[mode]);
+    return mode === 'hr' ? `under ${hi} beats` : `${lo} to ${hi} watts`;
   }
 
   /** Target watts for the demo rider to follow, or null with no plan. */
@@ -483,6 +506,7 @@ export class Workout {
     }
     if (!moving) this.repW = []; // seconds from before a stop say nothing about fading after it
     if (moving && step?.kind === 'work' && !Number.isFinite(live.hr)) this.repDeaf += 1;
+    if (moving && step?.kind === 'work' && !Number.isFinite(live.watts)) this.repBlind += 1;
     if (moving && step?.kind === 'work' && Number.isFinite(live.hr)) {
       this.repHrMax = Math.max(this.repHrMax, live.hr);
       this.hrPeak = Math.max(this.hrPeak, live.hr);
@@ -533,7 +557,7 @@ export class Workout {
       const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
       const lift = next.kind === 'work' && next.lift === undefined ? { ...next, lift: this.level.level } : next;
       const [lo, hi] = bandOf(lift, this.coach.mode, anchor);
-      const range = headsUpRange(lift, this.coach.mode, lo, hi);
+      const range = headsUpRange(lift, this.coach.mode, lo, hi, this.lost(lift));
       this.tone('heads');
       buzz('heads');
       this.say(`${headsUpName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds. ${range}`.trim());
@@ -555,6 +579,8 @@ export class Workout {
   finishStep(step) {
     if (step?.kind !== 'work') return;
     this.creditVo2(step);
+    if (this.coach.mode !== 'hr' && this.repBlind > (this.repN + this.repBlind) * BLIND_REP) this.repN = 0; // ridden by feel: nobody knows how it went, so it moves no target and gets no verdict
+    if (!this.repN && this.coach.mode !== 'hr') this.gained = '';
     if (!this.repN || this.coach.mode === 'hr') return;
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;

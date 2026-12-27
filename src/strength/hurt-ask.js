@@ -12,6 +12,7 @@ import { dayAt, longDay } from './week-plan.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
 import { isJustTired } from './buddy-safety.js';
 import { areaIn, dayWith, sayGreat, sayHurt } from './hurt.js';
+import { torn } from './torn.js';
 import { liftName } from './buddy-words.js';
 import { BANDS, EXERCISES } from './library.js';
 
@@ -55,6 +56,8 @@ function steps(ex, from, to) {
 const freshOf = (storage, now) => readBody(storage).hurt.findLast((h) => now - h.at < FRESH_MS && h.at <= now) ?? null;
 /** The parts that hurt today, for a workout picked up again. */
 export const soreNow = (storage, now) => Object.keys(freshOf(storage, now)?.where ?? {});
+/** A lift that comes into the day later, with what hurts today taken into account; null when it isn't for today. */
+export const fitLift = (storage, item, kit, now) => dayWith({ items: [item] }, freshOf(storage, now)?.where ?? {}, kit).workout.items[0] ?? null;
 
 export class HurtAsk {
   /**
@@ -68,6 +71,8 @@ export class HurtAsk {
     this.area = null;
     this.asked = 0; // times a line wasn't understood in one place
     this.said = '';
+    this.hurried = false; // "ready" was all they said, once
+    this.torn = false; // they told of a pop or the like, and not yet where
     const fresh = freshOf(storage, now);
     this.at = now;
     this.step = 'ask';
@@ -148,7 +153,7 @@ export class HurtAsk {
     } else if (this.step === 'where') {
       if (id === 'no') return this.close();
       this.area = id;
-      if (this.again(id)) return this.found('rest');
+      if (this.torn || this.again(id)) return this.found('rest');
       this.step = 'move';
     } else if (this.step === 'move') {
       if (id !== 'not') return this.found(id === 'yes' ? 'move' : 'load');
@@ -163,7 +168,9 @@ export class HurtAsk {
     this.save();
     const { out, less } = this.apply();
     const a = part(this.area);
-    this.ruled = how === 'rest' ? `Your ${a} hurt two workouts running, so ${many(this.area) ? 'they rest' : 'it rests'} today. Get ${many(this.area) ? 'them' : 'it'} looked at.` : '';
+    const [rests, them] = many(this.area) ? ['they rest', 'them'] : ['it rests', 'it'];
+    this.ruled = this.torn ? `Your ${a} ${rests.slice(rests.indexOf(' ') + 1)} today. Get ${them} looked at today.` : how === 'rest' ? `Your ${a} hurt two workouts running, so ${rests} today. Get ${them} looked at.` : '';
+    this.torn = false;
     const bits = [
       this.ruled,
       !this.workout.items.length ? this.nothingLeft() : [out.length && `${upper(list(out))}: out today.`, less.length && `Lighter${out.length ? '' : ` for your ${a}`}: ${list(less)}.`, !out.length && !less.length && (this.news().lifts.length ? `Nothing gets lighter for your ${a}. Skip a lift that hurts.` : `Nothing today loads your ${a}.`)].filter(Boolean).join(' '),
@@ -198,6 +205,23 @@ export class HurtAsk {
     return '';
   }
 
+  /**
+   * "Ready" is no answer to "anything hurting?", and is never kept as one (Dec 27): it is asked once more, and after a second "ready" the
+   * workout goes on with the question open. A part they have named is asked about until they say: it isn't dropped for a "ready". After
+   * "anywhere else?" what hurts is known, and "ready" means nowhere else.
+   */
+  eager() {
+    if (this.step === 'more') return this.close(true);
+    if (this.step !== 'ask') return this.line();
+    if (!this.hurried) {
+      this.hurried = true;
+      return 'One thing first. Anything hurting? Say no, or where.';
+    }
+    this.step = null;
+    this.onClose({ go: true, off: false });
+    return '';
+  }
+
   /** Delete every answer kept, today's too; what today's changed stays for this workout. */
   wipe() { return clearHurt(this.storage); }
 
@@ -207,8 +231,14 @@ export class HurtAsk {
    */
   hear(text) {
     const t = normal(text);
+    if (torn(t)) { // a pop, numb, weak all at once, a bruise: no "when does it hurt?", that part rests
+      this.torn = true;
+      const where = areaIn(t);
+      this.step = 'where';
+      return where ? this.tap(where) : this.line();
+    }
     const a = sayHurt(t) || (this.step === 'where' && t.split(' ').length <= 3) ? areaIn(t) : null;
-    if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.close(true);
+    if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.eager();
     if (this.step === 'move' && STILL_MOVES.test(t)) return this.tap('no');
     if (!a && this.step !== 'where' && sayGreat(t) && !(this.step === 'move' && /^(no|nope|nah)$|\b(only|just)\b/.test(t))) return this.step === 'move' ? this.tap('not') : this.close(/\b(ready|lets go|lets do (it|this))\b/.test(t));
     if (this.step === 'move') {

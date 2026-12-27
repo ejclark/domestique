@@ -10,6 +10,7 @@
  *   "more time" / "hold on"                  30 s more rest
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none
+ *   "side view" / "from the front" / "closer" / "back"   the 3D lifter from another side (look-round.js)
  *   "closer to failure" / "leave more in the tank"   how close every set goes, from here on
  *   "what's the next weight down"           that weight, and the reps to shoot for
  *   "make it 20 pounds" / "I'm going to lift 25" / "going with thirty"   that weight for the sets to come (same rules)
@@ -17,6 +18,7 @@
  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
  *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
+ *   "step two" / "what should I avoid" / "show me that again"   that line of the lift's list, shown (part-film.js)
  *   "fix last set" / "options"               what the rest's own buttons open
  *   "show me" / "I know this one"            the lift's stills / no more teaching on it
  *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
@@ -25,6 +27,7 @@
  *   "what's next" / "how much weight"        say the next set again
  */
 import { normal } from '../talk.js';
+import { viewIn } from './look-round.js';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -170,6 +173,11 @@ const SHORT = [
   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
   ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
   ['more-on-it', /^(tell me more|more about (it|this|that|this lift)|why)$/],
+  ['step1', /^(show me |go (back )?to |back to |play )?((step|number|part) (one|1)|(the )?first (step|one|part))( again)?$/],
+  ['step2', /^(show me |go (back )?to |back to |play )?((step|number|part) (two|to|too|2)|(the )?second (step|one|part))( again)?$/],
+  ['step3', /^(show me |go (back )?to |back to |play )?((step|number|part) (three|3)|(the )?(third|last) (step|part))( again)?$/],
+  ['avoid', /^((and )?what (should|must|do|shouldnt|cant) i (avoid|not do|watch( out)? for|look out for)|what to avoid|avoid|(show me |whats )?(the )?mistake( to avoid)?|show me (what to avoid|the wrong way))$/],
+  ['that', /^(show me (that|it|this|that one)( one)? again|show (that|it) again|(that|once more|one more time) again|(play|do) (that|it) again|once more)$/],
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
   ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
   ['options', /^((show |open |close )?(the )?options|close)$/],
@@ -177,7 +185,8 @@ const SHORT = [
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
-  ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^(next|different) (lift|exercise)$/],
+  ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^next (lift|exercise)$/],
+  ['swap', /^(please |can we |lets |ill |i will )*(swap|switch)( (it|this|that|lifts?|the lift|exercises?|squats?|to|for|back)| the other( one)?| (the |a )?(goblet|dumbbell)( squats?)?| out)*( please)?$|^(do |give me |i want )?(the |a )?((other|different) (one|lift|exercise|squat)|another (lift|exercise|squat|one instead))( instead)?$|^something else( instead)?$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
   ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
   ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
@@ -188,7 +197,7 @@ const SHORT = [
   ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
   ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?)$/],
   ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],
-  ['closer', /^((go|push|take) (me |it )?)?closer( to failure)?$|^push me harder$/],
+  ['closer', /^((go|push|take) (me |it )?)?closer to failure$|^push me (harder|closer)$/],
   ['further', /^((stop|stay) )?(further|farther) from failure$|^(leave|keep) more in the tank$/],
   ['same', /^((the |my )?(same|usual)( (weight|one|ones|thing|again))?( (as|like) (last time|before|always|usual|ever))?|(like|as) last time|(what|whatever) i (did|used|had) last time)( please| again)?$/],
   ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up)$/],
@@ -222,6 +231,8 @@ function parseLine(text) {
   const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
   if (!t) return null;
   const words = t.split(' ').length;
+  const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
+  if (view) return { type: 'view', view };
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;

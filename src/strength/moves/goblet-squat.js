@@ -1,6 +1,7 @@
 /**
- * Goblet squat: one SelectTech held upright, hugged to the chest, thumbs
- * around the handle and both palms under the top plate's inner edge (the
+ * Goblet squat: one SelectTech held upright, hugged to the chest, half
+ * of each palm under the top plate, no hand on the handle: a dialed dumbbell's
+ * handle has room for one hand, and its wide plates let no palm further in (the
  * dial shake-tested first: fix list r8, the triceps card says a SelectTech's
  * ends can slide, so this card says how to know they won't),
  * squatting down over the middle of the foot. The dumbbell stays at one
@@ -21,7 +22,7 @@ const held = (hip, lean, more) => pose(hip, lean, chest(hip, lean), more);
 const start = held([102, 97.3], 2);
 // elbows by the insides of the knees, weight over the middle of the foot
 const bottom = held([87, 142], 28, { head: -14 });
-// held upright, both palms cupped under the top plate (dial fully clicked in so the
+// held upright, palms half under the top plate (dial fully clicked in so the
 // plates are locked): the hands sit just under the bell's top head
 const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint, cup: true });
 // picking it up and setting it down: knees bent, back flat, the bell standing on its end on the floor
@@ -32,7 +33,7 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  // r8: these words lead Get in 1 (before "out of the cradle"), so only the shake-test; the grip is on Start, beside its inset
+  // r8: these words lead Get in 1 (before "out of the cradle"), so only the shake-test; the grip is on Get in 2 and Start, beside its inset
   setup: 'Shake-test the dial first: plates must not move.',
   depth: 'thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
@@ -49,15 +50,15 @@ export default {
       // fix list r7: where it comes from first (the cradle, dial clicked in), then the pick-up as its own step
       frames: [
         { pose: floorPick, say: 'Out of the cradle, stand it by your feet', extra: () => [...cradleTo(150, [136, 144], { label: 'cradle', bow: -22 }), ...kitNote([196, 112], ['dial fully', 'clicked in'], null, { anchor: 'end' })] },
-        { pose: start, say: 'Squat down to pick it up by the handle, stand tall', behind: () => ghostPose(floorPick) },
+        { pose: start, say: 'Squat down, both hands under its top plate, stand tall. Big breath, brace', behind: () => ghostPose(floorPick), extra: () => cupInset(4, 34) }, // the grip from in front: the how-to sheet shows a step's inset, never the start's
       ],
     },
     start: {
       pose: start,
-      say: 'Hug it to your chest: palms under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.',
+      say: 'Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.',
       cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
       arrows: [{ a: [84, 122], b: [84, 164], label: 'down\n2 s', at: [50, 138] }],
-      // front view of the grip: the bell upright, both palms cupped under its top plate
+      // front view of the grip: the bell upright, half of each palm under its top plate, the handle free
       extra: () => cupInset(4, 34),
     },
     bottom: {

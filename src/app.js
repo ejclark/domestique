@@ -77,7 +77,7 @@ import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { goesOn } from './form.js';
-import { History, shouldKeep, unreadLine } from './history.js';
+import { History, shouldKeep } from './history.js';
 import { setupPast } from './past-ui.js';
 import { ahead, discardPast, fileLeftovers, keepRide as fileRide, putBack, rideFromLog, spanOf, takeBack, throwAway } from './ride-keep.js';
 import { setupFinish } from './finish.js';
@@ -233,6 +233,9 @@ const surfaces = new Surfaces()
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost, step: stepFacts(s.plan, s.mode, coach.anchors[s.mode], shown(s)) })));
 
+/** What to ride a step by while the sensor `kind` is gone (spotlight.js). @param {string} kind @param {object|null} step */
+const rideBy = (kind, step, now = Date.now()) => fallbackTarget({ mode: coach.mode, kind, step, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
+
 /**
  * One second of the ride: sources are logged, the engines (coach, workout)
  * step, then one ride state is built and every surface draws from it.
@@ -247,10 +250,10 @@ function tick() {
   if (coach.paused && !demoSource) watchPause(now); // the made-up rider never stops pedaling, so a practice ride waits for the tap
   const planned = Boolean(workout.plan && !workout.plan.done);
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
-  const fallbackOf = (kind) => fallbackTarget({ mode: coach.mode, kind, step: planned ? workout.plan.current() : null, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
+  const fallbackOf = (kind) => rideBy(kind, planned ? workout.plan.current() : null, now);
   for (const { kind, change } of sensors.watch.check(now)) {
     if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
-    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind), reads: kind === 'hr' ? strap.reads : null });
+    const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind), reads: kind === 'hr' ? strap.reads : null, target: coach.hot ? '' : workout.target() }); // near max, no word of building
     note(`${kind}-signal-${change}`, kind === 'hr' && strap.doubted ? { reads: strap.reads } : {});
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
   }
@@ -334,7 +337,7 @@ const homeKnown = () => ({ home: loadHome(phone), read: loadLast(phone).good });
 async function renderHistory() {
   if (!pastRides) return renderCurve([], loadBests(phone));
   try {
-    const { kept: rows, gone, unread } = await pastRides.both();
+    const { kept: rows, gone } = await pastRides.both();
     recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null, plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [], hrAt: r.sum?.hrAt ?? {}, purpose: r.sum?.purpose ?? null, bests: r.sum?.bests ?? [] }));
     renderCurve(rows.map((r) => ({ at: r.id, bests: r.sum?.bests ?? [] })), loadBests(phone));
     pastList.draw({ kept: rows, gone, missing: (id) => whereIs(id, homeKnown()) === 'missing' });
@@ -342,9 +345,7 @@ async function renderHistory() {
     $('home-note').hidden = !line;
     $('home-note').textContent = line?.text ?? '';
     $('home-note').onclick = () => (line.ids.length > 1 ? goPage('past') : openPast(line.ids[0]));
-    $('history-empty').hidden = rows.length + unread > 0;
-    $('history-unread').textContent = unreadLine(unread);
-    $('history-unread').hidden = !unread;
+    $('history-empty').hidden = rows.length > 0;
     // F-45: am I getting fitter, in one plain line above the list (trend.js)
     const trend = trendText(fitnessTrend(rows, Date.now()));
     const gap = gapText(rows, Date.now());
@@ -1060,6 +1061,7 @@ async function main() {
   workout = new Workout({
     say: (text, kind = 'step') => voice.say(text, kind),
     tone: (kind) => voice.tone(kind),
+    lost: (step) => (sensors.watch.lostKinds().includes(coach.mode) ? rideBy(coach.mode, step) : null), // the line for a step asks for what the screen asks for
     onBand: () => chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr),
     storage: phone,
   });

@@ -117,7 +117,7 @@ export function mainLifts(days) {
 
 /** The heaviest working set of a lift in one saved workout that made its rep range; the heaviest of all when none did. */
 function bestSet(row, item) {
-  const sets = (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === item.ex && l.reps > 0);
+  const sets = (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === item.ex && l.reps > 0 && !l.unsure);
   const made = sets.filter((s) => s.reps >= (item.low ?? 0));
   return (made.length ? made : sets).toSorted((a, b) => b.weight - a.weight || b.reps - a.reps)[0] ?? null;
 }
@@ -258,7 +258,7 @@ export function progressView({ rows, sessions, days, body, now, line = null, kee
     from: line.from,
     when: workouts.now < 0 ? `${dayWords(line.from)} to ${dayWords(end)}` : left < 0 ? `Ended ${dayWords(end)}` : left < 14 ? `${left + 1} ${left ? 'days' : 'day'} left, to ${dayWords(end)}` : `${Math.round((left + 1) / 7)} weeks left, to ${dayWords(end)}`,
     verdict: verdict(workouts, lifts, left < 0, line, all.some((s) => !s.discarded && s.setsDone)),
-    workouts, lifts, tape: tapeView(body.tape, now), energy: energyView(body.energy), hard: hardView(body.hard ?? []), sets: keeps ? setsView(rows, now) : null,
+    workouts, lifts, tape: tapeView(body.tape, now), energy: energyView(body.energy), hard: hardView((body.hard ?? []).filter((h) => !rows.some((r) => r.discarded && r.at === h.at))), sets: keeps ? setsView(rows, now) : null,
   };
 }
 

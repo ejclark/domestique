@@ -9,6 +9,7 @@ import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
 import { readBody } from '../../src/strength/body-log.js';
+import { stepsOf } from '../../src/strength/teach.js';
 
 const said = [];
 let current = null;
@@ -60,10 +61,10 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
   startWell(mock);
-  await advance(19000);
+  await advance(24000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Check the plates are locked\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
   assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
@@ -150,4 +151,35 @@ test('Show me never opens the microphone', async () => {
   $('show').click();
   await advance(3000);
   assert.equal(recs.length, 1);
+});
+
+test('a set done early, and End workout pressed before "did you get them all?" is answered: the number it writes down is said', async () => {
+  $('again').click();
+  $('listen').checked = true;
+  $('listen').change();
+  startWell(mock);
+  await advance(19000);
+  await say('ready');
+  for (let n = 0; n < 12 && !/^Set 1 of/.test(text('label')); n += 1) { $('done').click(); await advance(1000); if ($('live').dataset.screen === 'rest') { $('skip').click(); await advance(1000); if ($('live').dataset.screen === 'rest') $('skip').click(); await advance(1500); } }
+  assert.match(text('label'), /^Set 1 of/);
+  await advance(30000);
+  await say('done');
+  const from = said.length;
+  $('finish').click();
+  $('finish').click();
+  await advance(30000);
+  assert.equal($('summary').hidden, false);
+  assert.match(said.slice(from).join(' '), /I'll (keep|put) \d+ reps for that set\./, said.slice(from - 3).join(' | '));
+});
+
+test('Q: I take two minutes to get ready for a new lift. Is how deep to go still there to read?', async () => {
+  $('again').click();
+  startWell(mock);
+  const lit = () => $('steps').children.filter((li) => li.dataset.on === 'true').map((li) => li.textContent);
+  for (let n = 0; n < 40 && !lit().length; n += 1) await advance(500);
+  for (let n = 0; n < 80; n += 1) { await advance(1000); assert.equal(lit().length, 1, `second ${n}: one line at a time, never none`); }
+  assert.ok(stepsOf('split-squat').includes(lit()[0]));
+  for (let n = 0; n < 30; n += 1) { await advance(1000); assert.deepEqual(lit(), ['Knee just above the floor']); }
+  assert.equal(text('done'), "I'm ready");
+  $('finish').click(); $('finish').click();
 });

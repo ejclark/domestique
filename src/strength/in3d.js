@@ -9,8 +9,11 @@
  *   prepare(ids)            load and warm up; again with other lifts: only what is new
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
+ *   turnView(name) dragView([right, down]) zoomView(by)   the camera round him (../lifter3d/around.js): the lift that is on, till viewNow() is null again
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
+import { cutAt, framed } from './frame.js';
+
 export const IN_3D = true;
 export const MOVED = [
   'split-squat', 'rfe-split-squat', 'rfe-1half', 'goblet-squat', 'db-squat', 'bodyweight-squat', 'reverse-lunge', 'leg-extension', 'leg-curl', 'calf-raise', 'calf-raise-bw',
@@ -64,34 +67,39 @@ globalThis.document?.addEventListener?.('visibilitychange', () => pace.clear());
  * reaches past that place on each side; on an upright phone there is nothing beside it, and a picture past the edge makes the page slide sideways.
  * beside: the page left and right of his place, px. His room goes on behind the words there, to the page's own edges; in a small box of its
  * own it read as a picture stuck on (Dec 25).
- * @param {number} w @param {number} h @param {number[]} [beside]
+ * over: the page over and under his place, px, where it is one part of the workout's frame (lift-frame.css): his room fills the frame, so it
+ * stays the same when his place in it changes. up, tall: how far the picture reaches over his place, and its height, of his place's own.
+ * @param {number} w @param {number} h @param {number[]} [beside] @param {number[]} [above] over and under
  */
-export function roomIn(w, h, beside = [0, 0]) {
+export function roomIn(w, h, beside = [0, 0], above = [0, 0]) {
   const page = w + beside[0] + beside[1];
   if (page > w + 1) {
-    const past = beside.map((b) => (b + OVER * page) / w), all = 1 + past[0] + past[1];
-    return { over: past[0], all, room: [past[0] / all, past[1] / all, 0.05, 0.05] };
+    const past = beside.map((b) => (b + OVER * page) / w), all = 1 + past[0] + past[1], [up, down] = above.map((v) => v / h), tall = 1 + up + down;
+    return { over: past[0], all, up, tall, room: [past[0] / all, past[1] / all, (down + 0.05) / tall, (up + 0.05) / tall] };
   }
   const wide = w > h * 1.2, over = wide ? OVER : 0;
   const side = wide ? Math.min(0.2, 230 / w) : 0.03;
-  return { over, all: 1 + 2 * over, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
+  return { over, all: 1 + 2 * over, up: 0, tall: 1, room: [side, side, 0.05, 0.05].map((v, i) => (i < 2 ? (v + over) / (1 + 2 * over) : v)) };
 }
+/** Where the frame puts him at the page's edge, his own side of the picture fades late: a head bent over a bench would go with it. [left, right] shares of the picture, as it is before it is turned round. */
+const FRAMED = [[10, 24], [6, 11]]; // the picture ends OVER past the page, and the page cuts it there: it is gone by then
 /** The picture's edges: its room fades out into the page's own dark. On an upright phone he fills it from side to side, so there it fades only in the room that is left free: a knee or the end of the bench must not go with it. */
-export const fade = (wide) => ['to right', 'to bottom'].map((way, i) => { const [a, b] = i ? [0, 8] : wide ? [10, 24] : [0, 3]; return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - b}%, transparent ${100 - a}%)`; }).join(', ');
+export const fade = (wide, sides = null, over = [0, 8]) => ['to right', 'to bottom'].map((way, i) => { const [[a, b], [c, d]] = i ? [over, [0, 8]] : sides ?? (wide ? [[10, 24], [10, 24]] : [[0, 3], [0, 3]]); return `linear-gradient(${way}, transparent ${a}%, #000 ${b}%, #000 ${100 - d}%, transparent ${100 - c}%)`; }).join(', ');
 /** Put the canvas in its place, again only when that place changes. */
-function place(c, over, all) {
-  const at = `${over.toFixed(4)} ${all.toFixed(4)}`;
+/** near: they came closer (0..1): then he would stand behind the lift's name, so the picture ends under it. */
+function place(c, { over, all, up, tall }, mirrored, near = 0) {
+  const at = `${[over, all, up, tall, near].map((v) => v.toFixed(4)).join(' ')} ${mirrored}`;
   if (c.dataset.over === at) return;
   c.dataset.over = at;
-  for (const n of [c, marks]) if (n) Object.assign(n.style, { left: `${-over * 100}%`, width: `${all * 100}%` });
-  c.style.maskImage = fade(over > 0);
+  for (const n of [c, marks]) if (n) Object.assign(n.style, { left: `${-over * 100}%`, width: `${all * 100}%`, top: `${-up * 100}%`, height: `${tall * 100}%` });
+  c.style.maskImage = fade(over > 0, tall > 1 ? (mirrored ? FRAMED.toReversed() : FRAMED) : null, near && tall > 1 ? [near * (up / tall) * 92, 8 + near * (up / tall) * 100].map((v) => Math.round(v * 10) / 10) : undefined);
 }
-/** The page on either side of his place. The other arm is the same picture the other way round, so there the sides change places too. */
-function besides(host, { left, right }, mirrored) {
-  const page = host.closest?.('#live')?.getBoundingClientRect();
-  if (!page || page.width <= page.height * 1.2) return [0, 0]; // upright he has all of it
+/** The page round his place: [left, right], then [over, under] where the frame has it. The other arm is the same picture the other way round, so there the sides change places too. */
+function besides(host, { left, right, top, bottom }, mirrored) {
+  const own = host.closest?.('#live, #summary'), page = own?.getBoundingClientRect(), gone = own?.scrollTop ?? 0;
+  if (!page || page.width <= page.height * 1.2) return []; // upright he has all of it
   const both = [Math.max(0, left - page.left), Math.max(0, page.right - right)];
-  return mirrored ? both.reverse() : both;
+  return [mirrored ? both.reverse() : both, framed() ? [Math.max(0, top - page.top + gone), Math.max(0, page.bottom - bottom - gone)] : [0, 0]];
 }
 
 
@@ -152,18 +160,45 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     was = now;
     const at = host.getBoundingClientRect(), { width: w, height: h } = at; // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
     if (w < 2 || h < 2) return true;
-    const { over, all, room } = roomIn(w, h, besides(host, at, mirrored));
-    place(canvas, over, all);
-    shot = { width: Math.round(w * all), height: Math.round(h), room };
-    live.draw(want, { ...shot, by, mirrored });
+    const how = roomIn(w, h, ...besides(host, at, mirrored));
+    place(canvas, how, mirrored, Math.min(1, live.at()?.near ?? 0));
+    const cut = how.tall > 1 ? cutAt(want.ex) : 0;
+    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
+    live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
+    breathe(host, live.at()?.breath, by);
     return true;
   } catch (e) {
     stop(e);
     return false;
   }
 }
+/** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
+const FOLLOW = 0.35;
+let air = 1, told = '';
+/** The line he stands on goes with his breath (strength-set.css): 1 full, 0 let go. */
+function breathe(host, to, by) {
+  if (to == null) return;
+  air += (to - air) * (1 - Math.exp(-Math.max(0, by) / 1000 / FOLLOW));
+  const now = air.toFixed(2);
+  if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
+}
 /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
 export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
+/** The slow rounds of a lift's steps as a clock (../lifter3d/rounds.js), if he can be drawn right now and the lift has them. @param {string} ex @param {object} [o] roundsOf */
+export const roundsNow = (ex, o) => (has(ex) ? live.rounds(ex, o) : null);
+/** Where the light of the slow rounds goes (../lifter3d/live.js light()), with every point where it is on the window, px; null while there is none, or no 3D. */
+export function lightNow() {
+  const l = canvas?.isConnected ? live?.light() : null; if (!l) return null;
+  const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height], all = (list) => list.map((x) => x.map(on));
+  return { ...l, at: on(l.at), guide: all(l.guide), line: all(l.line), fan: l.fan?.map(on) ?? null, label: l.label && { ...l.label, at: on(l.label.at) } };
+}
+/** Look at him from another side (../lifter3d/around.js NAMES), by a word or by hand. @returns {boolean} he is there to be turned */
+export const turnView = (name) => (canTurn() ? (live.turn(name), true) : false);
+export const dragView = (way) => (canTurn() ? (live.drag(way), true) : false);
+export const zoomView = (by) => (canTurn() ? (live.zoom(by), true) : false);
+export const canTurn = () => Boolean(live?.turn && canvas?.isConnected && live.at());
+/** The view they picked for the lift that is on, or null: the camera has its own. */
+export const viewNow = () => (canTurn() ? live.looking() : null);
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

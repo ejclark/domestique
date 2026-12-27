@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { partOf, shares } from '../../tools/e2e/parts.mjs';
 import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
@@ -29,6 +30,23 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   }
   assert.match(jobs.test, /needs: \[unit, e2e\]/, 'the one check a pull request has to pass waits for both');
   assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when both did');
+});
+
+test('the gate runs every scenario: its parts together are the whole list, each path once (ADR 0105)', () => {
+  const { e2e: job } = shipJobs();
+  const parts = job.match(/part: \[(.*)\]/)[1].split(', ');
+  assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`), 'none left out');
+  assert.match(job, /--require --part \$\{\{ matrix\.part \}\}/);
+  assert.match(job, /fail-fast: false/, 'a part that fails lets the others say what they found');
+  const names = (list) => list.map((s) => s.name).sort();
+  const got = shares(SCENARIOS, parts.length);
+  assert.deepEqual(names(got.flat()), names(SCENARIOS));
+  assert.deepEqual(shares(SCENARIOS, parts.length), got, 'every machine works out the same shares');
+  assert.ok(got.every((g) => g.length >= 5), 'none is nearly empty');
+  assert.equal(new Set(got.map((g) => g.findIndex((s) => /every lifting screen/.test(s.name)) >= 0)).size > 1 || got.length <= 2, true, 'the two longest are apart');
+  assert.deepEqual(shares([{ name: 'a' }, { name: 'b' }, { name: 'new' }], 2, { a: 50, b: 30 }).map((g) => g.map((s) => s.name)), [['a'], ['b', 'new']]);
+  assert.deepEqual(partOf('2/3'), { n: 2, of: 3 });
+  for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
 });
 
 /** The jobs of deploy.yml by name, as text. */
@@ -93,7 +111,7 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
 // The strip scenarios guard F-87 (Pause and Stop slid under the coach's strip as the address bar appeared: fails every run
 // on the build before the fix) and, in the nightly's laptop run, F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
-  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'lifting from the laptop', 'the big screen', 'every moving figure: never back, never a jump, on a slow computer', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride']);
+  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'lifting from the laptop', 'new looks in a real lift, and the old ones back', 'lifts from the laptop, on the phone', 'signed in, back where it began', 'the big screen', 'one frame for a whole workout: nothing changes places from set to set to the end', 'the microphone on, off or gone: nothing on the lifting page moves', 'stop a workout now and copy the report, from a set and from a rest', 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', 'every moving figure: never back, never a jump, on a slow computer', 'one skin on the lifter, working or not, from every side', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen at its own address: Back, refresh, links, a second tab', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride']);
 });
 
 test('the live site is asked what it can answer, and never what a stand-in on this machine would', () => {
@@ -101,7 +119,7 @@ test('the live site is asked what it can answer, and never what a stand-in on th
   for (const s of ['first run', 'demo ride', 'today page', 'front door', 'dinner game', 'stop, resume, done', 'a whole lift, closed midway', 'what the phone already holds']) assert.ok(live.includes(s), `${s} is no longer asked of the live site`);
   assert.deepEqual(live.filter((s) => /mock/.test(s)), []);
   assert.deepEqual(live.filter((s) => /version/.test(s)), [], 'an update brings its own builds and server: the live site is never asked');
-  assert.deepEqual(live.filter((s) => /two devices/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
+  assert.deepEqual(live.filter((s) => /two devices|on the phone|signed in/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
   const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
   assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');
 });

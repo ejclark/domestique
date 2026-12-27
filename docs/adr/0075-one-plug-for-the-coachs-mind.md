@@ -20,7 +20,10 @@ The hosted app stays on API keys. The trap he was warned of: a coach that leans 
 - **One fixed address** (`http://localhost:8765`). A browser keeps what it saves by address, port and all, so a second port would look like lost lifts. A taken port stops it with the reason.
 - **A change comes in at a rest.** New looks go in with nothing loaded again. Anything else waits for a rest with nobody talking and for the workout to be written down, then the page loads and presses its own Resume (ADR 0052).
   A script with a typing mistake is held back. The rest goes on where it was, with at least 10 s left; after a real break (over 8 s) it starts at 30 s, as before.
-- **It has to be called** (Dec 24, the owner lifts while on a call with his Claude). The laptop hears that call, so a line counts only after "coach" (`buddy-name.js`); other talk isn't acted on, sent or kept. Pain and faintness need no name.
+- **A real workout keeps its code, not its looks** (Dec 26, the owner wants fixes while he lifts). Whatever counts, times, hears or saves is the version the workout began with. Style sheets alone come in at a rest, when no code
+  waits with them. The old sheets stay on the page, switched off, so the way back asks nobody: one press, or O. What the rest needs is looked for before and after, and at the first set; gone means the old look comes back by itself.
+  Words are left out: they live in the code that runs the workout. A new picture shows when it is next drawn, as it always did.
+- **It had to be called** (Dec 24, the owner lifts while on a call with his Claude): a line counted only after "coach". Since Dec 26 it needs no name (ADR 0100); talk that isn't for it is dropped, not always perfectly (numbers there).
   M turns the microphone off, also across a change. The coach never says its own name, so its voice from the TV can't call it.
 - **Each lift is also a file** in `~/Domestique lifts`, never written over.
 
@@ -41,7 +44,7 @@ isn't known there yet. Before anyone is asked, 1.5 s goes on being sure the lift
 
 ## Consequences
 - `npm run gym` follows its branch, and the helper reads the coach's prompt from it: whoever can push to that branch can run code on the laptop. Today that is the owner and his own Claude.
-- Lifts done here stay on the laptop until the hosted app can take one in; the files are the rows it already knows.
+- Lifts done here reach the phone once the laptop is signed in (ADR 0104); without that they stay here, and the files are the rows the app already knows.
 - The laptop starts with the program's own weights, not the phone's.
 - A prompt or a field changes for both paths at once, so a change tried on the laptop is a change to the hosted coach.
 

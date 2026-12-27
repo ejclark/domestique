@@ -21,6 +21,8 @@
  *
  *   node tools/ci/push.mjs          merge main in, clean-test, push this branch
  *   node tools/ci/push.mjs --dry    everything but the push
+ *   node tools/ci/push.mjs --draft  a held draft whose page no critic has read yet: it goes up so that GitHub can walk it (tools/look, ADR 0103).
+ *                                   Only that one point waits; its check on GitHub is red, and it can't merge, until the reading is recorded.
  */
 import { execFileSync, execSync } from 'node:child_process';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -103,12 +105,12 @@ const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore
  * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
  * Returns the tail of the output or throws.
  */
-function cleanTest(root) {
+function cleanTest(root, unread) {
   const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
   const head = sh('git rev-parse HEAD', { cwd: root }).trim();
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: '1' } });
+    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', ...(unread && { CI: '' }) } });
     const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
     const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
     // the deploy gate fails under the floor too (P-319); say so here, before the queue
@@ -118,7 +120,33 @@ function cleanTest(root) {
     rmSync(dirname(dir), { recursive: true, force: true });
   }
 }
+/** Each failing test with what it says of why: its name alone left a test that fails now and then without a cause (Dec 26). @param {string} out what npm test printed */
+export function whyRed(out) {
+  const blocks = out.split(/\n(?=\s*(?:not )?ok \d+ )/).filter((b) => /^\s*not ok \d+ /.test(b) && !/^.*# TODO/.test(b.split('\n')[0]));
+  return blocks.slice(0, 6).map((b) => b.split('\n').slice(0, 24).join('\n')).join('\n') || out.split('\n').slice(-20).join('\n');
+}
 const dirname = (p) => p.replace(/\/[^/]+$/, '');
+
+/**
+ * May this branch go up before the critics have read it? Only while nothing can release it: no pull request yet, or a draft.
+ * @param {{draft: boolean, number: number}[]|null} open its open pull requests; null when GitHub didn't say
+ */
+export function unreadProblem(open) {
+  if (!open) return "GitHub didn't say whether this branch's pull request is a draft, so nothing goes up unread.";
+  const ready = open.filter((p) => !p.draft);
+  return ready.length ? `pull request ${ready.map((p) => p.number).join(', ')} is ready, not a draft: only a held draft goes up unread.` : null;
+}
+
+/** Of what the critics' gate holds against a page: only that nobody has read this version, not a stop without an answer or a screen nobody judges. @param {{unread?: boolean}} r */
+export const unreadOnly = (r) => r.unread === true;
+
+/** This branch's open pull requests, or null. */
+function pullsOf(branch, root) {
+  try {
+    const repo = process.env.PIXEL_REPO || 'ejclark/domestique';
+    return JSON.parse(execFileSync('gh', ['api', `repos/${repo}/pulls?state=open&head=${repo.split('/')[0]}:${branch}`, '--jq', '[.[] | {number, draft}]'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+  } catch { return null; }
+}
 
 /** Conflict markers in files this push changes, and unparseable metrics rows anywhere. */
 function hygiene(root) {
@@ -127,7 +155,7 @@ function hygiene(root) {
   for (const f of changed) {
     try { for (const n of conflictLines(readFileSync(join(root, f), 'utf8'))) out.push(`${f}:${n} merge-conflict marker`); } catch { /* deleted or binary */ }
   }
-  return [...out, ...unjudged(root).map((r) => r.why), ...ledgerGuard(root)]; // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
+  return [...out, ...ledgerGuard(root)];
 }
 
 /** Lines a diff adds (`+` lines, not the `+++` header). */
@@ -155,7 +183,7 @@ function ledgerGuard(root) {
   return check(readLedgers(root)).problems;
 }
 
-function main(dry) {
+function main({ dry, draft }) {
   const root = sh('git rev-parse --show-toplevel').trim();
   const loose = untrackedCode(sh('git ls-files --others --exclude-standard', { cwd: root }));
   if (loose.length) {
@@ -178,16 +206,21 @@ function main(dry) {
     console.error(`Refusing: merging origin/main failed (no conflict; nothing changed):\n${merge.error.split('\n').slice(0, 6).join('\n')}`);
     return 1;
   }
-  const dirty = hygiene(root);
+  const unread = unjudged(root); // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
+  const waits = draft ? unread.filter(unreadOnly) : []; // the one point a held draft may leave open
+  const no = waits.length ? unreadProblem(pullsOf(branch, root)) : null;
+  if (no) { console.error(`Refusing: ${no}`); return 1; }
+  const dirty = [...hygiene(root), ...unread.filter((r) => !waits.includes(r)).map((r) => r.why)];
   if (dirty.length) {
     console.error(`Refusing: ${dirty.length} problem(s) a test run can miss:\n  ${dirty.slice(0, 12).join('\n  ')}`);
     return 1;
   }
   const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
   try {
-    console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
+    console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
   } catch (e) {
-    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
+    const all = String(e.stdout || e.message);
+    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${whyRed(all)}`);
     return 1;
   }
   try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).
@@ -204,12 +237,13 @@ function main(dry) {
     console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
     return 1;
   }
-  console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
+  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. Its check is red until the critics have read it. Next: node tools/look/ask.mjs critic`);
+  else console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
   return 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  try { process.exitCode = main(process.argv.includes('--dry')); } catch (e) {
+  try { process.exitCode = main({ dry: process.argv.includes('--dry'), draft: process.argv.includes('--draft') }); } catch (e) {
     // Any other git failure: one clear line, never a stack trace.
     console.error(`push stopped: ${String(e.stderr || e.message).trim().split('\n').slice(0, 4).join('\n')}`);
     process.exitCode = 1;

@@ -15,6 +15,11 @@ import * as W from './buddy-words.js';
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
 
+const ENDING_LINE = 'End the workout here?';
+/** A yes to it counts from this long after it began, or after it was asked where nothing is heard (ms, our own numbers). */
+const ENDING_HEARD_MS = 700;
+const UNSAID_ENDING_MS = 3000;
+
 /** After one usual weight is told, this long with nothing said means that was all of them. */
 const MORE_MS = 5000;
 
@@ -33,8 +38,10 @@ export const commands = {
       return true;
     }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
-    if (this.confirm && (cmd.type === 'yes' || cmd.type === 'no')) {
-      const yes = this.confirm;
+    if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
+    if (this.confirm && this.ending && cmd.type === 'yes' && text && !this.saidEnding(t)) return true; // the same yes written twice, or one meant for the line before
+    const yes = this.confirm ?? this.lateYes();
+    if (yes && (cmd.type === 'yes' || cmd.type === 'no')) {
       const { ending } = this;
       this.confirm = null;
       this.ending = 0;
@@ -43,8 +50,8 @@ export const commands = {
         this.reply('Okay.');
         this.goesOn();
       }
-      else if (this.wantReps) {
-        this.fewer = true;
+      else if (this.wantReps || this.openRow()) {
+        this.fewer = this.wantReps = true;
         this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }
@@ -83,7 +90,7 @@ export const commands = {
       case 'number':
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
-        if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
+        if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && (!s.step.side || this.setIsDue(t)) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
         if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
@@ -105,11 +112,14 @@ export const commands = {
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
         return true;
+      case 'swap':
+        return this.swapLift();
       case 'repeat':
         if (this.repeat()) return true;
       // falls through
       case 'again': // also when nothing is up to repeat: the set is what they want to hear
         if (s.phase === 'checkin' || this.mode === 'wrap') return false;
+        if (this.rest) this.rest.due = false;
         this.reply(W.againLine(s.phase === 'rest' ? s.next : s.step, this.kit, this.guide(s.phase === 'rest' ? s.next : s.step, false), this.bench()));
         return true;
       case 'recount':
@@ -119,14 +129,22 @@ export const commands = {
       case 'slower':
       case 'faster':
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
+      case 'view': // the picture is the answer
+        return this.teach(`view:${cmd.view}`);
       case 'show':
-        return this.teach('show');
+      case 'step1':
+      case 'step2':
+      case 'step3':
+      case 'avoid':
+      case 'that':
+        return this.teach(cmd.type);
       case 'fixset':
       case 'options':
         return this.teach(cmd.type);
       case 'more-on-it': {
         const more = teachingFor((s.phase === 'rest' ? s.next : s.step).ex)?.more;
         if (!more) return false;
+        this.teach('that'); // and it is shown once more, while they rest
         this.reply(more);
         return true;
       }
@@ -216,17 +234,13 @@ export const commands = {
         else this.play(s.pause(t));
         return true;
       case 'undo':
+        if (/^(go )?back$/.test(normal(text)) && this.teach('view:back')) return true; // he had turned the lifter: that goes back, not the set
         if (s.phase === 'set' || !s.log.length) return false;
         this.play(s.undo(t));
         return true;
       case 'finish':
-        this.confirm = () => {
-          if (this.hurried) this.leftAt(); // no answer about that set's reps is coming any more
-          this.play(s.finish(this.now()));
-        };
-        this.ending = t;
-        this.queue = this.queue.filter((q) => q.kind !== 'ask'); // one question at a time: a yes could mean either
-        this.reply('End the workout here?');
+        this.askEnd();
+        this.reply(ENDING_LINE);
         return true;
       case 'quiet':
         this.hush = true;
@@ -274,11 +288,13 @@ export const commands = {
 
   /**
    * "I wasn't done", a rep or two more, and to "How many did you get?" a small number: one more, one in all, or one left? Only
-   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left).
+   * they know, so it is asked once in words that leave one meaning (chaos seed 130089 kept 10 reps with 1 left). The same when the
+   * count had got far past that number: "no" and then "two" after nine reps is what was left (chaos seed 310074 kept 2).
    */
   twoWays(n) {
     const s = this.session;
-    return Boolean(!this.inAll && s.phase !== 'set' && this.wantReps && this.askedCount && this.backIn === s.i && n * 2 < (this.lastWork()?.reps ?? 0));
+    if (this.inAll || s.phase === 'set' || !this.wantReps || n * 2 >= (this.lastWork()?.reps ?? 0)) return false;
+    return (this.askedCount && this.backIn === s.i) || ((this.askedCount || this.fewer) && s.quick && s.got >= n + 4);
   },
 
   /**
@@ -335,19 +351,35 @@ export const commands = {
     else if (t - this.usualAt >= MORE_MS) this.usualDone();
   },
 
+  /** Has "End the workout here?" been heard long enough to be answered? */
+  saidEnding(t) {
+    const line = this.echo.lines.findLast((l) => l.words.join(' ') === normal(ENDING_LINE) && l.at >= this.ending);
+    return line ? t - line.at > ENDING_HEARD_MS : t - this.ending > UNSAID_ENDING_MS;
+  },
+
   /** It stood still, and here they are: "carry on", or "ready" for a set. Everything else means what it always does. */
-  backAgain(text) {
+  backAgain(text, said = null) {
     const s = this.session;
-    const type = parseHeard(text)?.type;
-    if (type === 'finish' || /^(finish|end|stop)( here| up| it)?$/.test(normal(text))) {
-      this.play(s.finish(this.now())); // it has just been offered
+    const type = said ?? parseHeard(text)?.type;
+    if (/^(ok |okay )?(finish|end)$/.test(normal(text)) && !(this.room && this.busy(this.now()))) {
+      this.play(s.finish(this.now())); // the very word on the screen, and nobody else to have said it
       return true;
     }
+    if (type === 'finish') return this.command({ type }, text); // "let's call it a day" may be said to anyone: it asks first
     const { asked } = s;
     if (type !== 'resume' && !(type === 'ready' && (asked || s.phase === 'set'))) return false;
     this.play(s.carryOn(this.now()));
     if (!asked && s.phase === 'rest') this.reply(`${W.againLine(s.next, this.kit, this.guide(s.next, false))} ${W.READY}`);
     return true;
+  },
+
+  /** Before it ends for good: by voice the question is said and shown, by tap it is only shown, and a yes or no counts either way. */
+  askEnd() {
+    this.confirm = () => {
+      this.play(this.session.finish(this.now()));
+    };
+    this.ending = this.now();
+    this.queue = this.queue.filter((q) => q.kind !== 'ask' && !(q.kind === 'cue' && this.session.phase === 'set')); // one question at a time: a yes could mean either. A set's own lines would talk over it, and come too late after it
   },
 
   /** A guessed weight, found by the count of its first set: the next sets are at the right one, the same day. @returns {boolean} it said so */
@@ -465,6 +497,7 @@ export const commands = {
     if (EXERCISES[ex].load === 'body') return 'No weight on this one. Tell me when the next lift comes up.';
     if (!step) return "There's nothing left to change on that one.";
     const most = maxFor(EXERCISES[ex], this.kit);
+    if (want > most && EXERCISES[ex].fixedOnly) return `This one stops at ${most} pounds: a longer dumbbell hits the pad and your head. Go for more reps instead.`;
     if (want > most) return `${W.loadSay({ load: step.load, weight: most }, this.kit)} is the most your gear sets. Staying at ${W.loadSay(step, this.kit)}.`;
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
@@ -516,6 +549,20 @@ export const commands = {
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
   },
 
+  /** "Swap": the lift's backup in its place, by voice or by tap (swap.js). @returns {boolean} handled */
+  swapLift() {
+    const did = this.swap();
+    if (!did) return false;
+    if (typeof did === 'string') return this.reply(did), true;
+    const { from, next } = did;
+    this.log.add('swap', { lift: from, to: next.name });
+    this.queue = this.queue.filter((q) => q.kind !== 'cue');
+    this.loads[next.ex] = next.weight;
+    if (this.rest) Object.assign(this.rest, { gate: this.canHear, ex: next.ex, headed: null, due: false });
+    this.reply(this.session.phase === 'ready' ? W.introLine(next, this.kit, '', this.guide(next, true)) : `${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, guide: this.guide(next, true) }).replace(/^Rest 60\. /, '')} ${W.READY}`);
+    return true;
+  },
+
   /** A weight in a line nothing else understood: said plainly that nothing changed, and what does it. @param {string} said @returns {string|null} */
   unchanged(said) {
     const s = this.session;
@@ -537,7 +584,7 @@ export const commands = {
     const next = this.session.phase === 'rest' ? this.session.next : null;
     if (next && this.rest) {
       const gate = this.canHear && !this.seen.has(next.ex);
-      Object.assign(this.rest, { gate, ex: next.ex, headed: null });
+      Object.assign(this.rest, { gate, ex: next.ex, headed: null, due: false });
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
       if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()}. ${W.restLine({ sec: 60, next, kit: this.kit, move: true, gate: true, changed: true, bench: this.bench() }).replace(/^Rest 60\. /, '')}`);
     } else if (tell) this.reply(`Dropping the ${W.liftName(step).toLowerCase()} after this.`);

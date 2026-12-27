@@ -8,7 +8,7 @@
  *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mjs [--from <sha>] [--only <words>] [--plant]     # --from: also from this one, such as the version now on the laptop; --plant drops a saved lift: must come out red
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,7 @@ import { e2e, serve } from '../e2e/run.mjs';
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from './world.js';
+import { K } from '../../src/saved.js';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
@@ -25,18 +26,27 @@ const temp = [];
 
 /** Releases that each saved something new. */
 const PAST = [
-  ['a712eaae', 'the first program (Dec 19)'],
-  ['8556ccff', 'the first gym buddy (Dec 22)'],
-  ['2da4b93e', 'the first to keep an open lift (Dec 22)'],
-  ['c3ff577b', 'the first with a row for each lift (Dec 22)'],
-  ['f372be64', 'the clock coach (Dec 24)'],
-  ['b193f09e', 'the corrected lifts (Dec 24)'],
-  ['34d8caab', 'the laptop version (Dec 24)'],
+  ['a712eaae2b88c1794b8c7e7143175c8e9ca185dc', 'the first program (Dec 19)'],
+  ['8556ccff31d03c28e2a37abc7f93e627390a6572', 'the first gym buddy (Dec 22)'],
+  ['2da4b93eed94a6b060b6f6393a23b0736cbb9165', 'the first to keep an open lift (Dec 22)'],
+  ['c3ff577b52586a0115d9f51b2a8c1cd067c33e07', 'the first with a row for each lift (Dec 22)'],
+  ['f372be646305964534c5c58fffd0210bc9f43f11', 'the clock coach (Dec 24)'],
+  ['b193f09e2852c808be9dfffd67ac02db4a49876c', 'the corrected lifts (Dec 24)'],
+  ['34d8caab74b8533b9761d1986622cb784b7955f3', 'the laptop version (Dec 24)'],
+  ['fced9b48387196380d5fbbd533005d28c147cbb2', 'the laptop version that hears no name (Dec 26)'],
+  ['31bdc9ca185b5a1aad34be48e5d49f286512aeb4', 'the laptop version with the four days (Dec 26)'],
+  ['d8185f1a7855e28684da69abf1f3b1e93efeeb3b', 'the laptop version he first lifted on (Dec 26)'],
+  ['1c5d355c9f26c7b79defa2e631d51975d52faa18', 'the laptop version with the fixed frame (Dec 27)'],
 ];
 if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
 function versionOf(sha) {
   const dir = folder();
+  try {
+    execFileSync('git', ['-C', repo, 'cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
+  } catch { // GitHub's own machines hold only the newest version: fetch this one
+    execFileSync('git', ['-C', repo, 'fetch', '-q', '--depth', '1', 'origin', sha], { stdio: 'ignore' });
+  }
   execFileSync('tar', ['-x', '-C', dir], { input: execFileSync('git', ['-C', repo, 'archive', '--format=tar', sha], { maxBuffer: 1 << 28 }) });
   return dir;
 }
@@ -77,10 +87,34 @@ const HELD = `(async () => {
   return { store: JSON.parse(localStorage.getItem('${V2}')), rows, open: keys.filter((k) => /open/.test(k)).length > 0, keys };
 })()`;
 
+/** The workouts whose words are kept: name, when, and how many lines. */
+const REPORTS = `(() => { const d = JSON.parse(localStorage.getItem('${K.buddyLog}') ?? '[]'); return (Array.isArray(d) ? d : d.workouts ?? []).map((w) => [w.name, w.at, w.lines.length, w.feedback.length]); })()`;
+
+/**
+ * "I finished, the update came in. Can I still see what I did?" His tab still shows the old version's last screen: he gives it the address #done and
+ * loads it once more, and this version shows that workout, a tile for every lift, and saves nothing for it. Versions that kept no such thing: null.
+ */
+async function doneAgain(p, update, page, name) {
+  if (!await p.evaluate(`Boolean(sessionStorage.getItem('${K.liftDone}'))`)) return null;
+  await p.evaluate('rehearsal.run(3000)');
+  const was = await p.evaluate(HELD);
+  update();
+  await p.evaluate(`location.hash = '#done'`);
+  await p.evaluate(`sessionStorage.setItem('rehearsal:clock', String(rehearsal.now() + 60000)); location.reload()`).catch(() => {}); // the page goes away under the call
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength' && document.getElementById('sum-menu') && window.rehearsal`, 'this version at #done');
+  await p.evaluate('rehearsal.run(1500)');
+  const got = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()); return { at: location.pathname.split('/').pop() + location.hash, summary: see('summary'), title: document.getElementById('sum-title').textContent, line: document.getElementById('sum-line').textContent, tiles: [...document.getElementById('sum-menu').children].map((t) => t.innerText.replace(/\\s+/g, ' ')), errors: rehearsal.errors }; })()`);
+  if (opt('--out')) { const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); mkdirSync(opt('--out'), { recursive: true }); writeFileSync(join(opt('--out'), `done-again-${name.replace(/\W+/g, '-')}.png`), Buffer.from(data, 'base64')); }
+  check(got.at === 'strength.html#done' && got.summary && got.tiles.length > 0 && !got.errors.length, `the finished workout does not open after the update: ${JSON.stringify(got)}`);
+  check(same((await p.evaluate(HELD)).store.sessions, was.store.sessions), 'looking at it again changed what is saved');
+  return { title: got.title, line: got.line, tiles: got.tiles };
+}
+
 const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
   const link = join(folder(), 'at');
   const show = (dir) => { try { unlinkSync(link); } catch { /* the first */ } symlinkSync(dir, link); };
-  show(versionOf(sha));
+  const old = versionOf(sha);
+  show(old);
   const srv = await serve(link);
   let visit = 0;
   const open = async (time) => {
@@ -108,11 +142,13 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     await begin();
     const whole = await walk(1e9);
     check(whole.over, `the old version's workout never ended: ${JSON.stringify(whole)}`);
+    const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
+    show(old);
     await open(day + 48 * HOUR);
     await begin();
     const half = await walk(5);
     check(half.sets === 5, `the old version's second workout stopped at ${half.sets} sets`);
-    const was = await p.evaluate(HELD);
+    const was = await p.evaluate(HELD), said = await p.evaluate(REPORTS);
     check(was.store.sessions.length === 1, `the old version kept ${was.store.sessions.length} lifts`);
 
     show(repo);
@@ -124,6 +160,12 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     check(same(now.store.lifts, was.store.lifts), 'a weight to start from changed');
     for (const row of was.rows) check(now.rows.some((r) => same(r, row)), 'a lift’s own row changed');
     check(now.rows.length === 1, `${now.rows.length} rows for one lift`);
+    check(same(await p.evaluate(REPORTS), said), 'what was said in it is not as it was kept');
+    if (said.length) { // and he can get at it: a copy from the settings, whole
+      await p.evaluate(`navigator.clipboard.writeText = async (t) => { window.copied = t; }`);
+      const got = await p.evaluate(`(async () => { const b = [...document.querySelectorAll('#buddy-reports button')].find((x) => x.textContent === 'Copy report'); if (!b || b.closest('#buddy-reports').hidden) return 'no button'; b.click(); await new Promise((ok) => setTimeout(ok, 200)); return window.copied ?? 'nothing copied'; })()`);
+      check(got.startsWith('domestique-gym-report') && got.includes(`## ${said.length} `), `its report does not open: ${got.slice(0, 200)}`);
+    }
     const waits = await p.evaluate(`Boolean(document.getElementById('open-go')?.checkVisibility())`);
     check(waits === was.open, was.open ? 'the workout under way is gone' : 'it offers a workout that was never kept');
     if (waits) { await p.evaluate(`document.getElementById('open-go').click()`); await p.evaluate('rehearsal.run(2500)'); } else { await open(day + 72 * HOUR); await begin(); }
@@ -136,7 +178,7 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
     check(last.setsDone > 0 && (last.setsPlanned ?? last.setsDone) === last.setsDone, `the second lift kept ${last.setsDone} of ${last.setsPlanned} sets`);
     const errors = await p.evaluate('rehearsal.errors');
     check(!errors.length, `page error: ${errors[0]}`);
-    return { wentOn: waits, sets: last.setsDone };
+    return { wentOn: waits, sets: last.setsDone, reports: said.length, again };
   } finally { srv.close(); }
 } });
 

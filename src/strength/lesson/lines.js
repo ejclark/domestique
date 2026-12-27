@@ -8,21 +8,25 @@
  *   why     what it does to them, at most ten words, no anatomy
  *           It is up while the body does it right, so it says what right does: words about the mistake there made readers doubt the picture
  *   look    where the eye should be when it is put right, a part of the figure: a ring there. Never in the mistake
- *   risk    the joint it puts at risk, for the red spot: a part of the figure, or 'low back'. None: it only makes the lift weaker
+ *   risk    the joint it puts at risk, for the cross: a part of the figure, or 'low back'. None: it only makes the lift weaker
  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
  *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
  *             again: with no pain there, the lesson's own fix is the answer
  *             hit: the muscle the lift is for.  next: { right, why, src } the cue for next time.  joint: the area (areas.js) to ask about pain
  */
-const BACK = { id: 'low-back', name: 'Lower back', words: /\b(low(er)? back|back|spine)\b/, joint: 'back', again: true };
+/** Not "back of my knees", "my back foot", "front of my back hip": those are a leg, and the pain question about the lower back is no answer to them. */
+const BACK = { id: 'low-back', name: 'Lower back', words: /\b(low(er)? back|spine|back(?! (of|foot|leg|hip|knee|heel|thigh|calf)\b))\b/, joint: 'back', again: true };
 const HURTS_BACK = { ...BACK, again: false };
 const SHOULDER = { id: 'shoulder', name: 'Shoulder', words: /\b(shoulders?|delts?)\b/, joint: 'shoulders', again: true };
 const FOREARM = { id: 'forearm', name: 'Forearms', words: /\b(forearms?|grip|hands?|wrists?)\b/, next: { right: 'Hold it only as tight as needed', why: 'A crushing grip tires your forearms first.', src: ['ace-hammer-curl'] } };
 const ARMS = [{ id: 'arm', name: 'Upper arm', words: /\b(biceps?|upper arms?|front of (my |the )?arms?)\b/, hit: true }, FOREARM];
 const BACK_MUSCLES = { id: 'upper-back', name: 'Upper back', words: /\b(lats?|upper back|shoulder blades?|side of (my |the )?back)\b/, hit: true };
-const HAMS = { id: 'back-thigh', name: 'Back of thighs', words: /\b(hamstrings?|hammies|(back|backs) of (my |the )?(thighs?|legs?))\b/, hit: true };
+const HAMS = { id: 'back-thigh', name: 'Back of thighs', words: /\b(hamstrings?|hammies|((back|backs) of|behind) (my |the )?(thighs?|legs?|knees?))\b/, hit: true }; // they end below the knee: a stretch is often felt there
 const KNEE = { id: 'knee', name: 'Knee', words: /\bknees?\b/, joint: 'legs', again: true };
+
+/** A cramp is no sign that the right muscle worked, and no pain question either. Our own words. */
+export const CRAMP = { id: 'cramp', name: 'Cramp', words: /\b(cramp(s|ed|ing|y)?|charley horse)\b/, say: { legs: 'Straighten the leg, let it pass. Next set lighter, feet relaxed.', other: 'Stretch it slowly, let it pass. Next set lighter.' } };
 
 export const LESSONS = {
   'db-hip-thrust': {
@@ -40,7 +44,7 @@ export const LESSONS = {
     src: ['hk-reverse-lunge', 'lunge-short-long', 'step-length'],
     felt: [
       { id: 'front-leg', name: 'Front leg', words: /\b(front leg|front thigh|quads?|glutes?|butt|thighs?)\b/, hit: true },
-      { id: 'back-leg', name: 'Back leg', words: /\b(back leg|back thigh|rear leg|hip flexors?)\b/, next: { right: 'Lean your weight over the front foot', why: 'Then the front leg does the work.', src: ['hk-reverse-lunge', 'reverse-lunge-emg'] } },
+      { id: 'back-leg', name: 'Back leg', words: /\b((front of (my |the )?)?(back|rear) (leg|thigh|foot|hip|knee|heel)|hip flexors?)\b/, next: { right: 'Lean your weight over the front foot', why: 'Then the front leg does the work.', src: ['hk-reverse-lunge', 'reverse-lunge-emg'] } },
       KNEE,
     ],
   },
@@ -49,7 +53,7 @@ export const LESSONS = {
     src: ['ace-single-leg-rdl', 'coach-single-leg', 'outside-single-leg', 'kingma-lift-2006', 'lee-rdl-2018'],
     felt: [
       BACK,
-      { id: 'back-thigh', name: 'Back of thigh', words: /\b(hamstrings?|hammies|back of (my |the )?(thighs?|legs?)|glutes?|butt)\b/, hit: true },
+      { id: 'back-thigh', name: 'Back of thigh', words: /\b(hamstrings?|hammies|(back of|behind) (my |the )?(thighs?|legs?|knees?)|glutes?|butt)\b/, hit: true },
       { id: 'front-thigh', name: 'Front of thigh', words: /\b(quads?|front of (my |the )?(thighs?|legs?)|thighs?)\b/, next: { right: 'Hips go back, knee stays put', why: 'A bending knee turns it into a squat.', src: ['coach-single-leg', 'nfpt-kickstand'] } },
     ],
   },
@@ -120,7 +124,7 @@ Object.assign(LESSONS, {
     src: ['rear-leg-pull', 'lunge-lean-emg'],
     felt: [
       { id: 'front-leg', name: 'Front leg', words: /\b(front leg|front thigh|quads?|glutes?|butt|thighs?)\b/, hit: true },
-      { id: 'back-leg', name: 'Back leg', words: /\b(back leg|back thigh|rear leg|hip flexors?)\b/, next: { right: 'Push through your front heel', why: 'Then the front leg does the work.', src: ['split-errors', 'hk-split-squat'] } },
+      { id: 'back-leg', name: 'Back leg', words: /\b((front of (my |the )?)?(back|rear) (leg|thigh|foot|hip|knee|heel)|hip flexors?)\b/, next: { right: 'Push through your front heel', why: 'Then the front leg does the work.', src: ['split-errors', 'hk-split-squat'] } },
       { ...KNEE, again: false },
       BACK,
     ],

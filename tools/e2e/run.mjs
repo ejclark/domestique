@@ -6,7 +6,9 @@
  *   npm run e2e                                  # local static server + headless Chrome
  *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
+ *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
@@ -30,8 +32,13 @@
  *   paused, every view   the sign, the clock that waits, no orders, and everything a finger could reach still there (paused.mjs)
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
+ *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
+ *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -41,11 +48,12 @@
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
+import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { homeScenario } from './home.mjs';
@@ -53,9 +61,16 @@ import { homeCutScenario } from './home-cut.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
-import { laptopScenario } from './laptop.mjs';
+import { laptopScenario, looksScenario } from './laptop.mjs';
+import { liftsAcrossScenario } from './lifts-across.mjs';
+import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
+import { liftFrameScenario } from './lift-frame.mjs';
+import { liftMicScenario, liftStopScenario } from './lift-mic.mjs';
+import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
+import { oneSkinScenario } from './one-skin.mjs';
+import { liftPlacesScenario } from './lift-places.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -122,8 +137,13 @@ function localSha(root) {
   }
 }
 
-/** Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. */
-export function launch(chrome) {
+/**
+ * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
+ * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
+ */
+export const launch = (chrome) => start(chrome).catch(() => start(chrome));
+
+function start(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -139,7 +159,7 @@ export function launch(chrome) {
   };
   return new Promise((resolve, reject) => {
     let err = '';
-    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    const t = setTimeout(() => stop().then(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`))), 20000);
     proc.stderr.on('data', (d) => {
       err += d;
       const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
@@ -336,17 +356,23 @@ const stripProblem = (height) => `(async () => {
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
-  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  bar.dataset.strip = 'quiet';
-  await still();
-  const at = box(pause).top;
-  const away = look(false);
-  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
-  bar.dataset.strip = 'answers';
-  await still();
-  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
-  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
-  await still();
+  const canned = document.getElementById('talk-canned');
+  let away, up;
+  for (let go = 0; go < 5; go++) { // the ride goes on meanwhile: when the coach changes the strip itself in the middle of a look, that look says nothing, so look again
+    const was = [bar.dataset.strip, canned.innerHTML];
+    bar.dataset.strip = 'quiet';
+    await still();
+    const at = box(pause).top;
+    away = look(false);
+    let ours = bar.dataset.strip === 'quiet';
+    canned.innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+    bar.dataset.strip = 'answers';
+    await still();
+    up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+    ours = ours && bar.dataset.strip === 'answers';
+    if (ours) { [bar.dataset.strip, canned.innerHTML] = was; await still(); break; } // else the coach's own is on it now, and stays
+    if (go === 4) return 'the coach changed the strip during five looks in a row';
+  }
   return away || (up && 'with answers up: ' + up);
 })()`;
 
@@ -963,10 +989,19 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  looksScenario,
+  liftsAcrossScenario,
+  returnScenario,
   bigScreenScenario,
+  liftFrameScenario,
+  liftMicScenario,
+  liftStopScenario,
+  liftEndScenario,
   liftMotionScenario,
+  oneSkinScenario,
   liftHandsScenario,
   liftReloadScenario,
+  liftPlacesScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
@@ -1015,7 +1050,7 @@ const LIVE_REST_MS = 60000;
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
-export async function e2e({ url, only, device, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
+export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
@@ -1025,7 +1060,8 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
   const cdp = await Cdp.open(browser.ws);
   try {
     const asked = scenarios.filter((s) => !only || s.name.includes(only));
-    const picked = url ? asked.filter(liveToo) : asked;
+    const all = url ? asked.filter(liveToo) : asked;
+    const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     // the long ones first, so the run ends when the last short one does; the report keeps the list's order
     const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
@@ -1055,7 +1091,7 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
-    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !picked.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
+    return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
     await browser.stop();
@@ -1066,7 +1102,11 @@ export async function e2e({ url, only, device, chrome = findChrome(), scenarios 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device') });
+  if (opt('--shots')) {
+    process.env.SHOTS = opt('--shots');
+    mkdirSync(process.env.SHOTS, { recursive: true });
+  }
+  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
     process.exit(args.includes('--require') ? 1 : 0);

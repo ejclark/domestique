@@ -62,8 +62,8 @@ test('a row counts half a set for biceps', () => {
   assert.deepEqual(weeklySets([{ items: [{ ex: 'row', sets: 3 }] }]), { back: 3, biceps: 1.5, 'rear-delts': 1.5 });
 });
 
-test('session length with supersets: 3 days about 37 to 41 min, 4 days 30 to 35, 2 days 45 to 50', () => {
-  const band = { 3: [35, 41], 4: [30, 35], 2: [44, 50] };
+test('session length with supersets: 3 days about 37 to 41 min, 4 days 27 to 35, 2 days 45 to 50', () => {
+  const band = { 3: [35, 41], 4: [27, 35], 2: [44, 50] };
   for (const n of [2, 3, 4]) {
     for (const w of week(n)) {
       const m = estimates(w, kit).superset;
@@ -190,7 +190,7 @@ const PROGRAM = {
   f2a: 'split-squat 4x8-12 @10 | row 4x8-12 @20 | db-bench 4x8-12 @20 | rdl 4x8-12 @15 | leg-extension 3x12-15 @10 | ez-curl 3x10-12 @30 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8',
   f2b: 'db-hip-thrust 4x8-12 @25 | cs-row 4x8-12 @20 | incline-press 4x8-12 @15 | leg-curl 3x10-15 @5 | goblet-squat 3x10-15 @25 | seated-ohp 3x8-12 @15 | hammer-curl 3x10-12 @12.5 | face-pull 3x15-20 @1',
   u4a: 'db-bench 4x8-12 @20 | row 4x8-12 @20 | close-press 4x10-12 @12.5 | hammer-curl 4x10-12 @12.5 | lateral-raise 3x12-20 @5',
-  l4a: 'split-squat 3x8-12 @10 | leg-curl 3x10-15 @5 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @20',
+  l4a: 'db-squat 3x8-12 @15 | leg-curl 3x10-15 @5 | rdl 3x8-12 @15 | leg-extension 3x12-15 @10 | calf-raise 3x10-15 @20',
   u4b: 'incline-press 4x8-12 @15 | curl 4x10-12 @12.5 | cs-row 4x8-12 @20 | lateral-raise 3x12-20 @5 | triceps 3x10-15 @8 | band-pull-apart 2x15-20 @1',
   l4b: 'db-hip-thrust 4x8-12 @25 | calf-raise 2x10-15 @20 | reverse-lunge 3x8-12 @10 | reverse-crunch 3x8-15 @0 | sl-rdl 3x10-12 @15',
   bonus: 'dead-bug 2x8-12 @0 | lateral-raise 3x12-20 @5 | reverse-crunch 2x8-15 @0 | calf-raise-bw 2x12-20 @0',

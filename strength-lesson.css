@@ -24,7 +24,7 @@ body:has(#live > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-
 /* Beside the clock there is no room for it: it has the figure's place, and the figure stands still behind it anyway */
 @media (orientation: landscape), (min-width: 600px) {
   .st-steps-3[data-tone="why"] li::before { height: 0; } /* three lines, and the buttons begin right under them */
-  .st-lift #live[data-screen="rest"][data-felt="true"] > .st-stage { visibility: hidden; }
+  .st-lift #live[data-screen="rest"][data-felt="true"] > :is(.st-stage, .st-shown) { visibility: hidden; }
   .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box { grid-area: 7 / 1 / -1 / 3; align-self: end; margin: 0; background: var(--bg); }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-line { font: 700 25px/1.15 var(--font-num); letter-spacing: -0.02em; margin-bottom: 10px; }
   .st-lift #live[data-felt="true"] > .st-ask-box .st-ask-ways button { min-height: 62px; font-size: 21px; }
@@ -44,4 +44,4 @@ body:has(#live > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-
   .st-steps-3[data-tone] li::before { height: 0; }
   .st-steps-3:is([data-tone="wrong"], [data-tone="right"]) li::before { height: auto; }
 }
-.st-lift #live[data-screen="checkin"][data-felt="true"] > #rest-ctl { display: none; } /* the last set is done: no rest to change */
+.st-lift #live[data-screen="checkin"] > #rest-ctl { display: none; } /* the last set is done: no rest to change */

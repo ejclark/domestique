@@ -34,10 +34,13 @@ export function getInSec(ex) {
   const steps = (move && wayIn(move)?.length - 1) || 0;
   return Math.max(10, 6 + 3 * steps);
 }
-/** One hand and one knee on the bench: the other side means putting it down, walking round and kneeling again. */
-export const WALK_ROUND = new Set(['row', 'kickback']);
-/** From one side's last rep to the other side's first. */
-export const switchSec = (ex) => Math.max(WALK_ROUND.has(ex) ? 20 : 0, getInSec(ex) + 2);
+/** The back foot goes up on the bench again, and the balance has to be found. */
+const FOOT_UP = new Set(['rfe-split-squat', 'rfe-1half']);
+/**
+ * From one side's last rep to the other side's first, the 3, 2, 1 in it: long enough to change hands or feet. It was as long as getting in from nothing (20 s for
+ * the row), and with a weight in hand that broke the set in two (Eric, Dec 27: it takes "a second or two"). "Ready" still starts it sooner, "start over" gives it back.
+ */
+export const switchSec = (ex) => (FOOT_UP.has(ex) ? 8 : 5);
 
 /** One rep at the figure's pace, seconds. */
 export const repSec = (ex) => {

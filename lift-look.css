@@ -1,0 +1,10 @@
+/* The 3D lifter from any side (src/strength/look-round.js): his picture can be held and turned, and a small button for each view stands over it. */
+.st-demo-fig:has(> .st-3d) { cursor: grab; touch-action: pan-y; }
+.st-demo-fig[data-held="true"] { cursor: grabbing; }
+.st-look { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; display: flex; gap: 6px; }
+.st-look[hidden], .st-look-to[hidden], .st-look-now[hidden] { display: none; }
+.st-lift .st-look-to { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 10px; background: color-mix(in srgb, var(--panel-solid) 80%, transparent); color: var(--strong); font: 600 15px/1 var(--font-text); cursor: pointer; }
+.st-lift .st-look-to[aria-pressed="true"] { border-color: var(--mark-cyan); }
+.st-lift .st-look-to:focus-visible { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }
+.st-look-now { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; margin: 0; padding: 6px 12px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--strong); font: 600 15px/1.2 var(--font-text); white-space: nowrap; pointer-events: none; }
+@media (min-width: 1200px) { .st-look-now, .st-lift .st-look-to { font-size: 18px; } }

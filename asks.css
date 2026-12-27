@@ -129,18 +129,8 @@ main:has(> #live > .st-ask-box[data-first="true"]:not([hidden])) > .st-buddy:not
 .st-tech-words b { color: var(--mark-cyan); }
 .st-tech-side { margin: 10px 0; color: var(--text); font: 600 16px/1.4 var(--font-text); }
 .st-tech-side:empty { display: none; }
-.st-tech-say { margin: 0 18px 0 auto; color: var(--ok); font: 700 16px/1.2 var(--font-text); white-space: nowrap; }
-.st-tech-say:empty { display: none; }
-.st-tech-clock { margin: 0; color: var(--muted); font: 700 17px/1 var(--font-text); white-space: nowrap; }
-.st-tech-clock b { margin-left: 4px; color: var(--strong); font: 700 30px/1 var(--font-num); font-variant-numeric: tabular-nums; }
-.st-tech-clock:is([data-soon="true"], [data-held="true"]) b { color: var(--warn); }
 @media (orientation: landscape), (min-width: 600px) {
-  .st-lift .st-sheet-bar:has(> .st-tech-clock) h1 { flex: 1; font-size: 21px; }
-  .st-tech-clock { font-size: 16px; }
-  .st-tech-clock b { font-size: 34px; }
   .st-lift #tech-cards > .st-tech-card { grid-template-columns: 26% minmax(0, 1fr); }
-  .st-lift[data-sheet] .st-sheet-bar { height: var(--head); padding-right: 0; }
-  main:has(> .st-buddy:not([hidden])) > #tech .st-tech-clock { margin-right: 84px; } /* the microphone stands between the clock and Close */
 }
 @media (min-width: 900px) and (min-height: 560px) {
   /* All of them at once, whole: up to five abreast, and more in two rows */

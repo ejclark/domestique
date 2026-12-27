@@ -8,6 +8,7 @@
 .dv a { color: inherit; }
 .dv button { min-height: 48px; padding: 10px 18px; border: 1px solid var(--rule); border-radius: 14px; background: none; color: var(--text); font: 600 16px var(--font-text); }
 .dv button.dv-go { width: 100%; border: 0; background: var(--go); color: var(--on-go); font: 700 19px var(--font-text); }
+.dv a.dv-go { display: block; box-sizing: border-box; min-height: 48px; margin: 0 0 14px; padding: 10px 18px; border-radius: 14px; background: var(--go); color: var(--on-go); font: 700 19px/1.4 var(--font-text); text-align: center; text-decoration: none; }
 .dv button.dv-bad { border-color: var(--bad); color: var(--strong); }
 .dv-google { min-height: 48px; margin: 16px 0; }
 .dv-said:empty { display: none; }
@@ -24,6 +25,8 @@
 .dv-auto input { flex: none; width: 26px; height: 26px; accent-color: var(--ok); }
 .dv-auto b { display: block; color: var(--strong); }
 .dv-auto small { display: block; font-size: 15px; }
+#dv-sure h2:focus { outline: 0; }
+#dv-who, .dv p b { overflow-wrap: anywhere; } /* an address is one long word */
 .dv-ends { display: grid; gap: 14px; justify-items: start; margin-top: 14px; }
 .dv [data-build] { margin-top: 32px; }
 .dv button:disabled { opacity: 0.5; }

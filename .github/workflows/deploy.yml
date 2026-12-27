@@ -81,8 +81,14 @@ jobs:
           floor=$(node -p "require('./test/floor.json').tests")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
 
+  # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
+  # `needs.e2e` is a success only when every part was
   e2e:
     if: ${{ !inputs.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -94,13 +100,14 @@ jobs:
       # because only the nightly ran it (docs/adr/0049)
       - name: End to end on the owner's phone size
         run: |
-          e=0; timeout 330 npm run -s e2e -- --require > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+          e=0; timeout 330 npm run -s e2e -- --require --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
           [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
 
-  # The one name a pull request has to pass
+  # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
+  # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103)
   test:
-    if: always() && github.event_name == 'pull_request'
+    if: always() && github.ref != 'refs/heads/main'
     needs: [unit, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 2

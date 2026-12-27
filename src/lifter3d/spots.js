@@ -119,7 +119,7 @@ export const SPOTS = {
   'goblet-squat': {
     main: { round: 32, up: 5 }, // far enough round that both hands show under the plate
     spots: [
-      { when: 'start', seat: (s) => ({ ...hands(s), round: 62, up: 12 }), say: [{ line: 'Both palms under the top plate', mark: palmsUnder }] },
+      { when: 'start', seat: (s) => ({ ...hands(s), round: 62, up: 12 }), say: [{ line: 'Palms half under the top plate', mark: palmsUnder }] },
       { when: 'far', seat: front({ round: 76, up: 7 }), say: [{ line: 'Feet shoulder width', mark: feetWide }, { line: 'Weight between your knees', mark: betweenKnees }] },
     ],
   },
@@ -132,7 +132,7 @@ export const SPOTS = {
   'calf-raise': { main: { round: -20, up: 8 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },
   // from behind: bent over, his chest hides his hips from the front
   'sl-rdl': { main: { round: -38, up: 8 }, spots: [{ when: 'far', seat: (s) => ({ ...whole(s), round: facingOf(s).front + 168, up: 6 }), say: [{ line: 'Hips stay level', mark: level('hip', 0.03, (s) => facingOf(s).front + 168) }] }] },
-  row: { main: { round: 16, up: 18 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
+  row: { main: { round: 32, up: 24 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
   triceps: { main: { round: 45, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.12, 0]), round: 80, up: 6, tall: 1.15, slide: 0.33 }), say: [{ line: 'Elbows point forward', mark: elbowsIn }] }] },
   'face-pull': { main: { round: -40, up: 10 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.02, 0]), round: 126, up: 10, tall: 1.1, slide: 0.32 }), say: [{ line: 'Hands up over your elbows', mark: stacked }] }] },
   // from the front, though the back of his shoulders does the work: from behind he hides the band
@@ -158,3 +158,11 @@ only({ 'leg-extension': [-30, 14], 'leg-curl': [30, 22], 'db-hip-thrust': [44, 8
 only({ 'reverse-crunch': [16, 40], 'dead-bug': [22, 45] });
 /** The main view of a lift whose main view hides nothing: no swing, the set and the rest look the same. */
 export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };
+
+/**
+ * Where the camera stands while he still learns it: in a rest, and in the first reps of a set (Eric, Dec 27: from the diagonal he "couldn't quite tell" how wide the stance was, nor
+ * whether the back knee touched). It is the side from which each technique sheet says the lift is judged (views.main; a test holds them together); then it goes round to the main view, where
+ * the working muscle and the number on the weight show. Left out: a main view that stands there already, the two presses he sees from above (his own rule), and the squat with no weight, whose one cue in a set is read from the main view.
+ */
+export const OPENS = Object.fromEntries(['row', 'cs-row', 'ez-row', 'band-row', 'split-squat', 'reverse-lunge', 'goblet-squat', 'db-squat', 'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'leg-extension', 'leg-curl',
+  'curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl', 'incline-curl', 'preacher-curl', 'triceps', 'skull-crusher', 'close-press', 'face-pull'].map((id) => [id, 'side']));

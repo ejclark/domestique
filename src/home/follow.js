@@ -8,6 +8,7 @@ import { WHERE } from './where.js';
 import { K, phone, records } from '../saved.js';
 import { asker, markOf, signedIn, sync, writeMark } from './sync.js';
 import { RideLog } from '../ride-log.js';
+import { wayTo } from './return.js';
 
 /** Long enough for the page to have drawn and said what is under way, or for a save's own work to end. */
 const SOON = 4000;
@@ -30,18 +31,18 @@ export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !o
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
- * @param {{home: string|null}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
+ * @param {{home: string|null, door?: string, place?: string}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
  * @param {{off?: boolean, was?: boolean}} [o] off: copying is switched off; was: someone was signed in here before
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
  */
 export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
-  const title = 'You';
+  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  const title = 'Signed in';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   const did = round && round.at >= (mark.at ?? 0) ? round.did : ''; // this page's own may end within the same millisecond; another page's round may have ended well since
-  const alone = mark.only ? `${mark.only} only on this phone` : '';
+  const alone = mark.only ? `${mark.only} only on this ${where.place ?? 'phone'}` : '';
   if (did === 'later' || did === 'stopped' || did === 'part') return { state: 'waits', title, note: alone || 'Will sync later' };
   if (!mark.at || mark.unsure || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
   if (alone) return { state: 'waits', title, note: alone };
@@ -50,8 +51,8 @@ export function homeWay(where, me, mark, round = null, now = Date.now(), { off =
 
 const FACE = '<circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
 const SIGN = { copied: '<path class="hw-ok" d="M15 18.500l2.500 2.500 5-6"/>', waits: '<circle class="hw-wait" cx="19.500" cy="18.500" r="3"/>' };
-/** The same small button on every page that has one. */
-export const wayHtml = ({ state, title, note }) => `<a href="devices.html" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
+/** The same small button on every page that has one. @param {string} [from] the address of that page, to come back to */
+export const wayHtml = ({ state, title, note }, from) => `<a href="${wayTo(from)}" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
 
 /** Something was saved here: until the next look nobody may call it copied, also after this page closes. @param {Storage} storage */
 export function doubt(storage) {
@@ -77,6 +78,9 @@ export async function protect(store = globalThis.navigator?.storage) {
 /** What another tab may change about being signed in. */
 export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff];
 
+/** Not while another tab of this browser copies. @param {() => Promise<any>} run */
+export const alone = (run) => (navigator.locks ? navigator.locks.request('domestique-home', run) : run());
+
 let going = null;
 /** One round at a time, across this browser's tabs too. @returns {Promise<{did: string, sent?: number, got?: number, why?: string}>} */
 export function copyNow({ doc = document, storage = phone, where = WHERE } = {}) {
@@ -84,10 +88,12 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     const me = signedIn(storage);
     if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
-    const rows = { ride: records('ride'), lift: records('lift') };
-    const { rideCame, liftCame } = await import('./arrive.js');
+    const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).map((k) => [k, records(k)]));
+    const [{ rideCame }, { settleLift, settleLifts }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js')]);
+    if (where.door) rows.lift &&= (await import('./another.js')).tagged(rows.lift, me.person);
     const run = async () => {
       let some = false;
+      const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
       const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
       const r = await sync({
         ask: asker(where.home, me.token), storage, person: me.person, rows,
@@ -95,18 +101,22 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
         // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
         came: (kind, row, had) => {
           some = true;
-          if (kind === 'lift') liftCame(storage, row);
-          else if (row.discarded) gone.push([row, had]);
+          if (kind === 'lift') {
+            lifts.set(row.id, row);
+            settleLift(storage, row, [...lifts.values()]);
+          } else if (row.discarded) gone.push([row, had]);
           else rideCame(storage, row, had);
         },
       });
       const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
       if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
+      const now = await rows.lift?.readable().catch(() => null);
+      if (now && settleLifts(storage, now.rows)) some = true; // what an earlier round, or a full phone, left undone
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
       if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
     };
-    return navigator.locks ? navigator.locks.request('domestique-home', run) : run();
+    return alone(run);
   })().catch((err) => ({ did: 'later', why: String(err?.message ?? err) })).finally(() => { going = null; });
   return going;
 }
@@ -119,13 +129,15 @@ export function drawWay({ doc = document, storage = phone, where = WHERE, round 
   const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)) });
   for (const at of doc.querySelectorAll('[data-home]')) {
     at.hidden = !way;
-    at.innerHTML = way ? wayHtml(way) : '';
+    at.innerHTML = way ? wayHtml(way, doc.location?.href) : '';
   }
 }
 
 if (globalThis.document?.querySelector) addEventListener('domestique:kept', () => protect());
 
 if (globalThis.document?.querySelector && WHERE.home) {
+  // every way to the page You brings back here; as it is at the tap, since the part of the page that shows may have changed
+  document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="devices.html"]'); if (a) a.href = wayTo(location.href); }, true);
   let timer = null;
   let round = null;
   let again = false; // something was saved or discarded while a round was going

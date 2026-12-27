@@ -51,7 +51,7 @@ export const PROBE = `(() => {
       if (b.l < s.l - 1 || b.r > s.r + 1 || b.t < s.t - 1 || b.b > s.b + 1 || b.l < -1 || b.r > W + 1 || b.b > H + 1) out.push({ kind: 'clipped', text: name(t), box: b });
       for (let j = i + 1; j < texts.length; j++) if (cross(b, boxes[j])) out.push({ kind: 'overlap', text: name(t), with: name(texts[j]) });
     });
-    // a gauge's number stands on the middle of its gauge, whatever stands near it (Eric, Dec 22: "183" sat aside, pushed by "bpm")
+    // a gauge's number stands on the middle of its gauge, whatever stands near it (Eric, Dec 22: it sat aside, pushed by "bpm")
     const big = svg.querySelector('.cl-big'), fan = svg.querySelector('.cl-track');
     if (big && fan) {
       const g = box(fan), n = document.createRange(); n.selectNodeContents(big.firstChild ?? big); // the digits alone: with a unit in the text the whole is centred and the number isn't

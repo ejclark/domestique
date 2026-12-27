@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { LIMITS, lineRules, motionRules, pictureRules, screenRules, switches, weekRule } from '../tools/critic/rules.mjs';
 import { codeHash, colors, empty, unlike } from '../tools/critic/frames.mjs';
 import { BODY, LAYERS, PLAN_WAYS, VERSION, WAYS, clipPrompt, layerOf } from '../tools/critic/clips.mjs';
@@ -127,6 +128,44 @@ test('joints: a back that never bends in a squat and hips out of place are caugh
   assert.match(said({ hips: [[0.106, 0, 0], [-0.106, 0, 0]] }), /106 mm out.*too far out/);
   assert.match(said({ front: 0.117 }), /49 mm too far back/);
   assert.match(jointsPrompt({ id: 'goblet-squat', dir: '/x', out: '/x/a.json' }), /goblet squat[\s\S]*"knew"/);
+});
+
+test('muscles: the arm the owner objected to is caught by plain code, the body as it is now passes', async () => {
+  const { FAR, far, misplaced, throwHolds } = await import('../tools/critic/muscles.mjs');
+  const [{ readBody }, chart] = await Promise.all([import('../tools/lifter3d/body.mjs'), import('../src/lifter3d/muscles.js')]);
+  const body = await readBody(), shares = (rows) => Object.fromEntries(rows.map((r) => [r.muscle, Math.round(r.wrong)]));
+  assert.deepEqual(far(misplaced(body, chart)), []);
+  // The front of the arm as it was drawn when he said the red sits on the triceps side (1844c3b): a centimeter or two too far out, and no picture from his side yet.
+  const asHeSawIt = {
+    'biceps-short': [[0.224, 1.322], [0.25, 1.336], [0.286, 1.301], [0.327, 1.25], [0.36, 1.207], [0.346, 1.193], [0.312, 1.213], [0.275, 1.245], [0.245, 1.279], [0.226, 1.303]],
+    'biceps-long': [[0.25, 1.337], [0.283, 1.339], [0.314, 1.314], [0.343, 1.277], [0.366, 1.239], [0.377, 1.215], [0.36, 1.206], [0.327, 1.25], [0.286, 1.302]],
+    brachialis: [[0.318, 1.311], [0.347, 1.315], [0.368, 1.286], [0.403, 1.247], [0.398, 1.222], [0.379, 1.215], [0.367, 1.24], [0.345, 1.277]],
+  };
+  const PARTS = { ...chart.PARTS, ...Object.fromEntries(Object.entries(asHeSawIt).map(([n, edge]) => [n, { front: [{ edge }] }])) };
+  PARTS.brachialis.back = [{ edge: [[0.33, 1.31], [0.345, 1.3], [0.364, 1.27], [0.395, 1.238], [0.376, 1.232], [0.355, 1.255], [0.336, 1.288]] }];
+  const old = misplaced(body, { ...chart, PARTS }, { fromOutside: false });
+  assert.ok(shares(old).biceps > 2 * FAR, `biceps ${shares(old).biceps}%`);
+  assert.match(far(old).join(), /biceps: \d+% of its color lies on the wrong side/);
+  assert.ok(far(misplaced(body, chart, { fromOutside: false })).length, 'without the picture from his side the thighs smear round too');
+  const shader = readFileSync(new URL('../src/lifter3d/lifter.js', import.meta.url), 'utf8');
+  assert.ok(throwHolds(shader), 'the skin throws its color on in another way: bring lit() and THROW in tools/critic/muscles.mjs up to it');
+  for (const [was, is] of [['0.55 * max', '0.6 * max'], ['return vec3(much, (vRest.z +', 'return vec3(much, (-vRest.z +'], ['vec2(0.25 + 0.75 * s.b, 1.0) * k.x', 'vec2(0.25 + 0.75 * s.b, 1.0) * k.y'], ['c.w) * c.z), o.x); }', 'c.w) * c.z), 0.0); }']]) {
+    assert.ok(shader.includes(was), was);
+    assert.equal(throwHolds(shader.replace(was, is)), false, `${is}: noticed`);
+  }
+});
+
+test('muscles: the reader is told what is lit and nothing the owner said, and its answer is told but is no stop', async () => {
+  const { MUSCLES_VERSION, litBy, musclesPrompt, readMuscles } = await import('../tools/critic/muscles.mjs');
+  assert.equal(await litBy(['curl', 'no-such-lift']), 'biceps');
+  assert.equal(await litBy([]), '');
+  const text = musclesPrompt({ dir: '/x', lit: 'biceps', out: '/x/m.json', pictures: [{ name: 'big-1.png', what: 'the whole picture' }] });
+  assert.match(text, /big-1\.png: the whole picture/);
+  assert.match(text, /PLACE[\s\S]*OUTLINE[\s\S]*FIBERS/);
+  assert.doesNotMatch(text, /triceps side|too low/);
+  assert.equal(readMuscles('{}'), null);
+  assert.deepEqual(readMuscles('{"muscles": [{"says": "too high", "where": "left arm"}]}'), { version: MUSCLES_VERSION, said: ['too high (left arm)'], knew: [] });
+  for (const bad of ['done', 'null', '[]', '{"muscles": "none"}']) assert.equal(readMuscles(bad).broken, true, `${bad}: said to be unreadable, never thrown`);
 });
 
 test('what the owner settled about words, days and steps is plain code, and a clean page passes', () => {

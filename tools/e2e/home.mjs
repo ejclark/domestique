@@ -36,9 +36,8 @@ const signIn = async (p, base) => {
   await p.waitFor(`document.getElementById('google')`, 'Google’s button');
   await shot(p, 'signed-out');
   await p.tap('#google');
-  await p.waitFor(`/^(Done|Everything)/.test(${SAID})`, 'the first copy');
-  check((await p.evaluate(TITLE)) === 'You’re signed in', 'signed in, and the page doesn’t say so first');
-  return p.evaluate(SAID);
+  await p.waitFor(`document.querySelector('#apps a') && /^Signed in/.test((${WAY})?.says)`, 'the front door again, saying who is in');
+  await p.waitFor(`/^Signed in Synced/.test((${WAY})?.says)`, 'the first copy');
 };
 
 export const homeScenario = {
@@ -62,14 +61,16 @@ export const homeScenario = {
       const id = Date.now() - 86400000;
       await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id}, sum: { moving: '15:00', bests: [{ sec: 60, w: 240 }] }, events: [], talk: [{ heard: 'pretend' }],
         samples: Array.from({ length: 900 }, (_, i) => ({ t: ${id} + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 })) }))`);
-      check((await signIn(p, base)) === 'Done: 1 copied online.', 'the ride was not sent');
-      check((await signIn(q, base)) === 'Done: 1 came from your other devices.', 'the ride was not fetched');
-      await p.tap('.home-line'); // All apps
-      await p.waitFor(`document.querySelector('#apps a')`, 'the front door again');
+      await signIn(p, base);
+      check(h.db.prepare('SELECT count(*) AS n FROM rows').get().n === 1, 'the ride was not sent');
+      await signIn(q, base);
       const mine = await p.evaluate(WAY);
-      check(/^You Synced/.test(mine?.says) && mine.fits, `signed in, the front door doesn't show it: ${JSON.stringify(mine)}`);
+      check(/^Signed in Synced/.test(mine?.says) && mine.fits, `signed in, the front door doesn't show it: ${JSON.stringify(mine)}`);
       const [got] = await q.evaluate(RIDES);
-      check(got.id === id && got.samples.length === 900 && !got.talk, 'the ride did not come whole, or brought the coach’s report');
+      check(got?.id === id && got.samples.length === 900 && !got.talk, 'the ride did not come whole, or brought the coach’s report');
+      await q.tap('[data-home] a');
+      await q.waitFor(`/^Copied online/.test(document.querySelector('.dv-now')?.textContent)`, 'the account');
+      check((await q.evaluate(TITLE)) === 'You’re signed in', 'signed in, and the page doesn’t say so first');
       await shot(q, 'copied');
       const wide = await q.evaluate('document.documentElement.scrollWidth - innerWidth');
       check(wide <= 0, `the page is ${wide} px too wide`);
@@ -104,8 +105,21 @@ export const homeScenario = {
       await p.waitFor(`document.querySelector('[data-do="auto"]:not(:checked)') && /Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'copying switched off');
       await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
       await p.waitFor(`${SAID} === 'Everything is copied.'`, 'on again, and all copied');
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`/Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'switched off once more');
       h.db.exec(`CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
-      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] }))`);
+      // saved while the round this page began is still going: it has to be noticed all the same (the night of Dec 26 timed out on it)
+      await p.evaluate(`(async () => {
+        const { records } = await import('./src/saved.js');
+        const { fetch } = window;
+        let asked = false;
+        const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        window.fetch = async (...o) => { asked = true; await wait(500); return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
+        document.querySelector('[data-do="auto"]').click();
+        while (!asked) await wait(5);
+        window.fetch = fetch;
+        await records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] });
+      })()`);
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
       check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
@@ -135,9 +149,18 @@ export const homeScenario = {
       await p.tap('[data-home] a');
       await p.waitFor(`document.querySelector('[data-do="sure"]')`, 'the way to delete');
       check(!(await p.evaluate(`document.getElementById('google')`)) && (await p.evaluate(TITLE)) === 'You’re signed in', 'signed in, and asked to sign in');
-      await p.tap('[data-do="sure"]');
-      await p.waitFor(`document.querySelector('[data-do="delete"]')`, 'the question before it');
-      await p.tap('[data-do="delete"]'); // the second half of a double tap answers nothing
+      // the second half of a double tap answers nothing. Both halves on the page's own clock: over the wire a busy machine took longer than
+      // TAP_MS between them, which is a second tap that counts (Dec 27)
+      const half = await p.evaluate(`(async () => {
+        document.querySelector('[data-do="sure"]').click();
+        const from = performance.now();
+        let b;
+        while (!(b = document.querySelector('[data-do="delete"]')) && performance.now() - from < 5000) await new Promise((ok) => setTimeout(ok, 5));
+        const ms = performance.now() - from;
+        b?.click();
+        return b ? ms : null;
+      })()`);
+      check(half !== null && half < TAP_MS, `the question before it took ${half} ms: too late for a double tap to be tried`);
       await sleep(300);
       check((await p.evaluate(TITLE)) === 'Delete your account?' && online().length === 2, 'a double tap deleted the account');
       await shot(p, 'delete-asked');
