@@ -1,0 +1,5 @@
+pass  the public version (Dec 27)  33822 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+FAIL  ended early in the public version (Dec 27)  8282 ms  page: TypeError: Cannot read properties of null (reading 'textContent'); 1 did not load, first 404 http://127.0.0.1:41679/favicon.ico
+pass  loaded again in the middle of the public version (Dec 27)  26367 ms  {"seen":[["rest",3,"asks"],["rest",6,"asks"]],"sets":22}
+(node:2449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

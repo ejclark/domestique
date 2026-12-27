@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/old-saves.mjs",
+  "--only",
+  "the public version (Dec 27)",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 41
+}
