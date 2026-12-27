@@ -117,7 +117,7 @@ async function onward({ plan: first, follow }) {
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
-    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && /ready/i.test(e.textContent))) { // not heard: said again, as anyone would
+    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && (e.id === 'skip' ? /I.m ready/ : /ready/i).test(e.textContent))) { // not heard: said again, as anyone would
       if (!once('ready', o.away ?? 40, () => { w.did.readyAt = s; say('ready'); }) && w.did.ready && s > w.did.readyAt + 25) { w.did.readyAt = s; note('LIFTER THINKS', 'It did not hear me'); say('ready'); }
     }
   }
