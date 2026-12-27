@@ -28,13 +28,13 @@ h1,h2,.load b,.start{font-family:Grotesk,system-ui,sans-serif}
 /* the room: one man, big */
 .room{position:absolute;inset:0 0 auto;height:37rem;overflow:hidden;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
 .room img{position:absolute;width:var(--w);height:auto;left:var(--x);top:var(--y);opacity:0;transition:opacity 240ms var(--out);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+  -webkit-mask:linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent)}
 .room img.on{opacity:1}
 
 /* the week */
 header{position:relative;display:flex;align-items:flex-start;gap:1.75rem;padding-top:1.375rem}
 .week{display:flex}
-.week li{position:relative;width:5.25rem;height:3.875rem;line-height:1.3;color:var(--quiet)}
+.week li{position:relative;width:5.25rem;height:3.875rem;font-size:1.25rem;line-height:1.3;color:var(--quiet)}
 .week span,.week b{display:block;font-weight:600}
 .week b{color:var(--word);font-weight:700}
 .week .today,.week .today b{color:var(--chalk);font-weight:800}
@@ -43,43 +43,43 @@ header{position:relative;display:flex;align-items:flex-start;gap:1.75rem;padding
 .pretend{order:3;align-self:center;margin:-1rem 0 0;font-size:max(15px,.9375rem);color:var(--quiet)}
 
 /* today */
-.day{position:absolute;left:3rem;top:11.5rem;width:26rem}
+.day{position:absolute;left:3rem;top:11rem;width:26rem}
 .day .mon{font-size:1.875rem;font-weight:700;line-height:1.2;color:var(--main)}
 h1{font-size:10rem;font-weight:700;line-height:.92;letter-spacing:-.045em;color:var(--main);margin-left:-.05em;white-space:nowrap}
 .facts{display:flex;gap:1.375rem;margin-top:1.125rem;font-size:1.5rem;font-weight:600;white-space:nowrap}
 .facts b{color:var(--main);font-weight:800}
-.go{margin-top:1.5rem;display:flex;align-items:center;gap:1.25rem}
-.start{position:relative;flex:none;width:15.5rem;height:5.5rem;border-radius:1rem;overflow:hidden;background:var(--press);color:#fff;font-size:2.75rem;font-weight:700;letter-spacing:-.02em;transition:transform 160ms var(--out)}
+.go{margin-top:1.375rem;width:20rem}
+.start{position:relative;display:block;width:100%;height:5.5rem;border-radius:1rem;overflow:hidden;background:var(--press);color:#fff;font-size:2.75rem;font-weight:700;letter-spacing:-.02em;transition:transform 160ms var(--out)}
 .start:active,.plan:active{transform:scale(.97)}
 .start span{position:absolute;inset:0;display:grid;place-items:center}
 .start .hit{background:var(--chalk);color:var(--page);clip-path:inset(0 100% 0 0);transition:clip-path 280ms var(--out)}
-.voice{display:grid;font-size:1.25rem;font-weight:700;color:var(--main);line-height:1.25;white-space:nowrap}
-.voice>span{grid-area:1/1;display:flex;align-items:center;gap:.625rem;transition:opacity 200ms ease}
+.voice{display:grid;justify-content:center;margin-top:.625rem;font-size:1.25rem;font-weight:700;color:var(--main);line-height:1.25;white-space:nowrap}
+.voice>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:.625rem;transition:opacity 200ms ease}
 .voice svg{width:1.75rem;height:1.75rem;flex:none}
 .voice .heard{opacity:0}
 
 /* the lift that is open */
-.open{position:absolute;right:3rem;top:18.875rem;width:25rem}
+.open{position:absolute;right:3rem;top:19.75rem;width:25rem}
 .open .no{font-size:1.25rem;font-weight:700}
 h2{font-size:2.625rem;font-weight:700;line-height:1.15;letter-spacing:-.025em;color:var(--main);white-space:nowrap}
 .open .load{display:block;margin-top:.25rem;white-space:nowrap;font-size:1.5rem;font-weight:600}
 .open .load b{font-size:5.5rem;line-height:1;letter-spacing:-.045em;color:var(--main);margin-right:.1em}
 .sets{display:flex;align-items:center;gap:.5rem;margin-top:.875rem}
 .sets b{display:grid;place-items:center;width:5.5rem;height:3.25rem;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge);border-radius:.25rem;color:var(--main);font-size:1.375rem;font-weight:700}
-.sets em{font-style:normal;font-weight:600;margin-left:.375rem;white-space:nowrap}
+.sets em{font-style:normal;font-weight:600;margin-left:.375rem;white-space:pre-line;line-height:1.3}
 
 /* all eight, one room */
 .all{position:absolute;left:3rem;right:3rem;top:36.625rem}
 .all ol{display:flex}
 .all li{flex:1 1 0;min-width:0}
 .lift{position:relative;display:block;width:100%;text-align:left}
-.pic{position:relative;display:block;height:10rem;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);transition:opacity 240ms var(--out)}
+.pic{position:relative;display:block;height:10rem;overflow:hidden;width:calc(100% - .75rem);border-radius:.375rem .375rem 0 0;transition:opacity 240ms var(--out)}
 .pic img{position:absolute;width:var(--w);height:auto;left:var(--x);top:var(--y);max-width:none}
 .say{display:block;padding-top:.875rem;white-space:nowrap}
 .say>*{display:block}
 .name{font-size:1.125rem;font-weight:700;line-height:1.3;color:var(--main)}
 .say .load{font-size:max(15px,.9375rem);font-weight:600;line-height:1.2}
-.say .load b{font-size:1.875rem;letter-spacing:-.03em;color:var(--main)}
+.say .load b{font-size:1.875rem;letter-spacing:-.03em;margin-right:.08em;color:var(--main)}
 .reps{font-size:1.0625rem;font-weight:600;line-height:1.35}
 .bar{position:absolute;left:0;top:10.125rem;width:12.5%;height:.25rem;pointer-events:none;transition:transform 260ms var(--inout)}
 .bar::after{content:"";display:block;width:calc(100% - .75rem);height:100%;background:var(--chalk)}
@@ -120,20 +120,21 @@ h2{font-size:2.625rem;font-weight:700;line-height:1.15;letter-spacing:-.025em;co
   .week li{flex:1 1 0;width:auto;height:3.25rem;font-size:.9375rem}
   .week .today::after{width:2.75rem}
   .room{top:7.5rem;height:25.5rem}
-  .room img{--w:33rem!important;--x:-1.5rem!important;--y:-6.75rem!important}
+  .room img{--w:33rem!important;--x:1.375rem!important;--y:-6.75rem!important}
   .day{position:relative;left:auto;top:auto;width:auto;padding-top:1.5rem}
   .day .mon{font-size:1.25rem}
   h1{font-size:5.25rem}
   .facts{flex-direction:column;gap:.25rem;margin-top:.75rem;font-size:1.25rem;line-height:1.3}
-  .go{display:block;margin-top:9.25rem}
-  .start{display:block;width:100%;height:4.75rem;font-size:2.25rem}
-  .voice{justify-content:center;margin-top:.75rem;font-size:1.125rem}
-  .voice>span{justify-content:center}
+  .go{width:auto;margin-top:9.25rem}
+  .start{height:4.75rem;font-size:2.25rem}
+  .voice{margin-top:.75rem;font-size:1.125rem}
   .open,.bar{display:none}
   .all{position:static;margin-top:1.5rem}
   .all ol{display:block}
   .lift{display:grid;grid-template-columns:11.0625rem 1fr;align-items:center;gap:.875rem;cursor:default}
   .lift:disabled{color:inherit}
+  .all li+li{margin-top:.75rem}
+  .pic{width:100%;border-radius:.375rem}
   .say{padding:0}
   .name{font-size:1.1875rem}
   .on .lift[aria-pressed=false] .pic{opacity:.45}
@@ -143,14 +144,14 @@ h2{font-size:2.625rem;font-weight:700;line-height:1.15;letter-spacing:-.025em;co
 <body>
 <main class="screen" id="screen">
 <div class="room" aria-hidden="true">
-<img src="../shared/split-squat.webp" alt="" width="960" height="960" class=on style="--w:58.75rem;--x:18.88rem;--y:-12.12rem">
-<img src="../shared/row.webp" alt="" width="960" height="960" style="--w:48.75rem;--x:22.00rem;--y:-0.38rem">
-<img src="../shared/db-bench.webp" alt="" width="960" height="960" style="--w:48.12rem;--x:23.62rem;--y:0.12rem">
-<img src="../shared/rdl.webp" alt="" width="960" height="960" style="--w:68.12rem;--x:19.12rem;--y:-21.62rem">
-<img src="../shared/leg-extension.webp" alt="" width="960" height="960" style="--w:46.75rem;--x:21.38rem;--y:1.88rem">
-<img src="../shared/ez-curl.webp" alt="" width="960" height="960" style="--w:62.50rem;--x:14.50rem;--y:-1.50rem">
-<img src="../shared/lateral-raise.webp" alt="" width="960" height="960" style="--w:49.38rem;--x:24.75rem;--y:-0.62rem">
-<img src="../shared/band-pull-apart.webp" alt="" width="960" height="960" style="--w:46.88rem;--x:24.12rem;--y:-0.38rem">
+<img src="../shared/split-squat.webp" alt="" width="960" height="960" class=on style="--w:58.75rem;--x:18.88rem;--y:-12.12rem;--f:26%">
+<img src="../shared/row.webp" alt="" width="960" height="960" style="--w:48.75rem;--x:21.88rem;--y:-0.38rem;--f:6%">
+<img src="../shared/db-bench.webp" alt="" width="960" height="960" style="--w:48.12rem;--x:23.62rem;--y:0.12rem;--f:10%">
+<img src="../shared/rdl.webp" alt="" width="960" height="960" style="--w:68.12rem;--x:16.88rem;--y:-21.62rem;--f:24%">
+<img src="../shared/leg-extension.webp" alt="" width="960" height="960" style="--w:45.50rem;--x:22.25rem;--y:0.00rem;--f:5%">
+<img src="../shared/ez-curl.webp" alt="" width="960" height="960" style="--w:62.50rem;--x:14.50rem;--y:-1.50rem;--f:19%">
+<img src="../shared/lateral-raise.webp" alt="" width="960" height="960" style="--w:49.38rem;--x:24.75rem;--y:-0.62rem;--f:6%">
+<img src="../shared/band-pull-apart.webp" alt="" width="960" height="960" style="--w:45.00rem;--x:23.75rem;--y:-0.12rem;--f:8%">
 </div>
 
 <header>
@@ -181,20 +182,21 @@ h2{font-size:2.625rem;font-weight:700;line-height:1.15;letter-spacing:-.025em;co
 <p class="no" id="no">Lift 1 of 8</p>
 <h2 id="name">Split squat</h2>
 <p class="load" id="load"><b>15 lb</b> <i>each hand</i></p>
-<div class="sets" id="sets" role="img" aria-label="3 sets of 8–12 each side"><b>8–12</b><b>8–12</b><b>8–12</b><em>each side</em></div>
+<div class="sets" id="sets" role="img" aria-label="3 sets of 8–12 each side"><b>8–12</b><b>8–12</b><b>8–12</b><em>3 sets
+each side</em></div>
 </section>
 
 <section class="all" aria-label="The 8 lifts, in order">
 <span class="bar" id="bar" aria-hidden="true"></span>
 <ol>
-<li><button class="lift" type="button" aria-pressed="true" data-sets="3" data-side="1"><span class="pic"><img src="../shared/split-squat.webp" alt="" width="960" height="960" style="--w:142.7%;--x:-19.9%;--y:-34.0%"></span><span class="say"><b class="name">Split squat</b><span class="load"><b>15 lb</b> <i>each hand</i></span><span class="reps">3 × <span>8–12</span> each side</span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="1"><span class="pic"><img src="../shared/row.webp" alt="" width="960" height="960" style="--w:105.3%;--x:-1.0%;--y:0.1%"></span><span class="say"><b class="name">One-arm row</b><span class="load"><b>25 lb</b></span><span class="reps">3 × <span>8–12</span> each side</span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/db-bench.webp" alt="" width="960" height="960" style="--w:114.7%;--x:-7.4%;--y:0.0%"></span><span class="say"><b class="name">Bench press</b><span class="load"><b>40 lb</b> <i>each hand</i></span><span class="reps">3 × <span>8–12</span></span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/rdl.webp" alt="" width="960" height="960" style="--w:172.7%;--x:-41.7%;--y:-62.2%"></span><span class="say"><b class="name">Romanian deadlift</b><span class="load"><b>25 lb</b> <i>each hand</i></span><span class="reps">3 × <span>8–12</span></span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/leg-extension.webp" alt="" width="960" height="960" style="--w:102.3%;--x:-1.9%;--y:-3.3%"></span><span class="say"><b class="name">Leg extension</b><span class="load"><b>20 lb</b> <i>of plates</i></span><span class="reps">3 × <span>12–15</span></span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/ez-curl.webp" alt="" width="960" height="960" style="--w:158.4%;--x:-33.7%;--y:-3.6%"></span><span class="say"><b class="name">EZ curl</b><span class="load"><b>40 lb</b> <i>with the bar</i></span><span class="reps">3 × <span>10–12</span></span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="2" data-side="0"><span class="pic"><img src="../shared/lateral-raise.webp" alt="" width="960" height="960" style="--w:107.0%;--x:-3.3%;--y:-1.8%"></span><span class="say"><b class="name">Lateral raise</b><span class="load"><b>10 lb</b> <i>each hand</i></span><span class="reps">2 × <span>12–20</span></span></span></button></li>
-<li><button class="lift" type="button" aria-pressed="false" data-sets="2" data-side="0"><span class="pic"><img src="../shared/band-pull-apart.webp" alt="" width="960" height="960" style="--w:109.7%;--x:-4.6%;--y:-1.9%"></span><span class="say"><b class="name">Pull-apart</b><span class="load"><b>Medium</b> <i>band</i></span><span class="reps">2 × <span>15–20</span></span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="true" data-sets="3" data-side="1"><span class="pic"><img src="../shared/split-squat.webp" alt="" width="960" height="960" style="--w:153.1%;--x:-24.9%;--y:-34.0%"></span><span class="say"><b class="name">Split squat</b><span class="load"><b>15 lb</b> <i>each hand</i></span><span class="reps">3 × <span>8–12</span> each side</span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="1"><span class="pic"><img src="../shared/row.webp" alt="" width="960" height="960" style="--w:104.7%;--x:-0.7%;--y:0.4%"></span><span class="say"><b class="name">One-arm row</b><span class="load"><b>25 lb</b></span><span class="reps">3 × <span>8–12</span> each side</span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/db-bench.webp" alt="" width="960" height="960" style="--w:114.1%;--x:-7.1%;--y:0.3%"></span><span class="say"><b class="name">Bench press</b><span class="load"><b>40 lb</b> <i>each hand</i></span><span class="reps">3 × <span>8–12</span></span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/rdl.webp" alt="" width="960" height="960" style="--w:185.2%;--x:-48.4%;--y:-62.2%"></span><span class="say"><b class="name">Romanian deadlift</b><span class="load"><b>25 lb</b> <i>each hand</i></span><span class="reps">3 × <span>8–12</span></span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/leg-extension.webp" alt="" width="960" height="960" style="--w:101.7%;--x:-1.7%;--y:-2.8%"></span><span class="say"><b class="name">Leg extension</b><span class="load"><b>20 lb</b> <i>of plates</i></span><span class="reps">3 × <span>12–15</span></span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="3" data-side="0"><span class="pic"><img src="../shared/ez-curl.webp" alt="" width="960" height="960" style="--w:157.6%;--x:-33.3%;--y:-3.0%"></span><span class="say"><b class="name">EZ curl</b><span class="load"><b>40 lb</b> <i>with the bar</i></span><span class="reps">3 × <span>10–12</span></span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="2" data-side="0"><span class="pic"><img src="../shared/lateral-raise.webp" alt="" width="960" height="960" style="--w:106.5%;--x:-3.0%;--y:-1.4%"></span><span class="say"><b class="name">Lateral raise</b><span class="load"><b>10 lb</b> <i>each hand</i></span><span class="reps">2 × <span>12–20</span></span></span></button></li>
+<li><button class="lift" type="button" aria-pressed="false" data-sets="2" data-side="0"><span class="pic"><img src="../shared/band-pull-apart.webp" alt="" width="960" height="960" style="--w:109.1%;--x:-4.3%;--y:-1.5%"></span><span class="say"><b class="name">Pull-apart</b><span class="load"><b>Medium</b> <i>band</i></span><span class="reps">2 × <span>15–20</span></span></span></button></li>
 </ol>
 </section>
 </main>
@@ -211,7 +213,7 @@ function open(i){
   $('name').textContent=l.querySelector('.name').textContent;
   $('load').innerHTML=l.querySelector('.load').innerHTML;
   $('no').textContent=going&&i===0?'Now: set 1 of 3':`Lift ${i+1} of 8`;
-  $('sets').innerHTML=`<b>${reps}</b>`.repeat(n)+(side?'<em>each side</em>':'');
+  $('sets').innerHTML=`<b>${reps}</b>`.repeat(n)+`<em>${n} sets${side?'\neach side':''}</em>`;
   $('sets').setAttribute('aria-label',`${n} sets of ${reps}${side?' each side':''}`);
   $('sets').classList.toggle('now',going&&i===0);
 }

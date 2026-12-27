@@ -36,7 +36,7 @@ h1 .d{left:5.3%}
 h1 .a{left:50%}
 .today{position:absolute;left:1.8rem;top:1.4rem;font:600 2.2rem/1.2 var(--head);color:var(--main)}
 .sum{position:absolute;left:1.8rem;top:calc(var(--P)*.302);font-size:1.7rem;line-height:1.2}
-.sum .big{font-weight:700;font-size:3.2rem;color:var(--main);letter-spacing:-.02em}
+.sum .big{margin-right:.06em;font-weight:700;font-size:3.2rem;color:var(--main);letter-spacing:-.02em}
 
 /* One lift, told the same way everywhere: number, name, weight, sets */
 .lift h2,.lift h3{font-weight:600;color:var(--main);white-space:nowrap;letter-spacing:-.01em;line-height:1.2}
@@ -63,7 +63,7 @@ h1 .a{left:50%}
 .on-now .start{color:var(--page);cursor:default}
 .on-now .ear{color:var(--main);cursor:default}
 .next,.sum,.wk{transition:opacity .35s}
-.on-now .next,.on-now .sum,.on-now .wk{opacity:.42}
+.on-now .next,.on-now .sum,.on-now .wk{opacity:.5}
 
 /* The seven that follow */
 .rest{padding:2.4rem 1.8rem 3rem}
@@ -101,9 +101,9 @@ dialog button{margin-top:2rem;padding:1rem 2.2rem;border:.2rem solid var(--quiet
   body{height:100vh;overflow:hidden;display:grid;grid-template-columns:61.2rem 1fr}
   .stage{--P:88rem;height:100vh}
   .today{left:3.6rem;top:2.2rem;font-size:2.8rem}
-  .sum{left:3.6rem;top:26.2rem;font-size:2.2rem}
+  .sum{left:3.6rem;top:26.2rem;font-size:2.5rem}
   .sum .big{font-size:4.8rem}
-  .go{position:absolute;left:3.6rem;right:2.4rem;bottom:2.4rem;padding:0;display:grid;grid-template-columns:1fr 26.4rem;gap:2rem;align-items:end}
+  .go{position:absolute;left:3.6rem;right:2.4rem;bottom:2.4rem;padding:0;display:grid;grid-template-columns:1fr 30rem;gap:2rem;align-items:end}
   .first{padding-bottom:.5rem}
   .first h2{font-size:3.2rem}
   .first .load{font-size:2rem}
@@ -116,14 +116,15 @@ dialog button{margin-top:2rem;padding:1rem 2.2rem;border:.2rem solid var(--quiet
   .next{flex:1;min-height:0;grid-template-columns:repeat(12,1fr);grid-template-rows:1fr 1fr;gap:1.2rem}
   .next .lift{grid-column:span 3;display:block;height:auto;border-radius:1.6rem}
   .next .lift:nth-child(-n+3){grid-column:span 4}
-  .pic{position:absolute;inset:0 0 auto;height:25rem;-webkit-mask:linear-gradient(#000 74%,transparent 92%);mask:linear-gradient(#000 74%,transparent 92%)}
+  .pic{position:absolute;inset:0 0 auto;height:26.5rem;-webkit-mask:linear-gradient(#000 70%,transparent 86%);mask:linear-gradient(#000 70%,transparent 86%)}
   .cap{position:absolute;left:1.5rem;right:.8rem;bottom:1.3rem}
   .next h3{font-size:2.4rem;letter-spacing:-.02em}
-  .next .load b{font-size:2.4rem}
-  .next .lift .n{position:absolute;bottom:calc(100% + .2rem);left:0;font-size:2.4rem;color:var(--words)}
+  .next .load{font-size:1.75rem;line-height:1.25}
+  .next .load b{font-size:3rem}
+  .next .sets{font-size:1.9rem;line-height:1.3}
   .week{margin:0;display:grid;grid-template-columns:1fr auto;gap:2.4rem;align-items:center}
   .wk{gap:.6rem}
-  .wk li{padding:.9rem 0 1rem;font-size:1.8rem}
+  .wk li{padding:.9rem 0 1rem;font-size:1.8rem;line-height:2.8rem}
   .wk .do{flex:1.7}
   .wk b{font-size:2.2rem}
   .wk li:not(.do) b{font-size:1.8rem;font-weight:600}
@@ -173,10 +174,10 @@ dialog button{margin-top:2rem;padding:1rem 2.2rem;border:.2rem solid var(--quiet
     <li class="lift"><div class="pic" style="--w:104;--c:.5;--t:-1"><img src="../shared/row.webp" alt=""></div><div class="cap"><h3><span class="n">2</span>One-arm row</h3><p class="load"><b>25 lb</b></p><p class="sets">3 sets of 8–12 each side</p></div></li>
     <li class="lift"><div class="pic" style="--w:112;--c:.5;--t:-2"><img src="../shared/db-bench.webp" alt=""></div><div class="cap"><h3><span class="n">3</span>Bench press</h3><p class="load"><b>40 lb</b> each hand</p><p class="sets">3 sets of 8–12</p></div></li>
     <li class="lift"><div class="pic" style="--w:135;--c:.54;--t:-39"><img src="../shared/rdl.webp" alt=""></div><div class="cap"><h3><span class="n">4</span>Romanian deadlift</h3><p class="load"><b>25 lb</b> each hand</p><p class="sets">3 sets of 8–12</p></div></li>
-    <li class="lift"><div class="pic" style="--w:108;--c:.515;--t:3"><img src="../shared/leg-extension.webp" alt=""></div><div class="cap"><h3><span class="n">5</span>Leg extension</h3><p class="load"><b>20 lb</b> of plates</p><p class="sets">3 sets of 12–15</p></div></li>
+    <li class="lift"><div class="pic" style="--w:108;--c:.515;--t:0"><img src="../shared/leg-extension.webp" alt=""></div><div class="cap"><h3><span class="n">5</span>Leg extension</h3><p class="load"><b>20 lb</b> of plates</p><p class="sets">3 sets of 12–15</p></div></li>
     <li class="lift"><div class="pic" style="--w:134;--c:.53;--t:-1"><img src="../shared/ez-curl.webp" alt=""></div><div class="cap"><h3><span class="n">6</span>EZ curl</h3><p class="load"><b>40 lb</b> with the bar</p><p class="sets">3 sets of 10–12</p></div></li>
-    <li class="lift"><div class="pic" style="--w:112;--c:.495;--t:3"><img src="../shared/lateral-raise.webp" alt=""></div><div class="cap"><h3><span class="n">7</span>Lateral raise</h3><p class="load"><b>10 lb</b> each hand</p><p class="sets">2 sets of 12–20</p></div></li>
-    <li class="lift"><div class="pic" style="--w:112;--c:.495;--t:3"><img src="../shared/band-pull-apart.webp" alt=""></div><div class="cap"><h3><span class="n">8</span>Pull-apart</h3><p class="load"><b>Medium</b> band</p><p class="sets">2 sets of 15–20</p></div></li>
+    <li class="lift"><div class="pic" style="--w:112;--c:.495;--t:0"><img src="../shared/lateral-raise.webp" alt=""></div><div class="cap"><h3><span class="n">7</span>Lateral raise</h3><p class="load"><b>10 lb</b> each hand</p><p class="sets">2 sets of 12–20</p></div></li>
+    <li class="lift"><div class="pic" style="--w:112;--c:.495;--t:0"><img src="../shared/band-pull-apart.webp" alt=""></div><div class="cap"><h3><span class="n">8</span>Pull-apart</h3><p class="load"><b>Medium</b> band</p><p class="sets">2 sets of 15–20</p></div></li>
   </ol>
   <div class="week">
     <ol class="wk" aria-label="This week">
