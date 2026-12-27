@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/rehearse/first-lift.mjs",
+  "--monday",
+  "done",
+  "--words",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 335
+}
