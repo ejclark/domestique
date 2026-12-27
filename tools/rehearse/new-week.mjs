@@ -246,6 +246,7 @@ const scenarios = [
   scenario('put down on Saturday and left open, four days picked on Sunday, then Monday', page, async (l) => {
     const before = await putDown(l);
     await l.open(at(-1, 10));
+    await l.p.waitFor(`document.getElementById('left-over').checkVisibility()`, 'what is left of the Saturday, first on Sunday'); // once the saved sets are read
     const sunday = await offered(l);
     await l.shot('open-sunday');
     check(sunday.left, `on Sunday what is left does not come first: ${JSON.stringify(sunday)}`);
