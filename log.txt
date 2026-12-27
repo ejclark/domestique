@@ -1,0 +1,8 @@
+pass  lifting from the laptop  20355 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves  111702 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  33955 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  65964 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  67653 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":118492,"results":[{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":20355,"detail":{"back":"Easy day, ended early","file":"lift 2026-12-27T03-20-10 1798341610924.json"}},{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":true,"ms":111702,"detail":{"flips":47}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":33955,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":65964,"detail":{"looked":41,"sizes":7,"most":11}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":67653,"detail":{"looked":41,"sizes":7,"most":12}}]}
+(node:2438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
