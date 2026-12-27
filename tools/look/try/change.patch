@@ -45,7 +45,7 @@ index bc86f261..748e7f29 100644
  - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 diff --git a/lift-rest.css b/lift-rest.css
 new file mode 100644
-index 00000000..570776c4
+index 00000000..f9266a85
 --- /dev/null
 +++ b/lift-rest.css
 @@ -0,0 +1,85 @@
@@ -104,7 +104,7 @@ index 00000000..570776c4
 +  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
 +
 +  /* What to do: three steps, up from the first second to the last */
-+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 22px; width: auto; height: auto; margin: 44px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
++  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 15px; width: auto; height: auto; margin: 36px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; max-width: 330px; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
@@ -700,7 +700,7 @@ index 64d7b124..e8c3d624 100644
    host.dataset.cue = String(cue);
    host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
 diff --git a/src/strength/main.js b/src/strength/main.js
-index 99d17c3b..62bb7d77 100644
+index 99d17c3b..6e9b8f82 100644
 --- a/src/strength/main.js
 +++ b/src/strength/main.js
 @@ -29,8 +29,11 @@ import { prepare as prepare3d, has as in3d } from './in3d.js';
@@ -863,6 +863,15 @@ index 99d17c3b..62bb7d77 100644
      if (into) drawCount(into, false, { say: says.say || says.hint });
      drawFoot($('foot'), into ? { say: '', hint: '' } : says);
      asks = Boolean(says.asks);
+@@ -1002,7 +1039,7 @@ function draw() {
+   drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
+   const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
+   const chosen = loads.length && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
+-  const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && $('live').dataset.soon !== 'true';
++  const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
+   drawKept($('set-was'), keeps ? v.asking ?? chosen : null, { first: b?.named ? 'coach' : '', hears: buddy.hears() && !asks && canFix(v), open: canFix(v), next: v.next?.ex });
+   $('ask').hidden = !ask || Boolean(question) || (!opened && optionsAt !== null); // one question at a time, and the options have its place while they are open
+   $('live').dataset.fix = String(Boolean(ask) && opened);
 @@ -1037,6 +1074,14 @@ function draw() {
      }
    } else drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad, Boolean(loads.length) && v.next?.ex !== lastSet().ex);
@@ -1689,6 +1698,104 @@ index ff4cc940..d18d25fc 100644
    assert.ok(Number(text('clock').split(':')[1]) > 10 || text('clock').startsWith('1'), 'with rest to spare');
    assert.equal($('talk').hidden, true, 'the squat is over, and so is what was said about it');
  });
+diff --git a/test/acceptance/rest-wire.test.js b/test/acceptance/rest-wire.test.js
+new file mode 100644
+index 00000000..6944d3c5
+--- /dev/null
++++ b/test/acceptance/rest-wire.test.js
+@@ -0,0 +1,92 @@
++/**
++ * The rest on a laptop or a TV (Eric, Dec 26): "a hard connection" from the clock to the step to the joint, "a lot of the content remains static", the highlight
++ * walks with what he does. Two slow rounds of the three steps, then one plain rep, and the rest is over.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { ROUNDS, roundsOf, PACE } from '../../src/lifter3d/rounds.js';
++import { TOURS } from '../../src/lifter3d/tour.js';
++import { lensOf } from '../../src/lifter3d/live.js';
++import { filmRounds, ENDS, STANDS } from '../../src/strength/rounds-film.js';
++import { wayOf, rgbOf } from '../../src/strength/rest-wire.js';
++import { threeOf } from '../../src/strength/teach.js';
++import { repSec } from '../../src/strength/count.js';
++import { DAYS } from '../../src/strength/program.js';
++import { HOLD_SEC } from '../../src/strength/buddy.js';
++
++const LIFTS = Object.keys(ROUNDS), dt = 1 / 30;
++const film = (ex, o) => filmRounds(ex, { room: 90, ...o }, roundsOf);
++const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
++
++test('Q: "Is what he does what it says?" On every lift of the easy day he does each step of the list, in its order and its words', () => {
++  assert.deepEqual(DAYS.easy.items.map((it) => it.ex).filter((ex) => !LIFTS.includes(ex)), []);
++  for (const ex of LIFTS) assert.deepEqual(ROUNDS[ex].map((s) => s.say), threeOf(ex, TOURS[ex].stops.map((s) => s.step)), ex);
++});
++
++test('Q: "Where do I look?" One step is lit at a time, while he is on his way to it or there, and he waits there; nothing jumps', () => {
++  for (const ex of LIFTS) {
++    const r = roundsOf(ex), seen = []; let was = r.at(-3);
++    for (let t = -3; t < r.sec; t += dt) {
++      const m = r.at(t);
++      assert.ok(Math.abs(m.k - was.k) < 0.04, `${ex} jumps at ${t.toFixed(2)}`);
++      if (m.step >= 0) { assert.equal(m.go, 1, `${ex}: lit while the camera moves`); if (seen.at(-1) !== m.step) seen.push(m.step); }
++      if (m.go < 1) { assert.equal(m.step, -1); assert.equal(m.k, was.go < 1 ? was.k : m.k, `${ex} moves while the camera does`); }
++      was = m;
++    }
++    assert.deepEqual(seen, [0, 1, 2, 0, 1, 2], `${ex}: two rounds`);
++    for (const n of [0, 1, 2]) { let there = 0; for (let t = 0; t < r.sec / 2; t += dt) { const m = r.at(t); if (m.step === n) there = Math.max(there, m.there); } assert.ok(there >= 0.95, `${ex} ${ROUNDS[ex][n].say}: he waits ${there.toFixed(1)} s`); }
++    assert.ok(r.at(r.sec - 0.01).k < 0.01, `${ex} ends ready for a rep`);
++  }
++});
++
++test('Q: "How much of the rest is it?" About the last 48 seconds of a new lift\'s 90, never more; what is left after it is one plain rep at the lift\'s own speed, and he stands', () => {
++  for (const ex of LIFTS) {
++    const f = film(ex); assert.equal(f.part, f.sec + ENDS);
++    assert.ok(f.part <= 49 && f.part >= 38, `${ex} ${f.part}`);
++    assert.ok(ENDS >= HOLD_SEC, 'a clock that stands and waits for "ready" never cuts a step in two');
++    assert.ok(0.4 + repSec(ex) < ENDS - 2 && 0.4 + repSec(ex) + STANDS > ENDS, `${ex}: one rep, and no second one that "go" would cut off`);
++    assert.equal(f.step(f.tOf(90)), -1); assert.equal(f.step(f.tOf(f.part) + 0.01), 0); assert.equal(f.step(f.tOf(10)), -1);
++    assert.equal(f.solid(f.tOf(ENDS) + 1).sec > 0, true, 'a plain rep, at its own speed'); assert.equal(f.solid(f.tOf(1)).k, 0);
++  }
++});
++
++test('Q: "And when the rest is short, or the same lift comes again?" One round, then the one step that matters most, then none; between two sets of a lift only that step', () => {
++  assert.equal(film('db-bench', { room: 40 }).steps.length, 3);
++  const rounds = (o) => { const f = film('db-bench', o), s = []; for (let t = 0; t < f.sec; t += dt) { const n = f.step(t); if (n >= 0 && s.at(-1) !== n) s.push(n); } return s; };
++  assert.deepEqual(rounds({ room: 40 }), [0, 1, 2]); assert.deepEqual(rounds({ room: 28 }), [1]); assert.equal(film('db-bench', { room: 15 }), null);
++  assert.deepEqual(rounds({ same: true }), [1]); assert.equal(film('db-bench', { same: true, level: 2 }), null); assert.equal(film('db-bench', { level: 3 }), null); assert.equal(film('db-bench', { hidden: true }), null);
++  assert.equal(filmRounds('db-bench', { room: 90 }, () => null), null, 'no 3D lifter: the films that speak stay as they were');
++});
++
++test('Q: "I asked for more rest." It waits for the end that moved, and picks up where it was; "got it" lets him stand', () => {
++  const f = film('row'); assert.equal(f.tOf(30) - f.tOf(60), 30);
++  const g = f.without(); assert.equal(g.step(5), -1); assert.equal(g.at(-20), g.at(0)); assert.ok(g.at(0) < 0.01);
++});
++
++test('Q: "Where does the line go?" Out of the bar\'s lit end, down, along the left, under the words, to the joint; with no lifter in 3D it ends under the words', () => {
++  const o = { bar: { x: 300, y: 100 }, left: 30, gutter: 200, base: 300, end: 280, unit: 1 }, w = wayOf({ ...o, spot: [600, 260] }), ends = (x) => [x.at(0), x.at(x.length)].map((p) => p.map(Math.round));
++  assert.deepEqual(ends(w), [[300, 100], [600, 260]]);
++  assert.ok(w.pts.some(([x, y]) => x > 200 && x < 280 && Math.abs(y - 300) < 1), 'under the words, from their first letter to their last');
++  assert.ok(w.pts.every(([x]) => x >= 29 && x <= 601), 'never past the joint and back');
++  assert.deepEqual(ends(wayOf({ ...o, spot: null })), [[300, 100], [280, 300]]);
++  assert.deepEqual(ends(wayOf({ ...o, bar: null, spot: [600, 260] }))[0], [30, 300], 'before the first lift there is no clock to come from');
++  assert.deepEqual([rgbOf('#ff4fbe'), rgbOf(' rgb(1, 2, 3)')], [[255, 79, 190], [1, 2, 3]]);
++});
++
++test('Q: "Why is he bent?" Off the middle of the page the camera still looks straight at him: his place is the middle of a wider picture', () => {
++  assert.equal(lensOf(1000, [0.2, 0.2, 0.05, 0.05]), null, 'in the middle nothing changes');
++  const [l, r] = [0.55, 0.05], { full, from, room } = lensOf(1000, [l, r, 0.05, 0.05]);
++  assert.ok(Math.abs(room[0] - room[1]) < 1e-9); assert.ok(Math.abs(full / 2 - from - 1000 * (l + (1 - l - r) / 2)) < 1e-6, 'the middle of the wide one is his middle');
++  assert.ok(Math.abs(full * (1 - 2 * room[0]) - 1000 * (1 - l - r)) < 1e-6, 'and he has as much room as before'); assert.ok(from >= 0 && from + 1000 <= full + 1e-6);
++});
++
++test('Q: "Will it stay put?" One layout for the whole rest and for what stands before the first set; a mark never moves a word, and what is asked borrows the steps\' place', () => {
++  const sheet = css('lift-rest'), main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
++  assert.match(sheet, /:is\(\[data-screen="rest"\], \[data-screen="ready"\]\)[^{]*\{[^}]*grid-template-areas/);
++  assert.match(sheet, /--one-layout: 1/); assert.match(main, /&& !single && \$\('live'\)\.dataset\.soon/, 'the last seconds keep the clock where it is');
++  assert.match(sheet, /li\[data-done="true"\]::before \{ content: "✓"; \}/, 'in the number\'s place');
++  assert.match(sheet, /\[data-busy="true"\] > \.st-steps-3 li \{ visibility: hidden; \}/, 'their room is kept');
++  assert.match(sheet, /\.st-wire \{ display: none; \}/, 'on a phone there is no room for the line');
++  assert.ok(PACE.swing > 1);
++});
 diff --git a/theme.css b/theme.css
 index f1c0bedb..fc2c54c9 100644
 --- a/theme.css
@@ -1713,16 +1820,18 @@ index f1c0bedb..fc2c54c9 100644
    --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
 diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
 new file mode 100644
-index 00000000..087e3a97
+index 00000000..767700b5
 --- /dev/null
 +++ b/tools/critic/rest.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,66 @@
 +#!/usr/bin/env node
 +/**
 + * Every rest of a workout from end to end, photographed by how much of it is left: does the bar say what the clock says, is each step lit while he does it, and does
 + * the light end on the joint? (docs/critics.md; src/strength/rest-wire.js.) The clock is turned by hand, so a slow machine makes the same pictures.
 + *
-+ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--flat] [--css "rules to try"]
++ * --time also draws the light 120 times over, with the picture waited for each time, and says how long one takes: he must never see it stutter.
++ *
++ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--flat] [--time] [--css "rules to try"]
 + *
 + * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
 + */
@@ -1748,12 +1857,18 @@ index 00000000..087e3a97
 +const chrome = join(mkdtempSync(join(tmpdir(), 'rest-')), 'chrome'); // no graphics card here: the processor draws him, as in clip.mjs
 +writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${findChrome()}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
 +const browser = await launch(chrome);
-+const cdp = await Cdp.open(browser.ws), rows = [];
++const cdp = await Cdp.open(browser.ws), rows = [], times = [];
 +try {
 +  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
 +  // only the pictures that are kept are really drawn: in between everything runs but the graphics card
 +  await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
 +  const h = hands(p, true), snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };
++  /** One light, whole, as in the middle of a step; ms each on this machine, whose processor draws everything. */
++  const time = async (name) => {
++    await p.evaluate(`Promise.all(['rest-wire', 'in3d'].map((f) => import('/src/strength/' + f + '.js'))).then(([w, s]) => { const c = document.getElementById('wire'); window.timed = { wire: w.restWire(c), light: s.lightNow(), c }; })`);
++    const once = (n) => p.evaluate(`(() => { const { wire, light, c } = window.timed; for (let i = 0; i < ${n}; i += 1) { wire.draw({ moment: { step: 1, u: 2.6, whole: 6, there: 1 }, tec: 0.4, now: 0.5, light }); c.getContext('2d').getImageData(0, 0, 1, 1); } })()`);
++    await once(20); const from = performance.now(); await once(120); times.push({ name, ms: Math.round(((performance.now() - from) / 120) * 100) / 100 });
++  };
 +  if (opt('--css')) await p.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(opt('--css', ''))} }))`);
 +  await h.tap('start'); await h.run(3);
 +  await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
@@ -1767,12 +1882,12 @@ index 00000000..087e3a97
 +      if (was !== 'rest') { rest += 1; h.want = only && !only.includes(rest) ? [] : [...left]; h.name = `${String(rest).padStart(2, '0')}-${now.next.toLowerCase().replace(/\W+/g, '-')}`; if (only && rest > Math.max(...only)) break; await h.run(1); }
 +      was = 'rest';
 +      if (now.held === 'true') { if (h.want.length) { await h.run(2); await snap(`${h.name}-held`); } await h.say('ready'); continue; }
-+      while (h.want.length && now.left !== null && now.left <= h.want[0]) { const at = h.want.shift(); if (now.left === at) await snap(`${h.name}-${String(at).padStart(2, '0')}`); }
++      while (h.want.length && now.left !== null && now.left <= h.want[0]) { const at = h.want.shift(); if (now.left === at) { await snap(`${h.name}-${String(at).padStart(2, '0')}`); if (a.includes('--time') && now.lit) await time(`${h.name}-${at}`); } }
 +      await h.run(h.want.length ? 0.5 : 2);
 +    } else { was = now.screen; if (now.screen === 'ready') await h.say('ready'); else { await h.until(`document.getElementById('live').dataset.count === 'finished' || document.getElementById('live').dataset.screen !== 'set'`, 100); await h.run(1); await h.say('done'); } }
 +  }
-+  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
-+  console.log(`${rows.length} pictures, ${rest + 1} rests`);
++  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, times, state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
++  console.log(`${rows.length} pictures, ${rest + 1} rests${times.length ? `, the light takes ${times.map((t) => t.ms).join(', ')} ms` : ''}`);
 +} finally { await browser.stop(); site.close(); }
 +process.exit(0);
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
