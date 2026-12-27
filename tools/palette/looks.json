@@ -1,8 +1,8 @@
 {
  "roles": {
-  "finished": "you did it: a lift, a set, a workout; on a ride, on target",
+  "finished": "you did it: a lift, a set, a workout. Nothing else",
   "press": "the one button to press first",
-  "work": "what you are working on now, or what comes next: the chalk",
+  "work": "what you are working on now, or what comes next: the chalk. On a ride: on target",
   "warn": "it needs you: a lost sensor, a mistake in form, something thrown away"
  },
  "looks": {

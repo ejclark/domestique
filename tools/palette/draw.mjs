@@ -64,7 +64,7 @@ export const key = (l) => `<!doctype html><meta charset="utf-8"><link rel="style
   .go { justify-self: start; padding: 26px 66px; border-radius: 24px; background: var(--go); color: var(--on-go); font: 700 46px/1 'Space Grotesk'; }
   .lost { display: flex; align-items: center; gap: 18px; font: 700 40px/1 Manrope; color: var(--warn); }
   .ride { display: flex; align-items: end; gap: 60px; } .ride > b { font: 700 36px/1.4 Manrope; color: var(--strong); } .ride span { font: 700 76px/1 'Space Grotesk'; } .ride small { font: 600 30px Manrope; margin-left: 8px; }
-  .zones { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; } .zones i { height: 52px; border-radius: 10px; } .zones i:nth-child(4) { box-shadow: 0 0 0 5px var(--bg), 0 0 0 11px var(--ok); }
+  .zones { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; } .zones i { height: 52px; border-radius: 10px; } .zones i:nth-child(4) { box-shadow: 0 0 0 5px var(--bg), 0 0 0 11px var(--cue); }
 </style>
 <header><h1>${l.name}</h1><p>${l.says}</p></header>
 <div class="four">
