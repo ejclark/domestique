@@ -221,8 +221,10 @@ export const viewNow = () => (canTurn() ? live.looking() : null);
 export function spotNow(name) {
   const s = canvas?.isConnected ? live?.spot(name) : null; if (!s) return null;
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
-  return { at: on(s.at), line: s.line.map(on), bar: s.bar };
+  return { at: on(s.at), line: s.line.map(on) };
 }
+/** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
+export const goesRound = (ex) => Boolean(live?.opens(ex));
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

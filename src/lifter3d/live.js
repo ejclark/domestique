@@ -203,8 +203,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const l = lifts[last.ex], s = last.solved, m = step.mark({ s, good: held(l, step.at, 1), loose: held(l, 0, 0), path: l.path, share: r.share }), on = (list) => list.map((x) => x.map(stage.project));
     return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
   };
-  /** Where a set's cue is on him in the picture that is up now (set-spots.js), in shares of the picture, or null. */
-  const spot = (name) => { const at = last && !last.round && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null; return at ? { at: stage.project(at.at(last.solved)), line: at.line(last.solved).map(stage.project), bar: !!at.bar } : null; };
+  /** Where a set's cue is on him in the picture that is up now (set-spots.js), in shares of the picture, or null. Only from the set's own view: the marks are made for it. The other arm is the same picture turned over on the page (strength-set.css). */
+  const spot = (name) => { const at = last && !last.round && !last.turned && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null, on = (p) => { const [u, v] = stage.project(p); return [turnedRound ? 1 - u : u, v]; }; return at ? { at: on(at.at(last.solved)), line: at.line(last.solved).map(on) } : null; };
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**
@@ -225,5 +225,5 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
   /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
   const rounds = (ex, o) => (lifts[ex] ? roundsOf(ex, o) : null);
-  return { draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }

@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SET_CUES, setCueOf, repsWith, cueNow, markOf } from '../../src/strength/set-cues.js';
 import { SET_SPOTS } from '../../src/lifter3d/set-spots.js';
+import { MARKS } from '../../src/lifter3d/drawn.js';
+import { OPENS } from '../../src/lifter3d/spots.js';
+import { LOOK_REPS } from '../../src/strength/look-round.js';
+import { UNDER } from '../../src/strength/teaching/under.js';
 import { ROUNDS } from '../../src/lifter3d/rounds.js';
 import { RepCount, repSec } from '../../src/strength/count.js';
 import { moveFor } from '../../src/strength/technique.js';
@@ -32,24 +36,24 @@ test('Q: "Is it what the rest just told me?" Two to four words, out of the check
   for (const ex of LIFTS) for (const c of SET_CUES[ex]) {
     const n = c.say.split(' ').length, checked = Object.values(moveFor(ex).cards).flatMap((card) => (card.cues ?? []).map((w) => w.word.replace(/\n/g, ' ')));
     assert.ok(n >= 2 && n <= 4, c.say);
-    assert.ok(ROUNDS[ex].some((s) => s.say === c.from), `${c.from} is on the rest's list`);
-    assert.ok(c.from.startsWith(c.say) || checked.includes(c.say), `${c.say} is one of the lift's own cues`);
+    assert.ok(ROUNDS[ex].some((s) => s.say === c.from) || checked.includes(c.from) || UNDER[ex].includes(c.from), `${c.from} is among what the lift is taught with`);
+    assert.ok(c.from.toLowerCase().includes(c.say.toLowerCase()) || checked.includes(c.say), `${c.say} is one of the lift's own cues`);
     assert.doesNotMatch(c.say, /good|great|nice|wrong|came|too |don't|your .* (is|are)/i);
-    assert.ok(SET_SPOTS[ex][c.spot], `${c.spot} is a place on him`);
+    assert.ok(c.spot ? SET_SPOTS[ex][c.spot] : MARKS[ex]?.side, `${c.say}: a place on him, or chalk beside him that shows it already`);
   }
 });
 
 test('Q: "Can I still follow the count?" The number and the cue never change together: it is dark well before a rep is counted, and it is in three reps of a set at most', () => {
   for (const ex of LIFTS) for (const set of [1, 2, 3]) {
-    const step = stepOf(ex, set), { tempo, starts } = moveFor(ex), count = new RepCount({ ex, reps: 13 }, { now: 0 }), first = count.first, lit = new Set();
+    const begin = OPENS[ex] ? LOOK_REPS + 2 : 2, step = stepOf(ex, set), { tempo, starts } = moveFor(ex), count = new RepCount({ ex, reps: 13 }, { now: 0 }), first = count.first, lit = new Set();
     let was = null, lastLit = -Infinity, changed = -Infinity;
     for (let t = first - 3000; t < first + 13 * repSec(ex) * 1000 + 2000; t += 20) {
-      const v = count.view(t), now = cueNow(step, v, tempo, { starts });
+      const v = count.view(t), now = cueNow(step, v, tempo, { starts, begin });
       if (was !== null && v.n !== was) { changed = t; assert.ok(t - lastLit > 300, `${ex}: ${v.n} comes ${t - lastLit} ms after the cue`); }
       was = v.n;
-      if (now) { lastLit = t; lit.add(Math.floor(v.reps + 1e-9) + 1); assert.ok(t - changed > 300, 'and the cue leaves the number time to be read'); assert.ok(now.power >= 0 && now.power <= 1); }
+      if (now) { lastLit = t; lit.add(Math.floor(v.reps + 0.1 / repSec(ex) + 1e-9) + 1); assert.ok(t - changed > 300, 'and the cue leaves the number time to be read'); assert.ok(now.power >= 0 && now.power <= 1); }
     }
-    assert.deepEqual([...lit], repsWith(step)); assert.ok(lit.size <= 3 && !lit.has(1) && !lit.has(13));
+    assert.deepEqual([...lit], repsWith(step, 1, setCueOf(step).spot ? begin : 2)); assert.ok(lit.size <= 3 && !lit.has(1) && !lit.has(13));
   }
 });
 

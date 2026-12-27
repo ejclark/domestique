@@ -33,9 +33,9 @@ import { filmRounds } from './rounds-film.js';
 import { AVOID_AT, partFilm, partsOf } from './part-film.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
-import { lightNow, spotNow, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
+import { lightNow, spotNow, goesRound, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
 import { wirePeek } from './peek-ui.js';
-import { drawsNow, wireLook } from './look-round.js';
+import { drawsNow, wireLook, LOOK_REPS } from './look-round.js';
 import { Asker } from './ask-lift.js';
 import { setCueOf, cueNow } from './set-cues.js';
 import { setRing } from './set-ring.js';
@@ -1152,7 +1152,7 @@ let cueLight = null, cueLevel = 3;
 /** A set's one cue lights up at its moment of the rep, after the figure is drawn (set-cues.js). Anything else the screen has to say has it to itself. */
 function drawCueNow(step, c) {
   const live = $('live').dataset, busy = live.cued !== 'true' || $('set-say').textContent || live.options === 'true';
-  const now = busy ? null : cueNow(step, c, moveFor(step.ex).tempo, { level: cueLevel, starts: moveFor(step.ex).starts });
+  const now = busy ? null : cueNow(step, c, moveFor(step.ex).tempo, { level: cueLevel, starts: moveFor(step.ex).starts, begin: goesRound(step.ex) ? LOOK_REPS + 2 : 2 });
   (cueLight ??= setRing($('wire'))).draw(now, now && spotNow(now.cue.spot));
 }
 

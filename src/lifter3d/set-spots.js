@@ -22,16 +22,35 @@ const under = (s, p, [from, to], nearer) => {
   return [from, to].map((m) => add(p, add(mul(across, m), mul(front, nearer))));
 };
 
+const mid = (p, q, u) => add(mul(p, 1 - u), mul(q, u));
+const PRESS = {
+  chest: { at: (s) => mid(s.grip.R.at, s.grip.L.at, 0.5), line: (s) => [mid(s.grip.R.at, s.grip.L.at, 0.22), mid(s.grip.R.at, s.grip.L.at, 0.78)] },
+  forearm: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'elbow'), j(s, 'R', 'wrist')] },
+  elbow: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')] },
+};
 /**
  * The squat is seen from the front of his left. Heels: the far foot, which shows from the side, so the mark lies flat right under its heel; the near one points at the camera, and
  * there it looked like a stick lying beside the shoe. Knees: the near one, down to the top of the toes of the same foot, with the toes left in sight. Thighs: they open a little, so
  * only the far one looks level from there. Its line stops short of his hip, which is behind the near knee: all the way, it read as going from knee to knee;
- * and the ring closes on the middle of it, since on the knee it said knee. bar: a plain bar, without the two dots of a measure: on the floor by a shoe they made a tiny dumbbell.
+ * and the ring closes on the middle of it, since on the knee it said knee.
  */
 export const SET_SPOTS = {
   'bodyweight-squat': {
-    heel: { bar: true, at: (s) => add(sole(s, 'R', -0.05, -0.03), [0, 0.035, 0]), line: (s) => under(s, sole(s, 'R', -0.04, -0.05), [-0.1, 0.004], 0.03) },
+    heel: { at: (s) => add(sole(s, 'R', -0.05, -0.03), [0, 0.035, 0]), line: (s) => under(s, sole(s, 'R', -0.04, -0.05), [-0.1, 0.004], 0.03) },
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), add(sole(s, 'L', 0.185), [0, 0.056, 0])] },
     thigh: { at: (s) => add(mul(j(s, 'R', 'knee'), 0.71), mul(j(s, 'R', 'hip'), 0.29)), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
+  },
+  /* Seen from high over his feet, his head at the top (Eric's rule for a press). The line between the weights crosses the part of his chest they should be beside; the other two are on the arm. */
+  'db-bench': PRESS, 'incline-press': PRESS,
+  /* From behind his working side. The pull's way and how high the elbow goes are in chalk already (drawn.js), so neither is drawn here. */
+  row: {
+    back: { at: (s) => add(mid(s.joints.hips, s.joints.neck, 0.5), [0, 0.13, 0]), line: (s) => [add(s.joints.hips, [0, 0.13, 0]), add(s.joints.neck, [0, 0.09, 0])] },
+    shoulders: { at: (s) => mid(j(s, 'L', 'shoulder'), j(s, 'R', 'shoulder'), 0.5), line: (s) => ['R', 'L'].map((d) => add(j(s, d, 'shoulder'), [0, 0.06, 0])) },
+  },
+  /* From the front of his left, level with him: that arm is the near one. */
+  curl: {
+    forearm: { at: (s) => j(s, 'L', 'wrist'), line: (s) => [j(s, 'L', 'elbow'), s.grip.L.at] },
+    trunk: { at: (s) => mid(s.joints.hips, s.joints.neck, 0.5), line: (s) => [s.joints.hips, s.joints.neck] },
+    arm: { at: (s) => j(s, 'L', 'elbow'), line: (s) => [j(s, 'L', 'shoulder'), j(s, 'L', 'elbow')] },
   },
 };

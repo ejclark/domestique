@@ -1,11 +1,12 @@
 /**
  * The mark of a set's one cue (set-cues.js): the words light where they stand, and on him a ring closes on the spot they name and leaves a short line on the thing to keep.
- * In its own light blue (theme.css --cue): not the red of a mistake, nor a pink that can pass for it, not the green of Go, not the white of the count. On the canvas of the rest's
- * wire, but without the long line from the words to him: tried, and in a set it pulled the eyes across the whole screen, ran over his legs, and was louder than the number. He
- * watches the lifter for the pace, so the mark is where he looks already.
+ * The line and the ring are the rest's own (../wire.js, as rest-wire.js draws them), in the same light blue (--cue), so a new look for them comes to both at once. Left out is the
+ * long line from the words to him: tried, and in a set it pulled the eyes across the whole screen, ran over his legs, and was louder than the number. He watches the lifter for the
+ * pace, so the mark is where he looks already.
  *
  *   setRing(canvas) -> { draw(now, spot), clear() }   now: set-cues.js cueNow, null puts it out; spot: in3d.js spotNow, px of the window, or null
  */
+import { route, drawWire, drawLanding } from '../wire.js';
 import { rgbOf } from './rest-wire.js';
 import { markOf } from './set-cues.js';
 
@@ -20,15 +21,10 @@ export function setRing(canvas) {
     if (canvas.width !== px[0] || canvas.height !== px[1]) [canvas.width, canvas.height] = px;
     x.setTransform(dots, 0, 0, dots, 0, 0); x.clearRect(0, 0, W, H);
     if (!spot || W < 2 || now.land <= 0) return;
-    const live = canvas.parentNode, unit = W / live.offsetWidth || 1, css = getComputedStyle(live), [color, night] = ['--cue', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
-    const [at, ...line] = [spot.at, ...spot.line].map(([p, q]) => [p - box.left, q - box.top]), { ring, line: whole } = markOf(now), lit = (rgb, o) => `rgba(${rgb},${o.toFixed(3)})`;
-    x.lineCap = 'round';
-    // a dark edge in place of a glow: light on his skin reads as color on the muscle
-    if (whole > 0) for (const [w, r, style] of [[6.2, 5.9, lit(night, 0.55 * whole)], [3.2, 4.4, lit(color, whole)]]) {
-      x.strokeStyle = x.fillStyle = style; x.lineWidth = (spot.bar ? w + 2 : w) * unit; x.beginPath(); x.moveTo(...line[0]); x.lineTo(...line[1]); x.stroke();
-      if (!spot.bar) for (const p of line) { x.beginPath(); x.arc(...p, r * unit, 0, 7); x.fill(); } // both ends alike, as on a measure
-    }
-    if (ring > 0.01) { x.strokeStyle = lit(color, ring); x.lineWidth = 3 * unit; x.beginPath(); x.arc(...at, (6 + 16 * (1 - now.land)) * unit, 0, 7); x.stroke(); } // it closes on the spot and is gone: what stays is the line
+    const live = canvas.parentNode, unit = W / live.offsetWidth || 1, css = getComputedStyle(live), [color, edge] = ['--cue', '--shade'].map((n) => rgbOf(css.getPropertyValue(n))), on = ([p, q]) => [p - box.left, q - box.top];
+    const { ring, line } = markOf(now), way = route(spot.line.map(on), 1);
+    if (line > 0 && way.length > 1) drawWire(x, way, { color, power: line, width: 3.2 * unit, bare: Infinity, edge });
+    drawLanding(x, on(spot.at), { color, power: ring, ring: 1 - now.land, r: 5.4 * unit, bare: true });
   }
   return { draw, clear };
 }
