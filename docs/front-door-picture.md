@@ -5,7 +5,7 @@ The household at night, behind the front door's words (`front.css`, `index.html`
 | Where | File | Why its own picture |
 |---|---|---|
 | phone, under 700 px | `icons/front-door-tall.webp` | drawn again from a turned camera, so that the house and the Milky Way both fit a tall screen |
-| wider | `icons/front-door-wide.webp` | the picture he chose |
+| wider | `icons/front-door-wide.webp` | the picture he chose, taken one round further: far shore, treetops, rooms, reef, ripples |
 
 Rules: words and the first button win every contest with it; the house stays in view at phone width; the page's plain dark shows first; by day it is neither shown nor fetched. On this page it takes the place of the shared night layer the other apps get.
 
