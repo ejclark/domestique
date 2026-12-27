@@ -1,0 +1,8 @@
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:79
+    if (out.endsWith('.png')) {
+            ^
+
+TypeError: Cannot read properties of undefined (reading 'endsWith')
+    at file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:79:13
+
+Node.js v22.24.0
