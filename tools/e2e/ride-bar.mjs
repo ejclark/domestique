@@ -5,6 +5,8 @@
  * on. Then the same by key. On each view the ± opens the step's target with -2 and +2 above it. What only Android itself
  * does with a long press is tools/touch's job.
  */
+import { HOLD_MS } from '../../src/start-stop.js';
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 
@@ -88,11 +90,25 @@ export const rideBarScenario = {
     if (mobile) {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
       await press('start', 1100, await at('pause')); await is('riding paused', 'a hold on Finish that slid onto Resume');
-      const s = await at('start');
-      // a brush, sent without waiting for the page's word on each touch: on a slow machine that wait made it a real hold
-      const brush = [touch('touchStart', [s])]; await wait(50);
-      brush.push(touch('touchStart', [s, { x: s.x + 40, y: s.y }])); await wait(50);
-      brush.push(touch('touchEnd', [])); await Promise.all(brush); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
+      // a brush, sent without waiting for the page's word on each touch: on a slow machine that wait made it a real hold. The page
+      // keeps when Chrome says the finger came down and went up: one that was down as long as a hold is no brush, so it's done again
+      await p.evaluate(`(() => { const f = window.e2eFinger = {}; const b = document.getElementById('start');
+        b.addEventListener('pointerdown', (e) => { if (e.isPrimary) Object.assign(f, { down: e.timeStamp, up: null }); }, true);
+        b.addEventListener('pointerup', (e) => { if (e.isPrimary) f.up = e.timeStamp; }, true); })()`);
+      let s;
+      for (let go = 1; ; go++) {
+        s = await at('start');
+        const brush = [touch('touchStart', [s])]; await wait(50);
+        brush.push(touch('touchStart', [s, { x: s.x + 40, y: s.y }])); await wait(50);
+        brush.push(touch('touchEnd', [])); await Promise.all(brush); await wait(1100);
+        const lay = await p.evaluate(`Math.round(window.e2eFinger.up - window.e2eFinger.down)`); // never seen to lift: not a number, and judged
+        if ((await state()) === 'riding paused') break;
+        need(lay >= HOLD_MS - 100, `${await view()}: two fingers brushing Finish for ${lay} ms: ${await state()}, not riding paused`);
+        need(go < 4, `this machine was too slow to brush Finish: ${lay} ms, four times`);
+        await wait(1100);
+        await ride();
+        await press('pause', 60); await is('riding paused', 'a tap on Pause, to brush Finish again');
+      }
       await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped paused', 'a hold on Finish that rolled 20 px off');
     } else await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
     await p.waitFor(`document.body.dataset.riding === 'false'`, 'the ride to stop');
