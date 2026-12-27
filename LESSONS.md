@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short, mid-question, mute; a word saves a set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197]
+- Trace new state, ledgers to readers; saved = read back; rehearse whole, cut, mid-ask, mute; word saves set; keep the before [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 200]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -851,3 +851,6 @@ skins") and each time only "did they find the muscle?" was counted. Rule: a figu
 
 ## 199. Our checks drew his knee another way than his screen did (Dec 27, Eric's bent knee)
 Eric saw a hard ring and a deep notch behind the lifter's bent knee. His laptop's graphics card bends the skin itself; our pictures and films bend it in the page, and only the card's way turned the swelling twice, so every picture we judged was free of the ring. Rule: when a picture has two ways of being drawn, one check draws both and compares; judge the one he sees.
+
+## 200. A workout taken out gave back the wrong weight (Dec 27, before it shipped)
+Leaving a lift out put its weights back to the last workout's, and a weight set by hand since then was lost; the rows held only what each workout left, not what it found. Its test then sat two folders deep, where `npm test` doesn't look, and the count of tests gave that away. Rule: what can be taken back keeps what was there before it, and its test starts from a number set by hand.

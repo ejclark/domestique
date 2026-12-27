@@ -17,6 +17,7 @@ import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
 import { aboutLife, aboutLifting, elsewhere, gymTalk, meantFor, namesLifting, only, surelyLifting, yesNo } from './plain-talk.js';
+import { notCountedIn } from './not-counted.js';
 import { isPrivate } from './private.js';
 import { setMs } from './session.js';
 import { TO_WHOM } from './to-whom.js';
@@ -472,6 +473,7 @@ export const room = {
     if (risk && !(risk === 'stuck' && this.wonder && this.busy(t))) return { text, cmd: null }; // the plain words for it count at once, whoever is talking: stopping for a film costs a word, going on past pain costs more
     const maybe = risk ?? this.mayBeHurt(text);
     if (maybe) return this.askIfHurt(maybe, text, t, Boolean(mayBeDanger(text, { lifting })));
+    if (this.mode === 'wrap' && this.how?.not && notCountedIn(text) !== null) return { text, cmd: null }; // nobody says that to a friend
     const { to, cmd = null, line, unsure = false } = this.whoFor(text, t);
     if (!cmd && isPrivate(text) && !isFeedback(text) && this.turn?.kind !== 'feedback') return this.overheard(text, t), null; // whoever it was for: not asked about, kept or sent
     if (to === 'coach') {

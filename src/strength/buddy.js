@@ -40,6 +40,7 @@ import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
 import { ASK_LINE, hardIn } from './finish/hard.js';
+import { WORDS, notCountedIn } from './not-counted.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
@@ -1168,7 +1169,7 @@ export class Buddy {
     if (this.hurried) this.leftAt();
   }
 
-  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean}, open?: () => object|null, fix?: (i: number, reps: number) => boolean}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked */
+  /** The summary is on screen. @param {string} line the spoken wrap-up @param {{rate: (n: number) => {kept: boolean}, open?: () => object|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked */
   finished(line, how = null) {
     this.how = how;
     const all = [this.lastKept, line].filter(Boolean).join(' ');
@@ -1179,6 +1180,11 @@ export class Buddy {
 
   /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
+    const not = this.how?.not ? notCountedIn(text) : null;
+    if (not !== null) { // nobody asks for it
+      this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${W.WRAP_LINE}`));
+      return true;
+    }
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? 'Got it.' : 'It isn\'t saved, there is no room.');

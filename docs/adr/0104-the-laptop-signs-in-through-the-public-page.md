@@ -41,3 +41,13 @@ people in at the public address only, and the home online answers browsers from 
 - A second reader went over it before it was put up: no lift lost or doubled, six slips in the list and the next weights. Each has its test.
 - Out of a wrong account he has to be signed in to it. One taken off the invite list meanwhile can't be, and the laptop's lifts then stay with it.
 - Not tried: the real Google in that window. The stand-in can't show it.
+
+## Any lift, any time: "Don't count this workout" (Dec 27, 2026)
+Eric looks at the app by lifting in it, and those looks moved his weights. He asked for one button at the end, with a real workout as the default, and gave its words.
+- **One button on the finish page, no question.** Untouched, the workout counts. The same button stands where a workout the page closed on is reopened, and by
+  each of the last five under Your progress, both ways. Out loud: "don't count this workout", at the end only, never asked for.
+- **It is this leaving out, with a mark** (`notCounted`, `src/strength/not-counted.js`, where all its words are). Why isn't asked: a look at the app or a bad day, and nothing may read
+  a reason into it. The sets stay in the row. What was said stays in the report, marked, and up to five of those are kept beside the last three workouts.
+- **Weights go back to what they were, also ones set by hand.** Each row now keeps what every lift stood at before it (`was`); without it the last workout's weight came back.
+  It stays on the device.
+- **Online only the word that it is gone goes, as today.** Keeping such a lift online needs a kind of its own: an older page that met the whole row under `lift` would count it.

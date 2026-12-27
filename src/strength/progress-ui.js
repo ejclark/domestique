@@ -4,6 +4,7 @@
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
 import { progressView, progressRow, dayOf, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { anyNotCounted, drawLast } from './not-counted-ui.js';
 import { readBody, saveTape, tapeFault } from './body-log.js';
 import { sourceFor } from './sources.js';
 import { weightText } from './words.js';
@@ -92,12 +93,14 @@ const HOW = (from) => [
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
 ];
 
-/** @param {{store: import('./store.js').StrengthStore, rows: object|null, storage: Storage, canOpen: () => boolean}} o */
-export function wireProgress({ store, rows, storage, canOpen }) {
+/** @param {{store: import('./store.js').StrengthStore, rows: object|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}} o notCounted: a lift isn't to count, or is after all */
+export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   let turn = 0;
 
   /** The row on the start screen: there once a workout is saved. */
-  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; };
+  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; if (!line) onlyThose(); };
+  /** No workout that counts so far, but one that was left out: the way to count it after all is still there. */
+  const onlyThose = async () => { if (anyNotCounted(await rows?.all().catch(() => []) ?? []) && !store.sessions.length) { $('progress-row').hidden = false; $('progress-sub').textContent = 'None counted so far'; } };
 
   async function drawSheet() {
     const mine = ++turn;
@@ -113,6 +116,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     drawAnswer(v);
     drawWork(v);
     drawMore(v, light);
+    drawLast($('progress-last'), kept, async (id, on) => await notCounted(id, on) && (await drawSheet(), true));
     $('progress-why').replaceChildren(...HOW(v.from).map((t) => el('li', { textContent: t })));
     for (const part of ['arm', 'chest']) $(`tape-${part}-last`).textContent = v.tape[part] ? `Last: ${v.tape[part].last} in, ${dayWords(v.tape[part].to)}` : 'Your first one';
     drawSave();
@@ -179,7 +183,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
   function face(measure) {
     if (measuring() === measure) return;
     $('tape-form').hidden = !measure;
-    for (const id of ['progress-body', 'progress-work', 'tape-box', 'progress-lifts', 'progress-more', 'progress-how']) $(id).hidden = measure;
+    for (const id of ['progress-body', 'progress-work', 'tape-box', 'progress-lifts', 'progress-more', 'progress-last', 'progress-how']) $(id).hidden = measure;
     $('progress-title').textContent = measure ? 'Measure' : 'Your progress';
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {
