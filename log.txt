@@ -1,0 +1,4 @@
+FAIL  one frame for a whole workout: nothing changes places from set to set to the end  18327 ms  sets that differ don't fit on their tiles: [["Bodyweight squat"],{"x":742,"y":101.5,"r":1484,"b":700},860]; 1 did not load, first 404 http://127.0.0.1:38829/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":19299,"results":[{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":false,"ms":18327,"why":"sets that differ don't fit on their tiles: [[\"Bodyweight squat\"],{\"x\":742,\"y\":101.5,\"r\":1484,\"b\":700},860]; 1 did not load, first 404 http://127.0.0.1:38829/favicon.ico","errors":[]}]}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
