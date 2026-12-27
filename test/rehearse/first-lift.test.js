@@ -14,6 +14,8 @@ const of = (sets, saved, more = {}) => faults({ sets, saved, stuck: false, error
 
 test('a right record is clean, and each way of being wrong is seen', () => {
   assert.deepEqual(of([did()], [kept()]), []);
+  assert.deepEqual(of([did({ lift: 'Squat' })], [kept({ ex: 'bodyweight-squat', name: 'Bodyweight squat' })]), [], 'the screen says its short name, the record its full one');
+  assert.deepEqual(of([did({ lift: 'Squat' })], [kept({ ex: 'db-bench', name: 'Dumbbell bench press' })]), ['lost', 'kept'], 'and another lift is not it');
   assert.deepEqual(of([did({ did: 3 })], [kept()]), ['kept'], 'reps he did not do');
   assert.deepEqual(of([did({ lb: 15 })], [kept()]), ['kept'], 'a weight he did not hold');
   assert.deepEqual(of([did()], []), ['lost'], 'a set gone');

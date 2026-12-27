@@ -1,9 +1,12 @@
 /** What went wrong in a rehearsed workout, by arithmetic (first-lift.mjs): what was done against what was kept, and time with nothing to do. */
 
+import { shortName } from '../../src/strength/buddy-words.js';
+
 /** Worst first. kept: his record is wrong. lost: sets or the workout gone. began: a set ran without him. deaf: a word did nothing. hand: he had to walk over. wait: nothing to do and nobody says so. gap: a word fell between two sessions of the microphone, which Chrome does by itself. warm: a warm-up's count, which nothing is planned from. */
 /** down: weights over them and no word on how to get them down. arm: the side changes and nobody says so, or too soon. twice: a rest run out, and then another countdown. */
 export const RANK = ['lost', 'kept', 'down', 'arm', 'note', 'stuck', 'began', 'hand', 'deaf', 'twice', 'wait', 'page', 'gap', 'warm'];
 
+/** The screen may show a lift by its short name; what is saved has the full one. */
 const same = (a, b) => a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
 
 /** @param {{sets: object[], saved: object[]|null, stuck: boolean, errors: string[]}} r @param {object[]} log */
@@ -17,7 +20,7 @@ export function faults(r, log) {
     const kept = r.saved.filter((x) => x.kind !== 'skipped');
     const doneSets = r.sets.filter((x) => log.some((l) => l.who === 'LIFTER' && l.s >= startOf(x.k) && l.what.startsWith('last rep')));
     for (const x of doneSets) {
-      const i = kept.findIndex((y) => !y.seen && same(y.name, x.lift) && `${y.kind === 'warmup' ? 'warm-up' : 'set'} ${y.set}` === x.set);
+      const i = kept.findIndex((y) => !y.seen && (same(y.name, x.lift) || same(shortName(y), x.lift)) && `${y.kind === 'warmup' ? 'warm-up' : 'set'} ${y.set}` === x.set);
       if (i < 0) { add('lost', startOf(x.k), `${x.lift}, ${x.set}: ${x.did} done, and nothing kept`); continue; }
       const y = kept[i];
       y.seen = true;
