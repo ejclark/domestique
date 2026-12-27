@@ -1,0 +1,4 @@
+FAIL  paused, every view  57036 ms  overview: paused for 21.22 s, the sign says 0:15
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":59258,"results":[{"name":"paused, every view","device":"pixel6","ok":false,"ms":57036,"why":"overview: paused for 21.22 s, the sign says 0:15","errors":[]}]}
+(node:2448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
