@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "row|lift=row&lb=20&draws|0-9@15;squat|lift=split-squat&lb=20&draws|0-12@15;closer|lift=split-squat&lb=20&draws&views=side+closer@0|1.7,5.7;o-bodyweight-squat|lift=bodyweight-squat&lb=20&draws|0.2,2.2;o-curl|lift=curl&lb=20&draws|0.2,2.2;o-db-hip-thrust|lift=db-hip-thrust&lb=20&draws|0.2,2.2;o-rdl|lift=rdl&lb=20&draws|0.2,2.2;o-goblet-squat|lift=goblet-squat&lb=20&draws|0.2,2.2;o-cs-row|lift=cs-row&lb=20&draws|0.2,2.2;o-leg-curl|lift=leg-curl&lb=20&draws|0.2,2.2;o-leg-extension|lift=leg-extension&lb=20&draws|0.2,2.2;o-triceps|lift=triceps&lb=20&draws|0.2,2.2;o-close-press|lift=close-press&lb=20&draws|0.2,2.2;o-skull-crusher|lift=skull-crusher&lb=20&draws|0.2,2.2;o-face-pull|lift=face-pull&lb=20&draws|0.2,2.2;o-reverse-lunge|lift=reverse-lunge&lb=20&draws|0.2,2.2;o-hammer-curl|lift=hammer-curl&lb=20&draws|0.2,2.2"
+ ],
+ "code": 0,
+ "seconds": 211
+}
