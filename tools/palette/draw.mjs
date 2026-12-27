@@ -16,8 +16,8 @@ const HERE = fileURLToPath(new URL('../../', import.meta.url));
 const { looks } = JSON.parse(readFileSync(new URL('./looks.json', import.meta.url), 'utf8'));
 /** The eight lifts of the finish page. */
 const LIFTS = ['split-squat', 'row', 'db-bench', 'rdl', 'leg-extension', 'ez-curl', 'lateral-raise', 'band-pull-apart'];
-/** Which walk of the critic's camera passes each screen, and its name there. */
-const SCREENS = { 'later-sets': ['bench-lifting', 'side-lifting'], 'set-moments': ['moment-nearly'], 'later-rests': ['to-row-cue-1', 'to-row-cue-2', 'to-bench-cue-1', 'to-bench-cue-2', 'to-curl-cue-1'], 'recap-': [/^recap-(full|whole|all)[a-z-]*$/] };
+/** Seconds left in the rest before the row, and seconds into its set, at which a picture is taken: one of each is picked by eye. */
+const REST = [46, 41, 36, 30, 24], SET = [6, 13];
 
 /** The look as the page's own tokens. "Finished" and "press first" part here: today both are lime. @param {object} l */
 export const tokens = (l) => `
@@ -36,7 +36,7 @@ body { background: ${l.bg}; }
 .st-hard-row i { background: ${l.muted} !important; opacity: 0.7; }
 /* The stand-in for the finished mark: one stroke of the app's own brush, the same shape in every look, so only the color is judged */
 .done-pic::before { display: none; }
-.done-pic::after { left: 12%; right: auto; bottom: 5%; width: 46%; height: 9%; aspect-ratio: auto; background: ${l.finished}; -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
+.done-pic::after { left: 8%; right: auto; bottom: 1%; width: 52%; height: 8%; aspect-ratio: auto; background: ${l.finished}; -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 .st-lift #summary .done-word { display: inline; width: auto; height: auto; overflow: visible; font: inherit; color: inherit; background: none; -webkit-mask: none; mask: none; }
 body.st-lift #summary[data-scene="true"][data-whole="true"]:not([hidden]) > #sum-title { font-size: 44px; letter-spacing: -0.03em; }
 body.st-lift #summary[data-scene="true"][data-whole="true"]:not([hidden]) > #sum-title::after { display: block; height: 12px; max-width: 230px; background: ${l.finished}; }
@@ -75,6 +75,34 @@ export const key = (l) => `<!doctype html><meta charset="utf-8"><link rel="style
 </div>
 <div class="ride"><b>On a ride<br><small style="margin:0;color:var(--muted)">numbers made up</small></b><span style="color:var(--power)">212<small>watts</small></span><span style="color:var(--hr)">148<small>bpm</small></span><div class="zones">${[1, 2, 3, 4, 5, 6, 7].map((z) => `<i style="background:var(--z${z})"></i>`).join('')}</div></div>`;
 
+/** The rest before the row and the row itself, with the 3D lifter: the processor draws him here, so only while a picture is taken (as tools/critic/rest.mjs does). */
+async function lifting(copy, to, critic) {
+  const [{ open, hands, SIZES }, { laptop }, { Cdp, findChrome, launch }] = await Promise.all([critic('states.mjs'), critic('walk.mjs'), import(pathToFileURL(join(copy, 'tools/e2e/run.mjs')).href)]);
+  const site = await laptop(copy, { practice: false }), chrome = join(mkdtempSync(join(tmpdir(), 'chrome-')), 'chrome');
+  writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${findChrome()}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
+  const browser = await launch(chrome), took = [];
+  try {
+    const p = await open(await Cdp.open(browser.ws), site.url, { device: SIZES.tv, now: Date.UTC(2027, 0, 4, 15), path: 'strength.html?day=easy&lifter=3d-any' });
+    await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
+    const h = hands(p), live = `document.getElementById('live').dataset`, snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(to, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); took.push(name); };
+    await p.waitFor(`import('/src/strength/in3d.js').then((m) => m.state().ready)`, 'the 3D lifter', 90000);
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light'); await h.run(6);
+    const now = () => p.evaluate(`(() => { const c = /^(\\d+):(\\d\\d)$/.exec(document.getElementById('clock').textContent.trim()); return { screen: ${live}.screen, held: ${live}.held, count: ${live}.count, lift: document.getElementById('exercise').textContent, next: document.querySelector('.st-next-name')?.textContent ?? '', left: c ? +c[1] * 60 + +c[2] : null }; })()`);
+    for (let n = 0, rest = [...REST]; n < 900; n += 1) {
+      const v = await now();
+      if (v.screen === 'set' && /row/i.test(v.lift)) break;
+      if (v.screen === 'set') { await h.until(`${live}.count === 'finished' || ${live}.screen !== 'set'`, 100); await h.run(1); await h.say('done'); }
+      else if (v.held === 'true' || v.screen === 'ready') await h.say('ready');
+      else if (/row/i.test(v.next)) { if (v.left !== null && v.left <= rest[0]) await snap(`rest-${rest.shift()}`); await h.run(0.5); } else await h.run(3);
+    }
+    await h.until(`${live}.count === 'follow'`, 60);
+    for (const [i, s] of SET.entries()) { await h.run(s - (SET[i - 1] ?? 0)); await snap(`set-${s}`); }
+    return { took, state: await p.evaluate(`import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why }; })`), errors: p.errors };
+  } finally { await browser.stop(); site.close(); }
+}
+
 /** @param {{name: string, root: string, out: string, only?: string[]}} o */
 async function draw({ name, root, out, only }) {
   const l = looks[name], copy = join(mkdtempSync(join(tmpdir(), 'palette-')), 'site'), to = join(out, name);
@@ -88,20 +116,20 @@ async function draw({ name, root, out, only }) {
   swap('src/lifter3d/marks.js', /export const LIGHT = '#\w+'/, `export const LIGHT = '${l.work}'`);
   swap('src/lifter3d/marks.js', /good: '#\w+', bad: '#\w+'/, `good: '${l.finished}', bad: '${l.warn}'`);
   writeFileSync(join(copy, 'palette-key.html'), key(l).replace('href="theme.css">', 'href="theme.css"><link rel="stylesheet" href="palette-look.css">'));
-  const shots = mkdtempSync(join(tmpdir(), 'stills-'));
-  if (!only?.length || only.includes('recap-')) {
+  const shots = mkdtempSync(join(tmpdir(), 'stills-')), wants = (part) => !only?.length || only.includes(part), said = {};
+  const critic = (file) => import(pathToFileURL(join(copy, 'tools/critic', file)).href);
+  if (wants('lift')) said.lift = await lifting(copy, to, critic);
+  if (wants('finish')) {
     execFileSync(process.execPath, ['tools/lifter3d/stills.mjs', LIFTS.join(','), '--out', shots], { cwd: copy, stdio: 'inherit' });
     for (const f of readdirSync(shots)) copyFileSync(join(shots, f), join(copy, 'src/lifter3d/stills', f.replace('.png', '.webp'))); // a browser goes by what is in the file
+    const { states, WALKS } = await critic('states.mjs');
+    said.finish = await states({ root: copy, out: shots, sizes: ['tv'], walks: WALKS.filter((w) => w.name === 'recap-full') });
+    copyFileSync(join(shots, 'tv/recap-full.png'), join(to, 'finish.png'));
   }
-  const { states, WALKS } = await import(pathToFileURL(join(copy, 'tools/critic/states.mjs')).href);
-  const walks = WALKS.filter((w) => Object.keys(SCREENS).some((s) => w.name.startsWith(s) && (!only?.length || only.includes(s)))).map((w) => ({ ...w, path: `${w.path ?? 'strength.html'}${(w.path ?? '').includes('?') ? '&' : '?'}lifter=3d-any` }));
-  const made = await states({ root: copy, out: shots, sizes: ['tv'], walks });
-  const wanted = Object.values(SCREENS).flat(), got = readdirSync(join(shots, 'tv')).filter((f) => !/\.long\./.test(f));
-  for (const f of got) if (wanted.some((w) => (w instanceof RegExp ? w.test(f.replace('.png', '')) : `${w}.png` === f))) copyFileSync(join(shots, 'tv', f), join(to, f));
   const { shots: page } = await import('../look/shots.mjs');
   await page({ out: to, at: ['palette-key.html'], sizes: ['1920x1080'], root: copy });
   rmSync(shots, { recursive: true, force: true });
-  return { name, made, got };
+  return { name, said };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
