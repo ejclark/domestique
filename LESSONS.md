@@ -29,11 +29,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Know why a source leads [68, 89]
 ### Tests and checks
 - Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203]
-- Pin numbers, timing edges both sides, file formats field by field; odd timing [11, 13, 14]
+- Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -911,3 +911,7 @@ the same point after that is fixed or asked once, never repeated.
 ## 216. "Should I stop?" hid the pain (Dec 27, a fresh reader of the first big release)
 Made for a room with other people in it, the ear for pain learned what isn't the lifter's: a question, a "we", "my wife", "no more". On the phone, where every line is theirs, "my knee hurts, should I stop" then no longer
 stopped the set, as it did on the public site. Every test had a line with pain or one to ignore, never both in one, and a second reader broke the first repair. Rule: what learns to ignore keeps the older, plainer ear beside it, and what that one hears is asked about at least.
+
+## 217. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
+The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
+Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
