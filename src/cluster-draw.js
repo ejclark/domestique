@@ -207,7 +207,7 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
 
 /**
  * The number at a gauge's heart, one template for every gauge (Power, Heart rate, Dial). The digits stand dead centre,
- * alone in their text: a unit after them pushed the number aside, more for "bpm" than for "W" (Eric, Dec 22: the big 183
+ * alone in their text: a unit after them pushed the number aside, more for "bpm" than for "W" (Eric, Dec 22: the big number
  * "is off centered because it gets pushed by the label"). What it is, is a small heart or bolt in one fixed spot above;
  * the unit stays in the drawing's spoken label, in the line under the number and in the folded row.
  * @param {object} m its cluster @param {{cls?: string, y?: number}} [o] a size of its own, and the baseline that goes with it

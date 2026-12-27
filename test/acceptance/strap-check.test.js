@@ -1,5 +1,5 @@
 /**
- * On Eric's try, Dec 21, the strap said 60 with the watch at 85 and the coach believed it. The rider's question:
+ * Dec 21: a strap read far below the watch worn with it, and the coach believed it. The rider's question:
  * "should I really pick it up?"
  */
 import test from 'node:test';

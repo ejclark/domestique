@@ -1,5 +1,5 @@
 /**
- * Is the strap's number believable? Eric, Dec 21: his strap said about 60 while his watch said 85, mid-ride. The app
+ * Is the strap's number believable? Dec 21, mid-ride: a strap read far below the watch worn with it. The app
  * took any reading above zero as real, so it kept saying "Pick it up", and a heart rate near max would have read as
  * low. A reading far too low for the work being done is treated like a lost signal: the coach goes by power or feel
  * (spotlight.js lossLine) until the strap reads sense again. The reading itself stays in the ride log.
