@@ -111,7 +111,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
     const some = counts.ride + counts.lift;
     return `${standing('out', 'You’re not signed in', `<p><b>Nothing is being copied.</b> ${!some ? `This device has ${has}.` : was ? `This device has ${has}, and new ones stay only here.` : `${has} ${some === 1 ? 'is' : 'are'} only on this device: lose it, or clear the browser, and ${some === 1 ? 'it is' : 'they are'} gone.`}</p>`)}
       <h2>Sign in to copy them online</h2>
-      <p>They are copied now, and after each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
+      <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
       <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${GOES}</div>`;
   }
   if (at === 'sure') {
@@ -132,7 +132,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
     <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
-    <div class="dv-ends"><button data-do="out" type="button">Sign out on this phone</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
+    <div class="dv-ends"><button data-do="out" type="button">Sign out on this device</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
 }
 
 /**
