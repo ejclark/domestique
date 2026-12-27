@@ -45,7 +45,7 @@ index bc86f261..748e7f29 100644
  - **What the next lift works** (`worksSvg`): between two different lifts only, a small body, front and back, under the last set, with two words at most, in the figure's own muscle color (`--fig-work`). Not on a phone: no room there.
 diff --git a/lift-rest.css b/lift-rest.css
 new file mode 100644
-index 00000000..dafdb372
+index 00000000..fbb807eb
 --- /dev/null
 +++ b/lift-rest.css
 @@ -0,0 +1,81 @@
@@ -79,7 +79,7 @@ index 00000000..dafdb372
 +  .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
 +  #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
 +  #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
-+  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word) { display: none; }
++  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
 +
 +  /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
 +  #live#live[data-screen="rest"] .st-next { grid-area: next; display: grid; align-self: start; grid-template: 26px 64px 38px / max-content max-content minmax(0, 1fr); column-gap: 24px; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
@@ -107,8 +107,8 @@ index 00000000..dafdb372
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
 +  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
-+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::after { content: "\a0✓"; margin-right: -1.4em; } /* the mark takes no room, or the words would break elsewhere */
-+  #live#live[data-busy="true"] > .st-steps-3 { visibility: hidden; }
++  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: "✓"; } /* in the number's place: a mark after the words would break them elsewhere, and the steps would move */
++  .st-lift #live#live[data-busy="true"] > .st-steps-3 li { visibility: hidden; }
 +  /* A flat lesson's one line, and the one step before the first lift where he can't do them one by one */
 +  .st-lift #live#live[data-screen="rest"] > .st-steps-3:not([hidden], [data-list="true"]) { grid-area: said; align-self: start; margin: 44px 0 0; }
 +
@@ -175,7 +175,7 @@ index 7b486590..e29539cc 100644
    return { use, clock: (t) => show.clock.at(t).k, breath: (t) => show.clock.at(t).breath, beat: show.clock.beat, starts: lift.starts ?? 'top', weight: stage.words(lift.gear), rep: show.total, when: { start: 0, far }, solved, held: false, outline: (s, sec) => [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind === 'bell').flatMap((g) => ends(g, whereIs(g, s, at(sec).k)))], gear: (s, sec) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, at(sec).k)])), load: (t) => at(t).load, keep: () => [0, 0.5, 1].flatMap((k) => { const s = show.by(k); return [...edges(s, false), ...(lift.gear ?? []).filter((g) => g.kind !== 'wall').flatMap((g) => ends(g, whereIs(g, s, k)))]; }) };
  }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index fb6c20c6..2afc50f0 100644
+index fb6c20c6..3ed79eb9 100644
 --- a/src/lifter3d/live.js
 +++ b/src/lifter3d/live.js
 @@ -7,6 +7,7 @@
@@ -239,13 +239,14 @@ index fb6c20c6..2afc50f0 100644
    const turnTo = (ex, lb, fixed) => {
      if (on !== ex) { if (on) lifts[on].use(false); lifts[ex].use(true); }
      if (weight !== lb || small !== fixed) stage.set({ lb, bells: fixed ? 'fixed' : 'dial' }); // null: a lift with no weight, or one that keeps its own
-@@ -79,10 +98,11 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -79,10 +98,12 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
    const show = (want, { width, height, room }) => {
      const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
 -    const at = { width, height, room }, m = want.look, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : seat(on, 'set', at));
 -    const solved = l.solved(sec, m?.drift ?? 0); // last: working out a place solves other moments, and the weights go where the newest one has them
-+    const at = { width, height, room }, m = want.look, r = want.round ?? null, stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => seat(on, p === 'set' ? p : `r${p}`, at); if (r) readyFor(on, l, at);
++    const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
++       stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => seat(on, p === 'set' ? p : `r${p}`, at); if (r) readyFor(on, l, at);
 +    const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
 +    const solved = l.solved(sec, m?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
      stage.mark(stop?.sore && m.drift > 0.4 ? { sore: { at: SORE, show: clamp(m.drift * 1.5 - 0.4) } } : {});
@@ -254,7 +255,7 @@ index fb6c20c6..2afc50f0 100644
      draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
    };
    const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
-@@ -101,6 +121,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -101,6 +122,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
      if (new_ || on === null) turnTo(want.ex, lb, fixed); else fade = Math.min(1, fade + by / FADE.back);
      shown(fade); stage.mirrored(mirrored); was = want; frame = { width, height, room }; show(want, frame);
    };
@@ -270,7 +271,7 @@ index fb6c20c6..2afc50f0 100644
    /** The last picture once more. */
    const again = () => was && show(was, frame);
    /**
-@@ -117,5 +146,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -117,5 +147,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    const away = () => { on = null; draws(1, 1, null); was = null; fade = 1; for (const l of Object.values(lifts)) l.use(false); };
    /** The lesson for a lift, as a clock (tour.js). */
    const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
@@ -281,7 +282,7 @@ index fb6c20c6..2afc50f0 100644
  }
 diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
 new file mode 100644
-index 00000000..d3a92a5d
+index 00000000..3c01d310
 --- /dev/null
 +++ b/src/lifter3d/rounds.js
 @@ -0,0 +1,140 @@
@@ -332,7 +333,7 @@ index 00000000..d3a92a5d
 +const heel = (s) => { const a = j(s, 'R', 'ankle'); return add(add(a, mul(facingOf(s).ahead, -0.055)), [0, -0.045, sign('R') * 0.035]); };
 +const shoe = ({ good }) => { const a = j(good, 'R', 'ankle'), { ahead } = facingOf(good), on = (u) => { const p = add(a, mul(ahead, u)); return [p[0], 0.006, p[2] + sign('R') * 0.05]; }; return { guide: [], line: [[on(-0.1), on(0.22)]] }; };
 +/** The line his back keeps, on it, from his seat to his neck. */
-+const back = ({ good }) => { const { hips, neck } = good.joints, up = [0, 0.13, 0]; return { guide: [], line: [[add(neck, up), add(hips, up)]] }; };
++const back = ({ good }) => { const { hips, neck } = good.joints, up = [0, 0.13, 0]; return { guide: [], line: [[add(hips, up), add(neck, up)]] }; };
 +/** Level across both shoulders. */
 +const square = ({ good }) => ({ guide: [], line: [[j(good, 'R', 'shoulder'), j(good, 'L', 'shoulder')]] });
 +/** The way a joint goes from the start of the rep to where it is now. */
@@ -349,7 +350,7 @@ index 00000000..d3a92a5d
 +  { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
 +  { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
 +];
-+const CURL = { round: 14, up: 4 };
++const CURL = { round: 14, up: 4 }, ROW = { round: -66, up: 9 };
 +export const ROUNDS = {
 +  'db-bench': press(68),
 +  'incline-press': press(50),
@@ -359,9 +360,9 @@ index 00000000..d3a92a5d
 +    { say: 'Heels stay on the floor', view: { round: 150, up: 4 }, at: 0, move: 2.6, hold: 1.8, spot: heel, mark: shoe, grow: 'move' },
 +  ],
 +  row: [
-+    { say: 'Back flat as the bench', view: { round: 4, up: 6 }, at: 0, move: 0, hold: 4, spot: (s) => add(s.joints.neck, [0, 0.1, 0]), mark: back, grow: 'hold' },
-+    { say: 'Chest faces the floor', view: { round: -38, up: 9 }, at: 0, move: 0, hold: 3.8, spot: (s) => j(s, 'R', 'shoulder'), mark: square, grow: 'hold' },
-+    { say: 'Elbow to your back pocket', view: { round: -38, up: 9 }, at: 1, move: 2.1, hold: 2.4, home: 1.7, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'elbow'), grow: 'move' },
++    { say: 'Back flat as the bench', view: { round: 4, up: 6 }, at: 0, move: 0, hold: 4, spot: (s) => add(s.joints.hips, [0, 0.13, 0]), mark: back, grow: 'hold' },
++    { say: 'Chest faces the floor', view: ROW, at: 0, move: 0, hold: 3.8, spot: (s) => j(s, 'R', 'shoulder'), mark: square, grow: 'hold' },
++    { say: 'Elbow to your back pocket', view: ROW, at: 1, move: 2.1, hold: 2.4, home: 1.7, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'elbow'), grow: 'move' },
 +  ],
 +  curl: [
 +    { say: 'Arms hang straight down', view: CURL, at: 0, move: 0, hold: 4, spot: (s) => j(s, 'L', 'elbow'), mark: hangs, grow: 'hold' },
@@ -563,7 +564,7 @@ index 520ae51a..2a3ae5d4 100644
      svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
    };
 diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
-index 64d7b124..daf19aca 100644
+index 64d7b124..e8c3d624 100644
 --- a/src/strength/live-ui.js
 +++ b/src/strength/live-ui.js
 @@ -236,11 +236,14 @@ function named(name) {
@@ -670,6 +671,15 @@ index 64d7b124..daf19aca 100644
    if (theirs) return theirs;
    if (answer) return { say: answer, hint: '' };
    return { say: '', hint: voice && first && !soon ? `Say “${c}ready” to go now, or “${c}options”` : '' };
+@@ -411,7 +418,7 @@ export function drawKept(host, row, { first = '', hears = false, open = true, ne
+   const lift = row.ex && row.ex !== next ? shortName(row) : '';
+   host.disabled = !open;
+   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
+-  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
++  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
+ }
+ 
+ /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
 @@ -426,8 +433,11 @@ export function drawWorks(host, ex) {
    });
  }
@@ -1693,7 +1703,7 @@ index f1c0bedb..fc2c54c9 100644
    --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
 diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
 new file mode 100644
-index 00000000..9331917d
+index 00000000..087e3a97
 --- /dev/null
 +++ b/tools/critic/rest.mjs
 @@ -0,0 +1,58 @@
@@ -1740,7 +1750,7 @@ index 00000000..9331917d
 +  await h.run(14); await h.say('start light'); await h.run(6);
 +  if (!only || only.includes(-1)) for (const s of [0, 4, 4, 5, 5, 25]) { await h.run(s); await snap(`ready-${rows.length}`); }
 +  let rest = -1, was = '';
-+  for (let n = 0; n < 600; n += 1) {
++  for (let n = 0; n < 6000; n += 1) {
 +    const now = await p.evaluate(NOW);
 +    if (!['ready', 'set', 'rest'].includes(now.screen)) break;
 +    if (now.screen === 'rest') {
