@@ -1,0 +1,13 @@
+asked {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,156],"words":""}
+down {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,156],"words":""}
+buttons {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,156],"words":""}
+held {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,175],"words":"knee under hip"}
+front {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,175],"words":"knee under hip"}
+front-later {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,156],"words":""}
+second {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand","up":true,"box":[250,104,134,156],"words":""}
+gone {"screen":"set","count":"follow","reps":"5 / 8 reps first side × 10 lb each hand","up":false,"box":[0,0,0,0],"words":""}
+written down: [{"kind":"work","ex":"split-squat","name":"Split squat","load":"each","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":1798365007610,"by":"count","wait":1798364921410,"ready":1798364922910,"go":1798364925510}] 
+NOT the same set in 1 moments:
+written down: [{"kind":"work","ex":"bodyweight-squat","name":"Bodyweight squat","load":"body","set":1,"of":1,"reps":8,"weight":0,"rir":null,"t":1798364921410,"by":"count","go":1798364877910},{"kind":"work","ex":"split-squat","name":"Split squat","load":"each","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":1798365007610,"by":"count","wait":1798364921410,"ready":1798364922910,"go":1798364925510}] against [{"kind":"work","ex":"bodyweight-squat","name":"Bodyweight squat","load":"body","set":1,"of":1,"reps":8,"weight":0,"rir":null,"t":1798364921386,"by":"count","go":1798364877886},{"kind":"work","ex":"split-squat","name":"Split squat","load":"each","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":1798365007586,"by":"count","wait":1798364921386,"ready":1798364922886,"go":1798364925486}] | errors: [] | after it: {"screen":"rest","count":"","reps":""}
+(node:2615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

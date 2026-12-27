@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/peek-app.mjs",
+  "--tap",
+  "--size",
+  "412x915",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "seconds": 110
+}
