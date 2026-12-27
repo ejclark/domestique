@@ -85,7 +85,7 @@ const NOBODYS = 0.7;
 /** Asking what comes next, whoever else is talking: about 1 in 200 of others' lines scores this, and all it does is say the next set. */
 const ASKS_NEXT = 1.3;
 /** What a wrong guess costs little: said again, shown, or a little more rest. */
-const LIGHT = ['again', 'repeat', 'show', 'options', 'fixset', 'more-on-it', 'known', 'gotit', 'recount', 'countoff', 'slower', 'faster', 'chat', 'down', 'same', 'more', 'closer', 'further', 'pounds', 'reps'];
+const LIGHT = ['again', 'repeat', 'show', 'options', 'fixset', 'more-on-it', 'known', 'gotit', 'recount', 'countoff', 'slower', 'faster', 'chat', 'down', 'same', 'more', 'closer', 'further', 'pounds', 'reps', 'view'];
 
 /** Said to nobody in particular unless something was asked: never wondered about. */
 const SETTLED = ['yes', 'no', 'quiet', 'done', 'number'];
@@ -203,6 +203,7 @@ export const room = {
       const said = this.weigh(cmd, text, { t, busy, at });
       return said.to === 'other' && busy && !SETTLED.includes(cmd.type) && !this.tooSoon(cmd, text, t) && (at !== 'set' || cmd.type === 'again') && this.soundsLike('talk', text) ? { to: 'ask', cmd } : said;
     }
+    if (!busy && at !== 'set' && this.technique?.answer(text)) return coach(); // how a lift is done, and there is an answer
     const company = t - (this.otherAt ?? -Infinity) < COMPANY_MS;
     const question = ASKS.test(normal(text));
     const surely = !busy && surelyLifting(text) && !company;
