@@ -1,0 +1,4 @@
+FAIL  no buttons while the microphone works, and back at once when it dies  4056 ms  set, options: words in a set: Got options; on top of each other: Heels stay on the floor / wait; Heels stay on the floor / more time; covered: Heels stay on the floor; 2 did not load, first 404 http://127.0.0.1:33325/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":14214,"results":[{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":false,"ms":4056,"why":"set, options: words in a set: Got options; on top of each other: Heels stay on the floor / wait; Heels stay on the floor / more time; covered: Heels stay on the floor; 2 did not load, first 404 http://127.0.0.1:33325/favicon.ico","errors":[]}]}
+(node:2669) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
