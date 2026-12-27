@@ -3,7 +3,8 @@
  * "Show me again" in a running set (../../src/strength/peek-ui.js), in two tabs that run the same made-up workout to the same second: in one it is asked for, in the other
  * nothing is said. A picture at each moment, and proof that the count, the reps and the set that is written down are the same in both.
  * --busy: no pictures, and it is asked for, turned, sent back and tapped away over and over, until the set is over. Any word said while they change sides gives the
- *   coach's own line room, and the next side starts a moment later. So the other tab hears as many words then, about the big lifter. With --tap nothing is said in either.
+ *   coach's own line room, and the next side starts a moment later. So the other tab hears as many words then, about the big lifter,
+ *   and since no two words are equally long, only the set written down has to be the same there, its times to half a second. With --tap nothing is said in either, and every moment has to be.
  *   node tools/look/ask.mjs run tools/lifter3d/peek-app.mjs --out "{out}" [--lift split-squat] [--size 1512x860] [--tap] [--busy]
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -55,10 +56,11 @@ const apart = [], before = (await written(plain))?.length ?? 0; let ended = null
 for (let i = 0; i < 700 && !ended; i++) {
   const [name, act] = busy ? [null, i % 4 === 2 && !over.size && BUSY[((i - 2) / 4) % BUSY.length]] : (does[i] ?? []); if (act) await act();
   if (name) await p.run('window.noDrawing = false'); await Promise.all([mine.run(STEP), plain.run(STEP)]); const [a, b] = await Promise.all([mine.at(), plain.at()]);
-  if (JSON.stringify(a) !== JSON.stringify(b)) apart.push(`${(i * STEP) / 1000} s: ${JSON.stringify(a)} against ${JSON.stringify(b)}`);
+  if (!(busy && !tap) && JSON.stringify(a) !== JSON.stringify(b)) apart.push(`${(i * STEP) / 1000} s: ${JSON.stringify(a)} against ${JSON.stringify(b)}`);
   if (name) await shot(name); if (busy) ups += (await peek()).up; if (a.screen !== 'set' && b.screen !== 'set') ended = a; for (const [t, v] of [[mine, a], [plain, b]]) if (['finished', 'own'].includes(v.count) && v.screen === 'set') { over.add(t); await t.say('done'); }
 }
-const sets = await Promise.all([written(mine), written(plain)]); if (JSON.stringify(sets[0]) !== JSON.stringify(sets[1])) apart.push(`written down: ${JSON.stringify(sets[0])} against ${JSON.stringify(sets[1])}`);
+const near = (x, y) => x?.length === y?.length && x?.every((r, i) => JSON.stringify({ ...r, t: 0 }) === JSON.stringify({ ...y[i], t: 0 }) && Math.abs(r.t - y[i].t) <= (busy && !tap ? 500 : 0));
+const sets = await Promise.all([written(mine), written(plain)]); if (!near(...sets)) apart.push(`written down: ${JSON.stringify(sets[0])} against ${JSON.stringify(sets[1])}`);
 if (!ended) apart.push('the set never ended'); else if (!((sets[0]?.length ?? 0) > before)) apart.push('and no set was written down');
 console.log('written down:', JSON.stringify(sets[0]?.slice(before)), busy ? `| the small picture was up at ${ups} moments` : '');
 const errors = await p.run('JSON.stringify(rehearsal.errors)');
