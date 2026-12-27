@@ -4,10 +4,14 @@ export const oneSkinScenario = {
   name: 'one skin on the lifter, working or not, from every side',
   long: true, // each lift is drawn six times with no graphics card
   here: true, // the page is a tool's own, not on the live site
-  async run(p, base) {
-    await p.go(`${base}devices.html`); // any page of ours that draws no lifter itself: with no graphics card one drawing at a time is enough
-    await p.waitFor(`document.readyState === 'complete'`, 'a page', 60000);
-    const said = JSON.parse(await p.evaluate(`import('/tools/lifter3d/skin-page.js').then((m) => m.skins(${JSON.stringify(LIFTS)})).then(JSON.stringify)`));
+  async run(_, base) {
+    // a browser of its own: the walks' one has no way to draw in 3D (--disable-gpu), this one draws on the processor
+    const { open } = await import('../lifter3d/film.mjs');
+    const tab = await open(`${base}tools/lifter3d/swing.html?lift=curl&words=0`, 480, 480);
+    let said;
+    try {
+      said = JSON.parse(await tab.run(`import('/tools/lifter3d/skin-page.js').then((m) => m.skins(${JSON.stringify(LIFTS)})).then(JSON.stringify)`));
+    } finally { await tab.close(); }
     if (said.wrong.length) throw new Error(said.wrong.join('; '));
     return Object.fromEntries(said.lifts.map((l) => [l.id, l.lit.map((v) => Math.round(v)).join()]));
   },
