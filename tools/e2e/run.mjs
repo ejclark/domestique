@@ -33,6 +33,7 @@
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
+ *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
@@ -59,6 +60,7 @@ import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
+import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
@@ -983,6 +985,7 @@ export const SCENARIOS = [
   laptopScenario,
   looksScenario,
   liftsAcrossScenario,
+  returnScenario,
   bigScreenScenario,
   liftMotionScenario,
   oneSkinScenario,
