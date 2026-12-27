@@ -1,6 +1,7 @@
 /** Past workouts on the page itself: found from the start screen, the newest open, two taps to delete. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { byId, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { K } from '../../src/saved.js';
@@ -49,4 +50,14 @@ test('two taps delete what was said; the notes stay, and the report for the chat
   assert.equal(storage.get(K.buddyLog), undefined);
   $('past-close').click();
   assert.deepEqual([$('past-panel').hidden, $('pick').hidden], [true, false]);
+});
+
+test('no other sheet has a word to say about its parts: one that hid a name we took left the whole page empty', () => {
+  const names = (file) => new Set(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '').match(/\.st-[a-z-]+/g));
+  const ours = [...names('past.css')].filter((n) => n.startsWith('.st-paper'));
+  assert.ok(ours.length > 4);
+  const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
+  const others = [...html.matchAll(/href="([\w-]+\.css)/g)].map((m) => m[1]).filter((f) => f !== 'past.css');
+  assert.ok(others.length > 5);
+  for (const f of others) assert.deepEqual(ours.filter((n) => names(f).has(n)), [], f);
 });

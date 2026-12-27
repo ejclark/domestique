@@ -85,7 +85,7 @@ export const pastScenario = {
       await shot(q, 'past-there');
 
       p.doing = 'deleted on the other device, gone everywhere';
-      const DROP = `[...document.querySelectorAll('.st-past > button')].at(0)`;
+      const DROP = `[...document.querySelectorAll('.st-papers > button')].at(0)`;
       await q.evaluate(`${DROP}.click()`);
       check(/Tap again/.test(await q.evaluate(`${DROP}.textContent`)), 'one tap deletes it');
       await q.evaluate(`${DROP}.click()`);

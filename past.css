@@ -1,28 +1,28 @@
 /* Past workouts (src/strength/past-ui.js), in the lifting page's language: strength.css. Cyan marks what became of a note; the rest is quiet, it is for reading. */
 body.st-lift:has(#past-panel:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
-.st-lift .st-pasts { max-width: 760px; margin-inline: auto; }
-.st-past { border-top: 1px solid var(--rule); }
-.st-lift .st-past > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-items: baseline; min-height: 48px; padding: 12px 0; list-style: none; cursor: pointer; }
-.st-past > summary::-webkit-details-marker { display: none; }
-.st-past > summary::after { content: '›'; grid-row: 1; grid-column: 3; color: var(--muted); font: 700 20px/1 var(--font-num); transform: rotate(90deg); }
-.st-past[open] > summary::after { transform: rotate(-90deg); }
-.st-past > summary b { color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.02em; }
-.st-past > summary span { color: var(--text); font: 600 15px/1.3 var(--font-text); }
-.st-past > summary span:last-child { grid-column: 1 / -1; }
-.st-past > summary span:empty { display: none; }
-.st-lift .st-past h2 { margin: 14px 0 6px; font-size: 20px; }
-.st-lift .st-past h3 { margin: 14px 0 4px; color: var(--text); font: 700 15px/1.3 var(--font-num); }
-.st-past ul { list-style: none; margin: 0; padding: 0; }
-.st-past-did li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 6px 0; font: 500 16px/1.35 var(--font-text); color: var(--text); }
-.st-past-did b { color: var(--strong); font-weight: 700; }
-.st-past-talk > li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 0 8px; padding: 4px 0; font: 500 16px/1.4 var(--font-text); color: var(--text); }
-.st-past-at { color: var(--muted); font: 600 14px/1.6 var(--font-num); font-variant-numeric: tabular-nums; }
-.st-past-talk > li b { margin-right: 6px; color: var(--strong); }
-.st-past-talk > li[data-tone="me"] div > span { color: var(--strong); }
-.st-past-talk > li:is([data-tone="held"], [data-tone="act"]) div > span { color: var(--muted); }
-.st-past-talk > li[data-tone="mark"] div { padding-left: 10px; border-left: 4px solid var(--mark-cyan); }
-.st-past-talk > li[data-tone="mark"] div > :is(span, a) { color: var(--strong); font-weight: 700; }
-.st-past-talk summary { min-height: 40px; display: flex; align-items: center; }
-.st-past-talk p { margin: 0 0 8px; overflow-wrap: anywhere; }
-.st-lift .st-past > button { width: 100%; margin: 18px 0 14px; }
+.st-lift .st-paperlist { max-width: 760px; margin-inline: auto; }
+.st-papers { border-top: 1px solid var(--rule); }
+.st-lift .st-papers > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-items: baseline; min-height: 48px; padding: 12px 0; list-style: none; cursor: pointer; }
+.st-papers > summary::-webkit-details-marker { display: none; }
+.st-papers > summary::after { content: '›'; grid-row: 1; grid-column: 3; color: var(--muted); font: 700 20px/1 var(--font-num); transform: rotate(90deg); }
+.st-papers[open] > summary::after { transform: rotate(-90deg); }
+.st-papers > summary b { color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.02em; }
+.st-papers > summary span { color: var(--text); font: 600 15px/1.3 var(--font-text); }
+.st-papers > summary span:last-child { grid-column: 1 / -1; }
+.st-papers > summary span:empty { display: none; }
+.st-lift .st-papers h2 { margin: 14px 0 6px; font-size: 20px; }
+.st-lift .st-papers h3 { margin: 14px 0 4px; color: var(--text); font: 700 15px/1.3 var(--font-num); }
+.st-papers ul { list-style: none; margin: 0; padding: 0; }
+.st-papers-did li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 6px 0; font: 500 16px/1.35 var(--font-text); color: var(--text); }
+.st-papers-did b { color: var(--strong); font-weight: 700; }
+.st-papers-talk > li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 0 8px; padding: 4px 0; font: 500 16px/1.4 var(--font-text); color: var(--text); }
+.st-papers-at { color: var(--muted); font: 600 14px/1.6 var(--font-num); font-variant-numeric: tabular-nums; }
+.st-papers-talk > li b { margin-right: 6px; color: var(--strong); }
+.st-papers-talk > li[data-tone="me"] div > span { color: var(--strong); }
+.st-papers-talk > li:is([data-tone="held"], [data-tone="act"]) div > span { color: var(--muted); }
+.st-papers-talk > li[data-tone="mark"] div { padding-left: 10px; border-left: 4px solid var(--mark-cyan); }
+.st-papers-talk > li[data-tone="mark"] div > :is(span, a) { color: var(--strong); font-weight: 700; }
+.st-papers-talk summary { min-height: 40px; display: flex; align-items: center; }
+.st-papers-talk p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.st-lift .st-papers > button { width: 100%; margin: 18px 0 14px; }
 #past-list > button { width: 100%; }

@@ -14,11 +14,11 @@ const FIRST = 20;
 const line = (x) => {
   const words = x.words?.length ? el('details', {}, el('summary', { textContent: 'What you said' }), el('p', { textContent: x.words.join(' ') })) : null;
   const what = x.issue ? el('a', { href: `https://github.com/${REPO}/issues/${x.issue}`, target: '_blank', rel: 'noopener', textContent: `${x.text}: issue ${x.issue} ›` }) : el('span', { textContent: x.text });
-  const li = el('li', {}, el('span', { className: 'st-past-at', textContent: x.at }), el('div', {}, x.who ? el('b', { textContent: x.who }) : null, what, words));
+  const li = el('li', {}, el('span', { className: 'st-papers-at', textContent: x.at }), el('div', {}, x.who ? el('b', { textContent: x.who }) : null, what, words));
   li.dataset.tone = x.tone;
   return li;
 };
-const list = (items) => el('ul', { className: 'st-past-did' }, ...items.map((d) => el('li', {}, el('b', { textContent: d.name }), el('span', { textContent: d.text }))));
+const list = (items) => el('ul', { className: 'st-papers-did' }, ...items.map((d) => el('li', {}, el('b', { textContent: d.name }), el('span', { textContent: d.text }))));
 
 /** One workout, opened. @param {ReturnType<typeof pastView>} v @param {() => Promise<void>} wipe */
 function papers(v, wipe) {
@@ -32,7 +32,7 @@ function papers(v, wipe) {
     el('h2', { textContent: 'Notes' }), v.did.length ? list(v.did) : el('p', { className: 'st-sub', textContent: 'No sets were kept for this one.' }),
     ...(v.up.length ? [el('h3', { textContent: 'Heavier next time' }), list(v.up)] : []),
     el('h2', { textContent: 'What was said' }), el('p', { className: 'st-sub', textContent: v.said }),
-    ...v.talk.flatMap((g) => [el('h3', { textContent: g.head }), el('ul', { className: 'st-past-talk' }, ...g.items.map(line))]), drop,
+    ...v.talk.flatMap((g) => [el('h3', { textContent: g.head }), el('ul', { className: 'st-papers-talk' }, ...g.items.map(line))]), drop,
   ].filter(Boolean);
 }
 
@@ -48,7 +48,7 @@ export function wirePast({ rows, forget, any }) {
 
   function item(row, open) {
     const v = pastView(row);
-    const box = el('details', { className: 'st-past' }, el('summary', {}, el('b', { textContent: v.title }), el('span', { textContent: v.day }), el('span', { textContent: [v.sub, v.ideas].filter(Boolean).join(' · ') })));
+    const box = el('details', { className: 'st-papers' }, el('summary', {}, el('b', { textContent: v.title }), el('span', { textContent: v.day }), el('span', { textContent: [v.sub, v.ideas].filter(Boolean).join(' · ') })));
     let drawn = false;
     const fill = () => {
       if (box.open) reading = row.id;

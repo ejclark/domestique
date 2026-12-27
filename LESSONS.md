@@ -40,7 +40,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
-- Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
+- Scope zone selectors; grep a class before taking it; display beats hidden [7, 43, 103, 189]
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
@@ -804,3 +804,7 @@ Again on Dec 27: a reader given only the question and its undo found six more in
 ## 188. The list that stops a set was going to guard what goes online (Dec 27, a workout's transcript)
 The plan sent every line online but those that sound like pain, with the check that stops a set. A fresh critic ran it: 3 of 30 made-up health lines caught, the coach's own answer named the joint two sets later, and the gap itself
 told. Rule: what may leave the device is a list of what is known to be safe, tested by reading every value that goes; a list of what to leave out fails silently.
+
+## 189. Every test passed and the page was empty (Dec 27, past workouts)
+The new page named its parts `.st-past`; `strength.css` had long hidden a tag of that name. The page test read the parts, not the styles, and passed; the first walk in a real browser only said "timed out".
+Rule: grep a class name in every sheet before you take it (a test holds it for `past.css`), and let a browser check that waits in vain say what stood on the page.
