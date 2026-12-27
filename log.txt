@@ -1,0 +1,4 @@
+FAIL  one skin on the lifter, working or not, from every side  280024 ms  no end after 280 s
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":294296,"results":[{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":false,"ms":280024,"why":"no end after 280 s","errors":[]}]}
+(node:2445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
