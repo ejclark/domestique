@@ -1,0 +1,449 @@
+{
+ "rows": [
+  {
+   "name": "00-squat-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Squat",
+   "bar": "--left: 91.1%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Squat",
+   "bar": "--left: 77.8%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-30",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Squat",
+   "bar": "--left: 66.7%; --part: 71.9%",
+   "lit": "Knees over your toes",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor"
+   ],
+   "foot": "Knees over your toes",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-25",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:25",
+   "left": 25,
+   "next": "Squat",
+   "bar": "--left: 55.6%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "00-squat-18",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:18",
+   "left": 18,
+   "next": "Squat",
+   "bar": "--left: 40.0%; --part: 71.9%",
+   "lit": "",
+   "steps": [
+    "Thighs level with the floor",
+    "Knees over your toes",
+    "Heels stay on the floor"
+   ],
+   "foot": "",
+   "kept": "Last set13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Bench press",
+   "bar": "--left: 51.1%; --part: 54.1%",
+   "lit": "Shoulders back and down",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulders back and down",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 45.6%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Bench press",
+   "bar": "--left: 38.9%; --part: 54.1%",
+   "lit": "Finish over your shoulders",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Finish over your shoulders",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-30",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Bench press",
+   "bar": "--left: 33.3%; --part: 54.1%",
+   "lit": "Shoulders back and down",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Shoulders back and down",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-25",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:25",
+   "left": 25,
+   "next": "Bench press",
+   "bar": "--left: 27.8%; --part: 54.1%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "02-bench-press-18",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:18",
+   "left": 18,
+   "next": "Bench press",
+   "bar": "--left: 20.0%; --part: 54.1%",
+   "lit": "Finish over your shoulders",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Finish over your shoulders",
+   "kept": "Last setSquat13 repsFix: “I got 8”"
+  },
+  {
+   "name": "09-incline-press-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Incline press",
+   "bar": "--left: 51.1%; --part: 41.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "09-incline-press-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Incline press",
+   "bar": "--left: 45.6%; --part: 41.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "09-incline-press-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Incline press",
+   "bar": "--left: 38.9%; --part: 41.5%",
+   "lit": "Elbows halfway out",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Elbows halfway out",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "09-incline-press-30",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Incline press",
+   "bar": "--left: 33.3%; --part: 41.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "09-incline-press-25",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:25",
+   "left": 25,
+   "next": "Incline press",
+   "bar": "--left: 27.8%; --part: 41.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "09-incline-press-18",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:18",
+   "left": 18,
+   "next": "Incline press",
+   "bar": "--left: 20.0%; --part: 41.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down",
+    "Elbows halfway out",
+    "Finish over your shoulders"
+   ],
+   "foot": "",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "12-curl-46",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:46",
+   "left": 46,
+   "next": "Curl",
+   "bar": "--left: 51.1%; --part: 36.6%",
+   "lit": "",
+   "steps": [
+    "Arms hang straight down",
+    "Only your forearms move",
+    "Stop near your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set13 reps · 8 lb"
+  },
+  {
+   "name": "12-curl-41",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Curl",
+   "bar": "--left: 45.6%; --part: 36.6%",
+   "lit": "",
+   "steps": [
+    "Arms hang straight down",
+    "Only your forearms move",
+    "Stop near your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set13 reps · 8 lb"
+  },
+  {
+   "name": "12-curl-35",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:35",
+   "left": 35,
+   "next": "Curl",
+   "bar": "--left: 38.9%; --part: 36.6%",
+   "lit": "",
+   "steps": [
+    "Arms hang straight down",
+    "Only your forearms move",
+    "Stop near your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set13 reps · 8 lb"
+  },
+  {
+   "name": "12-curl-30",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:30",
+   "left": 30,
+   "next": "Curl",
+   "bar": "--left: 33.3%; --part: 36.6%",
+   "lit": "Only your forearms move",
+   "steps": [
+    "Arms hang straight down",
+    "Only your forearms move",
+    "Stop near your shoulders"
+   ],
+   "foot": "Only your forearms move",
+   "kept": "Last set13 reps · 8 lbFix: “I got 8”"
+  },
+  {
+   "name": "12-curl-25",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:25",
+   "left": 25,
+   "next": "Curl",
+   "bar": "--left: 27.8%; --part: 36.6%",
+   "lit": "",
+   "steps": [
+    "Arms hang straight down",
+    "Only your forearms move",
+    "Stop near your shoulders"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set13 reps · 8 lb"
+  },
+  {
+   "name": "12-curl-18",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:18",
+   "left": 18,
+   "next": "Curl",
+   "bar": "--left: 20.0%; --part: 36.6%",
+   "lit": "",
+   "steps": [
+    "Arms hang straight down",
+    "Only your forearms move",
+    "Stop near your shoulders"
+   ],
+   "foot": "",
+   "kept": "Last set13 reps · 8 lbFix: “I got 8”"
+  }
+ ],
+ "times": [],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
