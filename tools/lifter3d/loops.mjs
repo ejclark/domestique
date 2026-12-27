@@ -64,9 +64,10 @@ const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'err
 async function join_(from) {
   const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), keys = readdirSync(from).filter((k) => FILMS[k]), shows = await nameOf(keys), all = { ...LOOPS }; mkdirSync(DIR, { recursive: true });
   for (const key of keys) {
+    // both ends of the film are kept near the picture itself (zones), or the grain of the dark room would blink once a round
     const f = FILMS[key], { sec } = roundOf(f.lift), n = sec * FPS, dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), seam = apart(pic(n), pic(0)), step = apart(pic(1), pic(0)), most = apart(pic(n / 4 + 1), pic(n / 4));
     console.log(`${key}: seam ${seam}, a step at rest ${step}, a step on the move ${most}`); if (seam > Math.max(step * 2, 0.15)) throw new Error(`${key}: the round doesn't close`);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '19', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(DIR, `${key}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]); // out of the film itself: the same colors, so nothing changes as it begins
     all[key] = { sec, says: f.says, words: wordsOf(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')).slice(0, n)), shows: shows[key] };
   }

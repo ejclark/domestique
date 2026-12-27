@@ -18,11 +18,16 @@ identical spots", and predictable: who missed something watches a few seconds mo
 ## Why a film
 Measured by `tools/lifter3d/loop-check.mjs` (a slow phone on a slow line, in a browser without a graphics card):
 
-MEASURED
+| | He moves after | Over the line |
+|---|---|---|
+| The film (its still stands there after 0.9 s) | 3.8 s | 0.6 MB |
+| The live 3D lifter | 15.1 s | 1.9 MB |
+
+At the join a player waited at most 67 ms, while he stands still. Eight films at once, which no page does, still showed 28 pictures a second.
 
 The live lifter also needs the graphics card to itself, so a page can have one of him, not eight. A film shows the lift at one weight, from one side; both are fine for "which lift is it, and how does it go".
 
 ## Consequences
-- About 0.6 MB a film, fetched only when it plays and kept for a gym without signal. All 48 lifts would be some 30 MB in the repo; film a lift when a page needs it.
+- About 0.8 MB a film, fetched only when it plays and kept for a gym without signal. All 48 lifts would be some 40 MB in the repo; film a lift when a page needs it.
 - A new pose, view, chalk line or look of the lifter means filming again; a test names the films that no longer show what he does (a new face or skin isn't in that name yet).
 - Not in the parts gallery yet: its pieces draw from made-up numbers, and this one has none.
