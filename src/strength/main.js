@@ -35,6 +35,7 @@ import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
 import { lightNow, turnView, dragView, zoomView, viewNow, canTurn } from './in3d.js';
 import { drawsNow, wireLook } from './look-round.js';
+import { Asker } from './ask-lift.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
@@ -89,6 +90,8 @@ import { CATALOG } from '../part-catalog.js';
 import { setupUpdateNote } from '../update-note.js';
 import { phone, records } from '../saved.js';
 
+/** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
+const asker = new Asker();
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
   const n = Object.assign(document.createElement(tag), props);
@@ -187,6 +190,7 @@ function drawPick() {
   drawDay();
   drawStrip(vm.strip);
   drawNote();
+  asker.prepare(vm.workout.items.map((it) => it.ex));
   prepare3d(vm.workout.items.map((it) => it.ex)); // the 3D lifter, when he is switched on: ready before the workout, or not at all
   drawWeek(vm.weekScreen, (id) => { store.setPrefs({ pick: id }); drawPick(); weekSheet.close({ up: true }); });
   $('gear-row').hidden = !vm.gear.first;
@@ -783,6 +787,7 @@ function begin(demo, picked = null, open = null) {
       if (!hurt.open) startAlone(go);
     }
   }
+  asker.prepare(run.session.steps.map((x) => x.ex));
   prepare3d(run.session.steps.map((x) => x.ex));
   isHere(!demo);
   readPast(run);
@@ -902,6 +907,7 @@ function swapDo() {
 
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
+  technique: { asks: (text) => asker.asks(text), answer: (text) => { const s = run?.session; return s ? asker.answer(text, [s.phase === 'rest' ? s.next?.ex : s.step?.ex, s.step?.ex].filter(Boolean))?.say ?? null : null; } },
   count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, counting,
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
   guide: (step, setUp) => (setUp ? null : sayFor(step)),

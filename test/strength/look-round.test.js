@@ -36,3 +36,13 @@ test('a tap is not a drag; a drag turns him, two fingers bring him nearer, and i
     there = false; look.draw({ buttons: true, hears: true }); assert.ok(box.hidden && line.hidden, 'no 3D: nothing to turn'); fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 90, clientY: 0 }); assert.equal(did.length, 0);
   } finally { globalThis.document = was; }
 });
+for (const room of [false, true]) test(`said with hands full${room ? ', on the laptop across the room' : ''}: the camera hears it in a set and in a rest, and the set and the clock do not`, async () => {
+  const { gym } = await import('./buddy-gym.js'), asked = []; let turned = false;
+  const g = gym({ key: null, room, teach: (w) => { if (!w.startsWith('view:')) return false; if (w === 'view:back') { const was = turned; turned = false; if (was) asked.push(w); return was; } turned = true; asked.push(w); return true; } });
+  await g.say("I'm ready"); await g.wait(20); const set = g.session.i, before = g.session.log.length;
+  await g.say('side view'); await g.wait(2); await g.say('zoom in'); await g.wait(2); await g.say('go back'); await g.wait(2);
+  assert.deepEqual(asked.splice(0), ['view:side', 'view:closer', 'view:back']); assert.deepEqual([g.session.phase, g.session.i, g.session.log.length], ['set', set, before]);
+  await g.wait(40); await g.say('done'); await g.wait(12); assert.equal(g.session.phase, 'rest'); const log = g.session.log.length, said = g.spoken.length;
+  await g.say('show me from the front'); await g.wait(2); assert.deepEqual(asked.splice(0), ['view:front']); await g.say('go back'); await g.wait(1); assert.deepEqual([asked.pop(), g.session.phase, g.session.log.length], ['view:back', 'rest', log], 'his set is not taken back'); assert.ok(g.spoken.length - said <= 1, 'the picture is the answer');
+  await g.say('go back'); await g.wait(1); assert.equal(g.session.phase, 'set', 'nothing turned: it means the set, as before');
+});

@@ -203,6 +203,7 @@ export const room = {
       const said = this.weigh(cmd, text, { t, busy, at });
       return said.to === 'other' && busy && !SETTLED.includes(cmd.type) && !this.tooSoon(cmd, text, t) && (at !== 'set' || cmd.type === 'again') && this.soundsLike('talk', text) ? { to: 'ask', cmd } : said;
     }
+    if (!busy && at !== 'set' && this.technique?.answer(text)) return coach(); // how a lift is done, and there is an answer
     const company = t - (this.otherAt ?? -Infinity) < COMPANY_MS;
     const question = ASKS.test(normal(text));
     const surely = !busy && surelyLifting(text) && !company;
