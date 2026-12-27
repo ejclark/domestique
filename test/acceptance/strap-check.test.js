@@ -8,9 +8,9 @@ import { StrapCheck } from '../../src/strap-check.js';
 import { SensorWatch } from '../../src/sensors.js';
 import { lossLine, fallbackTarget, watchItems } from '../../src/spotlight.js';
 
-const ERIC = { ftp: 174, maxHr: 190 };
+const RIDER = { ftp: 174, maxHr: 190 };
 /** Ride seconds from..to at these numbers; the first second doubted, or null. */
-function ride(c, from, to, watts, hr, who = ERIC) {
+function ride(c, from, to, watts, hr, who = RIDER) {
   let first = null;
   for (let s = from; s < to; s++) if (c.push({ now: s * 1000, watts, hr, ...who }) && first === null) first = s;
   return first;

@@ -7,6 +7,7 @@
  *   live.draw({ ex, lb, sec, tempo } | { ex, lb, k, back }, { width, height, room, by, mirrored })
  *     sec: seconds into the rep at the app's own tempo { down, up, hold }; or k: how far the rep is, 0..1, and back: true on the way home
  *     room: what to leave free beside him, shares of the picture [left, right, bottom, top]; by: ms since the last picture
+ *       and, for a lift that only his arms do, the height in the room under which he may be cut off, metres
  *     round: a moment of the lift's slow rounds (rounds.js at()), in place of look: { cam: [from, to], go, step, share, blades }
  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
  */
@@ -44,6 +45,8 @@ export function secondAt(k, back, clock, own) {
 
 /** Points along his arms, legs, trunk and head, and the weights in his hands. */
 const limbsOf = ({ joints: j, grip }) => [[j.crown, j.neck], ...[[0.13, 0], [0, 0.13]].map(([x, y]) => [j.head.map((v, i) => v - [x, y, 0][i]), j.head.map((v, i) => v + [x, y, 0][i])]), [j.neck, j.hips], ...['L', 'R'].flatMap((d) => { const { shoulder, elbow, wrist, hip, knee, ankle } = j[d], g = grip[d]; return [[shoulder, elbow], [elbow, wrist], [shoulder, hip], [hip, knee], [knee, ankle], [ankle, [ankle[0] - 0.18, ankle[1] - 0.06, ankle[2]]], [g.at.map((v, i) => v - 0.18 * g.axis[i]), g.at.map((v, i) => v + 0.18 * g.axis[i])]]; })].flatMap(([a, b]) => along(a, b));
+/** The points that have to be in the picture where he may be cut off at a height. */
+const inPicture = (all, from = 0) => (from ? all.filter((p) => p[1] >= from) : all);
 /** The points no farther along the floor than an arm's reach past him. */
 const near = (all, s) => { const x = [s.joints.crown, s.joints.L.ankle, s.joints.L.knee, s.joints.hips].map((p) => p[0]), [lo, hi] = [Math.min(...x) - 0.1, Math.max(...x) + 0.1]; return all.filter((p) => p[0] >= lo && p[0] <= hi); };
 /**
@@ -69,7 +72,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const seat = (id, place, { width: w, height: h, room }) => {
     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
     const tour = TOURS[id], step = place[0] === 'r' ? partsOf(id)[+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
-    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? pointsOf(l, step, id) : stop ? pointsAt(l, stop) : l.keep(), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
+    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
   };
   /** The lift's second at an end of its rep. */
   const endOf = (l, k) => (k ? l.own[0] : 0);
@@ -98,7 +101,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
   const show = (want, { width, height, room }) => {
     const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
-    const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
+    const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them

@@ -56,6 +56,8 @@ function steps(ex, from, to) {
 const freshOf = (storage, now) => readBody(storage).hurt.findLast((h) => now - h.at < FRESH_MS && h.at <= now) ?? null;
 /** The parts that hurt today, for a workout picked up again. */
 export const soreNow = (storage, now) => Object.keys(freshOf(storage, now)?.where ?? {});
+/** A lift that comes into the day later, with what hurts today taken into account; null when it isn't for today. */
+export const fitLift = (storage, item, kit, now) => dayWith({ items: [item] }, freshOf(storage, now)?.where ?? {}, kit).workout.items[0] ?? null;
 
 export class HurtAsk {
   /**

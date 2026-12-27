@@ -30,7 +30,7 @@ export const HR_BY_THRESHOLD = [0.68, 0.84, 0.95, 1.06];
 
 /**
  * Anchor heart-rate zones on threshold heart rate when the rider knows it
- * (Eric, Dec 19: 173 bpm held for 90 minutes read as "near your max" on the
+ * (Dec 19: a long ride held at threshold read as "near your max" on the
  * %-of-max zones). The zones stay fractions of max heart rate, so every view
  * that draws them keeps working; only their edges move. With no threshold,
  * the %-of-max zones come back.

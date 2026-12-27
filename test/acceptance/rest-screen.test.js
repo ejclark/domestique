@@ -87,7 +87,7 @@ test('Q: "Do I have to answer that?" No: a set nobody speaks about is taken as p
   assert.equal(text('options'), 'Done', 'what is put right is kept: nothing to throw away');
   await say('done');
   assert.deepEqual([$('ask').hidden, $('set-was').hidden, text('options')], [true, false, 'Options'], 'and the button can be said');
-  assert.match(text('set-was'), /^Last setSquat13 reps/, 'the bench press comes next, so it says whose numbers these are');
+  assert.match(text('set-was'), /^Last setSquat\d+\? reps/, 'the bench press comes next, so it says whose numbers these are; it was over in half its time and nobody said how many');
   await say('fix last set');
 });
 
@@ -115,7 +115,7 @@ test('Q: "Did it freeze?" While it waits for them there is no number, one thing 
 });
 
 test('a clock that stands still never shows a number, whatever it stands still for', () => {
-  for (const v of [{ paused: true }, { waiting: true, gate: true }, { waiting: true, gate: true, named: true }, { waiting: true, gate: false }]) assert.match(heldWord(v), /^\D+$/);
+  for (const v of [{ paused: true }, { waiting: true, gate: true }, { waiting: true, gate: false }]) assert.match(heldWord(v), /^\D+$/);
   assert.equal(heldWord({ waiting: false, gate: true }), '');
   assert.equal(waitLine({ gate: true, waiting: true }), '', 'the clock\'s place says it');
 });

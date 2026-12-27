@@ -246,8 +246,9 @@ export function ezEndSmall(at, { faint = false, r = 11, clip = false } = {}) {
 
 /**
  * The goblet grip seen from the front (top-left at x, y; 70 x 80): a
- * dumbbell standing on end, its top plate resting in two cupped palms
- * (a diamond of thumbs and fingers under the plate), the forearms below.
+ * dumbbell standing on end, half of each palm under its top plate from the
+ * sides, the thumbs up its edges, the handle free: only one hand would fit on
+ * it. The forearms come up from below.
  */
 export function cupInset(x, y) {
   const cx = x + 35;
@@ -258,9 +259,9 @@ export function cupInset(x, y) {
   P.push({ k: 'line', pts: [[cx, y + 34], [cx, y + 54]], w: 4, c: 'kit' });
   P.push({ k: 'rect', x: cx - 13, y: y + 54, w: 26, h: 9, rx: 3, c: 'panel', stroke: 'far', sw: KIT_W - 0.6 });
   P.push({ k: 'rect', x: cx - 19, y: y + 19, w: 38, h: 15, rx: 3, c: 'panel', stroke: 'kit', sw: KIT_W });
-  // forearms coming up from below, palms cupped under the top plate, thumbs around the handle
-  for (const s of [-1, 1]) P.push(cap([cx + s * 22, y + 64], [cx + s * 12, y + 42], 8, 'body'), cap([cx + s * 15, y + 38], [cx + s * 4, y + 37], 8, 'body')); // forearms end above the label
-  P.push({ k: 'text', at: [cx, y + 76], s: 'cup the top', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
+  // forearms coming up from below, half of each palm under the plate, a thumb up each side of it; nothing reaches the handle
+  for (const s of [-1, 1]) P.push(cap([cx + s * 24, y + 64], [cx + s * 22, y + 42], 8, 'body'), cap([cx + s * 24, y + 38], [cx + s * 14, y + 38], 7, 'body'), cap([cx + s * 24, y + 38], [cx + s * 23, y + 27], 5, 'body')); // forearms end above the label
+  P.push({ k: 'text', at: [cx, y + 76], s: 'half under it', size: 8, c: 'cyan', anchor: 'middle', weight: 800 });
   return P;
 }
 

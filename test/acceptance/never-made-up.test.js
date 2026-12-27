@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 
 test('Q: "I said done just as the rest ran out. Did it save a set I never did?" No: it says the set has only begun', async () => {
-  const g = gym({ named: true });
+  const g = gym({ room: true });
   await g.say('coach ready');
   await g.wait(40);
   await g.say('coach done');
@@ -22,7 +22,7 @@ test('Q: "I said done just as the rest ran out. Did it save a set I never did?" 
 });
 
 test('Q: "I told it what I usually lift, then its line dropped. Is it still there?" It answers, both times', async () => {
-  const g = gym({ named: true, reply: () => ({ error: 'signin', why: 'Claude is signed out.' }), check: (session) => ({ session, asks: true, onUsual() {} }) });
+  const g = gym({ room: true, reply: () => ({ error: 'signin', why: 'Claude is signed out.' }), check: (session) => ({ session, asks: true, onUsual() {} }) });
   g.b.checking = true;
   await g.say('coach I usually bench 30');
   await g.wait(12);
@@ -35,7 +35,7 @@ test('Q: "I told it what I usually lift, then its line dropped. Is it still ther
 });
 
 test('Q: "I called ready early, then said done over its Go. Did it save that?" It asks first; done again, and it does', async () => {
-  const g = gym({ named: true });
+  const g = gym({ room: true });
   g.b.counting = () => true;
   await g.say('coach ready');
   await g.wait(12);
@@ -48,7 +48,7 @@ test('Q: "I called ready early, then said done over its Go. Did it save that?" I
 });
 
 test('Q: "One rep, too heavy, down it went. It asked how many and I said one." It writes one rep, not ten with one left', async () => {
-  const g = gym({ named: true });
+  const g = gym({ room: true });
   await g.say('coach ready');
   await g.wait(11);
   await g.say('coach done');
@@ -60,7 +60,7 @@ test('Q: "One rep, too heavy, down it went. It asked how many and I said one." I
 });
 
 test('Q: "I only did one." It ends the set with one', async () => {
-  const g = gym({ named: true });
+  const g = gym({ room: true });
   await g.say('coach ready');
   await g.wait(25);
   await g.say('coach I only did 1');

@@ -334,6 +334,17 @@ test('the voice turns an answer down the moment it is handed over: it is on the 
   await r.talks('should I ease off a little now'); await until(r, 1); await r.wait(3000); assert.deepEqual(onScreen, [LONG]);
 });
 
+test('an answer he can only read is not covered by a question of the coach\'s own (Dec 26)', async () => {
+  const r = wired({ reply: onlyAsked }); let up = null; const { show } = r.talk; r.talk.show = (x, state, o) => { up = x; show(x, state, o); };
+  await r.talks('should I ease off a little now'); await until(r, 1);
+  r.talk.askQuiz = (q) => { up = q.text; }; r.talk.quiz.next = () => ({ id: 'place', text: 'Are you on the trainer, or out on the road?', answers: [] });
+  r.talk.starter.talkedAt = -1e9; r.director.spokeWithin = () => false; // everything else would let it in now
+  await r.wait(9000); r.talk.reply.over({ at: r.now() }); r.talk.gave = { text: LONG, line: () => LONG };
+  r.talk.voiceless(LONG); assert.equal(up, LONG);
+  r.talk.tick(); assert.equal(up, LONG, 'he is still reading');
+  await r.wait(8000); r.talk.tick(); assert.match(up, /trainer/, 'then it may ask');
+});
+
 test('an answer the coach\'s cues cut off twice is on the screen to read, not said a third time', async () => {
   const r = wired({ reply: onlyAsked }); const onScreen = []; const { show } = r.talk; r.talk.show = (x, state, o) => { if (o?.mute) onScreen.push(x); show(x, state, o); };
   await r.talks('should I ease off a little now'); await until(r, 1); await r.wait(300); r.director.say('Rest in 10 seconds.', 'step');

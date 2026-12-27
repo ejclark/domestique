@@ -22,7 +22,7 @@ export class Echo {
   /** @param {string} text a line the buddy starts to say */
   said(text) {
     const t = this.now();
-    this.lines = [...this.lines.filter((l) => t < l.until), { until: t + Math.max(KEEP_MS, speechMs(text) + PAST_END_MS), words: normal(text).split(' ') }];
+    this.lines = [...this.lines.filter((l) => t < l.until), { at: t, until: t + Math.max(KEEP_MS, speechMs(text) + PAST_END_MS), words: normal(text).split(' ') }];
   }
 
   /**

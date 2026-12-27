@@ -7,7 +7,7 @@ import { slab } from './shapes.js';
 import { upright } from './dial-bell.js';
 import { oneWeight } from './weight.js';
 import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
-import { backdrop, makeFloor, makeLights } from './light.js';
+import { backdrop, makeFloor, makeLights, onSkin, PLAINLY } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
 import { BASE, COLOR, makeBody, paint } from './lifter.js';
 
@@ -50,6 +50,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
   const scene = new T.Scene(); scene.background = backdrop(L.back);
   const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth }); scene.add(floor);
+  const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
@@ -86,7 +87,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const mirrored = (yes) => { if (turned !== yes) bench.userData.mirrored?.(yes); turned = yes; };
   /** The canvas has another size from now on. */
   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
-  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
+  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
   const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null } = {}) => {
     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
     lifter.pose(solved);
@@ -94,6 +95,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; if (lens) cam.setViewOffset(lens.full, vh, lens.from, 0, vw, vh); else { cam.view = null; cam.aspect = vw / vh; } cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
+    { const now = onSkin(L, sub(from, to)), even = usual.map((v, i) => v / now[i]); all.forEach((l, i) => { const [c, ground] = own[i]; l.color.setRGB(c.r * even[0], c.g * even[1], c.b * even[2]); if (ground) l.groundColor.setRGB(ground.r * even[0], ground.g * even[1], ground.b * even[2]); }); }
     cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high, turned);
     r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };

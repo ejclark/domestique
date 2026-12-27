@@ -33,7 +33,7 @@ test('Q: I lie on the bench and look at the ceiling. When do I start, and which 
 
 const workout = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
 async function onTheBench(o = {}) {
-  const g = gym({ workout, named: true, key: null, ...o });
+  const g = gym({ workout, room: true, key: null, ...o });
   g.b.counting = () => true;
   await g.wait(16);
   await g.say('coach ready');
@@ -66,11 +66,11 @@ test('Q: The count is through and I forgot to say done. Does it wait three quart
   g.b.countedOut();
   g.b.countedOut();
   await g.wait(3);
-  assert.equal(g.all().match(/That's 10\. Say “coach, done”/g)?.length, 1);
+  assert.equal(g.all().match(/That's 10\. Say done/g)?.length, 1);
 });
 
 test('Q: It asks what I usually lift. Is the question on the screen, and what if I don\'t know?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, named: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
+  const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, room: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
   await g.wait(12);
   assert.match(g.all(), /What do you usually lift for ten reps\?/);
   const ready = { session: { phase: 'ready' }, kit: DEFAULT_KIT };
@@ -95,9 +95,9 @@ test('Q: On my back with the weights up, I said ready, and it is quiet for twelv
 });
 
 test('Q: It guesses 20 pounds and I am new. What do I say when that is too much?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, named: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
+  const g = gym({ workout: { name: 'S', items: [{ ...workout.items[0], guess: true }] }, room: true, key: null, check: () => ({ asks: true, onUsual() {}, onEasy() {}, onEffort: () => null }) });
   await g.wait(12);
   g.b.checked('not sure');
   await g.wait(4);
-  assert.match(g.all(), /Too heavy\? Say “coach, lighter”/);
+  assert.match(g.all(), /Too heavy\? Say lighter/);
 });

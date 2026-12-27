@@ -33,7 +33,7 @@ export const hurt = {
     if (lifting) {
       this.play(s.done(this.now()));
       const row = s.log.at(-1);
-      Object.assign(row, { cut: kind, reps: Math.max(0, row.reps - 1) }); // it didn't make the target; how many is asked, or fixed on screen
+      Object.assign(row, { cut: kind, reps: Math.max(0, row.reps - 1), unsure: true }); // it didn't make the target; how many is asked, or fixed on screen
       if (kind === 'stuck') s.fix(s.log.length - 1, { rir: 0 });
     }
     const row = lifting ? s.log.at(-1) : row0;
@@ -64,8 +64,8 @@ export const hurt = {
   },
 
   /** Paused, and they answered. @returns {boolean} false: it goes to Claude, who knows it is paused */
-  pausedAnswer(text) {
-    const cmd = parseHeard(text)?.type;
+  pausedAnswer(text, said = null) {
+    const cmd = said ?? parseHeard(text)?.type;
     const { why, ex } = this.paused;
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
       this.dropForPain();

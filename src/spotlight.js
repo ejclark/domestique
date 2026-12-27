@@ -121,17 +121,20 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * Speed falls back to the estimate from power (app.js).
  * @param {'power'|'hr'|'speed'} kind
  * @param {'lost'|'back'} change
- * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null}} s
+ * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}} s
+ *   target: the interval's own target in words (workout.js target), said again as the coached sensor is back: what he rode by until then was another
  *   reads: the strap still sends this, too low to believe (strap-check.js), so the line names it, not a lost signal
  * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean}}
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
-export function lossLine(kind, change, { mode, planned, fallback = null, reads = null }) {
+export function lossLine(kind, change, { mode, planned, fallback = null, reads = null, target = '' }) {
   const n = NAME[kind];
   const coached = kind === mode;
   const wrong = reads === null ? null : { screen: `Heart rate ${reads} looks wrong`, say: `Your strap says ${reads}, too low for this effort.` };
   if (change === 'back') {
     if (kind === 'speed') return { screen: '', say: null, kind: 'warn', tone: 'warn' };
+    // the step's own target counts again, and he was last told to ride by another: that has to reach him, so it waits its turn as a step does
+    if (coached && planned && target) return { screen: '', say: `${n.short} back: ${target}.`, kind: 'step', tone: 'warn' };
     return { screen: '', say: `${n.short} back.`, kind: 'warn', tone: 'warn' };
   }
   if (kind === 'speed') return { screen: 'Speed sensor lost: speed estimated from power', say: null, kind: 'warn', tone: 'warn' };
@@ -261,8 +264,8 @@ const SAY_AGAIN_MS = 180000;
 export const URGENT_AGAIN_MS = 30000;
 const URGENT_FALL_BPM = 3;
 /**
- * Said this often and still not acted on, a rider under 95% of max has heard it and chosen to be there (an hour at
- * 173 to 175 of 190 is the owner's usual ride): it comes back after 2 minutes, then every 5, while the screen keeps
+ * Said this often and still not acted on, a rider under 95% of max has heard it and chosen to be there (an hour
+ * at threshold can be the plan): it comes back after 2 minutes, then every 5, while the screen keeps
  * saying it. At every 30 s a 30-minute ride held 45 of them (rehearsal, Dec 22). From 95% up it stays at 30 s (F-49).
  * Design choices, not sourced numbers. A new spell starts from the top.
  */

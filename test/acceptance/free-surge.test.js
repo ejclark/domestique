@@ -19,7 +19,7 @@ import { zoneBarsSvg } from '../../src/zone-bars.js';
 import { traceSvg } from '../../src/trace.js';
 import { replay } from '../../tools/replay/replay.mjs';
 
-const OWNER = { hr: 190, power: 200, lthr: 173 };
+const KNOWN = { hr: 190, power: 200, lthr: 173 };
 const NEW = { hr: 190, power: 200 };
 const NOW = 1_000_000;
 
@@ -96,7 +96,7 @@ function freeRide(anchors, seconds, w, hr) {
 }
 
 test('Q "I jump from 150 to 260 W for a minute on a free ride and my heart hits 185: what does the coach say?" A: normal in a hard effort, nothing spoken', () => {
-  const { out } = freeRide(OWNER, 360, (s) => (s <= 300 ? 150 : 260), (s) => (s <= 320 ? 150 : 185));
+  const { out } = freeRide(KNOWN, 360, (s) => (s <= 300 ? 150 : 260), (s) => (s <= 320 ? 150 : 185));
   const surge = out.filter((r) => r.s > 320);
   for (const r of surge) {
     assert.equal(r.hot.kind, 'spike', `at ${r.s} s`);
@@ -107,17 +107,17 @@ test('Q "I jump from 150 to 260 W for a minute on a free ride and my heart hits 
 });
 
 test('Q "...and a free ride near max at the power I have been riding?" A: ease to about 150 W (the steady-ride alarm stands)', () => {
-  const { out } = freeRide(OWNER, 400, () => 180, (s) => (s <= 300 ? 160 : 185));
+  const { out } = freeRide(KNOWN, 400, () => 180, (s) => (s <= 300 ? 160 : 185));
   assert.equal(out.at(-1).hot.kind, 'ease');
   assert.equal(out.at(-1).near.text, 'Heart rate 185, near your max 190: ease to about 150 W');
   // a hard effort held past about 6 min becomes the steady power: near max there means ease too
-  const held = freeRide(OWNER, 420, (s) => (s <= 30 ? 150 : 225), (s) => (s <= 410 ? 160 : 185)).out.at(-1);
+  const held = freeRide(KNOWN, 420, (s) => (s <= 30 ? 150 : 225), (s) => (s <= 410 ? 160 : 185)).out.at(-1);
   assert.equal(held.hot.kind, 'ease', 'six and a half minutes at 225 W is the ride, not a surge');
 });
 
 test('Q "Does a workout step change?" A: no: a threshold block near max is still ease, whatever the jump', () => {
   const coach = new Coach({ mode: 'power', low: 190, high: 210 });
-  coach.anchors = OWNER;
+  coach.anchors = KNOWN;
   coach.step = { kind: 'work', target: { power: [0.95, 1.05] }, sec: 480 };
   coach.effort = 'steady';
   for (let s = 1; s <= 400; s++) coach.update(s * 1000, { watts: s <= 340 ? 150 : 260, hr: s <= 390 ? 150 : 185, rpm: 90 });
@@ -125,8 +125,8 @@ test('Q "Does a workout step change?" A: no: a threshold block near max is still
   assert.equal(coach.hot.kind, 'ease');
 });
 
-test('Simulate free ride (DemoRide, no plan): its surge never shows or says ease, before and after it (owner and new rider, both modes)', () => {
-  for (const anchors of [OWNER, NEW]) {
+test('Simulate free ride (DemoRide, no plan): its surge never shows or says ease, before and after it (known and new rider, both modes)', () => {
+  for (const anchors of [KNOWN, NEW]) {
     // per second, as every surface reads it: the coach's near-max judgment and the watch line
     const d = new DemoRide();
     d.anchor(anchors);
@@ -166,7 +166,7 @@ test('P-210 edge: under the band after near max let go, the row asks no push; ov
 
 test('Q "Heart rate came down after an ease line, the coach is quiet: what does the screen say?" A: the same as the voice: go by feel, no watts more', () => {
   const coach = new Coach({ mode: 'power', low: 190, high: 210 });
-  coach.anchors = OWNER;
+  coach.anchors = KNOWN;
   let t = 0;
   const tick = (hr, watts) => coach.update((t += 1000), { hr, watts, rpm: 90 });
   for (let i = 0; i < 30; i++) tick(150, 200);

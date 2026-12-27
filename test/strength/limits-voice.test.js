@@ -117,7 +117,7 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
     const workout = resolveDay('u4a', { kit });
     let g;
     const hurt = new HurtAsk({ storage: memoryStorage(), workout, kit, now: 1e6, onClose: ({ go }) => g.b.hurtDone(go) });
-    g = gym({ key: null, workout, superset: true, named: true, hurt });
+    g = gym({ key: null, workout, superset: true, room: true, hurt });
     await g.wait(8);
     return { g, hurt };
   };

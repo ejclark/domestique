@@ -22,17 +22,17 @@ export class FigureClock {
     this.away();
   }
 
-  /**
-   * Between pictures (a timer): a stall is taken out before anything else reads the time. However often it is asked, one picture that is
-   * late is one late picture: counted twice, the pace went on too early and the figure jumped (Dec 27).
-   * @returns {boolean} there was one
-   */
+  /** Between pictures (a timer): a stall is taken out before anything else reads the time. @returns {boolean} there was one */
   check(now) {
     const gap = this.last === null ? 0 : now - this.last;
     if (gap <= STALL_MS) return false;
-    if (!this.late) this.row += 1;
-    this.late = true;
-    if (now - this.drew > OUTLIER * this.slow) this.row = 1;
+    this.waits += 1;
+    if (this.waits > STALLS) return true; // no picture is coming at all: the count goes on without one
+    if (!this.counted) { // one picture is one, however often it is looked at while it is waited for
+      this.row = gap > OUTLIER * this.slow ? 1 : this.row + 1;
+      this.slow = gap;
+      this.counted = true;
+    }
     if (this.row > STALLS) return true;
     this.last = now - AFTER_MS;
     this.onLost(gap - AFTER_MS);
@@ -41,20 +41,20 @@ export class FigureClock {
 
   /** A picture is about to be drawn: how far to move on, ms. Never back; never more than STALL_MS, unless every picture takes longer. */
   frame(now) {
-    this.check(now);
-    if (this.late) this.slow = now - this.drew; else this.row = 0;
-    this.late = false;
+    if (!this.check(now) && !this.counted) this.row = 0;
+    this.counted = false;
+    this.waits = 0;
     const by = this.last === null ? 0 : Math.max(0, now - this.last);
-    this.last = this.drew = now;
+    this.last = now;
     return by;
   }
 
   /** Nothing was being drawn (another screen, the page in the background): the next picture starts fresh. */
   away() {
     this.last = null;
-    this.drew = null; // when the last picture was
-    this.late = false; // the one that is coming has been counted as slow
     this.slow = Infinity; // how long the last slow picture took
     this.row = 0;
+    this.counted = false; // the picture waited for now is in the row already
+    this.waits = 0; // looks at the time since the last picture that found a stall
   }
 }

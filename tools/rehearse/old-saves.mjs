@@ -25,18 +25,25 @@ const temp = [];
 
 /** Releases that each saved something new. */
 const PAST = [
-  ['a712eaae', 'the first program (Dec 19)'],
-  ['8556ccff', 'the first gym buddy (Dec 22)'],
-  ['2da4b93e', 'the first to keep an open lift (Dec 22)'],
-  ['c3ff577b', 'the first with a row for each lift (Dec 22)'],
-  ['f372be64', 'the clock coach (Dec 24)'],
-  ['b193f09e', 'the corrected lifts (Dec 24)'],
-  ['34d8caab', 'the laptop version (Dec 24)'],
+  ['a712eaae2b88c1794b8c7e7143175c8e9ca185dc', 'the first program (Dec 19)'],
+  ['8556ccff31d03c28e2a37abc7f93e627390a6572', 'the first gym buddy (Dec 22)'],
+  ['2da4b93eed94a6b060b6f6393a23b0736cbb9165', 'the first to keep an open lift (Dec 22)'],
+  ['c3ff577b52586a0115d9f51b2a8c1cd067c33e07', 'the first with a row for each lift (Dec 22)'],
+  ['f372be646305964534c5c58fffd0210bc9f43f11', 'the clock coach (Dec 24)'],
+  ['b193f09e2852c808be9dfffd67ac02db4a49876c', 'the corrected lifts (Dec 24)'],
+  ['34d8caab74b8533b9761d1986622cb784b7955f3', 'the laptop version (Dec 24)'],
+  ['fced9b48387196380d5fbbd533005d28c147cbb2', 'the laptop version that hears no name (Dec 26)'],
+  ['31bdc9ca185b5a1aad34be48e5d49f286512aeb4', 'the laptop version with the four days (Dec 26)'],
 ];
 if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
 function versionOf(sha) {
   const dir = folder();
+  try {
+    execFileSync('git', ['-C', repo, 'cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
+  } catch { // GitHub's own machines hold only the newest version: fetch this one
+    execFileSync('git', ['-C', repo, 'fetch', '-q', '--depth', '1', 'origin', sha], { stdio: 'ignore' });
+  }
   execFileSync('tar', ['-x', '-C', dir], { input: execFileSync('git', ['-C', repo, 'archive', '--format=tar', sha], { maxBuffer: 1 << 28 }) });
   return dir;
 }
