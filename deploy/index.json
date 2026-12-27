@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d3800ea",
+    "at": "2026-12-27T16:04:35.784Z",
+    "run": "52134595628",
+    "note": "Add a skill for believable human models. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "db597ee",
     "at": "2026-12-27T10:44:55.345Z",
     "run": "52096712467",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T21:28:08.199Z",
     "run": "51850326544",
     "note": "Swing the 3D camera to the technique in each rest. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "7c3511d",
-    "at": "2026-12-25T19:33:19.382Z",
-    "run": "51836796760",
-    "note": "Give the lifting page a coach that counts and a lifter in 3D; Never signal a Claude Code that did not start. Look at screens: strength, strength (night), apps, apps (night)."
   }
 ]
