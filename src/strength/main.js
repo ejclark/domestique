@@ -1315,6 +1315,4 @@ globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary'
 for (const s of [weekSheet, settingsSheet]) s.look();
 tookIn = takeIn(store, liftRows);
 tookIn.then(progress.look); // nothing on the page waits for it but the progress screen, if the address opens it
-$('start').disabled = false; // only now is everything behind it
 document.documentElement.dataset.ready = 'strength';
-globalThis.dispatchEvent?.(new Event('domestique:booted')); // the boot guard in strength.html stands down
