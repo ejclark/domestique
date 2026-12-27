@@ -3,13 +3,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../buddy-gym.js';
 import { liveLine } from '../../../src/strength/buddy-ui.js';
+import { WORDS } from '../../../src/strength/not-counted.js';
 
 const ONE = { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 20 }] };
 const BYE = 'Good work. Tomorrow is bench and row.';
+/** Not counted, the same day is up again. */
+const AGAIN = 'Good work. Next up is bench and row.';
 /** One set done, and its answer: the coach is at its goodbye. */
 async function ended() {
   const did = { rated: [] }, g = gym({ workout: ONE }), { finished } = g.buddy;
-  g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: (n) => { did.rated.push(n); return { kept: true }; }, rated: () => did.rated.length > 0 }, BYE);
+  g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: (n) => { did.rated.push(n); return { kept: true }; }, rated: () => did.rated.length > 0 || did.not, not: async (on) => { did.not = on; return true; } }, () => (did.not ? AGAIN : BYE));
   await g.wait(12);
   await g.say('ready');
   await g.wait(50);
@@ -76,4 +79,16 @@ test('a set nobody spoke for: "I got six" puts it right, and a bare number still
   await g.say('seven');
   await g.wait(4);
   assert.deepEqual([fixed.length, did.rated], [1, [7]]);
+});
+
+test('"Don’t count this workout" at the end: how hard it was is not asked any more, and what comes next is told as it is now', async () => {
+  const { g, did } = await ended();
+  await g.wait(9);
+  await g.say('don’t count this workout');
+  await g.wait(12);
+  assert.equal(did.not, true);
+  assert.equal(g.last(), `${WORDS.kept} ${AGAIN}`);
+  assert.equal(liveLine(g.buddy.view(), 'listening').title, 'Anything to change next time?');
+  await g.wait(20);
+  assert.equal(g.all().match(/Good work/g).length, 1, 'said once');
 });

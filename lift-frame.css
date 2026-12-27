@@ -108,6 +108,12 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; width: 138px; min-height: 50px; margin: 0; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 146px; }
+  /* "Don't count this workout" (not-counted.js), quiet, in the corner that "End workout" had; what it did stands where the question was */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not:not([hidden]) { position: static; grid-area: 1 / 5 / 2 / 6; z-index: 2; justify-self: end; align-self: center; width: 104px; min-height: 44px; margin: 0; padding: 0 4px; border-color: transparent; background: none; color: var(--text); font: 600 14px/1.2 var(--font-text); text-wrap: balance; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not-said { grid-area: 5 / 2 / 6 / 6; align-self: end; justify-self: start; max-width: 428px; margin: 0 0 18px; font-size: 18px; text-align: left; }
+  body.st-lift #summary[data-scene="true"][data-not="false"]:not([hidden]) > #sum-not-said { align-self: start; margin: 92px 0 0; font-size: 16px; } /* it counts again: the question is back in its place */
+  #summary[data-scene="true"][data-not="false"] > .st-open:not([hidden]) ~ #sum-not-said { position: absolute; clip-path: inset(50%); }
+  body.st-lift #summary[data-scene="true"][data-not="true"]:not([hidden]) > #sum-under { display: none; } /* no lift moves next time */
   /* under the first screen, in the order they are read */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-climb { grid-row: 7; margin-top: 40px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-more { grid-row: 8; display: block; }

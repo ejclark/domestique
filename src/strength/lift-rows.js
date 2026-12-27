@@ -8,10 +8,10 @@ import { changedAt, changeTime } from '../saved.js';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const adds = (more, row) => Object.keys(more).some((k) => k !== 'changed' && !same(more[k], row[k]));
 
-/** What a row holds beyond the summary. @param {{items: object[]}} workout @param {object} lifts the numbers for next time @param {import('./session.js').Session} [session] none for a day marked done by hand */
-export function liftDetail(workout, lifts, session) {
+/** What a row holds beyond the summary. @param {{items: object[]}} workout @param {object} lifts the numbers for next time @param {import('./session.js').Session} [session] none for a day marked done by hand @param {object} [before] every lift's numbers as it ended: what goes back if it is left out (settle.js) */
+export function liftDetail(workout, lifts, session, before = null) {
   const weights = Object.fromEntries(workout.items.map(({ ex }) => [ex, lifts[ex]]).filter(([, v]) => v));
-  return { items: workout.items, weights, ...(session && { log: session.log, ...(session.taught && { taught: session.taught }), end: session.endedAt, awayMs: session.awayMs, ...(session.limits?.length && { limits: session.limits }) }) };
+  return { items: workout.items, weights, ...(before && { was: Object.fromEntries(Object.keys(weights).map((ex) => [ex, before[ex] ?? null])) }), ...(session && { log: session.log, ...(session.taught && { taught: session.taught }), end: session.endedAt, awayMs: session.awayMs, ...(session.limits?.length && { limits: session.limits }) }) };
 }
 
 /**

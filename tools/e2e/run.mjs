@@ -36,6 +36,7 @@
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
@@ -64,6 +65,7 @@ import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMicScenario, liftStopScenario } from './lift-mic.mjs';
+import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
@@ -985,6 +987,7 @@ export const SCENARIOS = [
   liftFrameScenario,
   liftMicScenario,
   liftStopScenario,
+  liftEndScenario,
   liftMotionScenario,
   oneSkinScenario,
   liftHandsScenario,

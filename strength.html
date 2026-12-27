@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
+  <link rel="stylesheet" href="not-counted.css">
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
@@ -57,7 +58,7 @@
           <div id="open-marks" class="st-track" aria-hidden="true"></div>
           <p id="open-where" class="st-where"></p>
         </div>
-        <div class="st-ways"><button id="open-go" class="st-primary" type="button"></button><button id="open-done" type="button"></button><button id="open-drop" type="button"></button></div>
+        <div class="st-ways"><button id="open-go" class="st-primary" type="button"></button><button id="open-done" type="button"></button><button id="open-not" type="button"></button><button id="open-drop" type="button"></button></div>
       </div>
       <!-- Today, all of it on one screen of a laptop (render.js programView, lift-start.css): what it is, how long, what to get
            out and Start; beside it every lift. Seldom used things are rows under it -->
@@ -287,6 +288,7 @@
       <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" role="status"></p></div>
       <div id="progress-lifts"></div>
       <div id="progress-more"></div>
+      <details id="progress-last" hidden></details>
       <details id="progress-how"><summary>How this is worked out</summary><ul id="progress-why" class="st-rules"></ul></details>
       <!-- Measuring has the sheet to itself: where the tape goes, then the box to write it in, with the last reading beside it -->
       <form id="tape-form" class="st-pg-form" hidden>
@@ -332,6 +334,8 @@
       <button id="again" class="st-primary st-huge" type="button">Done</button>
       <button id="sum-copy" class="st-ghost" type="button" hidden>Copy report</button>
       <button id="sum-under" class="st-ghost" type="button">Each lift ›</button>
+      <p id="sum-not-said" class="st-not-said" role="status"></p>
+      <button id="sum-not" class="st-ghost st-wide" type="button" hidden></button><!-- "Don't count this workout" (not-counted.js): not pressed, it counts -->
       <p id="sum-saved" class="st-saved"></p>
       <div id="watch-sum" class="st-report" hidden></div>
       <div id="buddy-report" class="st-report" hidden></div>

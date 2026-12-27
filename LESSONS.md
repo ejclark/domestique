@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), found, still; know a line's job, then cut; live instruction first, one view; Pause, names stay; daily use [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200]
+- Marks answer in words (what, how much, when), found, still; know a line's job, then cut; live instruction first, one view; Pause, names stay; daily use [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short, mid-question, mute; a word saves a set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197]
+- Trace new state, ledgers to readers; saved = read back; rehearse whole, cut, mid-ask, mute; word saves set; keep the before [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -855,3 +855,9 @@ Eric saw a hard ring and a deep notch behind the lifter's bent knee. His laptop'
 ## 200. Only one state of the switch was ever measured (Dec 27, Eric's phone)
 Tapping the microphone off made the lifter jump 74 px, 187 with a question up. The checks looked at every screen with the microphone working, and at one screen without it; the rule "a touch moves nothing" was tested for a touch, not for
 the switch. The same walk found a click on the laptop's microphone landing on an empty bar over it. Rule: a control that changes what is on the screen is flipped in every screen, and what is there both times must stand still and be reachable.
+
+## 201. A workout taken out gave back the wrong weight (Dec 27, before it shipped)
+Leaving a lift out put its weights back to the last workout's, and a weight set by hand since then was lost; the rows held only what each workout left, not what it found. Its test then sat two folders deep, where `npm test` doesn't look, and the count of tests gave that away. Rule: what can be taken back keeps what was there before it, and its test starts from a number set by hand.
+
+## 202. The page's biggest words lost their last letter (Dec 27, on a picture, before it shipped)
+"Lifting about 18% more" was drawn at one size wherever he stood, so on one day in four it ran off the edge or over his head; two checks looked at the finish on days 1, 24 and 60, and only at where the button was. Rule: words drawn into a picture get the room they have, by letters counted and measured, and a browser reads every word on the page for cut edges over the whole run of days, one, two and three digits.

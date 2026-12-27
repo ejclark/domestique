@@ -140,6 +140,8 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - **The end** (`finish/scene-end.js`): he is still there, "Easy day done", one line of result (`finish/line.js`: what beat last time, else how much was done, never what was
   less), what is next, how hard it was. The climb and each lift are under it, behind "Each lift today". The coach asks how hard it was first,
   and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
+- **"Don't count this workout"** (`not-counted.js`) stands small in the corner where "End workout" was. Pressed, how hard it was and "Each lift" go, and the goodbye names what comes next now.
+  `tools/e2e/lift-end.mjs` reads every word on the finish for cut edges and overlaps, on days 1, 25 and 61, and holds the button in view, over nothing and far from Done.
 - Phones keep the layout below.
 
 ### The rest, moment by moment
