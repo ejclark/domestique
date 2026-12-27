@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "el4|lift=row&lb=20&draws|2.4-3.17@30|3840x2160"
+ ],
+ "code": 0,
+ "seconds": 136
+}
