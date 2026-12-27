@@ -10,6 +10,7 @@ import { RepCount, getInSec } from '../../src/strength/count.js';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { memoryStorage } from '../../src/strength/store.js';
+import { readBody } from '../../src/strength/body-log.js';
 import { overWord } from '../../src/strength/buddy-ui.js';
 
 const S = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 2, low: 10, high: 15, reps: 12, weight: 8 }] };
@@ -59,18 +60,25 @@ test('Q: "Anything hurting?" I think for twelve seconds and say no. Does it go o
   assert.match(g.all(), /ready/i, 'nothing else could be meant while that question stands alone on the screen');
 });
 
-test('Q: "Anything hurting?" and all I say is "ready". Does it take that?', async () => {
+test('Q: "Anything hurting?" and all I say is "ready". Does it hear me, and does it ever write down that nothing hurts?', async () => {
   const asked = async (...lines) => {
-    const hurt = new HurtAsk({ storage: memoryStorage(), workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) });
+    const storage = memoryStorage();
+    const hurt = new HurtAsk({ storage, workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) });
     const g = gym({ workout: S, room: true, key: null, hurt });
     await g.wait(20);
     for (const l of lines) { await g.say(l); await g.wait(6); }
-    return hurt.open;
+    return { open: hurt.open, kept: readBody(storage).hurt.length, said: g.all() };
   };
-  assert.equal(await asked('ready'), false, 'nothing hurts, and I want to begin');
-  assert.equal(await asked("I'm ready"), false);
-  assert.equal(await asked('are you ready to go'), true, 'said to somebody else: it still asks');
-  assert.equal(await asked('is dinner ready'), true);
+  const once = await asked('ready');
+  assert.deepEqual([once.open, once.kept], [true, 0]);
+  assert.match(once.said, /One thing first\. Anything hurting\? Say no, or where\./, 'asked once more');
+  const twice = await asked('ready', "I'm ready");
+  assert.deepEqual([twice.open, twice.kept], [false, 0], 'on we go, and the question stays open: no answer is kept');
+  const no = await asked('ready', 'no');
+  assert.deepEqual([no.open, no.kept], [false, 1], 'a no is an answer');
+  const where = await asked('ready', 'my shoulder', 'ready');
+  assert.equal(where.open, true, 'a part was named: when it hurts is asked until it is said');
+  for (const other of ['are you ready to go', 'is dinner ready']) assert.deepEqual((({ open, said }) => [open, /One thing first/.test(said)])(await asked(other)), [true, false], 'said to somebody else');
 });
 
 test('Q: I say pause. Does everything wait, and go on from there when I say so?', async () => {

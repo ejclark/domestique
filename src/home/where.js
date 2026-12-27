@@ -6,4 +6,7 @@
  * A test puts its own in place before the page's scripts run, and so does the laptop's own server (tools/local/serve.mjs): its home goes through
  * that server, `door` is the public window to sign in by, `kinds` what is copied there and `place` what the device is called.
  */
-export const WHERE = globalThis.domestiqueHome ?? { home: 'https://domestique-home.ejclark.workers.dev', google: '732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com', notes: true, laptop: 'http://localhost:8765' };
+const PUBLIC = { home: 'https://domestique-home.ejclark.workers.dev', google: '732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com', notes: true, laptop: 'http://localhost:8765' };
+/** A page on this machine that nobody told where its home is: a server started before it knew one, or none of ours. Google signs nobody in there (origin_mismatch, Dec 27). */
+export const whereFor = (host, told) => told ?? (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(host ?? '') ? { home: null, startAgain: true } : PUBLIC);
+export const WHERE = whereFor(globalThis.location?.hostname, globalThis.domestiqueHome);

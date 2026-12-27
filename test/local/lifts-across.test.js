@@ -12,7 +12,7 @@ import { asker, signedIn, sync } from '../../src/home/sync.js';
 import { homeWay } from '../../src/home/follow.js';
 import { pageHtml, takeCard } from '../../src/home/page.js';
 import { handOver, signInByWindow } from '../../src/home/laptop.js';
-import { WHERE } from '../../src/home/where.js';
+import { WHERE, whereFor } from '../../src/home/where.js';
 import { tagged, useAnother } from '../../src/home/another.js';
 import { cardEmail } from '../../src/home/signin.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
@@ -305,6 +305,20 @@ test('"And a practice?" It has no way online, on any page, nor has any other add
     }
   assert.deepEqual(real.net.asked, []);
   assert.equal(WHERE.laptop, `http://localhost:${PORT}`, 'the public page answers the real address only');
+});
+
+test('"Google said no on my laptop." A page there that was told no way in never shows Google’s own button: it says what to do, and that nothing is lost', () => {
+  for (const host of ['localhost', '127.0.0.1', '[::1]']) {
+    const where = whereFor(host, undefined);
+    assert.deepEqual([where.home, where.google], [null, undefined], host);
+    const out = pageHtml({ where, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' });
+    assert.match(out, /press Control and C, then start it again/);
+    assert.match(out, /Your workouts are safe on this laptop\./);
+    assert.doesNotMatch(out, /dv-google/);
+  }
+  assert.equal(whereFor('ejclark.github.io', undefined).home, WHERE.home);
+  assert.equal(whereFor('localhost', LAPTOP), LAPTOP);
+  assert.equal(whereFor('localhost.example.com', undefined).google, WHERE.google);
 });
 
 /** Two windows that can send each other messages as browsers do: only to the address named, and signed with where they come from. */
