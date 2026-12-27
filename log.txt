@@ -1,0 +1,22 @@
+ohp-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+(node:2680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41
+  const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+                                                                                                                                                                              ^
+
+Error: TypeError: a.map is not a function
+    at http://127.0.0.1:34649/src/lifter3d/live.js:225:169
+    at Array.map (<anonymous>)
+    at http://127.0.0.1:34649/src/lifter3d/live.js:225:142
+    at Array.flatMap (<anonymous>)
+    at http://127.0.0.1:34649/src/lifter3d/live.js:225:98
+    at Array.flatMap (<anonymous>)
+    at Object.reach (http://127.0.0.1:34649/src/lifter3d/live.js:225:49)
+    at Module.reachNow (http://127.0.0.1:34649/src/strength/in3d.js:251:126)
+    at <anonymous>:1:61
+    at Object.run (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41:175)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/around-app.mjs:42:30
+
+Node.js v22.24.0
