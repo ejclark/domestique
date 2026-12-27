@@ -1,0 +1,4 @@
+pass  a page that loads again in the middle of a lift goes on by itself  4156 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":12796,"results":[{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":4156,"detail":{"sets":1}}]}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
