@@ -1,0 +1,4 @@
+FAIL  stop a workout now and copy the report, from a set and from a rest  2716 ms  laptop-set: it is a rest; 1 did not load, first 404 http://127.0.0.1:46463/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":9750,"results":[{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":false,"ms":2716,"why":"laptop-set: it is a rest; 1 did not load, first 404 http://127.0.0.1:46463/favicon.ico","errors":[]}]}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
