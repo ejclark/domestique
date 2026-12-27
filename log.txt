@@ -1,0 +1,19 @@
+db-squat-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+db-squat rest {"there":3,"points":507,"words":[],"near":162,"wide":21}
+db-squat-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+db-squat set {"there":3,"points":507,"words":[],"near":169,"wide":21}
+row-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+row rest {"there":3,"points":507,"words":[],"near":86,"wide":21}
+row-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps right arm × 10 lb dumbbell"}
+row set {"there":3,"points":507,"words":[],"near":53,"wide":21}
+ohp-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+ohp rest {"there":3,"points":511,"words":[],"near":147,"wide":21}
+ohp-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+ohp set {"there":3,"points":511,"words":[],"near":147,"wide":21}
+db-bench-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+db-bench rest {"there":3,"points":507,"words":[],"near":65,"wide":21}
+db-bench-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+db-bench set {"there":3,"points":507,"words":[],"near":65,"wide":21}
+(node:2526) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
