@@ -5,11 +5,12 @@
  * an hour of 1 Hz samples is too big for a value; memory rows stand in for tests.
  */
 
-import { readable } from './saved.js';
+import { memoryRows, records } from './saved.js';
 import { listTitle } from './titles.js';
 import { dayLabel } from './format.js';
 
-export { memoryRows as memoryBackend } from './saved.js';
+/** What a phone keeps rides in, for tests: gone with the page. */
+export const memoryBackend = () => records('ride', { rows: memoryRows() });
 
 /** How long a discarded ride can be put back: our own pick, long enough to miss it. */
 export const GONE_MS = 7 * 24 * 3600000;
@@ -41,7 +42,7 @@ export class History {
    * device can't read; one of those never hides the others.
    */
   async both() {
-    const { rows: all, unread } = await readable(this.db);
+    const { rows: all, unread } = await this.db.readable();
     const rows = all.map(({ id, sum, discarded }) => ({ id, sum, ...(discarded && { discarded }) })).sort((a, b) => b.id - a.id);
     return { kept: rows.filter((r) => !r.discarded), gone: rows.filter((r) => r.discarded), unread };
   }
@@ -63,7 +64,7 @@ export class History {
 
   /** Delete what was discarded more than a week ago. @param {number} now */
   async purge(now) {
-    for (const r of (await readable(this.db)).rows) if (r.discarded && now - r.discarded > GONE_MS) await this.db.remove(r.id);
+    for (const r of (await this.db.readable()).rows) if (r.discarded && now - r.discarded > GONE_MS) await this.db.remove(r.id);
   }
 
   /** One ride, whole, or null. @param {number} id */
