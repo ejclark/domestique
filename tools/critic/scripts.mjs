@@ -78,6 +78,7 @@ export async function LIFT(w) {
   };
   const seen = new Set();
   let sets = 0;
+  let rests = 0;
   let key = '';
   while ((await sec()) < end && await p.evaluate(shown('live'))) {
     if (await answer()) continue;
@@ -118,11 +119,12 @@ export async function LIFT(w) {
       continue;
     }
     if (at === 'rest' || at === 'checkin') {
+      rests += 1;
       await pass(3);
-      await take(`the ${at === 'rest' ? 'rest' : 'last question'}`, { spoilt: sets === 1 });
+      await take(`the ${at === 'rest' ? 'rest' : 'last question'}`, { spoilt: rests === 1 }); // by the rests: a set whose label changes under way is met twice
       await pass(25, { until: `/left|tank|many more/.test(rehearsal.says.at(-1)?.text ?? '') && ${quiet}` });
       if (await on(/left in the tank|many more/i) || await p.evaluate(`/left in|tank|many more/.test(rehearsal.says.at(-1)?.text ?? '')`)) await say('two left'); // only when asked: said into the blue it would go to the stand-in brain
-      if (sets === 1) { await pass(4); await say("what's next and why"); await pass(3); await take("just after the coach's answer"); await pass(6); await take('six seconds later'); }
+      if (rests === 1) { await pass(4); await say("what's next and why"); await pass(3); await take("just after the coach's answer"); await pass(6); await take('six seconds later'); }
       await pass(12);
       if (await answer()) continue;
       if (at === 'rest') await pass(110, { until: `(${go}) || document.getElementById('live').dataset.screen !== 'rest'` });
