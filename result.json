@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/lifter3d/frame-look.mjs",
+  "{out}",
+  "1920x1080",
+  "row,curl,incline-press"
+ ],
+ "code": 0,
+ "seconds": 320
+}
