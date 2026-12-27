@@ -1,31 +1,43 @@
 {
-  "before": "dcb6b641b3464e7fe728b619626846ce826a1541",
-  "after": "9bcb24659287adda609e4a364fd4e3cc5d9f7908",
-  "paths": 13,
+  "before": "4e21a85371457185e7b7701dd8716a2c14e749da",
+  "after": "6f433e10d7c17d260fc6ca715b7826e7f926e27a",
+  "paths": 29,
   "kinds": {
     "visual": true,
     "voice": false,
-    "numbers": false,
+    "numbers": true,
     "other": [
-      ".github/workflows/home.yml",
       "LESSONS.md",
-      "docs/adr/0067-a-home-online.md",
-      "home/server.js",
-      "sw.js",
-      "test/home-second-look.test.js",
-      "test/ship/e2e.test.js",
-      "tools/e2e/from-live.mjs",
-      "tools/e2e/home-cut.mjs",
-      "tools/e2e/home.mjs",
-      "tools/e2e/run.mjs"
+      "docs/demo.md",
+      "docs/research-backlog.md",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-57.json",
+      "metrics/critic/K-57.txt",
+      "metrics/critic/K-58.json",
+      "metrics/critic/K-58.txt",
+      "test/acceptance.test.js",
+      "test/acceptance/demo-heart.test.js",
+      "test/acceptance/free-surge.test.js",
+      "test/acceptance/strap-check.test.js",
+      "test/acceptance/w6-trust.test.js",
+      "test/answer-key.test.js",
+      "test/comeback.test.js",
+      "test/heart-model.test.js",
+      "test/icu-history-view.test.js",
+      "test/icu-history.test.js",
+      "test/purpose.test.js",
+      "test/rider-heart.test.js",
+      "test/zones.test.js",
+      "tools/replay/replay.mjs",
+      "tools/replay/riders.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 51925,
-    "total": 52395
+    "screens": 95936,
+    "total": 96700
   },
   "skipped": [],
   "screens": [
@@ -339,71 +351,46 @@
       "screen": "apps",
       "theme": "day",
       "kept": false,
-      "changed": 5158,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 57,
-        "y0": 69,
-        "x1": 998,
-        "y1": 2386
-      }
+      "box": null
     },
     {
       "screen": "dinner-start",
       "theme": "day",
       "kept": false,
-      "changed": 965,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 53,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 2298
-      }
+      "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "day",
       "kept": false,
-      "changed": 194,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 907,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 225
-      }
+      "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "day",
       "kept": false,
-      "changed": 813,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 130,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 2313
-      }
+      "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "day",
       "kept": false,
-      "changed": 1977,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 104,
-        "y0": 56,
-        "x1": 1037,
-        "y1": 2063
-      }
+      "box": null
     }
   ],
   "kept": []

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6f433e1",
+    "at": "2026-12-27T02:28:02.312Z",
+    "run": "52044130137",
+    "note": "Use made-up numbers in notes and tests; Record the critics' reading of both pages. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4e21a85",
     "at": "2026-12-27T00:32:35.925Z",
     "run": "52031700822",
@@ -112,11 +118,5 @@
     "at": "2026-12-25T17:31:24.268Z",
     "run": "51822049857",
     "note": "Say so when a ride isn't being written down; Show the answer when the phone's voice can't say it; Break rides on purpose, in the tests and every night; +13 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9bcb246",
-    "at": "2026-12-25T17:23:18.529Z",
-    "run": "51821122129",
-    "note": "Keep what a new phone has taken in, and a delete whole. Nothing to rate: no screen or spoken line differs."
   }
 ]
