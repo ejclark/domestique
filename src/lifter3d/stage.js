@@ -62,7 +62,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     weight.set(want);
     // what always stands in the same place: the ends of the bench
     const out = (x, z) => { const t = bench.rotation.y, c = Math.cos(t), n = Math.sin(t); return [bench.position.x + x * c + z * n, bench.position.z - x * n + z * c]; }, across = [Math.sin(bench.rotation.y), Math.cos(bench.rotation.y)];
-    still = bench.visible ? [{ at: out(-0.222, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.8, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
+    still = bench.visible ? [{ at: out(BENCH.feet.seat[0], 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(BENCH.feet.back[0], 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
   };
   set({ bench: {} });
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */

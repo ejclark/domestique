@@ -77,7 +77,7 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
-export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', marks = null, font = 'system-ui, sans-serif' } = {}) {
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif' } = {}) {
   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
   const around = makeAround(), chalk = makeChalk(stage.scene);
   stage.set({ bells: 'dial' });
@@ -152,7 +152,7 @@ export async function makeLive(canvas, ids, { pace = false, quality = 'laptop', 
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: pace ? (k) => speedOf(l, k) : null })) : l.hand);
+  const hand = (l, id) => (l.hand === undefined ? (l.hand = makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: (k) => speedOf(l, k) })) : l.hand);
   /** Where something is at k of the rep: the weight, the front end of it, or a joint. */
   const placed = (l, name, k) => { if (name === 'weight') return penOf(l, k); if (name === 'front') return frontAt(l, k); const [side, joint] = name.split('.'), { joints } = held(l, k, null); return [...(joint ? joints[side][joint] : joints[side])]; };
   /** The middle of what he holds, at k of the rep. */
