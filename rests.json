@@ -1,0 +1,552 @@
+{
+ "rows": [
+  {
+   "name": "00-split-squat-tap0-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:40",
+   "left": 40,
+   "next": "Split squat",
+   "bar": "--left: 88.9%; --part: 0.0%",
+   "lit": "Feet hip width apart",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap0-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:38",
+   "left": 38,
+   "next": "Split squat",
+   "bar": "--left: 84.4%; --part: 0.0%",
+   "lit": "Feet hip width apart",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap0-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:36",
+   "left": 36,
+   "next": "Split squat",
+   "bar": "--left: 80.0%; --part: 0.0%",
+   "lit": "Feet hip width apart",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap2-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:33",
+   "left": 33,
+   "next": "Split squat",
+   "bar": "--left: 73.3%; --part: 0.0%",
+   "lit": "Push through your front heel",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap2-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:31",
+   "left": 31,
+   "next": "Split squat",
+   "bar": "--left: 68.9%; --part: 0.0%",
+   "lit": "Push through your front heel",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap2-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:29",
+   "left": 29,
+   "next": "Split squat",
+   "bar": "--left: 64.4%; --part: 0.0%",
+   "lit": "Push through your front heel",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:26",
+   "left": 26,
+   "next": "Split squat",
+   "bar": "--left: 57.8%; --part: 0.0%",
+   "lit": "Avoid: folding over",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Split squat",
+   "bar": "--left: 53.3%; --part: 0.0%",
+   "lit": "Avoid: folding over",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "00-split-squat-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:22",
+   "left": 22,
+   "next": "Split squat",
+   "bar": "--left: 48.9%; --part: 0.0%",
+   "lit": "Avoid: folding over",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap0-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:40",
+   "left": 40,
+   "next": "Split squat",
+   "bar": "--left: 88.9%; --part: 0.0%",
+   "lit": "Feet hip width apart",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap0-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:38",
+   "left": 38,
+   "next": "Split squat",
+   "bar": "--left: 84.4%; --part: 0.0%",
+   "lit": "Feet hip width apart",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap0-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:36",
+   "left": 36,
+   "next": "Split squat",
+   "bar": "--left: 80.0%; --part: 0.0%",
+   "lit": "Feet hip width apart",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap2-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:33",
+   "left": 33,
+   "next": "Split squat",
+   "bar": "--left: 73.3%; --part: 0.0%",
+   "lit": "Push through your front heel",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap2-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:31",
+   "left": 31,
+   "next": "Split squat",
+   "bar": "--left: 68.9%; --part: 0.0%",
+   "lit": "Push through your front heel",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap2-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:29",
+   "left": 29,
+   "next": "Split squat",
+   "bar": "--left: 64.4%; --part: 0.0%",
+   "lit": "Push through your front heel",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap3-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:26",
+   "left": 26,
+   "next": "Split squat",
+   "bar": "--left: 57.8%; --part: 0.0%",
+   "lit": "Avoid: folding over",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap3-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Split squat",
+   "bar": "--left: 53.3%; --part: 0.0%",
+   "lit": "Avoid: folding over",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "01-split-squat-tap3-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:22",
+   "left": 22,
+   "next": "Split squat",
+   "bar": "--left: 48.9%; --part: 0.0%",
+   "lit": "Avoid: folding over",
+   "steps": [
+    "Feet hip width apart",
+    "Chest tall, hips straight down",
+    "Push through your front heel",
+    "Avoid: folding over"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": ""
+  },
+  {
+   "name": "02-row-tap0-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Row",
+   "bar": "--left: 80.0%; --part: 71.0%",
+   "lit": "Back flat as the bench",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Back flat as the bench",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap0-1",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:18",
+   "left": 18,
+   "next": "Row",
+   "bar": "--left: 72.0%; --part: 71.0%",
+   "lit": "Back flat as the bench",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Back flat as the bench",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap0-2",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:15",
+   "left": 15,
+   "next": "Row",
+   "bar": "--left: 60.0%; --part: 71.0%",
+   "lit": "",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last setSplit squat10 reps · 10 lb"
+  },
+  {
+   "name": "02-row-tap2-0",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:13",
+   "left": 13,
+   "next": "Row",
+   "bar": "--left: 52.0%; --part: 71.0%",
+   "lit": "Elbow to your back pocket",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Elbow to your back pocket",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap2-1",
+   "screen": "rest",
+   "held": "true",
+   "wired": "true",
+   "busy": "false",
+   "clock": "Say “ready”",
+   "left": null,
+   "next": "Row",
+   "bar": "--left: 44.0%; --part: 71.0%",
+   "lit": "Elbow to your back pocket",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Elbow to your back pocket",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap2-2",
+   "screen": "rest",
+   "held": "true",
+   "wired": "true",
+   "busy": "false",
+   "clock": "Say “ready”",
+   "left": null,
+   "next": "Row",
+   "bar": "--left: 36.0%; --part: 71.0%",
+   "lit": "Elbow to your back pocket",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Elbow to your back pocket",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap3-0",
+   "screen": "rest",
+   "held": "true",
+   "wired": "true",
+   "busy": "false",
+   "clock": "Say “ready”",
+   "left": null,
+   "next": "Row",
+   "bar": "--left: 36.0%; --part: 71.0%",
+   "lit": "Avoid: chest twisting open",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap3-1",
+   "screen": "rest",
+   "held": "true",
+   "wired": "true",
+   "busy": "false",
+   "clock": "Say “ready”",
+   "left": null,
+   "next": "Row",
+   "bar": "--left: 36.0%; --part: 71.0%",
+   "lit": "Avoid: chest twisting open",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  },
+  {
+   "name": "02-row-tap3-2",
+   "screen": "rest",
+   "held": "true",
+   "wired": "true",
+   "busy": "false",
+   "clock": "Say “ready”",
+   "left": null,
+   "next": "Row",
+   "bar": "--left: 36.0%; --part: 71.0%",
+   "lit": "Avoid: chest twisting open",
+   "steps": [
+    "Back flat as the bench",
+    "Chest faces the floor",
+    "Elbow to your back pocket",
+    "Avoid: chest twisting open"
+   ],
+   "foot": "Check the plates are locked.",
+   "kept": "Last setSplit squat10 reps · 10 lbFix: “I got 8”"
+  }
+ ],
+ "times": [],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
