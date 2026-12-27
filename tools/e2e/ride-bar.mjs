@@ -31,14 +31,19 @@ export const rideBarScenario = {
     const is = async (want, what) => { const got = await state(); if (got !== want) throw new Error(`${await view()}: ${what}: ${got}, not ${want}; sent at 0, ${sent.join(', ')} ms; ${await p.evaluate(`fingers.slice(-6).join(', ') + ', now ' + Math.round(performance.now())`)}`); };
     const view = () => p.evaluate(`(document.body.dataset.view + ' ' + (document.body.dataset.lens ?? '')).trim()`);
     const touch = (type, points) => p.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(({ x, y }, id) => ({ x, y, id })) });
-    /** A finger down on a button, optionally sliding somewhere else, then up. */
+    /**
+     * A finger down on a button for this long, then up. The browser times it, not this side: the other checks share this process, and one of
+     * them held it up so long that a brush of 0.2 s lasted 1.7 (GitHub, Dec 27). One that slides is timed here, and is long either way.
+     */
     const press = async (id, ms, slide) => {
-      const from = await at(id);
-      // sent without waiting for the page's answer: on a busy machine that took most of a second, and a brush became a real hold
-      const t0 = Date.now(), going = [touch('touchStart', [from])]; sent = [];
-      if (slide) { await wait(150); going.push(touch('touchMove', [slide])); }
-      await wait(ms);
-      sent.push(Date.now() - t0); await Promise.all([...going, touch('touchEnd', [])]); sent.push(Date.now() - t0);
+      const from = await at(id), t0 = Date.now(); sent = [];
+      if (!slide) await p.send('Input.synthesizeTapGesture', { x: from.x, y: from.y, duration: ms, tapCount: 1, gestureSourceType: 'touch' });
+      else {
+        const going = [touch('touchStart', [from])];
+        await wait(150); going.push(touch('touchMove', [slide]));
+        await wait(ms); await Promise.all([...going, touch('touchEnd', [])]);
+      }
+      sent.push(Date.now() - t0);
       await wait(60);
     };
     const settled = () => p.waitFor(`document.querySelector('.controls').getAnimations({ subtree: true }).concat(document.querySelector('main.ride').getAnimations()).every((a) => a.playState !== 'running')`, 'the view to settle');
@@ -94,10 +99,9 @@ export const rideBarScenario = {
       await press('pause', 800); await is('riding paused', 'a held Pause, lifted');
       await press('start', 1100, await at('pause')); await is('riding paused', 'a hold on Finish that slid onto Resume');
       const s = await at('start');
-      // a brush, sent without waiting for the page's word on each touch: on a slow machine that wait made it a real hold
-      const brush = [touch('touchStart', [s])]; await wait(50);
-      brush.push(touch('touchStart', [s, { x: s.x + 40, y: s.y }])); await wait(50);
-      brush.push(touch('touchEnd', [])); await Promise.all(brush); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
+      // two fingers down and up in one go: a wait between them is one this process can be held up in
+      const brush = [touch('touchStart', [s]), touch('touchStart', [s, { x: s.x + 40, y: s.y }]), touch('touchEnd', [])];
+      await Promise.all(brush); await wait(1100); await is('riding paused', 'two fingers brushing Finish');
       await press('start', 1100, { x: s.left - 20, y: s.y }); await is('stopped paused', 'a hold on Finish that rolled 20 px off');
     } else await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
     await p.waitFor(`document.body.dataset.riding === 'false'`, 'the ride to stop');
