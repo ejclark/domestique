@@ -8,6 +8,7 @@
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
@@ -31,6 +32,7 @@
  *   paused, every view   the sign, the clock that waits, no orders, and everything a finger could reach still there (paused.mjs)
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
+ *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
@@ -43,7 +45,7 @@
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -57,6 +59,7 @@ import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
+import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
@@ -126,8 +129,13 @@ function localSha(root) {
   }
 }
 
-/** Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. */
-export function launch(chrome) {
+/**
+ * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
+ * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
+ */
+export const launch = (chrome) => start(chrome).catch(() => start(chrome));
+
+function start(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -143,7 +151,7 @@ export function launch(chrome) {
   };
   return new Promise((resolve, reject) => {
     let err = '';
-    const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
+    const t = setTimeout(() => stop().then(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`))), 20000);
     proc.stderr.on('data', (d) => {
       err += d;
       const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
@@ -968,6 +976,7 @@ export const SCENARIOS = [
   appsScenario,
   laptopScenario,
   looksScenario,
+  liftsAcrossScenario,
   bigScreenScenario,
   liftFrameScenario,
   liftMotionScenario,
@@ -1073,6 +1082,10 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+  if (opt('--shots')) {
+    process.env.SHOTS = opt('--shots');
+    mkdirSync(process.env.SHOTS, { recursive: true });
+  }
   const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);

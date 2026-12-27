@@ -30,6 +30,8 @@ export const FIXED = [
   ride('the phone is out of room when he saves', { sec: 90, trouble: [{ at: 30, kind: 'full', of: 'small', sec: 900 }] }),
   ride('no room anywhere when he saves', { sec: 90, trouble: [{ at: 30, kind: 'full', of: 'all', sec: 900 }] }),
   ride('he pauses for a while and goes on', { sec: 100, trouble: [{ at: 30, kind: 'pause', of: 'tap', sec: 30 }] }),
+  ride('his power is gone as the interval starts', { sec: 80, trouble: [{ at: 38, kind: 'quiet', of: 'power', sec: 30 }] }),
+  ride('he pauses, and the pedals stay on their last number', { mode: 'hr', sec: 100, trouble: [{ at: 25, kind: 'frozen', of: 'power', sec: 60 }, { at: 30, kind: 'pause', of: 'tap', sec: 50 }] }),
 ];
 
 /** Old bugs, put back: where, what the fix reads, what it was, and the rule that has to go off on which ride. */
@@ -42,6 +44,8 @@ export const PLANTS = [
   { bug: 'an impossible reading is shown as his (Dec 24)', file: 'src/sensor-ui.js', fix: /if \(impossible\(kind, d\)\)/, was: 'if (false)', ride: 5, rule: 'absurd' },
   { bug: 'Save does nothing on a full phone (Dec 24)', file: 'src/ride-log.js', fix: /return false; \/\/ no room, even for a word more/, was: "throw new DOMException('full', 'QuotaExceededError');", ride: 7, rule: 'lost-ride' },
   { bug: 'the ride clock runs on through a pause (Dec 23)', file: 'src/app.js', fix: /barClock\(s\.snap\)/, was: 'clock(s.snap.elapsedMs)', ride: 9, rule: 'clock-wrong' },
+  { bug: 'the coach asks for watts while the power is gone (Dec 26)', file: 'src/app.js', fix: /lost: \(step\) => \(sensors[^\n]*/, was: 'lost: () => null,', ride: 10, rule: 'target-wrong' },
+  { bug: 'stuck pedals end a pause and give him the time as ridden (Dec 26)', file: 'src/auto-resume.js', fix: /if \(!this\.stopped && Number\.isFinite[^\n]*/, was: '', ride: 11, rule: 'clock-wrong' },
 ];
 
 /** Every fixed ride, twice at most: a real break shows again. @returns {Promise<string[]>} what broke */
