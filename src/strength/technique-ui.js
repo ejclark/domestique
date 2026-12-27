@@ -221,6 +221,8 @@ export function wireTechnique() {
 
 /** While the 3D lifter is on his way: his light on the floor and a word, for no longer than this, ms; then the flat figure has this screen. */
 export const WAIT_MS = 12000;
+/** The sign ran out once: nobody waits for him a second time, he just comes on the next screen after he is there. */
+let waitedOut = false;
 export const COMING = '<div class="st-coming"><span>Your lifter is on the way</span><i></i></div>';
 
 let demo = null; // { id, raf }
@@ -270,11 +272,13 @@ export function showDemo(id, where = null, solid = {}) {
       const in3d = !isFlat && paint(host, { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
       every = in3d ? FPS_3D_MS : FPS_MS;
       if (in3d) { was = ''; mine.raf = raf(frame); return; }
-      if (!isFlat && coming(ex) && now - from < WAIT_MS) {
+      const late = now - from >= WAIT_MS;
+      if (!isFlat && !waitedOut && coming(ex) && !late) {
         if (was !== COMING) host.innerHTML = was = COMING;
         mine.raf = raf(frame);
         return;
       }
+      waitedOut ||= late && !isFlat && coming(ex);
       isFlat = true;
       const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
