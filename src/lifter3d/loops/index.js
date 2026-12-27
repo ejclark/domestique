@@ -40,6 +40,39 @@ export const LOOPS = {
   ],
   "shows": "6a857494f21c"
  },
+ "split-squat-angles": {
+  "sec": 10,
+  "says": "Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.",
+  "words": [
+   {
+    "text": "feet under hips",
+    "x": 0.501,
+    "y": 0.873,
+    "from": 1,
+    "to": 3.183
+   },
+   {
+    "text": "knee under hip",
+    "x": 0.491,
+    "y": 0.875,
+    "from": 6.917,
+    "to": 8.133
+   }
+  ],
+  "views": [
+   {
+    "text": "From the front",
+    "from": 9.75,
+    "to": 3.85
+   },
+   {
+    "text": "From the side",
+    "from": 4.75,
+    "to": 8.85
+   }
+  ],
+  "shows": "988dd19fdffc"
+ },
  "split-squat-plain": {
   "sec": 4,
   "says": "Split squat, going round.",

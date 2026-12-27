@@ -26,11 +26,11 @@ export const FILMS = {
   'row-plain': { lift: 'row', plain: true, says: 'One-arm row, going round.' },
   'split-squat': { lift: 'split-squat', says: 'Split squat, from the side, going round: the hip goes straight down, over the back knee.' },
   'split-squat-front': { lift: 'split-squat', view: 'front', says: 'Split squat, from the front, going round: each foot stays under its own hip.' },
+  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
   'split-squat-plain': { lift: 'split-squat', plain: true, says: 'Split squat, going round.' },
 };
 /** Tried, and not kept yet: filmed by name, and no test asks for them. */
 export const TRIALS = {
-  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
 };
 const filmOf = (key) => FILMS[key] ?? TRIALS[key];
 /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. A round from two sides is a lesson: it begins where the rep does. */
