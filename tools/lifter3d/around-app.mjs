@@ -24,11 +24,11 @@ for (let i = 0; i < 480 && !(await three(`${JSON.stringify(ids)}.every(m.has)`))
 await p.run(`window.noDrawing = true; document.getElementById('start').click()`);
 const at = () => p.run(`(() => { const l = document.getElementById('live'); return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count, reps: document.getElementById('target').textContent }); })()`).then(JSON.parse);
 const say = (t) => p.run(`rehearsal.ear.say(${JSON.stringify(t)})`), run = (ms) => p.run(`rehearsal.run(${ms})`);
-let n = 0; const lines = [];
+let n = 0; const lines = [], spoke = () => p.run('JSON.stringify((rehearsal.says ?? []).slice(-1).map((x) => x.text))').then(JSON.parse);
 const shot = async (name) => {
   await p.run('rehearsal.held = true; window.noDrawing = false'); await wait(250); await three('(m.again(), null)');
   writeFileSync(join(out, `${String(n++).padStart(2, '0')}-${name}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
-  await p.run('rehearsal.held = false; window.noDrawing = true'); lines.push(`${name}: ${await three('m.viewNow()') ?? 'its own'} ${JSON.stringify(await at())}`); console.log(lines.at(-1));
+  await p.run('rehearsal.held = false; window.noDrawing = true'); lines.push(`${name}: ${await three('m.viewNow()') ?? 'its own'} ${JSON.stringify(await at())}${name.endsWith('asked') ? ` said: ${await spoke()}` : ''}`); console.log(lines.at(-1));
 };
 const drag = (x) => p.run(`(() => { const f = document.getElementById('demo-fig'), b = f.getBoundingClientRect(), y = b.top + b.height / 2, e = (t, dx) => f.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, clientX: b.left + b.width / 2 + dx, clientY: y })); e('pointerdown', 0); e('pointermove', ${x / 2}); e('pointermove', ${x}); e('pointerup', ${x}); })()`);
 const did = new Set(); let since = 0;
@@ -38,7 +38,7 @@ for (let i = 0; i < 900 && did.size < ids.length * 2; i++) {
     did.add(key); since = 0; await run(1500); await shot(`${ex}-${v.screen}-opens`);
     for (const t of ['from the front', 'zoom in', 'go back']) { await say(t); await run(2200); await shot(`${ex}-${v.screen}-${t.replace(/ /g, '-')}`); }
     if (v.screen === 'set') { await run(9000); await shot(`${ex}-set-later`); await drag(-160); await run(900); await shot(`${ex}-set-dragged`); await say('normal view'); await run(1500); }
-    else { await say(ex === 'row' ? 'should the weight go in an arc or straight up' : 'does my back knee touch the floor'); await run(2500); await shot(`${ex}-rest-asked`); await p.run(`document.getElementById('demo-fig').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))`); await run(300); await shot(`${ex}-rest-buttons`); }
+    else { await say(ex === 'row' ? 'should the weight go in an arc or straight up' : 'does my back knee touch the floor'); await run(5000); await shot(`${ex}-rest-asked`); await p.run(`document.getElementById('demo-fig').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))`); await run(300); await shot(`${ex}-rest-buttons`); }
     continue;
   }
   if (v.screen === 'ready') { await say('ready'); await run(2500); } else if (v.screen === 'set' && ['finished', 'own'].includes(v.count)) { await say('done'); await run(2500); }
