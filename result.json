@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/lifter3d/around-app.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 161
+}
