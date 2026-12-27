@@ -9,7 +9,8 @@ const SAME = 1.5;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
 /** Page code: the places on screen now, px. */
-const PLACES = `(() => { const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
+/** Where things stand, once what is on its way has arrived: the number grows for a moment at each rep. */
+const PLACES = `(() => { for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish(); const b = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
   const live = document.getElementById('live'), end = !document.getElementById('summary').hidden;
   return { screen: end ? 'end' : live.dataset.screen, count: live.dataset.count, tall: (end ? document.getElementById('summary') : live).dataset.tall, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), lift: document.getElementById('exercise').textContent,
     number: b(end ? '#sum-title' : '#target .st-n'), bar: b('#set-line'), name: (() => { const n = b('#exercise'); return n && { ...n, y: (n.y + n.b) / 2 }; })(), him: b('#stage'), marks: b(end ? '#sum-track' : '#track'), mic: b('#buddy-mic'), still: !document.getElementById('still').hidden && document.getElementById('still-title').textContent, line: document.getElementById('sum-line').textContent, page: document.documentElement.scrollHeight - innerHeight, wide: innerWidth }; })()`;
