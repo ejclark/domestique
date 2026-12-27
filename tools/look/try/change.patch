@@ -1,587 +1,126 @@
+diff --git a/lift-frame.css b/lift-frame.css
+index 0564427a..12cb5ac0 100644
+--- a/lift-frame.css
++++ b/lift-frame.css
+@@ -39,6 +39,8 @@
+   /* the one place for words */
+   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
+   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
++  #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; justify-self: start; align-self: start; margin: 136px 0 0; width: 430px; text-align: left; } /* "show me" before the first rep: it had no place of its own and stood over the count */
++  #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
+   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
+   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue { visibility: hidden; }
+   /* when it ends stands where it always does */
 diff --git a/lift-rest.css b/lift-rest.css
-index 339a6af7..00b66741 100644
+index 00b66741..6bc8db45 100644
 --- a/lift-rest.css
 +++ b/lift-rest.css
-@@ -22,8 +22,8 @@
-   .st-lift main:has(> #live#live[data-screen="rest"]:not([hidden]))::before { opacity: 0; } /* no light over the page in the last seconds: the clock says it, in its own place */
-   .st-lift #live#live[data-screen="rest"] .st-clock { margin: 0; color: var(--strong); font: 700 68px/64px var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-   .st-lift #live#live[data-screen="rest"][data-held="true"] .st-clock { font-size: 34px; letter-spacing: -0.02em; color: var(--mark-cyan); }
--  #live#live[data-screen="rest"] .st-rest-line { --now: calc(100% - var(--left, 0%)); --free: color-mix(in srgb, var(--muted), var(--strong) 12%); --tint: color-mix(in srgb, var(--wire) 45%, var(--panel-solid)); grid-area: 3 / 3; align-self: center; height: 16px; margin: 0; }
--  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"] { --tint: var(--wire); }
-+  #live#live[data-screen="rest"] .st-rest-line { --now: calc(100% - var(--left, 0%)); --free: color-mix(in srgb, var(--muted), var(--strong) 12%); --tint: color-mix(in srgb, var(--cue) 45%, var(--panel-solid)); grid-area: 3 / 3; align-self: center; height: 16px; margin: 0; }
-+  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"] { --tint: var(--cue); }
-   #live#live[data-screen="rest"] .st-rest-line::before { border-radius: 4.5px; background: linear-gradient(to right, var(--track) var(--now), var(--free) var(--now) calc(100% - var(--part, 0%)), var(--tint) calc(100% - var(--part, 0%))); transition: none; }
-   #live#live[data-screen="rest"] .st-rest-line::after { inset: -4px auto -4px var(--now); width: 3px; margin-left: -1.5px; border-radius: 1.5px; clip-path: none; transition: none; }
-   #live#live[data-screen="rest"] .st-rest-line[data-lit="true"]::after { display: none; } /* the light leaves from there */
-@@ -48,6 +48,7 @@
-   #live#live .st-bench { display: none; }
-   #live#live:is([data-screen="rest"], [data-screen="ready"]) .st-bench-say { display: block; order: 3; }
-   #live#live[data-screen="rest"] .st-bench-say { grid-area: 3 / 2; margin-left: -24px; } /* the row before it ends in a gap of its own */
-+  #live#live:has(.st-bench-say) :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell:first-child:has(> .st-per) > .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* "10 each side" before "bench flat": with "reps" in it the row's last word ran off the page */
-   #live#live .st-bench-say, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
-   #live#live .st-bench-say[data-flat="true"] { font: 700 22.5px/38px var(--font-text); } /* as the rest of its line; an angle and a seat take more room */
-   #live#live[data-screen="rest"] .st-last { color: var(--muted); }
-@@ -64,7 +65,7 @@
-   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 27px; width: 433px; max-width: none; height: auto; margin: 22px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
--  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
-+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li.st-avoid[data-on="true"] { color: color-mix(in srgb, var(--bad), var(--strong) 35%); } /* the mistake has the color of a mistake, and its cross */
-   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 35px; top: calc(100% + 7px); color: var(--text); font: 600 18px/20px var(--font-text); white-space: nowrap; }
-   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
-diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index 97bf764d..1fb32c28 100644
---- a/src/lifter3d/live.js
-+++ b/src/lifter3d/live.js
-@@ -18,7 +18,7 @@ import { camera, seatOf, between } from './swing.js';
- import { SPOTS, PLAIN } from './spots.js';
- import { TOURS, tourOf } from './tour.js';
- import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
--import { along, drawStop, TURNS } from './tour-marks.js';
-+import { along, drawCross, drawStop, TURNS } from './tour-marks.js';
- import { clamp, mix } from './maths.js';
+@@ -30,7 +30,11 @@
+   .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
+   #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
+   #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
+-  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
++  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) { gap: 0.5em; white-space: nowrap; }
++  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) > .st-kept-lift { display: none; }
++  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) b::before { content: none; }
++  #live#live[data-screen="rest"] > .st-kept > .st-fix-word[data-ask="true"] { margin: 0; color: var(--mark-cyan); font: 600 17px/1.2 var(--font-text); } /* "10? reps": nobody has said so yet, and this is how */
++  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word:not([data-ask="true"])), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
  
- /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
-@@ -59,6 +59,11 @@ export function lensOf(w, room) {
-   const middle = (l + 1 - r) / 2, half = Math.max(middle, 1 - middle), free = (1 - (1 - l - r) / (2 * half)) / 2;
-   return { full: 2 * half * w, from: (half - middle) * w, room: [free, free, ...room.slice(2)] };
- }
-+/**
-+ * What has to be in the picture of a stop seen from near: where words stand over his place, his head too, or he would stand behind them.
-+ * @param {number[][]} near the points it shows @param {number[]} top his crown @param {number[]} room what is left free, shares [left, right, under, over]
-+ */
-+export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.max(...near.map((p) => p[1])) + 0.1 ? [...near, [top[0], top[1] + 0.08, top[2]]] : near);
- /** Let the page do what waits: a tap, the count, a word. */
- const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+   /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
+   #live#live[data-screen="rest"] .st-next { --bg: inherit; --strong: inherit; --text: inherit; --muted: inherit; --mark-cyan: inherit; --kit: inherit; grid-area: next; display: grid; align-self: start; grid-template: 26px 64px 38px / max-content max-content minmax(0, 1fr); column-gap: 24px; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
+diff --git a/src/strength/buddy-ui.js b/src/strength/buddy-ui.js
+index ad0002f6..0b44337a 100644
+--- a/src/strength/buddy-ui.js
++++ b/src/strength/buddy-ui.js
+@@ -12,6 +12,7 @@ import { Echo } from './buddy-echo.js';
+ import { mountReport } from './buddy-report.js';
+ import { WRAP_LINE } from './buddy-words.js';
+ import { framed } from './frame.js';
++import { GOES_UNDER, UP_LINE } from './out-of-sight.js';
  
-@@ -66,13 +71,14 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
-   const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
-   stage.set({ bells: 'dial' });
-   for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
--  const arm = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of his shoulder, on the body at rest
-   let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
-+  /** A stop seen from near leaves part of him out. Where words stand over his place (room: left, right, under, over) that part may never be the upper one: he would stand behind them. */
-+  const wholeUnder = (l, stop, room) => underWords(pointsAt(l, stop), goodAt(l, stop).joints.crown, room);
-   /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
-   const seat = (id, place, { width: w, height: h, room }) => {
-     const l = lifts[id], key = [place, w, h, ...room].join(); if (l.seats.has(key)) return l.seats.get(key);
-     const tour = TOURS[id], step = place[0] === 'r' ? partsOf(id)[+place[1]] : null, stop = step ?? tour?.stops[place], view = stop?.view ?? (place === 'home' ? tour?.home : null) ?? (SPOTS[id] ?? PLAIN).main;
--    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? pointsAt(l, stop) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
-+    l.seats.set(key, seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? wholeUnder(l, stop, room) : inPicture(l.keep(), room[4]), (lensOf(w, room)?.full ?? w) / h, lensOf(w, room)?.room ?? room))); return l.seats.get(key);
-   };
-   /** The lift's second at an end of its rep. */
-   const endOf = (l, k) => (k ? l.own[0] : 0);
-@@ -105,9 +111,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
-        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
-     const cam = camera(m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at));
-     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
--    const hurts = (stop?.sore && m.drift) || (r?.drift && partsOf(on)[r.step]?.sore && r.drift) || 0; stage.mark(hurts > 0.4 ? { sore: { at: SORE, show: clamp(hurts * 1.5 - 0.4) } } : {});
-+    stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, sec, lb: weight, fixed: small, breath: l.breath(sec), ...(m && { look: m }), ...(r && { round: r, solved }) };
--    draws(width, height, stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
-+    const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
-+    draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
-   };
-   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
-   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */
-diff --git a/src/lifter3d/marks.js b/src/lifter3d/marks.js
-index e5fc6b35..597680f9 100644
---- a/src/lifter3d/marks.js
-+++ b/src/lifter3d/marks.js
-@@ -14,7 +14,7 @@ export function drawMark(x, W, H, project, mark, line, show, body = [], { stay =
-   for (const { pts, tone } of mark?.fills ?? []) { x.save(); x.globalAlpha = 0.42 * show; x.fillStyle = TONE[tone]; x.beginPath(); pts.map(on).forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.fill(); x.restore(); }
-   if (mark?.faint) { x.save(); x.globalAlpha = 0.5 * show; x.strokeStyle = '#dfe7f5'; for (const [a, b] of mark.faint) stroke(on(a), on(b), 2.5); x.restore(); }
-   for (const [a, b] of mark?.bright ?? []) stroke(on(a), on(b), 6);
--  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.globalAlpha *= 0.26; x.fill(); x.globalAlpha = Math.min(show * 1.6, 1); }
-+  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.lineWidth = 4 * k; x.stroke(); } // the angle as a line: a filled one would color the body under it
-   for (const [a, b] of mark?.lines ?? []) stroke(on(a), on(b), 5);
-   x.setLineDash([0.1, 14 * k]); for (const [a, b] of mark?.holds ?? []) stroke(on(a), on(b), 7); x.setLineDash([]); // round dots
-   if (mark?.edges?.length) { x.save(); x.strokeStyle = TONE.bad; x.setLineDash([16 * k, 13 * k]); for (const [a, b] of mark.edges) stroke(on(a), on(b), 6); x.restore(); } // dashes: where too far begins to be seen without the red
-diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
-index 2a9a38fd..9460197d 100644
---- a/src/lifter3d/rounds.js
-+++ b/src/lifter3d/rounds.js
-@@ -97,7 +97,7 @@ const caving = ({ s, good }) => ({ guide: knees({ s: good, good }).line, line: k
- const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, 'R', 'shoulder'), j(s, 'L', 'shoulder')]] });
- /** Where the upper arm hangs, and where it has gone. */
- const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
--const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold', sore: true });
-+const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold' });
- /** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
- export const AVOID = {
-   'db-bench': wide(68),
-diff --git a/src/lifter3d/tour-marks.js b/src/lifter3d/tour-marks.js
-index 00df95cf..b3d4e89f 100644
---- a/src/lifter3d/tour-marks.js
-+++ b/src/lifter3d/tour-marks.js
-@@ -29,6 +29,13 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
-   return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
- }
+ const TICK_MS = 250;
+ const $ = (id) => document.getElementById(id);
+@@ -63,6 +64,9 @@ export function micSwitch(v, mic) {
+ /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
+ export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? 'Say “ready”' : 'Waiting');
  
-+/** A cross where it goes wrong, in no color of its own: a light one with a dark edge. show: 0..1 */
-+export function drawCross(x, [a, b], r, show) {
-+  x.save(); x.globalAlpha = clamp(show); x.lineCap = 'round';
-+  for (const [c, w] of [['#04070e', 0.75], ['#f2f7ff', 0.32]]) { x.strokeStyle = c; x.lineWidth = r * w; x.beginPath(); for (const s of [1, -1]) { x.moveTo(a - r, b - r * s); x.lineTo(a + r, b + r * s); } x.stroke(); }
-+  x.restore();
++/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{paused?: boolean, gate?: boolean}} v @param {string} [ex] the lift that comes */
++export const heldOver = (v, ex) => (v.gate && !v.paused && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
++
+ /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
+ export const overWord = (v) => (v?.over ? 'Say “done”' : '');
+ 
+diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
+index 2a7395e5..0049a254 100644
+--- a/src/strength/live-ui.js
++++ b/src/strength/live-ui.js
+@@ -421,6 +421,13 @@ export function drawClock(host, text, soon) {
+ /** A set as it is kept: "10 reps · 20 lb"; "10? reps" while nobody has said so (session.js, unsure). @param {{reps: number, weight: number, unsure?: boolean}} row */
+ export const didText = (row) => `${row.reps}${row.unsure ? '?' : ''} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
+ 
++/** How to put it right out loud; while nobody has said how many it was, that is still asked (data-ask), and stands there also where the correction doesn't. */
++function fixWord(row) {
++  const word = el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`);
++  word.dataset.ask = String(Boolean(row.unsure));
++  return word;
 +}
 +
  /**
-  * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
-  * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
-@@ -37,8 +44,8 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
- export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, by = cross, limbs = null, font, sides }) {
-   if (show < 0.01) return;
-   const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
--  // the line is there from the first moment to the last; only its good range and the red beyond it, never the small signs (one layer first)
--  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], edges: [], signs: [] }, null, show);
-+  // the line is there from the first moment to the last, and a red one where too far begins; never the small signs (one layer first), and nothing filled in: no color lands on his body
-+  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], fills: [], edges: bad ? mark?.edges ?? [] : [], signs: [] }, null, show);
-   x.save(); x.globalAlpha = show * clamp((drift - TURNS) * 4); x.lineCap = 'round';
-   if (x.globalAlpha > 0.01) for (const p of cross) { const [a, b] = on(p), r = 26 * k; for (const [c, w] of [['#04070e', 21], ['#f2f7ff', 15], [BAD, 10]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.moveTo(a - r, b - r); x.lineTo(a + r, b + r); x.moveTo(a + r, b - r); x.lineTo(a - r, b + r); x.stroke(); } }
-   const word = bad ? wrong : `✓ ${ok}`.trim(), size = 34 * k, o = show * (wrong ? wordAt(drift) : 1);
-diff --git a/src/lifter3d/tour.js b/src/lifter3d/tour.js
-index 48ad9f05..92321351 100644
---- a/src/lifter3d/tour.js
-+++ b/src/lifter3d/tour.js
-@@ -10,7 +10,7 @@
-  *
-  * A stop: { at: which end of the rep he stands still at, 0 its start or 1 its far end, view: { round, up } (swing.js), near(good, all) -> the points to fill the picture with, when it is not all of him (all: round him, right and wrong),
-  *   step: the words beside the picture, mark(good, now, gear) -> what to draw (spots.js), good: him doing it right, now: as he is in the picture, gear: what he holds or works,
-- *   moves: the mark follows him as he drifts, sore: his shoulder shows it, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
-+ *   moves: the mark follows him as he drifts, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
-  */
- import { SIDES, sign } from './rig.js';
- import { clamp, mix, add, sub, mul, dot, unit } from './maths.js';
-@@ -81,7 +81,7 @@ const onHips = (good) => [good.joints.crown, add(good.joints.L.knee, [0, 0.12, 0
- const onNeck = (good) => [add(good.joints.crown, [0, 0.12, 0]), add(good.joints.hips, [0, 0.2, 0]), ...SIDES.map((d) => good.joints[d].elbow)];
- const onShins = (good) => SIDES.flatMap((d) => { const { knee, ankle } = good.joints[d]; return [knee, ankle, add(ankle, [0, -0.1, 0]), add(ankle, mul(facingOf(good).ahead, 0.2)), add(ankle, mul(unit(sub(ankle, knee)), 0.2))]; });
- 
--const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true, sore: true };
-+const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true };
- const finish = { at: 0, view: { round: 0, up: 4 }, step: 'Finish over your shoulders', mark: overShoulders };
- const curl = { home: { round: 65, up: 3 }, stops: [
-   { at: 0, view: { round: 2, up: 3 }, step: 'Arms hang straight down', mark: hang },
-diff --git a/src/strength/in3d.js b/src/strength/in3d.js
-index ca962e2d..f0eeb548 100644
---- a/src/strength/in3d.js
-+++ b/src/strength/in3d.js
-@@ -162,7 +162,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
-     place(canvas, how, mirrored);
-     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
-     shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
--    live.draw(want, { ...shot, by, mirrored });
-+    live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
-     breathe(host, live.at()?.breath, by);
-     return true;
-   } catch (e) {
-diff --git a/src/strength/lesson/film.js b/src/strength/lesson/film.js
-index eb2b7b49..163d097d 100644
---- a/src/strength/lesson/film.js
-+++ b/src/strength/lesson/film.js
-@@ -8,7 +8,7 @@
-  *     pose(t)  { from, to, u }: what the body does at t, each end a card's name or how far through the rep, for whoever draws it
-  *
-  * Nothing is drawn here. The wrong moment is the lift's own Don't card (moves/), blended to and from the rep the way a way in is
-- * (getin.js): no muscle lights up in it, and a small red spot marks the joint it puts at risk. Never a whole wrong rep.
-+ * (getin.js): no muscle lights up in it, and a cross marks where. No color lands on the body. Never a whole wrong rep.
-  */
- import { cardSvg, repBox, repPhase, jointsOf, poseOf, viewOf, toCard, toSvg, PIC } from '../card.js';
- import { partPoint, lerp2 } from '../figure.js';
-@@ -71,9 +71,9 @@ function withMistake(move) {
- const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
- /** One mark over the picture. */
- const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
--/** Where it goes wrong with no joint at risk: a cross, since red is only for a joint. An edge of the page's own colour parts it from the body. */
-+/** Where it goes wrong: a cross, in the body's own light (Eric, Dec 26: no color on him). An edge of the page's own colour parts it from the body. */
- const CROSS = 6;
--const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
-+export const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
- /** The whole picture, fainter, but its card: the page hides that by its place, first in the picture. */
- const faint = (svg, o) => svg.replace(/^(<svg[^>]*>(?:<rect[^>]*\/>)?)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
- /** How far out from the middle of the trunk the low back's spot sits, in half trunks. */
-@@ -145,7 +145,7 @@ export function lessonFilm(lesson, { lead = false, from = null, down = 0, cut =
-     if (o <= 0.02) return svg;
-     const dim = faint(svg, 1 - (1 - FAINT) * o);
-     const mark = spot(wayFrame(bad, x).j, risk ?? eye); // no ring here: it means "like this", and readers copied what wore it
--    return risk ? marked(dim, { ...mark, r: 5.5, c: 'risk', o }) : crossed(dim, mark.at, o);
-+    return crossed(dim, mark.at, o);
-   };
-   return {
-     ex, lesson, sec, says, at: rep, rep: repSec(ex), over: intro?.over,
-diff --git a/src/strength/lesson/lines.js b/src/strength/lesson/lines.js
-index 81e9aea7..08fa7077 100644
---- a/src/strength/lesson/lines.js
-+++ b/src/strength/lesson/lines.js
-@@ -8,7 +8,7 @@
-  *   why     what it does to them, at most ten words, no anatomy
-  *           It is up while the body does it right, so it says what right does: words about the mistake there made readers doubt the picture
-  *   look    where the eye should be when it is put right, a part of the figure: a ring there. Never in the mistake
-- *   risk    the joint it puts at risk, for the red spot: a part of the figure, or 'low back'. None: it only makes the lift weaker
-+ *   risk    the joint it puts at risk, for the cross: a part of the figure, or 'low back'. None: it only makes the lift weaker
-  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
-  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
-  *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
-diff --git a/src/strength/part-film.js b/src/strength/part-film.js
-index 50463913..139790bd 100644
---- a/src/strength/part-film.js
-+++ b/src/strength/part-film.js
-@@ -12,12 +12,13 @@
- import { roundsNow, lessonOf } from './in3d.js';
- import { filmRounds, jumped } from './rounds-film.js';
- import { filmOf } from './film.js';
--import { lessonFilm, wrongAt } from './lesson/film.js';
-+import { lessonFilm, wrongAt, crossed } from './lesson/film.js';
- import { LESSONS } from './lesson/lines.js';
- import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
- import { teachingFor } from './teaching/index.js';
- import { moveFor } from './technique.js';
--import { cardSvg, repBox, repPhase, title } from './card.js';
-+import { cardSvg, jointsOf, repBox, repPhase, title, toCard } from './card.js';
-+import { partPoint } from './figure.js';
- import { repSec } from './count.js';
- 
- /** The place of the mistake on the list, after the steps. */
-@@ -43,6 +44,19 @@ export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
-   return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
+  * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
+  * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
+@@ -434,7 +441,7 @@ export function drawKept(host, row, { hears = false, open = true, next = row?.ex
+   const lift = row.ex && row.ex !== next ? shortName(row) : '';
+   host.disabled = !open;
+   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
+-  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`)] : [])]);
++  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [fixWord(row)] : [])]);
  }
  
-+/** Seconds of the right way that are left before the mistake begins, and how much faster he gets there. */
-+const RIGHT = 0.8, HASTE = 1.6;
-+/**
-+ * The lesson of a mistake as he asked for it: the mistake soon. He gets there faster and stands right only a moment, enough to see what goes wrong; from there on it is as it was.
-+ * @param {{sec: number, at: (t: number) => object}} tour lifter3d/tour.js, the one stop
-+ */
-+export function soon(tour) {
-+  const first = (is) => { let t = 0; while (t < tour.sec && !is(tour.at(t))) t += 0.05; return t; };
-+  const moves = Math.max(0, first((m) => m.k > 0.001) - 0.1), there = first((m) => m.show > 0.99), wrong = first((m) => m.drift > 0); if (wrong >= tour.sec || wrong - there <= RIGHT) return tour;
-+  const way = (there - moves) / HASTE, cut = moves + (there - moves - way) + (wrong - there - RIGHT), was = (t) => (t < way ? moves + t * HASTE : t < way + RIGHT ? there + Math.min(1, (t - way) / RIGHT) * 0.01 : t + cut);
-+  return { ...tour, sec: tour.sec - cut, at: (t) => tour.at(was(t)) };
-+}
-+
- /** From where he is in the rep to where the film begins, without a jump. */
- function fromHere(film, k0, n, ex) {
-   const lead = k0 > 0.02 ? 0.3 + 1.1 * k0 : 0, move = moveFor(ex), { sec, step } = film, s = (t) => t - lead;
-@@ -60,10 +74,17 @@ function fromHere(film, k0, n, ex) {
-   };
- }
- 
-+/** The card's own amber mark on the body becomes the cross that every mistake has. */
-+const WARN = /<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*--warn[^>]*\/>/g;
-+const crossedCard = (move, svg) => {
-+  const marks = [...svg.matchAll(WARN)].map(([, x, y]) => [Number(x), Number(y)]);
-+  return (marks.length ? marks : [toCard(move, partPoint(jointsOf(move, 'mistake'), move.mistake.parts[0] ?? 'knee'))]).reduce((all, at) => crossed(all, at, 1), svg.replace(WARN, ''));
-+};
-+
- /** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
- function cardFilm(ex) {
-   const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
--  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box }) };
-+  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? (v) => crossedCard(move, v) : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
- }
- 
- function wrongFilm(ex, avoid) {
-@@ -79,7 +100,7 @@ export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }
-   if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });
-   const { steps, avoid } = partsOf(ex, ask), k0 = now ? now.at(t) : 0;
-   const l = lesson(ex, {}), one = l && (n === AVOID_AT ? l.wrongStep : l.steps.indexOf(steps[n]));
--  if (l && one >= 0) { const tour = lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
-+  if (l && one >= 0) { const tour = n === AVOID_AT ? soon(lesson(ex, { stop: one })) : lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
-   if (n === AVOID_AT) return fromHere(wrongFilm(ex, avoid), k0, n, ex);
-   const taught = taughtIn(ex), k = taught.findIndex((s) => s.say === steps[n]), place = (film) => { const f = film; return { ...f, part: (s) => { const i = f.step(s); return i < 0 ? -1 : steps.indexOf(taught[i].say); } }; };
-   const film = filmOf(ex, { teach: 'all', begin: k, stand: 0.3 });
-diff --git a/src/strength/rest-wire.js b/src/strength/rest-wire.js
-index fc98a0b9..4ffa90ca 100644
---- a/src/strength/rest-wire.js
-+++ b/src/strength/rest-wire.js
-@@ -6,7 +6,7 @@
-  *   restWire(canvas) -> { draw({ moment, tec, now }), clear() }
-  *     moment: rounds-film.js moment(t), null for the quiet part of a rest; tec, now: where on the bar the technique begins and where the rest is, 0..1; tec null: no bar (before the first lift)
-  */
--import { route, drawRail, drawWire, drawLanding, glow } from '../wire.js';
-+import { route, drawRail, drawWire, drawLanding } from '../wire.js';
- 
- /** The place on the list of what to avoid (part-film.js). */
- const AVOID = 3;
-@@ -16,7 +16,7 @@ export const TIMES = { go: 1.15, land: 1.05, draw: 1.3, leave: 0.45 };
- /** Where the page's parts are asked for again, ms: a window that is dragged, a question that came. */
- const LOOK_MS = 400;
- 
--/** "rgb(255, 79, 190)" or "#ff4fbe" as numbers. */
-+/** "rgb(98, 220, 240)" or "#62dcf0" as numbers. */
- export const rgbOf = (c) => { const h = /^#(\w{6})$/.exec(c.trim()); return h ? [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)) : (c.match(/[\d.]+/g) ?? [255, 255, 255]).slice(0, 3).map(Number); };
- 
- /**
-@@ -32,7 +32,7 @@ export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
- 
- export function restWire(canvas) {
-   const live = canvas.parentNode, x = canvas.getContext?.('2d'), $ = (id) => document.getElementById(id);
--  let page = null, looked = 0, was = '', pink = [255, 255, 255], red = pink, color = pink, quiet = color, ink = color, night = color, lit = -1;
-+  let page = null, looked = 0, was = '', cue = [255, 255, 255], red = cue, color = cue, quiet = color, ink = color, night = color, lit = -1;
-   /** Where the parts of the page are, px from the canvas's own corner. */
-   const look = (now) => {
-     if (page && now - looked < LOOK_MS) return page;
-@@ -40,7 +40,7 @@ export function restWire(canvas) {
-     const box = canvas.getBoundingClientRect(); if (box.width < 2) return (page = null);
-     const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top }; };
-     const steps = [...$('steps').children].map((li) => { const words = document.createRange(); words.selectNodeContents(li); const u = box.width / live.offsetWidth || 1; if (li.dataset.under) x.font = '600 18px sans-serif'; return { ...rect(li), r: Math.max(rect(words).r, li.dataset.under ? rect(li).l + (35 + x.measureText(li.dataset.under).width) * u : 0) }; }), unit = box.width / live.offsetWidth || 1, css = getComputedStyle(live);
--    [pink, red, quiet, ink, night] = ['--wire', '--bad', '--muted', '--strong', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
-+    [cue, red, quiet, ink, night] = ['--cue', '--bad', '--muted', '--strong', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
-     return (page = { box, steps, unit, bar: rect($('rest-line')) });
-   };
-   const clear = () => { if (was === '') return; was = ''; x?.clearRect(0, 0, canvas.width, canvas.height); };
-@@ -61,13 +61,14 @@ export function restWire(canvas) {
-     x.globalAlpha = 0.6; x.fillStyle = `rgb(${quiet})`; for (const e of ends) { x.beginPath(); x.arc(left, e, 3.2 * unit, 0, 7); x.fill(); }
-     x.globalAlpha = 1;
-     if (step < 0 || !steps[step]) return;
--    color = step === AVOID ? red : pink; // the mistake is never in the technique's own light
-+    color = step === AVOID ? red : cue; // the mistake is never in the technique's own light
-     const { u, whole, there } = moment, rest = whole - u, power = 1 - ease((TIMES.leave - rest) / TIMES.leave), on = ([a, b]) => [a - box.left, b - box.top];
-     const spot = light ? on(light.at) : null, way = wayOf({ bar: from, left, gutter, base: base(step), end: steps[step].r + 4 * unit, spot, unit }), land = spot ? ease((u - TIMES.land) / 0.35) : 0;
--    const shine = { color, power, width: 2.3 * unit };
-+    const shine = { color, power, width: 2.3 * unit, bare: Infinity, edge: night }; // over him it is a line with a dark edge: no glow, nothing filled in, so no color lands on his skin (Eric, Dec 26)
-     if (light && land > 0.01) draws(light, { on, unit, power, land, o: ease((u - TIMES.draw) / 0.9) * (light.grow === 'hold' ? ease((there - 0.05) / 0.7) : 1), shine });
--    drawWire(x, way, { ...shine, width: 3.6 * unit, to: way.length * out((u - 0.1) / TIMES.go), head: 1 - ease((u - 0.95) / 0.4) });
--    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit });
-+    const last = spot ? way.length - way.pts.reduce((far, p, i, all) => (i && Math.abs(p[1] - base(step)) < 1 ? way.lengthTo(i) : far), 0) : 0; // from the words' line on it may lie over him
-+    const to = way.length * out((u - 0.1) / TIMES.go); drawWire(x, way, { ...shine, width: 3.6 * unit, to, head: ease((way.length - last - to) / (60 * unit)), bare: last }); // the bright head goes out before it reaches him
-+    if (land > 0) drawLanding(x, spot, { color, power: land * power, ring: 1 - land, r: 5.4 * unit, bare: true });
-     if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
-   }
-   /** Over the spot, once it is wrong there: never the color alone. */
-@@ -78,14 +79,13 @@ export function restWire(canvas) {
-   }
-   /** What the light draws once it is there. */
-   function draws({ guide, line, fan, label }, { on, unit, power, land, o, shine }) {
--    x.save(); x.lineCap = x.lineJoin = 'round'; const [r, g, b] = color;
-+    x.save(); x.lineCap = x.lineJoin = 'round';
-     x.globalAlpha = land * power * 0.75; x.strokeStyle = `rgb(${color.map((c) => c + (255 - c) * 0.42)})`; x.lineWidth = 2.2 * unit; x.setLineDash([1.4 * unit, 6 * unit]);
-     for (const l of guide) { x.beginPath(); l.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); }
-     x.setLineDash([]); x.globalAlpha = 1;
-     if (o > 0.01) {
--      if (fan) { x.fillStyle = `rgba(${r},${g},${b},${0.24 * o * power})`; x.beginPath(); fan.map(on).forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); drawWire(x, route(fan.slice(1).map(on), 1), { ...shine, power: power * o }); }
-+      if (fan) drawWire(x, route((color === red ? [...fan, fan[0]] : fan.slice(1)).map(on), 1), { ...shine, power: power * o });
-       for (const l of line) { const w = route(l.map(on), 1); if (w.length > 1) drawWire(x, w, { ...shine, width: 3.2 * unit, to: w.length * o }); }
--      if (line.length && o > 0.6 && !fan) glow(x, on(line[0].at(-1)), 30 * unit, color, 0.3 * ease((o - 0.6) / 0.4) * power);
-       if (label) { const [a, c] = on(label.at); x.globalAlpha = ease((o - 0.6) / 0.4) * power; x.font = `700 ${26 * unit}px ${getComputedStyle(live).getPropertyValue('--font-num') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5.4 * unit; x.strokeStyle = `rgb(${night})`; x.strokeText(label.text, a, c); x.fillStyle = `rgb(${ink})`; x.fillText(label.text, a, c); }
-     }
-     x.restore();
-diff --git a/src/tokens.js b/src/tokens.js
-index 7cbf2868..1d5ee16d 100644
---- a/src/tokens.js
-+++ b/src/tokens.js
-@@ -106,8 +106,7 @@ export const TOKENS = {
-   cadence: { kind: 'metric', job: 'Cadence: the rpm number and line, in the text grey so it stays quiet.', on: PAGE },
-   'mark-lime': { kind: 'mark', job: 'The lead rider in the echelon logo on the start screen; brand only, never an on-target signal.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
-   'mark-cyan': { kind: 'mark', job: 'Bright brand cyan: the echelon logo riders and the Strength page guide accents (how-to tags, reps in reserve); never a ride target band.', on: PAGE },
--  wire: { kind: 'mark', job: 'The technique in a rest from lifting: its part of the clock\'s bar and the one line of light that runs from there to the joint a step names. Never right or wrong form, never load.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
--  'wire-lit': { kind: 'mark', job: 'The words of the step that line has come to, a lighter shade of it so they read from the bench.', on: [{ on: 'bg', need: 4.5, as: 'text' }] },
-+  cue: { kind: 'mark', job: '"Do this": the step of a lift that is meant now. In a rest its part of the clock\'s bar, the line that runs from there to the joint, and the step\'s words; in a set the one cue. Never right or wrong form, never load.', on: [{ on: 'bg', need: 4.5, as: 'text' }] },
-   'icon-heart': { kind: 'mark', job: 'The heart over the number on a heart rate gauge: which number this is, never how it is going.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
-   'icon-bolt': { kind: 'mark', job: 'The bolt over the number on a power gauge: which number this is, never how it is going.', on: [{ on: 'bg', need: 3, as: 'mark' }] },
-   shadow: { kind: 'effect', job: 'The box shadow under panels and buttons.' },
-diff --git a/src/wire.js b/src/wire.js
-index 9f920840..29c30623 100644
---- a/src/wire.js
-+++ b/src/wire.js
-@@ -2,8 +2,8 @@
-  * The wire: one live line from where something is known to what it is about. It knows nothing of lifts or rests: points in, light out.
-  *   route(points, r)  a line through the points, its corners rounded by r. @returns {{at(s), length, pts}}
-  *   drawRail(x, route, o)  the way it can go, asleep
-- *   drawWire(x, route, { from, to, color, power, width })  the live stretch, from and to in px along it
-- *   drawLanding(x, [px, py], { color, power, ring })  where it arrives: the light it throws and the ring that closes on the spot
-+ *   drawWire(x, route, { from, to, color, power, width, bare, edge })  the live stretch, from and to in px along it; bare: the last px of the way with no glow round them, edge: the dark that keeps those apart from what they lie over
-+ *   drawLanding(x, [px, py], { color, power, ring, bare })  where it arrives: the light it throws (bare: none) and the ring that closes on the spot
-  */
- export function route(points, r = 16) {
-   const pts = [];
-@@ -19,7 +19,7 @@ export function route(points, r = 16) {
-   const length = far.at(-1);
-   const at = (s) => { const v = Math.max(0, Math.min(length, s)); let i = 1; while (i < far.length - 1 && far[i] < v) i++; const u = (v - far[i - 1]) / (far[i] - far[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; };
-   const cut = (a, b) => [at(a), ...pts.filter((_, i) => far[i] > a && far[i] < b), at(b)];
--  return { pts, length, at, cut };
-+  return { pts, length, at, cut, lengthTo: (i) => far[i] };
- }
- const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a))})`;
- const line = (x, pts, style, w) => { x.strokeStyle = style; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); };
-@@ -32,13 +32,16 @@ export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 }
-   x.restore();
- }
- /** Light that falls off like light: a wide faint one, a near one, the body, the hot core. The head runs a little ahead, brighter. */
--export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0 } = {}) {
-+export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0, bare = 0, edge = null } = {}) {
-   if (to - from < 1 || power < 0.01) return;
-   const pts = way.cut(from, to), hot = color.map((c) => c + (255 - c) * 0.72);
-   x.save(); x.lineCap = x.lineJoin = 'round';
-   x.globalCompositeOperation = 'lighter';
--  for (const [w, a] of [[width * 7, 0.035], [width * 4.4, 0.055], [width * 2.6, 0.12]]) line(x, pts, rgba(color, a * power), w);
-+  const lit = bare ? Math.min(to, way.length - bare) : to; if (bare) x.lineCap = 'butt';
-+  if (lit - from > 1) for (const [w, a] of [[width * 7, 0.035], [width * 4.4, 0.055], [width * 2.6, 0.12]]) line(x, bare ? way.cut(from, lit) : pts, rgba(color, a * power), w);
-+  x.lineCap = 'round';
-   x.globalCompositeOperation = 'source-over';
-+  if (edge && to > lit + 1) line(x, way.cut(Math.max(from, lit), to), rgba(edge, 0.7 * power), width + 2.4);
-   line(x, pts, rgba(color.map((c) => c * 0.86), power), width);
-   line(x, pts, rgba(hot, 0.85 * power), width * 0.36);
-   if (head > 0.01) {
-@@ -54,10 +57,10 @@ export function glow(x, [px, py], r, color, a) {
-   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
- }
- /** ring: 1 wide open and unseen .. 0 closed on the spot. */
--export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13 } = {}) {
-+export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13, bare = false } = {}) {
-   if (power < 0.01) return;
-   const hot = color.map((c) => c + (255 - c) * 0.8);
--  x.save(); x.globalCompositeOperation = 'lighter'; glow(x, p, 120, color, 0.3 * power);
-+  x.save(); x.globalCompositeOperation = 'lighter'; if (!bare) glow(x, p, 120, color, 0.3 * power);
-   if (ring > 0.01) { x.strokeStyle = rgba(color, 0.9 * (1 - ring) * power); x.lineWidth = 3; x.beginPath(); x.arc(...p, r + 46 * ring, 0, 7); x.stroke(); }
-   x.globalCompositeOperation = 'source-over';
-   x.fillStyle = `rgba(4,8,20,${0.9 * power})`; x.beginPath(); x.arc(...p, r + 3, 0, 7); x.fill();
-diff --git a/strength.css b/strength.css
-index 7c5638a4..24e23cd0 100644
---- a/strength.css
-+++ b/strength.css
-@@ -93,7 +93,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
- #live .st-foot[data-aside="true"] { display: none; }
- .st-lift .st-steps-3[data-list="true"] li { counter-increment: step; color: var(--text); font: 600 16px/1.2 var(--font-text); opacity: 1; visibility: visible; transition: color 0.3s; }
- .st-lift .st-steps-3[data-list="true"] li::before { content: counter(step); display: inline; height: auto; margin-right: 0.45em; color: var(--mark-cyan); font: 700 1em/1 var(--font-num); }
--.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--mark-cyan); }
-+.st-lift .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }
- /* Each is a button that takes him there (src/strength/part-film.js): a quiet ground under every one, the light only on the one that plays */
- .st-lift .st-steps-3[data-list="true"] li[data-part] { border-radius: 8px; background: color-mix(in srgb, var(--panel-solid) 55%, transparent); cursor: pointer; -webkit-tap-highlight-color: transparent; }
- .st-lift .st-steps-3[data-list="true"] li[data-part]:active { background: var(--panel-solid); }
-diff --git a/test/acceptance/rest-wire.test.js b/test/acceptance/rest-wire.test.js
-index 8ddec844..61e371d4 100644
---- a/test/acceptance/rest-wire.test.js
-+++ b/test/acceptance/rest-wire.test.js
-@@ -71,7 +71,7 @@ test('Q: "Where does the line go?" Out of the bar\'s lit end, down, along the le
-   assert.ok(w.pts.every(([x]) => x >= 29 && x <= 601), 'never past the joint and back');
-   assert.deepEqual(ends(wayOf({ ...o, spot: null })), [[300, 100], [280, 300]]);
-   assert.deepEqual(ends(wayOf({ ...o, bar: null, spot: [600, 260] }))[0], [30, 300], 'before the first lift there is no clock to come from');
--  assert.deepEqual([rgbOf('#ff4fbe'), rgbOf(' rgb(1, 2, 3)')], [[255, 79, 190], [1, 2, 3]]);
-+  assert.deepEqual([rgbOf('#62dcf0'), rgbOf(' rgb(1, 2, 3)')], [[98, 220, 240], [1, 2, 3]]);
- });
- 
- test('Q: "Why is he bent?" Off the middle of the page the camera still looks straight at him: his place is the middle of a wider picture', () => {
-@@ -96,3 +96,14 @@ test('Q: "How should the bench stand?" Beside the weight and the reps, short: "b
-   const says = [[{ ex: 'db-bench' }], [{ ex: 'incline-press' }]].map((steps) => benchChange(steps, 0).say); assert.deepEqual(says, ['Bench flat.', 'Back to 30. Seat to 10.']);
-   assert.match(css('lift-rest'), /\.st-bench-say \{ display: block; order: 3; \}/); assert.match(css('strength'), /\.st-bench-say \{ display: none; \}/, 'elsewhere it is a picture');
+ /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
+diff --git a/src/strength/main.js b/src/strength/main.js
+index 681fb718..5bec63f9 100644
+--- a/src/strength/main.js
++++ b/src/strength/main.js
+@@ -54,7 +54,7 @@ import { WORDS, finishLeaving, setNotCounted } from './not-counted.js';
+ import { dayLabel } from '../format.js';
+ import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
+ import { createBuddyVoice } from './buddy-voice.js';
+-import { setupBuddy, pickLine, waitLine, heldWord } from './buddy-ui.js';
++import { setupBuddy, pickLine, waitLine, heldWord, heldOver } from './buddy-ui.js';
+ import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
+ import { pendingFrom, saveSet } from './watch-save.js';
+ import { programView, liveView, summaryView, SOON_SEC } from './render.js';
+@@ -1242,7 +1242,7 @@ function draw() {
+     drawClock($('clock'), held || vm.clock, !single && $('live').dataset.soon === 'true' && !held);
+     $('live').dataset.held = String(Boolean(held));
+     $('clock').classList.toggle('st-soon', v.toGoSec <= SOON_SEC);
+-    if (held) $('label').textContent = ''; // the word in the clock's place says it
++    if (held) $('label').textContent = heldOver(b, v.next?.ex); // the word in the clock's place says the rest
+     drawRest($('next'), v); // its name comes up as the rest runs out (lift-rest.css)
+     drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
+     $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));
+diff --git a/test/acceptance/lift-one-frame.test.js b/test/acceptance/lift-one-frame.test.js
+index f74b120a..be456ac9 100644
+--- a/test/acceptance/lift-one-frame.test.js
++++ b/test/acceptance/lift-one-frame.test.js
+@@ -90,3 +90,20 @@ test('Q: I want to stop now and send my notes. Is the way out in sight while I l
+   assert.match(hides, /#rest-ctl/);
+   assert.doesNotMatch(hides, /#finish/); // seen in a browser by tools/e2e/lift-screens.mjs
  });
 +
-+test('Q: "Is he doing it wrong?" A step is in the light blue of the set\'s own cue: far from the red of "Avoid" and the green of "Go", clear on his skin and his shorts, and no light of it lands on him', async () => {
-+  const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), theme = css('theme'), all = (n) => [...theme.matchAll(new RegExp(`--${n}: (#[0-9a-f]{6})`, 'g'))].map((m) => m[1]);
-+  assert.equal(all('cue').length, 2, 'by night and by day'); assert.deepEqual(all('wire'), [], 'one color says "do this"');
-+  for (const [i, cue] of all('cue').entries()) for (const other of ['bad', 'go', 'ok']) assert.ok(deltaE(cue, all(other)[i]) >= 25, `${cue} and --${other} ${all(other)[i]}: ${deltaE(cue, all(other)[i]).toFixed(0)}`);
-+  const cue = all('cue')[0], him = { 'skin in the light': '#af8d81', skin: '#a07b69', 'skin in the shade': '#8b6a6c', shorts: '#142a59' }; // read off the 3D lifter's own pictures
-+  for (const [what, tone] of Object.entries(him)) assert.ok(deltaE(cue, tone) >= 40, `${what}: ${deltaE(cue, tone).toFixed(0)}`);
-+  assert.ok(contrast(cue, him.shorts) > 4.5);
-+  const wire = readFileSync(new URL('../../src/strength/rest-wire.js', import.meta.url), 'utf8');
-+  assert.doesNotMatch(wire, /\bglow\(|x\.closePath|--wire/, 'nothing filled in, nothing that shines'); assert.match(wire, /bare: Infinity, edge: night/);
++test('Q: "Do I lie down already?" Before a lift that goes over him the screen says it too, over "Say ready": the figure is lying there by then', async () => {
++  const { heldOver, heldWord } = await import('../../src/strength/buddy-ui.js'), v = { waiting: true, gate: true };
++  assert.equal(heldWord(v), 'Say “ready”'); assert.equal(heldOver(v, 'db-bench'), 'Stay standing'); assert.equal(heldOver(v, 'curl'), '');
++  assert.equal(heldOver({ ...v, gate: false }, 'db-bench'), ''); assert.equal(heldOver({ ...v, paused: true }, 'db-bench'), '', 'a pause says nothing of that');
 +});
-diff --git a/test/acceptance/tap-a-step.test.js b/test/acceptance/tap-a-step.test.js
-index 62bd17eb..59fc8461 100644
---- a/test/acceptance/tap-a-step.test.js
-+++ b/test/acceptance/tap-a-step.test.js
-@@ -90,3 +90,35 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
-   $('skip').click(); await advance(500);
-   assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
- });
 +
-+test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the cross and the words: on every lift no color lands on the body itself', async () => {
-+  for (const ex of LIFTS) {
-+    const f = partFilm(ex, AVOID_AT, { room: 50, ask: FLAT }); let crosses = 0;
-+    for (let t = 0; t < f.sec; t += 0.1) { const svg = f.svg(t); assert.doesNotMatch(svg, /var\(--bad/, `${ex} at ${t.toFixed(1)}`); assert.doesNotMatch(svg, /<circle[^>]*--warn/, ex); if ((svg.match(/<polyline[^>]*--bg[^>]*stroke-width="7"/g) ?? []).length >= 2) crosses += 1; }
-+    assert.ok(crosses, ex);
-+  }
-+  const from = (f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8');
-+  assert.doesNotMatch(from('lifter3d/live'), /sore/, 'the 3D lifter has no red spot'); assert.match(from('lifter3d/tour-marks'), /fills: \[\]/, 'nor a red patch over him');
-+  // the light itself: with the mistake on, nothing is filled and nothing glows where it lies over him
-+  const { drawWire, drawLanding, route } = await import('../../src/wire.js'); const drawn = [];
-+  const pen = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
-+  drawWire(pen, route([[0, 0], [100, 0]]), { color: [255, 0, 0], bare: Infinity }); assert.ok(!drawn.includes('lighter')); drawLanding(pen, [5, 5], { color: [255, 0, 0], bare: true }); assert.ok(!drawn.includes('glow'));
++test('Q: "10? reps. What does it want?" How to answer stands beside it, in the words\' own cyan; a number that was said has no such line', () => {
++  const rest = readFileSync(new URL('../../lift-rest.css', import.meta.url), 'utf8'), ui = readFileSync(new URL('../../src/strength/live-ui.js', import.meta.url), 'utf8');
++  assert.match(ui, /word\.dataset\.ask = String\(Boolean\(row\.unsure\)\)/);
++  assert.match(rest, /\.st-fix-word\[data-ask="true"\] \{[^}]*--mark-cyan/); assert.match(rest, /\.st-fix-word:not\(\[data-ask="true"\]\)\)[^{]*\{ display: none; \}/);
 +});
-+test('Q: "Where did his head go?" Seen from near, he is still whole under the lift\'s name; and where no wire says it (a phone), a cross in no color of its own marks the mistake', async () => {
-+  const { underWords } = await import('../../src/lifter3d/live.js'), { drawCross } = await import('../../src/lifter3d/tour-marks.js');
-+  const feet = [[0, 0, 0], [0.2, 0.5, 0]], crown = [0, 1.8, 0];
-+  assert.ok(underWords(feet, crown, [0, 0, 0.05, 0.3]).some((p) => p[1] >= 1.8), 'words over him: his head is in the picture'); assert.equal(underWords(feet, crown, [0, 0, 0.05, 0.05]), feet, 'nothing over him: as near as before');
-+  const inks = [], pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => {}), set: (o, k, v) => { if (k === 'strokeStyle') inks.push(v); o[k] = v; return true; } });
-+  drawCross(pen, [50, 50], 10, 1); assert.equal(inks.length, 2);
-+  for (const ink of inks) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)); assert.ok(r <= g && g <= b, `${ink} is not red`); }
++
++test('Q: "Show me", said in the seconds before the first rep: the step has a place under the count, not over it', () => {
++  const frame = readFileSync(new URL('../../lift-frame.css', import.meta.url), 'utf8');
++  assert.match(frame, /#live\[data-screen="set"\] > \.st-steps-3:not\(\[hidden\]\) \{ grid-area: say;/);
 +});
-+test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mistake is on within five seconds of the tap', () => {
-+  for (const ex of LIFTS) {
-+    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
-+    const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
-+    assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.09, `${ex} never jumps`);
-+  }
-+});
-+test('Q: "Is the bench flat for the row?" With "each side" on the line there is still room for the bench: "10 each side", then "bench flat"', () => {
-+  assert.match(css('lift-rest'), /:has\(\.st-bench-say\)[^{]*\.st-cell:first-child:has\(> \.st-per\) > \.st-u \{[^}]*clip-path/, '"reps" is left for a voice to read');
-+});
-diff --git a/test/strength/lesson.test.js b/test/strength/lesson.test.js
-index 894c0d13..cb987972 100644
---- a/test/strength/lesson.test.js
-+++ b/test/strength/lesson.test.js
-@@ -88,15 +88,14 @@ test('Five cues, word for word: the ones the readers read', () => {
-   assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Hips back, stop before back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
- });
- 
--test('red is one small spot on the joint at risk, only in the mistake; a ring only ever means "like this"', () => {
-+test('no color lands on the body, right or wrong: the mistake has a cross; a ring only ever means "like this"', () => {
-   for (const ex of ON) {
-     const film = lessonFilm(mainLesson(ex));
-     for (let t = 0; t < film.sec + 4; t += 0.1) {
-       const svg = film.svg(t);
-       const tone = film.line(t)?.tone ?? null;
-       const red = (svg.match(/var\(--bad/g) ?? []).length;
--      if (tone === 'right' || tone === 'why') assert.equal(red, 0, `${ex} at ${t.toFixed(1)}`);
--      if (tone === 'wrong') assert.ok(red <= (mainLesson(ex).risk ? 1 : 0), `${ex}: ${red} red marks`);
-+      assert.equal(red, 0, `${ex} at ${t.toFixed(1)}`);
-       if (tone === 'wrong') assert.doesNotMatch(svg.slice(svg.lastIndexOf('</g>')), /fill="none" stroke="var\(--(mark-)?cyan/, `${ex}: a ring in the mistake`);
-     }
-     if (!mainLesson(ex).wrong) continue;
-diff --git a/theme.css b/theme.css
-index e893c6ff..15c014ce 100644
---- a/theme.css
-+++ b/theme.css
-@@ -53,8 +53,7 @@
-   --cadence: #c8d3e6;
-   --mark-lime: #c6ff3d;
-   --mark-cyan: #22d3ee;
--  --wire: #ff4fbe; /* the technique's light in a rest (lift-rest.css, src/strength/rest-wire.js) */
--  --wire-lit: #ff99d9;
-+  --cue: #62dcf0; /* "do this": a step in a rest (lift-rest.css, src/strength/rest-wire.js), the one cue in a set (src/strength/set-ring.js) */
-   --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
-   --icon-bolt: #ffe680;
-   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-@@ -104,8 +103,7 @@
-   --cadence: #3e4a63;
-   --mark-lime: #3a6e00;
-   --mark-cyan: #006f84;
--  --wire: #b8147f;
--  --wire-lit: #9a0f6a;
-+  --cue: #006f84;
-   --icon-heart: #d11a3a;
-   --icon-bolt: #7d6a00;
-   --shadow: 0 6px 18px rgba(5, 11, 24, 0.08);
-diff --git a/tools/critic/rest.mjs b/tools/critic/rest.mjs
-index 7b21a082..2595155d 100644
---- a/tools/critic/rest.mjs
-+++ b/tools/critic/rest.mjs
-@@ -6,7 +6,7 @@
-  * --tap taps those lines of the list, one after the other, once the first of --left is there (0 to 2 a step, 3 what to avoid), with a picture 1.5, 3.5 and 5.5 s after each.
-  * --time also draws the light 120 times over, with the picture waited for each time, and says how long one takes: he must never see it stutter.
-  *
-- *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
-+ *   node tools/critic/rest.mjs --out <dir> [--root <checkout>] [--size tv|laptop|1512x860] [--left 80,46,40] [--rests 0,3,5] [--day l4a] [--tap 1,3] [--flat] [--time] [--css "rules to try"]
-  *
-  * Leaves <lift>-<which rest>-<seconds left>.jpg, and rests.json: for each picture the clock, what is lit, where the light ends and the words on the screen.
-  */
-@@ -34,7 +34,7 @@ writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-g
- const browser = await launch(chrome);
- const cdp = await Cdp.open(browser.ws), rows = [], times = [];
- try {
--  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=easy&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
-+  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=${opt('--day', 'easy')}&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
-   // only the pictures that are kept are really drawn: in between everything runs but the graphics card
-   await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
-   const h = hands(p, true), snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };
