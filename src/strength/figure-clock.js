@@ -26,6 +26,8 @@ export class FigureClock {
   check(now) {
     const gap = this.last === null ? 0 : now - this.last;
     if (gap <= STALL_MS) return false;
+    this.waits += 1;
+    if (this.waits > STALLS) return true; // no picture is coming at all: the count goes on without one
     if (!this.counted) { // one picture is one, however often it is looked at while it is waited for
       this.row = gap > OUTLIER * this.slow ? 1 : this.row + 1;
       this.slow = gap;
@@ -41,6 +43,7 @@ export class FigureClock {
   frame(now) {
     if (!this.check(now) && !this.counted) this.row = 0;
     this.counted = false;
+    this.waits = 0;
     const by = this.last === null ? 0 : Math.max(0, now - this.last);
     this.last = now;
     return by;
@@ -52,5 +55,6 @@ export class FigureClock {
     this.slow = Infinity; // how long the last slow picture took
     this.row = 0;
     this.counted = false; // the picture waited for now is in the row already
+    this.waits = 0; // looks at the time since the last picture that found a stall
   }
 }
