@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
   <link rel="stylesheet" href="lift-start.css"><!-- the start screen; last, over the shared sheets -->
+  <link rel="stylesheet" href="lift-rest.css"><!-- a rest, and what stands before the first set, on a laptop or a TV: one layout, and one thing lit -->
   <link rel="stylesheet" href="lift-frame.css"><!-- one place for each thing from get set to the end, on a laptop or a TV; over the sheets above -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
   <script type="module" src="src/strength/main.js"></script>
@@ -212,6 +213,8 @@
       <div id="can-say" class="st-can-say" role="status" hidden></div>
       <button id="done" class="st-primary st-done" type="button">Set done</button>
       <p id="voice-note" class="st-sub" hidden></p>
+      <!-- The light from the clock's bar to the joint a step names (rest-wire.js): over everything, touched by nothing -->
+      <canvas id="wire" class="st-wire" aria-hidden="true"></canvas>
     </section>
 
     <!-- The week, a card a day (week-ui.js): also at strength.html#week. A tap on one puts it behind Start -->

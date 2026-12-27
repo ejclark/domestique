@@ -89,7 +89,7 @@ export default {
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
   setup: 'After dumbbell hip thrusts feel easy. Rest the bar\'s middle on a thick hip pad.',
-  depth: 'knees, hips and shoulders in one line, no higher',
+  depth: 'knees, hips and shoulders in one line, no higher. Shins upright, chin tucked, eyes forward',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
   down: 'lower your hips until they are just above the floor, upper back still on the bench.',
   finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, bar onto your thighs, then to the floor beside you.',

@@ -1,0 +1,85 @@
+/* A rest, and what stands before the first set, on a laptop or a TV (strength.html #live). One layout for all of it (Eric, Dec 26: "a lot of the content remains static
+   throughout the emphasis"): nothing comes, goes, moves or changes size; only what is lit moves on, and only one thing is lit. Left to right: how long, then what is next,
+   both on one line; under them what to do, then the lifter who does it. The rest is one bar. Its last part is for the technique: a quiet tint until it comes, then lit, and out of
+   its lit end runs the light that goes under a step's words to the joint they name (src/strength/rest-wire.js). What they are asked, or opened, stands in the steps' place.
+   Sizes are the 864 by 491 drawing's (strength-wide.css). Not on a phone: upright and on its side it has its own (strength.css, strength-wide.css). */
+.st-wire { display: none; }
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  #live { --one-layout: 1; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]):not([hidden], [data-screen="ready"]:has(> .st-ask-box:not([hidden]))) { --him: 100px; display: grid; position: relative; column-gap: 0;
+    grid-template-columns: 32px 164px 152px 17px minmax(0, 1fr); grid-template-rows: var(--head) 26px 64px 38px minmax(0, 1fr) 40px;
+    grid-template-areas: "bar bar bar bar bar" ". label line . next" ". clock line . next" ". kept kept kept next" ". said said said stage" ". act act act stage"; }
+  #live[data-wired="true"] > .st-wire { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* The lifter, to the page's foot and its right edge. He steps back until the steps begin */
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: 5 / 5 / -1 / -1; margin: 0 0 0 var(--him); visibility: visible; transition: opacity 0.8s; }
+  #live#live[data-screen="rest"][data-idle="true"] > .st-stage { opacity: 0.6; }
+  #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage::after { display: none; } /* the floor line: the camera goes over and round him here */
+
+  /* How long */
+  #live#live[data-screen="rest"] > .st-label, #live#live[data-screen="rest"] .st-next-set, #live#live[data-screen="rest"] .st-next-set::before { margin: 0; padding: 0; background: none; color: var(--muted); font: 600 18px/26px var(--font-text); letter-spacing: 0; text-transform: none; }
+  #live#live[data-screen="rest"][data-soon="true"] > .st-label { color: var(--mark-cyan); }
+  .st-lift main:has(> #live#live[data-screen="rest"]:not([hidden]))::before { opacity: 0; } /* no light over the page in the last seconds: the clock says it, in its own place */
+  .st-lift #live#live[data-screen="rest"] .st-clock { margin: 0; color: var(--strong); font: 700 68px/64px var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .st-lift #live#live[data-screen="rest"][data-held="true"] .st-clock { font-size: 34px; letter-spacing: -0.02em; color: var(--mark-cyan); }
+  #live#live[data-screen="rest"] .st-rest-line { --now: calc(100% - var(--left, 0%)); --free: color-mix(in srgb, var(--muted), var(--strong) 12%); --tint: color-mix(in srgb, var(--wire) 45%, var(--panel-solid)); grid-area: 3 / 3; align-self: center; height: 16px; margin: 0; }
+  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"] { --tint: var(--wire); }
+  #live#live[data-screen="rest"] .st-rest-line::before { border-radius: 4.5px; background: linear-gradient(to right, var(--track) var(--now), var(--free) var(--now) calc(100% - var(--part, 0%)), var(--tint) calc(100% - var(--part, 0%))); transition: none; }
+  #live#live[data-screen="rest"] .st-rest-line::after { inset: -4px auto -4px var(--now); width: 3px; margin-left: -1.5px; border-radius: 1.5px; clip-path: none; transition: none; }
+  #live#live[data-screen="rest"] .st-rest-line[data-lit="true"]::after { display: none; } /* the light leaves from there */
+  .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
+  #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
+  #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
+  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
+
+  /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
+  #live#live[data-screen="rest"] .st-next { --bg: inherit; --strong: inherit; --text: inherit; --muted: inherit; --mark-cyan: inherit; --kit: inherit; grid-area: next; display: grid; align-self: start; grid-template: 26px 64px 38px / max-content max-content minmax(0, 1fr); column-gap: 24px; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
+  #live#live[data-screen="rest"] .st-next-set { grid-area: 1 / 1 / 2 / -1; }
+  #live#live[data-screen="rest"] .st-next-set::before { color: var(--strong); font-weight: 700; margin-right: 6px; }
+  .st-lift #live#live .st-next-name, .st-lift #live#live[data-screen="ready"] > .st-exercise { grid-area: 2 / 1 / 3 / -1; margin: 0 0 0 -2px; font: 700 min(68px, calc(460px / (var(--n, 8) * 0.53)))/64px var(--font-num); letter-spacing: -0.03em; white-space: nowrap; color: color-mix(in srgb, var(--strong), var(--text) var(--left, 0%)); }
+  #live#live :is(.st-next-name, .st-exercise)::before { content: "\200b"; font-size: 68px; } /* a long name is smaller, on the same line as the clock */
+  #live#live[data-screen="rest"] .st-next-target, #live#live[data-screen="ready"] > .st-target { grid-area: 3 / 1; display: flex; align-items: baseline; gap: 24px; margin: 0; }
+  #live#live :is(.st-next-target, .st-target) > .st-cell { position: static; order: 1; display: inline; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0; border: 0; white-space: nowrap; }
+  #live#live :is(.st-next-target, .st-target) > .st-by ~ .st-cell { order: 0; }
+  #live#live :is(.st-next-target, .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { margin: 0; color: var(--strong); font: 700 22.5px/38px var(--font-text); letter-spacing: 0; }
+  #live#live :is(.st-next-target, .st-target) :is(.st-u, .st-per)::before { content: " "; white-space: pre; }
+  #live#live :is(.st-next-target, .st-target) .st-tempo { order: 2; font: 700 18px/38px var(--font-text); }
+  #live#live :is(.st-next-target, .st-target) .st-load-mark { order: 1; width: auto; }
+  #live#live :is(.st-next-target, .st-target) .st-load-mark > svg, #live#live .st-load-mark::before, #live#live .st-load-mark[data-note="each hand"]::after { display: none; }
+  #live#live .st-bench { display: none; } /* the words say it: "Back to 30, seat to 10" */
+  #live#live .st-bench-box { display: block; order: 3; }
+  #live#live .st-bench-box > .st-off, #live#live[data-screen="rest"] .st-last { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; white-space: nowrap; color: var(--strong); font: 600 19px/38px var(--font-text); }
+  #live#live[data-screen="rest"] .st-last { color: var(--muted); }
+  #live#live[data-screen="rest"] :is(.st-next:has(> .st-bench-box) > .st-last, .st-hold, .st-over, .st-why-rest), #live#live[data-screen="rest"] > :is(.st-works, .st-shown, .st-target, .st-count-in) { display: none; }
+
+  /* What to do: three steps, up from the first second to the last */
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 15px; width: auto; height: auto; margin: 36px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; max-width: 330px; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
+  .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: "✓"; } /* in the number's place: a mark after the words would break them elsewhere, and the steps would move */
+  .st-lift #live#live[data-busy="true"] > .st-steps-3 li { visibility: hidden; }
+  /* A flat lesson's one line, and the one step before the first lift where he can't do them one by one */
+  .st-lift #live#live[data-screen="rest"] > .st-steps-3:not([hidden], [data-list="true"]) { grid-area: said; align-self: start; margin: 44px 0 0; }
+
+  /* In their place, when there is something to ask or to choose */
+  #live#live[data-screen="rest"] > :is(.st-ask, .st-load-pick, .st-ask-box, .st-can-say):not([hidden]) { grid-area: said; align-self: start; width: auto; max-width: 320px; margin: 24px 0 0; background: none; }
+  #live#live[data-screen="rest"] > .st-lift-ctl { grid-area: said; align-self: end; margin: 0 0 6px; }
+  #live#live[data-screen="rest"] > .st-can-say { position: static; }
+  .st-lift #live#live[data-screen="rest"] > #rest-ctl:not([hidden]) { position: static; grid-area: act; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; }
+  .st-lift #live#live[data-screen="rest"] > #rest-ctl button { min-height: 36px; }
+  #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 2 / 7 / -1; z-index: 1; margin: 0; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  #live#live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 5; margin-left: var(--him); }
+  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]) { font-size: 19px; line-height: 20px; align-self: center; }
+
+  /* Before the first set there is no clock yet: what to say has its place */
+  .st-lift #live#live[data-screen="ready"] > .st-label { grid-area: 2 / 2 / 4 / 4; align-self: end; margin: 0; font-size: 34px; line-height: 64px; white-space: nowrap; }
+  .st-lift #live#live[data-screen="ready"] > .st-exercise { grid-area: 3 / 5; }
+  #live#live[data-screen="ready"] > .st-target { grid-area: 4 / 5; }
+  .st-lift #live#live[data-screen="ready"] > .st-lift-ctl { grid-area: kept; grid-template-columns: 1fr 1fr; align-self: center; margin: 0 16px 0 0; }
+  .st-lift #live#live[data-screen="ready"] > .st-lift-ctl button { min-height: 34px; }
+  .st-lift #live#live[data-screen="ready"] > .st-done { grid-area: act; align-self: end; min-height: 40px; margin: 0 16px 0 0; }
+  .st-lift #live#live[data-screen="ready"] > .st-steps-3:not([data-list="true"]) { grid-area: 6 / 5; margin: 0 0 0 var(--him); }
+}
+@media (prefers-reduced-motion: reduce) { #live > .st-stage { transition: none !important; } }

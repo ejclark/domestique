@@ -56,7 +56,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
+      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s to your lower chest, elbows close to your ribs.',
       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
       extra: lime(triceps),
