@@ -90,6 +90,12 @@ const HELD = `(async () => {
 /** The workouts whose words are kept: name, when, and how many lines. */
 const REPORTS = `(() => { const d = JSON.parse(localStorage.getItem('${K.buddyLog}') ?? '[]'); return (Array.isArray(d) ? d : d.workouts ?? []).map((w) => [w.name, w.at, w.lines.length, w.feedback.length]); })()`;
 
+async function picture(p, name) {
+  const { data } = await p.send('Page.captureScreenshot', { format: 'png' });
+  mkdirSync(opt('--out'), { recursive: true });
+  writeFileSync(join(opt('--out'), `${name.replace(/\W+/g, '-')}.png`), Buffer.from(data, 'base64'));
+}
+
 /**
  * "I finished, the update came in. Can I still see what I did?" His tab still shows the old version's last screen: he gives it the address #done and
  * loads it once more, and this version shows that workout, a tile for every lift, and saves nothing for it. Versions that kept no such thing: null.
@@ -104,13 +110,100 @@ async function doneAgain(p, update, page, name) {
   await p.waitFor(`document.documentElement.dataset.ready === 'strength' && document.getElementById('sum-menu') && window.rehearsal`, 'this version at #done');
   await p.evaluate('rehearsal.run(1500)');
   const got = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()); return { at: location.pathname.split('/').pop() + location.hash, summary: see('summary'), title: document.getElementById('sum-title').textContent, line: document.getElementById('sum-line').textContent, tiles: [...document.getElementById('sum-menu').children].map((t) => t.innerText.replace(/\\s+/g, ' ')), errors: rehearsal.errors }; })()`);
-  if (opt('--out')) { const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); mkdirSync(opt('--out'), { recursive: true }); writeFileSync(join(opt('--out'), `done-again-${name.replace(/\W+/g, '-')}.png`), Buffer.from(data, 'base64')); }
+  if (opt('--out')) await picture(p, `done-again-${name}`);
   check(got.at === 'strength.html#done' && got.summary && got.tiles.length > 0 && !got.errors.length, `the finished workout does not open after the update: ${JSON.stringify(got)}`);
   check(same((await p.evaluate(HELD)).store.sessions, was.store.sessions), 'looking at it again changed what is saved');
   return { title: got.title, line: got.line, tiles: got.tiles };
 }
 
-const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
+/** A whole workout, and a second one half done. */
+async function twoLifts({ p, srv, show, old, open, begin, walk, day, HOUR, name }) {
+  await open(day);
+  await begin();
+  const whole = await walk(1e9);
+  check(whole.over, `the old version's workout never ended: ${JSON.stringify(whole)}`);
+  const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
+  show(old);
+  await open(day + 48 * HOUR);
+  await begin();
+  const half = await walk(5);
+  check(half.sets === 5, `the old version's second workout stopped at ${half.sets} sets`);
+  const was = await p.evaluate(HELD), said = await p.evaluate(REPORTS);
+  check(was.store.sessions.length === 1, `the old version kept ${was.store.sessions.length} lifts`);
+
+  show(repo);
+  await open(day + 48 * HOUR + 20 * 60000);
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
+  if (process.argv.includes('--plant')) await p.evaluate(`(() => { const d = JSON.parse(localStorage.getItem('${V2}')); d.sessions = []; localStorage.setItem('${V2}', JSON.stringify(d)); })()`);
+  const now = await p.evaluate(HELD);
+  check(same(now.store.sessions, was.store.sessions), `a saved lift changed: ${JSON.stringify(was.store.sessions).slice(0, 300)} became ${JSON.stringify(now.store.sessions).slice(0, 300)}`);
+  check(same(now.store.lifts, was.store.lifts), 'a weight to start from changed');
+  for (const row of was.rows) check(now.rows.some((r) => same(r, row)), 'a lift’s own row changed');
+  check(now.rows.length === 1, `${now.rows.length} rows for one lift`);
+  check(same(await p.evaluate(REPORTS), said), 'what was said in it is not as it was kept');
+  if (said.length) { // and he can get at it: a copy from the settings, whole
+    await p.evaluate(`navigator.clipboard.writeText = async (t) => { window.copied = t; }`);
+    const got = await p.evaluate(`(async () => { const b = [...document.querySelectorAll('#buddy-reports button')].find((x) => x.textContent === 'Copy report'); if (!b || b.closest('#buddy-reports').hidden) return 'no button'; b.click(); await new Promise((ok) => setTimeout(ok, 200)); return window.copied ?? 'nothing copied'; })()`);
+    check(got.startsWith('domestique-gym-report') && got.includes(`## ${said.length} `), `its report does not open: ${got.slice(0, 200)}`);
+  }
+  const waits = await p.evaluate(`Boolean(document.getElementById('open-go')?.checkVisibility())`);
+  check(waits === was.open, was.open ? 'the workout under way is gone' : 'it offers a workout that was never kept');
+  if (waits) { await p.evaluate(`document.getElementById('open-go').click()`); await p.evaluate('rehearsal.run(2500)'); } else { await open(day + 72 * HOUR); await begin(); }
+  const rest = await walk(1e9);
+  check(rest.over, `it does not go on to the end: ${JSON.stringify(rest)}`);
+  await p.evaluate('rehearsal.run(1500)');
+  const end = await p.evaluate(HELD);
+  check(end.store.sessions.length === 2 && same(end.store.sessions[1], was.store.sessions[0]), 'the second lift did not go in beside the first');
+  const [last] = end.store.sessions;
+  check(last.setsDone > 0 && (last.setsPlanned ?? last.setsDone) === last.setsDone, `the second lift kept ${last.setsDone} of ${last.setsPlanned} sets`);
+  const errors = await p.evaluate('rehearsal.errors');
+  check(!errors.length, `page error: ${errors[0]}`);
+  return { wentOn: waits, sets: last.setsDone, reports: said.length, again };
+}
+
+/**
+ * "I had time for two lifts. Can I do the rest tomorrow?" He ends a workout in the old version after five sets. This version, in the same tab at #done
+ * and on its first screen a night later, has what is left; he carries on to the end, and the two goes are one day with every set of it.
+ */
+async function endedEarly({ p, srv, show, open, begin, walk, day, HOUR, name }) {
+  await open(day - 12 * HOUR); // in the evening
+  await begin();
+  const some = await walk(5);
+  check(some.sets === 5, `it stopped at ${some.sets} sets`);
+  await p.evaluate('rehearsal.run(1500)');
+  await p.evaluate(`window.dispatchEvent(new PointerEvent('pointerdown')); document.getElementById('finish').click()`);
+  await p.evaluate('rehearsal.run(1500)');
+  await p.evaluate(`document.getElementById('sure-go').click()`);
+  await p.evaluate('rehearsal.run(4000)');
+  const was = await p.evaluate(HELD);
+  check(was.store.sessions.length === 1 && was.store.sessions[0].setsDone === 5, `the old version kept ${JSON.stringify(was.store.sessions).slice(0, 200)}`);
+  const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
+  const planned = was.rows[0].items, done = new Set(was.rows[0].log.filter((l) => l.kind === 'work').map((l) => l.ex));
+  await open(day);
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
+  const first = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), text = (id) => document.getElementById(id).textContent; return { big: see('left-over'), row: see('left-row'), title: text('left-title'), sub: text('left-sub'), go: text('left-go'), rowTitle: text('left-row-title') }; })()`);
+  if (opt('--out')) await picture(p, `carry-on-${name}`);
+  check(first.big || first.row, `nothing is offered of ${planned.length - done.size} lifts and more: ${JSON.stringify(first)}`);
+  if (!first.big) { await p.evaluate(`document.getElementById('left-row').click()`); await p.evaluate('rehearsal.run(800)'); }
+  await p.evaluate(`document.getElementById('left-go').click()`);
+  await p.evaluate('rehearsal.run(1000)');
+  for (let q = 0; q < 3; q += 1) if (await p.evaluate(`(() => { const b = document.querySelector('#ask-box button'); if (!b?.checkVisibility()) return false; b.click(); return true; })()`)) await p.evaluate('rehearsal.run(1000)');
+  await p.evaluate('rehearsal.run(2500)');
+  const rest = await walk(1e9);
+  check(rest.over, `the rest never ended: ${JSON.stringify(rest)}`);
+  await p.evaluate('rehearsal.run(1500)');
+  if (opt('--out')) await picture(p, `both-goes-${name}`);
+  const end = await p.evaluate(HELD), [second, before] = end.store.sessions;
+  check(end.store.sessions.length === 2 && same(before, was.store.sessions[0]) && second.partOf === before.at, `the second go is not kept beside the first: ${JSON.stringify(end.store.sessions).slice(0, 400)}`);
+  const all = planned.reduce((n, it) => n + it.sets, 0);
+  check(before.setsDone + second.setsDone === all, `${before.setsDone} and ${second.setsDone} sets of ${all}`);
+  const errors = await p.evaluate('rehearsal.errors');
+  check(!errors.length, `page error: ${errors[0]}`);
+  return { first, goes: [before.setsDone, second.setsDone], again };
+}
+
+/** One past release and a page open on it, for `go` to live through. */
+const scenario = ([sha, name], go = twoLifts) => ({ name, long: true, async run(p) {
   const link = join(folder(), 'at');
   const show = (dir) => { try { unlinkSync(link); } catch { /* the first */ } symlinkSync(dir, link); };
   const old = versionOf(sha);
@@ -138,52 +231,12 @@ const scenario = ([sha, name]) => ({ name, long: true, async run(p) {
   await p.send('Emulation.setDeviceMetricsOverride', { ...VIEWPORT, height: PAGE_HEIGHT });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
   try {
-    await open(day);
-    await begin();
-    const whole = await walk(1e9);
-    check(whole.over, `the old version's workout never ended: ${JSON.stringify(whole)}`);
-    const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
-    show(old);
-    await open(day + 48 * HOUR);
-    await begin();
-    const half = await walk(5);
-    check(half.sets === 5, `the old version's second workout stopped at ${half.sets} sets`);
-    const was = await p.evaluate(HELD), said = await p.evaluate(REPORTS);
-    check(was.store.sessions.length === 1, `the old version kept ${was.store.sessions.length} lifts`);
-
-    show(repo);
-    await open(day + 48 * HOUR + 20 * 60000);
-    await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
-    if (process.argv.includes('--plant')) await p.evaluate(`(() => { const d = JSON.parse(localStorage.getItem('${V2}')); d.sessions = []; localStorage.setItem('${V2}', JSON.stringify(d)); })()`);
-    const now = await p.evaluate(HELD);
-    check(same(now.store.sessions, was.store.sessions), `a saved lift changed: ${JSON.stringify(was.store.sessions).slice(0, 300)} became ${JSON.stringify(now.store.sessions).slice(0, 300)}`);
-    check(same(now.store.lifts, was.store.lifts), 'a weight to start from changed');
-    for (const row of was.rows) check(now.rows.some((r) => same(r, row)), 'a lift’s own row changed');
-    check(now.rows.length === 1, `${now.rows.length} rows for one lift`);
-    check(same(await p.evaluate(REPORTS), said), 'what was said in it is not as it was kept');
-    if (said.length) { // and he can get at it: a copy from the settings, whole
-      await p.evaluate(`navigator.clipboard.writeText = async (t) => { window.copied = t; }`);
-      const got = await p.evaluate(`(async () => { const b = [...document.querySelectorAll('#buddy-reports button')].find((x) => x.textContent === 'Copy report'); if (!b || b.closest('#buddy-reports').hidden) return 'no button'; b.click(); await new Promise((ok) => setTimeout(ok, 200)); return window.copied ?? 'nothing copied'; })()`);
-      check(got.startsWith('domestique-gym-report') && got.includes(`## ${said.length} `), `its report does not open: ${got.slice(0, 200)}`);
-    }
-    const waits = await p.evaluate(`Boolean(document.getElementById('open-go')?.checkVisibility())`);
-    check(waits === was.open, was.open ? 'the workout under way is gone' : 'it offers a workout that was never kept');
-    if (waits) { await p.evaluate(`document.getElementById('open-go').click()`); await p.evaluate('rehearsal.run(2500)'); } else { await open(day + 72 * HOUR); await begin(); }
-    const rest = await walk(1e9);
-    check(rest.over, `it does not go on to the end: ${JSON.stringify(rest)}`);
-    await p.evaluate('rehearsal.run(1500)');
-    const end = await p.evaluate(HELD);
-    check(end.store.sessions.length === 2 && same(end.store.sessions[1], was.store.sessions[0]), 'the second lift did not go in beside the first');
-    const [last] = end.store.sessions;
-    check(last.setsDone > 0 && (last.setsPlanned ?? last.setsDone) === last.setsDone, `the second lift kept ${last.setsDone} of ${last.setsPlanned} sets`);
-    const errors = await p.evaluate('rehearsal.errors');
-    check(!errors.length, `page error: ${errors[0]}`);
-    return { wentOn: waits, sets: last.setsDone, reports: said.length, again };
+    return await go({ p, srv, show, old, open, begin, walk, day, HOUR, name });
   } finally { srv.close(); }
 } });
 
 try {
-  const report = await e2e({ only: opt('--only'), scenarios: PAST.map(scenario) });
+  const report = await e2e({ only: opt('--only'), scenarios: [...PAST.map((v) => scenario(v)), ...PAST.slice(-2).map(([sha, name]) => scenario([sha, `ended early in ${name}`], endedEarly))] });
   if (report.skipped) { console.log(`skipped: ${report.skipped}`); process.exitCode = 1; } else {
     for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`);
     process.exitCode = report.ok ? 0 : 1;
