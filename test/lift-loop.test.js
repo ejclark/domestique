@@ -32,6 +32,7 @@ test('a word comes and goes, also over the end of the round', () => {
 test('when a word stands there is read off the pictures, over the end too', () => {
   const s = (show) => ({ text: 'a', show, at: [0.5, 0.9] }), said = [s(1), s(1), null, null, null, null, s(0.4), s(1)];
   assert.deepEqual(wordsOf(said, 2), [{ text: 'a', x: 0.5, y: 0.9, from: 3, to: 1 }]); assert.deepEqual(wordsOf([null, null]), []);
+  assert.deepEqual(wordsOf([s(1), null, s(1), s(1), null, null, null, null], 2).map((w) => [w.from, w.to]), [[1, 2]], 'a mark on its way out is no word');
 });
 
 test('the round is one whole rep and begins while he stands still at the far end', () => {
@@ -47,7 +48,7 @@ test('the chalk of the third round is the chalk of the fourth: the line has no s
 test('every film is there, light enough for a phone, and shows the lift as it is now', async () => {
   assert.deepEqual(await stale(), [], 'node tools/lifter3d/loops.mjs says how to film them again');
   assert.deepEqual(Object.keys(LOOPS), Object.keys(FILMS));
-  for (const k of Object.keys(LOOPS)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${k}.mp4`, import.meta.url)); assert.ok(b.length < 900_000, `${k}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k}: begins at once`); }
+  for (const k of Object.keys(LOOPS)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${k}.mp4`, import.meta.url)); assert.ok(b.length < 250_000 * LOOPS[k].sec, `${k}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k}: begins at once`); }
   assert.ok(hasLoop('row') && hasLoop('split-squat', { view: 'front' }) && !hasLoop('curl')); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
 });
 

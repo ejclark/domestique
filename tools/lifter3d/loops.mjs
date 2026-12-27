@@ -26,11 +26,11 @@ export const FILMS = {
   'row-plain': { lift: 'row', plain: true, says: 'One-arm row, going round.' },
   'split-squat': { lift: 'split-squat', says: 'Split squat, from the side, going round: the hip goes straight down, over the back knee.' },
   'split-squat-front': { lift: 'split-squat', view: 'front', says: 'Split squat, from the front, going round: each foot stays under its own hip.' },
+  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
   'split-squat-plain': { lift: 'split-squat', plain: true, says: 'Split squat, going round.' },
 };
 /** Tried, and not kept yet: filmed by name, and no test asks for them. */
 export const TRIALS = {
-  'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
 };
 const filmOf = (key) => FILMS[key] ?? TRIALS[key];
 /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. */
@@ -58,13 +58,16 @@ async function shoot(keys, out, asked) {
   } finally { site.close(); }
 }
 
-/** When each word stands there: from its first picture to its last, over the end of the round if need be. */
-export function wordsOf(said, fps = FPS) {
+/** When each word stands there: from its first picture to its last, over the end of the round if need be. least: seconds; what is up for less is a mark on its way out, not a word to read. */
+export function wordsOf(said, fps = FPS, least = 0.6) {
   const n = said.length, out = [];
   for (const text of new Set(said.filter(Boolean).map((s) => s.text))) {
-    const on = said.map((s) => s?.text === text), i = on.findIndex((x, k) => x && !on[(k + n - 1) % n]), at = said.find((s) => s?.text === text && s.show > 0.9)?.at ?? said.find((s) => s?.text === text).at;
-    let k = i < 0 ? 0 : i, last = 0; while (last < n && on[(k + last) % n]) last++;
-    out.push({ text, x: +at[0].toFixed(3), y: +at[1].toFixed(3), from: +(k / fps).toFixed(3), to: +(((k + last) % n) / fps).toFixed(3) });
+    const on = said.map((s) => s?.text === text), begins = on.every(Boolean) ? [0] : on.flatMap((x, k) => (x && !on[(k + n - 1) % n] ? [k] : []));
+    for (const k of begins) {
+      let last = 0; while (last < n && on[(k + last) % n]) last++; if (last < least * fps) continue;
+      const mine = Array.from({ length: last }, (_, m) => said[(k + m) % n]), { at } = mine.reduce((a, b) => (b.show > a.show ? b : a));
+      out.push({ text, x: +at[0].toFixed(3), y: +at[1].toFixed(3), from: +(k / fps).toFixed(3), to: +(((k + last) % n) / fps).toFixed(3) });
+    }
   }
   return out;
 }
