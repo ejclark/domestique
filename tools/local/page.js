@@ -17,7 +17,7 @@ const ask = (path, body, signal) => fetch(path, { method: 'POST', headers: { 'co
 
 /** The start screen, or a rest with nobody talking and nothing open over it. @param {boolean} [rests] a rest will do */
 function free(rests = true) {
-  if (document.body.dataset.sheet || document.querySelector('.st-sheet:not([hidden])')) return false;
+  if (document.querySelector('.st-sheet:not([hidden])')) return false;
   if (!$('pick').hidden) return true;
   if (!rests) return false;
   if ($('live').hidden || $('live').dataset.screen !== 'rest' || !$('demo-tag').hidden) return false;

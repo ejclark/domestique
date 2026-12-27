@@ -17,6 +17,7 @@
  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
  *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
+ *   "step two" / "what should I avoid" / "show me that again"   that line of the lift's list, shown (part-film.js)
  *   "fix last set" / "options"               what the rest's own buttons open
  *   "show me" / "I know this one"            the lift's stills / no more teaching on it
  *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
@@ -170,6 +171,11 @@ const SHORT = [
   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
   ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
   ['more-on-it', /^(tell me more|more about (it|this|that|this lift)|why)$/],
+  ['step1', /^(show me |go (back )?to |back to |play )?((step|number|part) (one|1)|(the )?first (step|one|part))( again)?$/],
+  ['step2', /^(show me |go (back )?to |back to |play )?((step|number|part) (two|to|too|2)|(the )?second (step|one|part))( again)?$/],
+  ['step3', /^(show me |go (back )?to |back to |play )?((step|number|part) (three|3)|(the )?(third|last) (step|part))( again)?$/],
+  ['avoid', /^((and )?what (should|must|do|shouldnt|cant) i (avoid|not do|watch( out)? for|look out for)|what to avoid|avoid|(show me |whats )?(the )?mistake( to avoid)?|show me (what to avoid|the wrong way))$/],
+  ['that', /^(show me (that|it|this|that one)( one)? again|show (that|it) again|(that|once more|one more time) again|(play|do) (that|it) again|once more)$/],
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
   ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
   ['options', /^((show |open |close )?(the )?options|close)$/],

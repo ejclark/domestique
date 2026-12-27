@@ -18,6 +18,6 @@ export function handsFree({ phase, hears, touchedAt, now, open = false }) {
 
 /** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {string[]} */
 export function canSay({ phase, counting = false, canFix = false }) {
-  if (phase === 'rest') return ['ready', 'more rest', 'show me how', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
+  if (phase === 'rest') return ['ready', 'more rest', 'step two', 'what should I avoid', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
   return ['done', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
 }

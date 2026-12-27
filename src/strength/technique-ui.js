@@ -150,33 +150,15 @@ export function tapWay(node, move, card, dir, start = null) {
   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
 }
 
-let clock = null;
-/** The workout goes on under the sheet: its rest stays in sight, and the set it leads to brings the workout back. */
-function watchRest() {
-  const { screen } = $('live').dataset;
-  const now = () => {
-    const rest = $('live').dataset.screen === 'rest';
-    $('tech-clock').hidden = !rest;
-    $('tech-left').textContent = rest ? $('clock').textContent : '';
-    $('tech-clock').dataset.held = $('live').dataset.held ?? 'false'; // words in the clock's place: it waits for them
-    $('tech-clock').dataset.soon = String($('clock').classList.contains('st-soon'));
-    if (screen === 'rest' && !rest) closeSheet();
-  };
-  clock = setInterval(now, 250);
-  now();
-}
-
-/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; say: the words that close it, while the microphone hears). */
-export function openSheet(id, { start = null, live = false, fixed = '', say = '' } = {}) {
+/** Open the technique sheet for a lift, from the day's plan (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so). In a workout the rest's own list shows it (part-film.js). */
+export function openSheet(id, { start = null, fixed = '' } = {}) {
   const drawn = moveFor(id);
   const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
   if (!move) return;
-  if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
   stopCard();
   $('tech-title').textContent = move.name;
   $('tech-meta').textContent = `${tempoLine(move)}. Tap ▶ to see it move.`;
-  $('tech-say').textContent = live && say ? `Say “${say}”` : '';
-  $('tech-done').textContent = live ? 'Back to the workout' : 'Back to the program';
+  $('tech-done').textContent = 'Back to the program';
   const reps = repCards(move);
   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
@@ -195,20 +177,15 @@ export function openSheet(id, { start = null, live = false, fixed = '', say = ''
   $('tech-cards').dataset.n = String(cardsOf(move).length);
   $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
   $('tech').hidden = false;
-  clearInterval(clock);
-  $('tech-clock').hidden = true;
-  if (live) watchRest();
-  if (!live) $('pick').hidden = true;
+  $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
 }
 
 /** Close the sheet, back to the program. */
 export function closeSheet() {
   stopCard();
-  clearInterval(clock);
   $('tech').hidden = true;
-  if (document.body.dataset.sheet) delete document.body.dataset.sheet;
-  else $('pick').hidden = false;
+  $('pick').hidden = false;
 }
 
 /** Wire the sheet's close buttons (call once). */
@@ -259,7 +236,7 @@ export function showDemo(id, where = null, solid = {}) {
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
       host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
-      const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      const in3d = paint(host, w.solid === null ? null : { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
       w.after?.(in3d);
       every = in3d ? FPS_3D_MS : FPS_MS;
       if (in3d) { was = ''; mine.raf = raf(frame); return; }

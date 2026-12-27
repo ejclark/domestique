@@ -120,13 +120,19 @@ export const commands = {
       case 'faster':
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
       case 'show':
-        return this.teach('show');
+      case 'step1':
+      case 'step2':
+      case 'step3':
+      case 'avoid':
+      case 'that':
+        return this.teach(cmd.type);
       case 'fixset':
       case 'options':
         return this.teach(cmd.type);
       case 'more-on-it': {
         const more = teachingFor((s.phase === 'rest' ? s.next : s.step).ex)?.more;
         if (!more) return false;
+        this.teach('that'); // and it is shown once more, while they rest
         this.reply(more);
         return true;
       }

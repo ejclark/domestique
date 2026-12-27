@@ -38,14 +38,14 @@ export const LOOK = `(() => {
   /** Two lines of words in one place: neither can be read. A big number's box is taller than the number, so half of the taller one has to be covered. */
   const plain = texts.filter((n) => !n.parentElement.closest('svg')).map((n) => { const r = document.createRange(); r.selectNodeContents(n); return [n, [...r.getClientRects()]]; });
   const twice = plain.flatMap(([n, a], i) => plain.slice(i + 1).filter(([m, b]) => !n.parentElement.contains(m) && !m.parentElement.contains(n) && a.some((p) => b.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.45 * Math.max(p.height, q.height)))).map(([m]) => n.textContent.trim() + ' / ' + m.textContent.trim()));
-  const steps = [...document.querySelectorAll('#steps:not([hidden]) li')].map((e) => e.textContent);
+  const steps = [...document.querySelectorAll('#steps:not([hidden]) li:not(.st-avoid)')].map((e) => e.textContent), avoid = [...document.querySelectorAll('#steps:not([hidden]) .st-avoid')].map((e) => e.textContent);
   /** The step at the foot and on the list at once: the same words twice. */
   const foots = plain.filter(([n]) => n.parentElement.closest('#foot')).map(([n]) => n.textContent.trim());
   for (const [n] of plain) if (n.parentElement.closest('#steps') && foots.includes(n.textContent.trim())) twice.push('twice: ' + n.textContent.trim());
   const lit = [...document.querySelectorAll('#steps:not([hidden]) li[data-on="true"]')].filter(seen).length;
   /** Each of the lift's three short steps stays on one line. A lesson's line (src/strength/lesson/) stands there alone and bigger, in the narrow column beside the figure: four at most. Cut off is still cut off. */
   const lesson = Boolean(document.querySelector('#steps').dataset.tone);
-  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : 1; // left of the lifter they have a column
+  const most = lesson ? 5 : live.dataset.beside === 'true' && getComputedStyle(live).gridTemplateAreas.includes('steps') ? 3 : matchMedia('(orientation: portrait) and (max-width: 599px)').matches ? 2 : 1; // left of the lifter they have a column; upright on a phone each is a button for a thumb, two beside each other
   const lines = [...document.querySelectorAll('#steps:not([hidden]) li')].filter((e) => seen(e) && (() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length > most; })()).length;
   /** Letters over the figure. Its box is a square; the ink in it is what counts. */
   const ink = [...document.querySelectorAll('#demo-fig svg path, #demo-fig svg circle, #demo-fig svg ellipse')].filter((e) => !live.dataset.count && !e.closest('defs, clipPath, mask')).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 2 && b.height > 2 && b.width < W / 3);
@@ -54,7 +54,7 @@ export const LOOK = `(() => {
   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
   /** A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
-  return { say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+  return { avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -66,6 +66,7 @@ export const faults = (v) => [
   ...(v.screen.startsWith('set') && !v.options && v.words.length ? [`words in a set: ${v.words.join(' ')}`] : []),
   ...((v.say ?? '').split(' ').length > SAY_WORDS ? [`a long line in a set: ${v.say}`] : []),
   ...(v.steps.length > 3 || (v.steps.length && !v.screen.startsWith('rest')) || v.steps.some((t) => t.split(' ').length > (v.lesson ? LESSON_WORDS : STEP_WORDS)) ? [`steps: ${v.steps.join(', ')}`] : []),
+  ...((v.avoid ?? []).length > 1 || (v.avoid ?? []).some((t) => t.split(' ').length > STEP_WORDS) ? [`to avoid: ${v.avoid.join(', ')}`] : []),
   ...(v.buttons.length && !v.options && /^(set|rest)/.test(v.screen) ? [`buttons while the microphone works: ${v.buttons.join(', ')}`] : []),
   ...(v.lit > 1 ? [`${v.lit} steps lit at once`] : []),
   ...(v.lines ? [`${v.lines} steps on more than one line`] : []),
