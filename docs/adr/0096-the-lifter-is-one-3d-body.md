@@ -20,6 +20,9 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
   from above as from the side. Where to feel a lift is said in words and shown by the view (the row, from behind); fine detail under load comes later.
   `tools/lifter3d/skin-page.js` measures his skin on the drawn picture, in the browser check. Under work the belly still tightens and stands out, as shape. The fibers are worked out in the shader from each muscle's own direction, so a small
   picture drops them and the big and small bodies are one body. A warning about a joint is a bright red ball of light, never this tone.
+- **The back of a bent knee keeps its depth** (`knee.js`, Dec 27): following the bones alone it sank to a hooked notch at both sides, where the hamstrings'
+  tendons cross on a real leg. It holds a soft crease 6.6 cm behind the joint, as on measured seated men. What stands out of him is added along the skin at
+  rest where a graphics card does the bending, along the bent skin where the page does; the browser check draws both and compares.
 - **He can grow** (`growth.js`): day one is this body with each muscle thinner by no more than twelve weeks of lifting added in people new
   to it (Abe 2000). Three honest months barely show side by side, so a page should turn one body from day one to now in place.
 - **Bending keeps its flesh**: skin loses fullness inside a bent elbow and knee and bunches on top of a bent thigh; `effort.js` holds how much
