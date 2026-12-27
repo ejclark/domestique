@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/lifter3d/card-pair.mjs",
+  "{out}",
+  "31bdc9ca185b5a1aad34be48e5d49f286512aeb4"
+ ],
+ "code": 0,
+ "seconds": 93
+}
