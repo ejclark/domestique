@@ -142,6 +142,7 @@ export async function LIFT(w) {
   await tap('again');
   await pass(2);
   await take('back at the start page, one workout done');
+  if (await tap('left-aside')) { await pass(2); await take('the lifts left put aside'); } // what is left of a workout stopped early has the first screen to itself (visits-ui.js)
   if (await tap('day-more')) await pass(1);
   if (!await tap('progress-row')) throw new Error('the walk found no way to Your progress (tools/critic/scripts.mjs)');
   await pass(3);

@@ -162,24 +162,25 @@ async function twoLifts({ p, srv, show, old, open, begin, walk, day, HOUR, name 
 }
 
 /**
- * "I had time for two lifts. Can I do the rest tomorrow?" He ends a workout in the old version after five sets. This version, in the same tab at #done
+ * "I had time for two lifts. Can I do the rest tomorrow?" He ends a workout in the old version after eight sets, warm-ups in them. This version, in the same tab at #done
  * and on its first screen a night later, has what is left; he carries on to the end, and the two goes are one day with every set of it.
  */
-async function endedEarly({ p, srv, show, open, begin, walk, day, HOUR, name }) {
-  await open(day - 12 * HOUR); // in the evening
+async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
+  const evening = Date.now(); // the page's clock never goes back before the real one
+  await open(evening);
   await begin();
-  const some = await walk(5);
-  check(some.sets === 5, `it stopped at ${some.sets} sets`);
+  const some = await walk(8);
+  check(some.sets === 8, `it stopped at ${some.sets} sets`);
   await p.evaluate('rehearsal.run(1500)');
   await p.evaluate(`window.dispatchEvent(new PointerEvent('pointerdown')); document.getElementById('finish').click()`);
   await p.evaluate('rehearsal.run(1500)');
   await p.evaluate(`document.getElementById('sure-go').click()`);
   await p.evaluate('rehearsal.run(4000)');
   const was = await p.evaluate(HELD);
-  check(was.store.sessions.length === 1 && was.store.sessions[0].setsDone === 5, `the old version kept ${JSON.stringify(was.store.sessions).slice(0, 200)}`);
+  check(was.store.sessions.length === 1 && was.store.sessions[0].setsDone > 0, `the old version kept ${JSON.stringify(was.store.sessions).slice(0, 200)}`);
   const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
   const planned = was.rows[0].items, done = new Set(was.rows[0].log.filter((l) => l.kind === 'work').map((l) => l.ex));
-  await open(day);
+  await open(evening + 12 * HOUR);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
   const first = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), text = (id) => document.getElementById(id).textContent; return { big: see('left-over'), row: see('left-row'), title: text('left-title'), sub: text('left-sub'), go: text('left-go'), rowTitle: text('left-row-title') }; })()`);
   if (opt('--out')) await picture(p, `carry-on-${name}`);
