@@ -10,6 +10,7 @@
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
  *   turnView(name) dragView([right, down]) zoomView(by)   the camera round him (../lifter3d/around.js): the lift that is on, till viewNow() is null again
+ *   showBeside(o) turnBeside(name)   a second, small picture of the lift that is on (peek-ui.js), and its camera
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
 import { cutAt, framed } from './frame.js';
@@ -156,7 +157,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
   try {
     const now = performance.now();
     if (canvas.parentNode !== host) { host.replaceChildren(canvas, marks); live.away(); pace.clear(); was = 0; }
-    if (was && pace.add(now - was) && mode !== 'any') { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
+    if (was && pace.add(now - was) && mode !== 'any' && !lighter()) { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
     was = now;
     const at = host.getBoundingClientRect(), { width: w, height: h } = at; // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
     if (w < 2 || h < 2) return true;
@@ -164,6 +165,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     place(canvas, how, mirrored, Math.min(1, live.at()?.near ?? 0));
     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
     shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
+    small(want, by, mirrored);
     live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
     breathe(host, live.at()?.breath, by);
     return true;
@@ -171,6 +173,20 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     stop(e);
     return false;
   }
+}
+/**
+ * The small picture beside him (peek-ui.js), drawn first, on a corner of his own canvas, every other time: twice the work for every picture would slow the lifter they keep time with.
+ * Whatever goes wrong in it costs only itself. ask(ms) answers { ex, k, back, into, width, height } or null: it is over; tell(answer): what live.js peek() said; gone(): it could not be drawn.
+ */
+let extra = null, odd = 0;
+export const showBeside = (o) => { extra = o; odd = 0; live?.peekOff?.(); };
+/** @returns {boolean} there was a small picture, and now there is not: he may have his pace back */
+function lighter() { if (!extra) return false; const o = extra; showBeside(null); pace.clear(); o.gone?.(); return true; }
+function small(want, by, mirrored) {
+  if (!extra || !live.peek) return;
+  odd += by; const mine = extra.frame = !extra.frame; if (!mine) return;
+  const ms = odd, ask = extra.ask(ms); odd = 0; if (!ask || ask.ex !== want.ex) return;
+  try { live.stage.mirrored(mirrored); const { into, width, height, ...how } = ask, said = live.peek(how, { into, width, height, by: ms }); if (said && extra) extra.tell?.(said); } catch { lighter(); }
 }
 /** Seconds the floor line takes to follow his breath, most of the way: softer than the breath itself. */
 const FOLLOW = 0.35;
@@ -197,6 +213,8 @@ export const turnView = (name) => (canTurn() ? (live.turn(name), true) : false);
 export const dragView = (way) => (canTurn() ? (live.drag(way), true) : false);
 export const zoomView = (by) => (canTurn() ? (live.zoom(by), true) : false);
 export const canTurn = () => Boolean(live?.turn && canvas?.isConnected && live.at());
+/** The same words for the small picture, while there is one. @returns {boolean} there is */
+export const turnBeside = (name) => (extra && live?.peekTurn ? (live.peekTurn(name), true) : false);
 /** The view they picked for the lift that is on, or null: the camera has its own. */
 export const viewNow = () => (canTurn() ? live.looking() : null);
 /** Can this lift be drawn right now? */

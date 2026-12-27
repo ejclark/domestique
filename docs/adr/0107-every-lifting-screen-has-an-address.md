@@ -13,7 +13,7 @@ Your progress led nowhere: it stepped forward and back at once. No test saw it, 
 
 ## Decision
 - **One hash a screen**, the ride page's way: `#workout`, `#demo`, `#done`, `#week`, `#settings`, `#usual`, `#progress`, `#measure`, `#body`,
-  `#gear`, `#plan`, `#how-<lift>`. Close and the browser's Back are the same step. An address that names nothing shows the first screen.
+  `#gear`, `#plan`, `#how-<lift>`, `#position-<lift>` (its position on its own, before any reps: position.js). Close and the browser's Back are the same step. An address that names nothing shows the first screen.
 - **A whole workout is one address.** Sets and rests are moved by the clock and by what is done. An address for each would make Back an undo.
 - **Back out of a workout leaves it on.** The first screen shows it alone, with the way back in and the way to end it; a rest runs out, a
   set stands still, as under "How to do it". Before the first set there is nothing to keep, so Back ends it.
