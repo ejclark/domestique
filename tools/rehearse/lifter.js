@@ -49,8 +49,12 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
      * and a word said in between is lost to any page; then nothing happens, and like anybody they say it again (once in 40 whole lifts, Dec 27).
      */
     const ready = (at, t) => {
-      if (once('ready', at, 'ready')) { said.lost = r.ear.lost.length; said.at = t; return; }
-      if (said.ready && t > said.at + 8 && r.ear.lost.length > said.lost) { log.push([r.sec(), 'the microphone was closed', r.ear.lost.slice(said.lost).join(' ')]); said.lost = r.ear.lost.length; said.at = t; say('ready'); }
+      const missed = r.ear.lost.length; // before he speaks
+      if (once('ready', at, 'ready')) return void Object.assign(said, { missed, at: t });
+      if (!said.ready || t <= said.at + 8 || missed === said.missed) return;
+      log.push([r.sec(), 'the microphone was closed', r.ear.lost.slice(said.missed).join(' ')]);
+      Object.assign(said, { missed, at: t });
+      say('ready');
     };
     const talking = speechSynthesis.speaking;
     if (screen === 'ready') { if (!talking) ready(45, t); continue; }
