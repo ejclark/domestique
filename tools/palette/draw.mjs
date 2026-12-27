@@ -16,8 +16,8 @@ const HERE = fileURLToPath(new URL('../../', import.meta.url));
 const { looks } = JSON.parse(readFileSync(new URL('./looks.json', import.meta.url), 'utf8'));
 /** The eight lifts of the finish page. */
 const LIFTS = ['split-squat', 'row', 'db-bench', 'rdl', 'leg-extension', 'ez-curl', 'lateral-raise', 'band-pull-apart'];
-/** Seconds left in the rest before the row, and seconds into its set, at which a picture is taken: one of each is picked by eye. */
-const REST = [46, 41, 36, 30, 24], SET = [6, 13];
+/** Seconds left in the rest before the row, and seconds into its set, at which a picture is taken: a step is lit, and the weight is on its way. */
+const REST = [36], SET = [13];
 
 /** The look as the page's own tokens. "Finished" and "press first" part here: today both are lime. @param {object} l */
 export const tokens = (l) => `
@@ -36,7 +36,7 @@ body { background: ${l.bg}; }
 .st-hard-row i { background: ${l.muted} !important; opacity: 0.7; }
 /* The stand-in for the finished mark: one stroke of the app's own brush, the same shape in every look, so only the color is judged */
 .done-pic::before { display: none; }
-.done-pic::after { left: 8%; right: auto; bottom: 1%; width: 52%; height: 8%; aspect-ratio: auto; background: ${l.finished}; -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
+.done-pic::after { left: 8%; right: auto; bottom: 1%; width: 60%; height: 8%; aspect-ratio: auto; background: ${l.finished}; -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
 .st-lift #summary .done-word { display: inline; width: auto; height: auto; overflow: visible; font: inherit; color: inherit; background: none; -webkit-mask: none; mask: none; }
 body.st-lift #summary[data-scene="true"][data-whole="true"]:not([hidden]) > #sum-title { font-size: 44px; letter-spacing: -0.03em; }
 body.st-lift #summary[data-scene="true"][data-whole="true"]:not([hidden]) > #sum-title::after { display: block; height: 12px; max-width: 230px; background: ${l.finished}; }
@@ -115,6 +115,7 @@ async function draw({ name, root, out, only }) {
   swap('src/lifter3d/looks.js', /export const LOOK = .*;/, room(l));
   swap('src/lifter3d/marks.js', /export const LIGHT = '#\w+'/, `export const LIGHT = '${l.work}'`);
   swap('src/lifter3d/marks.js', /good: '#\w+', bad: '#\w+'/, `good: '${l.finished}', bad: '${l.warn}'`);
+  swap('src/strength/stills.js', 'loading="lazy"', 'loading="eager"'); // two of eight were still on their way when the picture was taken
   writeFileSync(join(copy, 'palette-key.html'), key(l).replace('href="theme.css">', 'href="theme.css"><link rel="stylesheet" href="palette-look.css">'));
   const shots = mkdtempSync(join(tmpdir(), 'stills-')), wants = (part) => !only?.length || only.includes(part), said = {};
   const critic = (file) => import(pathToFileURL(join(copy, 'tools/critic', file)).href);
