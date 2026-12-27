@@ -1,30 +1,26 @@
 #!/usr/bin/env node
 /**
  * Does the lifting page always open? Many visits, each in a Chrome that has seen nothing before, and what stood still in one that didn't get ready.
- *   node tools/lifter3d/opens.mjs [slow|fast|free] [visits] [--at https://…/] [--cpu 4] [--together 1] [--past 30] [--line slow]
+ *   node tools/lifter3d/opens.mjs [slow|fast|free] [visits] [--at https://…/] [--cpu 4] [--together 1] [--past 30] [--line slow] [--page made-up]
  * --at: the site itself; without it this checkout, served as Pages does. --past: seconds until a page counts as stuck; it then gets a minute more, and a reload.
  * --line: our own server is slow, and Chrome is left alone (say `free`): Chrome's own brake on the network can hang by itself.
+ * --page made-up: a page that isn't ours at all, of 290 small files: does it hang there too?
  */
+import { createHash } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { open } from './film.mjs';
-import { host, NETS } from './phone.mjs';
+import { host, NETS, traffic } from './phone.mjs';
 
-/** What a page has asked for and not been given, from Chrome's own network events. */
-export function traffic() {
-  const asked = new Map(), went = [];
-  let last = 0;
-  return {
-    heard({ method, params: p }) {
-      if (method === 'Network.requestWillBeSent') asked.set(p.requestId, { url: p.request.url, at: p.timestamp, got: false });
-      else if (method === 'Network.responseReceived' && asked.has(p.requestId)) Object.assign(asked.get(p.requestId), { got: p.response.status });
-      else if (method === 'Network.loadingFinished') asked.delete(p.requestId);
-      else if (method === 'Network.loadingFailed') { went.push({ url: asked.get(p.requestId)?.url, why: p.errorText }); asked.delete(p.requestId); } else return;
-      last = Math.max(last, p.timestamp);
-    },
-    open: () => [...asked.values()].map((r) => ({ url: r.url.replace(/^.*?\/\/[^/]+/, ''), headers: r.got, quietFor: Math.round((last - r.at) * 10) / 10 })),
-    failed: () => went,
-  };
-}
 const READY = `document.documentElement?.dataset.ready === 'strength'`;
+/** As many files as the lifting page and as big, two hosts, and nothing of ours. */
+function madeUp() {
+  const dir = mkdtempSync(join(tmpdir(), 'made-up-')), pad = Array.from({ length: 110 }, (_, i) => `export const v${i} = ${JSON.stringify(createHash('sha256').update(String(i * 7919)).digest('hex'))};`).join('\n');
+  for (let i = 0; i < 290; i += 1) writeFileSync(join(dir, `m${i}.js`), `${[1, 2, 3, 4, 5, 6, 7, 8].map((k) => i * 8 + k).filter((n) => n < 290).map((n) => `import './m${n}.js';`).join('\n')}\n// ${i}\n${pad.slice(0, 5200).replace(/[^\n]*$/, "")}\n`);
+  writeFileSync(join(dir, 'strength.html'), `<!doctype html><title>made up</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap"><p style="font-family:Manrope">made up</p><script type="module">import './m0.js'; document.documentElement.dataset.ready = 'strength';</script>`);
+  return dir;
+}
 const rest = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
 /** One visit. @returns {{ms: number|null, stuck?: object}} */
@@ -43,7 +39,7 @@ export async function visit(url, { net = 'slow', cpu = 4, past = 30 } = {}) {
     const ms = await until(past);
     if (ms) return { ms };
     const stuck = JSON.parse(await p.run(`JSON.stringify({ at: location.href, state: document.readyState, title: document.title, text: document.body?.innerText.slice(0, 160), clock: performance.now(), files: performance.getEntriesByType('resource').length })`));
-    Object.assign(stuck, { waiting: t.open().slice(0, 12), waits: t.open().length, failed: t.failed() });
+    Object.assign(stuck, { waiting: t.open().slice(0, 12), waits: t.open().length, failed: t.failed(), quiet: t.quiet(), frozen: t.frozen() });
     stuck.later = await until(60); // did it only take long?
     if (!stuck.later) { await p.send('Page.reload'); await rest(500); stuck.afterReload = await until(past); }
     return { ms: null, took: Date.now() - from, stuck };
@@ -52,12 +48,12 @@ export async function visit(url, { net = 'slow', cpu = 4, past = 30 } = {}) {
 
 if (process.argv[1]?.endsWith('opens.mjs')) {
   const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
-  const net = words[0] ?? 'slow', many = Number(words[1] ?? 10), site = o.at ? { url: o.at, close() {} } : await host(undefined, NETS[o.line] ?? null), out = [];
+  const net = words[0] ?? 'slow', many = Number(words[1] ?? 10), site = o.at ? { url: o.at, close() {} } : await host(o.page === 'made-up' ? madeUp() : undefined, NETS[o.line] ?? null), out = [];
   let next = 0;
   await Promise.all(Array.from({ length: Number(o.together ?? 1) }, async () => { while (next < many) { next += 1; out.push(await visit(`${site.url}strength.html`, { net, ...(o.cpu && { cpu: +o.cpu }), ...(o.past && { past: +o.past }) }).catch((e) => ({ ms: null, stuck: { error: String(e.message) } }))); } }));
   site.close();
   const good = out.filter((r) => r.ms).map((r) => r.ms).sort((a, b) => a - b), bad = out.filter((r) => !r.ms);
   for (const b of bad) console.log(JSON.stringify(b).slice(0, 4000));
-  console.log(`${o.at ?? 'this checkout'}, ${net}${o.line ? `, a ${o.line} line` : ''}: ${good.length} of ${out.length} opened, ready after ${(good[0] / 1000).toFixed(1)} to ${(good.at(-1) / 1000).toFixed(1)} s, the middle one ${(good[good.length >> 1] / 1000).toFixed(1)} s; ${bad.length} stuck`);
+  console.log(`${o.at ?? (o.page ? 'a made-up page' : 'this checkout')}, ${net}${o.line ? `, a ${o.line} line` : ''}: ${good.length} of ${out.length} opened, ready after ${(good[0] / 1000).toFixed(1)} to ${(good.at(-1) / 1000).toFixed(1)} s, the middle one ${(good[good.length >> 1] / 1000).toFixed(1)} s; ${bad.length} stuck`);
   process.exit(bad.length ? 1 : 0);
 }
