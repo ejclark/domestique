@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "a ride on two devices",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 48
+}
