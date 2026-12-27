@@ -1,0 +1,10 @@
+seed 27 (power anaerobic 414s; 258s reload:closed 15s, 352s pause:tap 14s)
+   wrong-record at 414s: an interval ridden at 248 W is saved as 207 W
+## Chaos rides: nothing new
+400 made-up rides, 32 hours ridden, 1 broke a rule.
+
+### Did not repeat
+- wrong-record, `--seed 27`: an interval ridden at 248 W is saved as 207 W
+{"rides":400,"withTrouble":1,"broke":0,"hours":32,"seconds":650,"rules":{"wrong-record":1}}
+(node:2630) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
