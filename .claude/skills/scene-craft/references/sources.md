@@ -5,7 +5,7 @@ folder, not in CI). Scripts, called `kit/` in this skill: `/mnt/project-files/do
 | What | License | Good for | Mind |
 |---|---|---|---|
 | Ten Hawaii photos, Wikimedia Commons | CC0 and CC BY | far ground, dusk skies | credit the BY ones; 3840 px |
-| Halcyon's 24 tropical plants | CC BY 4.0, many makers | near and middle plants | packed files: unpack with `kit/decode-plants.mjs`; name each maker used |
+| Halcyon's 24 tropical plants | CC BY 4.0, many makers | near and middle plants | open as they are in `assets/plants/plain/` (made with `kit/decode-plants.mjs`); name each maker used |
 | ambientCG and Poly Haven surfaces | CC0 | asphalt, rock, mud | darken and vary; never one scan alone |
 | Yale and OS bright star catalogs | MIT, CC0 | stars where they are | |
 | Milky Way, ESO/S. Brunier | CC BY 4.0 | a faint band | credit |
