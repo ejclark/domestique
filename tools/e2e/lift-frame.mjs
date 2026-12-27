@@ -3,6 +3,7 @@
  * lift of the easy day, and at the end, measured in the browser. Once with the 3D lifter's own page and size for a TV, once for the laptop.
  */
 import { worldSource } from '../rehearse/world.js';
+import { fresh } from './lift-mic.mjs';
 
 /** px of the window two places may differ by: a hair of rounding in a zoomed page, and its letters twice that. */
 const SAME = 1.5;
@@ -24,8 +25,7 @@ export const liftFrameScenario = {
     let sets = 0, rests = 0;
     for (const [width, height] of [[1512, 860], [1920, 1080]]) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-      await p.go(`${base}strength.html?day=easy`);
-      await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+      await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       await run(12000);
       let first = null, box = {}, end = null; // his box goes by the lift: one for the short names, one for the rest

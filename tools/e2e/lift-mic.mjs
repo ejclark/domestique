@@ -31,6 +31,16 @@ export function moved(a, b) {
   return bad;
 }
 
+/** The start screen with nothing kept. Each screen has its own address (places.js), so from one of them the plain one is no new page: another page comes between. */
+export async function fresh(p, base) {
+  for (const clear of [true, false]) {
+    await p.go('about:blank');
+    await p.go(`${base}strength.html?day=easy`);
+    await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+    if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
+  }
+}
+
 export const liftMicScenario = {
   name: 'the microphone on, off or gone: nothing on the lifting page moves',
   long: true,
@@ -43,8 +53,7 @@ export const liftMicScenario = {
       const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-      await p.go(`${base}strength.html?day=easy`);
-      await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+      await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       await run(12000);
       const done = new Set();
@@ -77,10 +86,7 @@ export const liftMicScenario = {
       }
       if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
       // gone for good, in a set and in the rest after it
-      await p.go(`${base}strength.html?day=easy`);
-      await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
-      await p.evaluate(`localStorage.clear()`); await p.go(`${base}strength.html?day=easy`);
-      await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+      await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);
       for (let i = 0; i < 12 && (await at()).screen !== 'set'; i += 1) { await say((await at()).ask ? 'no' : 'ready'); await run(2500); }
       await run(12000);
