@@ -1,0 +1,29 @@
+{
+ "all-read": {
+  "rides": [
+   "Sat, Dec 26 · 20:00Discard",
+   "Fri, Dec 25 · 30:00Discard",
+   "Thu, Dec 24 · 40:00Discard",
+   "Wed, Dec 23 · 50:00Discard"
+  ],
+  "line": null,
+  "saysEmpty": false,
+  "where": "#past",
+  "seen": "4 on screen, line false"
+ },
+ "one-unreadable": {
+  "rides": [
+   "Sat, Dec 26 · 20:00Discard",
+   "Thu, Dec 24 · 40:00Discard",
+   "Wed, Dec 23 · 50:00Discard"
+  ],
+  "line": "1 ride can’t be read on this device just now. It isn’t deleted.",
+  "saysEmpty": false,
+  "where": "#past",
+  "seen": "3 on screen, line true"
+ },
+ "build": "d865fdf",
+ "errors": []
+}
+(node:2612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
