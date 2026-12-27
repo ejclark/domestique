@@ -1,0 +1,5 @@
+the quiet button {"shown":true,"inView":true,"doneInView":true,"fromDone":240,"over":["a figure"],"box":{"x":570.609375,"y":2,"r":765,"b":38}}
+/home/runner/work/domestique/domestique/out/finish-day60-side.png {"tall":429,"high":360,"on":330,"wide":0}
+(node:2455) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+the quiet button is out of sight, over other words, or by Done {"shown":true,"inView":true,"doneInView":true,"fromDone":240,"over":["a figure"],"box":{"x":570.609375,"y":2,"r":765,"b":38}}
