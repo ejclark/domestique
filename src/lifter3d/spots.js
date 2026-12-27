@@ -132,7 +132,7 @@ export const SPOTS = {
   'calf-raise': { main: { round: -20, up: 8 }, spots: [{ when: 'far', seat: (s) => ({ at: add(standing(s).ankle, [0, 0.1, 0]), round: -90, up: 8, tall: 0.62, slide: 0.18 }), say: [{ line: 'Ankle straight over your toes', mark: straightAnkle }] }] },
   // from behind: bent over, his chest hides his hips from the front
   'sl-rdl': { main: { round: -38, up: 8 }, spots: [{ when: 'far', seat: (s) => ({ ...whole(s), round: facingOf(s).front + 168, up: 6 }), say: [{ line: 'Hips stay level', mark: level('hip', 0.03, (s) => facingOf(s).front + 168) }] }] },
-  row: { main: { round: 16, up: 18 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
+  row: { main: { round: 32, up: 24 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, -0.22, 0]), round: -84, up: 10, tall: 1.25, slide: 0.36 }), say: [{ line: 'Shoulders stay level', mark: level('shoulder', 0.02, -84) }] }] },
   triceps: { main: { round: 45, up: 6 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.12, 0]), round: 80, up: 6, tall: 1.15, slide: 0.33 }), say: [{ line: 'Elbows point forward', mark: elbowsIn }] }] },
   'face-pull': { main: { round: -40, up: 10 }, spots: [{ when: 'far', seat: (s) => ({ at: add(both(s, 'shoulder'), [0, 0.02, 0]), round: 126, up: 10, tall: 1.1, slide: 0.32 }), say: [{ line: 'Hands up over your elbows', mark: stacked }] }] },
   // from the front, though the back of his shoulders does the work: from behind he hides the band

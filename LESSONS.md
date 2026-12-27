@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185]
+- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185, 198]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -844,3 +844,7 @@ Rule: a tool that puts somebody in a place checks that he got there, and says so
 Keeping a workout through a page load kept what was settled: the sets, the weights, the clock. It dropped what was pending: "did you get them all?" after a set stopped short, so ten reps were
 saved for four, and that he had said "pause", so the next set began in an empty room. Every test loaded the page at rest. Rule: what survives a page load includes each open question and each
 promise; load the page again at every state, the ones that wait for him first.
+
+## 198. "He looks like he's sunburned", then two skin colors (Dec 26 and 27, Eric on the lifter)
+Muscles washed in red read as sore, and the back's patches as a face. The next version lit the muscle and darkened the rest of him: worse, two skin colors on one man. Four fresh viewers in a row had said it ("a paler man", "two different
+skins") and each time only "did they find the muscle?" was counted. Rule: a figure is first asked what a stranger could take it for, and an answer about skin, race, injury or body stops the version, however well it does its job. A person's skin is never a gauge.
