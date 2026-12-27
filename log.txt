@@ -1,0 +1,4 @@
+FAIL  no buttons while the microphone works, and back at once when it dies #1  7098 ms  the lifter is 375 px in the set and 316 in the rest, on 412x780: st-bar 16,8,380,56 | leave 16,12,76,48 | st-time 102,10,160,53 | left 102,10,160,53 "Done by 10:58" | finish 272,8,124,56 "End workout" | track 16,70,380,10 | label 16,90,52,22 "Rest" | shown 16,560,380,26 "Rep 1" | stage 16,270,380,316 | grip 16,14,1,1 | set-was 16,200,84,69; 1 did not load, first 404 http://127.0.0.1:37691/favicon.ico
+1 of 1 went wrong
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
