@@ -25,10 +25,10 @@ export function frames(a, b, fps, loop = 0) {
   const uses = Array.from({ length: n }, (_, f) => (whole ? f % again : f)), draw = uses.filter((f, i) => f === i);
   return { n, uses, draw, times: draw.map((f) => +(a + f / fps).toFixed(4)) };
 }
-/** One Chrome with the page open and ready. run(js) answers its value. before: a script put in the page before its own; ready: what is true once it can be used. */
-export async function open(url, w, h, { before = '', ready = 'window.ready' } = {}) {
+/** One Chrome with the page open and ready. run(js) answers its value. before: a script put in the page before its own; ready: what is true once it can be used; flags: more for Chrome; first(send): what to set before the page is asked for. */
+export async function open(url, w, h, { before = '', ready = 'window.ready', flags = [], first = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'film-'));
-  const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   // a run that is stopped halfway takes its Chrome with it: ones left behind go on eating the machine
   const gone = () => chrome.kill('SIGKILL'); process.once('exit', gone); for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1));
   const socket = await new Promise((ok) => { let t = ''; chrome.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); });
@@ -43,6 +43,7 @@ export async function open(url, w, h, { before = '', ready = 'window.ready' } = 
   try {
     await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: false });
     if (before) await send('Page.addScriptToEvaluateOnNewDocument', { source: before });
+    if (first) await first(send);
     await send('Page.navigate', { url });
     for (let n = 0; ; n++) { if (await run(`!!(${ready})`)) break; if (n > 600) throw new Error('the page never got ready'); await new Promise((ok) => setTimeout(ok, 50)); }
   } catch (e) { await close(); throw e; }
