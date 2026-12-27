@@ -50,8 +50,7 @@ export const liftFrameScenario = {
         } else if (v.screen === 'ready' || i % 2) { await say('ready'); await run(2500); } else await run(5000);
       }
       must(end, `${width}: the workout never ended`);
-      const side = Math.min(...Object.values(box).map((o) => o.x)); // the end has the day in pictures on his side of the frame (finish/recap.js)
-      must(end.menu && end.menu.x >= side - SAME && end.menu.r <= end.wide && end.menu.b <= end.high, `${width}: the day's pictures don't stand on his side: ${JSON.stringify(end.menu)}, his side begins at ${side}`);
+      must(end.menu && end.menu.x >= end.wide * 0.45 && end.menu.r <= end.wide && end.menu.b <= end.high, `${width}: the day's pictures don't stand whole on his side of the frame: ${JSON.stringify(end.menu)}`); // where he stood through the sets (finish/recap.js)
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
       if (width === 1512) { // the page loads again: the same end, its pictures and its line in it (done-again.js)
