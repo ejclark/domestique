@@ -104,7 +104,7 @@ export const AVOID = {
   'incline-press': wide(50),
   'bodyweight-squat': { say: 'Knees caving in', view: { round: 98, up: 6 }, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'knee'), mark: caving, grow: 'hold' },
   row: { say: 'Chest twisting open', view: ROW, at: 1, move: 2.1, hold: 5.2, spot: (s) => j(s, 'R', 'shoulder'), mark: twisted, grow: 'hold' },
-  curl: { say: 'Elbows swinging forward', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
+  curl: { say: 'Elbows swinging', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
 };
 /** Every part of the walk by its number: the steps, then the mistake. */
 export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];

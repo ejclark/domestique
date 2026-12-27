@@ -24,4 +24,4 @@ needed ... or what to avoid could be enough".
 ## Consequences
 - The page is still there from the program's list, outside a workout.
 - On a phone on its side there is no room for the list: "How to do it" stays, and says the steps one at a time.
-- A new lift needs its four lines in `under.js` and a mistake of 23 letters at most, or `test/acceptance/tap-a-step.test.js` fails.
+- A new lift needs its four lines in `under.js` and a mistake of 22 letters at most, or `test/acceptance/tap-a-step.test.js` fails.
