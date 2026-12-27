@@ -42,11 +42,11 @@ function restWord({ setsDone, setsTotal }, day) {
   return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
 }
 
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud */
-export const endWords = (v, day = '', say = '') => ({
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {boolean} [report] is there one to copy after it (buddy-report.js) */
+export const endWords = (v, day = '', say = '', report = false) => ({
   title: 'End here?',
   sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day)}${say ? ` ${say}` : ''}`,
-  go: ['End workout', keptWord(v.setsDone)],
+  go: ['End workout', `${keptWord(v.setsDone)}${report && v.setsDone ? ', and your report comes next' : ''}`],
   stay: ['Keep going', ''],
 });
 

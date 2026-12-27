@@ -1440,7 +1440,7 @@ function wireLiftCtl() {
 /** "End here?", asked by tap or out loud: one screen, and yes or no works both ways. @param {object} v session.view() @param {boolean} [spoken] */
 function askEnd(v, spoken = false) {
   const { session } = run;
-  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? 'Say “yes” or “no”.' : ''), {
+  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? 'Say “yes” or “no”.' : '', Boolean(run.buddy)), {
     session, spoken, about: momentOf(v),
     onGo: () => { if (run?.session === session && !(run.buddy && buddy.view()?.ending && buddy.tapped('yes'))) play(session.finish(Date.now())); },
     onStay: () => { if (run?.buddy && buddy.view()?.ending) buddy.tapped('no'); draw(); },

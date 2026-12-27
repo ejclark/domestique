@@ -6,7 +6,7 @@
      the name                      the lift, with its weight and reps under it
      left, under them              words: how to start, one cue, how to end it
      right                         the lifter, in one box from set to end (--fr-him-*). in3d.js reads where it is and frames him in it */
-.st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-under, #summary > .st-stage { display: none; }
+.st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-under, #sum-copy, #summary > .st-stage { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   body.st-lift {
     --fr-on: 1;
@@ -87,7 +87,7 @@
     grid-template-columns: var(--fr-columns); grid-template-rows: 50px 26px 64px 38px calc(var(--shown) - 230px) 52px; grid-auto-rows: auto; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > * { grid-column: 2 / -1; z-index: 1; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-stage { grid-area: var(--fr-him-from) / 5 / 7 / 6; z-index: 0; position: relative; display: grid; container-type: size; align-self: stretch; }
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > :is(.st-end-line, #sum-under) { display: block; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > :is(.st-end-line, #sum-under, #sum-copy:not([hidden])) { display: block; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-bar { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; height: var(--head); }
   .st-lift .st-end-bar .st-marks .st-mark[data-at="next"] { scale: none; border: 1px solid var(--muted); opacity: 0.6; } /* nothing is next: it is over */
   .st-end-bar > p { width: 236px; margin: 0; color: var(--muted); font: 700 20px/1 var(--font-num); }
@@ -106,6 +106,8 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 18px; color: var(--muted); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 148px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; width: 138px; min-height: 50px; margin: 0; padding-inline: 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 146px; }
   /* under the first screen, in the order they are read */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-climb { grid-row: 7; margin-top: 40px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-more { grid-row: 8; display: block; }

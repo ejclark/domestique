@@ -1,6 +1,6 @@
 /**
  * While the microphone works, the lift has the screen: a rest and a set show no buttons (Eric, Dec 25: "if we're going mostly
- * for voice command, it's kind of strange"). The moment it can't hear, they are there, and stay. A touch, a mouse or a key
+ * for voice command, it's kind of strange"), but the way to end it (strength-places.css). The moment it can't hear, they are there, and stay. A touch, a mouse or a key
  * brings them back for a while, over the picture and never moving it. "Options" lists what can be said, and goes by itself.
  */
 

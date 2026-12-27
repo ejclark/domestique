@@ -84,7 +84,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
-  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, onChange: () => drawReport() }));
+  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
   let counted = 0; // pieces of feedback on screen
   const drawReport = () => {
     counted = log.workouts.at(-1)?.feedback.length ?? 0;
