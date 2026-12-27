@@ -1,0 +1,27 @@
+pass  a whole lift, closed midway #1  208543 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #2  197478 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #3  208193 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #4  206558 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #5  204785 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #6  212791 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #7  204530 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #8  194722 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #9  205858 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #10  200370 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #11  207969 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #12  196868 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #13  178779 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #14  205248 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #15  198900 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #16  212550 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #17  209438 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #18  186376 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #19  195252 ms  {"sets":22,"minutes":40,"missed":[]}
+FAIL  a whole lift, closed midway #20  141456 ms  the lifter got 1 of 1 sets done, the microphone missed: ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready ready: 1746 the microphone was closed ready / 1746 I say ready / 1754 the microphone was closed ready / 1754 I say ready / 1762 the microphone was closed ready / 1762 I say ready / 1770 the microphone was closed ready / 1770 I say ready / 1779 the microphone was closed ready / 1779 I say ready / 1787 the microphone was closed ready / 1787 I say ready / 1795 the microphone was closed ready / 1795 I say ready; 1 did not load, first 404 http://127.0.0.1:38707/favicon.ico
+pass  a whole lift, closed midway #21  180139 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #22  179369 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #23  166941 ms  {"sets":22,"minutes":40,"missed":[]}
+pass  a whole lift, closed midway #24  168632 ms  {"sets":22,"minutes":40,"missed":[]}
+1 of 24 went wrong
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
