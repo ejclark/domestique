@@ -9,6 +9,7 @@
  *     sec: seconds into the rep at the app's own tempo { down, up, hold }; or k: how far the rep is, 0..1, and back: true on the way home
  *     room: what to leave free beside him, shares of the picture [left, right, bottom, top]; by: ms since the last picture
  *       and, for a lift that only his arms do, the height in the room under which he may be cut off, metres
+ *     loop: true: a rep out of a loop (../lift-loop.js): every rep is drawn like the first, and at() says what stands beside him and where
  *     draws: true: what a commentator would draw beside him (drawn.js) is drawn, in chalk; false or left out, or while the lesson points at something: it is wiped
  *   live.turn(name), live.drag([right, down]), live.zoom(by): the camera round the lift that is on (around.js); it stays there for that lift until turn('home')
  *     round: a moment of the lift's slow rounds (rounds.js at()), in place of look: { cam: [from, to], go, step, share, blades }
@@ -148,8 +149,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
     const solved = l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }) };
+    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
+    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }), ...(want.loop && { said: drawn.say && { text: drawn.say.text, show: drawn.say.show, at: stage.project(drawn.say.at) } }) };
     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };

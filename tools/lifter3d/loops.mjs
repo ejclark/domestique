@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/**
+ * The films of the lifts that go round for ever (src/lift-loop.js): one whole rep at a set's own pace, from the far end round to the far end again.
+ *   node tools/lifter3d/loops.mjs --only row,split-squat --out <dir>     the pictures, on GitHub's machine: node tools/look/ask.mjs run tools/lifter3d/loops.mjs --only row --out "{out}"
+ *   node tools/lifter3d/loops.mjs --from <dir>                           here, with ffmpeg: films, stills and index.js out of the pictures in <dir>/<name>/
+ *   node tools/lifter3d/loops.mjs --check                                names the films that no longer show what he does (a test asks the same)
+ * A film begins on the third rep, when the chalk of the round before lies there as it will every time, and one picture more than the round is taken: the first
+ * of the next one. How far that one is from the first is the seam; --from refuses a film whose seam is bigger than the step between any two neighbors at rest.
+ */
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { moveFor } from '../../src/strength/technique.js';
+import { MARKS } from '../../src/lifter3d/drawn.js';
+import { SPOTS, OPENS } from '../../src/lifter3d/spots.js';
+import { names } from './stills.mjs';
+
+export const SIZE = 1080, FPS = 60;
+const HOLD = 0.5, LB = 20, DIR = fileURLToPath(new URL('../../src/lifter3d/loops/', import.meta.url));
+/** What there is, and what it says to someone who can't see it. */
+export const FILMS = {
+  row: { lift: 'row', says: 'One-arm row, from the side, going round: the weight comes back and up, the elbow stops level with the back.' },
+  'row-plain': { lift: 'row', plain: true, says: 'One-arm row, going round.' },
+  'split-squat': { lift: 'split-squat', says: 'Split squat, from the side, going round: the hip goes straight down, over the back knee.' },
+  'split-squat-front': { lift: 'split-squat', view: 'front', says: 'Split squat, from the front, going round: each foot stays under its own hip.' },
+  'split-squat-plain': { lift: 'split-squat', plain: true, says: 'Split squat, going round.' },
+};
+/** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. */
+export function roundOf(lift) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: down + up + 2 * HOLD, from: (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
+/** What a film shows, as a short name: another name, another film. */
+async function nameOf(keys) {
+  const poses = await names([...new Set(keys.map((k) => FILMS[k].lift))]);
+  return Object.fromEntries(keys.map((k) => { const f = FILMS[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift), f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], MARKS[f.lift]], SIZE, FPS])).digest('hex').slice(0, 12)]; }));
+}
+export async function stale() { const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), now = await nameOf(Object.keys(FILMS)); return Object.keys(FILMS).filter((k) => LOOPS[k]?.shows !== now[k] || ['mp4', 'webp'].some((e) => !existsSync(join(DIR, `${k}.${e}`)))); }
+
+async function shoot(keys, out) {
+  const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
+  try {
+    for (const key of keys) {
+      const f = FILMS[key], { sec, from } = roundOf(f.lift), n = sec * FPS, dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
+      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}`, SIZE, SIZE);
+      try { for (let i = 0; i <= n; i++) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push(p.said); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
+      writeFileSync(join(dir, 'words.json'), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
+    }
+  } finally { site.close(); }
+}
+
+/** When each word stands there: from its first picture to its last, over the end of the round if need be. */
+export function wordsOf(said, fps = FPS) {
+  const n = said.length, out = [];
+  for (const text of new Set(said.filter(Boolean).map((s) => s.text))) {
+    const on = said.map((s) => s?.text === text), i = on.findIndex((x, k) => x && !on[(k + n - 1) % n]), at = said.find((s) => s?.text === text && s.show > 0.9)?.at ?? said.find((s) => s?.text === text).at;
+    let k = i < 0 ? 0 : i, last = 0; while (last < n && on[(k + last) % n]) last++;
+    out.push({ text, x: +at[0].toFixed(3), y: +at[1].toFixed(3), from: +(k / fps).toFixed(3), to: +(((k + last) % n) / fps).toFixed(3) });
+  }
+  return out;
+}
+/** How different two pictures are, 0..255: the mean over the picture. */
+const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'error', '-i', a, '-i', b, '-filter_complex', 'blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-'], { encoding: 'utf8' }))[1];
+
+async function join_(from) {
+  const { LOOPS } = await import('../../src/lifter3d/loops/index.js'), keys = readdirSync(from).filter((k) => FILMS[k]), shows = await nameOf(keys), all = { ...LOOPS }; mkdirSync(DIR, { recursive: true });
+  for (const key of keys) {
+    const f = FILMS[key], { sec } = roundOf(f.lift), n = sec * FPS, dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), seam = apart(pic(n), pic(0)), step = apart(pic(1), pic(0)), most = apart(pic(n / 4 + 1), pic(n / 4));
+    console.log(`${key}: seam ${seam}, a step at rest ${step}, a step on the move ${most}`); if (seam > Math.max(step * 2, 0.15)) throw new Error(`${key}: the round doesn't close`);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '23', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(DIR, `${key}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]); // out of the film itself: the same colors, so nothing changes as it begins
+    all[key] = { sec, says: f.says, words: wordsOf(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')).slice(0, n)), shows: shows[key] };
+  }
+  writeFileSync(join(DIR, 'index.js'), `/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */\nexport const LOOPS = ${JSON.stringify(Object.fromEntries(Object.keys(FILMS).filter((k) => all[k]).map((k) => [k, all[k]])), null, 1)};\n`);
+}
+
+if (process.argv[1]?.endsWith('loops.mjs')) {
+  const args = process.argv.slice(2), opt = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
+  if (opt('--from')) await join_(opt('--from')); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(FILMS).join()).split(','), opt('--out'));
+  else { const old = await stale(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every film shows what he does'); process.exitCode = old.length ? 1 : 0; }
+}

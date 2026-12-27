@@ -1,0 +1,42 @@
+/** A lift going round for ever (src/lift-loop.js): which one plays, when its words show, and that the films are the lifts as they are. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { whoPlays, wordAt } from '../src/lift-loop.js';
+import { roundOf, wordsOf } from '../tools/lifter3d/loops.mjs';
+import { makeHand } from '../src/lifter3d/drawn.js';
+
+const one = (o = {}) => ({ seen: true, lead: false, touched: 0, rested: false, ...o });
+
+test('eight lifts on a page: only the lead plays, until another is touched, and never one out of view', () => {
+  const day = [one(), one({ lead: true }), ...Array.from({ length: 6 }, () => one())];
+  assert.equal(whoPlays(day), 1);
+  assert.equal(whoPlays(day.map((x, i) => (i === 5 ? one({ touched: 10 }) : x))), 5);
+  assert.equal(whoPlays(day.map((x, i) => ([3, 5].includes(i) ? one({ touched: i }) : x))), 5, 'the last one touched');
+  assert.equal(whoPlays(day.map((x, i) => (i === 1 ? one({ lead: true, seen: false }) : x))), -1);
+  assert.equal(whoPlays(day.map(() => one())), -1, 'several and none leads: all still');
+});
+test('alone on its page it plays by itself; put to rest it stays still', () => {
+  assert.equal(whoPlays([one()]), 0); assert.equal(whoPlays([one({ rested: true })]), -1); assert.equal(whoPlays([one({ seen: false })]), -1); assert.equal(whoPlays([]), -1);
+});
+test('a device that asks for less motion: still, until it is touched', () => { assert.equal(whoPlays([one({ lead: true })], true), -1); assert.equal(whoPlays([one({ lead: true }), one({ touched: 1 })], true), 1); });
+
+test('a word comes and goes, also over the end of the round', () => {
+  const w = { from: 1, to: 2 }, over = { from: 3.5, to: 0.5 };
+  assert.equal(wordAt(w, 0.9, 4), 0); assert.equal(wordAt(w, 1, 4), 0); assert.equal(wordAt(w, 1.5, 4), 1); assert.ok(Math.abs(wordAt(w, 1.9, 4) - 0.4) < 1e-9); assert.equal(wordAt(w, 2.1, 4), 0);
+  assert.equal(wordAt(over, 0, 4), 1); assert.equal(wordAt(over, 3.9, 4), 1); assert.equal(wordAt(over, 1, 4), 0);
+});
+test('when a word stands there is read off the pictures, over the end too', () => {
+  const s = (show) => ({ text: 'a', show, at: [0.5, 0.9] }), said = [s(1), s(1), null, null, null, null, s(0.4), s(1)];
+  assert.deepEqual(wordsOf(said, 2), [{ text: 'a', x: 0.5, y: 0.9, from: 3, to: 1 }]); assert.deepEqual(wordsOf([null, null]), []);
+});
+
+test('the round is one whole rep and begins while he stands still at the far end', () => {
+  assert.deepEqual(roundOf('row'), { sec: 4, from: 1.2 }); assert.deepEqual(roundOf('split-squat'), { sec: 4, from: 2.2 });
+});
+test('the chalk of the third round is the chalk of the fourth: the line has no seam either', () => {
+  for (const [ex, front] of [['row', false], ['split-squat', false], ['split-squat', true]]) {
+    const hand = makeHand(ex, { at: (name, k) => [name === 'R.knee' ? 0.45 : 0.4 + k * 0.01, 0.2 + k * 0.4, name[0] === 'L' ? 0.1 : -0.1], good: () => ({}), speed: () => 1 }), seen = [];
+    for (let i = 0; i < 4 * 240; i++) { const s = (i % 240) / 60, k = s < 1 ? s : s < 1.5 ? 1 : s < 3.5 ? 1 - (s - 1.5) / 2 : 0, d = hand.at({ k, back: s >= 1.25 && s < 3.75, by: 1000 / 60, always: true, front }); seen.push(JSON.stringify([d.strokes.map((x) => [x.pts, x.ink(0.3), x.ink(0.8), x.wide(0.5)]), d.say])); }
+    for (let i = 480; i < 720; i++) assert.equal(seen[i], seen[i + 240], `${ex} ${front ? 'front' : 'side'}, picture ${i - 480}`);
+  }
+});
