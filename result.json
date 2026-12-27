@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/peek-app.mjs",
+  "--out",
+  "{out}",
+  "--lift",
+  "split-squat"
+ ],
+ "code": 1,
+ "seconds": 149
+}
