@@ -63,7 +63,7 @@ import { laptopScenario, looksScenario } from './laptop.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
-import { liftMicScenario } from './lift-mic.mjs';
+import { liftMicScenario, liftStopScenario } from './lift-mic.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
@@ -984,6 +984,7 @@ export const SCENARIOS = [
   bigScreenScenario,
   liftFrameScenario,
   liftMicScenario,
+  liftStopScenario,
   liftMotionScenario,
   oneSkinScenario,
   liftHandsScenario,

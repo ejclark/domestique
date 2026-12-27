@@ -100,9 +100,9 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next b { font-size: 24px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: end; justify-self: start; display: block; width: 330px; margin: 0 0 18px; }
   /* a set that never got its count: asked where what comes next stands, and that is back once it is answered */
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: start; justify-self: start; display: block; width: 360px; margin: 14px 0 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: start; justify-self: start; display: block; width: 428px; margin: 14px 0 0; }
   #summary[data-scene="true"] > .st-open > .st-open-say { margin: 2px 0 8px; }
-  #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next { display: none; }
+  #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next, #summary[data-scene="true"]:has(> .st-open:not([hidden])) > #sum-still { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 18px; color: var(--muted); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 148px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }

@@ -99,3 +99,44 @@ export const liftMicScenario = {
     return { flips };
   },
 };
+
+/** "You want to stop now and send your notes": from a set and from a rest, by tap, to the report on the clipboard. Eric, Dec 26: he thought he had to skip to the end. */
+export const liftStopScenario = {
+  name: 'stop a workout now and copy the report, from a set and from a rest',
+  async run(p, base) {
+    const must = (ok, why) => { if (!ok) throw new Error(why); };
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({})};Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.copied = t; } } });` });
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
+    const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/stop-${n}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
+    /** Pressed where it stands, if nothing lies over it and it is in the window. */
+    const press = async (q) => {
+      const at = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(q)}); if (!e?.getClientRects().length) return null; const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2; return e.contains(document.elementFromPoint(x, y)) ? { x, y } : null; })()`);
+      must(at, `${q} can't be pressed`);
+      await p.evaluate(`document.querySelector(${JSON.stringify(q)}).click()`); await run(700);
+    };
+    const on = () => p.evaluate(`document.getElementById('live').dataset.screen`);
+    for (const [size, width, height, mobile, from] of [['laptop', 1512, 860, false, 'set'], ['laptop', 1512, 860, false, 'rest'], ['phone', 412, 844, true, 'rest'], ['phone', 412, 844, true, 'set']]) {
+      await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+      await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+      await fresh(p, base);
+      await p.evaluate(`document.getElementById('start').click()`); await run(12000);
+      const what = `${size}-${from}`;
+      for (let k = 0; k < 2; k += 1) { // one set done, so there is something to keep
+        for (let i = 0; i < 14 && await on() !== 'set'; i += 1) { await say(await p.evaluate(`!document.getElementById('ask-box').hidden`) ? 'no' : 'ready'); await run(2500); }
+        if (k) break;
+        await run(15000); await say('done'); await run(4000);
+        if (from === 'rest') break;
+      }
+      await run(from === 'set' ? 12000 : 3000);
+      must(await on() === from, `${what}: it is a ${await on()}`);
+      await shot(`${what}-1`);
+      await press('#finish'); await shot(`${what}-2`);
+      const words = await p.evaluate(`document.getElementById('sure-go').textContent`);
+      must(/kept, and your report comes next/.test(words), `${what}: ending says "${words}"`);
+      await press('#sure-go'); await run(2500); await shot(`${what}-3`);
+      if (size === 'laptop') await press('#sum-copy'); else { await p.evaluate(`document.querySelector('#buddy-report button').scrollIntoView({ block: 'center' })`); await run(300); await shot(`${what}-4`); await press('#buddy-report button'); }
+      must(await p.evaluate(`(window.copied ?? '').length > 200`), `${what}: nothing was copied`);
+    }
+    return { ways: 4 };
+  },
+};
