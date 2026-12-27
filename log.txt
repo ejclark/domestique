@@ -1,0 +1,25 @@
+1 | it says | Rolling. 3 × 8 min threshold. Warm-up. 50 seconds at 112 to 150 watts.
+10 | trouble | effort:1 0s
+12 | it says | Effort 67 percent. Power 115 to 153 watts.
+41 | it says | Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 90 seconds.
+44 | trouble | pause:tap 43s
+46 | it says | Paused.
+93 | it says | Go. 190 to 210 watts.
+102 | it says | Are you on the trainer, or out on the road?
+112 | trouble | bursts:both 54s
+117 | it says | Keep riding, power lost. Go by feel: 4 to 5 out of 10.
+120 | trouble | effort:-1 0s
+122 | it says | Power back: 190 to 210 watts.
+125 | it says | Effort 99 percent. Power 188 to 208 watts.
+130 | it says | I heard no answer. A call may have the microphone.
+140 | it says | Heart rate back.
+152 | it says | Keep riding, power lost. Go by feel: 4 to 5 out of 10.
+154 | trouble | offline 50s
+157 | it says | Power back: 190 to 210 watts.
+173 | it says | Rest in 10 seconds. You get 45 seconds.
+175 | at the end | 1:57 ride saved.See it
+seed 106 (power threshold 175s; 10s effort:1, 44s pause:tap 43s, 112s bursts:both 54s, 120s effort:-1, 154s offline 50s)
+   target-wrong at 160s: said "Power back: 190 to 210 watts.", the screen asks Feel 4–5 of 10
+{"rides":1,"withTrouble":1,"broke":0,"hours":0,"seconds":12,"rules":{"target-wrong":1}}
+(node:2450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
