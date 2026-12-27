@@ -22,5 +22,7 @@ for v,b in views.items():
 for i,n in enumerate(names):
     b=views[n.split('-')[0]];d=np.abs(cell(i+2)[...,:3]-b[...,:3]).sum(-1)*b[...,3];d=np.clip((d-.03)/.34,0,1)
     a=np.clip(close(G(d,3),WIDE.get(n,13))*1.35,0,1);a=G(a,SOFT.get(n,8))*b[...,3]   # one soft shape a muscle: his own shading is the detail
+    if n=='back-back': # low on his back two round shapes sit side by side: lit as bright as the rest they read as a second seat
+        y=np.clip((np.arange(H)-330)/80,0,1);a=a*(1-.7*y*y*(3-2*y))[:,None]
     im=Image.new('RGBA',(W-2*CUT,H),(255,255,255,0));im.putalpha(L8(a));keep(im,n,50)
 print('total bytes',tot)
