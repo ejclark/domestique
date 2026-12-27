@@ -34,7 +34,7 @@ function head(pts, size, wide, ink, face) {
  * swell at each end, never a wobble. speed(k): metres a second. @returns {number[]} 41 widths, metres
  */
 export function widths(speed, wide = BROAD) {
-  const v = some(40, (k) => Math.max(speed(k), 0.01)), mid = [...v].sort((a, b) => a - b)[20], raw = v.map((x) => clamp((mid / x) ** 0.85, 0.5, 2.1)), soft = raw.map((_, i) => { const near = raw.slice(Math.max(0, i - 3), i + 4); return near.reduce((a, b) => a + b, 0) / near.length; }), mean = soft.reduce((a, b) => a + b, 0) / 41;
+  const v = some(40, (k) => Math.max(speed(k), 0.01)), mid = [...v].sort((a, b) => a - b)[20], raw = v.map((x) => clamp((mid / x) ** 1.1, 0.4, 2.4)), soft = raw.map((_, i) => { const near = raw.slice(Math.max(0, i - 3), i + 4); return near.reduce((a, b) => a + b, 0) / near.length; }), mean = soft.reduce((a, b) => a + b, 0) / 41;
   return soft.map((x) => (wide * x) / mean);
 }
 /**
@@ -53,7 +53,7 @@ function path({ pen, back: behind, speed = null }) {
       if (back) home = Math.min(home, k); else out = Math.max(out, k);
       tip = out > 0.96 ? clamp(tip + by / 260) : 0;
       const fresh = (u, now, own) => (own && u <= now ? 1 : LEFT), list = [], a = cut(pts, out);
-      list.push(line(a, (u) => (wide ? pressed(1, 0.04, 0.01)(u * out) * at(u * out) : pressed(BROAD, 0.12, 0.06)(u * out)), (u) => o * (reps ? fresh(u * out, k, !back) : back ? LEFT + 0.25 : 1)));
+      list.push(line(a, (u) => (wide ? pressed(1, 0.09, 0.02)(u * out) * at(u * out) : pressed(BROAD, 0.12, 0.06)(u * out)), (u) => o * (reps ? fresh(u * out, k, !back) : back ? LEFT + 0.25 : 1)));
       if (tip) list.push(...head(pts, 0.085 * tip, BROAD * 0.8, o * (back ? LEFT + 0.25 : 1), flat));
       if (home < 0.98) { const b = cut([...beside].reverse(), 1 - home); list.push(line(b, THIN, (u) => o * (reps ? fresh(u * (1 - home), 1 - k, back) : back ? 1 : LEFT))); }
       return { strokes: list, say: null };
