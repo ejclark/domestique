@@ -66,6 +66,7 @@ export const TOKENS = {
   muted: { kind: 'ink', job: 'Labels, units, captions and anything with no data; secondary, still readable.', on: PAGE },
   accent: { kind: 'status', job: 'Cyan, the plan: target bands, the next step, links and picked buttons; never on target or a warning.', on: PAGE },
   ok: { kind: 'status', job: 'Lime, on target: only for in-band and done; never decoration or a brand flourish.', on: PAGE },
+  done: { kind: 'status', job: 'Finished: a set, a lift, a workout, a day. Always with a pass of paint, a filled bar or a word; never on target, never a button.', on: PAGE },
   warn: { kind: 'status', job: 'Amber, act now: outside the band, ease or push; never for something merely new or nice.', on: PAGE },
   bad: { kind: 'status', job: 'Red, real danger or stop: a lost sensor, the Stop button; never for a missed target.', on: PAGE },
   'on-accent': {

@@ -13,7 +13,7 @@ const line = (c) => [c.when, c.name, c.state].filter(Boolean).join(' ');
 
 test('Q: "I missed Thursday. What now?" The day is struck, says where it went, and the one after it moved too', () => {
   const w = week(at(5), [did('l4a', 2), did('u4a', 1)]);
-  assert.deepEqual(w.columns.map(line), ['Mon Bench and rows done ✓', 'Tue Thighs and calves done ✓', 'Wed Rest', 'Thu Incline and curls missed, now Fri', 'Fri Incline and curls today', 'Sat Hips and core moved from Fri', 'Sun Rest']);
+  assert.deepEqual(w.columns.map(line), ['Mon Bench and rows done', 'Tue Thighs and calves done', 'Wed Rest', 'Thu Incline and curls missed, now Fri', 'Fri Incline and curls today', 'Sat Hips and core moved from Fri', 'Sun Rest']);
   assert.equal(w.sub, '2 of 4 done. Next: Incline and curls, today.');
   const [mon, , , , fri, sat] = w.columns;
   assert.deepEqual([mon.minutes, mon.act, fri.act, sat.act], ['36 min', 'Do it again ›', 'Go to Start ›', 'Do it today ›']);

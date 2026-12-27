@@ -33,6 +33,7 @@ import { filmRounds } from './rounds-film.js';
 import { AVOID_AT, partFilm, partsOf } from './part-film.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
+import { mark } from '../marks.js';
 import { lightNow, spotNow, goesRound, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
 import { wirePeek } from './peek-ui.js';
 import { drawsNow, wireLook, LOOK_REPS } from './look-round.js';
@@ -312,7 +313,7 @@ function drawDay() {
   $('day-lifts').dataset.many = String(many);
   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
   $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, vm.today.rest ? doneToday : vm.today.id).map((d, k) => {
-    const n = el('li', {}, el('span', { textContent: d.day }), el('b', { textContent: d.name ? `${d.name}${!k && doneToday ? ' ✓' : ''}` : 'off' }));
+    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, d.name || 'off', ...(d.name && !k && doneToday ? [mark('done')] : [])));
     n.dataset.on = String(Boolean(d.id));
     return n;
   }));
