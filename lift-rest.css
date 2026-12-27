@@ -58,7 +58,7 @@
   #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) :is(.st-n, .st-u, .st-per, .st-word, .st-none) { font-size: 20px; line-height: 27px; } /* clear of the dumbbell at the top of a curl */
 
   /* What to do: three steps, up from the first second to the last */
-  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 15px; width: 433px; max-width: none; height: auto; margin: 36px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 24px; width: 433px; max-width: none; height: auto; margin: 36px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--wire-lit); }
