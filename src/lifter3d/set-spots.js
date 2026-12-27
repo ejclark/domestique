@@ -2,18 +2,24 @@
  * Where on him a set's one cue is (../strength/set-cues.js), in the set's own view: the camera holds still in a set, so every spot is one that shows from there.
  * at(s): the point the light comes to; line(s): what it draws there, a short line of points on the thing the words name. s: him as he is in the picture now. Metres.
  */
-import { add, mul } from './maths.js';
+import { add, mul, rad } from './maths.js';
 import { sign } from './rig.js';
 import { facingOf } from './spots.js';
 
 const j = (s, d, name) => s.joints[d][name];
-/** On the floor beside a shoe, this far ahead of the ankle. */
-const sole = (s, d, ahead) => { const p = add(j(s, d, 'ankle'), mul(facingOf(s).ahead, ahead)); return [p[0], 0.008, p[2] + sign(d) * 0.065]; };
+/** How far his toes are turned out in the squats, degrees (lifts/bodyweight-squat.js TOES). */
+const OUT = 16;
+/** On the floor at the outside edge of a shoe, this far along it from under the ankle. */
+const sole = (s, d, along) => {
+  const { ahead, left } = facingOf(s), out = mul(left, sign(d) * Math.sign(left[2])), [c, n] = [Math.cos(rad(OUT)), Math.sin(rad(OUT))];
+  const p = add(j(s, d, 'ankle'), add(mul(add(mul(ahead, c), mul(out, n)), along), mul(add(mul(ahead, -n), mul(out, c)), 0.045)));
+  return [p[0], 0.008, p[2]];
+};
 
 /** The squat is seen from the front of his left: that foot and knee are the near ones. His thighs open a little, so only the far one looks level from there; the near one points at the camera. */
 export const SET_SPOTS = {
   'bodyweight-squat': {
-    heel: { at: (s) => sole(s, 'L', -0.09), line: (s) => [sole(s, 'L', -0.09), sole(s, 'L', 0.2)] },
+    heel: { at: (s) => sole(s, 'L', -0.07), line: (s) => [sole(s, 'L', -0.07), sole(s, 'L', 0.19)] },
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), sole(s, 'L', 0.18)] },
     thigh: { at: (s) => j(s, 'R', 'knee'), line: (s) => [j(s, 'R', 'knee'), j(s, 'R', 'hip')] },
   },
