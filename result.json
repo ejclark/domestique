@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "the microphone on, off"
+ ],
+ "code": 1,
+ "seconds": 81
+}
