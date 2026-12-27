@@ -1,0 +1,4 @@
+FAIL  the flat figure is never swapped for the 3D one while it is being read  2300 ms  he can't be drawn here: THREE.WebGLRenderer: Error creating WebGL context.; 1 did not load, first 404 http://127.0.0.1:33103/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":3819,"results":[{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"pixel6","ok":false,"ms":2300,"why":"he can't be drawn here: THREE.WebGLRenderer: Error creating WebGL context.; 1 did not load, first 404 http://127.0.0.1:33103/favicon.ico","errors":[]}]}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
