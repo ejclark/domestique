@@ -37,9 +37,6 @@
 .st-pg-list li[data-state="up"] :is(.st-pg-now b) { color: var(--ok); }
 .st-pg-list li[data-state="up"] .st-pg-rise :is(path, circle) { stroke: var(--ok); }
 .st-pg-list li[data-state="up"] .st-pg-rise circle { fill: var(--ok); }
-.st-pg-list li[data-state="stuck"] .st-pg-now b { color: var(--warn); }
-.st-pg-list li[data-state="stuck"] .st-pg-rise :is(path, circle) { stroke: var(--warn); }
-.st-pg-list li[data-state="stuck"] .st-pg-rise circle { fill: var(--warn); }
 
 .st-pg-energy { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 10px 0 4px; border-bottom: 1px solid var(--rule); }
 .st-pg-energy i { flex: 0 1 14px; border-radius: 3px 3px 0 0; background: var(--strong); height: 20%; }

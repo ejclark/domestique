@@ -30,3 +30,14 @@ answered from memory. On the app map, Past lifts was a room with no page. Saved 
 Somebody whose first workout falls inside the nine weeks was told "Not on track, 4 missed" the same evening. A workout can be
 missed only from the first one on: earlier weeks owe nothing, and the week of the first one owes the planned days still to
 come. The goal stays 30, so a late start has less room, and when 30 is out of reach the screen says that a late start did it.
+
+## Added Dec 27: the one line says what is still in reach, never "Not on track"
+The page would have turned on people who were doing fine. Run on made-up lifters, one main lift at the same weight and reps for
+its fourth time gave "Not on track. One lift has stalled" with every workout done, from the third week; one missed workout a week gave "Not on
+track. Workouts are behind" while 30 was still possible. The owner's answer to such a line: it is presumptuous, a missed day may
+have been planned, and what matters is what to do from here. So:
+- workouts alone can hold the line back, and then it says what can still be reached and how many can be spared; it turns amber only when 30 is out of reach;
+- a lift with no gain after four times is named with a fact ("same as your first time, 4 workouts in"), in plain text color. The word "stalled" is gone;
+- when most lifts are flat and every workout was done, it says "Workouts on track", so nobody is told that their lifts are going up when they aren't;
+- two different workouts on one day count as two: legs missed on Tuesday and done with Thursday's workout are done.
+Not in here: telling real gains from noise in a lift, and a suggestion for the week ahead (draft pull request 130).

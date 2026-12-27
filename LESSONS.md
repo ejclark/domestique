@@ -23,8 +23,8 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in scope, from its table; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
+- Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 218]
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
@@ -915,3 +915,7 @@ stopped the set, as it did on the public site. Every test had a line with pain o
 ## 217. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
 The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
 Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
+
+## 218. "Not on track" was waiting for week three (Dec 27, before it reached anyone)
+The progress page looked fair on the day it was looked at: "Too soon to tell". Run forward day by day with made-up lifters, it told somebody with every workout done "Not on track" at a lift's fourth
+same weight, about two weeks away for the owner. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.
