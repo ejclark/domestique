@@ -1,0 +1,1626 @@
+{
+ "rows": [
+  {
+   "state": "visits-all",
+   "size": "laptop",
+   "moment": "You just did the last lifts of today’s workout, on your third visit.",
+   "picture": "laptop/visits-all.png",
+   "words": [
+    "Done at 11:59, 3 visits",
+    "Day A done",
+    "22 sets in 90 minutes",
+    "Split squat",
+    "One-arm row",
+    "Bench press",
+    "Romanian deadlift",
+    "Leg extension",
+    "EZ curl",
+    "Lateral raise",
+    "Pull-apart",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Next Hip thrust, incline press]",
+    "[Done]",
+    "[Details ›]",
+    "Same weights next time, a rep more",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "day one still to come Mar 7 (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       102,
+       1033,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       609,
+       102,
+       1033,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 10, 10, 10 at 20 lb dumbbell, each",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       102,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 10, 10, 10 at 20 lb dumbbell, each",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1061,
+       102,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 × 10, 10, 10 at 20 lb each hand Benc",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       280,
+       1033,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Dumbbell bench press: 3 × 10, 10, 10 at 20 lb each hand",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       609,
+       280,
+       1033,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 × 10, 10, 10 at 15 lb each han",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       280,
+       1484,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Dumbbell Romanian deadlift: 3 × 10, 10, 10 at 15 lb each han",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1061,
+       280,
+       1484,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 × 14, 14, 14 at 10 lb of plates Leg extensi",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       459,
+       1033,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Leg extension: 3 × 14, 14, 14 at 10 lb of plates",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       609,
+       459,
+       1033,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 × 10, 10, 10 at 30 lb total on the EZ bar EZ ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       459,
+       1484,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "button EZ-bar curl: 3 × 10, 10, 10 at 30 lb total on the EZ bar",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1061,
+       459,
+       1484,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 × 12, 12 at 5 lb each hand Lateral raise",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       637,
+       1033,
+       795
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Lateral raise: 2 × 12, 12 at 5 lb each hand",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       609,
+       637,
+       1033,
+       795
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 44
+   },
+   "plain": [],
+   "said": [
+    "Good work. Next time is hip thrust and incline press."
+   ]
+  },
+  {
+   "state": "visits-end",
+   "size": "laptop",
+   "moment": "You do not want to do the rest of this workout at all.",
+   "picture": "laptop/visits-end.png",
+   "words": [
+    "6 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 33 min]",
+    "[Later Open today]",
+    "[End this workout]",
+    "End this workout?",
+    "What you did is saved. The rest is no longer kept open.",
+    "[End it]",
+    "[Keep it open]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Keep it open",
+      "share": 10.6,
+      "letters": 46,
+      "box": [
+       266,
+       396,
+       1246,
+       536
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End it",
+      "share": 9,
+      "letters": 33,
+      "box": [
+       266,
+       554,
+       1246,
+       673
+      ],
+      "cut": false
+     },
+     {
+      "what": "End this workout?",
+      "share": 8.1,
+      "letters": 85,
+      "box": [
+       266,
+       191,
+       1246,
+       298
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on About 33 min",
+      "share": 5.3,
+      "letters": 46,
+      "box": [
+       53,
+       349,
+       543,
+       489
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       70,
+       1017,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       602,
+       70,
+       1017,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       70,
+       1460,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1045,
+       70,
+       1460,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       252,
+       1017,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       252,
+       1460,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       434,
+       1017,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       434,
+       1460,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       616,
+       1017,
+       777
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       616,
+       1460,
+       777
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 32
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-five",
+   "size": "laptop",
+   "moment": "You open the page in the evening. You lifted this morning and again after lunch.",
+   "picture": "laptop/visits-five.png",
+   "words": [
+    "3 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press",
+    "Romanian deadlift",
+    "Leg extension",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 17 min]",
+    "[Later Open today]",
+    "[End this workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Carry on About 17 min",
+      "share": 5.3,
+      "letters": 46,
+      "box": [
+       53,
+       349,
+       543,
+       489
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       70,
+       1017,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       602,
+       70,
+       1017,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 10, 10, 10 at 20 lb dumbbell, each",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       70,
+       1460,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 10, 10, 10 at 20 lb dumbbell, each",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1045,
+       70,
+       1460,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 × 10, 10, 10 at 20 lb each hand Benc",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       252,
+       1017,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Dumbbell bench press: 3 × 10, 10, 10 at 20 lb each hand",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       602,
+       252,
+       1017,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 × 10, 10, 10 at 15 lb each han",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       252,
+       1460,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Dumbbell Romanian deadlift: 3 × 10, 10, 10 at 15 lb each han",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1045,
+       252,
+       1460,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 × 14, 14, 14 at 10 lb of plates Leg extensi",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       434,
+       1017,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Leg extension: 3 × 14, 14, 14 at 10 lb of plates",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       602,
+       434,
+       1017,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       434,
+       1460,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       616,
+       1017,
+       777
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       616,
+       1460,
+       777
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 39
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "visits-later",
+   "size": "laptop",
+   "moment": "You want to do the rest later today.",
+   "picture": "laptop/visits-later.png",
+   "long": "laptop/visits-later.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Monday Day A",
+    "Day A: 6 sets in 18 min.",
+    "Next: Day B after a day off, about 46 min.",
+    "[6 lifts left in Day A › Open today]",
+    "[Start Day B early]",
+    "[Plan and settings]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Hip thrust",
+    "[25 lb]",
+    "legs 3 × 8-12 one dumbbell",
+    "Chest-supported row",
+    "[20 lb]",
+    "back 3 × 8-12 each hand",
+    "Incline press",
+    "[15 lb]",
+    "chest 3 × 8-12 each hand",
+    "Leg curl",
+    "[5 lb]",
+    "legs 3 × 10-15 of plates",
+    "Goblet squat",
+    "[25 lb]",
+    "legs 3 × 10-15 one dumbbell",
+    "Seated press",
+    "[15 lb]",
+    "shoulders 3 × 8-12 each hand",
+    "Kickback",
+    "[5 lb]",
+    "arms 2 × 10-15 each side",
+    "Rear-delt fly 5 lb shoulders 2 × 15-20 each hand",
+    "Today Day A ✓",
+    "Tue off",
+    "Wed Day B",
+    "Thu off",
+    "Fri Day C",
+    "Sat off",
+    "Sun off",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Monday · Day A",
+      "share": 3.6,
+      "letters": 60,
+      "box": [
+       42,
+       130,
+       399,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day B early",
+      "share": 3.2,
+      "letters": 44,
+      "box": [
+       42,
+       519,
+       399,
+       637
+      ],
+      "cut": false
+     },
+     {
+      "what": "Chest-supported row 20lb back 3 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       136,
+       1470,
+       217
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline press 15lb chest 3 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       217,
+       1470,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg curl 5lb legs 3 × 10-15 of plates",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       299,
+       1470,
+       380
+      ],
+      "cut": false
+     },
+     {
+      "what": "Goblet squat 25lb legs 3 × 10-15 one dumbbell",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       380,
+       1470,
+       461
+      ],
+      "cut": false
+     },
+     {
+      "what": "Seated press 15lb shoulders 3 × 8-12 each hand",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       461,
+       1470,
+       543
+      ],
+      "cut": false
+     },
+     {
+      "what": "Kickback 5lb arms 2 × 10-15 each side",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       543,
+       1470,
+       624
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rear-delt fly 5lb shoulders 2 × 15-20 each hand",
+      "share": 2.5,
+      "letters": 23,
+      "box": [
+       1078,
+       624,
+       1470,
+       705
+      ],
+      "cut": false
+     },
+     {
+      "what": "Hip thrust 25lb legs 3 × 8-12 one dumbbell",
+      "share": 2.4,
+      "letters": 23,
+      "box": [
+       1078,
+       56,
+       1470,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "Next: Day B after a day off, about 46 min.",
+      "share": 2.2,
+      "letters": 31,
+      "box": [
+       42,
+       306,
+       399,
+       388
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 6 lifts left in Day A › Open today",
+      "share": 2,
+      "letters": 25,
+      "box": [
+       42,
+       400,
+       399,
+       474
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 2,
+      "letters": 25,
+      "box": [
+       42,
+       660,
+       399,
+       733
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A: 6 sets in 18 min.",
+      "share": 1,
+      "letters": 28,
+      "box": [
+       42,
+       259,
+       399,
+       295
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 60
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-left",
+   "size": "laptop",
+   "moment": "You come back to the page some time later, with ten minutes to lift.",
+   "picture": "laptop/visits-left.png",
+   "words": [
+    "6 left",
+    "Day A",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "[Carry on About 33 min]",
+    "[Later Open today]",
+    "[End this workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Carry on About 33 min",
+      "share": 5.3,
+      "letters": 46,
+      "box": [
+       53,
+       349,
+       543,
+       489
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       70,
+       1017,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       602,
+       70,
+       1017,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       70,
+       1460,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1045,
+       70,
+       1460,
+       231
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       252,
+       1017,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       252,
+       1460,
+       413
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       434,
+       1017,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       434,
+       1460,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       616,
+       1017,
+       777
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       616,
+       1460,
+       777
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 left",
+      "share": 4.2,
+      "letters": 112,
+      "box": [
+       53,
+       152,
+       543,
+       264
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Later Open today",
+      "share": 3.9,
+      "letters": 33,
+      "box": [
+       53,
+       506,
+       543,
+       610
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End this workout",
+      "share": 1.7,
+      "letters": 28,
+      "box": [
+       158,
+       627,
+       437,
+       704
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 39
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-on",
+   "size": "laptop",
+   "moment": "You went on with the rest of the workout.",
+   "picture": "laptop/visits-on.png",
+   "words": [
+    "[Back]",
+    "[End workout]",
+    "Anything hurting, not just tired?",
+    "[No]",
+    "[Back upper, lower]",
+    "[Shoulders neck]",
+    "[Chest ribs]",
+    "[Arms elbow, wrist]",
+    "[Core stomach, side]",
+    "[Legs hip, knee, ankle]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 11.7,
+      "letters": 0,
+      "box": [
+       52,
+       162,
+       307,
+       757
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 11.7,
+      "letters": 0,
+      "box": [
+       397,
+       162,
+       653,
+       757
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything hurting, not just tired?",
+      "share": 7.7,
+      "letters": 63,
+      "box": [
+       722,
+       180,
+       1484,
+       313
+      ],
+      "cut": false
+     },
+     {
+      "what": "button No",
+      "share": 6.5,
+      "letters": 31,
+      "box": [
+       722,
+       358,
+       1484,
+       470
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back upper, lower",
+      "share": 2.1,
+      "letters": 31,
+      "box": [
+       722,
+       491,
+       962,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Shoulders neck",
+      "share": 2.1,
+      "letters": 31,
+      "box": [
+       983,
+       491,
+       1223,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Chest ribs",
+      "share": 2.1,
+      "letters": 31,
+      "box": [
+       1244,
+       491,
+       1484,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Arms elbow, wrist",
+      "share": 2.1,
+      "letters": 31,
+      "box": [
+       722,
+       624,
+       962,
+       736
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Core stomach, side",
+      "share": 2.1,
+      "letters": 31,
+      "box": [
+       983,
+       624,
+       1223,
+       736
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Legs hip, knee, ankle",
+      "share": 2.1,
+      "letters": 31,
+      "box": [
+       1244,
+       624,
+       1484,
+       736
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 49
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today.",
+    "Day A. Anything hurting, not just tired?"
+   ]
+  },
+  {
+   "state": "visits-stop",
+   "size": "laptop",
+   "moment": "You did two lifts and have to go. The workout is put down.",
+   "picture": "laptop/visits-stop.png",
+   "words": [
+    "Done at 2:59",
+    "Done for now",
+    "6 sets in 18 minutes",
+    "6 lifts left, open today.",
+    "Split squat",
+    "One-arm row",
+    "Bench press 3 sets",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "EZ curl 3 sets",
+    "Lateral raise 2 sets",
+    "Pull-apart 2 sets",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Done]",
+    "[Details ›]",
+    "Same weights next time, a rep more",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "day one still to come Mar 7 Day one is in your climb starts here Where you start One-arm row 20 lb Split squat 10 lb (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       102,
+       1033,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       609,
+       102,
+       1033,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       102,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 9, 10, 10 at 20 lb dumbbell, each ",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1061,
+       102,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: 3 sets left Bench press 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       280,
+       1033,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       280,
+       1484,
+       438
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       459,
+       1033,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "EZ-bar curl: 3 sets left EZ curl 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       459,
+       1484,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise: 2 sets left Lateral raise 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       609,
+       637,
+       1033,
+       795
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1061,
+       637,
+       1484,
+       795
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done for now",
+      "share": 2.4,
+      "letters": 61,
+      "box": [
+       84,
+       195,
+       567,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 sets in 18 minutes",
+      "share": 1.9,
+      "letters": 38,
+      "box": [
+       84,
+       270,
+       567,
+       320
+      ],
+      "cut": false
+     },
+     {
+      "what": "6 lifts left, open today.",
+      "share": 1.7,
+      "letters": 35,
+      "box": [
+       84,
+       361,
+       567,
+       406
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 1.7,
+      "letters": 39,
+      "box": [
+       84,
+       562,
+       567,
+       608
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 46
+   },
+   "plain": [],
+   "said": [
+    "Good work. The other six stay open today."
+   ]
+  },
+  {
+   "state": "visits-sunday",
+   "size": "laptop",
+   "moment": "It is Sunday. You did two lifts late last night, and your next workout is on Monday.",
+   "picture": "laptop/visits-sunday.png",
+   "words": [
+    "3 for now",
+    "3 moved to Monday",
+    "Split squat",
+    "One-arm row",
+    "Romanian deadlift 3 sets",
+    "Leg extension 3 sets",
+    "Pull-apart 2 sets",
+    "Monday: Bench press, EZ curl and lateral raise",
+    "[Carry on About 19 min]",
+    "[Later Open today]",
+    "[End this workout]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Carry on About 19 min",
+      "share": 5.3,
+      "letters": 46,
+      "box": [
+       53,
+       349,
+       543,
+       489
+      ],
+      "cut": false
+     },
+     {
+      "what": "Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side Sp",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       179,
+       1017,
+       340
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Split squat: 3 × 10, 10, 10 at 10 lb each hand, each side",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       602,
+       179,
+       1017,
+       340
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: 3 × 10, 10, 10 at 20 lb dumbbell, each",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       179,
+       1460,
+       340
+      ],
+      "cut": false
+     },
+     {
+      "what": "button One-arm dumbbell row: 3 × 10, 10, 10 at 20 lb dumbbell, each",
+      "share": 5.1,
+      "letters": 30,
+      "box": [
+       1045,
+       179,
+       1460,
+       340
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 ",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       361,
+       1017,
+       522
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension: 3 sets left Leg extension 3 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       1045,
+       361,
+       1460,
+       522
+      ],
+      "cut": false
+     },
+     {
+      "what": "Band pull-apart: 2 sets left Pull-apart 2 sets",
+      "share": 5.1,
+      "letters": 28,
+      "box": [
+       602,
+       543,
+       1017,
+       704
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 for now",
+      "share": 4.2,
+      "letters": 112,
+      "box": [
+       53,
+       152,
+       543,
+       264
+      ],
+      "cut": false
+     },
+     {
+      "what": "Monday: Bench press, EZ curl and lateral raise",
+      "share": 4,
+      "letters": 26,
+      "box": [
+       602,
+       704,
+       1460,
+       764
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Later Open today",
+      "share": 3.9,
+      "letters": 33,
+      "box": [
+       53,
+       506,
+       543,
+       610
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End this workout",
+      "share": 1.7,
+      "letters": 28,
+      "box": [
+       158,
+       627,
+       437,
+       704
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 moved to Monday",
+      "share": 1.6,
+      "letters": 32,
+      "box": [
+       53,
+       271,
+       543,
+       314
+      ],
+      "cut": false
+     },
+     {
+      "what": "Romanian deadlift",
+      "share": 0.6,
+      "letters": 27,
+      "box": [
+       779,
+       358,
+       1003,
+       392
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 54
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": [
+  "asked at laptop: did you get all never came up",
+  "uncounted at laptop: pressing the last set did not ask again"
+ ]
+}
