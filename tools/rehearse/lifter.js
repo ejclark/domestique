@@ -44,8 +44,16 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
     }
     const t = (r.now() - since) / 1000;
     const once = (id, at, text) => { if (t < at || said[id]) return false; said[id] = true; if (text) say(text); return true; };
+    /**
+     * "Ready", once: the page has to take the first one it hears. Chrome's microphone closes after a silence and opens again a moment later,
+     * and a word said in between is lost to any page; then nothing happens, and like anybody they say it again (once in 40 whole lifts, Dec 27).
+     */
+    const ready = (at, t) => {
+      if (once('ready', at, 'ready')) { said.lost = r.ear.lost.length; said.at = t; return; }
+      if (said.ready && t > said.at + 8 && r.ear.lost.length > said.lost) { log.push([r.sec(), 'the microphone was closed', r.ear.lost.slice(said.lost).join(' ')]); said.lost = r.ear.lost.length; said.at = t; say('ready'); }
+    };
     const talking = speechSynthesis.speaking;
-    if (screen === 'ready') { if (!talking) once('ready', 45, 'ready'); continue; }
+    if (screen === 'ready') { if (!talking) ready(45, t); continue; }
     if (screen === 'set') {
       if (sets >= stopAt) return { log, sets, over: false };
       const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10);
@@ -64,7 +72,7 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
       if (other(`${sets}:rest`, 8, t)) continue;
       const asked = r.says.slice(-3).find((s) => /left|tank|many more/.test(s.text) && r.now() - s.at < 9000 && s.end);
       if (asked && !talking && r.now() - asked.end > 1500 && !said.left) { said.left = true; say('two left'); continue; }
-      if ($('live').dataset.held === 'true' && !talking) once('ready', 55, 'ready');
+      if ($('live').dataset.held === 'true' && !talking) ready(55, t);
     }
   }
   return { log, sets, over: false, timedOut: true };
