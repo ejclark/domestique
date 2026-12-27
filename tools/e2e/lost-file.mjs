@@ -6,9 +6,9 @@
  *   node tools/look/ask.mjs run tools/e2e/lost-file.mjs --part 1/4        and 2/4, 3/4, 4/4 beside it
  */
 import { pathToFileURL } from 'node:url';
-import { launch, Cdp, findChrome, serve } from './run.mjs';
 import { pickDevices } from './devices.mjs';
 
+const tools = () => import('./run.mjs'); // when it is needed: run.mjs lists this file's check, and each would wait for the other
 const AT_ONCE = 8;
 const READY = `document.documentElement?.dataset.ready === 'strength'`;
 const START = `(() => { const s = document.getElementById('start'), l = document.getElementById('boot-failed'); return { word: s?.textContent, off: s?.disabled, line: Boolean(l && !l.hidden && l.getClientRects().length), pick: !document.getElementById('pick').hidden }; })()`;
@@ -43,6 +43,7 @@ export const lostFileScenario = {
   name: 'any file of the lifting page lost once: it comes up, and Start starts',
   here: true, // it breaks files on purpose, for a page served here
   async run(first, base, _device, part = null) {
+    const { launch, Cdp, findChrome } = await tools();
     const page = `${base}strength.html`, [device] = pickDevices();
     await first.send('Network.setBypassServiceWorker', { bypass: true });
     await first.go(page);
@@ -81,6 +82,8 @@ export const lostFileScenario = {
         const s = await p.evaluate(START);
         must(p.reloads() === 1, `${name} gone for good: loaded again ${p.reloads()} times`);
         must(s.word === 'Load again' && !s.off, `${name} gone for good: Start says ${JSON.stringify(s)}`);
+        const dead = await p.evaluate(`[...document.querySelectorAll('main button, main summary')].filter((b) => b.id !== 'start' && b.getClientRects().length).map((b) => b.id || b.textContent)`);
+        must(!dead.length, `${name} gone for good: these still stand there and do nothing: ${dead.join(', ')}`);
         if (process.env.SHOTS) await import('node:fs').then(async (fs) => fs.writeFileSync(`${process.env.SHOTS}/lost-${name.split('/').pop()}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')));
         times = 0;
         await p.tap('#start');
@@ -95,7 +98,7 @@ export const lostFileScenario = {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [n, of] = (process.argv[process.argv.indexOf('--part') + 1] ?? '1/1').split('/').map(Number);
-  const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
+  const { launch, Cdp, findChrome, serve } = await tools(), site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
   const code = await lostFileScenario.run(await cdp.page(pickDevices()[0]), site.url, null, { n: n || 1, of: of || 1 }).then((r) => { console.log(JSON.stringify(r)); return 0; }, (e) => { console.log(`FAIL ${e.message}`); return 1; });
   await browser.stop(); site.close(); process.exit(code);
 }

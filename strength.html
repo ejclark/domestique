@@ -21,6 +21,7 @@
         if (!line || !start) return document.addEventListener('DOMContentLoaded', say);
         line.hidden = false;
         if (page.dataset.ready) return; // only its looks are missing: Start works
+        page.dataset.bootFailed = 'true'; // what else stands here would do nothing (lift-start.css)
         start.textContent = 'Load again';
         start.disabled = false;
         start.onclick = function () { location.reload(); };
@@ -40,6 +41,7 @@
       window.addEventListener('domestique:booted', function () {
         clearTimeout(long);
         note(0);
+        delete page.dataset.bootFailed;
         document.getElementById('start').onclick = null;
         if (!over) document.getElementById('boot-failed').hidden = true; // it only took long
       });
