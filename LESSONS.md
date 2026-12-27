@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; live instruction first, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185, 198]
+- Marks answer in words (what, how much, when), belong, are found, stand still; know a line's job, then cut; live instruction first, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -851,3 +851,7 @@ skins") and each time only "did they find the muscle?" was counted. Rule: a figu
 
 ## 199. Our checks drew his knee another way than his screen did (Dec 27, Eric's bent knee)
 Eric saw a hard ring and a deep notch behind the lifter's bent knee. His laptop's graphics card bends the skin itself; our pictures and films bend it in the page, and only the card's way turned the swelling twice, so every picture we judged was free of the ring. Rule: when a picture has two ways of being drawn, one check draws both and compares; judge the one he sees.
+
+## 200. Only one state of the switch was ever measured (Dec 27, Eric's phone)
+Tapping the microphone off made the lifter jump 74 px, 187 with a question up. The checks looked at every screen with the microphone working, and at one screen without it; the rule "a touch moves nothing" was tested for a touch, not for
+the switch. The same walk found a click on the laptop's microphone landing on an empty bar over it. Rule: a control that changes what is on the screen is flipped in every screen, and what is there both times must stand still and be reachable.

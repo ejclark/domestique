@@ -124,6 +124,12 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   reps that were told or counted to the end. Easy days, slow lowering, and counted reps against own-pace reps are never compared; a first time,
   or lighter on purpose, says nothing. The finish screen can use `againstLast`.
 
+### Upright on the phone: the buttons beside the microphone (`lift-strip.css`)
+- Buttons come and go with the microphone (`hands-free.js`). They stand in its strip, so nothing above makes room: the lifter, the numbers and the line of words keep
+  their places on, off or blocked. `tools/e2e/lift-mic.mjs` flips it in every screen, at five window sizes, and compares where each thing stands.
+- A question by tap has the place it has by voice: the answers on the line of words, the question over them. What is wrong with the microphone stands beside the number in a
+  set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
+
 ### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
 - **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, the lift's name, weight and reps
   under it, words on the left, the lifter on the right. Only what is lit changes. `tools/e2e/lift-frame.mjs` measures it in a browser.

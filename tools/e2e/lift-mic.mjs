@@ -17,14 +17,14 @@ const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(
   const all = [...top.querySelectorAll('[id], [class], button, li')].filter((e) => !e.closest('svg') && seen(e)).concat(document.getElementById('buddy-mic'));
   const out = {}; for (const e of all) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; let k = e.id || e.className.toString().trim() || e.tagName; const p = e.parentElement; if (!e.id) k = (p?.id || p?.className || '') + ' > ' + k + ' ' + [...p.children].indexOf(e);
     out[k] = { x: r.x, y: r.y, b: r.bottom, r: r.right, box: e.matches('.st-stage, .st-demo-fig, button:not(.st-kept), .st-track, .st-rest-line'), size: parseFloat(getComputedStyle(e).fontSize) }; }
-  return { screen: document.getElementById('live').hidden ? 'end' : document.getElementById('live').dataset.screen, count: document.getElementById('live').dataset.count, mic: document.getElementById('buddy-mic').dataset.state, says: document.getElementById('buddy-state').textContent, page: document.documentElement.scrollHeight - innerHeight, blocked: ['buddy-mic', 'done', 'options', 'more', 'skip', 'finish'].map((id) => document.getElementById(id)).map(hit).filter(Boolean), out }; })()`;
+  return { screen: document.getElementById('live').hidden ? 'end' : document.getElementById('live').dataset.screen, count: document.getElementById('live').dataset.count, mic: document.getElementById('buddy-mic').dataset.state, says: document.getElementById('buddy-state').textContent, page: document.documentElement.scrollHeight - innerHeight, low: innerHeight, blocked: ['buddy-mic', 'done', 'options', 'more', 'skip', 'finish'].map((id) => document.getElementById(id)).map(hit).filter(Boolean), out }; })()`;
 
 /** What stands elsewhere now, of all that is there both times. */
 export function moved(a, b) {
   const bad = [];
   for (const [k, p] of Object.entries(a.out)) {
     const q = b.out[k];
-    if (!q) continue;
+    if (!q || (a.screen === 'end' && p.y > a.low)) continue; // the end goes on under the window
     const by = p.box ? Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y), Math.abs(p.b - q.b), Math.abs(p.r - q.r)) : Math.max(Math.min(Math.abs(p.y - q.y), Math.abs((p.y + p.b) - (q.y + q.b)) / 2), Math.abs(p.size - q.size));
     if (by > SAME) bad.push(`${k} ${Math.round(by)} px`);
   }
@@ -57,12 +57,12 @@ export const liftMicScenario = {
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(400);
         const again = await p.evaluate(PLACES);
         flips += 1;
-        for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const m = moved(on, v); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')}`); if (v.page > on.page + 1) bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
+        for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const m = moved(on, v); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')}`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
       };
       const at = () => p.evaluate(`({ ...document.getElementById('live').dataset, over: !document.getElementById('summary').hidden, ask: !document.getElementById('ask-box').hidden, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), n: document.querySelectorAll('#track [data-state="done"], #track .done').length, how: !document.getElementById('ask').hidden || /\\?/.test(document.getElementById('foot').textContent) })`);
       for (let i = 0; i < 900; i += 1) {
         const v = await at();
-        if (v.over) { await run(3000); await flip('the end'); break; }
+        if (v.over) { await run(3000); if (mobile) done.add('the end'); else await flip('the end'); break; } // on a phone the switch has become "Nothing", which ends the talk and gives its room back
         if (v.screen === 'ready' || v.ask) { if (!v.ask) await flip('before the first set'); await say(v.ask ? 'no' : 'ready'); await run(1500); } else if (v.screen === 'set') {
           await flip(`a set, ${['finished', 'own', ''].includes(v.count) ? v.count || 'no count' : v.reps ? 'counting' : 'about to begin'}`);
           if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { await say('done'); await run(1500); } else await run(2000);
