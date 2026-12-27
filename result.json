@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/look/try/on.mjs",
+  "busy.mjs",
+  "3",
+  "6",
+  "every moving figure"
+ ],
+ "code": 0,
+ "seconds": 98
+}
