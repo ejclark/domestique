@@ -141,7 +141,7 @@ test('Q: "I see stars." "Somebody help." In the set and in the rest, "skip", "re
       return g;
     };
     const where = `${room ? 'laptop' : 'phone'}, ${rest ? 'rest' : 'set'}: ${word}`;
-    for (const reply of ['', 'skip', 'ready', 'next', "let's go"]) {
+    for (const reply of ['', 'skip', 'ready', 'next', "let's go", 'we are ready to go']) {
       const g = await start();
       if (reply) await g.say(reply);
       for (let k = 0; k < 150; k += 1) { await g.wait(1); if (g.session.phase === 'set' && g.session.stillFrom === null) { wrong.push(`${where}, ${reply || 'silence'}`); break; } }
