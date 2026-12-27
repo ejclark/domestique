@@ -8,18 +8,18 @@ import { lettersIn, standsTall } from '../frame.js';
 const $ = (id) => document.getElementById(id);
 
 /**
- * @param {{session: object, title: string, line: string, at: string}} o session: the one just ended; line: finish/line.js; at: "Done at 7:05"
+ * @param {{steps: object[], log: object[], title: string, line: string, at: string}} o steps, log: the workout just ended, also after a refresh (done-again.js); line: finish/line.js; at: "Done at 7:05"
  * @returns {object|null} the last set done, whose lift he stays at; null: nothing was done, and the page is the plain one
  */
-export function openEnd({ session, title, line, at }) {
-  const last = session.log.findLast((r) => r.reps > 0) ?? null, page = $('summary');
+export function openEnd({ steps, log, title, line, at }) {
+  const last = log.findLast((r) => r.reps > 0) ?? null, page = $('summary');
   page.dataset.scene = String(Boolean(last));
   $('sum-title').setAttribute('style', `--letters: ${lettersIn(title)}`);
   $('sum-line').textContent = last ? line : '';
   $('sum-at').textContent = last ? at : '';
   if (!last) return null;
   page.dataset.tall = String(standsTall(last));
-  drawMarks($('sum-track'), { steps: session.steps, i: session.steps.findLastIndex((s) => s.ex === last.ex && s.set === last.set && s.kind === last.kind), phase: 'rest' });
+  drawMarks($('sum-track'), { steps, i: steps.findLastIndex((s) => s.ex === last.ex && s.set === last.set && s.kind === last.kind), phase: 'rest' });
   page.append($('stage'));
   $('stage').hidden = false;
   return last;

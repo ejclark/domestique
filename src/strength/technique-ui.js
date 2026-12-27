@@ -24,6 +24,7 @@ import { paint } from './in3d.js';
 import { loadSvg } from './load-ui.js';
 import { stillPic, flat } from './stills.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
+import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -200,19 +201,35 @@ export function openSheet(id, { start = null, live = false, fixed = '', say = ''
   if (live) watchRest();
   if (!live) $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
+  openId = id;
+  go(howHash(id), { replace: placeOf(here()).name === 'how' });
 }
+/** The lift whose sheet is up, or null. */
+let openId = null;
+export const sheetOf = () => openId;
 
-/** Close the sheet, back to the program. */
-export function closeSheet() {
+/** The sheet gone, and nothing else: whoever asks shows what comes instead. */
+export function sheetOff() {
+  if (!openId) return;
+  openId = null;
   stopCard();
   clearInterval(clock);
   $('tech').hidden = true;
-  if (document.body.dataset.sheet) delete document.body.dataset.sheet;
-  else $('pick').hidden = false;
+  delete document.body.dataset.sheet;
+}
+
+/** Close the sheet, back to where it was opened: the program, or the workout under it. */
+export function closeSheet() {
+  if (!openId) return;
+  const live = Boolean(document.body.dataset.sheet);
+  sheetOff();
+  if (!live) $('pick').hidden = false;
+  if (placeOf(here()).name === 'how') leave();
 }
 
 /** Wire the sheet's close buttons (call once). */
 export function wireTechnique() {
+  onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
   // a picture that doesn't come (no signal on a first visit) gives its place to the drawing
