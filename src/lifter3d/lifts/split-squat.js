@@ -3,8 +3,8 @@ import { through, hump, gently, folded, trunk, riding, hangs, backLeg, frontLeg,
 
 const WIDE = 0.108, BACK = 0.786; // how far each foot is off the middle line; where the ball of the back foot stands
 /** Where he stands: how far each foot is off the middle line, where the ball of the back one is, and the front hip joint at the bottom, behind the front ankle and high. A page may try another `low` before it is written down here. */
-export const STANCE = { wide: WIDE, back: BACK, low: [0.305, 0.522] };
-/** That hip joint k of the way down. */
+export const STANCE = { wide: WIDE, back: BACK, low: [0.345, 0.522] };
+/** That hip joint k of the way down: straight down, so the back knee ends under the hip. */
 let path = null, of = null; const HIP = (k) => { if (of !== STANCE.low) { of = STANCE.low; path = through([[0, [0.342, 0.871]], [0.5, [mix(0.342, of[0], 0.46), 0.691]], [1, of]]); } return path(k); };
 export default {
   id: 'split-squat', starts: 'top', stands: true, still: ['feet'], near: 'L', lights: 'L',
@@ -23,12 +23,13 @@ export default {
   sourced: [
     'a step of about one leg length; feet on two tracks at hip width (step-length, nsca-lunge)',
     'front thigh about level, back knee just off the floor and about under the hip (kubo-depth, hk-rfe)',
-    'front shin 16 degrees forward, chest 14 (step-length, rear-leg-pull)',
+    'chest 14 degrees forward (rear-leg-pull)',
     'most of the weight on the front foot: 0.6 of the way forward between the feet (hk-split-squat)',
     'back heel up all the time, arms long, palms in (nsca-lunge, hk-rfe)',
   ],
   ours: [
-    'hips come 4 cm forward on the way down and turn 4 degrees toward the back leg',
+    'front shin 13 degrees forward at the bottom, measured on him, heel down: the sheet aims at 10 and allows 25; at a step of one leg length the ankle bent 3 in a lab, at a shorter one 8 (step-length), and the feet here stand 0.93 of a leg apart',
+    'the hip goes straight down, under half a centimetre front to back; the hips turn 4 degrees toward the back leg',
     'the back foot turns over its ball, so its ankle moves 2 cm while the ball stays put',
   ],
 };
