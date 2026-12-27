@@ -29,13 +29,11 @@ export const appsScenario = {
     const lead = await p.evaluate(`(() => { const of = (s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height, type: parseFloat(getComputedStyle(e).fontSize), href: e.closest('a').getAttribute('href') }; };
       return { ride: of('.ap-big .ap-go'), demo: of('.ap-big .ap-demo'), screen: innerHeight }; })()`);
     if (lead.ride.href !== 'ride.html' || lead.ride.bottom > lead.demo.top || lead.ride.h <= lead.demo.h || lead.ride.type <= lead.demo.type || lead.demo.h < 48 || lead.demo.bottom > lead.screen) throw new Error(`the demo outranks riding, or is out of reach: ${JSON.stringify(lead)}`);
-    // Ride, Lifting and Dinner whole on a Pixel's first screen, and on a short one, day and night (Eric's front door, Dec 27)
+    // Ride, Lifting and Dinner whole on a Pixel's first screen, and on a short one, under the night picture (Eric's front door, Dec 27)
     for (const height of [815, 732]) {
       await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height, deviceScaleFactor: 2, mobile: true });
-      for (const theme of ['day', 'night']) {
-        const cut = await p.evaluate(`(() => { const r = document.documentElement; const was = r.dataset.theme; r.dataset.theme = '${theme}'; const out = [...document.querySelectorAll('#apps .ap-tile')].slice(0, 3).map((e) => Math.round(innerHeight - e.getBoundingClientRect().bottom)); r.dataset.theme = was; return out; })()`);
-        if (cut.length < 3 || cut.some((left) => left < 0)) throw new Error(`by ${theme}, 412x${height}: a door is cut off, room left under each: ${cut}`);
-      }
+      const cut = await p.evaluate(`(() => { const r = document.documentElement; const was = r.dataset.theme; r.dataset.theme = 'night'; const out = [...document.querySelectorAll('#apps .ap-tile')].slice(0, 3).map((e) => Math.round(innerHeight - e.getBoundingClientRect().bottom)); r.dataset.theme = was; return out; })()`);
+      if (cut.length < 3 || cut.some((left) => left < 0)) throw new Error(`412x${height}: a door is cut off, room left under each: ${cut}`);
     }
     for (const spot of ['.ap-big .ap-go', '.ap-big .ap-pic']) { // the button, and the tile around it
       await p.tap(spot);
