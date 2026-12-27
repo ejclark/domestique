@@ -10,7 +10,7 @@
  * anchored to the rider's own FTP and threshold heart rate (heartAt below).
  * Every rider is seeded, so a run is repeatable.
  */
-import { heartAt } from '../../src/heart-model.js';
+import { heartAt, LTHR_OF_MAX } from '../../src/heart-model.js';
 
 /**
  * The personas. bias is the share of the target aimed at per kind of step;
@@ -98,9 +98,8 @@ export function wattsAt(hr, { ftp, lthr, restHr }) {
  * sources.js decoupling): heart rate "gradually rises during a steady effort,
  * even though their power or pace stays the same"; first half against second
  * half, under 5% is strong aerobic endurance, 5-10% fatigue. 2% an hour
- * (about 3.5 bpm an hour at 173; half against half, about 1% over an hour)
- * is a fit rider: the owner holds 173-175 at threshold for 90 minutes
- * (zones.js applyHrThreshold). The fader (drift 1.4) runs 2.8%. A task that
+ * (about 3.5 bpm an hour at 175; half against half, about 1% over an hour)
+ * is a fit rider. The fader (drift 1.4) runs 2.8%. A task that
  * needs more (a hot day, a tired rider) asks for it by name (Rider driftPct,
  * hrShift), not by a hot model.
  */
@@ -132,7 +131,7 @@ export class Rider {
    * @param {keyof PERSONAS} name
    * @param {{seed?: number, maxHr?: number, ftp?: number, lthr?: number|null, restHr?: number, driftPct?: number|null, hrShift?: number}} [o]
    *   maxHr: heart rate never reads above it; ftp, lthr: the rider's own body, which heart rate is
-   *   anchored to (lthr unknown: the owner's ratio, 173 of 190); restHr: soft-pedal heart rate at 0 W;
+   *   anchored to (lthr unknown: LTHR_OF_MAX, src/heart-model.js); restHr: soft-pedal heart rate at 0 W;
    *   driftPct: % an hour heart rate creeps at the same power (default the persona's, DRIFT_PCT_PER_HOUR);
    *   hrShift: bpm the heart runs over its usual line today (heat, fatigue), for a task that needs a hot heart;
    *   from: the second hrShift starts (a heart that runs away mid-ride), 0 for the whole ride
@@ -143,7 +142,7 @@ export class Rider {
     this.name = name;
     this.p = p;
     this.maxHr = maxHr;
-    this.body = { ftp, lthr: lthr ?? Math.round((maxHr * 173) / 190), restHr };
+    this.body = { ftp, lthr: lthr ?? Math.round(maxHr * LTHR_OF_MAX), restHr };
     this.driftPct = driftPct ?? DRIFT_PCT_PER_HOUR * (p.drift ?? 1);
     this.hrShift = hrShift;
     this.shiftFrom = from;

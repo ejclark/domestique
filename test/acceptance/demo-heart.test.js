@@ -21,9 +21,9 @@ import { hotHeart, nearMaxBpm, NEAR_MAX_RELEASE_BPM } from '../../src/heart-guar
 import { watchItems } from '../../src/spotlight.js';
 import { Coach } from '../../src/coach.js';
 
-// the profiles a demo phone may hold: the owner's, a new rider's (no threshold set), one with Garmin-style numbers
+// the profiles a demo phone may hold: a rider with a threshold set, a new rider's (no threshold set), one with Garmin-style numbers
 const PROFILES = {
-  owner: { hr: 190, power: 200, lthr: 173 },
+  known: { hr: 190, power: 200, lthr: 173 },
   new: { hr: 190, power: 200 },
   garmin: { hr: 185, power: 154, lthr: 168 },
 };
@@ -59,23 +59,23 @@ function ride(source, { plan, quick = true, seconds, anchors }) {
 }
 
 test('Q "What heart rate does the demo rider ride at?" A: theirs: threshold heart rate at FTP, Coggan\'s heart-rate levels at each power level', () => {
-  const owner = bodyOf(PROFILES.owner);
-  assert.deepEqual(owner, { ftp: 200, lthr: 173, maxHr: 190, restHr: 60 });
-  assert.equal(heartAt(200, owner), 173);
+  const known = bodyOf(PROFILES.known);
+  assert.deepEqual(known, { ftp: 200, lthr: 173, maxHr: 190, restHr: 60 });
+  assert.equal(heartAt(200, known), 173);
   // Coggan (sources.js power-levels): level middles as % of threshold heart rate inside each level's band
-  const pct = (w) => (100 * heartAt(w, owner)) / 173;
+  const pct = (w) => (100 * heartAt(w, known)) / 173;
   assert.ok(pct(131) >= 69 && pct(131) <= 83, `L2 ${pct(131)}`); // 65.5% FTP: 69-83%
   assert.ok(pct(166) >= 84 && pct(166) <= 94, `L3 ${pct(166)}`); // 83% FTP: 84-94%
   assert.ok(pct(196) >= 95 && pct(196) <= 105, `L4 ${pct(196)}`); // 98% FTP: 95-105%
   assert.ok(pct(226) > 106, `L5 ${pct(226)}`); // 113% FTP: over 106%
-  // no threshold set: the owner's share of max (173 of 190); nothing set at all: the app's starting values
+  // no threshold set: LTHR_OF_MAX of max; nothing set at all: the app's starting values
   assert.equal(bodyOf({ hr: 200, power: 250 }).lthr, 182);
   assert.deepEqual(bodyOf(null), { ftp: 200, lthr: 173, maxHr: 190, restHr: 60 });
   assert.equal(bodyOf(PROFILES.garmin).ftp, 154);
 });
 
 test('Q "Does it drift, and can it pass max?" A: 2% an hour at the same power, never past max, ~25 s behind', () => {
-  const body = bodyOf(PROFILES.owner);
+  const body = bodyOf(PROFILES.known);
   let hr = 173;
   for (let s = 0; s < 3600; s++) hr = heartStep(hr, { watts: 200, sec: 3600, body });
   assert.ok(Math.abs(hr - 173 * (1 + DRIFT_PCT_PER_HOUR / 100)) < 0.01, `an hour in: ${hr}`); // 176.46
@@ -105,9 +105,9 @@ for (const [name, anchors] of Object.entries(PROFILES)) {
   });
 }
 
-test('Q "...and Simulate a workout?" A: no ease-off line; near max only past the first 40% of a hard interval (owner and new)', () => {
+test('Q "...and Simulate a workout?" A: no ease-off line; near max only past the first 40% of a hard interval (known and new)', () => {
   // its story spins up into interval 2 (rest ridden at 95% of the next interval), so heart rate gets there sooner than the show's
-  for (const anchors of [PROFILES.owner, PROFILES.new]) {
+  for (const anchors of [PROFILES.known, PROFILES.new]) {
     const r = ride(new DemoRide(), { plan: 'vo2', seconds: 300, anchors });
     for (const s of r.seen) {
       assert.notEqual(s.hot?.kind, 'ease', `ease off at ${s.hr} in ${s.t?.kind}`);
@@ -118,7 +118,7 @@ test('Q "...and Simulate a workout?" A: no ease-off line; near max only past the
 });
 
 test('Q "On the free Simulate ride, does steady riding read near max?" A: no: tempo reads tempo heart rate, for 20 minutes of drift', () => {
-  for (const anchors of [PROFILES.owner, PROFILES.new]) {
+  for (const anchors of [PROFILES.known, PROFILES.new]) {
     const d = new DemoRide();
     d.anchor(anchors);
     const limit = nearMaxBpm(anchors);
@@ -134,8 +134,8 @@ test('Q "On the free Simulate ride, does steady riding read near max?" A: no: te
 });
 
 // P-192: the release margin, both sides of each edge, worked from nearMaxBpm and NEAR_MAX_RELEASE_BPM
-test('P-192: near max comes on at the line and lets go only 4 bpm under it (owner: 176.46 on, 172.46 off)', () => {
-  const a = PROFILES.owner;
+test('P-192: near max comes on at the line and lets go only 4 bpm under it (at 176.46 on, 172.46 off)', () => {
+  const a = PROFILES.known;
   assert.equal(NEAR_MAX_RELEASE_BPM, 4);
   assert.equal(nearMaxBpm(a), 1.02 * 173);
   assert.equal(hotHeart({ hr: 176, anchors: a }), null, 'under the line, not on yet');
@@ -155,7 +155,7 @@ test('P-192: near max comes on at the line and lets go only 4 bpm under it (owne
 
 test('P-192: the watch line lets go on the same second as the coach (watchItems held: coach.hot)', () => {
   const coach = new Coach({ mode: 'power', low: 190, high: 210 });
-  coach.anchors = { ...PROFILES.owner };
+  coach.anchors = { ...PROFILES.known };
   const nearOn = (hr, held) => watchItems({ live: { hr, watts: 150, rpm: 90 }, snap: {}, mode: 'power', zone: 'below', phase: 'rolling', anchors: coach.anchors, held }).some((i) => i.key === 'near-max');
   const hrs = [170, 175, 177, 178, 176, 174, 173, 172, 171]; // on at 177, held to 173, off at 172
   let t = 0;
@@ -168,7 +168,7 @@ test('P-192: the watch line lets go on the same second as the coach (watchItems 
 
 test('P-192: once near max lets go, no push back up to that band; the next band can be pushed to', () => {
   const coach = new Coach({ mode: 'power', low: 190, high: 210 });
-  coach.anchors = { ...PROFILES.owner };
+  coach.anchors = { ...PROFILES.known };
   let t = 0;
   const tick = (hr, watts) => coach.update((t += 1000), { hr, watts, rpm: 90 }).cue;
   for (let i = 0; i < 30; i++) tick(150, 200); // in band
@@ -188,7 +188,7 @@ test('P-192: once near max lets go, no push back up to that band; the next band 
 class Obliging {
   constructor(shift) {
     this.shift = shift;
-    this.body = bodyOf(PROFILES.owner);
+    this.body = bodyOf(PROFILES.known);
     this.hr = 90;
     this.w = 100;
     this.cap = null;
