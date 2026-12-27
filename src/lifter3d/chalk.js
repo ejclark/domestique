@@ -18,7 +18,7 @@ function soft(x, y, turn) { const [i, k] = [Math.floor(x), Math.floor(y)], [u, v
 export function dust(x, y, w = 512, h = 64) {
   const v = Math.abs((y + 0.5) / h - 0.5) * 2, row = y > h / 2 ? 3 : 90, edge = 0.84 + 0.16 * (soft(x / 21, row, Math.ceil(w / 21)) - 0.5) * 2 + 0.12 * (soft(x / 4, row + 9, w / 4) - 0.5) * 2, body = Math.max(0, Math.min(1, (edge - v) / 0.16));
   const wall = 0.6 * soft(x / 4.2, y / 3.1, Math.ceil(w / 4.2)) + 0.4 * hash(x, y), streak = soft(x / 60, y / 5, Math.ceil(w / 60)), left = wall * 0.75 + streak * 0.4;
-  return body * Math.max(0, Math.min(1, (left - 0.3 - 0.22 * v * v) / 0.2));
+  return body * Math.max(0, Math.min(1, (left - 0.16 - 0.26 * v * v) / 0.24));
 }
 function picture(w = 512, h = 64) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h);

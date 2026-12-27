@@ -6,6 +6,7 @@
  *   split-squat  how far apart are my feet?    A line on the floor from foot to foot. Then: does the back knee touch? The gap under it, at the bottom.
  *
  *   const hand = makeHand(ex, { pen(k), good(k) })   pen: where the weight is at k of the rep; good: him solved there
+ *   hand.keep()              points that have to be in the picture for the mark and its words to be read
  *   hand.at({ k, back, by, on }) -> { strokes: [..] for chalk.js, say: { at, text, show } or null }   by: ms since the last picture; on: may anything be drawn now
  */
 import { add, sub, mul, unit, clamp, mix, smooth, cross } from './maths.js';
@@ -53,22 +54,22 @@ function path({ pen, back: behind }) {
 
 /** A line on the floor from his front ankle to his back foot, a short stroke across each end; it is drawn while he stands. Then, at the bottom of the reps after it, the room under his back knee. */
 function stance({ good }) {
-  const { L, R } = good(0).joints, side = Math.max(L.ankle[2], R.ankle[2]) + 0.17, from = [L.ankle[0], 0.004, side], to = [R.ankle[0], 0.004, side], low = good(1).joints.R.knee, floor = [low[0], 0.004, low[2] + 0.02], knee = [low[0], low[1] - 0.062, low[2] + 0.02];
+  const { L, R } = good(0).joints, side = Math.max(L.ankle[2], R.ankle[2]) + 0.13, from = [L.ankle[0], 0.004, side], to = [R.ankle[0], 0.004, side], low = good(1).joints.R.knee, near = low[2] + 0.07, floor = [low[0], 0.004, near], knee = [low[0], low[1] - 0.058, near], word = [mix(from[0], to[0], 0.5), 0.004, side + 0.04];
   let t = 0, reps = 0, deep = 0, was = null; const tick = (p, half, way) => some(8, (u) => add(p, mul(way, mix(-half, half, u))));
   return {
+    keep: () => [from, to, [word[0], -0.1, word[2]]],
     clear() { t = 0; reps = 0; deep = 0; was = null; },
     draw({ k, back, by }, o) {
       if (was && was.back && !back) reps += 1; was = { back }; t += by / 1000;
       if (!reps) {
         const u = smooth(0, DRAW, t - 0.15), ends = smooth(DRAW, DRAW + 0.2, t - 0.15), all = some(30, (v) => add(from, mul(sub(to, from), v * u)));
-        return { strokes: u > 0.02 ? [line(all, pressed(LINE, 0.04, 0.04), o), line(tick(from, 0.07, [0, 0, 1]), LINE * 0.9, o * smooth(0, 0.1, u)), ...(ends ? [line(tick(to, 0.07, [0, 0, 1]), LINE * 0.9, o * ends)] : [])] : [], say: { at: add(mul(add(from, to), 0.5), [0, 0, 0.05]), text: 'one leg long', show: o * ends, under: true } };
+        return { strokes: u > 0.02 ? [line(all, pressed(LINE, 0.04, 0.04), o), line(tick(from, 0.07, [0, 0, 1]), LINE * 0.9, o * smooth(0, 0.1, u)), ...(ends ? [line(tick(to, 0.07, [0, 0, 1]), LINE * 0.9, o * ends)] : [])] : [], say: { at: word, text: 'one leg long', show: o * ends, under: true } };
       }
       deep = clamp(deep + (k > 0.82 ? 1 : -1) * (by / 220)); if (deep < 0.02) return { strokes: [], say: null };
-      return { strokes: [line(tick(floor, 0.1, [1, 0, 0]), 0.013, o * deep), line(tick(knee, 0.1, [1, 0, 0]), 0.013, o * deep), line(some(6, (u) => mixed(floor, knee, 0.12 + 0.76 * u)), 0.012, o * deep)], say: { at: add(floor, [0.14, 0.03, 0]), text: 'knee just off the floor', show: o * deep } };
+      return { strokes: [line(tick(floor, 0.17, [1, 0, 0]), 0.02, o * deep), line(tick(knee, 0.13, [1, 0, 0]), 0.016, o * deep)], say: { at: [floor[0], 0, near + 0.03], text: 'knee just off the floor', show: o * deep, under: true } };
     },
   };
 }
-const mixed = (a, b, u) => add(a, mul(sub(b, a), u));
 
 /** What there is to draw on a lift. back: from the weight's middle to the wall it writes on: away from the side he is seen from. */
 export const DRAWN = {
@@ -83,6 +84,7 @@ export function makeHand(ex, o) {
       show = clamp(show + (on ? by / 200 : -by / 1000 / WIPE)); if (!on && !show) { mark.clear(); return { strokes: [], say: null }; }
       return mark.draw({ k, back, by }, on ? Math.max(show, 0.001) : show);
     },
+    keep: () => mark.keep?.() ?? [],
     clear() { show = 0; mark.clear(); },
   };
 }

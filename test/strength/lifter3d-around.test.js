@@ -50,3 +50,11 @@ test('closer shows what the lift is about', () => {
   const j = (y) => ({ shoulder: [0, 1.4, 0], elbow: [0, 1.1, 0], hip: [0, 0.9, 0], knee: [0, 0.5, 0], ankle: [y, 0.1, 0] }), s = { joints: { hips: [0, 0.9, 0], L: j(0), R: j(1) }, grip: { L: { at: [0, 0.8, 0] }, R: { at: [0, 0.8, 0] } } };
   assert.ok(Math.max(...closeTo('split-squat', [s]).map((p) => p[1])) < 0.7); assert.ok(Math.min(...closeTo('row', [s], 'R').map((p) => p[1])) > 0.6);
 });
+test('while he learns a lift the camera stands where its technique sheet says it is judged, unless it does already', async () => {
+  const { OPENS, PLAIN } = await import('../../src/lifter3d/spots.js'), { SHEETS } = await import('../../src/strength/technique-sheets/index.js'), lifts = await loadLifts(), body = await readBody();
+  for (const id of Object.keys(lifts)) {
+    const main = (SPOTS[id] ?? PLAIN).main, view = SHEETS[id]?.views?.main?.view; if (!['side', 'front'].includes(view)) { assert.equal(OPENS[id], undefined, id); continue; }
+    const off = Math.abs(short(main.round, placeOf(view, main, facingOf(perform(lifts[id], body).by(0)).front).round));
+    if (['db-bench', 'incline-press', 'rear-delt-fly'].includes(id)) assert.equal(OPENS[id], undefined, `${id}: from where he sees it best, his own rule`); else assert.equal(OPENS[id], off > 25 ? view : undefined, `${id}: ${off.toFixed(0)} degrees off its ${view}`);
+  }
+});

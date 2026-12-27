@@ -9,6 +9,7 @@
  *   prepare(ids)            load and warm up; again with other lifts: only what is new
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
+ *   turnView(name) dragView([right, down]) zoomView(by)   the camera round him (../lifter3d/around.js): the lift that is on, till viewNow() is null again
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
 import { cutAt, framed } from './frame.js';
@@ -190,6 +191,13 @@ export function lightNow() {
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height], all = (list) => list.map((x) => x.map(on));
   return { ...l, at: on(l.at), guide: all(l.guide), line: all(l.line), fan: l.fan?.map(on) ?? null, label: l.label && { ...l.label, at: on(l.label.at) } };
 }
+/** Look at him from another side (../lifter3d/around.js NAMES), by a word or by hand. @returns {boolean} he is there to be turned */
+export const turnView = (name) => (canTurn() ? (live.turn(name), true) : false);
+export const dragView = (way) => (canTurn() ? (live.drag(way), true) : false);
+export const zoomView = (by) => (canTurn() ? (live.zoom(by), true) : false);
+export const canTurn = () => Boolean(live?.turn && canvas?.isConnected && live.at());
+/** The view they picked for the lift that is on, or null: the camera has its own. */
+export const viewNow = () => (canTurn() ? live.looking() : null);
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

@@ -252,7 +252,7 @@ export function showDemo(id, where = null, solid = {}) {
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
       host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
-      const in3d = paint(host, w.solid === null ? null : { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      const in3d = paint(host, w.solid === null ? null : { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
       w.after?.(in3d);
       every = in3d ? FPS_3D_MS : FPS_MS;
       if (in3d) { was = ''; mine.raf = raf(frame); return; }
