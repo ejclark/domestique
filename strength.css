@@ -149,8 +149,8 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
   .st-lift #live > .st-steps-3[data-list="true"][data-wait="true"] { display: none; }
   #live:not(:has(> .st-steps-3[data-list="true"])) .st-foot[data-aside="true"]:not([hidden]) { display: grid; } /* a lesson's one line */
   /* two by two, each as large as a finger; what more there is to say of the one that is on stands over them, at the lifter's feet, and moves nothing */
-  .st-lift #live > .st-steps-3[data-list="true"] li { box-sizing: border-box; display: flex; align-items: center; height: 48px; padding: 0 8px 0 27px; position: relative; font-size: 15.5px; line-height: 17px; white-space: normal; }
-  .st-lift #live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 9px; margin: 0; }
+  .st-lift #live > .st-steps-3[data-list="true"] li { grid-area: auto; box-sizing: border-box; display: flex; align-items: center; height: 48px; padding: 0 8px; font-size: 15.5px; line-height: 17px; white-space: normal; }
+  .st-lift #live > .st-steps-3[data-list="true"] li::before { flex: 0 0 20px; margin: 0; }
   .st-lift #live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 0; bottom: calc(100% + 4px); width: 100%; font: 600 15.5px/18px var(--font-text); color: var(--text); text-align: center; white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
 }
 /* In a rest: the clock, what is next, and that lift moving */
