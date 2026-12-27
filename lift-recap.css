@@ -12,17 +12,18 @@
 .st-lift .st-recap .st-lift-card { grid-template-columns: 74px minmax(0, 1fr); gap: 9px; min-height: 0; padding: 0; }
 .st-recap .st-tile-name { font-size: 15px; }
 .st-recap .st-tile-dose b { font-size: 19px; }
-.st-recap .st-tile-dose span { margin-left: 5px; font-size: 13px; }
 .st-recap .st-tile-load { --tall: 19px; font-size: 14px; }
 /* Done has its tick on the picture; skipped steps back and says so, with nothing beside it that it should have been */
 .st-recap [data-did="true"] .st-tile-pic::after { content: '✓'; position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); color: var(--bg); font: 800 13px/1 var(--font-text); }
-.st-recap [data-did="false"] .st-tile-pic > * { opacity: 0.34; filter: grayscale(1); }
+.st-recap [data-did="false"] .st-tile-pic > * { opacity: 0.5; filter: grayscale(1); }
 .st-recap [data-did="false"] .st-tile-name, .st-lift .st-recap [data-did="false"] .st-note { color: var(--muted); }
 
 /* What comes next is a way to its lifts, in the same pictures */
 .st-lift button.st-on-next { width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; text-align: left; }
 .st-lift button.st-on-next b::after { content: ' ›'; color: var(--mark-cyan); }
 #sum-line { margin: 4px 0 0; color: var(--ok); font: 700 19px/1.3 var(--font-text); }
+/* The brush stroke under the title ends before the button beside it */
+#sum-title::after { max-width: 160px; }
 #sum-line:empty { display: none; }
 
 @media (orientation: landscape), (min-width: 600px) {

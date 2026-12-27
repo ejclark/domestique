@@ -17,7 +17,7 @@ test('Q: "What did I do today?" Two lifts of eight, the others skipped: every li
   const vm = over(sets(2, 'split-squat', 'row'));
   assert.deepEqual(vm.menu.map((l) => l.id), day.items.map((it) => it.ex), 'the day’s own order, so it is the list they began with');
   assert.ok(vm.menu.every((l) => moveFor(l.id)), 'a picture each');
-  assert.deepEqual(vm.menu.filter((l) => l.did).map((l) => [l.name, l.dose, l.each, l.load.weight]), [['Split squat', '10, 9', 'each side', 10], ['One-arm dumbbell row', '10, 9', 'each side', 20]]);
+  assert.deepEqual(vm.menu.filter((l) => l.did).map((l) => [l.name, l.dose, l.load.weight]), [['Split squat', '10, 9', 10], ['One-arm dumbbell row', '10, 9', 20]]);
   for (const l of vm.menu.filter((x) => !x.did)) assert.deepEqual(Object.keys(l).sort(), ['brief', 'did', 'id', 'name', 'said'], 'no weight or reps it should have had');
   assert.equal(vm.title, 'Done for today');
   assert.doesNotMatch(JSON.stringify([vm.title, vm.menu, vm.still, vm.left]), /only|missed|fail|didn|incomplete/i);
