@@ -32,12 +32,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 185]
+- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
 - Mutate after logic edits; survivors first; no timeout wrapper; git diff after; alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eye lands on the instruction (live), one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168]
+- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -786,7 +786,11 @@ nothing fails and names what it knows, and a name that has to be the only one is
 ## 184. "I felt a pop in my shoulder" was nothing (Dec 26, the lifting coach)
 The pain list held the joints and the wordings its builder thought of, and its tests used the same ones. A stranger's 90 lines missed 42 on the first try, and a numb arm beside a heavy chest would have been told "today" and not 911. Rule: a list of words is tested on lines somebody else wrote, both ways, and each sign asks what else it can be a sign of.
 
-## 185. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
+## 185. The way in was on the page and out of sight (Dec 26, lifts from the laptop)
+The laptop's start screen got its Sign in at the foot, where the phone has it. There the page is one screen that doesn't scroll, so nobody could have reached it; every unit
+test passed. The first browser walk looked for its words and found them. Rule: a walk checks that the thing to press is inside the window and that nothing lies under or over it.
+
+## 186. Six of ten alarms were the alarm's own (Dec 26, the night's made-up rides)
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
