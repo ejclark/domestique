@@ -10,6 +10,7 @@
  *   "more time" / "hold on"                  30 s more rest
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none
+ *   "side view" / "from the front" / "closer" / "back"   the 3D lifter from another side (look-round.js)
  *   "closer to failure" / "leave more in the tank"   how close every set goes, from here on
  *   "what's the next weight down"           that weight, and the reps to shoot for
  *   "make it 20 pounds" / "I'm going to lift 25" / "going with thirty"   that weight for the sets to come (same rules)
@@ -26,6 +27,7 @@
  *   "what's next" / "how much weight"        say the next set again
  */
 import { normal } from '../talk.js';
+import { viewIn } from './look-round.js';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -195,7 +197,7 @@ const SHORT = [
   ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
   ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?)$/],
   ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],
-  ['closer', /^((go|push|take) (me |it )?)?closer( to failure)?$|^push me harder$/],
+  ['closer', /^((go|push|take) (me |it )?)?closer to failure$|^push me (harder|closer)$/],
   ['further', /^((stop|stay) )?(further|farther) from failure$|^(leave|keep) more in the tank$/],
   ['same', /^((the |my )?(same|usual)( (weight|one|ones|thing|again))?( (as|like) (last time|before|always|usual|ever))?|(like|as) last time|(what|whatever) i (did|used|had) last time)( please| again)?$/],
   ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up)$/],
@@ -229,6 +231,8 @@ function parseLine(text) {
   const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
   if (!t) return null;
   const words = t.split(' ').length;
+  const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
+  if (view) return { type: 'view', view };
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;

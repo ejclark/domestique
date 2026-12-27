@@ -129,6 +129,8 @@ export const commands = {
       case 'slower':
       case 'faster':
         return this.count('pace', cmd.type === 'slower' ? 1.2 : 1 / 1.2);
+      case 'view': // the picture is the answer
+        return this.teach(`view:${cmd.view}`);
       case 'show':
       case 'step1':
       case 'step2':
@@ -232,6 +234,7 @@ export const commands = {
         else this.play(s.pause(t));
         return true;
       case 'undo':
+        if (/^(go )?back$/.test(normal(text)) && this.teach('view:back')) return true; // he had turned the lifter: that goes back, not the set
         if (s.phase === 'set' || !s.log.length) return false;
         this.play(s.undo(t));
         return true;

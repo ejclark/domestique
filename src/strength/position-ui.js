@@ -23,7 +23,7 @@ let t = 0; // seconds into the move of this step
 let shown = null; // the scene: { lift, way, lessons }
 let ear = null, byTap = false, taken = null, raf = 0, was = 0, told = 0;
 
-const say = (words) => { $('position-ears').textContent = words; };
+const say = (words, yes = false) => { $('position-ears').textContent = words; $('position-ears').dataset.heard = String(yes); };
 
 /** Everything but the picture. */
 function draw() {
@@ -57,7 +57,7 @@ function heard(text, whole) {
   if (twice) return;
   act(what);
   if (!at || !HEARD[what]) return;
-  say(HEARD[what]);
+  say(HEARD[what], true);
   clearTimeout(told); told = setTimeout(() => at && ear?.on && say(EARS.listening), 1800);
 }
 function listen(on) {
@@ -68,7 +68,7 @@ function listen(on) {
   if (!on) return say('Microphone off: tap it to go on by voice');
   const mine = new Listener({
     Recognition: globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null,
-    onHeard: (text) => heard(text, true), onWords: (text) => heard(text, false),
+    onHeard: (text) => heard(text, true), onWords: (text) => heard(text, false), onSame: () => { taken = null; },
     onState: (s) => { if (ear !== mine) return; say(EARS[s] ?? ''); $('position-mic').dataset.state = s === 'listening' ? 'on' : s === 'off' ? 'off' : 'lost'; },
   });
   ear = mine;
@@ -93,12 +93,12 @@ async function load(lift) {
     host().replaceChildren();
     const [{ makeWay }, { lessonOf, partsOf }] = await Promise.all([import('../lifter3d/way-in/scene.js'), import('../lifter3d/way-in/lesson.js')]);
     if (at?.lift !== lift) return;
-    const canvas = document.createElement('canvas'), { width, height } = host().getBoundingClientRect(), size = [Math.round(width), Math.round(height)];
-    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: ROOM });
+    const canvas = document.createElement('canvas'), words = document.createElement('canvas'), { width, height } = host().getBoundingClientRect(), size = [Math.round(width), Math.round(height)];
+    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: ROOM, marks: words, font: getComputedStyle(document.body).fontFamily });
     if (at?.lift !== lift) return scene.stop();
     canvas.addEventListener('webglcontextlost', () => at && plain('the graphics card let go'));
     shown = { lift, scene, size, lessons: Object.fromEntries(partsOf(lift).map((p) => [p, lessonOf(scene.way, p)])) };
-    host().replaceChildren(canvas);
+    host().replaceChildren(canvas, words);
     host().dataset.state = 'on';
     t = 0; was = 0;
   } catch (e) { if (at) plain(String(e?.message ?? e)); }
@@ -115,7 +115,7 @@ function frame(now) {
   if (size[0] !== shown.size[0] || size[1] !== shown.size[1]) { shown.size = size; scene.size(...size); }
   t = still ? l.sec : t + by;
   const empty = !roundOf(at).bells;
-  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), chalked: still && part === 'kneel' ? 9 : chalked(part) });
+  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part) });
   host().dataset.at = `${at.round}.${part}.${t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
 }
 

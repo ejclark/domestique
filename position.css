@@ -24,6 +24,7 @@ body.st-lift:has(#position:not([hidden])) { overflow: hidden; }
 .st-pos-go { display: flex; gap: 8px; }
 .st-lift .st-pos-go > button { width: auto; min-height: 54px; margin: 0; font: 700 18px/1.15 var(--font-text); }
 .st-lift .st-pos-go > .st-primary { flex: 1 1 auto; }
+.st-pos-mic > [data-heard="true"] { color: var(--mark-cyan); font-size: 20px; font-weight: 700; } /* it was taken: seen from the floor */
 .st-pos-mic { color: var(--text); font: 600 15px/1.25 var(--font-text); }
 @media (orientation: landscape), (min-width: 600px) {
   .st-pos:not([hidden]) { grid-template: "bar fig" auto "words fig" minmax(0, 1fr) "ctl fig" auto / 340px minmax(0, 1fr); gap: 0 12px; padding: 14px 14px 16px 24px; width: calc(100 * var(--vw, 1vw)); height: calc(100 * var(--dvh, 1dvh)); }
@@ -33,7 +34,11 @@ body.st-lift:has(#position:not([hidden])) { overflow: hidden; }
   .st-pos-say { font-size: 40px; }
   .st-pos-more { font-size: 19px; }
 }
-/* upright: two lines of each kept free, so he stays the same size from step to step */
+/* upright: its door has a row of its own on the how-to, or a long name pushes Close off the screen;
+   two lines of each kept free, so he stays the same size from step to step */
 @media (orientation: portrait) and (max-width: 599px) {
+  .st-sheet-bar:has(> #tech-position:not([hidden])) { flex-wrap: wrap; }
+  .st-sheet-bar:has(> #tech-position:not([hidden])) h1 { flex: 1 1 0; }
+  .st-lift .st-sheet-bar > #tech-position { order: 3; flex: 1 0 100%; }
   .st-pos-words { min-height: 146px; }
 }

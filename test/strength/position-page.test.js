@@ -30,6 +30,7 @@ test('Q: my hands are on the floor. Can I go through all of it by voice, and doe
   assert.equal($('position-ears').textContent, 'Say “next”, “again” or “back”');
   hears('next', false); assert.equal(said(), 'Stand up, both feet stay put', 'on its first word');
   hears('next'); assert.equal(said(), 'Stand up, both feet stay put', 'the finished line is the same word, not another one');
+  pass(300); hears('next', false); assert.equal(said(), 'Down, and freeze', 'said again a moment later, it is a second one'); hears('next'); pass(300); hears('back'); 
   pass(3000); hears('okay next'); assert.equal(said(), 'Down, and freeze');
   pass(3000); hears('the next train leaves at nine'); assert.equal(said(), 'Down, and freeze');
   pass(3000); hears('go back'); assert.equal(said(), 'Stand up, both feet stay put');
