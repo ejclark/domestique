@@ -7,6 +7,7 @@
  *   ... --as floor,early   some of them     --root <checkout>   another version     --day easy     --size 1920x1080      --echo   the speakers are heard by the microphone   --looks   new style sheets all the time
  *   ... --any 12 --from 1   made up on the spot, the same for the same seed: other bodies, other habits (--as seed7 plays one again)
  *   ... --days 4         the week he has set up
+ *   ... --monday open    the first Monday of that week, as the page itself opens on it, after a workout put down on the weekend: left open, or done (`--monday done`)
  *   ... --settle 900   each picture once its fades are over (milliseconds), to show someone
  *   ... --words   no pictures: a third of the time, for the arithmetic alone
  *
@@ -25,6 +26,7 @@ import { MAC_LAPTOP } from '../e2e/devices.mjs';
 import { worldSource } from './world.js';
 import { LIFTERS, anyone, live } from './gym-lifters.js';
 import { faults, faultsText, minutes } from './first-lift-faults.mjs';
+import { weekendSaved } from '../critic/states.mjs';
 
 /** A lift's file once it is whole: keep.mjs writes it as `.part` first, and a check that took that one read half a lift. */
 const LIFT = /^lift .*\.json$/;
@@ -45,8 +47,8 @@ const room = () => {
   };
 };
 
-/** @param {{name: string, root?: string, out: string, day?: string, size?: string, echo?: boolean, chrome?: string|null}} o */
-export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, looks = false, pictures = true, settle = 60, days = 4, chrome = findChrome() }) {
+/** @param {{name: string, root?: string, out: string, day?: string, monday?: 'open'|'done'|null, size?: string, echo?: boolean, chrome?: string|null}} o */
+export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, looks = false, pictures = true, settle = 60, days = 4, monday = null, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const lifter = LIFTERS[name] ?? (/^seed\d+$/.test(name) ? anyone(Number(name.slice(4))) : null);
   if (!lifter) throw new Error(`no lifter called ${name}: ${Object.keys(LIFTERS).join(', ')}`);
@@ -54,6 +56,8 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
   const [{ createLocal }, { createKeeper }] = await Promise.all(['serve', 'keep'].map((f) => import(pathToFileURL(join(root, `tools/local/${f}.mjs`)).href)));
   const kept = mkdtempSync(join(tmpdir(), 'first-lift-'));
   let offline = false;
+  const seven = new Date(2030, 0, 7, 7).getTime(); // a Monday far off
+  const [saved] = monday ? Object.values(weekendSaved(seven, monday === 'done')).map((s) => ({ ...s, buddy: true })) : [{ days }];
   const ask = async ({ said }) => (offline ? { error: 'offline', parts: { allMs: 900 } } : { text: JSON.stringify({ say: '(The coach answers here in its own words.)', sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 2500 }, said });
   let local, port;
   for (let left = 8; ; left -= 1) {
@@ -71,8 +75,8 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
   try {
     const p = await cdp.page({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, width, height, deviceScaleFactor: 1 } });
     await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ echo })};localStorage.getItem('domestique:strength:v2') ?? localStorage.setItem('domestique:strength:v2', '{"days":${days}}');if (location.protocol.startsWith('http')) (${room})();` });
-    const url = `http://localhost:${port}/strength.html?day=${day}`;
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${monday ? `if (location.protocol.startsWith('http')) sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${seven}');` : ''}${worldSource({ echo })};localStorage.getItem('domestique:strength:v2') ?? localStorage.setItem('domestique:strength:v2', ${JSON.stringify(JSON.stringify(saved))});if (location.protocol.startsWith('http')) (${room})();` });
+    const url = `http://localhost:${port}/strength.html${monday ? '' : `?day=${day}`}`;
     const open = async () => { await p.go(url); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page'); await p.evaluate('rehearsal.held = true'); };
     const shoot = async (at, why) => {
       if (!pictures) { // the smallest picture there is: with no frame ever drawn, what fades in never comes up, and nobody can answer it
@@ -172,7 +176,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const queue = [...names];
   await Promise.all(Array.from({ length: Math.min(jobs, names.length) }, async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
-      try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), looks: a.includes('--looks'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), pictures: !a.includes('--words') })); }
+      try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), looks: a.includes('--looks'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), monday: opt('--monday', null), pictures: !a.includes('--words') })); }
       catch (e) { results.push({ name, failed: e.message, faults: [] }); }
     }
   }));

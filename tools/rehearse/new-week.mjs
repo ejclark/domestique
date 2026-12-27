@@ -204,10 +204,11 @@ async function pickFour(l) {
   await l.p.evaluate('rehearsal.run(800)');
   await l.p.evaluate(`[...document.querySelectorAll('#days button')].find((b) => /^4/.test(b.textContent)).click()`);
   await l.p.evaluate('rehearsal.run(800)');
-  check(/Bench and rows/.test(await l.text('settings-next')), `with four days picked the next workout is ${await l.text('settings-next')}`);
+  const next = await l.text('settings-next');
   await l.p.tap('#settings-close');
   await new Promise((ok) => setTimeout(ok, 300));
   await l.p.evaluate('rehearsal.run(800)');
+  return next;
 }
 /** What the first screen offers. */
 const offered = (l) => l.p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), t = (id) => document.getElementById(id).textContent; return { left: see('left-over'), row: see('left-row'), open: see('open-lift'), start: see('start') && t('start'), title: t('left-title'), moved: t('left-moved'), today: t('today-title'), next: t('today-next') }; })()`);
@@ -248,12 +249,12 @@ const scenarios = [
     const sunday = await offered(l);
     await l.shot('open-sunday');
     check(sunday.left, `on Sunday what is left does not come first: ${JSON.stringify(sunday)}`);
-    await pickFour(l);
+    const next = await pickFour(l); // half a workout doesn't count as one (program.js longAway), so the free Sunday offers the easy day; the Monday is what this is about
     await l.shot('open-sunday-four');
     const four = await offered(l);
-    check((four.left || four.row) && /Bench and rows/.test(`${four.today} ${four.next}`), `with four days picked, Sunday shows ${JSON.stringify(four)}`);
+    check(four.left || four.row, `with four days picked, what is left is gone on Sunday: ${JSON.stringify(four)}`);
     check((await l.saved()).days === 4 && (await l.saved()).planAt === at(0, 0), `the plan of four begins ${new Date((await l.saved()).planAt)}`);
-    return { sunday: sunday.title, four, ...(await monday(l, before, 'open')) };
+    return { sunday: sunday.title, next, four, ...(await monday(l, before, 'open')) };
   }),
   scenario('put down on Saturday, finished on Sunday, four days picked after it, then Monday', page, async (l) => {
     const before = await putDown(l);
