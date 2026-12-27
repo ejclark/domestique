@@ -22,7 +22,7 @@
  *   node tools/ci/push.mjs          merge main in, clean-test, push this branch
  *   node tools/ci/push.mjs --dry    everything but the push
  *   node tools/ci/push.mjs --draft  a held draft whose page no critic has read yet: it goes up so that GitHub can walk it (tools/look, ADR 0103).
- *                                   Only that one point waits; its check on GitHub is red, and it can't merge, until the reading is recorded.
+ *                                   Only that one point waits: GitHub runs everything else and calls it held, and it can't merge until the reading is recorded (ADR 0110).
  */
 import { execFileSync, execSync } from 'node:child_process';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -110,7 +110,7 @@ function cleanTest(root, unread) {
   const head = sh('git rev-parse HEAD', { cwd: root }).trim();
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', ...(unread && { CI: '' }) } });
+    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', CRITIC_OWED: '', ...(unread && { CI: '' }) } });
     const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
     const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
     // the deploy gate fails under the floor too (P-319); say so here, before the queue
@@ -231,7 +231,7 @@ function main({ dry, draft }) {
     console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
     return 1;
   }
-  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. Its check is red until the critics have read it. Next: node tools/look/ask.mjs critic`);
+  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. GitHub calls it held, and it can't merge, until the critics have read it. Next: node tools/look/ask.mjs critic`);
   else console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
   return 0;
 }

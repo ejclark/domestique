@@ -41,6 +41,7 @@ export const FIXED = [
 /** Old bugs, put back: where, what the fix reads, what it was, and the rule that has to go off on which ride. */
 export const PLANTS = [
   { bug: 'a quiet strap leaves its last number up', file: 'src/app.js', fix: /if \(sensors\.watch\.lost\('hr', now\)\) live\.hr = null;/, was: '', ride: 2, rule: 'old-number' },
+  { bug: 'a strap that is back is never shown again', file: 'src/app.js', fix: /if \(sensors\.watch\.lost\('hr', now\)\) live\.hr = null;/, was: "if (globalThis.gone ||= sensors.watch.lost('hr', now)) live.hr = null;", ride: 2, rule: 'not-back' },
   { bug: 'an answer the coach talks over is gone (Dec 24)', file: 'src/talk-session.js', fix: /this\.guard\(line\);/, was: '', ride: 1, rule: 'unheard-claude' },
   { bug: 'Resume starts the workout over (Dec 22)', file: 'src/app.js', fix: /place: workout\.coach \? placeOf\(workout\) : log\.data\.place \?\? null, /, was: '', ride: 3, rule: 'step-wrong' },
   { bug: 'a ride that is not written down, and no word of it (Dec 24)', file: 'src/app.js', fix: /health\.set\('room', [^;]*;/, was: ';', ride: 4, rule: 'unsaved' },
