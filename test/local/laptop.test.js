@@ -28,12 +28,15 @@ const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets do
 const claude = (how, more = {}) => createClaude({ system: SYSTEM, schema: SCHEMA, model: MODEL, bin, env: { ...process.env, PRETEND: how }, ...more });
 const folder = () => mkdtempSync(join(tmpdir(), 'lifts-'));
 
-/** A server on a port of its own, and a way to ask it anything, headers and all. */
-async function serve(o = {}) {
-  const port = 20000 + Math.floor(Math.random() * 20000);
+const anyPort = () => 20000 + Math.floor(Math.random() * 20000);
+/** A server on a port of its own, another when that one is taken, and a way to ask it anything, headers and all. */
+async function serve(o = {}, port = anyPort(), tries = 5) {
   const keeper = createKeeper(folder());
   const local = createLocal({ port, keeper, ask: async (turn) => ({ text: JSON.stringify({ say: `Heard ${turn.said}`, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 5, claudeMs: 3 } }), ...o });
-  await local.listen();
+  try { await local.listen(); } catch (err) {
+    if (err.code !== 'EADDRINUSE' || tries <= 1) throw err; // someone else has it: another one
+    return serve(o, anyPort(), tries - 1);
+  }
   const send = (method, path, { headers = {}, body } = {}) => new Promise((ok, no) => {
     const req = request({ host: '127.0.0.1', port, method, path, headers: { host: `localhost:${port}`, ...headers } }, (res) => {
       let text = '';
@@ -44,6 +47,14 @@ async function serve(o = {}) {
   const good = { origin: `http://localhost:${port}`, 'content-type': 'application/json', 'x-coach-laptop': local.mark };
   return { local, port, send, good, post: (path, body, headers = {}) => send('POST', path, { headers: { ...good, ...headers }, body: JSON.stringify(body) }), stop: () => { local.server.closeAllConnections(); local.server.close(); } };
 }
+
+test('Q: Another program has the port these tests picked. Do they fail? No, they take another', async () => {
+  const first = await serve(), second = await serve({}, first.port);
+  try {
+    assert.notEqual(second.port, first.port);
+    assert.equal((await second.send('GET', '/')).status, 200);
+  } finally { first.stop(); second.stop(); }
+});
 
 test('Q: The API or my laptop answers. Does the coach get the same thing either way?', async () => {
   const words = { say: 'Two left is the plan.', sets: [{ n: 1, reps: 9, left: 2 }], weight: 'lighter', act: 'more', feedback: false };
