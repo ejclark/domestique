@@ -1,0 +1,8 @@
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:993
+  lostFileScenario,
+  ^
+
+ReferenceError: Cannot access 'lostFileScenario' before initialization
+    at file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:993:3
+
+Node.js v22.24.0
