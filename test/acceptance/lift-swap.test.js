@@ -157,3 +157,20 @@ test('Q: My back hurts today. Can a swap bring in a lift that bends it? Not afte
   assert.equal(fitLift(storage, swapItem(curl, 'sl-rdl', { kit }), kit, at + 60000), null);
   assert.equal(fitLift(storage, swapItem(curl, 'calf-raise', { kit }), kit, at + 60000).ex, 'calf-raise');
 });
+
+test('Q: I say "swap this lift" without "coach". Does it swap it, and never drop it?', async () => {
+  for (const line of ['swap', 'swap this lift', 'can we swap this lift', 'swap that one', 'something else instead', 'give me another lift', 'skip this lift']) {
+    const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 2, low: 10, high: 15, reps: 12, weight: 8 }] }, room: true, key: null });
+    let asked = 0;
+    g.buddy.swap = () => { asked += 1; return null; };
+    await g.wait(22);
+    await g.say('ready');
+    await g.wait(60);
+    await g.say('done');
+    await g.wait(20);
+    await g.say(line);
+    await g.wait(5);
+    const drops = line.startsWith('skip');
+    assert.deepEqual([asked, /Dropping/.test(g.last())], [drops ? 0 : 1, drops], `${line}: ${g.last()}`);
+  }
+});

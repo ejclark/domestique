@@ -275,7 +275,7 @@ export const room = {
     if (this.mode === 'wrap' || this.paused || this.hurt?.open) return null;
     const lifting = this.session.phase === 'set';
     const wide = mayBeDanger(text, { lifting });
-    if (wide || onlyHard(text)) return wide;
+    if (wide || onlyHard(text) || this.readsAs(text)?.type === 'swap') return wide; // "something else instead"
     if (lifting && this.setIsDue(this.now(), HALF) && scoreOf(text, TO_WHOM.done) > Math.max(scoreOf(text, TO_WHOM.stuck), scoreOf(text, TO_WHOM.hurt))) return null; // "dropped them, that's it"
     if (lifting && this.soundsLike('stuck', text)) return 'stuck';
     if (!this.soundsLike('hurt', text) || aboutLife(text)) return null;
