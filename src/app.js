@@ -1002,7 +1002,12 @@ function setupCoach() {
   });
   setupIcu({ coach, storage: phone, onChange: changed });
   changed();
-  coachCame = () => { readNumbers(phone, coach); changed(); };
+  coachCame = () => {
+    const [box, typed] = [document.activeElement, document.activeElement?.value];
+    readNumbers(phone, coach);
+    changed();
+    if (typed !== undefined && box.closest('.settings')) box.value = typed; // a number being typed stays under his fingers
+  };
 }
 
 /** Which build this is, for the foot of the page, the ride's log and the reports. */

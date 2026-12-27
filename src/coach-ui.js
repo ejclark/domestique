@@ -56,8 +56,9 @@ export function followNumbers(coach, now) {
   let mine = false;
   for (const k of new Set([...Object.keys(coach.anchors), ...Object.keys(now?.anchors ?? {})])) {
     if (coach.anchors[k] !== coach.read.anchors[k] || at[k] !== coach.read.at[k]) mine = true;
-    else if (now?.anchors?.[k] !== undefined) {
-      coach.anchors[k] = now.anchors[k];
+    else if (now?.anchors) {
+      coach.anchors[k] = now.anchors[k] ?? DEFAULT_ANCHORS[k];
+      if (coach.anchors[k] === undefined) delete coach.anchors[k]; // taken back there, so it isn't one here either
       if (now.anchorsAt?.[k]) at[k] = now.anchorsAt[k];
       else delete at[k];
     }

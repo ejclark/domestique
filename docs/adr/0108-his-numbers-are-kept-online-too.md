@@ -12,14 +12,17 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 ## Decision
 - **Five small rows a person**, kind `set`: `numbers` (FTP, max and threshold heart rate, their dates, the "eased after a break" note), `weight`, `kit`, `weights` (next weight and reps by
   exercise, what he says he usually lifts), `program`. Each is a yes-list of fields (`GROUPS` in `src/home/sets.js`) and moves whole.
-- **Taken before anything is sent**, in the same round, before rides and lifts. A device that never had a number set, or lost them, only takes.
+- **Taken first, sent last** (`oneRound` in `src/home/follow.js`): take the numbers, then the rides and lifts have their round, then send. A device that never had a number set, or lost them, only takes.
+  What is taken is told at once: a workout may start while the rest still comes.
 - **The server refuses a blind write.** A send names the version it replaces (`?was=`); if another is there by then, nothing is kept and the device looks again.
 - **Two devices that both changed one: he is asked**, once, on the page You, with both values side by side. Nothing moves on either side until he picks, and for a week he can take the other after all.
   The clock never decides, and no two halves are mixed.
 - **Three earlier versions stay beside each**, on the device and online.
-- **A lift older than the weights online sets no weight** (`since` in `settle.js`): on an empty list every arriving lift looked like the newest, and an old one replaced a weight set by hand.
+- **Weights say which lifts are in them** (`knows`: up to this number on the home's list, but for these), not since when: the laptop sends lifts and no weights, and its clock says nothing. A lift that is in
+  them only joins the list; one that isn't sets its weights, and the device that saw it sends them (`owed`). When a hand last set each weight is kept too (`hand`): a workout from before then, arriving later, leaves it.
 - **A page writes only the numbers it changed** (`saveCoach`): an open page wrote all of them from memory. What a page from before this wrote over them is asked about, never sent.
-- **A home put back to an older day** is sent the newer ones again; an older version than this device has seen is never taken.
+- **A home emptied, or put back to an older day**, is sent the newer ones again. Each version names the one its device knew (`from`), so an old number sent first is asked about, not taken.
+- **An open question waits**: nothing of that group is sent or taken until he answers, whatever else changes.
 - **Signed out, it says so where it matters**: at the numbers, in the lifting plan's settings, and as a ride or lift ends: "in this browser only".
 - **Not sent**: keys, what is said to the coach, pain, energy and tape, why a day was missed, target bands, ride screens, sensors, dinner.
 
@@ -34,4 +37,6 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 - The laptop names its kinds (`['lift']`), so nothing changes there until it names `set` too and its own server lets it through.
 - Known: a workout done on two devices between two rounds can end in a question about working weights. Count these before building any merging.
 - Known: numbers equal to the app's own guesses, never dated, aren't sent: clearing the browser gives the same ones back.
+- Known: a device with lifts on it whose equipment was never set is asked once, when another one sets it.
+- Tried on made-up weeks (three devices, a cleared browser, a laptop that sends no numbers): an independent reader's 2,100 found eight ways to lose or spread a number; all eight have a test in `test/home-sets.test.js`.
 - Known: missed days' reasons don't travel, so a cleared browser asks about last week's missed day again.

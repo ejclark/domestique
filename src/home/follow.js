@@ -88,6 +88,58 @@ const loadSets = async () => (sets ??= await import('./sets.js'));
 /** @returns {''|'ask'|'going'} */
 const setsState = (storage, me, where = WHERE) => (me && sets && hasSets(where) ? sets.setsNews(storage, me.person) : '');
 
+/**
+ * Everything once: the numbers and lifting setup are taken first, then the rides and lifts have their round (sync.js), then the numbers from here go.
+ * That way the weights a device takes have the lifts of before in them, and those it sends have all it knows of.
+ * @param {{ask: ReturnType<typeof asker>, storage: Storage, person: number, rows: Record<string, object|null>, busy: () => boolean, both: boolean, came?: () => void}} o
+ *   both: the numbers too; came: something from another device is in place, told as it happens
+ */
+export async function oneRound({ ask, storage, person, rows, busy, both, came = () => {} }) {
+  const [{ rideCame }, { settleLift, settleLifts }, { syncSets, settled, inWeights, weightsSince, setsWaiting }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js'), loadSets()]);
+  let some = false;
+  const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
+  const settle = (fn) => (both ? settled(storage, person, fn) : fn());
+  const any = async (kind) => Boolean((await rows[kind]?.ids().catch(() => [0]))?.length);
+  const used = both && { ride: await any('ride'), lift: await any('lift') };
+  const setsRound = async (send) => {
+    const { had = {} } = markOf(storage, person);
+    const r = await syncSets({ ask, storage, person, busy, used, send, has: (id, changed) => had[`lift:${id}`] >= changed });
+    // the weights just taken don't know of these: a workout on a device that sends none, or one still on its way then
+    const unknown = [...lifts.values()].filter((l) => !l.discarded && r.lifts?.has(String(l.id))).sort((x, y) => x.id - y.id);
+    for (const row of unknown) settle(() => settleLift(storage, row, [...lifts.values()]));
+    if (r.took.length) came(); // now: a workout may be started while the rest still comes
+    return r;
+  };
+  let sets = both ? await setsRound(false) : null;
+  const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
+  const r = await sync({
+    ask, storage, person, rows, busy,
+    // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
+    came: (kind, row, had, seq) => {
+      some = true;
+      if (kind === 'lift') {
+        lifts.set(row.id, row);
+        settle(() => settleLift(storage, row, [...lifts.values()], both && inWeights(storage, person, row.id, seq) ? Infinity : 0));
+      } else if (row.discarded) gone.push([row, had]);
+      else rideCame(storage, row, had);
+    },
+  });
+  const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
+  if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
+  const now = await rows.lift?.readable().catch(() => null);
+  if (now) lifts.clear();
+  for (const l of now?.rows ?? []) lifts.set(l.id, l);
+  if (now && settle(() => settleLifts(storage, now.rows, both ? weightsSince(storage, person) : 0))) some = true; // what an earlier round, or a full phone, left undone
+  if (sets && !['stopped', 'signed-out'].includes(r.did) && sets.did !== 'stopped' && (sets.toSend.length || setsWaiting(storage, person))) {
+    const { took } = sets;
+    sets = await setsRound(true);
+    sets.took = [...new Set([...took, ...sets.took])];
+  }
+  if (some) came();
+  if (r.did === 'all' && ['part', 'later', 'signed-out'].includes(sets?.did)) return { ...r, did: sets.did === 'part' ? 'part' : 'later', why: sets.why };
+  return { ...r, ...(sets && { sets }) };
+}
+
 let going = null;
 /** One round at a time, across this browser's tabs too. @returns {Promise<{did: string, sent?: number, got?: number, why?: string}>} */
 export function copyNow({ doc = document, storage = phone, where = WHERE } = {}) {
@@ -96,44 +148,13 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
     const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).filter((k) => k !== 'set').map((k) => [k, records(k)]));
-    const [{ rideCame }, { settleLift, settleLifts }, { syncSets, settled, weightsSince }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js'), loadSets()]);
-    const both = hasSets(where);
-    const settle = (fn) => (both ? settled(storage, me.person, () => fn(weightsSince(storage, me.person))) : fn(0));
     if (where.door) rows.lift &&= (await import('./another.js')).tagged(rows.lift, me.person);
-    const run = async () => {
-      let some = false;
-      const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
-      const ask = asker(where.home, me.token);
-      const busy = () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token;
-      let setsDid = null; // first: the weights online know of every lift before them, so an old one that comes in after can't change them
-      if (both) {
-        const any = async (kind) => Boolean((await rows[kind]?.ids().catch(() => [0]))?.length);
-        setsDid = await syncSets({ ask, storage, person: me.person, busy, used: { ride: await any('ride'), lift: await any('lift') } });
-        if (setsDid.took.length) some = true;
-      }
-      const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
-      const r = await sync({
-        ask, storage, person: me.person, rows, busy,
-        // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
-        came: (kind, row, had) => {
-          some = true;
-          if (kind === 'lift') {
-            lifts.set(row.id, row);
-            settle((since) => settleLift(storage, row, [...lifts.values()], since));
-          } else if (row.discarded) gone.push([row, had]);
-          else rideCame(storage, row, had);
-        },
-      });
-      const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
-      if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
-      const now = await rows.lift?.readable().catch(() => null);
-      if (now && settle((since) => settleLifts(storage, now.rows, since))) some = true; // what an earlier round, or a full phone, left undone
+    const busy = () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token;
+    return alone(async () => {
+      const r = await oneRound({ ask: asker(where.home, me.token), storage, person: me.person, rows, busy, both: hasSets(where), came: () => dispatchEvent(new CustomEvent('domestique:came')) });
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
-      if (some) dispatchEvent(new CustomEvent('domestique:came'));
-      if (r.did === 'all' && ['part', 'later', 'signed-out'].includes(setsDid?.did)) return { ...r, did: setsDid.did === 'part' ? 'part' : 'later', why: setsDid.why };
-      return { ...r, ...(setsDid && { sets: setsDid }) };
-    };
-    return alone(run);
+      return r;
+    });
   })().catch((err) => ({ did: 'later', why: String(err?.message ?? err) })).finally(() => { going = null; });
   return going;
 }

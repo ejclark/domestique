@@ -9,8 +9,9 @@ import { K, memoryRows, records } from '../src/saved.js';
 import { loadCoach, readNumbers, saveCoach } from '../src/coach-ui.js';
 import { loadWeight, saveWeight } from '../src/weight.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
-import { settleLift } from '../src/strength/settle.js';
-import { choose, GROUPS, plain, putBack, setsNews, setsNote, settled, syncSets, weightsSince } from '../src/home/sets.js';
+import { keepLift } from '../src/strength/lift-rows.js';
+import { choose, GROUPS, plain, putBack, setsNews, setsNote, syncSets } from '../src/home/sets.js';
+import { oneRound } from '../src/home/follow.js';
 import { asker, sync, unpack } from '../src/home/sync.js';
 import { leave, takeCard } from '../src/home/page.js';
 import { home } from '../tools/home/stand-in.mjs';
@@ -25,7 +26,23 @@ async function device(h, { used = false, email = ME } = {}) {
   d.signIn = async () => assert.equal(await takeCard(h.card(email), { home: HOME, storage: d.storage, get: h.fetch }), '');
   d.me = () => JSON.parse(d.storage.getItem(K.homeSignIn));
   d.get = h.fetch;
-  d.round = (o = {}) => syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
+  d.round = async (o = {}) => {
+    const { toSend, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
+    assert.deepEqual(toSend, []); // only the look before the rides and lifts leaves something to send
+    return r;
+  };
+  d.rows = { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) };
+  /** The whole of it, as every page does it: numbers, rides and lifts, numbers. kinds without the numbers: the laptop. */
+  d.all = (o = {}) => oneRound({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, rows: d.rows, busy: () => d.busy, both: !d.laptop, ...o });
+  /** A workout finished here, that leaves these weights. */
+  d.lift = async (at, weights) => {
+    const left = Object.fromEntries(Object.entries(weights).map(([ex, weight]) => [ex, { weight, reps: 8, guess: false }]));
+    const sum = { at, dayId: 'f3a', name: 'Pretend day', setsDone: 3, lifts: Object.keys(weights).map((ex) => ({ ex })) };
+    const store = d.store();
+    store.addSession(sum, left, { weights: left, items: [] });
+    await keepLift(store, d.rows.lift, { ...sum, weights: left, items: [] });
+  };
+  d.bench = () => d.store().lifts['db-bench']?.weight;
   d.news = () => setsNews(d.storage, d.me().person);
   d.note = () => setsNote(d.storage, d.me().person);
   d.ftp = (w, at = Date.now()) => { const c = loadCoach(d.storage); c.anchors.power = w; c.anchorsAt.power = at; saveCoach(d.storage, c); };
@@ -249,47 +266,191 @@ test('a home put back to an older day gets the newer numbers again, and one that
   assert.equal((await bodyOf(h, 'numbers')).set.anchors.power, 240);
 });
 
-const lift = (id, lb, ex = 'db-bench') => ({ id, at: id, name: 'Pretend day', dayId: 'f3a', lifts: [{ ex }], weights: { [ex]: { weight: lb, reps: 8, guess: false } }, changed: id });
-/** A lift that comes from another device, as follow.js settles it. */
-const arrives = (d, row, all = [row]) => settled(d.storage, d.me().person, () => settleLift(d.storage, row, all, weightsSince(d.storage, d.me().person)));
+const DAY = 86400000;
+const bench = (weight) => ({ 'db-bench': { weight, reps: 8, guess: false } });
+const quiet = async (...devices) => { for (let i = 0; i < 4; i++) for (const d of devices) await d.all(); };
 
-test('"I set 45 by hand after that lift" An older lift that comes in after the weights joins the list and changes none; a newer one does', async () => {
+test('"I set 45 by hand after that lift" On a cleared browser old lifts join the list and change no weight', async () => {
   const h = home();
   const a = await device(h);
-  a.store().setLifts({ 'db-bench': { weight: 45, reps: 8, guess: false } });
-  await a.round();
+  await a.lift(Date.now() - 5 * DAY, { 'db-bench': 40 });
+  await a.lift(Date.now() - 3 * DAY, { 'goblet-squat': 50 });
+  a.store().setLifts(bench(45));
+  await a.all();
+  for (const opened of [false, true]) {
+    const b = await device(h);
+    if (opened) openPages(b);
+    const r = await b.all();
+    assert.deepEqual([r.did, r.got, r.sets.did], ['all', 2, 'all']);
+    assert.deepEqual([b.bench(), b.store().sessions.length, b.store().lifts['goblet-squat'].weight], [45, 2, 50]);
+    assert.deepEqual((await b.all()).sets.sent, []);
+  }
+});
+
+test('a workout may start as soon as the numbers are here: that is told before the rides and lifts have come', async () => {
+  const h = home();
+  const a = await device(h);
+  setAll(a);
+  await a.lift(Date.now() - 5 * DAY, { 'db-bench': 40 });
+  await a.all();
   const b = await device(h);
-  await b.round();
-  const old = lift(Date.now() - 5 * 86400000, 40);
-  arrives(b, old);
-  assert.deepEqual([b.store().lifts['db-bench'].weight, b.store().sessions.length], [45, 1]);
-  assert.deepEqual((await b.round()).sent, ['program'], 'begun now, so its first day counts; no weights');
-  arrives(b, lift(Date.now() + 1000, 50), [old]);
-  assert.equal(b.store().lifts['db-bench'].weight, 50);
-  // it isn't his change here: the other device's word on the weights still comes in without a question
-  a.store().setLifts({ 'db-bench': { weight: 52.5, reps: 8, guess: false } });
-  await a.round({ clock: () => Date.now() + 2000 });
-  b.used = true;
-  assert.deepEqual((await b.round()).took, ['weights']);
-  assert.equal(b.store().lifts['db-bench'].weight, 52.5);
+  openPages(b);
+  const told = [];
+  await b.all({ came: () => told.push([b.bench(), b.store().sessions.length]) });
+  assert.deepEqual(told[0], [(await bodyOf(h, 'weights')).set.lifts['db-bench'].weight, 0]);
+});
+
+test('a lift on the laptop, which sends no weights, moves them on the phone, also when the phone sent its own meanwhile, and on a third device', async () => {
+  const h = home();
+  const [a, b] = [await device(h), await device(h)];
+  a.store().setLifts(bench(45), Date.now() - 2 * DAY);
+  await a.all();
+  await b.all();
+  const laptop = await device(h);
+  laptop.laptop = true;
+  await laptop.lift(Date.now() - 3600_000, { 'db-bench': 50 });
+  a.store().setLifts({ 'goblet-squat': { weight: 60, reps: 8, guess: false } });
+  await a.all(); // stamped later than that lift, and without it
+  await laptop.all();
+  assert.equal(rowsOf(h).some((r) => r.id === 'weights'), true);
+  await quiet(b, a);
+  assert.deepEqual([a.bench(), b.bench(), (await bodyOf(h, 'weights')).set.lifts['db-bench'].weight, b.store().lifts['goblet-squat'].weight], [50, 50, 50, 60]);
+  const fresh = await device(h);
+  await fresh.all();
+  assert.equal(fresh.bench(), 50);
+});
+
+test('a weight set by hand after a workout stays, though that workout comes from the laptop only later', async () => {
+  const h = home();
+  const a = await device(h);
+  await a.lift(Date.now() - 5 * DAY, { 'db-bench': 40 });
+  await a.all();
+  const laptop = await device(h);
+  laptop.laptop = true;
+  await laptop.lift(Date.now() - DAY, { 'db-bench': 50, 'goblet-squat': 60 });
+  a.store().setLifts(bench(45));
+  await laptop.all();
+  await quiet(a);
+  assert.deepEqual([a.bench(), a.store().lifts['goblet-squat'].weight, (await bodyOf(h, 'weights')).set.lifts['db-bench'].weight], [45, 60, 45]);
+  await laptop.lift(Date.now() + 1000, { 'db-bench': 50 });
+  await laptop.all();
+  await quiet(a);
+  assert.equal(a.bench(), 50);
+});
+
+test('after an answer and a few quiet rounds every device and the home say the same', async () => {
+  const h = home();
+  const [a, b] = [await device(h), await device(h)];
+  a.store().setLifts(bench(45));
+  await quiet(a, b);
+  b.store().setLifts({ 'goblet-squat': { weight: 60, reps: 8, guess: false } });
+  await b.all();
+  await a.lift(Date.now(), { 'db-bench': 50 });
+  await a.all();
+  assert.equal(a.news(), 'ask');
+  choose(a.storage, a.me().person, 'weights', 'online');
+  await quiet(a, b);
+  const online = plain((await bodyOf(h, 'weights')).set);
+  assert.deepEqual([groups(a).weights, groups(b).weights, a.news(), b.news()], [online, online, '', '']);
 });
 
 test('lifts came to an empty browser before the numbers could: still no question, and what is online wins', async () => {
   const h = home();
   const a = await device(h);
+  await a.lift(T - DAY, { 'db-bench': 30 });
   setAll(a);
-  await a.round();
+  await a.all();
   for (const opened of [false, true]) {
     const b = await device(h);
     if (opened) openPages(b);
     b.get = async (url, o) => (/\/row\/set\//.test(url) ? new Response('no', { status: 500 }) : h.fetch(url, o));
-    assert.equal((await b.round()).did, 'part');
-    arrives(b, lift(T - 86400000, 30));
-    b.used = true;
+    assert.equal((await b.all()).did, 'part');
+    assert.equal(b.store().sessions.length, 1);
     b.get = h.fetch;
-    assert.equal((await b.round()).did, 'all');
+    assert.equal((await b.all()).did, 'all');
     assert.deepEqual(groups(b), groups(a));
   }
+});
+
+test('taking the lifting plan back doesn’t look like a phone that lost everything', async () => {
+  const h = home();
+  const a = await device(h, { used: true });
+  a.store().setPrefs({ days: 2 }, T);
+  a.store().setKit({ legcurl: false });
+  await a.round();
+  const b = await device(h, { used: true });
+  new StrengthStore(b.storage, T + 9 * DAY).setPrefs({ days: 3 }, T + 9 * DAY);
+  assert.equal((await b.round()).did, 'ask');
+  for (const g of ['program', 'kit']) choose(b.storage, b.me().person, g, 'online');
+  await b.round();
+  putBack(b.storage, b.me().person, 'program');
+  b.store().setKit({ preacher: true });
+  await b.round();
+  await a.round();
+  assert.deepEqual([b.store().data.days, b.store().kit.preacher, a.store().data.days, a.store().kit.preacher], [3, true, 3, true]);
+});
+
+test('an open question waits, whatever else is changed here or happens there', async () => {
+  const h = home();
+  const a = await device(h, { used: true });
+  a.ftp(231);
+  await a.round();
+  const old = JSON.parse(a.storage.getItem(K.coach));
+  a.storage.setItem(K.coach, JSON.stringify({ mode: 'hr', bands: {}, anchors: { ...old.anchors, power: 200 }, anchorsAt: {} }));
+  assert.equal((await a.round()).did, 'ask');
+  const c = loadCoach(a.storage);
+  [c.anchors.hr, c.anchorsAt.hr] = [181, T];
+  saveCoach(a.storage, c);
+  assert.equal((await a.round()).did, 'ask');
+  assert.equal((await bodyOf(h, 'numbers')).set.anchors.power, 231);
+  h.db.exec('DELETE FROM rows');
+  await a.round();
+  assert.equal(rowsOf(h).length, 0, 'the other value is only in the question now, so it stays one');
+  choose(a.storage, a.me().person, 'numbers', 'online');
+  await a.round();
+  assert.equal((await bodyOf(h, 'numbers')).set.anchors.power, 231);
+});
+
+test('a threshold taken back stays away, though another page still has it in mind', () => {
+  const s = memoryStorage();
+  const one = loadCoach(s);
+  [one.anchors.lthr, one.anchorsAt.lthr] = [169, T];
+  saveCoach(s, one);
+  const two = loadCoach(s);
+  delete one.anchors.lthr;
+  delete one.anchorsAt.lthr;
+  saveCoach(s, one);
+  saveCoach(s, two);
+  assert.deepEqual([loadCoach(s).anchors.lthr, two.anchors.lthr, two.anchorsAt.lthr], [undefined, undefined, undefined]);
+});
+
+test('a full phone that tries again and again keeps the earlier versions it had', async () => {
+  const h = home();
+  const [a, b] = [await device(h), await device(h)];
+  for (const w of [210, 211, 212]) { a.ftp(w); await a.round(); await b.round(); }
+  const { setItem } = b.storage;
+  a.ftp(213);
+  await a.round();
+  b.storage.setItem = (k, v) => { if (k === K.coach) throw new Error('full'); setItem(k, v); };
+  for (let i = 0; i < 3; i++) assert.equal((await b.round()).did, 'later');
+  b.storage.setItem = setItem;
+  await b.round();
+  assert.deepEqual([b.numbers().power, b.note().earlier.numbers.map((e) => e.set.anchors.power)], [213, [212, 211, 210]]);
+});
+
+test('the home emptied, and a phone that was away sends its old number first: the one who knows a newer one is asked', async () => {
+  const h = home();
+  const [a, b] = [await device(h), await device(h)];
+  a.ftp(231);
+  await a.round();
+  await b.round();
+  a.ftp(240);
+  await a.round();
+  h.db.exec('DELETE FROM rows');
+  await b.round();
+  assert.equal((await bodyOf(h, 'numbers')).set.anchors.power, 231);
+  assert.equal((await a.round()).did, 'ask');
+  assert.equal(a.numbers().power, 240);
 });
 
 test('stopped at any request, or as any value is written, the next round ends the same', async () => {

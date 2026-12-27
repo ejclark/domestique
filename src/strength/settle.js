@@ -27,7 +27,7 @@ function putIn(d, row, rows, since) {
   for (const [ex, set] of changedAt(row) > since ? Object.entries(row.weights ?? {}) : []) {
     const later = kept.some((r) => r.id > row.id && r.weights?.[ex]) || others.some((s) => s.at > row.at && s.lifts?.some((l) => l.ex === ex));
     const before = kept.find((r) => r.weights?.[ex])?.weights[ex];
-    if (!later && (newest || !d.lifts[ex] || leftBy(d.lifts[ex], before) || leftBy(d.lifts[ex], row.before?.weights?.[ex]))) mergeLifts(d, { [ex]: set }); // else a hand changed it, maybe since
+    if (!later && !(d.hand?.[ex] > row.at) && (newest || !d.lifts[ex] || leftBy(d.lifts[ex], before) || leftBy(d.lifts[ex], row.before?.weights?.[ex]))) mergeLifts(d, { [ex]: set }); // else a hand changed it, maybe since
   }
   return true;
 }
@@ -53,7 +53,7 @@ const edit = (storage, change) => {
 };
 
 /** One lift, new here or changed, or thrown away. @param {Storage} storage @param {object} row @param {object[]} [rows] every lift kept here
- * @param {number} [since] when the weights kept online were last set (home/sets.js): they know of every lift before that, so such a lift only joins the list @returns {boolean} whether the list took it */
+ * @param {number} [since] the weights here have every lift from before this in them already (home/sets.js), so such a lift only joins the list @returns {boolean} whether the list took it */
 export const settleLift = (storage, row, rows = [], since = 0) => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows, since); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows, since)));
 
 /**
