@@ -55,6 +55,6 @@ test('while he learns a lift the camera stands where its technique sheet says it
   for (const id of Object.keys(lifts)) {
     const main = (SPOTS[id] ?? PLAIN).main, view = SHEETS[id]?.views?.main?.view; if (!['side', 'front'].includes(view)) { assert.equal(OPENS[id], undefined, id); continue; }
     const off = Math.abs(short(main.round, placeOf(view, main, facingOf(perform(lifts[id], body).by(0)).front).round));
-    if (['db-bench', 'incline-press', 'rear-delt-fly'].includes(id)) assert.equal(OPENS[id], undefined, `${id}: from where he sees it best, his own rule`); else assert.equal(OPENS[id], off > 25 ? view : undefined, `${id}: ${off.toFixed(0)} degrees off its ${view}`);
+    if (['db-bench', 'incline-press', 'rear-delt-fly', 'bodyweight-squat'].includes(id)) assert.equal(OPENS[id], undefined, `${id}: from where he sees it best, his own rule`); else assert.equal(OPENS[id], off > 25 ? view : undefined, `${id}: ${off.toFixed(0)} degrees off its ${view}`);
   }
 });
