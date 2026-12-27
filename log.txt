@@ -1,0 +1,32 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves  68918 ms  30 flips. phone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, a set, about to begin, on again: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, a set, counting, off: stage 74 px, demo-fig 74 px
+phone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px
+phone, a set, finished, on again: stage 74 px, demo-fig 74 px, set-say 74 px
+phone, a rest, off: stage 74 px, demo-fig 74 px, set-was 22 px
+phone, a rest, a question, off: stage 187 px, demo-fig 187 px
+phone, a rest, a question, on again: stage 187 px, demo-fig 187 px
+phone: the workout never ended
+phone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): stage 74 px, demo-fig 74 px
+phone, address bar gone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, address bar gone, a set, about to begin, on again: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px
+phone, address bar gone, a set, counting, off: stage 74 px, demo-fig 74 px
+phone, address bar gone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px
+phone, address bar gone, a rest, off: stage 74 px, demo-fig 74 px, set-was 22 px
+phone, address bar gone, a rest, a question, off: stage 187 px, demo-fig 187 px
+phone, address bar gone, a rest, a question, on again: stage 187 px, demo-fig 187 px
+phone, address bar gone: the workout never ended
+phone, address bar gone, a set, the microphone gone ("Mic blocked. Allow it for this page in Chrome."): stage 74 px, demo-fig 74 px
+phone on its side, a rest, off: set-was 20 px
+phone on its side: the workout never ended
+laptop, a set, finished, off: set-say 5 px
+laptop, a rest, off: set-was 38 px
+laptop, a rest, on again: set-was 38 px
+laptop: the workout never ended
+TV, a set, finished, off: set-say 5 px
+TV, a rest, off: set-was 48 px
+TV, a rest, on again: set-was 48 px
+TV: the workout never ended; 1 did not load, first 404 https://ejclark.github.io/favicon.ico
+{"ok":false,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":70081,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves","device":"pixel6","ok":false,"ms":68918,"why":"30 flips. phone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, a set, about to begin, on again: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, a set, counting, off: stage 74 px, demo-fig 74 px\nphone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px\nphone, a set, finished, on again: stage 74 px, demo-fig 74 px, set-say 74 px\nphone, a rest, off: stage 74 px, demo-fig 74 px, set-was 22 px\nphone, a rest, a question, off: stage 187 px, demo-fig 187 px\nphone, a rest, a question, on again: stage 187 px, demo-fig 187 px\nphone: the workout never ended\nphone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): stage 74 px, demo-fig 74 px\nphone, address bar gone, a set, about to begin, off: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, address bar gone, a set, about to begin, on again: stage 74 px, demo-fig 74 px, count-in 74 px, count-in > SPAN 0 74 px, count-in > B 1 74 px\nphone, address bar gone, a set, counting, off: stage 74 px, demo-fig 74 px\nphone, address bar gone, a set, finished, off: stage 74 px, demo-fig 74 px, set-say 74 px\nphone, address bar gone, a rest, off: stage 74 px, demo-fig 74 px, set-was 22 px\nphone, address bar gone, a rest, a question, off: stage 187 px, demo-fig 187 px\nphone, address bar gone, a rest, a question, on again: stage 187 px, demo-fig 187 px\nphone, address bar gone: the workout never ended\nphone, address bar gone, a set, the microphone gone (\"Mic blocked. Allow it for this page in Chrome.\"): stage 74 px, demo-fig 74 px\nphone on its side, a rest, off: set-was 20 px\nphone on its side: the workout never ended\nlaptop, a set, finished, off: set-say 5 px\nlaptop, a rest, off: set-was 38 px\nlaptop, a rest, on again: set-was 38 px\nlaptop: the workout never ended\nTV, a set, finished, off: set-say 5 px\nTV, a rest, off: set-was 48 px\nTV, a rest, on again: set-was 48 px\nTV: the workout never ended; 1 did not load, first 404 https://ejclark.github.io/favicon.ico","errors":[]}]}
+(node:2666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
