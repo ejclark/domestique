@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, roomIn, fade } from '../../src/strength/in3d.js';
+import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, coming, roomIn, fade } from '../../src/strength/in3d.js';
 import { parts, warp, secondAt } from '../../src/lifter3d/live.js';
 import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
@@ -71,4 +71,14 @@ test('on an upright phone his picture never reaches past the screen', () => {
   assert.ok(set.over * 1094 > 202 && (set.all - 1 - set.over) * 1094 > 216, JSON.stringify(set));
   assert.ok(set.room[0] * set.all * 1094 >= 202 && set.room[1] * set.all * 1094 >= 216);
   for (const [w, h] of [[380, 414], [1512, 700]]) { const { room } = roomIn(w, h); assert.ok(room.every((v) => v > 0 && v < 0.5), `${w}`); }
+});
+test('with no graphics card nobody is told that he is on his way', async () => {
+  await prepare(['curl']); assert.equal(coming('curl'), false); assert.match(state().why, /\S/);
+});
+test('his pictures painted on another thread are the ones painted here', async () => {
+  const { PAINT, makeNow, NAMES } = await import('../../src/lifter3d/muscles.js'), { paintings } = await import('../../src/lifter3d/painting.js');
+  const there = await paintings(); // no Worker in Node: painted here, by the same names
+  assert.deepEqual(Object.keys(there), Object.keys(PAINT)); assert.equal(await paintings(), there, 'painted once a page');
+  const now = Float32Array.from({ length: NAMES.length * 8 }, (_, i) => (i % 4 === 3 ? 1 : (i % 7) / 7)), a = makeNow(), b = makeNow(there.plan); a.paint(now); b.paint(now); assert.deepEqual(a.data, b.data); assert.ok(a.data.some((v) => v > 0));
+  const { readFile } = await import('node:fs/promises'); assert.match(await readFile(new URL('../../src/lifter3d/painter.js', import.meta.url), 'utf8'), /PAINT\[name\]\(\)/);
 });

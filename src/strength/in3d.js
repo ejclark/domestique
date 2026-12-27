@@ -6,7 +6,8 @@
  *   IN_3D       the switch for everybody. In the address, for one page: ?lifter=3d, ?lifter=flat, and ?lifter=3d-any (3D however slow: for
  *               the checks, on machines with no graphics card)
  *   MOVED       the lifts he does in 3D: every one in library.js (a test holds a new lift to it). A lift that isn't here shows the flat figure.
- *   prepare(ids)            load and warm up; again with other lifts: only what is new
+ *   prepare(ids)            load and warm up, the first lift first; again with other lifts: only what is new, and those before what was still waiting
+ *   coming(ex)              he is on his way for this lift: show a calm sign, not the flat figure
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
@@ -44,7 +45,7 @@ export function asked(search = globalThis.location?.search, on = IN_3D) {
   return v === '3d-any' ? 'any' : v === '3d' ? 'on' : v === 'flat' ? 'off' : on ? 'on' : 'off';
 }
 
-let mode = null; let live = null; let canvas = null; let marks = null; let why = ''; let ids = new Set(); let loading = null; let was = 0; let shot = null;
+let mode = null; let live = null; let canvas = null; let marks = null; let why = ''; const ids = new Set(); let wanted = []; let loading = null; let was = 0; let shot = null;
 const took = { loadMs: 0, frameMs: 0, loads: 0 };
 const pace = slowness();
 
@@ -104,16 +105,21 @@ export function noCard(make = () => document.createElement('canvas')) {
   return /swiftshader|llvmpipe|software|basic render/i.test(name) ? `3D would be drawn by the processor (${name.slice(0, 60)})` : '';
 }
 
-async function load(want) {
+/** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.js QUALITY). */
+const small = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
+
+/** Him, the room and one lift: from here on he can be drawn. */
+async function load(first) {
   const from = performance.now();
-  if (mode !== 'any') { const none = noCard(); if (none) return stop(none); }
   const c = Object.assign(document.createElement('canvas'), { className: 'st-3d' });
   Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block', maskComposite: 'intersect' });
   c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
-  const { makeLive } = await import('../lifter3d/live.js');
+  // all of it at once: one file asking for the next costs a phone a trip over the network each time
+  const at = '../lifter3d/', [{ makeLive }] = await Promise.all([import('../lifter3d/live.js'), import('../lifter3d/body.js').then((m) => m.theBody()), import('../lifter3d/painting.js').then((m) => m.paintings()),
+    ...['index', 'move', 'gear', 'where', 'shades', 'family-presses', first].map((f) => import(`${at}lifts/${f}.js`))]);
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
-  const l = await makeLive(c, want, { marks: m, font: getComputedStyle(document.body).fontFamily });
+  const l = await makeLive(c, [first], { quality: small() ? 'phone' : 'laptop', marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
   const most = mode === 'any' ? Infinity : SLOW_MS;
@@ -124,9 +130,15 @@ async function load(want) {
   took.loads += 1;
   took.loadMs = Math.round(performance.now() - from);
   if (ms > SLOW_MS && mode !== 'any') { l.stop(); return stop(`a picture takes ${Math.round(ms)} ms`); }
-  const old = live;
-  live = l; canvas = c; marks = m; ids = new Set(want); pace.clear();
-  setTimeout(() => { try { old?.stop(); } catch { /* it is gone already */ } }, 0);
+  live = l; canvas = c; marks = m; l.away(); ids.add(first); pace.clear();
+}
+/** Everything that is wanted, one lift after the other: the one that is wanted first is always next. */
+async function loadAll() {
+  if (!live && mode !== 'any') { const none = noCard(); if (none) return stop(none); }
+  for (let next; !why && (next = wanted.find((id) => !ids.has(id))); ) {
+    if (!live) await load(next);
+    else { await live.add(next); if (live) ids.add(next); }
+  }
 }
 
 /** Load what today's lifts need, before the workout. It is all right to call it often, and never to wait for it. */
@@ -134,9 +146,9 @@ export function prepare(lifts) {
   mode ??= asked();
   if (mode === 'off' || why) return Promise.resolve();
   const want = [...new Set(lifts)].filter((id) => MOVED.includes(id));
-  if (!want.length || want.every((id) => ids.has(id))) return loading ?? Promise.resolve();
-  loading = (loading ?? Promise.resolve()).then(() => (why || want.every((id) => ids.has(id)) ? null : load(want))).catch(stop);
-  return loading;
+  if (want.length) wanted = want;
+  if (wanted.every((id) => ids.has(id))) return loading ?? Promise.resolve();
+  return (loading ??= loadAll().catch(stop).finally(() => { loading = null; }));
 }
 
 /**
@@ -147,7 +159,10 @@ export function paint(host, want, by, { mirrored = false } = {}) {
   if (!live || !want || !ids.has(want.ex)) return false;
   try {
     const now = performance.now();
-    if (canvas.parentNode !== host) { host.replaceChildren(canvas, marks); live.away(); pace.clear(); was = 0; }
+    if (canvas.parentNode !== host) {
+      const waited = Boolean(host.querySelector?.('.st-coming')); // then he comes up out of the dark, where the sign was
+      host.replaceChildren(canvas, marks); live.away(waited ? 0 : 1); pace.clear(); was = 0;
+    }
     if (was && pace.add(now - was) && mode !== 'any') { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
     was = now;
     const at = host.getBoundingClientRect(), { width: w, height: h } = at; // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
@@ -164,6 +179,8 @@ export function paint(host, want, by, { mirrored = false } = {}) {
 }
 /** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
 export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
+/** Is he on his way for this lift? Then the flat figure isn't shown first, only to be swapped for him. */
+export const coming = (ex) => Boolean(loading && !why && !has(ex) && wanted.includes(ex));
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });

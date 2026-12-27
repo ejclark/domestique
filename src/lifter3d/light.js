@@ -2,11 +2,15 @@
 import * as T from './vendor/three.js';
 
 /** A small random number maker, the same every time, so a picture never flickers between two films. */
-function dice(seed = 7) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+function dice(seed = 7) { let s = seed; return () => (s = next(s)) / 2147483647; }
+/** s * 16807 % 2147483647, in whole numbers of 32 bits: a phone rolls it four million times for one floor. */
+function next(s) { const hi = 16807 * (s >>> 16); let lo = 16807 * (s & 0xffff) + ((hi & 0x7fff) << 16) + (hi >>> 15); if (lo > 2147483647) lo -= 2147483647; return lo; }
 const css = (c) => `#${c.toString(16).padStart(6, '0')}`;
-const canvas = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c; };
+const canvas = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d', READ), w, h); return c; };
+/** These are painted, read back for their grain and then only laid down once: kept out of the graphics card, which would stand still to give them back. */
+const READ = { willReadFrequently: true };
 /** Fine grain over a dark picture, so soft fades don't show as rings once a clip is squeezed. */
-function grain(x, w, h, much) { const d = x.getImageData(0, 0, w, h), roll = dice(); for (let i = 0; i < d.data.length; i += 4) { const n = (roll() - 0.5) * much; for (let k = 0; k < 3; k++) d.data[i + k] += n; } x.putImageData(d, 0, 0); }
+function grain(x, w, h, much) { const all = x.getImageData(0, 0, w, h), d = all.data; let s = 7; for (let i = 0; i < d.length; i += 4) { s = next(s); const n = (s / 2147483647 - 0.5) * much; d[i] += n; d[i + 1] += n; d[i + 2] += n; } x.putImageData(all, 0, 0); }
 
 /** What is behind him: a soft glow that stays behind the middle of the picture whatever the camera does. */
 export function backdrop({ mid, edge, at }) {
@@ -17,15 +21,15 @@ export function backdrop({ mid, edge, at }) {
  * The floor's picture, light and all: flecked rubber, the joints between tiles, and a pool of light that dies into the
  * backdrop. Its light is painted in, so a phone (or this machine, with no graphics card) only has to lay it down.
  */
-function flooring({ color, mat, fleck, tile, near, far }) {
-  const n = 2048, size = FLOOR, a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d'), roll = dice(11), m = n / size;
+function flooring({ color, mat, fleck, tile, near, far }, n = 2048) {
+  const size = FLOOR, a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d', READ), roll = dice(11), m = n / size, fine = n / 2048;
   x.fillStyle = css(color); x.fillRect(0, 0, n, n);
-  for (let i = 0; i < 26000 * fleck; i++) { const v = roll() < 0.4; x.fillStyle = v ? `rgba(255,255,255,${0.1 + roll() * 0.25})` : `rgba(0,0,0,${0.15 + roll() * 0.3})`; const s = 1 + roll() * 2.2; x.fillRect(roll() * n, roll() * n, s, s); }
-  if (tile) { x.fillStyle = 'rgba(0,0,0,0.55)'; for (let k = 0; k <= size / tile; k++) { x.fillRect(k * tile * m, 0, 2, n); x.fillRect(0, k * tile * m, n, 2); } }
+  for (let i = 0; i < 26000 * fleck; i++) { const v = roll() < 0.4; x.fillStyle = v ? `rgba(255,255,255,${0.1 + roll() * 0.25})` : `rgba(0,0,0,${0.15 + roll() * 0.3})`; const s = (1 + roll() * 2.2) * fine; x.fillRect(roll() * n, roll() * n, s, s); }
+  if (tile) { x.fillStyle = 'rgba(0,0,0,0.55)'; for (let k = 0; k <= size / tile; k++) { x.fillRect(k * tile * m, 0, 2 * fine, n); x.fillRect(0, k * tile * m, n, 2 * fine); } }
   if (mat) { // 2.6 by 1.9 m, soft corners, a thin worn edge, and light that falls off a little toward its ends
     const [w, d, r] = [2.6 * m, 1.9 * m, 0.05 * m], [a0, b0] = [n / 2 - w / 2, n / 2 - d / 2]; x.beginPath(); x.roundRect(a0, b0, w, d, r); x.fillStyle = css(mat); x.fill();
     x.save(); x.clip(); const g = x.createRadialGradient(n / 2, n / 2, 0.3 * m, n / 2, n / 2, 1.5 * m); g.addColorStop(0, 'rgba(255,255,255,0.055)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); x.fillStyle = g; x.fillRect(a0, b0, w, d); x.restore();
-    x.lineWidth = 3; x.strokeStyle = 'rgba(190,205,235,0.2)'; x.stroke();
+    x.lineWidth = 3 * fine; x.strokeStyle = 'rgba(190,205,235,0.2)'; x.stroke();
   }
   grain(x, n, n, 6);
   x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(n / 2, n / 2, near * m, n / 2, n / 2, far * m); for (let i = 0; i <= 10; i++) { const u = i / 10; g.addColorStop(u, `rgba(0,0,0,${(1 - u * u * (3 - 2 * u)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, n, n);
@@ -33,9 +37,9 @@ function flooring({ color, mat, fleck, tile, near, far }) {
 }
 const FLOOR = 9, SPOTS = 6;
 /** The floor: its picture, the lamp's shadow on it, and a soft dark patch under whatever stands there. */
-export function makeFloor({ floor, under, shade = 0.62 }, { fine = true } = {}) {
+export function makeFloor({ floor, under, shade = 0.62 }, { fine = true, dots } = {}) {
   const g = new T.Group(), flat = (w, h, mat, y, order) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = order; return m; };
-  const map = flooring(floor); if (!fine) map.anisotropy = 1;
+  const map = flooring(floor, dots); if (!fine) map.anisotropy = 1;
   const ground = flat(FLOOR, FLOOR, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), 0, -3); ground.position.x = 0.2;
   const shadow = flat(4.4, 4.4, new T.ShadowMaterial({ opacity: shade, depthWrite: false }), 0.0005, -2); shadow.receiveShadow = true; g.add(ground, shadow);
   const blob = new T.CanvasTexture(canvas(128, 128, (x) => { const r = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const u = i / 12; r.addColorStop(u, `rgba(0,0,0,${(Math.exp(-u * u * 5) * (1 - u ** 4)).toFixed(3)})`); } x.fillStyle = r; x.fillRect(0, 0, 128, 128); }));

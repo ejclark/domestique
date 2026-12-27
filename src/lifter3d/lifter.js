@@ -5,7 +5,7 @@ import { makeFace } from './face.js';
 import { FOLD, THIGH, effort, seated, shortness } from './effort.js';
 import { smooth } from './maths.js';
 import { grower } from './growth.js';
-import { FLANK, MOST, NAMES, SHEET, makeNow, paintGrain, paintParts, paintRelief, parts } from './muscles.js';
+import { FLANK, MOST, NAMES, PAINT, SHEET, makeNow, parts } from './muscles.js';
 import { makeShoe } from './shoes.js';
 import { outfit as dress } from './outfits.js';
 
@@ -43,8 +43,8 @@ function bender({ info, pos, who, how }) {
   return { mesh, pose };
 }
 const WEAR = { skin: () => paint(COLOR.skin, 0.64), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
-/** The body as one skinned mesh a part, posed by solve()'s answer. outfit: a name in outfits.js or data like it; wear() changes it later. */
-export function makeBody(body, { bend = 'card', band = false, outfit = 'plain' } = {}) {
+/** The body as one skinned mesh a part, posed by solve()'s answer. outfit: a name in outfits.js or data like it; wear() changes it later. pictures: painting.js has them ready; without, they are painted here. */
+export function makeBody(body, { bend = 'card', band = false, outfit = 'plain', pictures = null } = {}) {
   const { info, index, who, how } = body, pos = body.pos.slice(), group = new T.Group(); // his own copy: he can grow (growth.js) while the body stays as it was baked
   const bones = info.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const skeleton = new T.Skeleton(bones, info.bones.map((b) => new T.Matrix4().makeTranslation(-b.head[0], -b.head[1], -b.head[2])));
@@ -59,8 +59,8 @@ export function makeBody(body, { bend = 'card', band = false, outfit = 'plain' }
   // skin, and four numbers for how it is just now (effort.js): its tint, its tension, how far its belly stands out, how gathered.
   const load = { value: 0 }, light = { value: 1 }, tint = { value: new T.Color(TINTS.blood[0]) }, tintWorn = { value: new T.Color(TINTS.blood[1]) }, levelsNow = new Float32Array(NAMES.length * 8), now = { value: null }, relief = { value: null }, soft = { value: null }, ends = { value: null }, side = { value: null }, sideRise = { value: null }, grain = { value: null }, sideGrain = { value: null }, bunch = { value: new T.Vector2() }, bent = { value: new T.Vector2() }, sits = { value: new T.Vector2() }, kneels = { value: new T.Vector2() }, air = { value: 0 };
   const page = typeof document !== 'undefined';
-  const moment = page ? makeNow() : null;
-  if (page) { now.value = picture(moment.data, moment.w, moment.h); const p = paintParts(), r = paintRelief(); soft.value = picture(p.soft, p.w, p.h, true); ends.value = picture(p.ends, p.w, p.h, true); relief.value = picture(r.data, r.w, r.h, true); side.value = picture(p.side, p.w, p.h, true); sideRise.value = picture(r.side, r.w, r.h, true); const g = paintGrain(); grain.value = picture(g.data, g.w, g.h); sideGrain.value = picture(g.side, g.w, g.h); }
+  const drawn = (name) => pictures?.[name] ?? PAINT[name](), moment = page ? makeNow(drawn('plan')) : null;
+  if (page) { now.value = picture(moment.data, moment.w, moment.h); const p = drawn('parts'), r = drawn('relief'); soft.value = picture(p.soft, p.w, p.h, true); ends.value = picture(p.ends, p.w, p.h, true); relief.value = picture(r.data, r.w, r.h, true); side.value = picture(p.side, p.w, p.h, true); sideRise.value = picture(r.side, r.w, r.h, true); const g = drawn('grain'); grain.value = picture(g.data, g.w, g.h); sideGrain.value = picture(g.side, g.w, g.h); }
   const onBody = `
 uniform vec2 bunch; uniform vec2 bent; uniform vec2 sits; uniform vec2 kneels; uniform float air;
 // a breath: air 1 full, -1 let go. The ribs lift and the belly fills with it, and both draw in as he pushes; metres outward
