@@ -1,0 +1,3807 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "s1-0000",
+   "n": 0,
+   "t": 0.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0001",
+   "n": 0,
+   "t": 0.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0002",
+   "n": 0,
+   "t": 0.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0003",
+   "n": 0,
+   "t": 0.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0004",
+   "n": 0,
+   "t": 0.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0005",
+   "n": 0,
+   "t": 0.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0006",
+   "n": 0,
+   "t": 0.39,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0007",
+   "n": 0,
+   "t": 0.43,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0008",
+   "n": 0,
+   "t": 0.48,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0009",
+   "n": 0,
+   "t": 0.52,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0010",
+   "n": 0,
+   "t": 0.56,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0011",
+   "n": 0,
+   "t": 0.6,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0012",
+   "n": 0,
+   "t": 0.64,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0013",
+   "n": 0,
+   "t": 0.68,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0014",
+   "n": 0,
+   "t": 0.73,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0015",
+   "n": 0,
+   "t": 0.77,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0016",
+   "n": 0,
+   "t": 0.81,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0017",
+   "n": 0,
+   "t": 0.85,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0018",
+   "n": 0,
+   "t": 0.89,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0019",
+   "n": 0,
+   "t": 0.93,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0020",
+   "n": 0,
+   "t": 0.98,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0021",
+   "n": 0,
+   "t": 1.02,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0022",
+   "n": 0,
+   "t": 1.06,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0023",
+   "n": 0,
+   "t": 1.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0024",
+   "n": 0,
+   "t": 1.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0025",
+   "n": 0,
+   "t": 1.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0026",
+   "n": 0,
+   "t": 1.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0027",
+   "n": 0,
+   "t": 1.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0028",
+   "n": 0,
+   "t": 1.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0029",
+   "n": 0,
+   "t": 1.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0030",
+   "n": 0,
+   "t": 1.39,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0031",
+   "n": 0,
+   "t": 1.43,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0032",
+   "n": 0,
+   "t": 1.48,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0033",
+   "n": 0,
+   "t": 1.52,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0034",
+   "n": 0,
+   "t": 1.56,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0035",
+   "n": 0,
+   "t": 1.6,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0036",
+   "n": 0,
+   "t": 1.64,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0037",
+   "n": 0,
+   "t": 1.68,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0038",
+   "n": 0,
+   "t": 1.73,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0039",
+   "n": 0,
+   "t": 1.77,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0040",
+   "n": 0,
+   "t": 1.81,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0041",
+   "n": 0,
+   "t": 1.85,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0042",
+   "n": 0,
+   "t": 1.89,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0043",
+   "n": 0,
+   "t": 1.93,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0044",
+   "n": 0,
+   "t": 1.98,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0045",
+   "n": 0,
+   "t": 2.02,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0046",
+   "n": 0,
+   "t": 2.06,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0047",
+   "n": 0,
+   "t": 2.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0048",
+   "n": 0,
+   "t": 2.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0049",
+   "n": 0,
+   "t": 2.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0050",
+   "n": 0,
+   "t": 2.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0051",
+   "n": 0,
+   "t": 2.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0052",
+   "n": 0,
+   "t": 2.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0053",
+   "n": 0,
+   "t": 2.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0054",
+   "n": 0,
+   "t": 2.39,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0055",
+   "n": 0,
+   "t": 2.43,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0056",
+   "n": 0,
+   "t": 2.48,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0057",
+   "n": 0,
+   "t": 2.52,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0058",
+   "n": 0,
+   "t": 2.56,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0059",
+   "n": 0,
+   "t": 2.6,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0060",
+   "n": 0,
+   "t": 2.64,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0061",
+   "n": 0,
+   "t": 2.68,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0062",
+   "n": 0,
+   "t": 2.73,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0063",
+   "n": 0,
+   "t": 2.77,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0064",
+   "n": 0,
+   "t": 2.81,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0065",
+   "n": 0,
+   "t": 2.85,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0066",
+   "n": 0,
+   "t": 2.89,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0067",
+   "n": 0,
+   "t": 2.93,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0068",
+   "n": 0,
+   "t": 2.98,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0069",
+   "n": 0,
+   "t": 3.02,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0070",
+   "n": 0,
+   "t": 3.06,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0071",
+   "n": 0,
+   "t": 3.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0072",
+   "n": 0,
+   "t": 3.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0073",
+   "n": 0,
+   "t": 3.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0074",
+   "n": 0,
+   "t": 3.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0075",
+   "n": 0,
+   "t": 3.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0076",
+   "n": 0,
+   "t": 3.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0077",
+   "n": 0,
+   "t": 3.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0078",
+   "n": 0,
+   "t": 3.39,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0079",
+   "n": 0,
+   "t": 3.43,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0080",
+   "n": 0,
+   "t": 3.48,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0081",
+   "n": 0,
+   "t": 3.52,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0082",
+   "n": 0,
+   "t": 3.56,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0083",
+   "n": 1,
+   "t": 3.6,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0084",
+   "n": 1,
+   "t": 3.64,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0085",
+   "n": 1,
+   "t": 3.68,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0086",
+   "n": 1,
+   "t": 3.73,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0087",
+   "n": 1,
+   "t": 3.77,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0088",
+   "n": 1,
+   "t": 3.81,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0089",
+   "n": 1,
+   "t": 3.85,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0090",
+   "n": 1,
+   "t": 3.89,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0091",
+   "n": 1,
+   "t": 3.93,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0092",
+   "n": 1,
+   "t": 3.98,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0093",
+   "n": 1,
+   "t": 4.02,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0094",
+   "n": 1,
+   "t": 4.06,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0095",
+   "n": 1,
+   "t": 4.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0096",
+   "n": 1,
+   "t": 4.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0097",
+   "n": 1,
+   "t": 4.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0098",
+   "n": 1,
+   "t": 4.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0099",
+   "n": 1,
+   "t": 4.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0100",
+   "n": 1,
+   "t": 4.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0101",
+   "n": 1,
+   "t": 4.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0102",
+   "n": 1,
+   "t": 4.39,
+   "cue": "By your upper chest",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s1-0103",
+   "n": 1,
+   "t": 4.43,
+   "cue": "By your upper chest",
+   "lit": 0.26,
+   "say": ""
+  },
+  {
+   "name": "s1-0104",
+   "n": 1,
+   "t": 4.48,
+   "cue": "By your upper chest",
+   "lit": 0.5,
+   "say": ""
+  },
+  {
+   "name": "s1-0105",
+   "n": 1,
+   "t": 4.52,
+   "cue": "By your upper chest",
+   "lit": 0.74,
+   "say": ""
+  },
+  {
+   "name": "s1-0106",
+   "n": 1,
+   "t": 4.56,
+   "cue": "By your upper chest",
+   "lit": 0.93,
+   "say": ""
+  },
+  {
+   "name": "s1-0107",
+   "n": 1,
+   "t": 4.6,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0108",
+   "n": 1,
+   "t": 4.64,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0109",
+   "n": 1,
+   "t": 4.68,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0110",
+   "n": 1,
+   "t": 4.73,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0111",
+   "n": 1,
+   "t": 4.77,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0112",
+   "n": 1,
+   "t": 4.81,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0113",
+   "n": 1,
+   "t": 4.85,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0114",
+   "n": 1,
+   "t": 4.89,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0115",
+   "n": 1,
+   "t": 4.93,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0116",
+   "n": 1,
+   "t": 4.98,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0117",
+   "n": 1,
+   "t": 5.02,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0118",
+   "n": 1,
+   "t": 5.06,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0119",
+   "n": 1,
+   "t": 5.1,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0120",
+   "n": 1,
+   "t": 5.14,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0121",
+   "n": 1,
+   "t": 5.18,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0122",
+   "n": 1,
+   "t": 5.23,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0123",
+   "n": 1,
+   "t": 5.27,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0124",
+   "n": 1,
+   "t": 5.31,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0125",
+   "n": 1,
+   "t": 5.35,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0126",
+   "n": 1,
+   "t": 5.39,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0127",
+   "n": 1,
+   "t": 5.43,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0128",
+   "n": 1,
+   "t": 5.48,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0129",
+   "n": 1,
+   "t": 5.52,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0130",
+   "n": 1,
+   "t": 5.56,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0131",
+   "n": 1,
+   "t": 5.6,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0132",
+   "n": 1,
+   "t": 5.64,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0133",
+   "n": 1,
+   "t": 5.68,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0134",
+   "n": 1,
+   "t": 5.73,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0135",
+   "n": 1,
+   "t": 5.77,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0136",
+   "n": 1,
+   "t": 5.81,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0137",
+   "n": 1,
+   "t": 5.85,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0138",
+   "n": 1,
+   "t": 5.89,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0139",
+   "n": 1,
+   "t": 5.93,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0140",
+   "n": 1,
+   "t": 5.98,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0141",
+   "n": 1,
+   "t": 6.02,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0142",
+   "n": 1,
+   "t": 6.06,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0143",
+   "n": 1,
+   "t": 6.1,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0144",
+   "n": 1,
+   "t": 6.14,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0145",
+   "n": 1,
+   "t": 6.18,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0146",
+   "n": 1,
+   "t": 6.23,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0147",
+   "n": 1,
+   "t": 6.27,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0148",
+   "n": 1,
+   "t": 6.31,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0149",
+   "n": 1,
+   "t": 6.35,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0150",
+   "n": 1,
+   "t": 6.39,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0151",
+   "n": 1,
+   "t": 6.43,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0152",
+   "n": 1,
+   "t": 6.48,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0153",
+   "n": 1,
+   "t": 6.52,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0154",
+   "n": 1,
+   "t": 6.56,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0155",
+   "n": 1,
+   "t": 6.6,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0156",
+   "n": 1,
+   "t": 6.64,
+   "cue": "By your upper chest",
+   "lit": 0.98,
+   "say": ""
+  },
+  {
+   "name": "s1-0157",
+   "n": 1,
+   "t": 6.68,
+   "cue": "By your upper chest",
+   "lit": 0.93,
+   "say": ""
+  },
+  {
+   "name": "s1-0158",
+   "n": 1,
+   "t": 6.73,
+   "cue": "By your upper chest",
+   "lit": 0.84,
+   "say": ""
+  },
+  {
+   "name": "s1-0159",
+   "n": 1,
+   "t": 6.77,
+   "cue": "By your upper chest",
+   "lit": 0.74,
+   "say": ""
+  },
+  {
+   "name": "s1-0160",
+   "n": 1,
+   "t": 6.81,
+   "cue": "By your upper chest",
+   "lit": 0.62,
+   "say": ""
+  },
+  {
+   "name": "s1-0161",
+   "n": 1,
+   "t": 6.85,
+   "cue": "By your upper chest",
+   "lit": 0.5,
+   "say": ""
+  },
+  {
+   "name": "s1-0162",
+   "n": 1,
+   "t": 6.89,
+   "cue": "By your upper chest",
+   "lit": 0.38,
+   "say": ""
+  },
+  {
+   "name": "s1-0163",
+   "n": 1,
+   "t": 6.93,
+   "cue": "By your upper chest",
+   "lit": 0.26,
+   "say": ""
+  },
+  {
+   "name": "s1-0164",
+   "n": 1,
+   "t": 6.98,
+   "cue": "By your upper chest",
+   "lit": 0.16,
+   "say": ""
+  },
+  {
+   "name": "s1-0165",
+   "n": 1,
+   "t": 7.02,
+   "cue": "By your upper chest",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s1-0166",
+   "n": 1,
+   "t": 7.06,
+   "cue": "By your upper chest",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s1-0167",
+   "n": 1,
+   "t": 7.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0168",
+   "n": 1,
+   "t": 7.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0169",
+   "n": 1,
+   "t": 7.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0170",
+   "n": 1,
+   "t": 7.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0171",
+   "n": 1,
+   "t": 7.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0172",
+   "n": 1,
+   "t": 7.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0173",
+   "n": 1,
+   "t": 7.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0174",
+   "n": 1,
+   "t": 7.39,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0175",
+   "n": 1,
+   "t": 7.43,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0176",
+   "n": 1,
+   "t": 7.48,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0177",
+   "n": 1,
+   "t": 7.52,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0178",
+   "n": 1,
+   "t": 7.56,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0179",
+   "n": 2,
+   "t": 7.6,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0180",
+   "n": 2,
+   "t": 7.64,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0181",
+   "n": 2,
+   "t": 7.68,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0182",
+   "n": 2,
+   "t": 7.73,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0183",
+   "n": 2,
+   "t": 7.77,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0184",
+   "n": 2,
+   "t": 7.81,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0185",
+   "n": 2,
+   "t": 7.85,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0186",
+   "n": 2,
+   "t": 7.89,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0187",
+   "n": 2,
+   "t": 7.93,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0188",
+   "n": 2,
+   "t": 7.98,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0189",
+   "n": 2,
+   "t": 8.02,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0190",
+   "n": 2,
+   "t": 8.06,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0191",
+   "n": 2,
+   "t": 8.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0192",
+   "n": 2,
+   "t": 8.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0193",
+   "n": 2,
+   "t": 8.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0194",
+   "n": 2,
+   "t": 8.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0195",
+   "n": 2,
+   "t": 8.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0196",
+   "n": 2,
+   "t": 8.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0197",
+   "n": 2,
+   "t": 8.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0198",
+   "n": 2,
+   "t": 8.39,
+   "cue": "By your upper chest",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s1-0199",
+   "n": 2,
+   "t": 8.43,
+   "cue": "By your upper chest",
+   "lit": 0.26,
+   "say": ""
+  },
+  {
+   "name": "s1-0200",
+   "n": 2,
+   "t": 8.48,
+   "cue": "By your upper chest",
+   "lit": 0.5,
+   "say": ""
+  },
+  {
+   "name": "s1-0201",
+   "n": 2,
+   "t": 8.52,
+   "cue": "By your upper chest",
+   "lit": 0.74,
+   "say": ""
+  },
+  {
+   "name": "s1-0202",
+   "n": 2,
+   "t": 8.56,
+   "cue": "By your upper chest",
+   "lit": 0.93,
+   "say": ""
+  },
+  {
+   "name": "s1-0203",
+   "n": 2,
+   "t": 8.6,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0204",
+   "n": 2,
+   "t": 8.64,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0205",
+   "n": 2,
+   "t": 8.68,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0206",
+   "n": 2,
+   "t": 8.73,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0207",
+   "n": 2,
+   "t": 8.77,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0208",
+   "n": 2,
+   "t": 8.81,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0209",
+   "n": 2,
+   "t": 8.85,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0210",
+   "n": 2,
+   "t": 8.89,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0211",
+   "n": 2,
+   "t": 8.93,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0212",
+   "n": 2,
+   "t": 8.98,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0213",
+   "n": 2,
+   "t": 9.02,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0214",
+   "n": 2,
+   "t": 9.06,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0215",
+   "n": 2,
+   "t": 9.1,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0216",
+   "n": 2,
+   "t": 9.14,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0217",
+   "n": 2,
+   "t": 9.18,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0218",
+   "n": 2,
+   "t": 9.23,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0219",
+   "n": 2,
+   "t": 9.27,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0220",
+   "n": 2,
+   "t": 9.31,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0221",
+   "n": 2,
+   "t": 9.35,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0222",
+   "n": 2,
+   "t": 9.39,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0223",
+   "n": 2,
+   "t": 9.43,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0224",
+   "n": 2,
+   "t": 9.48,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0225",
+   "n": 2,
+   "t": 9.52,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0226",
+   "n": 2,
+   "t": 9.56,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0227",
+   "n": 2,
+   "t": 9.6,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0228",
+   "n": 2,
+   "t": 9.64,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0229",
+   "n": 2,
+   "t": 9.68,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0230",
+   "n": 2,
+   "t": 9.73,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0231",
+   "n": 2,
+   "t": 9.77,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0232",
+   "n": 2,
+   "t": 9.81,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0233",
+   "n": 2,
+   "t": 9.85,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0234",
+   "n": 2,
+   "t": 9.89,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0235",
+   "n": 2,
+   "t": 9.93,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0236",
+   "n": 2,
+   "t": 9.98,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0237",
+   "n": 2,
+   "t": 10.02,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0238",
+   "n": 2,
+   "t": 10.06,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0239",
+   "n": 2,
+   "t": 10.1,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0240",
+   "n": 2,
+   "t": 10.14,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0241",
+   "n": 2,
+   "t": 10.18,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0242",
+   "n": 2,
+   "t": 10.23,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0243",
+   "n": 2,
+   "t": 10.27,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0244",
+   "n": 2,
+   "t": 10.31,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0245",
+   "n": 2,
+   "t": 10.35,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0246",
+   "n": 2,
+   "t": 10.39,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0247",
+   "n": 2,
+   "t": 10.43,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0248",
+   "n": 2,
+   "t": 10.48,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0249",
+   "n": 2,
+   "t": 10.52,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0250",
+   "n": 2,
+   "t": 10.56,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0251",
+   "n": 2,
+   "t": 10.6,
+   "cue": "By your upper chest",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s1-0252",
+   "n": 2,
+   "t": 10.64,
+   "cue": "By your upper chest",
+   "lit": 0.98,
+   "say": ""
+  },
+  {
+   "name": "s1-0253",
+   "n": 2,
+   "t": 10.68,
+   "cue": "By your upper chest",
+   "lit": 0.93,
+   "say": ""
+  },
+  {
+   "name": "s1-0254",
+   "n": 2,
+   "t": 10.73,
+   "cue": "By your upper chest",
+   "lit": 0.84,
+   "say": ""
+  },
+  {
+   "name": "s1-0255",
+   "n": 2,
+   "t": 10.77,
+   "cue": "By your upper chest",
+   "lit": 0.74,
+   "say": ""
+  },
+  {
+   "name": "s1-0256",
+   "n": 2,
+   "t": 10.81,
+   "cue": "By your upper chest",
+   "lit": 0.62,
+   "say": ""
+  },
+  {
+   "name": "s1-0257",
+   "n": 2,
+   "t": 10.85,
+   "cue": "By your upper chest",
+   "lit": 0.5,
+   "say": ""
+  },
+  {
+   "name": "s1-0258",
+   "n": 2,
+   "t": 10.89,
+   "cue": "By your upper chest",
+   "lit": 0.38,
+   "say": ""
+  },
+  {
+   "name": "s1-0259",
+   "n": 2,
+   "t": 10.93,
+   "cue": "By your upper chest",
+   "lit": 0.26,
+   "say": ""
+  },
+  {
+   "name": "s1-0260",
+   "n": 2,
+   "t": 10.98,
+   "cue": "By your upper chest",
+   "lit": 0.16,
+   "say": ""
+  },
+  {
+   "name": "s1-0261",
+   "n": 2,
+   "t": 11.02,
+   "cue": "By your upper chest",
+   "lit": 0.07,
+   "say": ""
+  },
+  {
+   "name": "s1-0262",
+   "n": 2,
+   "t": 11.06,
+   "cue": "By your upper chest",
+   "lit": 0.02,
+   "say": ""
+  },
+  {
+   "name": "s1-0263",
+   "n": 2,
+   "t": 11.1,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0264",
+   "n": 2,
+   "t": 11.14,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0265",
+   "n": 2,
+   "t": 11.18,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0266",
+   "n": 2,
+   "t": 11.23,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0267",
+   "n": 2,
+   "t": 11.27,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0268",
+   "n": 2,
+   "t": 11.31,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0269",
+   "n": 2,
+   "t": 11.35,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0270",
+   "n": 2,
+   "t": 11.39,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0271",
+   "n": 2,
+   "t": 11.43,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0272",
+   "n": 2,
+   "t": 11.48,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0273",
+   "n": 2,
+   "t": 11.52,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0274",
+   "n": 2,
+   "t": 11.56,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0275",
+   "n": 3,
+   "t": 11.6,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0276",
+   "n": 3,
+   "t": 11.64,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0277",
+   "n": 3,
+   "t": 11.68,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0278",
+   "n": 3,
+   "t": 11.73,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0279",
+   "n": 3,
+   "t": 11.77,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0280",
+   "n": 3,
+   "t": 11.81,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0281",
+   "n": 3,
+   "t": 11.85,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0282",
+   "n": 3,
+   "t": 11.89,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0283",
+   "n": 3,
+   "t": 11.93,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s1-0284",
+   "n": 3,
+   "t": 11.98,
+   "cue": "By your upper chest",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0000",
+   "n": 1,
+   "t": 4.04,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0001",
+   "n": 1,
+   "t": 4.08,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0002",
+   "n": 1,
+   "t": 4.13,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0003",
+   "n": 1,
+   "t": 4.17,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0004",
+   "n": 1,
+   "t": 4.21,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0005",
+   "n": 1,
+   "t": 4.25,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0006",
+   "n": 1,
+   "t": 4.29,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0007",
+   "n": 1,
+   "t": 4.33,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0008",
+   "n": 1,
+   "t": 4.38,
+   "cue": "Wrist over elbow",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s2-0009",
+   "n": 1,
+   "t": 4.42,
+   "cue": "Wrist over elbow",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s2-0010",
+   "n": 1,
+   "t": 4.46,
+   "cue": "Wrist over elbow",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s2-0011",
+   "n": 1,
+   "t": 4.5,
+   "cue": "Wrist over elbow",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s2-0012",
+   "n": 1,
+   "t": 4.54,
+   "cue": "Wrist over elbow",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s2-0013",
+   "n": 1,
+   "t": 4.58,
+   "cue": "Wrist over elbow",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s2-0014",
+   "n": 1,
+   "t": 4.63,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0015",
+   "n": 1,
+   "t": 4.67,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0016",
+   "n": 1,
+   "t": 4.71,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0017",
+   "n": 1,
+   "t": 4.75,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0018",
+   "n": 1,
+   "t": 4.79,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0019",
+   "n": 1,
+   "t": 4.83,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0020",
+   "n": 1,
+   "t": 4.88,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0021",
+   "n": 1,
+   "t": 4.92,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0022",
+   "n": 1,
+   "t": 4.96,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0023",
+   "n": 1,
+   "t": 5,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0024",
+   "n": 1,
+   "t": 5.04,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0025",
+   "n": 1,
+   "t": 5.08,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0026",
+   "n": 1,
+   "t": 5.13,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0027",
+   "n": 1,
+   "t": 5.17,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0028",
+   "n": 1,
+   "t": 5.21,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0029",
+   "n": 1,
+   "t": 5.25,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0030",
+   "n": 1,
+   "t": 5.29,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0031",
+   "n": 1,
+   "t": 5.33,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0032",
+   "n": 1,
+   "t": 5.38,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0033",
+   "n": 1,
+   "t": 5.42,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0034",
+   "n": 1,
+   "t": 5.46,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0035",
+   "n": 1,
+   "t": 5.5,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0036",
+   "n": 1,
+   "t": 5.54,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0037",
+   "n": 1,
+   "t": 5.58,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0038",
+   "n": 1,
+   "t": 5.63,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0039",
+   "n": 1,
+   "t": 5.67,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0040",
+   "n": 1,
+   "t": 5.71,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0041",
+   "n": 1,
+   "t": 5.75,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0042",
+   "n": 1,
+   "t": 5.79,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0043",
+   "n": 1,
+   "t": 5.83,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0044",
+   "n": 1,
+   "t": 5.88,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0045",
+   "n": 1,
+   "t": 5.92,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0046",
+   "n": 1,
+   "t": 5.96,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0047",
+   "n": 1,
+   "t": 6,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0048",
+   "n": 1,
+   "t": 6.04,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0049",
+   "n": 1,
+   "t": 6.08,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0050",
+   "n": 1,
+   "t": 6.13,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0051",
+   "n": 1,
+   "t": 6.17,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0052",
+   "n": 1,
+   "t": 6.21,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0053",
+   "n": 1,
+   "t": 6.25,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0054",
+   "n": 1,
+   "t": 6.29,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0055",
+   "n": 1,
+   "t": 6.33,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0056",
+   "n": 1,
+   "t": 6.38,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0057",
+   "n": 1,
+   "t": 6.42,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0058",
+   "n": 1,
+   "t": 6.46,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0059",
+   "n": 1,
+   "t": 6.5,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0060",
+   "n": 1,
+   "t": 6.54,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0061",
+   "n": 1,
+   "t": 6.58,
+   "cue": "Wrist over elbow",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s2-0062",
+   "n": 1,
+   "t": 6.63,
+   "cue": "Wrist over elbow",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s2-0063",
+   "n": 1,
+   "t": 6.67,
+   "cue": "Wrist over elbow",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s2-0064",
+   "n": 1,
+   "t": 6.71,
+   "cue": "Wrist over elbow",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s2-0065",
+   "n": 1,
+   "t": 6.75,
+   "cue": "Wrist over elbow",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s2-0066",
+   "n": 1,
+   "t": 6.79,
+   "cue": "Wrist over elbow",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s2-0067",
+   "n": 1,
+   "t": 6.83,
+   "cue": "Wrist over elbow",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s2-0068",
+   "n": 1,
+   "t": 6.88,
+   "cue": "Wrist over elbow",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s2-0069",
+   "n": 1,
+   "t": 6.92,
+   "cue": "Wrist over elbow",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s2-0070",
+   "n": 1,
+   "t": 6.96,
+   "cue": "Wrist over elbow",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s2-0071",
+   "n": 1,
+   "t": 7,
+   "cue": "Wrist over elbow",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s2-0072",
+   "n": 1,
+   "t": 7.04,
+   "cue": "Wrist over elbow",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s2-0073",
+   "n": 1,
+   "t": 7.08,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0074",
+   "n": 1,
+   "t": 7.13,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0075",
+   "n": 1,
+   "t": 7.17,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0076",
+   "n": 1,
+   "t": 7.21,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0077",
+   "n": 1,
+   "t": 7.25,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0078",
+   "n": 1,
+   "t": 7.29,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0079",
+   "n": 1,
+   "t": 7.33,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0080",
+   "n": 1,
+   "t": 7.38,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0081",
+   "n": 1,
+   "t": 7.42,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0082",
+   "n": 1,
+   "t": 7.46,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0083",
+   "n": 2,
+   "t": 7.5,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0084",
+   "n": 2,
+   "t": 7.54,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0085",
+   "n": 2,
+   "t": 7.58,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0086",
+   "n": 2,
+   "t": 7.63,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0087",
+   "n": 2,
+   "t": 7.67,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0088",
+   "n": 2,
+   "t": 7.71,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0089",
+   "n": 2,
+   "t": 7.75,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0090",
+   "n": 2,
+   "t": 7.79,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0091",
+   "n": 2,
+   "t": 7.83,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0092",
+   "n": 2,
+   "t": 7.88,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0093",
+   "n": 2,
+   "t": 7.92,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s2-0094",
+   "n": 2,
+   "t": 7.96,
+   "cue": "Wrist over elbow",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0000",
+   "n": 5,
+   "t": 20.04,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0001",
+   "n": 5,
+   "t": 20.08,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0002",
+   "n": 5,
+   "t": 20.13,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0003",
+   "n": 5,
+   "t": 20.17,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0004",
+   "n": 5,
+   "t": 20.21,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0005",
+   "n": 5,
+   "t": 20.25,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0006",
+   "n": 5,
+   "t": 20.29,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0007",
+   "n": 5,
+   "t": 20.33,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0008",
+   "n": 5,
+   "t": 20.38,
+   "cue": "Elbows halfway out",
+   "lit": 0.03,
+   "say": ""
+  },
+  {
+   "name": "s3-0009",
+   "n": 5,
+   "t": 20.42,
+   "cue": "Elbows halfway out",
+   "lit": 0.18,
+   "say": ""
+  },
+  {
+   "name": "s3-0010",
+   "n": 5,
+   "t": 20.46,
+   "cue": "Elbows halfway out",
+   "lit": 0.4,
+   "say": ""
+  },
+  {
+   "name": "s3-0011",
+   "n": 5,
+   "t": 20.5,
+   "cue": "Elbows halfway out",
+   "lit": 0.65,
+   "say": ""
+  },
+  {
+   "name": "s3-0012",
+   "n": 5,
+   "t": 20.54,
+   "cue": "Elbows halfway out",
+   "lit": 0.86,
+   "say": ""
+  },
+  {
+   "name": "s3-0013",
+   "n": 5,
+   "t": 20.58,
+   "cue": "Elbows halfway out",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s3-0014",
+   "n": 5,
+   "t": 20.63,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0015",
+   "n": 5,
+   "t": 20.67,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0016",
+   "n": 5,
+   "t": 20.71,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0017",
+   "n": 5,
+   "t": 20.75,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0018",
+   "n": 5,
+   "t": 20.79,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0019",
+   "n": 5,
+   "t": 20.83,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0020",
+   "n": 5,
+   "t": 20.88,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0021",
+   "n": 5,
+   "t": 20.92,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0022",
+   "n": 5,
+   "t": 20.96,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0023",
+   "n": 5,
+   "t": 21,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0024",
+   "n": 5,
+   "t": 21.04,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0025",
+   "n": 5,
+   "t": 21.08,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0026",
+   "n": 5,
+   "t": 21.13,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0027",
+   "n": 5,
+   "t": 21.17,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0028",
+   "n": 5,
+   "t": 21.21,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0029",
+   "n": 5,
+   "t": 21.25,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0030",
+   "n": 5,
+   "t": 21.29,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0031",
+   "n": 5,
+   "t": 21.33,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0032",
+   "n": 5,
+   "t": 21.38,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0033",
+   "n": 5,
+   "t": 21.42,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0034",
+   "n": 5,
+   "t": 21.46,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0035",
+   "n": 5,
+   "t": 21.5,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0036",
+   "n": 5,
+   "t": 21.54,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0037",
+   "n": 5,
+   "t": 21.58,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0038",
+   "n": 5,
+   "t": 21.63,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0039",
+   "n": 5,
+   "t": 21.67,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0040",
+   "n": 5,
+   "t": 21.71,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0041",
+   "n": 5,
+   "t": 21.75,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0042",
+   "n": 5,
+   "t": 21.79,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0043",
+   "n": 5,
+   "t": 21.83,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0044",
+   "n": 5,
+   "t": 21.88,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0045",
+   "n": 5,
+   "t": 21.92,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0046",
+   "n": 5,
+   "t": 21.96,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0047",
+   "n": 5,
+   "t": 22,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0048",
+   "n": 5,
+   "t": 22.04,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0049",
+   "n": 5,
+   "t": 22.08,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0050",
+   "n": 5,
+   "t": 22.13,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0051",
+   "n": 5,
+   "t": 22.17,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0052",
+   "n": 5,
+   "t": 22.21,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0053",
+   "n": 5,
+   "t": 22.25,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0054",
+   "n": 5,
+   "t": 22.29,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0055",
+   "n": 5,
+   "t": 22.33,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0056",
+   "n": 5,
+   "t": 22.38,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0057",
+   "n": 5,
+   "t": 22.42,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0058",
+   "n": 5,
+   "t": 22.46,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0059",
+   "n": 5,
+   "t": 22.5,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0060",
+   "n": 5,
+   "t": 22.54,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0061",
+   "n": 5,
+   "t": 22.58,
+   "cue": "Elbows halfway out",
+   "lit": 1,
+   "say": ""
+  },
+  {
+   "name": "s3-0062",
+   "n": 5,
+   "t": 22.63,
+   "cue": "Elbows halfway out",
+   "lit": 0.99,
+   "say": ""
+  },
+  {
+   "name": "s3-0063",
+   "n": 5,
+   "t": 22.67,
+   "cue": "Elbows halfway out",
+   "lit": 0.95,
+   "say": ""
+  },
+  {
+   "name": "s3-0064",
+   "n": 5,
+   "t": 22.71,
+   "cue": "Elbows halfway out",
+   "lit": 0.88,
+   "say": ""
+  },
+  {
+   "name": "s3-0065",
+   "n": 5,
+   "t": 22.75,
+   "cue": "Elbows halfway out",
+   "lit": 0.78,
+   "say": ""
+  },
+  {
+   "name": "s3-0066",
+   "n": 5,
+   "t": 22.79,
+   "cue": "Elbows halfway out",
+   "lit": 0.67,
+   "say": ""
+  },
+  {
+   "name": "s3-0067",
+   "n": 5,
+   "t": 22.83,
+   "cue": "Elbows halfway out",
+   "lit": 0.55,
+   "say": ""
+  },
+  {
+   "name": "s3-0068",
+   "n": 5,
+   "t": 22.88,
+   "cue": "Elbows halfway out",
+   "lit": 0.43,
+   "say": ""
+  },
+  {
+   "name": "s3-0069",
+   "n": 5,
+   "t": 22.92,
+   "cue": "Elbows halfway out",
+   "lit": 0.3,
+   "say": ""
+  },
+  {
+   "name": "s3-0070",
+   "n": 5,
+   "t": 22.96,
+   "cue": "Elbows halfway out",
+   "lit": 0.2,
+   "say": ""
+  },
+  {
+   "name": "s3-0071",
+   "n": 5,
+   "t": 23,
+   "cue": "Elbows halfway out",
+   "lit": 0.1,
+   "say": ""
+  },
+  {
+   "name": "s3-0072",
+   "n": 5,
+   "t": 23.04,
+   "cue": "Elbows halfway out",
+   "lit": 0.04,
+   "say": ""
+  },
+  {
+   "name": "s3-0073",
+   "n": 5,
+   "t": 23.08,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0074",
+   "n": 5,
+   "t": 23.13,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0075",
+   "n": 5,
+   "t": 23.17,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0076",
+   "n": 5,
+   "t": 23.21,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0077",
+   "n": 5,
+   "t": 23.25,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0078",
+   "n": 5,
+   "t": 23.29,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0079",
+   "n": 5,
+   "t": 23.33,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0080",
+   "n": 5,
+   "t": 23.38,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0081",
+   "n": 5,
+   "t": 23.42,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0082",
+   "n": 5,
+   "t": 23.46,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0083",
+   "n": 6,
+   "t": 23.5,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0084",
+   "n": 6,
+   "t": 23.54,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0085",
+   "n": 6,
+   "t": 23.58,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0086",
+   "n": 6,
+   "t": 23.63,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0087",
+   "n": 6,
+   "t": 23.67,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0088",
+   "n": 6,
+   "t": 23.71,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0089",
+   "n": 6,
+   "t": 23.75,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0090",
+   "n": 6,
+   "t": 23.79,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0091",
+   "n": 6,
+   "t": 23.83,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0092",
+   "n": 6,
+   "t": 23.88,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0093",
+   "n": 6,
+   "t": 23.92,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  },
+  {
+   "name": "s3-0094",
+   "n": 6,
+   "t": 23.96,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
