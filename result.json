@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,tv",
+  "--walk",
+  "first-touch,first-voice,visits,ended-early,with-history,left-open"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 64
+}
