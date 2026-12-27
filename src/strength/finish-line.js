@@ -7,7 +7,7 @@
  * tape can be wrong by (tape-change); energy and chest are shown and not judged: we hold no source that says how much is a lot.
  */
 import { EXERCISES } from './library.js';
-import { whole } from './visits.js';
+import { whole, wholeRows } from './visits.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
@@ -140,7 +140,7 @@ const trend = (runs) => runs.map((r) => (runs.some((x) => x.weight !== runs[0].w
  * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order @param {number} days
  */
 export function liftsView(rows, days) {
-  const list = rows.filter((r) => !r.discarded && r.log?.length).toSorted((a, b) => a.at - b.at);
+  const list = wholeRows(rows).filter((r) => r.log?.length).toSorted((a, b) => a.at - b.at);
   const lifts = mainLifts(days).map((slot) => {
     const inPlace = (it) => (it.slot ?? it.ex) === slot;
     const runsOf = (is) => list.flatMap((row) => {
@@ -247,7 +247,8 @@ function verdict(workouts, lifts, over, line, any) {
  *   rows: saved workouts with their sets; sessions: the same ones as the start screen has them, for a browser that keeps no rows; keeps: false in one
  */
 export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }) {
-  const all = whole([...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()]);
+  const out = new Set(rows.filter((r) => r.discarded).map((r) => r.at));
+  const all = whole([...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()].filter((s) => !out.has(s.at)));
   line ??= lineFor(all);
   const workouts = workoutsView(all, now, line, days);
   const lifts = liftsView(rows, days);

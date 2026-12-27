@@ -37,8 +37,13 @@ const sameMuscle = (ex, items) => items.some((it) => EXERCISES[it.ex].muscles.so
  * @returns {{at: number, dayId: string|null, name: string, until: number, goes: object[], left: ReturnType<typeof toGo>, back: string[], nextAt: number|null, leads: boolean}|null}
  *   back: the lifts that come back at nextAt; leads: nothing else is planned today, so it is what the start screen opens on
  */
-export function stillOpen(rows, { now, shut = null, letGo = null, next = null }) {
-  const kept = rows.filter((r) => !r.discarded && r.at <= now), last = kept.toSorted((a, b) => b.at - a.at)[0];
+export function stillOpen(rows, o) {
+  const kept = rows.filter((r) => !r.discarded && r.at <= o.now).toSorted((a, b) => b.at - a.at);
+  const planned = kept.find((r) => r.dayId && !DAYS[r.dayId]?.outside);
+  return (planned && openOf(kept, planned, o)) || (kept[0] && kept[0] !== planned ? openOf(kept, kept[0], o) : null); // an extra set in between closes nothing
+}
+/** The same for the workout that `last` is a go of. */
+function openOf(kept, last, { now, shut = null, letGo = null, next = null }) {
   const lifted = kept.filter((r) => r.log?.some((l) => l.kind === 'work') && r.items?.every((it) => EXERCISES[it.ex]));
   if (!lifted.includes(last)) return null; // nothing yet, or a day marked done by hand since: that closes the one before
   const at = rootOf(last), until = at + OPEN_MS;
@@ -52,14 +57,31 @@ export function stillOpen(rows, { now, shut = null, letGo = null, next = null })
   return { at, dayId: last.dayId ?? null, name: goes[0].name ?? DAYS[last.dayId]?.name ?? 'Workout', until, goes, left, back, nextAt: other?.at ?? null, leads: at !== letGo && !(other && other.at <= dayAt(now)) };
 }
 
-/** What is left, as a workout to do. A lift begun in an earlier go keeps the weight that one left it (asIs), and its sets go on counting from there (`before`). */
+/** The weight a lift was last done at, over the goes: a lift made lighter halfway goes on lighter. */
+const lastWeight = (goes, ex) => goes.flatMap((g) => g.log ?? []).findLast((l) => l.kind === 'work' && l.ex === ex)?.weight;
+
+/** What is left, as a workout to do. A lift begun in an earlier go goes on at the weight of its last set (asIs), and its sets go on counting from there (`before`). */
 export function restOf(open) {
   const { straight, brisk, focus } = DAYS[open.dayId] ?? {};
-  const items = open.left.map(({ item, done, left }) => (done ? { ...item, sets: left, asked: item.asked ?? item.sets, asIs: true, before: done } : item));
+  const items = open.left.map(({ item, done, left }) => (done ? { ...item, weight: lastWeight(open.goes, item.ex) ?? item.weight, sets: left, asked: item.asked ?? item.sets, asIs: true, before: done } : item));
   return { id: open.dayId, name: open.name, focus: focus ?? '', ...(straight && { straight }), ...(brisk && { brisk }), items };
 }
 /** "Set 3 of 3", not "Set 1 of 1", for a lift begun in an earlier go. @param {object[]} steps @param {object[]} items */
 export const goOn = (steps, items) => (items.some((it) => it.before) ? steps.map((s) => { const n = s.kind === 'work' ? items.find((it) => it.ex === s.ex)?.before : 0; return n ? { ...s, set: s.set + n, of: s.of + n } : s; }) : steps);
+
+/** Workouts by what they belong to, each with its goes in order; one whose first go isn't there any more is still one. */
+const together = (list) => [...Map.groupBy(list, rootOf).values()].map((goes) => goes.toSorted((a, b) => a.at - b.at));
+
+/**
+ * The same for the rows, sets and all: what "last time" and the progress of a lift read. What isn't counted is out before the goes are put
+ * together, or it would come back inside another.
+ * @param {object[]} rows any order
+ */
+export function wholeRows(rows) {
+  const kept = rows.filter((r) => !r.discarded);
+  if (!kept.some((r) => r.partOf)) return kept;
+  return together(kept).map(([first, ...more]) => (more.length ? { ...first, log: [first, ...more].flatMap((g) => g.log ?? []), items: [first, ...more].flatMap((g) => g.items ?? []).filter((it, i, all) => all.findIndex((x) => x.ex === it.ex) === i) } : first));
+}
 
 const sum = (list, k) => list.reduce((n, s) => n + (s[k] ?? 0), 0);
 /** One lift over several goes. */
@@ -71,10 +93,10 @@ const joined = (all) => ({ ...all[0], done: sum(all, 'done'), ...(all.some((l) =
  */
 export function whole(sessions) {
   if (!sessions.some((s) => s.partOf)) return sessions;
-  return sessions.filter((s) => !s.partOf || !sessions.some((x) => x.at === s.partOf)).map((first) => {
-    const goes = [first, ...sessions.filter((s) => s.partOf === first.at)];
+  return together(sessions).toSorted((a, b) => b[0].at - a[0].at).map((goes) => {
+    const [first] = goes;
     if (goes.length === 1) return first;
-    const lifts = Object.values(Object.groupBy(goes.toSorted((a, b) => a.at - b.at).flatMap((g) => g.lifts ?? []), (l) => l.ex)).map(joined);
+    const lifts = Object.values(Object.groupBy(goes.flatMap((g) => g.lifts ?? []), (l) => l.ex)).map(joined);
     return { ...first, setsDone: sum(goes, 'setsDone'), setsPlanned: Math.max(first.setsPlanned ?? 0, sum(goes, 'setsDone')), reps: sum(goes, 'reps'), minutes: sum(goes, 'minutes'), upCount: sum(goes, 'upCount'), lifts };
   });
 }

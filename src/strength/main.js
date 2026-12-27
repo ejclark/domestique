@@ -80,7 +80,7 @@ import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, b
 import { ringOn, noRing } from './cue-tag.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
-import { OPEN_MS, goOn as goOnSteps, restOf, stillOpen } from './visits.js';
+import { OPEN_MS, goOn as goOnSteps, restOf, stillOpen, wholeRows } from './visits.js';
 import { drawLeft, leftWords, menuOf, restWords, untilWord } from './visits-ui.js';
 import { readBody, shutRest } from './body-log.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
@@ -356,7 +356,7 @@ function wireOpen() {
     tab.take(); // still on in another tab: it is saved once, here
     const session = reopen(open, open.savedAt);
     session.finish(open.savedAt); // it ended when they left it, not now
-    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch };
+    run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, swapped: open.swapped ?? {}, partOf: open.partOf ?? null, wasHurt: Boolean(open.paused || open.calm) };
     $('pick').hidden = true;
     end({ not });
   };
@@ -367,6 +367,7 @@ function wireOpen() {
     askSure(dropWords(open ? openLines(open, Date.now()).sets : 0), { loses: true, onGo: () => {
       tab.take();
       dropOpen(phone);
+      if (open?.partOf && (open.paused || open.calm)) shutRest(phone, open.partOf);
       if (open?.session.startedAt && liftRows) leaveOut(phone, liftRows, open.session.startedAt).catch(() => {}); // finished on a full phone, it has a row by now: deleted is deleted
       drawPick();
     } }); // there is no undo
@@ -841,7 +842,7 @@ function begin(demo, picked = null, open = null, rest = null) {
 /** The saved workouts, with every set, for what there is to beat (last-time.js). Nothing waits for them: until they are read, and where a browser keeps none, nothing is said. */
 function readPast(mine) {
   mine.past = [];
-  if (!mine.demo) tookIn.then(() => liftRows?.all()).then((rows) => { mine.past = (rows ?? []).filter((r) => !mine.partOf || r.at !== mine.partOf && r.partOf !== mine.partOf); }, () => {});
+  if (!mine.demo) tookIn.then(() => liftRows?.all()).then((rows) => { mine.past = wholeRows(rows ?? []).filter((r) => !mine.partOf || r.at !== mine.partOf && r.partOf !== mine.partOf); }, () => {});
 }
 /** The same set, last time, or null. */
 const lastOf = (step) => (run?.past?.length ? lastFor(run.past, step, { dayId: run.dayId, easy: Boolean(run.workout.easy), by: counting() && !step.own ? 'count' : 'own' }) : null);
@@ -1496,7 +1497,7 @@ function wireLiftCtl() {
 
 /** Does what is left stay open if they end it now? Not when something hurt, nor in the made-up workout. */
 const leftKeeps = () => Boolean(run && !run.demo && run.session.startedAt && !hurtToday() && Date.now() < (run.partOf ?? run.session.startedAt) + OPEN_MS);
-const hurtToday = () => Boolean(run.buddy && (buddy.paused() || buddy.view()?.calm));
+const hurtToday = () => Boolean(run.wasHurt || (run.buddy && (buddy.paused() || buddy.view()?.calm))); // wasHurt: before the page closed
 
 /** "End here?", asked by tap or out loud: one screen, and yes or no works both ways. @param {object} v session.view() @param {boolean} [spoken] */
 function askEnd(v, spoken = false) {
@@ -1592,6 +1593,7 @@ function end({ not = false } = {}) {
   const times = { startedAt: session.startedAt ?? Date.now(), endedAt: session.endedAt ?? Date.now(), setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs };
   const sum = summarize(workout, session.log, kit, times);
   if (!demo && run.pace) sum.spent = run.pace.spent();
+  if (hurt && (partOf || sum.setsDone)) shutRest(phone, partOf ?? sum.at);
   let kept = true, saved = null, row = null, ending = null;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
@@ -1602,7 +1604,6 @@ function end({ not = false } = {}) {
     ending = pendingFrom({ session, workout, sum, before, after: store.lifts });
     if (counted && kept) watch.ended(ending);
     row = { ...lift, ...detail };
-    if (hurt) shutRest(phone, partOf ?? sum.at);
     goes = [row, ...goes.filter((r) => r.at !== row.at)];
     saved = keepLift(store, liftRows, row); // also when the value had no room: the rows have room of their own
   }

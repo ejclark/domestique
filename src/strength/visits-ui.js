@@ -16,7 +16,8 @@ const many = (n) => `${n} lift${n === 1 ? '' : 's'}`;
 /** "11:21 PM", "7:05 AM tomorrow": with its half of the day, which a time a day away can't do without. */
 export const untilWord = (until, now) => `${clockLabel(until).replace(/\s/g, ' ')}${dayAt(until) === dayAt(now) ? '' : ' tomorrow'}`;
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-const when = (t, now) => (dayAt(t) === dayAt(now) ? 'today' : longDay(t));
+/** Where a lift for the same muscles comes round again: "back Monday" reads as the muscle. */
+const instead = (t, now) => (dayAt(t) === dayAt(now) ? 'in today’s workout' : `${longDay(t)} instead`);
 
 /** The day over all its goes: what was done of each lift. @param {NonNullable<ReturnType<typeof import('./visits.js').stillOpen>>} open */
 export function daySoFar(goes, kit) {
@@ -29,7 +30,7 @@ export function menuOf(goes, open, kit, now) {
   const left = new Map((open?.left ?? []).map((x) => [x.item.ex, x]));
   return dayMenu(daySoFar(goes, kit)).map((l) => {
     if (left.has(l.id)) { const { left: n, done } = left.get(l.id), word = `${n}${done ? ' more' : ''} set${n === 1 ? '' : 's'}`; return { ...l, did: false, dose: '', load: null, brief: word, said: `${word} left` }; }
-    if (open?.back.includes(l.id)) { const word = `back ${when(open.nextAt, now)}`; return { ...l, did: false, dose: '', load: null, brief: word, said: word }; }
+    if (open?.back.includes(l.id)) { const word = instead(open.nextAt, now); return { ...l, did: false, later: true, dose: '', load: null, brief: word, said: word }; }
     return l;
   });
 }
@@ -41,7 +42,7 @@ export function leftWords(open, { now, minutes, next }) {
     title: `${n} left`,
     sub: `${open.name}. Open until ${untilWord(open.until, now)}.`,
     go: ['Carry on', `About ${minutes} min`],
-    aside: ['Leave the rest', next],
+    aside: ['Not now', next],
     row: [`${many(n)} left in ${open.name} ›`, `Open until ${untilWord(open.until, now)}`],
   };
 }

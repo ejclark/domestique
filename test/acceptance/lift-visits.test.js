@@ -6,11 +6,15 @@ import { didDay, nextDay, resolveDay } from '../../src/strength/program.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { missedDay, planWeek, dayAt } from '../../src/strength/week-plan.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
-import { OPEN_MS, goOn, restOf, stillOpen, whole } from '../../src/strength/visits.js';
+import { OPEN_MS, goOn, restOf, stillOpen, whole, wholeRows } from '../../src/strength/visits.js';
 import { leftWords, menuOf, restWords } from '../../src/strength/visits-ui.js';
 import { endWords } from '../../src/strength/still-ui.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
-import { forTheRoad } from '../../src/home/sync.js';
+import { forTheRoad, pack, sync } from '../../src/home/sync.js';
+import { memoryRows, records } from '../../src/saved.js';
+import { keepLift, takeIn } from '../../src/strength/lift-rows.js';
+import { lastTime } from '../../src/strength/last-time.js';
+import { liftsView, progressView } from '../../src/strength/finish-line.js';
 
 const H = 3600000, MON = new Date(2027, 0, 11).getTime(), at = MON + 7 * H; // a made-up Monday, 7 AM
 const setsOf = (did) => Object.entries(did).flatMap(([ex, n]) => Array.from({ length: n }, (_, k) => ({ kind: 'work', ex, set: k + 1, reps: 10, weight: 20, rir: 2 })));
@@ -40,6 +44,20 @@ test('Q: "And in a third go?" What two goes did is off the list; a lift stopped 
   assert.equal(stillOpen(rows, { now: at + OPEN_MS }), null, 'a later go doesn’t stretch the 24 hours');
 });
 
+test('Q: "It was too heavy, so I went lighter, then had to leave. What do I pick up tonight?" The lighter one', () => {
+  const first = go(at, 'u4a', two);
+  first.log.push(...setsOf({ 'close-press': 2 }).map((l) => ({ ...l, weight: 10 })));
+  const [press, curl] = restOf(stillOpen([first], { now: at + 5 * H })).items;
+  assert.deepEqual([press.ex, press.weight, press.sets], ['close-press', 10, 2]);
+  assert.equal(curl.weight, first.items.find((it) => it.ex === 'hammer-curl').weight, 'one not begun: the day’s own');
+});
+
+test('Q: "I did a set for my stomach in between. Is the rest still there?" It is; only that day marked done, or a new one begun, closes it', () => {
+  const extra = go(at + 3 * H, 'u4a', {}, { dayId: null, name: 'Core', items: [{ ex: 'dead-bug', sets: 1, low: 8, high: 12, reps: 8, weight: 0 }], log: setsOf({ 'dead-bug': 1 }), setsDone: 1 });
+  assert.equal(names(stillOpen([extra, go(at, 'u4a', two)], { now: at + 5 * H })).length, 3);
+  assert.equal(stillOpen([extra], { now: at + 5 * H }), null);
+});
+
 test('Q: "I swapped a lift the second time. Is the first one still asked for?" No: the one that stood in for it counts', () => {
   const swap = go(at + 5 * H, 'u4a', { curl: 4 }, { partOf: at });
   swap.items = [{ ...swap.items.find((it) => it.ex === 'hammer-curl'), ex: 'curl', slot: 'hammer-curl' }];
@@ -51,6 +69,7 @@ test('Q: "Sunday, and Monday has bench. Do I bench today?" No, it comes back Mon
   const open = stillOpen(rows, { now: sunday, next: next('u4a', MON) });
   assert.deepEqual(names(open), ['rdl', 'leg-extension', 'band-pull-apart']);
   assert.deepEqual(open.back, ['db-bench', 'ez-curl', 'lateral-raise']);
+  assert.deepEqual(menuOf(open.goes, open, kit, sunday).filter((l) => l.later).map((l) => l.brief), Array(3).fill('Monday instead'));
   assert.equal(names(stillOpen(rows, { now: sunday, next: next('u4a', MON + 24 * H) })).length, 6, 'not before the day after tomorrow');
   for (const [a, b] of [['u4a', 'l4a'], ['l4a', 'u4b'], ['u4b', 'l4b'], ['l4b', 'u4a']]) assert.deepEqual(stillOpen([go(at, a, { [resolveDay(a, { kit }).items[0].ex]: 1 })], { now: at + H, next: next(b, MON + 24 * H) }).back, []);
 });
@@ -104,6 +123,40 @@ test('Phone, laptop, phone, each with the last copy late: every set of all three
     assert.deepEqual(names(stillOpen(rows, { now: at + 12 * H })), ['hammer-curl', 'lateral-raise']);
     assert.equal(whole(rows)[0].setsDone, 12);
   }
+});
+
+test('One go not counted: the other one still is, and nothing of the one left out comes back through it', () => {
+  const a = go(at, 'u4a', two), b = go(at + 4 * H, 'u4a', { 'close-press': 4, 'hammer-curl': 4 }, { partOf: at, setsPlanned: 11 }), c = go(at + 6 * H, 'u4a', { 'lateral-raise': 3 }, { partOf: at, setsPlanned: 3 });
+  const done = (rows, sessions) => progressView({ rows, sessions, days: 4, body: { tape: [], energy: [], hard: [] }, now: at + 30 * H }).workouts.done;
+  assert.equal(done([a, b], [b, a]), 1);
+  assert.equal(done([a, { ...b, discarded: 9 }], [a]), done([a], [a]), 'its sets are out');
+  assert.equal(done([{ ...a, discarded: 9 }, b], [b]), 1, 'and the go that stays is a workout');
+  assert.equal(whole([c, b]).length, 1, 'two goes left of three are one');
+});
+
+test('Q: "Last week I did this lift in two halves. What do I have to beat?" Every set of it, and it was one time, not two', () => {
+  const W = 7 * 24 * H, half = { 'db-bench': 2 };
+  const rows = [0, 1].flatMap((k) => { const b = go(at + k * W + 4 * H, 'u4a', half, { partOf: at + k * W }); b.log.forEach((l) => { l.set += 2; }); return [go(at + k * W, 'u4a', half), b]; });
+  for (const set of [1, 2, 3, 4]) assert.equal(lastTime(wholeRows(rows), { ex: 'db-bench', set })?.reps, 10);
+  const bench = liftsView(rows, 4).lifts.find((l) => l.slot === 'db-bench');
+  assert.deepEqual([bench.n, bench.state], [2, 'soon'], 'not four, and so not stalled');
+});
+
+test('A device with an older version drops whose go it is: the list gets it from the row, and the row keeps it when a copy comes without', async () => {
+  const a = go(at, 'u4a', two), b = go(at + 4 * H, 'u4a', { 'close-press': 4 }, { partOf: at });
+  const listed = ({ items, log, id, end, ...s }) => s, without = ({ partOf, ...s }) => s;
+  const storage = memoryStorage(), rows = records('lift', { rows: memoryRows() }), store = new StrengthStore(storage, MON);
+  for (const g of [a, b]) await rows.put(g, { changed: g.at });
+  store.edit((d) => { d.sessions = [b, a].map((g) => without(listed(g))); });
+  assert.equal(store.sessions.length, 2);
+  await takeIn(store, rows);
+  assert.equal(new StrengthStore(storage, MON).sessions.length, 1);
+  const late = b.at + 5000, bytes = await pack(without({ ...b, changed: late }));
+  const ask = async (path) => (path.startsWith('/since/') ? { json: async () => (path === '/since/0' ? [{ kind: 'lift', id: String(b.at), changed: late, seq: 1, gone: null }] : []) } : { arrayBuffer: async () => bytes.buffer });
+  await sync({ ask, storage, person: 1, rows: { ride: null, lift: rows }, busy: () => false, came: () => {} });
+  const row = await rows.get(b.at);
+  assert.deepEqual([row.changed, row.partOf], [late, at]);
+  assert.ok(await keepLift(store, rows, { ...listed(a), items: a.items, log: a.log }));
 });
 
 test('Q: "What does it say?" How many are left and until when, the lifts bright or faded, and nothing about what I didn’t do', () => {

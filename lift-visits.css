@@ -7,8 +7,10 @@ body.st-lift:has(#pick:not([hidden]) > #left-over:not([hidden])) > :is(p[data-bu
 .st-visit-say h1 { margin: 6px 0 4px; color: var(--strong); font: 700 clamp(44px, 13vw, 64px)/1 var(--font-num); letter-spacing: -0.04em; }
 .st-visit-say p { margin: 0; color: var(--text); font: 600 18px/1.35 var(--font-text); text-wrap: balance; }
 .st-visit > .st-recap { margin: 0; }
-/* What is still to do is not something skipped: its name stays readable */
-.st-lift .st-visit .st-recap [data-did="false"] :is(.st-tile-name, .st-note) { color: var(--text); }
+/* What is still to do is not something skipped: its name is bright and its picture a step up. What comes with another workout stays back */
+.st-lift .st-visit .st-recap [data-did="false"]:not([data-later]) .st-tile-name { color: var(--strong); }
+.st-lift .st-visit .st-recap [data-did="false"]:not([data-later]) .st-note { color: var(--text); }
+.st-visit .st-recap [data-did="false"]:not([data-later]) .st-tile-pic > * { opacity: 0.85; }
 .st-lift .st-visit > .st-ways > button { grid-column: 1 / -1; }
 .st-lift .st-visit > .st-ways > button:not(.st-primary) { min-height: 58px; }
 

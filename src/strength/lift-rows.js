@@ -23,6 +23,7 @@ export function liftDetail(workout, lifts, session, before = null) {
  */
 async function follow(store, rows, lift, row) {
   const when = lift.changed ?? lift.at;
+  if (row?.partOf && !lift.partOf) store.edit((d) => { const s = d.sessions.find((x) => x.at === lift.at); if (s) s.partOf = row.partOf; }); // a version from before the goes (visits.js) made this list
   if (!row) await rows.put({ ...lift, id: lift.at }, { changed: when });
   else if (adds(lift, row) && when >= changedAt(row)) {
     const changed = when > changedAt(row) ? when : changeTime(when);
