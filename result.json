@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "one frame for a whole workout"
+ ],
+ "code": 0,
+ "seconds": 32
+}
