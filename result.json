@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "lift",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "seconds": 90
+}
