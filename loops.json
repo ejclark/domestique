@@ -1,0 +1,49 @@
+{
+ "of eight only the lead plays": "plays still still still still still still still",
+ "the one under the mouse takes over": true,
+ "the first finishes its round": "ends still still still still plays ends still",
+ "and then stands at its first picture": true,
+ "less motion: still, and no film fetched": true,
+ "less motion: a tap plays it": true,
+ "longest wait where the round closes, ms": [
+  33.4,
+  66.6,
+  66.8
+ ],
+ "between two pictures elsewhere, ms: middle, longest": [
+  16.7,
+  49.9
+ ],
+ "film, slow phone": {
+  "sec": 3.8,
+  "kB": 642
+ },
+ "still picture, slow phone": {
+  "sec": 0.9,
+  "kB": 50
+ },
+ "live 3D, slow phone": {
+  "sec": 15.1,
+  "kB": 1852
+ },
+ "1 playing at once: pictures a second": [
+  45
+ ],
+ "4 playing at once: pictures a second": [
+  42,
+  42,
+  43,
+  42
+ ],
+ "8 playing at once: pictures a second": [
+  28,
+  28,
+  28,
+  28,
+  28,
+  28,
+  28,
+  28
+ ],
+ "wrong": []
+}
