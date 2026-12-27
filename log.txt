@@ -1,0 +1,17 @@
+ok    flat: 13 sets, 13 saved; 3D on screen 0 s, flat 1579 s; no stop (66 s)
+ok    all of it in 3D: 13 sets, 13 saved; 3D on screen 1579 s, flat 0 s; no stop (242 s)
+ok    mid-set: 13 sets, 13 saved; 3D on screen 10 s, flat 1568 s; the graphics card let go (76 s)
+ok    mid-rest: 13 sets, 13 saved; 3D on screen 50 s, flat 1528 s; the graphics driver broke (68 s)
+ok    at load, file missing: 13 sets, 13 saved; 3D on screen 0 s, flat 1579 s; no such file (57 s)
+ok    at load, never answers: 13 sets, 13 saved; 3D on screen 0 s, flat 1195 s; no stop (56 s)
+ok    no 3D in this browser: 13 sets, 13 saved; 3D on screen 0 s, flat 1579 s; THREE.WebGLRenderer: Error creating WebGL context. (61 s)
+ok    no graphics card: 13 sets, 13 saved; 3D on screen 0 s, flat 1579 s; 3D would be drawn by the processor (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0) (58 s)
+ok    too slow: 13 sets, 13 saved; 3D on screen 6 s, flat 1573 s; 8 pictures a second (57 s)
+(node:2522) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: Context Lost.
+page: THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
