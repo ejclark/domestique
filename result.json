@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/palette/draw.mjs",
+  "--only",
+  "stills",
+  "--ids",
+  "all",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 468
+}
