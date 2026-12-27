@@ -32,9 +32,9 @@ test('the first screen is today: what it is and Start, every lift, then the rows
 
 test('the program screen: Day A today, Start, all eight lifts, rules and weekly sets; settings one tap away', () => {
   assert.equal(globalThis.document.documentElement.dataset.ready, 'strength');
-  assert.match(text('today-title'), /^Today, \w+day · Day A · about 51 min$/);
+  assert.match(text('today-title'), /^Today, \w+day · Day A · about 49 min$/);
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets');
-  assert.match(text('done-by'), /^About 51 min\. Start now, done by \d+:\d\d\.$/);
+  assert.match(text('done-by'), /^About 49 min\. Start now, done by \d+:\d\d\.$/);
   assert.match(text('plan-how'), /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses/);
   assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1ASplit squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand3 × 10each side/);
   assert.equal(text('start'), 'Start Day A');
@@ -61,7 +61,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
 test('This week and Plan settings open alone on the page; Close comes back, and a day picked is behind Start', () => {
   $('settings-row').click();
   assert.deepEqual(['settings-panel', 'pick'].map((id) => $(id).hidden), [false, true]);
-  assert.match(text('settings-next'), /^Day A, today, about 51 min, 22 sets$/);
+  assert.match(text('settings-next'), /^Day A, today, about 49 min, 22 sets$/);
   $('settings-close').click();
   assert.deepEqual(['settings-panel', 'pick'].map((id) => $(id).hidden), [true, false]);
   $('week-row').click();
@@ -242,7 +242,7 @@ test('a real workout: Done starts the rest, one tap logs reps in reserve, weight
   advance(750);
   assert.equal($('stage').hidden, false, 'the lift he rests for, moving');
   assert.equal($('ask').hidden, true, 'no check-in after a warm-up');
-  assert.equal(text('next'), 'Same lift: Split squat, Warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut the 5s down. Dial both dumbbells to 7.5 lb.');
+  assert.equal(text('next'), 'Same lift: Split squat, Warm-up 2 of 2: 5 reps each side × 7.5 lb each handPut both back in their cradles. Dial both dumbbells to 7.5 lb.');
   $('skip').click();
   advance(750);
   $('done').click(); // warm-up 2

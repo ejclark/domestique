@@ -9,6 +9,9 @@
 
 /* The count */
 #live[data-screen="set"] > .st-label { grid-area: word; align-self: center; color: var(--muted); font: 600 16px/1.2 var(--font-text); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+/* The lift's name, small and quiet over its reps: the reps lead, and it is there when it is looked for (Eric, Dec 27) */
+#live[data-screen="set"] > .st-label[data-lift]:not([data-lift=""])::before { content: attr(data-lift) ' · '; color: var(--text); }
+.st-set-togo { display: none; }
 #live:is([data-screen="set"], [data-into="true"]) > .st-target { grid-area: num; align-self: start; justify-self: start; display: block; border: 0; white-space: nowrap; }
 #live:is([data-screen="set"], [data-into="true"]) > .st-target > .st-cell { padding: 0; }
 .st-lift #live:is([data-screen="set"], [data-into="true"]) > .st-target .st-n { font: 700 var(--num)/0.92 var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }

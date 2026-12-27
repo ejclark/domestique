@@ -25,16 +25,16 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Numbers and sources
 - Quote what a source says a number means, in its scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
 - A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
-- A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Know why a source leads; settle the key first [68, 89]
+- A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
+- Know why a source leads; key first [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes, his screen, window, server, day; cold, done wrong [4, 10, 159, 162, 170, 189, 199]
+- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203]
 - Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
+- Mutate after logic edits; survivors first; no timeout wrapper; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
 - Marks answer in words (what, how much, when), found, still; know a line's job, then cut; live instruction first, one view; Pause, names stay; daily use [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202]
@@ -45,7 +45,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
-- A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
+- A longer line fits its time or moves to screen ; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
@@ -53,7 +53,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; git status after mutate or stash; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -861,3 +861,9 @@ Leaving a lift out put its weights back to the last workout's, and a weight set 
 
 ## 202. The page's biggest words lost their last letter (Dec 27, on a picture, before it shipped)
 "Lifting about 18% more" was drawn at one size wherever he stood, so on one day in four it ran off the edge or over his head; two checks looked at the finish on days 1, 24 and 60, and only at where the button was. Rule: words drawn into a picture get the room they have, by letters counted and measured, and a browser reads every word on the page for cut edges over the whole run of days, one, two and three digits.
+
+## 203. The arm change was given the time it takes to get in from nothing (Dec 27, his first lift in the whole app)
+Between the right arm and the left the count waited 20 seconds, our own number for putting it down, walking round and kneeling. He changes hands in a second or two, so a set was cut in two and the pace went. A test held the 20 as a floor, so no check could find it too long. Rule: a wait we made up has a ceiling as well as a floor, says whose number it is, and is measured in the first real workout.
+
+## 204. The gear the app assumed was never read back to him (Dec 27, his first lift)
+The kit had fixed pairs of 3, 5 and 8 lb; his are 8 and 15. He found out holding the wrong ones, mid workout. Rule: gear a plan leans on is shown to its owner, piece by piece, before the first workout that needs it.

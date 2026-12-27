@@ -1,10 +1,11 @@
 /**
- * After the workout (strength.html #summary, lift-finish.css): what they did, big, with the parts of the body it went to lit;
- * then each lift on one line, what was done and a mark for what next time brings (summary.js nextMark). The whole sentences stay in the
+ * After the workout (strength.html #summary, lift-finish.css): every lift of the day in pictures (finish/recap.js); folded under
+ * it what they did, big, with the parts of the body it went to lit, then each lift on one line, what was done and a mark for what next time brings (summary.js nextMark). The whole sentences stay in the
  * page for a screen reader.
  */
 import { workedSvg } from './body-map.js';
 import { loadSvg } from './load-ui.js';
+import { drawRecap } from './finish/recap.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, className, ...kids) => {
@@ -41,6 +42,7 @@ export function drawSummary(vm, kit) {
   $('sum-title').textContent = vm.title;
   $('sum-still').textContent = vm.still;
   $('sum-facts').replaceChildren(...vm.facts.flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), fact(t)]));
+  drawRecap($('sum-menu'), vm.menu, kit);
   $('sum-time').textContent = vm.time;
   $('sum-body').innerHTML = workedSvg(vm.worked);
   for (const id of ['sum-up', 'sum-weights']) $(id).textContent = vm.any ? vm.up : '';

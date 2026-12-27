@@ -33,8 +33,8 @@ export const UNDER = {
   'hammer-curl': ['Pick them up with bent knees, back flat', 'Thumbs on top, like two hammers', 'Set them down with bent knees, never drop', 'Too heavy? 2.5 lb lighter'],
   'incline-curl': ['Head, shoulders and hips on the pad', 'A stretch down your arms is right', 'Shoulders pinch? Stop, pad more upright', 'Elbows point down. Swinging? Go lighter'],
   'incline-press': ['Shake-test the dials, kick one up a knee', 'Dumbbells by your upper chest, light stretch', 'Stuck? Down to your chest, knees up, rock up', 'Too heavy? 2.5 lb lighter'],
-  kickback: ['Left knee and hand on the bench', 'Hold it straight for a second', 'Back flat, don\'t let your body twist', 'Too heavy? The fixed 3 lb'],
-  'lateral-raise': ['Squat to pick them up, knees soft', 'Never turn your thumbs down', 'Shoulder pinches? Stop the set', 'Too heavy? The fixed 3 lb pair'],
+  kickback: ['Left knee and hand on the bench', 'Hold it straight for a second', 'Back flat, don\'t let your body twist', 'Too heavy? Empty hand first'],
+  'lateral-raise': ['Squat to pick them up, knees soft', 'Never turn your thumbs down', 'Shoulder pinches? Stop the set', 'Too heavy? One arm at a time'],
   'lean-lateral-raise': ['Feet close to the frame, lean away', 'Hips in line with your shoulders', 'All reps on one side, then turn round', 'Shoulder away from your ear, or go lighter'],
   'leg-curl': ['Knees just past the high end of the pad', 'Head at the low end, hold the bench', 'Down to just short of straight', 'Still lifting? The attachment alone'],
   'leg-extension': ['Sit on the high end, hold the handles', 'Down until your knees make a right angle', 'Squeeze at the top, no snap', 'Too heavy? 2.5 lb on each side'],
@@ -42,7 +42,7 @@ export const UNDER = {
   'preacher-curl': ['Armpits snug on the pad', 'It is hardest near the bottom: go slowly', 'Lighter than your standing curl', 'Slide your armpits down, or go lighter'],
   'push-up': ['Hands a bit wider than your shoulders', 'Squeeze your glutes and thighs', 'Too hard? Knees down, or hands on the bench', 'Glutes tight. Still sagging? Knees down'],
   rdl: ['Feet hip width, palms facing you', 'A strong stretch behind your thighs', 'Stuck? Bend your knees, set them down', 'Hips back. Too heavy? 2.5 lb lighter'],
-  'rear-delt-fly': ['Chest down on the pad, head clear', 'Feel it behind your shoulders, not your neck', 'Elbows bend more? Go lighter', 'Lifting? The 3 lb pair'],
+  'rear-delt-fly': ['Chest down on the pad, head clear', 'Feel it behind your shoulders, not your neck', 'Elbows bend more? Go lighter', 'Lifting? One arm at a time'],
   'reverse-crunch': ['Arms flat by your sides', 'A small curl is enough', 'Stop with your knees over your hips', 'Swinging? Smaller curl, or fewer reps'],
   'reverse-lunge': ['Wobbly? Start with no weights', 'Most of your weight on the front foot', 'Reach back with your leg, not your body', 'Step back farther, or 2.5 lb lighter'],
   'rfe-1half': ['A long step in front, back foot on the pad', 'Lighter than your plain split squat', 'All the way up again is one rep', 'Back knee near the floor both times'],
@@ -52,7 +52,7 @@ export const UNDER = {
   'skull-crusher': ['Keep it light: the bar passes your face', 'Upper arms move? You went far enough', 'Stuck? Elbows forward, bar to your chest', 'No wider than your hands'],
   'sl-rdl': ['Back toes are only a kickstand', 'A strong stretch behind that thigh', 'Stuck? Bend your knees, set it down', 'Stop higher. Too heavy? 2.5 lb lighter'],
   'split-squat': ['Front foot a long step ahead', 'Back heel up all the time', 'Falling? Back knee down, and stop', 'Hips straight down, or 2.5 lb lighter'],
-  triceps: ['Use a fixed one: its ends can\'t slide', 'Behind your head, clear of your neck', 'Down in front of you, to your chest', 'Shoulder width. Too heavy? The fixed 5 lb'],
+  triceps: ['Use a fixed one: its ends can\'t slide', 'Behind your head, clear of your neck', 'Down in front of you, to your chest', 'Shoulder width. Too heavy? Do the kickback'],
 };
 /** @param {string} ex @param {number} n which line: 0..2 a step, 3 the mistake */
 export const underOf = (ex, n) => UNDER[ex]?.[n] ?? '';

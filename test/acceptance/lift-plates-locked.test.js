@@ -21,7 +21,7 @@ test('Q: Did I turn the dials for this set? Read from what I lifted, not from th
   assert.ok(turned([each(20)], each(25), kit));
   assert.equal(turned([each(20), each(8), { load: 'body', weight: 0 }], each(20), kit), '', 'a fixed pair in between left the dials alone');
   assert.equal(turned([each(20)], one(20), kit), '', 'one of the same pair');
-  assert.ok(turned([each(20), one(15)], each(15), kit), 'the other one still said 20');
+  assert.ok(turned([each(20), one(17.5)], each(17.5), kit), 'the other one still said 20');
   assert.equal(turned([each(20)], each(8), kit), '', 'a fixed pair has no dial');
   assert.ok(turned([each(20)], each(8), {}), 'without a fixed pair, 8 is on the dials');
   assert.equal(turned([each(20)], { load: 'ez', weight: 40 }, kit), '');

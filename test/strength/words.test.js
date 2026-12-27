@@ -146,9 +146,9 @@ test('Q: "8 becomes 20 and only a number moves." Every change of weight or gear 
   assert.equal(gearStep(null, each(8), kit), 'Get the fixed pair of 8s.');
   assert.equal(gearStep(each(8), each(20), kit), 'Put the 8s down. Dial both dumbbells to 20 lb.');
   assert.equal(gearStep(each(20), each(20), kit), '');
-  assert.equal(gearStep(each(20), one(15), kit), 'Put both back in their cradles. Dial one dumbbell to 15 lb.');
-  assert.equal(gearStep(one(15), each(15), kit), 'Get the second dumbbell and dial it to 15 lb too.', 'the other one still says 20');
-  assert.equal(gearStep(each(15), each(8), kit), 'Put both back in their cradles. Get the fixed pair of 8s.');
+  assert.equal(gearStep(each(20), one(17.5), kit), 'Put both back in their cradles. Dial one dumbbell to 17.5 lb.');
+  assert.equal(gearStep(one(17.5), each(17.5), kit), 'Get the second dumbbell and dial it to 17.5 lb too.', 'the other one still says 20');
+  assert.equal(gearStep(each(17.5), each(8), kit), 'Put both back in their cradles. Get the fixed pair of 8s.');
   assert.equal(gearStep(each(8), { load: 'body', weight: 0 }, kit), 'Put the 8s down.');
   assert.match(gearStep(each(20), { load: 'ez', weight: 40 }, kit), /^Put both back in their cradles\. Load the bar on the floor: 20 lb empty bar \+ 10 each side\.$/);
 });

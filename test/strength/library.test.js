@@ -5,9 +5,9 @@ import { DEFAULT_KIT, EXERCISES, SELECTTECH_552, weightsFor, nextWeight, prevWei
 const kit = DEFAULT_KIT;
 const E = EXERCISES;
 
-test('adjustable dumbbells use the maker\'s 15 settings, 5 to 52.5 lb, plus the 3, 5, 8 lb fixed ones', () => {
+test('adjustable dumbbells use the maker\'s 15 settings, 5 to 52.5 lb, plus the 8 and 15 lb fixed pairs', () => {
   assert.deepEqual(SELECTTECH_552, [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5]);
-  assert.deepEqual(weightsFor(E.curl, kit), [3, 5, 7.5, 8, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5]);
+  assert.deepEqual(weightsFor(E.curl, kit), [5, 7.5, 8, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5]);
   assert.deepEqual(weightsFor(E.curl, { ...kit, lightdb: false }), SELECTTECH_552);
   assert.equal(maxFor(E['db-bench'], kit), 52.5);
 });
@@ -17,9 +17,9 @@ test('next and previous dumbbell settings', () => {
   assert.equal(nextWeight(E.curl, kit, 22.5), 25);
   assert.equal(nextWeight(E.curl, kit, 52.5), null);
   assert.equal(prevWeight(E.curl, kit, 30), 25);
-  assert.equal(prevWeight(E.curl, kit, 3), 3);
+  assert.equal(prevWeight(E.curl, kit, 5), 5);
   assert.equal(atOrBelow(E.curl, kit, 18.75), 17.5);
-  assert.equal(atOrBelow(E.curl, kit, 1), 3);
+  assert.equal(atOrBelow(E.curl, kit, 1), 5);
 });
 
 test('EZ bar: a 20 lb estimated bar plus one plate of each size a side, 20 to 195 lb', () => {

@@ -65,7 +65,7 @@ test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time
 
 test('Q: "Do I have to keep turning the dials?" Once: the light sets use the fixed pair, and the screen says so', () => {
   const dials = buildSteps(easy, { kit }).filter((s) => ['each', 'one'].includes(s.load) && !LIGHT_DB.includes(s.weight)).map((s) => s.weight);
-  assert.deepEqual([...new Set(dials)], [20, 15]);
+  assert.deepEqual([...new Set(dials)], [20]);
   const warm = buildSteps(easy, { kit }).filter((s) => s.kind === 'warmup');
   assert.deepEqual(warm.map((s) => [s.ex, s.weight, s.of]), [['db-bench', 8, 1]]);
   assert.equal(loadHow(warm[0], kit), 'fixed pair: no dial');

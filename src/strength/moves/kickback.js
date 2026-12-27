@@ -48,13 +48,13 @@ export default {
   starts: 'bottom',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad flat. The fixed 5 lb dumbbell on the floor by the bench. Left knee and hand on the bench; bend the standing knee to lift it.',
+  setup: 'Back pad flat. A 5 lb dumbbell on the floor by the bench. Left knee and hand on the bench; bend the standing knee to lift it.',
   depth: 'arm straight back, level with the floor; pause 1 s',
   up: 'push the dumbbell back until your arm is straight. Pause 1 s; only the forearm moves.',
   down: 'let the forearm swing down until it hangs straight. The elbow stays at your side.',
   finish: 'Bend the standing knee, back flat, and set it on the floor. Then switch: right knee and right hand on the bench.',
   perSide: 'All reps with the right arm, then switch: right knee and hand on the bench, dumbbell in your left hand.',
-  tooHeavy: 'the upper arm drops or swings: use the fixed 3 lb dumbbell.', // the start is the fixed 5 lb one
+  tooHeavy: 'the upper arm drops or swings: do it with an empty hand first.', // the start, 5 lb, is the lightest there is
   mistake: { fault: 'Upper arm swings down', fix: 'upper arm stays still at your side', parts: ['elbow'] },
   supports: [BENCH],
   sources: [],

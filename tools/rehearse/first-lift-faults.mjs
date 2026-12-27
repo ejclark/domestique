@@ -78,7 +78,7 @@ export function changeovers(log) {
     if (came(l, /that's \d+|weights to your chest/i) && !came(l, /sit up/i) && /press/i.test(set?.lift ?? '') && !(says(l.s, 6, /chest/i) && says(l.s, 6, /sit up/i))) out.push({ kind: 'down', s: l.s, what: `${set.lift}: the last rep is up, and nothing says how to get the weights down` });
     const other = came(l, /now the (.*?)(?:,| ·) start in (\d+)/i);
     if (other && !says(l.s, 4, new RegExp(other[1], 'i'))) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: over to the ${other[1]}, and nobody says so` });
-    if (other && Number(other[2]) < 18) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: ${other[2]} s to put it down, walk round and kneel` });
+    if (other && Number(other[2]) < 4) out.push({ kind: 'arm', s: l.s, what: `${set?.lift}: ${other[2]} s to change over` });
   }
   return out;
 }

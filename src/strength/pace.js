@@ -31,7 +31,7 @@ const MOST = { set: 30, rest: 30, change: 60 };
 const PLAN_WEIGHT = 2;
 
 /** One set from the clock's zero to "done". */
-export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + s.reps * rep * (s.side ? 2 : 1) + (s.side ? Math.max(getIn + 2, s.own ? 0 : switchSec(s.ex)) : 0) + RACK; };
+export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + s.reps * rep * (s.side ? 2 : 1) + (s.side ? switchSec(s.ex) : 0) + RACK; };
 /** A rest as planned: up to where its set comes on, and the set's own time has the getting in. */
 const restOf = (from, next) => from.restSec - getInRest(from, next, (s) => paceOf(s).getIn);
 const isChange = (from, next) => Boolean(from && next && from.ex !== next.ex && next.set === 1 && next.pair !== 'B');

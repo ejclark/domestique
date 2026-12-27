@@ -82,8 +82,8 @@ test('rest words for the plain list', () => {
   assert.equal(pair('split-squat', 10, 'row', 20), 'rest 25 s between, 75 s after each pair', 'the dials turn in between');
   assert.equal(pair('db-bench', 20, 'row', 20), 'rest 15 s between, 75 s after each pair', 'same weight');
   assert.equal(pair('db-hip-thrust', 25, 'calf-raise', 20), 'rest 15 s between, 75 s after each pair', 'one dumbbell each');
-  assert.equal(pair('cs-row', 20, 'lateral-raise', 5), 'rest 15 s between, 75 s after each pair', 'the fixed pair has no dial');
-  assert.equal(pair('cs-row', 20, 'lateral-raise', 5, { ...kit, lightdb: false }), 'rest 25 s between, 75 s after each pair');
+  assert.equal(pair('cs-row', 20, 'lateral-raise', 8), 'rest 15 s between, 75 s after each pair', 'the fixed pair has no dial');
+  assert.equal(pair('cs-row', 20, 'lateral-raise', 8, { ...kit, lightdb: false }), 'rest 25 s between, 75 s after each pair');
   assert.equal(restText([1], true), 'rest 90 s between sets');
   assert.equal(restText([1, 2], false), 'rest 90 s between sets');
 });

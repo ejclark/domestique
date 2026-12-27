@@ -6,11 +6,12 @@
 /* While it counts, the button stands at the top, by the workout's name: seen without scrolling, and far from Done, where the thumb is */
 .st-lift #summary { position: relative; }
 .st-lift #summary[data-not="false"] > #sum-not { position: absolute; z-index: 1; top: 0; right: 0; width: auto; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 14px; color: var(--text); font: 600 15px/1.2 var(--font-text); }
-@media (orientation: landscape), (min-width: 600px) { /* in the strip over the picture: he and the line about him take all of the rest, wherever on his climb he is */
+@media (orientation: landscape), (min-width: 600px) {
   .st-lift #summary[data-not="false"] > #sum-not { top: -8px; min-height: 36px; border-radius: 12px; font-size: 14px; }
 }
-@media (orientation: landscape) and (max-height: 420px) { /* a phone on its side: late in the nine weeks he stands under that strip, so the picture begins below it */
-  .st-lift #summary:has(> #sum-not:not([hidden])) > .st-climb > svg[data-shape="wide"] { height: calc(100dvh - 116px); margin-top: 30px; }
+/* A phone on its side is full with the day's pictures: "Count it" stays in that same spot, or it is below the edge */
+@media (orientation: landscape) and (max-height: 420px) {
+  .st-lift #summary[data-not="true"] > #sum-not { position: absolute; z-index: 1; top: -8px; right: 0; width: auto; min-height: 36px; margin: 0; padding: 0 14px; border-radius: 12px; font-size: 14px; }
 }
 @media (orientation: portrait) and (max-width: 599px) {
   .st-lift #summary[data-not="false"]:has(> #sum-not:not([hidden])) > #sum-title { box-sizing: border-box; min-height: 58px; padding-right: 206px; font-size: 21px; line-height: 1.15; text-wrap: balance; }

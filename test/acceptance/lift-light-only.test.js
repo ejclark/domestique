@@ -40,7 +40,7 @@ test('Q: An older version already moved me up, or I said I press a lot. Does tha
   assert.equal(mine({ lifts: { triceps: { weight: 10, reps: 12, guess: false } } }).weight, 8);
   assert.equal(mine({ told: { 'db-bench': 50 } }).weight, 8);
   assert.equal(nextWeight(ex, kit, 8), null);
-  assert.deepEqual(weightsFor(ex, kit), [3, 5, 8]);
+  assert.deepEqual(weightsFor(ex, kit), [8]);
 });
 
 test('Q: I ask for ten out loud', async () => {

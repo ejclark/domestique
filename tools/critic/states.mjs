@@ -16,6 +16,9 @@ import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
 import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
 import { madeUpLifter, madeUpRow } from '../../test/strength/made-up-lifter.js';
+import { K } from '../../src/saved.js';
+import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
+import { resolveDay } from '../../src/strength/program.js';
 import { looker } from './look.js';
 import { laptop } from './walk.mjs';
 
@@ -45,6 +48,17 @@ function beforeSaved(now) {
   const last = madeUpRow('u4a', now - 7 * 86400000, (it) => did[it.ex] ?? { weight: it.weight, reps: it.low });
   const kept = lifterSaved(now);
   return { ...kept, [KEY]: { ...kept[KEY], buddy: true, superset: false, ease: false, sessions: [{ ...last, lifts: last.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) }], lifts: { 'db-bench': { weight: 20, reps: 11, guess: false }, row: { weight: 25, reps: 9, guess: false } } } };
+}
+
+/** Day A of the plan, made up, its last set just in: did, the reps of each lift that was done (the others were skipped one by one); null: all of it. */
+function lastSetIn(now, did) {
+  const workout = resolveDay('f3a', { kit: DEFAULT_KIT }), at = now - 40 * 60000, reps = (it) => (did ? did[it.ex] ?? [] : Array(it.sets).fill(it.reps));
+  const steps = workout.items.flatMap((it) => reps(it).map((r, k) => ({ kind: 'work', ex: it.ex, name: EXERCISES[it.ex].name, load: EXERCISES[it.ex].load, set: k + 1, of: reps(it).length, reps: it.reps, weight: it.weight, restSec: 90 })));
+  const log = workout.items.flatMap((it) => reps(it).map((r, k) => ({ kind: 'work', ex: it.ex, set: k + 1, reps: r, weight: it.weight, rir: 2 })));
+  return {
+    [KEY]: { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [] },
+    [K.liftOpen]: { savedAt: now - 20000, dayId: 'f3a', watch: false, paused: null, calm: false, gate: false, answer: '', pace: null, workout, session: { steps, phase: 'checkin', i: steps.length - 1, log, pending: null, startedAt: did ? now - 18 * 60000 : at, awayMs: 0, dropped: null, chosen: null, raised: [], limits: [], times: {}, stillFrom: null } },
+  };
 }
 
 const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
@@ -181,7 +195,7 @@ export const WALKS = [
     await h.run(18);
     await snap('side-lifting', 'You are in a set that is done one arm at a time.');
     await h.until(counts('switch'), 90);
-    await h.run(3);
+    await h.run(1);
     await snap('side-switch', 'You just did the last rep with your first arm.');
     await h.until(counts('follow'), 30);
     await h.run(10);
@@ -280,7 +294,7 @@ export const WALKS = [
     await h.toLift(/row/i);
     await h.run(3);
     await snap('moment-one-side', 'A lift that is done one arm at a time is about to begin.');
-    await h.until(counts('switch'), 120); await h.run(3);
+    await h.until(counts('switch'), 120); await h.run(1);
     await snap('moment-switch', 'You finished one arm. The other one is still to do.');
   } },
   { name: 'asked', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)
@@ -478,6 +492,15 @@ export const WALKS = [
     await h.tap('sure-go'); await h.run(2);
     await snap('finish-early', 'You stopped after a few sets.');
   } },
+  ...[['skipped', { 'split-squat': [10, 10], row: [9, 10] }, 'You did a few sets, skipped the other lifts, and the workout is over.'], ['full', null, 'You did every lift of the day and the workout is over.']].map(([name, did, moment]) => (
+    { name: `recap-${name}`, now: FIRST, saved: lastSetIn(FIRST, did), async go(h, snap) { // what was lifted, in pictures (finish/recap.js)
+      await h.tap('open-done'); await h.run(3);
+      await snap(`recap-${name}`, moment);
+      await h.press('.st-hard-row button:nth-of-type(6)'); await h.run(1);
+      await snap(`recap-${name}-answered`, 'The workout is over and you said how hard it was.');
+      await h.tap('sum-next'); await h.run(1);
+      await snap(`recap-${name}-next`, 'The workout is over and you tapped what comes next.');
+    } })),
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
     const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
