@@ -14,11 +14,14 @@ export const BASE = { night: 0x02050b, skin: 0xac9082, cloth: 0x2f4371, band: 0x
 export const COLOR = { ...BASE };
 
 /**
- * The working muscle is lit, not painted: his own skin with more light on it the harder it works, the rest of him a step darker, so what
- * works stands out and no color sits on his skin (Eric, Dec 26, on the red: "he looks like he's sunburned"). It keeps his shading, so the
- * muscle's shape shows most where it works. rest: how bright what doesn't work stays; gain: how much light full work adds; worn: times that on his shorts, where cloth swallows it.
+ * The working muscle is lit, not painted: his own skin glows up to one brightness the harder it works, and the rest of him steps back, so
+ * what works stands out and no color sits on his skin (Eric, Dec 26, on the red: "he looks like he's sunburned"). One brightness, wherever
+ * the muscle is: a biceps in shade comes up a lot, a chest already under the lamp hardly at all, so it never turns into a pale patch.
+ * rest: how bright what doesn't work stays; glow, cloth: the brightness of a working muscle, on skin and through his shorts; even: how much
+ * of the way there it goes at full work; carve: how much darker its grooves stay, which keeps its shape; warm: the color of the light, a
+ * low sun's: in white light brown skin goes pale and pink, and fresh viewers saw a tan line or a mild burn.
  */
-export const LAMP = { rest: 0.58, gain: 2.6, worn: 2 };
+export const LAMP = { rest: 0.5, glow: 0.46, cloth: 0.65, even: 0.9, carve: 0.6, warm: [1, 0.95, 0.72] };
 /** Hues for a map that wants a color all the same (tint()): on skin, then through the shorts. */
 export const TINTS = { violet: [0x5f4598, 0x7f68b4], green: [0x1f7d46, 0x1f7d46], blue: [0x2449a8, 0x4a6cc4] };
 /** Bytes as a picture for the graphics card. three.js as trimmed here has no DataTexture, so a plain one is told that its image is data. */
@@ -147,17 +150,20 @@ float pit = (1.0 - worn) * smoothstep(0.05, 0.012, distance(vec2(at.x, at.y), ve
 float depth = clamp(w * mix(1.0, 0.8, worn) * (1.0 - 0.4 * threads) * (1.0 - 0.82 * pale), 0.0, 1.0); vec3 under = max(mix(mix(tint * vec3(1.15, 1.9, 1.35), tint, core), tintWorn, worn), 0.002);
 vec3 lit = mix(diffuseColor.rgb, tintWorn, min(depth * mix(1.45, 1.0, core), 0.65)); // under cloth nothing filters through: the muscle lights the cloth, over its whole shape
 diffuseColor.rgb = exp(mix(log(max(diffuseColor.rgb, 0.002)), log(under), depth)); diffuseColor.rgb = mix(diffuseColor.rgb, lit, worn); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.36, 0.27) * cave, 0.4 * pale * taut * min(w * 4.0, 1.0)) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - w));
-// and what a lift shows: no color, more light on what works (LAMP)
-diffuseColor.rgb = mix(diffuseColor.rgb, plain * (1.0 - 0.4 * edge * max(shorts, 0.5)) * (1.0 + ${LAMP.gain.toFixed(2)} * depth * mix(1.0, ${LAMP.worn.toFixed(1)}, worn)), lamp);
+// and what a lift shows: no color. Its shape is drawn here, its light once the lamps have fallen on him (LAMP, at the end)
+diffuseColor.rgb = mix(diffuseColor.rgb, plain * (1.0 - 0.4 * edge * max(shorts, 0.5)) * mix(1.0, mix(${(1 - LAMP.carve).toFixed(2)}, 1.12, smoothstep(0.15, 0.85, stands)), min(depth * 2.0, 1.0)), lamp);
 ${head.color.replaceAll('RISE_M', RISE.toFixed(4))}
-diffuseColor.rgb *= mix(1.0, mix(mix(1.0, rest, light), 1.0, smoothstep(0.0, 0.4, depth)), lamp); // the rest of him steps back, his face too: a face as bright as his chest made both look lit by a ceiling lamp
 float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.74, taut * full), 0.88, worn);' + head.shine)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float up = tall * ${RISE.toFixed(4)} + swell, det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(up) * a + dFdy(up) * b) * smoothstep(0.12, 0.5, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - g); }`)
       // the lamps' sheen is as bright on a deep color as on pale skin and would gray it, so a tinted muscle keeps only some of it
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= (1.0 - 0.4 * taut * full) * (1.0 - 0.9 * pit); material.specularF90 *= (1.0 - 0.4 * taut * full) * (1.0 - 0.9 * pit);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.066, 0.058), vec3(0.04), worn) + red * s * 0.9;' + head.glow);
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.066, 0.058), vec3(0.04), worn) + red * s * 0.9;' + head.glow)
+      .replace('#include <opaque_fragment>', `{ float y = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), busy = min(depth * 2.0, 1.0);
+vec3 warm = max(mix(outgoingLight, mix(vec3(y), outgoingLight, 1.35) * vec3(${LAMP.warm.map((v) => v.toFixed(2)).join()}), busy * (1.0 - worn)), 0.0) * pow(clamp(mix(${LAMP.glow.toFixed(2)}, ${LAMP.cloth.toFixed(2)}, worn) / max(y, 0.01), 0.45, 8.0), ${LAMP.even.toFixed(2)} * min(depth * 2.4, 1.0));
+outgoingLight = mix(outgoingLight, warm * mix(rest, 1.0, smoothstep(0.0, 0.5, depth)), lamp * light); }
+#include <opaque_fragment>`);
   }; }
   let share = {}, only = null, levels = {}, done = {};
   /** Which muscles work: 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 }, groups or parts (muscles.js). Under 0.4 a part only braces: it tightens, with no tint. side: 'L' or 'R' when only that side works. */

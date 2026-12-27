@@ -16,7 +16,8 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
   point is at rest, so nothing slips, tears or pokes through in a new pose. Shoes are real shapes, since feet don't bend here.
 - **Muscles are data** (`muscles.js`): a few curves a head. The same curves give the edge you see unlit and the light when it works.
   Work is light, never a color on him: plain at rest, then the belly tightens, fibers surface from its middle, and last more light falls on
-  it while the rest of him stays a step darker (`LAMP` in `lifter.js`). It was a blood tone until Dec 26, when Eric saw it on the start
+  it while the rest of him steps back (`LAMP` in `lifter.js`). Every working muscle comes up to one brightness, in a low sun's color: a fixed
+  gain made a chest under the lamp pale and left a biceps in shade unseen. A lift is also seen from where its muscle shows (the row, from behind). It was a blood tone until Dec 26, when Eric saw it on the start
   screen: "he looks like he's sunburned". The fibers are worked out in the shader from each muscle's own direction, so a small picture
   drops them and the big and small bodies are one body. A warning about a joint is a bright red ball of light: red on him means only that.
 - **He can grow** (`growth.js`): day one is this body with each muscle thinner by no more than twelve weeks of lifting added in people new

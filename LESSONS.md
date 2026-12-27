@@ -792,4 +792,4 @@ at the top, then up again, in nearly every lift. The curl's own file was clean, 
 
 ## 186. "He looks like he's sunburned" (Dec 26, Eric on the start screen)
 Muscles washed in red on skin read as sore, and the back's six patches as a face with a moustache. Critics had read that screen for its words and its order; nobody was asked what the man himself looks like. A flat gray
-man with any color on him failed too: tan lines, a bra, armor. What held: his own skin, with more light where it works. Rule: a figure is shown once to someone who is asked only "what does this remind you of?", before anyone is told what it means.
+man with any color on him failed too: tan lines, a bra, armor. What held: his own skin, with more light where it works. Rule: a figure is shown once to someone who is asked only "what does this remind you of?", before anyone is told what it means. Second round: more light did not show the row's back, because the camera saw only its edge; look for what hides a thing before making it louder.
