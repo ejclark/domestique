@@ -70,7 +70,7 @@ export function nextWords(at) {
   if (!next) return 'Done';
   if (next.round === at.round) return 'Next';
   const r = roundOf(next);
-  return r.bells ? 'Next: with dumbbells' : `Next: ${r.front} foot in front`;
+  return r.bells ? 'Add dumbbells' : 'Switch feet';
 }
 /** The round, in one line. */
 export const roundWords = (at) => { const { front, bells } = roundOf(at), hands = bells ? 'with dumbbells' : 'empty hands'; return front ? `${cap(front)} foot in front, ${hands}` : cap(hands); };

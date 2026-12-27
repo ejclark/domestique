@@ -24,7 +24,7 @@ test('Next goes through one foot with empty hands, then with the dumbbells, then
   const said = walk().map((at) => `${at.round}${stepsOf(at)[at.step].part}`);
   assert.deepEqual(said, [0, 1, 2, 3].flatMap((r) => (r % 2 === 0 ? ['kneel', 'stand', 'freeze', 'knee', 'out'] : ['kneel', 'take', 'stand', 'freeze', 'put', 'out']).map((p) => r + p)));
   const turns = walk().filter((at) => at.step === stepsOf(at).length - 1).map(nextWords);
-  assert.deepEqual(turns, ['Next: with dumbbells', 'Next: right foot in front', 'Next: with dumbbells', 'Done']);
+  assert.deepEqual(turns, ['Add dumbbells', 'Switch feet', 'Add dumbbells', 'Done']);
 });
 test('the foot in the words is the one the lifter has in front, on both sides', () => {
   for (const [round, r] of ROUNDS.entries()) {

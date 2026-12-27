@@ -33,7 +33,8 @@ import { filmRounds } from './rounds-film.js';
 import { AVOID_AT, partFilm, partsOf } from './part-film.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
-import { lightNow, turnView, dragView, zoomView, viewNow, canTurn } from './in3d.js';
+import { lightNow, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
+import { wirePeek } from './peek-ui.js';
 import { drawsNow, wireLook } from './look-round.js';
 import { Asker } from './ask-lift.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
@@ -685,6 +686,10 @@ function teachDo(what) {
   if (!step) return false;
   if (what === 'options' && run.free) return Boolean(listAt = listAt ? 0 : Date.now()) || true;
   if (['options', 'fixset', 'fixed'].includes(what)) return restOpen(what);
+  if (['show', 'that'].includes(what) && run.session.phase === 'set' && !run.look && !$('live').hidden && in3d(step.ex) && canTurn()) { // in a set it comes beside him, and the set goes on (peek-ui.js)
+    taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
+    return peek.open(step.ex, `set${run.session.i}`);
+  }
   if (PART_OF[what] !== undefined) return partGo(PART_OF[what]);
   if (what.startsWith('view:')) return lookFrom(what.slice(5));
   if (what !== 'show') {
@@ -1017,12 +1022,15 @@ function drawWireNow(v, seen) {
 let turnedAt = -Infinity;
 /** Another side of the lifter, by a word or a button. "Back" with nothing turned is about something else. @returns {boolean} */
 function lookFrom(name) {
+  if (peek.look(name)) return true; // the small picture is up: the word is for that one, and he stays as he is
   if (name === 'back' && !viewNow()) return false;
   if (!turnView(name === 'back' ? 'home' : name)) return false;
   turnedAt = Date.now();
   draw();
   return true;
 }
+/** "Show me again" in a set: the lift once more, small, beside the one they keep time with. */
+const peek = wirePeek({ live: $('live'), show: showBeside, turn: turnBeside });
 const byHand = (move) => (by) => { turnedAt = Date.now(); return move(by); };
 const allRound = wireLook({ stage: $('stage'), fig: $('demo-fig'), turn: (name) => { if (run?.free) touchedAt = Date.now(); return lookFrom(name); }, drag: byHand(dragView), zoom: byHand(zoomView), now: viewNow, can: () => Boolean(run) && canTurn(),
   after: () => { if (run?.free) touchedAt = null; draw(); } }); // the hand was for him: the buttons it brought out go again
@@ -1096,8 +1104,9 @@ const wayInFilm = (ex) => (wayFilm?.ex === ex ? wayFilm : (wayFilm = filmOf(ex, 
 
 function draw() {
   if (!$('go').hidden && Date.now() - goAt >= GO_MS) goOff();
-  if (!run) return;
+  if (!run) return void peek.off();
   const v = run.session.view(Date.now());
+  peek.keep(`${v.phase}${run.session.i}`);
   const asked = questionOf(run, { view: run.buddy ? buddy.view() : null, hears: buddy.hears() });
   const question = asked?.kind === 'coach' && (run.open === run.session.i || (v.toGoSec <= SOON_SEC && !buddy.view().gate)) ? null : asked; // the stepper has its place, or the set is about to begin
   drawHands(v, question);
@@ -1381,7 +1390,7 @@ function pickLoad(weight) {
 const liftNow = (v) => (v.phase === 'rest' ? v.next : v.step);
 /** The second tap on Skip this lift has to come within this. */
 const SKIP_MS = 4000;
-const HOW = 'How to do it', HOW_OFF = 'Back to the set';
+const HOW = 'How to do it', HOW_OFF = 'Back to the set', HOW_AGAIN = 'Show me again';
 const SKIP = 'Skip this lift';
 const SKIP_SURE = 'Tap again to skip';
 let dropAt = 0;
@@ -1395,7 +1404,7 @@ function drawLiftCtl(v, question) {
   if (dropAt && (Date.now() - dropAt >= SKIP_MS || liftNow(v)?.ex !== dropEx)) dropAt = 0;
   $('drop').textContent = dropAt ? SKIP_SURE : SKIP;
   const ex = liftNow(v)?.ex;
-  $('how').textContent = run.look ? HOW_OFF : HOW;
+  $('how').textContent = run.look ? HOW_OFF : v.phase === 'set' && in3d(ex) && canTurn() ? HOW_AGAIN : HOW;
   $('live').dataset.parts = String(v.phase !== 'set' && $('steps').dataset.list === 'true' && !$('steps').hidden); // the steps are up, and each is its own button (partGo): no other to show it (strength.css)
   $('undo').textContent = run.session.dropped ? 'Undo skip' : 'Back to set';
   $('undo').hidden = v.phase !== 'rest';
@@ -1411,7 +1420,7 @@ function drawLiftCtl(v, question) {
 /** Any touch, mouse or key: the buttons are back for a while (hands-free.js). */
 let touchedAt = null;
 let listAt = 0; // when "options" was said
-for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventListener?.(ev, () => { const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
+for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventListener?.(ev, (e) => { if (e.target?.closest?.('#peek')) return; const was = touchedAt; touchedAt = Date.now(); if (run && !(was && touchedAt - was < 1000)) draw(); }, { capture: true, passive: true });
 
 /** Buttons, or the whole screen for the lift. */
 function drawHands(v, question) {

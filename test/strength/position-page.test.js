@@ -43,7 +43,7 @@ test('Q: and by tap? Next, Again, a step by its name, and Close; the dumbbells, 
   phone(); await open(mock, '#position-split-squat');
   assert.deepEqual([seen(), ears.size, $('position-mic').dataset.state], [['position'], 0, 'off'], 'from an address it asks for no microphone by itself');
   assert.deepEqual($('position-steps').children.map((b) => b.textContent), ['Kneel', 'Stand', 'Freeze', 'Knee down', 'Step out']);
-  $('position-steps').children[4].click(); assert.deepEqual([said(), $('position-next').textContent], ['Stand, feet together', 'Next: with dumbbells']);
+  $('position-steps').children[4].click(); assert.deepEqual([said(), $('position-next').textContent], ['Stand, feet together', 'Add dumbbells']);
   $('position-next').click(); assert.equal($('position-round').textContent, 'Left foot in front, with dumbbells');
   assert.deepEqual($('position-steps').children.map((b) => b.textContent), ['Kneel', 'Take', 'Stand', 'Freeze', 'Knee down', 'Step out']);
   $('position-part').click(); assert.deepEqual([said(), $('position-part').textContent], ['Down, and freeze', 'Getting in']);

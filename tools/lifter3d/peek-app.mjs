@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+/**
+ * "Show me again" in a running set (../../src/strength/peek-ui.js), in two tabs that run the same made-up workout to the same second: in one it is asked for, in the other
+ * nothing is said. A picture at each moment, and proof that the count, the reps and the rest that follows are the same in both.
+ *   node tools/look/ask.mjs run tools/lifter3d/peek-app.mjs --out "{out}" [--lift split-squat] [--size 1512x860] [--tap]
+ */
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { serve } from '../e2e/run.mjs';
+import { open } from './film.mjs';
+import { worldSource } from '../rehearse/world.js';
+
+const arg = (name, or) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? or : process.argv[i + 1]; };
+const out = arg('out', 'peek-app'), ex = arg('lift', 'split-squat'), [W, H] = arg('size', '1512x860').split('x').map(Number), tap = process.argv.includes('--tap');
+const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), STEP = 400;
+mkdirSync(out, { recursive: true });
+const site = await serve();
+/** The page in a set of the lift, its count on. */
+async function inSet() {
+  const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse);
+  for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
+  await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {
+    DAYS.easy.items.splice(0, 99, ...['bodyweight-squat', ${JSON.stringify(ex)}].map((ex) => ({ ex, sets: 1, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].load === 'body' ? 0 : 10, guess: true, light: true })));
+    window.dispatchEvent(new Event('domestique:came')); })`);
+  for (let i = 0; i < 480 && !(await three(`m.has(${JSON.stringify(ex)})`)); i++) await wait(250);
+  await p.run(`window.noDrawing = true; document.getElementById('start').click()`);
+  const at = () => p.run(`(() => { const l = document.getElementById('live'); return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count ?? null, reps: document.getElementById('target').textContent, left: document.getElementById('left').textContent }); })()`).then(JSON.parse);
+  const say = (t) => p.run(`rehearsal.ear.say(${JSON.stringify(t)})`), run = (ms) => p.run(`rehearsal.run(${ms})`);
+  for (let i = 0; i < 900; i++) {
+    const v = await at(), on = (await three('m.state()')).now?.ex; if (!v.screen) throw new Error('the workout ended before the lift came');
+    if (on === ex && v.screen === 'set' && v.count === 'follow') return { p, at, say, run, three };
+    if (v.screen === 'ready' || v.screen === 'rest') await say('ready'); else if (v.screen === 'set' && ['finished', 'own'].includes(v.count)) await say('done');
+    await run(on === ex && v.screen === 'set' ? 100 : 1500);
+  }
+  throw new Error('the set never began');
+}
+const [mine, plain] = await Promise.all([inSet(), inSet()]), { p, say, three } = mine; let n = 0;
+const peek = () => p.run(`(() => { const b = document.getElementById('peek'), r = b.getBoundingClientRect(); return JSON.stringify({ up: !b.hidden, box: [r.left, r.top, r.width, r.height].map(Math.round), words: b.textContent }); })()`).then(JSON.parse);
+const shot = async (name) => {
+  await p.run('rehearsal.held = true; window.noDrawing = false'); await wait(400); await three('(m.again(), null)');
+  writeFileSync(join(out, `${n++}-${name}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+  await p.run('rehearsal.held = false; window.noDrawing = true'); console.log(name, JSON.stringify({ ...(await mine.at()), ...(await peek()) }));
+};
+/** What happens in the set, by the step it happens at. */
+const does = { 2: ['asked', () => (tap ? p.run(`document.getElementById('how').click()`) : say('show me again'))], 5: ['down'], 11: ['held'], 14: ['front', () => say('from the front')], 18: ['front-later'], 22: ['second'], 46: ['gone'] };
+const apart = []; let ended = null;
+for (let i = 0; i < 160 && !ended; i++) {
+  const [name, act] = does[i] ?? []; if (act) await act();
+  await Promise.all([mine.run(STEP), plain.run(STEP)]); const [a, b] = await Promise.all([mine.at(), plain.at()]);
+  if (JSON.stringify(a) !== JSON.stringify(b)) apart.push(`${(i * STEP) / 1000} s: ${JSON.stringify(a)} against ${JSON.stringify(b)}`);
+  if (name) await shot(name); if (a.screen !== 'set' && b.screen !== 'set') ended = a; if (['finished', 'own'].includes(a.count)) { await mine.say('done'); await plain.say('done'); }
+}
+const errors = await p.run('JSON.stringify(rehearsal.errors)');
+console.log(apart.length ? `NOT the same set in ${apart.length} moments:\n${apart.slice(0, 8).join('\n')}` : 'the same set in both tabs, to the last moment', '| errors:', errors, '| after it:', JSON.stringify(ended));
+await Promise.all([mine.p.close(), plain.p.close()]); site.close(); process.exit(apart.length || errors !== '[]' ? 1 : 0);
