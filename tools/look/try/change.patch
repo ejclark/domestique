@@ -1,33 +1,3 @@
-diff --git a/lift-frame.css b/lift-frame.css
-index 0564427a..12cb5ac0 100644
---- a/lift-frame.css
-+++ b/lift-frame.css
-@@ -39,6 +39,8 @@
-   /* the one place for words */
-   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
-   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
-+  #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; justify-self: start; align-self: start; margin: 136px 0 0; width: 430px; text-align: left; } /* "show me" before the first rep: it had no place of its own and stood over the count */
-+  #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
-   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
-   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue { visibility: hidden; }
-   /* when it ends stands where it always does */
-diff --git a/lift-rest.css b/lift-rest.css
-index 00b66741..6bc8db45 100644
---- a/lift-rest.css
-+++ b/lift-rest.css
-@@ -30,7 +30,11 @@
-   .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: kept; display: flex; align-items: center; gap: 0.35em; align-self: center; margin: 0; }
-   #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift) { color: var(--muted); font: 600 19px/1.2 var(--font-text); }
-   #live#live[data-screen="rest"] > .st-kept:not(:has(> .st-kept-lift)) b::before { content: "did "; }
--  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
-+  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) { gap: 0.5em; white-space: nowrap; }
-+  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) > .st-kept-lift { display: none; }
-+  #live#live[data-screen="rest"] > .st-kept:has(> .st-fix-word[data-ask="true"]) b::before { content: none; }
-+  #live#live[data-screen="rest"] > .st-kept > .st-fix-word[data-ask="true"] { margin: 0; color: var(--mark-cyan); font: 600 17px/1.2 var(--font-text); } /* "10? reps": nobody has said so yet, and this is how */
-+  #live#live[data-screen="rest"] > .st-kept > :is(.st-past, .st-fix-word:not([data-ask="true"])), #live#live[data-screen="rest"] > .st-kept .st-kept-lb { display: none; }
- 
-   /* What is next: which set, the lift as large as its letters allow and never under the clock's size without need, then what to have in the hands */
-   #live#live[data-screen="rest"] .st-next { --bg: inherit; --strong: inherit; --text: inherit; --muted: inherit; --mark-cyan: inherit; --kit: inherit; grid-area: next; display: grid; align-self: start; grid-template: 26px 64px 38px / max-content max-content minmax(0, 1fr); column-gap: 24px; align-items: center; margin: 0; padding: 0; background: none; box-shadow: none; }
 diff --git a/src/strength/buddy-ui.js b/src/strength/buddy-ui.js
 index ad0002f6..0b44337a 100644
 --- a/src/strength/buddy-ui.js
@@ -50,33 +20,6 @@ index ad0002f6..0b44337a 100644
  /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
  export const overWord = (v) => (v?.over ? 'Say “done”' : '');
  
-diff --git a/src/strength/live-ui.js b/src/strength/live-ui.js
-index 2a7395e5..0049a254 100644
---- a/src/strength/live-ui.js
-+++ b/src/strength/live-ui.js
-@@ -421,6 +421,13 @@ export function drawClock(host, text, soon) {
- /** A set as it is kept: "10 reps · 20 lb"; "10? reps" while nobody has said so (session.js, unsure). @param {{reps: number, weight: number, unsure?: boolean}} row */
- export const didText = (row) => `${row.reps}${row.unsure ? '?' : ''} rep${row.reps === 1 ? '' : 's'}${row.weight > 0 ? ` · ${row.weight} lb` : ''}`;
- 
-+/** How to put it right out loud; while nobody has said how many it was, that is still asked (data-ask), and stands there also where the correction doesn't. */
-+function fixWord(row) {
-+  const word = el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`);
-+  word.dataset.ask = String(Boolean(row.unsure));
-+  return word;
-+}
-+
- /**
-  * What the last set is kept as, quietly, and how to put it right: a touch, or the words while somebody listens.
-  * @param {{ex?: string, reps: number, load: string, weight: number}|null} row
-@@ -434,7 +441,7 @@ export function drawKept(host, row, { hears = false, open = true, next = row?.ex
-   const lift = row.ex && row.ex !== next ? shortName(row) : '';
-   host.disabled = !open;
-   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
--  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`)] : [])]);
-+  show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [fixWord(row)] : [])]);
- }
- 
- /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */
 diff --git a/src/strength/main.js b/src/strength/main.js
 index 681fb718..5bec63f9 100644
 --- a/src/strength/main.js
@@ -100,7 +43,7 @@ index 681fb718..5bec63f9 100644
      drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
      $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));
 diff --git a/test/acceptance/lift-one-frame.test.js b/test/acceptance/lift-one-frame.test.js
-index f74b120a..be456ac9 100644
+index f74b120a..518e7fc0 100644
 --- a/test/acceptance/lift-one-frame.test.js
 +++ b/test/acceptance/lift-one-frame.test.js
 @@ -90,3 +90,20 @@ test('Q: I want to stop now and send my notes. Is the way out in sight while I l
@@ -116,8 +59,8 @@ index f74b120a..be456ac9 100644
 +
 +test('Q: "10? reps. What does it want?" How to answer stands beside it, in the words\' own cyan; a number that was said has no such line', () => {
 +  const rest = readFileSync(new URL('../../lift-rest.css', import.meta.url), 'utf8'), ui = readFileSync(new URL('../../src/strength/live-ui.js', import.meta.url), 'utf8');
-+  assert.match(ui, /word\.dataset\.ask = String\(Boolean\(row\.unsure\)\)/);
-+  assert.match(rest, /\.st-fix-word\[data-ask="true"\] \{[^}]*--mark-cyan/); assert.match(rest, /\.st-fix-word:not\(\[data-ask="true"\]\)\)[^{]*\{ display: none; \}/);
++  assert.match(ui, /host\.dataset\.unsure = String\(Boolean\(row\.unsure\)\)/);
++  assert.match(rest, /\.st-kept\[data-unsure="true"\] > \.st-fix-word \{ display: inline;[^}]*--mark-cyan/); assert.match(rest, /\.st-kept > :is\(\.st-past, \.st-fix-word\)[^{]*\{ display: none; \}/);
 +});
 +
 +test('Q: "Show me", said in the seconds before the first rep: the step has a place under the count, not over it', () => {
