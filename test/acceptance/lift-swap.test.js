@@ -75,7 +75,7 @@ test('Q: Swapped halfway through the lift: the sets I did stay, the rest are the
 test('Q: I say swap in the rest, and swap again. Does it say what to do, wait for me, and bring the first one back?', async () => {
   const w = { name: 'S', items: [day('l4b').items[3], { ...day('l4a').items[0], sets: 2 }] };
   const state = { w, was: {} };
-  const g = gym({ workout: w, named: true, key: null });
+  const g = gym({ workout: w, room: true, key: null });
   g.buddy.swap = () => { // what the page does (main.js swapDo), without the page
     const s = g.session;
     if (s.phase !== 'rest') return 'Say swap in the rest.';
@@ -101,7 +101,7 @@ test('Q: I say swap in the rest, and swap again. Does it say what to do, wait fo
   await g.say('coach, swap');
   await g.wait(10);
   assert.equal(g.session.next.ex, 'goblet-squat');
-  assert.match(g.last(), /^Goblet squat next.*25.*Say “coach, ready”/s);
+  assert.match(g.last(), /^Goblet squat next.*25.*when you're set/s);
   await g.wait(200);
   assert.equal(g.session.phase, 'rest', 'it waits while I set the other one up');
   await g.say('coach, swap back');
@@ -156,4 +156,21 @@ test('Q: My back hurts today. Can a swap bring in a lift that bends it? Not afte
   const curl = day('l4a').items.find((i) => i.ex === 'leg-curl');
   assert.equal(fitLift(storage, swapItem(curl, 'sl-rdl', { kit }), kit, at + 60000), null);
   assert.equal(fitLift(storage, swapItem(curl, 'calf-raise', { kit }), kit, at + 60000).ex, 'calf-raise');
+});
+
+test('Q: I say "swap this lift" without "coach". Does it swap it, and never drop it?', async () => {
+  for (const line of ['swap', 'swap this lift', 'can we swap this lift', 'swap that one', 'something else instead', 'give me another lift', 'skip this lift']) {
+    const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 2, low: 10, high: 15, reps: 12, weight: 8 }] }, room: true, key: null });
+    let asked = 0;
+    g.buddy.swap = () => { asked += 1; return null; };
+    await g.wait(22);
+    await g.say('ready');
+    await g.wait(60);
+    await g.say('done');
+    await g.wait(20);
+    await g.say(line);
+    await g.wait(5);
+    const drops = line.startsWith('skip');
+    assert.deepEqual([asked, /Dropping/.test(g.last())], [drops ? 0 : 1, drops], `${line}: ${g.last()}`);
+  }
 });

@@ -103,7 +103,7 @@ test('Q: "How do I set up?" how to hold it, in one line; the bench is drawn, so 
 });
 
 test('Q: "What is it telling me now?" a rest has one line of text: what matters most at this moment', () => {
-  const at = (o) => restFoot({ ms: 20000, voice: true, named: true, ...o });
+  const at = (o) => restFoot({ ms: 20000, voice: true, ...o });
   const setup = ['Bench flat.', 'Palms face your feet.'];
   assert.deepEqual(at({ step: 'Lower beside your mid-chest', setup }), { say: 'Lower beside your mid-chest', hint: '', cue: true }, 'a guideline, while its ring is on the figure, is the only line');
   assert.deepEqual(at({ setup, soon: true }), { say: '', hint: '' }, 'the last ten seconds are quiet');
@@ -115,23 +115,22 @@ test('Q: "What is it telling me now?" a rest has one line of text: what matters 
   assert.equal(at({ answer: 'Take a minute.', answerMs: 60000 }).say, 'Take a minute.', 'and it stays while nothing else is due');
   assert.equal(at({ wait: 'Paused.', answer: 'x' }).say, 'Paused.');
   assert.deepEqual(at({}), { say: '', hint: '' }, 'nothing to say: nothing said');
-  assert.match(at({ first: true }).hint, /“coach, ready”.*“coach, options”/, 'the first rests say what can be said');
+  assert.match(at({ first: true }).hint, /“ready”.*“options”/, 'the first rests say what can be said');
   assert.equal(at({ first: true, soon: true }).hint, '', 'not when it is about to go by itself');
 });
 
 test('Q: "Which set does it mean, and do I have to answer?" the question names the last set, says how to answer it, and steps aside', () => {
   const question = 'How many more could you have done?';
-  const ask = (o) => restFoot({ ms: 5000, voice: true, named: true, question, ...o });
-  assert.deepEqual(ask({}), { say: 'Last set: how many more could you have done?', hint: '“Coach, two left”, or say nothing', asks: true });
-  assert.equal(ask({ named: false }).hint, '“Two left”, or say nothing');
+  const ask = (o) => restFoot({ ms: 5000, voice: true, question, ...o });
+  assert.deepEqual(ask({}), { say: 'Last set: how many more could you have done?', hint: '“Two left”, or say nothing', asks: true });
   assert.equal(ask({ soon: true }).say, '', 'the last seconds are the next set’s');
   assert.equal(ask({ setup: ['Bench flat.'] }).say.slice(0, 9), 'Last set:', 'with a new lift ahead: at first');
   assert.equal(ask({ setup: ['Bench flat.'], ms: 15000 }).say, 'Bench flat.', 'then what they have to do');
   assert.equal(ask({ voice: false }).say, '', 'by hand it stands with its buttons');
-  const asked = (o) => restFoot({ ms: 80000, voice: true, named: true, asked: 'Did you get them all?', askedMs: 0, reps: 13, setup: ['Bench flat.'], ...o });
-  assert.deepEqual(asked({}), { say: 'Last set: did you get all 13?', hint: '“Coach, yes” or “coach, I got 8”', asks: true });
+  const asked = (o) => restFoot({ ms: 80000, voice: true, asked: 'Did you get them all?', askedMs: 0, reps: 13, setup: ['Bench flat.'], ...o });
+  assert.deepEqual(asked({}), { say: 'Last set: did you get all 13?', hint: '“Yes” or “I got 8”', asks: true });
   assert.equal(asked({ askedMs: 13000 }).say, 'Bench flat.');
-  assert.equal(asked({ reps: 6 }).hint, '“Coach, yes” or “coach, I got 4”', 'never a number above what the set had');
+  assert.equal(asked({ reps: 6 }).hint, '“Yes” or “I got 4”', 'never a number above what the set had');
   assert.equal(asked({ soon: true, setup: [] }).say, '', 'no question beside the last seconds');
   assert.deepEqual(asked({ step: 'x' }).asks, true, 'it is asked alone: the guideline waits');
 });
@@ -164,8 +163,8 @@ test('Q: "How long have I got?" from across the room: in the last seconds only t
 
 test('Q: "It has my last set wrong. What now?" what was kept stands there, with the words that put it right', () => {
   const host = new El('button');
-  drawKept(host, { ex: 'curl', reps: 10, load: 'each', weight: 20 }, { first: 'coach', hears: true });
-  assert.equal(host.textContent, 'Last set10 reps · 20 lbFix: “coach, I got 8”');
+  drawKept(host, { ex: 'curl', reps: 10, load: 'each', weight: 20 }, { hears: true });
+  assert.equal(host.textContent, 'Last set10 reps · 20 lbFix: “I got 8”');
   assert.equal(host.hidden, false);
   drawKept(host, { reps: 1, load: 'body', weight: 0 }, { hears: true });
   assert.equal(host.textContent, 'Last set1 repFix: “I got 8”', 'the words put another number, not the same one');

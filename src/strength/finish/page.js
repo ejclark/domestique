@@ -107,7 +107,7 @@ export function wireFinish({ storage, rows, store, hosts }) {
     const move = (to) => () => { Object.assign(shown, { list: to, since: Date.now() }); drawOpen(); };
     open.replaceChildren(
       el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} rep${reps === 1 ? '' : 's'}?` }),
-      el('p', { className: 'st-open-say', textContent: fault || [shown.first === null ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`], shown.first), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
+      el('p', { className: 'st-open-say', textContent: fault || [!shown.hears ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`]), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
       el('div', { className: 'st-open-row' },
         ...(list[0] > 1 ? [tap('Fewer', move(likely(list[0], true)))] : []),
         ...list.map((n) => tap(String(n), () => fixSet(set.i, n), false)),
@@ -131,11 +131,11 @@ export function wireFinish({ storage, rows, store, hosts }) {
     /** Is it answered, by voice or by tap, or is the page that asks it gone? */
     rated: () => !shown?.asks || Boolean(shown.n),
     /**
-     * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>, sets?: object[], fix?: Function, first?: string|null}|null} w the workout just ended; null: a made-up one, or nothing done.
-     *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; first: what to say before an answer, null when nobody listens
+     * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>, sets?: object[], fix?: Function, hears?: boolean}|null} w the workout just ended; null: a made-up one, or nothing done.
+     *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; hears: somebody listens, so it can be said
      */
     async show(w) {
-      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, first: w.first ?? null, list: null, w };
+      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, hears: Boolean(w.hears), list: null, w };
       const mine = shown, { climb, next } = hosts;
       climb.hidden = true;
       climb.innerHTML = '';
