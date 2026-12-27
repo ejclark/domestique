@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 186]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 185]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
+- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short, mid-question, mute; a word saves a set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 195]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -830,3 +830,8 @@ Rule: what must never leave is a hard rule at the last door, over the whole mess
 ## 194. A stuck weight was noticed every time, because nothing was being lifted (Dec 26, the coach without its name joins the laptop)
 The score for pain and stuck weights jumped to 100% after a merge that hadn't touched them. The coach's first line had grown to 20 seconds; the pretend lifter said "ready" into it at 16, it was taken for the coach's own voice, and every line was scored before a set had begun.
 Rule: a tool that puts somebody in a place checks that he got there, and says so instead of scoring; a number that gets better by itself is looked into like one that got worse.
+
+## 195. A new version came in and forgot what was still open (Dec 26, 1,160 made-up workouts)
+Keeping a workout through a page load kept what was settled: the sets, the weights, the clock. It dropped what was pending: "did you get them all?" after a set stopped short, so ten reps were
+saved for four, and that he had said "pause", so the next set began in an empty room. Every test loaded the page at rest. Rule: what survives a page load includes each open question and each
+promise; load the page again at every state, the ones that wait for him first.

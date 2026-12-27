@@ -381,7 +381,7 @@ export function restFoot({ ms, voice = false, soon = false, first = false, wait 
   if (soon && !gate) return { say: '', hint: '' };
   if (voice && question && !soon && (!setup.length || ms < FRESH_MS)) return ofLastSet(question, '“Two left”, or say nothing');
   const turns = [...setup, ...more];
-  if (turns.length) return { say: turns[Math.floor(ms / TURN_MS) % turns.length], hint: '' };
+  if (turns.length) return { say: turns[Math.floor(Math.max(0, ms) / TURN_MS) % turns.length], hint: '' };
   if (theirs) return theirs;
   if (answer) return { say: answer, hint: '' };
   return { say: '', hint: voice && first && !soon ? 'Say “ready” to go now, or “options”' : '' };
