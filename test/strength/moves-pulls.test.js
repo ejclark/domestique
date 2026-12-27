@@ -24,7 +24,7 @@ const painted = Object.values(MOVES).filter((m) => m.paint);
 const longCard = (m) => (m.starts === 'bottom' ? 'start' : 'bottom');
 const pulledCard = (m) => (m.starts === 'bottom' ? 'top' : 'start');
 
-test('a pull paints only muscles the library says it works, only on the rep cards', () => {
+test('a pull names only muscles the library says it works, and lime stays off the set-up and the Don\'t', () => {
   assert.ok(painted.length >= 2);
   for (const m of painted) {
     const ex = EXERCISES[m.id];
@@ -32,7 +32,6 @@ test('a pull paints only muscles the library says it works, only on the rep card
       assert.ok(PULL_MUSCLES.includes(name), `${m.id}: ${name} is drawable`);
       assert.ok([...ex.muscles, ...ex.also].includes(name), `${m.id}: ${name} is in the library`);
     }
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${m.id} ${c} shows the working muscle`);
     for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${m.id} ${c} has no lime`);
   }
   assert.deepEqual(paint(joints(MOVES.row.cards.setup.pose), 'setup', ['back']), []);

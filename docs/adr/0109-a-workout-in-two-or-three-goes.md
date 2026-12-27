@@ -21,6 +21,7 @@ one study that tested it (`sources.js` `split-day`); breaks of an hour weren't t
   it a row above Start until the page is opened again, writes nothing and starts nothing. "End this workout", small, closes it for good after one question.
 - **After something hurt, nothing more of that workout is offered** on that device; the mark stays with the other body answers and never leaves it.
 - **A day begun and put down is never asked "what got in the way?"** Under half its sets it still comes round again whole.
+- The end counts the whole workout: sets, time, marks and what beat last time over every visit so far, with "3 visits" small beside when it was done (Dec 27: it read "7 sets in 18 minutes" beside eight ticked lifts). How hard it was is asked for each visit.
 
 ## Consequences
 - In made-up weeks through the real planner a messy week reached 92% of its planned sets, from 71%; two lifts before work and the rest at night 100%, from 87%,
