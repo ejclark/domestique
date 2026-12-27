@@ -3,6 +3,9 @@ import { makeRig } from './rig.js';
 
 const FINE = 32767; // steps along his longest side: a twentieth of a millimetre each
 
+let own = null;
+/** This page's one body, fetched once however often it is asked for, so it can be on its way before the code that draws him is here. */
+export const theBody = () => (own ??= loadBody());
 /** Read the baked body. */
 export async function loadBody(base = new URL('./body/', import.meta.url)) {
   const bytes = async (name) => { const r = await fetch(new URL(name, base)); return r.ok === false ? null : r.arrayBuffer(); };

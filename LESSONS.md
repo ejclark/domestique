@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51]
 - New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
+- Trace new state to its readers, also hidden ones; saved = read back; rehearse whole, cut short, muted; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 187]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -794,3 +794,7 @@ test passed. The first browser walk looked for its words and found them. Rule: a
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
+
+## 187. The news came while another screen was up (Dec 26, lifts from the laptop)
+A lift that reached the phone during a workout's finish was saved and listed, but the start screen had only listened while it was showing, so it came back with old weights. The
+walk had tried a closed phone and a full one, never one in use. Rule: a screen that listens for news reads again as it comes back, and a walk lets the news come on every screen.

@@ -3,13 +3,15 @@
  * stage.js, spots.js), so what was looked at there is what runs here. The workout says where the rep is; this only shows it.
  * It knows nothing of sets, voices or saving, and it may throw: whoever calls it (../strength/in3d.js) then goes back to the flat figure.
  *
- *   const live = await makeLive(canvas, ids, { marks, font })     every lift built, drawn once and ready
+ *   const live = await makeLive(canvas, ids, { marks, font })     these lifts built, drawn once and ready
+ *   await live.add(id)                                            one more, while he stands there: the picture on screen stays as it is
  *   live.draw({ ex, lb, sec, tempo } | { ex, lb, k, back }, { width, height, room, by, mirrored })
  *     sec: seconds into the rep at the app's own tempo { down, up, hold }; or k: how far the rep is, 0..1, and back: true on the way home
  *     room: what to leave free beside him, shares of the picture [left, right, bottom, top]; by: ms since the last picture
  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
  */
-import { loadBody } from './body.js';
+import { theBody } from './body.js';
+import { paintings } from './painting.js';
 import { makeStage, fit } from './stage.js';
 import { liftFor } from './lift.js';
 import { camera, seatOf, between } from './swing.js';
@@ -48,9 +50,10 @@ const near = (all, s) => { const x = [s.joints.crown, s.joints.L.ankle, s.joints
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
 export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif' } = {}) {
-  const body = await loadBody(), stage = makeStage(canvas, body, { width: 640, height: 360, quality }), lifts = {};
-  stage.set({ bells: 'dial' });
-  for (const id of ids) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lifts[id] = { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; lift.use(false); await turn(); }
+  const [body, pictures] = await Promise.all([theBody(), paintings()]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures }), lifts = {};
+  stage.set({ bells: 'dial' }); await turn();
+  const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };
+  for (const id of ids) { lifts[id] = await build(id); await turn(); }
   const arm = body.info.bones.find((b) => b.name === 'upperarm01.L').head, SORE = [arm[0] - 0.012, arm[1] - 0.005, arm[2] + 0.062]; // the front of his shoulder, on the body at rest
   let on = null, weight, small = false, size = '', fade = 1, was = null, last = null, frame = null;
   /** The camera for a place, just near enough that all of him fits: 'set' the set's own view, 'home' where the lesson begins, or a stop of the lesson. */
@@ -101,6 +104,18 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     if (new_ || on === null) turnTo(want.ex, lb, fixed); else fade = Math.min(1, fade + by / FADE.back);
     shown(fade); stage.mirrored(mirrored); was = want; frame = { width, height, room }; show(want, frame);
   };
+  /**
+   * One more lift, while he stands there or before. Its first picture takes the longest (its gear goes to the graphics card), so it is drawn here,
+   * between two pictures of the lift he is doing: nobody sees it.
+   */
+  const add = async (id) => {
+    if (lifts[id]) return;
+    const mine = await build(id); if (on) lifts[on].use(true); // a lift's own gear comes out as it is built
+    await turn(); lifts[id] = mine; if (!frame) return;
+    const kept = { on, weight, small, was, last, frame, fade };
+    turnTo(id, weight ?? 25, small); for (const k of [0, 1]) show({ ex: id, k, back: false }, frame);
+    lifts[id].use(false); if (kept.on) turnTo(kept.on, kept.weight, kept.small); ({ on, weight, small, was, last, frame, fade } = kept); again();
+  };
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**
@@ -110,12 +125,13 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const tryOut = async ({ width, height, dots = null, pictures = 8, most = Infinity }) => {
     if (dots) stage.renderer.setPixelRatio(dots);
     const gl = stage.renderer.getContext(), dot = new Uint8Array(4), at = { width, height }, one = (ex, k) => { const t = performance.now(); draw({ ex, lb: weight ?? 25, k, back: false }, at); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; };
-    let ms = 0;
+    let ms = 0; turnTo(ids[0], weight ?? 25, false); await stage.warm();
     for (const ex of ids) { one(ex, 0); one(ex, 1); ms = one(ex, 0.5); if (ms > most * 3) return ms; await turn(); }
     const all = Array.from({ length: pictures }, (_, i) => one(ids.at(-1), i / pictures)).sort((x, y) => x - y); return all[pictures >> 1];
   };
-  const away = () => { on = null; draws(1, 1, null); was = null; fade = 1; for (const l of Object.values(lifts)) l.use(false); };
+  /** He leaves the stage. from: how much of him there is to begin with when he comes back: 1, or 0 to come up out of the dark. */
+  const away = (from = 1) => { on = null; draws(1, 1, null); was = null; fade = from; for (const l of Object.values(lifts)) l.use(false); };
   /** The lesson for a lift, as a clock (tour.js). */
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
-  return { draw, lesson, again, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { draw, lesson, again, add, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }

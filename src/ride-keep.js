@@ -11,17 +11,26 @@ import { RideLog } from './ride-log.js';
 import { summarize } from './metrics.js';
 import { rideSummary, saveBests, saveSteady, loadBests, setBests, dropSteady } from './summary.js';
 import { shouldKeep } from './history.js';
+import { workoutOf } from './ride-place.js';
+import { Laps } from './laps.js';
+
+/** How far the log says, in miles; null in a log from before it said whether its speed was measured. @param {object} data */
+const milesOf = ({ samples, speedEst }) => (speedEst === undefined ? null : samples.reduce((mi, s) => mi + (s.held ? 0 : (s.mph ?? 0) / 3600), 0));
+/** @param {object} data @returns {object[]} */
+const lapsOf = ({ laps }) => { const l = new Laps(); l.back(laps); return l.all(); };
 
 /**
- * A ride built from its log alone, as Past rides stores one. The workout it followed isn't in the log, so it reads as
- * a free ride.
+ * A ride built from its log alone, as Past rides stores one, when the page that rode it is gone. What compares it with
+ * earlier rides isn't in the log: the caller may add it.
  * @param {object} data a RideLog's data @param {{ftp: number, maxHr: number, lthr?: number|null, kg?: number|null}} rider
  * @param {object} [more] what rideSummary compares with: saved bests, past rides
  */
 export function rideFromLog(data, { ftp, maxHr, lthr = null, kg = null }, more = {}) {
   const snap = summarize(data.samples);
-  const sum = rideSummary({ samples: data.samples, np: snap.np, movingMs: snap.movingMs, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, ftp, maxHr, lthr, kg, free: true, ...more });
-  return { startedAt: Date.parse(data.startedAt), sum, samples: data.samples, extra: { snap, inBand: null, totals: null, events: data.events } };
+  const ran = workoutOf(data, ftp);
+  const t = data.totals ?? null;
+  const sum = rideSummary({ samples: data.samples, np: snap.np, movingMs: snap.movingMs, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, ftp, maxHr, lthr, kg, free: !ran, ...ran, laps: lapsOf(data), miles: milesOf(data), speedEst: Boolean(data.speedEst), pacedBy: data.aim?.mode ?? 'hr', aim: data.aim ? { ...data.aim, ...t } : null, ...more }); // a log that doesn't say: no bars against watts he may not have been asked for
+  return { startedAt: Date.parse(data.startedAt), sum, samples: data.samples, extra: { snap, inBand: t?.activeMs ? (t.inBandMs / t.activeMs) * 100 : null, totals: t, events: data.events } };
 }
 
 /** The rider keeps a ride: only now do its bests and its steady effort count for later ones. @param {Storage} storage @param {object} sum rideSummary @param {string} date YYYY-MM-DD */

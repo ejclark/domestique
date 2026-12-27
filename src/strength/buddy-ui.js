@@ -10,6 +10,7 @@ import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
+import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
 
 const TICK_MS = 250;
@@ -78,7 +79,7 @@ export function waitLine(v) {
  */
 export function setupBuddy({ storage, voice, wanted }) {
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
-  const log = new BuddyLog({ storage });
+  const log = new BuddyLog({ storage, figures });
   const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
   let build = 'dev';
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
