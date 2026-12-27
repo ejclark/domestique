@@ -1970,6 +1970,19 @@ index 00000000..f47b8c42
 +  console.log(`${report.results.filter((r) => !r.ok).length} of ${report.results.length} went wrong`);
 +  process.exit(report.ok ? 0 : 1);
 +}
+diff --git a/tools/e2e/lift-motion.mjs b/tools/e2e/lift-motion.mjs
+index 150eb211..35aa11fe 100644
+--- a/tools/e2e/lift-motion.mjs
++++ b/tools/e2e/lift-motion.mjs
+@@ -63,7 +63,7 @@ export function jumps(seen) {
+     const by = Math.round((b - a) * 1000);
+     most = Math.max(most, by);
+     if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
+-    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s`);
++    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits before it: ${waits.slice(-7).map(Math.round).join(' ')})`);
+   }
+   return { bad, most, pictures: seen.length };
+ }
 diff --git a/tools/e2e/lift-screens.mjs b/tools/e2e/lift-screens.mjs
 index dfdaa9a5..b916f5ea 100644
 --- a/tools/e2e/lift-screens.mjs
