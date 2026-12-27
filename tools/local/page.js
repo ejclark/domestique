@@ -15,10 +15,13 @@ const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const ask = (path, body, signal) => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-coach-laptop': mark }, body: JSON.stringify(body), signal });
 
+/** On the start screen with no workout on: one that was left for it goes on behind it (src/strength/places.js), and is still a workout. */
+const atStart = () => !$('pick').hidden && $('pick').dataset.going !== 'true';
+
 /** The start screen, or a rest with nobody talking and nothing open over it. @param {boolean} [rests] a rest will do */
 function free(rests = true) {
   if (document.body.dataset.sheet || document.querySelector('.st-sheet:not([hidden])')) return false;
-  if (!$('pick').hidden) return true;
+  if (!$('pick').hidden) return atStart();
   if (!rests) return false;
   if ($('live').hidden || $('live').dataset.screen !== 'rest' || !$('demo-tag').hidden) return false;
   return $('buddy-bar').hidden || !['hearing', 'thinking', 'talking', 'feedback'].includes($('buddy-bar').dataset.state);
@@ -82,7 +85,7 @@ function oldLook(why = '') {
 
 /** Turned down in this workout, it still comes in once that is over, as every change does. @param {string[]} paths */
 async function afterwards(paths) {
-  while ($('pick').hidden) await pause(500);
+  while (!atStart()) await pause(500);
   look.refused = false;
   restyle(paths, Date.now());
 }
@@ -120,7 +123,7 @@ async function newLook(paths, version) {
 
 /** It stays if what the screen needs is still there after it. */
 async function tryLook(paths, version) {
-  if (!$('pick').hidden) return void restyle(paths, version);
+  if (atStart()) return void restyle(paths, version);
   if (owed) return; // code waits as well, and the two may need each other: both come in on the start screen
   if (look.refused) return void (await afterwards(paths));
   const before = shown();
@@ -139,7 +142,7 @@ async function tryLook(paths, version) {
 async function watchLook() {
   let sets = 0;
   for (let was = 'rest'; look.now.size; await pause(250)) {
-    if (!$('pick').hidden) {
+    if (atStart()) {
       for (const link of look.began.values()) link.remove();
       look.began.clear();
       look.now.clear();
@@ -176,7 +179,7 @@ async function reload({ now = false } = {}) {
   if (rests) note('A change is ready. It comes in at your next rest.');
   for (;;) {
     while (!free(rests)) await pause(200);
-    if (!$('pick').hidden) break;
+    if (atStart()) break;
     const from = Date.now(); // written down since now, so the last tap is in it
     while (Date.now() - from < 5000 && free() && !(open()?.savedAt >= from)) await pause(50);
     if (free() && open()?.savedAt >= from) {
@@ -212,7 +215,7 @@ async function follow() {
       const n = await res.json();
       n.changed = n.changed.filter((p) => !p.startsWith('docs/')); // the big screen's pictures (docs/picks/) are nothing to a workout
       const js = n.changed.filter((p) => !p.endsWith('.css'));
-      if (n.changed.length && !js.length && (practice || !$('pick').hidden)) restyle(n.changed, n.version);
+      if (n.changed.length && !js.length && (practice || atStart())) restyle(n.changed, n.version);
       else if (n.changed.length && !js.length && !owed) newLook(n.changed, n.version);
       else if (n.changed.length) reload();
       version = n.version;

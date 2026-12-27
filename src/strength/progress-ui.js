@@ -9,6 +9,7 @@ import { sourceFor } from './sources.js';
 import { weightText } from './words.js';
 import { EASE_WEEKS, buildWeek, isEased } from './build-up.js';
 import { tapeSvg } from './body-map.js';
+import { go, here, leave, onPlace, stateHere } from './places.js';
 
 export const HASH = '#progress';
 /** Measuring, over the progress screen: an address of its own too, so the phone's Back goes back to progress. */
@@ -93,9 +94,6 @@ const HOW = (from) => [
 
 /** @param {{store: import('./store.js').StrengthStore, rows: object|null, storage: Storage, canOpen: () => boolean}} o */
 export function wireProgress({ store, rows, storage, canOpen }) {
-  let pushed = false; // opened here, so Close can go back the way it came
-  let stepped = false; // the same for measuring, over it
-  let toPlan = false; // closing to change the plan: its settings come into view
   let turn = 0;
 
   /** The row on the start screen: there once a workout is saved. */
@@ -131,7 +129,7 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     const w = v.workouts;
     const plan = w.plan && el('p', { className: 'st-pg-plan' }, w.plan);
     const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
-    change?.addEventListener('click', () => { if ($('settings-panel').hidden) $('settings-row').click(); toPlan = true; close(); });
+    change?.addEventListener('click', () => go('#settings'));
     const during = w.now >= 0 && w.now < w.weeks.length;
     $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
       el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), ` of ${w.goal} to reach`),
@@ -205,56 +203,33 @@ export function wireProgress({ store, rows, storage, canOpen }) {
     return drawSheet();
   }
   function hide() {
-    pushed = false;
     if ($('progress-sheet').hidden) return;
     face(false);
     $('progress-sheet').hidden = true;
+    if (here()) return; // on to another screen, which shows itself
     $('pick').hidden = false;
     draw();
-    if (toPlan) $('settings-row').scrollIntoView?.({ block: 'start' });
-    toPlan = false;
   }
 
   /** What the address says, shown. @returns {Promise<void>|undefined} */
   function look() {
-    if (!globalThis.location) return;
-    const measure = location.hash === MEASURE;
-    if (!measure) stepped = false;
-    if (!measure && location.hash !== HASH) return hide();
+    const measure = here() === MEASURE;
+    if (!measure && here() !== HASH) return hide();
     const drawn = $('progress-sheet').hidden ? show() : drawSheet(); // up already: the saved rows may only now be in (main.js)
     if (!$('progress-sheet').hidden) face(measure); // hidden still: a workout is on
     return drawn;
   }
-  function open() {
-    if (!globalThis.location || location.hash === HASH) return show();
-    pushed = true;
-    location.hash = HASH; // hashchange shows it
-  }
-  function measure() {
-    if (!globalThis.location) return face(true);
-    stepped = true;
-    location.hash = MEASURE;
-  }
-  /** From measuring to progress. */
-  function back() {
-    if (!globalThis.location) return face(false);
-    if (stepped) { stepped = false; history.back(); return; }
-    globalThis.history?.replaceState?.(null, '', HASH);
-    look();
-  }
-  function close() {
-    if (pushed) { pushed = false; history.back(); return; } // hashchange hides it
-    globalThis.history?.replaceState?.(null, '', `${location.pathname}${location.search}`);
-    hide();
-  }
+  const open = () => go(HASH);
+  /** From measuring to progress, also for someone who came straight to measuring. */
+  const back = () => (stateHere()?.inside ? leave() : go(HASH, { replace: true }));
 
   $('progress-row').addEventListener('click', open);
-  $('progress-close').addEventListener('click', () => (measuring() ? back() : close()));
-  $('tape-open').addEventListener('click', measure);
+  $('progress-close').addEventListener('click', () => (measuring() ? back() : leave()));
+  $('tape-open').addEventListener('click', () => go(MEASURE));
   $('tape-save').addEventListener('click', save);
   $('tape-day').addEventListener('change', drawSave);
   $('tape-form').addEventListener('submit', (e) => { e.preventDefault(); save(); });
-  globalThis.addEventListener?.('hashchange', look);
+  onPlace(look);
   /** Lifts came in from another device while it was open. */
   const refresh = () => { if (!$('progress-sheet').hidden) drawSheet(); };
   return { draw, open, look, refresh };

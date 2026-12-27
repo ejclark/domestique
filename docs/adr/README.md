@@ -129,3 +129,4 @@ What gets easier, what gets harder, what to watch.
 | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0100](0100-you-talk-to-the-coach-as-to-a-trainer.md) | You talk to the lifting coach as to a trainer, with no name first: the words, the moment and the other talk in the room say who a line is for, and in doubt it asks "Was that for me?" | proposed, in draft |
+| [0107](0107-every-lifting-screen-has-an-address.md) | Every lifting screen has an address; a whole workout is one of them, and Back leaves it on | accepted, in draft |

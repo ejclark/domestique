@@ -37,6 +37,16 @@ test('Q: A new version is ready while I rest in a real workout. Does it swap in 
   assert.equal(p.loads(), 1, 'back on the start screen it comes in by itself');
 });
 
+test('Q: I step back to the first screen with the workout still on. Does the new version take that for the end?', async () => {
+  const p = await page({ paths: ['src/strength/buddy.js', 'strength-wide.css'] });
+  Object.assign(p.el.pick, { hidden: false, dataset: { going: 'true' } });
+  await wait(300);
+  assert.deepEqual([p.loads(), p.looks()], [0, 0]);
+  p.el.pick.dataset.going = 'false';
+  await wait(300);
+  assert.equal(p.loads(), 1);
+});
+
 test('Q: And if only its looks changed?', async () => {
   const p = await page({ paths: ['strength-wide.css'] });
   assert.deepEqual([p.loads(), p.looks()], [0, 1], 'at a rest, with nothing loaded again (what happens then, and the way back: tools/e2e/laptop.mjs)');

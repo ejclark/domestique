@@ -62,6 +62,7 @@ import { liftsAcrossScenario } from './lifts-across.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
+import { liftPlacesScenario } from './lift-places.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -981,6 +982,7 @@ export const SCENARIOS = [
   oneSkinScenario,
   liftHandsScenario,
   liftReloadScenario,
+  liftPlacesScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
