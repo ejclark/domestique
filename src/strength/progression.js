@@ -13,6 +13,8 @@
  * to 17.5 is a sixth more), the top has to be reached in two workouts running. Of a made-up season's raises one in seven came back
  * down, one in three on such lifts; with both it is one in twenty, and nobody ends lighter (tools/season).
  * A step up needs at least half the lift's sets done.
+ * The top reached with nothing left holds the weight once (`last: 'held'`), then it goes up all the same: an honest 0 must not keep
+ * someone at one weight for weeks. The same for the hold after a day an area was pushed to the end twice.
  *
  * Reps in reserve (RIR) are a noisy guess (rir-accuracy: off by about one,
  * usually stopping early), so a missing answer doesn't block a raise; only
@@ -73,7 +75,7 @@ function steppedDown(item, sets, ex, kit) {
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
  * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, back?: boolean, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, back?: boolean, held?: boolean, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -82,7 +84,10 @@ export function nextTime(item, sets, kit) {
   const rirLow = item.assume ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
   // the last set goes as far as it can with 1 or 2 left, so 1 there is the plan working, however many they keep on the others
-  const tooClose = sets.some((s, k) => s.rir != null && s.rir < (k === sets.length - 1 ? Math.min(1, rirLow) : rirLow));
+  const past = sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low);
+  const close = sets.some((s, k) => s.rir != null && s.rir < (k === sets.length - 1 ? Math.min(1, rirLow) : rirLow));
+  const topped = topAll || past;
+  const tooClose = close && !(topped && item.last === 'held'); // the reps are there: nothing left holds the weight once, not for good
   const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
@@ -96,12 +101,13 @@ export function nextTime(item, sets, kit) {
   if (!half) return hold;
   if (sets.some((s) => s.unsure)) return { ...hold, reps: Math.min(hold.reps, Math.max(item.low, item.reps ?? item.low)), why: 'unsure' }; // it may have been less: nothing goes up on a set nobody spoke for
   /** The top was reached: a step up, or first once more. */
-  const raise = () => (bigStep(ex, from, up) && item.last !== 'again' ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
-  if (up != null && !tooClose && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low)) return raise();
+  const raise = () => (bigStep(ex, from, up) && !['again', 'held'].includes(item.last) ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
+  if (up != null && !tooClose && !item.light && past) return raise();
   // 4 or more in the tank on every set was too light, whether or not the weight is still a guess
   // (asked once a lift, so a set nobody spoke about is no answer against it; at the weight it is about)
   const light = sets.some((s) => s.rir >= 4 && s.weight === from) && sets.every((s) => (s.rir == null || s.rir >= 4) && s.reps >= item.low);
   if (!item.light && up != null && light) return { action: 'up', weight: up, reps: item.low, from };
+  if (tooClose && topped && up != null) return { ...hold, reps: item.high, held: true };
   if (!topAll || tooClose) return hold;
   if (up != null) return raise();
   const stage = ceilingStage({ tempo: false, ...item, sets: item.asked ?? item.sets ?? 3 }, ex);
@@ -128,8 +134,8 @@ export function nextForWorkout(workout, log, kit) {
     let n = { ex: it.ex, ...nextTime(it, sets, kit) };
     if (n.back && (workout.easy || hard.some((a) => areasOf(it.ex).includes(a)))) n = { ex: it.ex, ...nextTime({ ...it, last: 'hold' }, sets, kit) }; // no second go off a hard day, or one they asked to be easy
     if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: it.before ? 'set' : 'light', weight: it.weight, reps: it.reps, from: n.from };
-    const held = n.action === 'up' && hard.find((a) => areasOf(it.ex).includes(a));
-    return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day' } : n;
+    const held = n.action === 'up' && it.last !== 'held' && hard.find((a) => areasOf(it.ex).includes(a));
+    return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day', held: true } : n;
   });
 }
 
@@ -146,7 +152,7 @@ export function liftUpdates(workout, next) {
   workout.items.forEach((it, k) => {
     const n = next[k];
     if (!n || n.action === 'none') return;
-    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.why === 'again' ? 'again' : n.action };
+    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.why === 'again' ? 'again' : n.held ? 'held' : n.action };
     if (it.high > (it.slotHigh ?? it.high) || n.high) keep.high = n.high ?? it.high;
     if (it.addSets) keep.addSets = it.addSets;
     if (n.stage === 'tempo') keep.tempo = true;

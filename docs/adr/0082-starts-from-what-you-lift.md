@@ -34,6 +34,9 @@ and is across the room from the screen. And a set nobody finished ran on for an 
   where they went more than one step lighter or fell short there too: then the lighter weight stands. Raises taken back: 5.8% to 3.2%, end weights as before. Coaches do the same: judge the load by its first set
   (rippedbody.com/progression), repeat a weight before giving it up (stronglifts.com, failure). Tried and left out: a second go however short it fell; more
   lifters then opened twice at a weight far too heavy (43 against 37 in 100).
+- "0 left" with all the reps done holds a weight once, then it goes up (Dec 27). Until then any 0 held it, each time, and two in one area held every lift there: of the
+  made-up lifters who answer honestly, 40 in 100 had a lift stand still three workouts running with the top reached; now none, and they end 43% heavier, not 39%.
+  The price: more raises, so more of them meet one that comes back (69 against 62 in 100; 4.8% of raises against 4.4%).
 - On lifts face up or face down the count is spoken, every rep (`out-of-sight.js`): the screen can't be seen from there.
 - The coach is direct and dry: the number, the next thing, safety. A weight, a cue and an effort are said once, and nothing at the half minute.
 - The first two weeks take sets away, not weight or effort. "Go easy" before the start does the same for one day, and adds a rep left.

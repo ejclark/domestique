@@ -146,3 +146,19 @@ test('Q: "My shoulder hurt, so I went lighter. Will it send me back up?" Not aft
   assert.equal(next([[25, 7], [15, 12], [15, 12], [15, 12]]), 15, 'they went a lot lighter: theirs');
   assert.equal(next([[25, 7], [22.5, 6], [20, 8], [20, 8]]), 20, 'too heavy one step down as well');
 });
+
+test('Q: "I got all my reps with nothing left, and I say so. Am I stuck here for weeks?" It waits once, then goes up', () => {
+  const it = { ex: 'db-bench', low: 8, high: 12, reps: 12, sets: 3, weight: 30, last: 'hold' };
+  const log = (rirs, reps = [12, 12, 12]) => reps.map((n, k) => ({ kind: 'work', ex: 'db-bench', weight: 30, reps: n, rir: rirs[k] ?? null }));
+  const go = (rows, last) => { const w = { items: [{ ...it, last }] }; const [n] = nextForWorkout(w, rows, kit); return { ...n, kept: liftUpdates(w, [n])['db-bench'].last }; };
+  const zero = log([null, null, 0]);
+  const once = go(zero, 'hold');
+  assert.deepEqual([once.action, once.weight, once.kept], ['hold', 30, 'held']);
+  assert.match(nextText(once, EXERCISES['db-bench']), /once more and it goes up/);
+  assert.deepEqual([go(zero, 'held').action, go(zero, 'held').weight], ['up', 35]);
+  const all = log([0, 0, 0]); // chest pushed to the end three times: held once as well
+  assert.deepEqual([go(all, 'hold').kept, go(all, 'held').action], ['held', 'up']);
+  const short = go(log([0, 0, 0], [12, 11, 10]), 'held');
+  assert.deepEqual([short.action, short.kept], ['hold', 'hold'], 'the reps come first: short of them, it stays and starts over');
+  assert.equal(go(log([null, null, 0], [10, 10, 18]), 'held').action, 'up', 'far past the top on the last set counts too');
+});
