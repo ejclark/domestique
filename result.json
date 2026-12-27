@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/chaos/ride/run.mjs",
+  "--only",
+  "reload,endload,drop,voice,effort,legs,quiet",
+  "--n",
+  "600",
+  "--min",
+  "11",
+  "--causes"
+ ],
+ "code": 0,
+ "seconds": 720
+}

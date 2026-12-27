@@ -1,0 +1,27 @@
+seed 2 (power anaerobic 412s; 18s quiet:power 60s, 26s reload:closed 14s, 214s legs 11s, 273s quiet:power 55s, 299s effort:1)
+   target-wrong at 307s: said "Effort 132 percent. Power 245 to 283 watts.", the screen asks Over 7 of 10
+seed 25 (power threshold 245s; 56s effort:1, 59s drop:power 41s, 221s legs 18s)
+   target-wrong at 111s: said "Power back: 190 to 210 watts.", the screen asks 192–212 W
+seed 106 (power threshold 175s; 10s effort:1, 44s legs 21s, 112s drop:both 47s, 120s effort:-1, 154s quiet:hr 18s)
+   target-wrong at 128s: said "Effort 99 percent. Power 188 to 208 watts.", the screen asks Feel 4–5 of 10
+seed 199 (power threshold 191s; 124s legs 35s, 150s quiet:power 44s, 166s legs 28s, 191s endload:saving 52s)
+   step-wrong at 171s: the screen says Interval 1, 5 s left; it should be rest, 30 s left
+seed 314 (power threshold 256s; 80s quiet:power 47s, 81s effort:1, 157s voice:fails 28s, 256s endload:unsaved 36s)
+   target-wrong at 135s: said "Power back: 190 to 210 watts.", the screen asks 192–212 W
+seed 352 (power anaerobic 173s; 100s voice:noend 13s, 102s legs 23s, 121s drop:both 54s, 173s endload:paused 54s)
+   step-wrong at 138s: the screen says Interval 2, 29 s left; it should be work, 13 s left
+seed 447 (power anaerobic 243s; 43s drop:both 38s, 70s effort:1, 243s endload:saving 57s)
+   target-wrong at 79s: said "Effort 132 percent. Power 245 to 283 watts.", the screen asks Over 7 of 10
+## Chaos rides: 2 new causes
+482 made-up rides, 38.5 hours ridden, 7 broke a rule.
+
+### New
+- **target-wrong** (6): the target on screen is this step's. Takes the rider makes the target harder or easier + a sensor stays linked but sends nothing. 2 rides; `--seed 314` at 135 s: said "Power back: 190 to 210 watts.", the screen asks 192–212 W
+- **target-wrong** (6): the target on screen is this step's. Takes a sensor drops off Bluetooth and comes back + the rider makes the target harder or easier. 3 rides; `--seed 25` at 111 s: said "Power back: 190 to 210 watts.", the screen asks 192–212 W
+
+### Known, not fixed
+- step-wrong, 1 rides: pedals that send zeros read as legs that stopped, so the workout waits for him
+- step-wrong, 1 rides: pedals that send zeros read as legs that stopped, so the workout waits for him
+{"rides":482,"withTrouble":7,"broke":0,"hours":38.5,"seconds":664,"rules":{"target-wrong":5,"step-wrong":2}}
+(node:2640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
