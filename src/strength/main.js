@@ -807,7 +807,7 @@ function drawWireNow(v, seen) {
   const { film, t } = run?.film ?? {}; wire ??= restWire($('wire'));
   if (!film?.rounds || !seen || $('live').dataset.wired !== 'true') return wire.clear();
   const rest = v.phase === 'rest', left = rest ? leftNow() + run.session.leadSec : 0, all = run.session.restSec;
-  wire.draw({ moment: film.moment(t), tec: rest ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
+  wire.draw({ moment: film.moment(t), tec: rest && $('live').dataset.held !== 'true' ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
 }
 
 /** The lift this rest walks away from: over for today, in a rest where things can move. */
@@ -1008,7 +1008,7 @@ function draw() {
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
   if (vm.screen === 'rest') {
     const held = b ? heldWord(b) : '';
-    drawClock($('clock'), held || vm.clock, $('live').dataset.soon === 'true' && !held);
+    drawClock($('clock'), held || vm.clock, !single && $('live').dataset.soon === 'true' && !held);
     $('live').dataset.held = String(Boolean(held));
     $('clock').classList.toggle('st-soon', v.toGoSec <= SOON_SEC);
     if (held) $('label').textContent = ''; // the word in the clock's place says it
@@ -1074,7 +1074,7 @@ function draw() {
     }
   } else drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad, Boolean(loads.length) && v.next?.ex !== lastSet().ex);
   $('answered').textContent = loads.length || offer || question ? '' : vm.answered ?? '';
-  wired(slow, Boolean(question) || [$('ask'), $('load-pick')].some((n) => !n.hidden));
+  wired(slow, Boolean(question || offer) || (($('live').dataset.buttons !== 'false' || opened) && [$('ask'), $('load-pick')].some((n) => !n.hidden))); // while the microphone works they are asked out loud, and stand at the foot
 }
 /** Is the light on (rest-wire.js)? What they are asked, and what they opened, stands in the steps' place, and the light goes with them. */
 function wired(slow, asked) {

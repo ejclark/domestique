@@ -38,7 +38,7 @@ const elbows = ({ s, good, share }) => {
 /** Straight up from the shoulder: where the weight ends. */
 const over = ({ good }) => { const [x, y, z] = j(good, 'R', 'shoulder'), up = [[x, y, z], [x, y + 0.74, z]]; return { guide: [up], line: [up] }; };
 /** Level through hip and knee. */
-const thighs = ({ good }) => { const { hip, knee } = good.joints.L; return { guide: levelAt(mid(hip, knee), 0, 0.42).holds, line: [[knee, hip]] }; };
+const thighs = ({ good }) => { const { hip, knee } = good.joints.R; return { guide: levelAt(mid(hip, knee), 0, 0.42).holds, line: [[hip, knee]] }; };
 /** From each knee down to the toes under it. */
 const knees = ({ s, good }) => ({ guide: [], line: SIDES.map((d) => { const a = j(good, d, 'ankle'), toes = add(a, mul(facingOf(good).ahead, 0.16)); return [j(s, d, 'knee'), [toes[0], 0.02, toes[2]]]; }) });
 /** On the floor under the shoe, from the heel to the toes. */
@@ -51,9 +51,9 @@ const square = ({ good }) => ({ guide: [], line: [[j(good, 'R', 'shoulder'), j(g
 /** The way a joint goes from the start of the rep to where it is now. */
 const way = (d, name) => ({ s, path, share }) => ({ guide: [path.map((p) => j(p, d, name))], line: [[...path.slice(0, Math.max(1, Math.ceil(share * (path.length - 1)))).map((p) => j(p, d, name)), j(s, d, name)]] });
 /** Straight down from the shoulder: where the arm hangs. */
-const hangs = ({ good }) => { const [s, w] = ['shoulder', 'wrist'].map((n) => j(good, 'L', n)); return { guide: [], line: [[s, w]] }; };
+const hangs = ({ good }) => { const [s, w] = ['shoulder', 'wrist'].map((n) => j(good, 'R', n)); return { guide: [], line: [[s, w]] }; };
 /** The room that is left between the hand and the shoulder. */
-const gap = ({ s }) => ({ guide: [], line: [[j(s, 'L', 'wrist'), j(s, 'L', 'shoulder')]] });
+const gap = ({ s }) => ({ guide: [], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'wrist')]] });
 
 const HEAD_UP = (up) => ({ round: 90, up });
 /** A press on his back: from high over his feet for the shoulders and elbows, then round to his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. */
@@ -62,14 +62,15 @@ const press = (up) => [
   { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
   { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
 ];
-const CURL = { round: 14, up: 4 }, ROW = { round: -66, up: 9 };
+/** From behind his right arm: he looks to the right, so the light comes to his elbow from the back and crosses nothing. */
+const CURL = { round: 140, up: 5 }, ROW = { round: -66, up: 9 }, RIGHT = { round: 176, up: 2 };
 export const ROUNDS = {
   'db-bench': press(68),
   'incline-press': press(50),
   'bodyweight-squat': [
-    { say: 'Thighs level with the floor', view: { round: 4, up: 2 }, at: 1, move: 2.6, hold: 2.8, spot: (s) => j(s, 'L', 'knee'), mark: thighs, grow: 'hold' },
-    { say: 'Knees over your toes', view: { round: 82, up: 6 }, at: 1, move: 0, hold: 3.6, spot: (s) => j(s, 'R', 'knee'), mark: knees, grow: 'hold' },
-    { say: 'Heels stay on the floor', view: { round: 150, up: 4 }, at: 0, move: 2.6, hold: 1.8, spot: heel, mark: shoe, grow: 'move' },
+    { say: 'Thighs level with the floor', view: RIGHT, at: 1, move: 2.6, hold: 2.8, spot: (s) => j(s, 'R', 'hip'), mark: thighs, grow: 'hold' },
+    { say: 'Knees over your toes', view: { round: 98, up: 6 }, at: 1, move: 0, hold: 3.6, spot: (s) => j(s, 'R', 'knee'), mark: knees, grow: 'hold' },
+    { say: 'Heels stay on the floor', view: RIGHT, at: 0, move: 2.6, hold: 1.8, spot: heel, mark: shoe, grow: 'move' },
   ],
   row: [
     { say: 'Back flat as the bench', view: { round: 4, up: 6 }, at: 0, move: 0, hold: 4, spot: (s) => add(s.joints.hips, [0, 0.13, 0]), mark: back, grow: 'hold' },
@@ -77,9 +78,9 @@ export const ROUNDS = {
     { say: 'Elbow to your back pocket', view: ROW, at: 1, move: 2.1, hold: 2.4, home: 1.7, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'elbow'), grow: 'move' },
   ],
   curl: [
-    { say: 'Arms hang straight down', view: CURL, at: 0, move: 0, hold: 4, spot: (s) => j(s, 'L', 'elbow'), mark: hangs, grow: 'hold' },
-    { say: 'Only your forearms move', view: CURL, at: 1, move: 3, hold: 1, spot: (s) => j(s, 'L', 'elbow'), mark: way('L', 'wrist'), grow: 'move' },
-    { say: 'Stop near your shoulders', view: CURL, at: 1, move: 0, hold: 3.4, home: 1.8, spot: (s) => j(s, 'L', 'wrist'), mark: gap, grow: 'hold' },
+    { say: 'Arms hang straight down', view: CURL, at: 0, move: 0, hold: 4, spot: (s) => j(s, 'R', 'elbow'), mark: hangs, grow: 'hold' },
+    { say: 'Only your forearms move', view: CURL, at: 1, move: 3, hold: 1, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'wrist'), grow: 'move' },
+    { say: 'Stop near your shoulders', view: CURL, at: 1, move: 0, hold: 3.4, home: 1.8, spot: (s) => j(s, 'R', 'shoulder'), mark: gap, grow: 'hold' },
   ],
 };
 /** The step that matters most, for a rest between two sets of the same lift: the one the camera's lesson shows wrong and right (tour.js). */
