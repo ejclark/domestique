@@ -6,6 +6,7 @@
 /** Each rule: what must hold, and how bad a break is. 5: a ride or his safety; 3: he is told something wrong, or nothing; 1: ugly. */
 export const RULES = {
   'lost-ride': { bad: 5, says: 'a ride is never lost: saved, or on the phone, or he is told and given the file' },
+  'wrong-record': { bad: 4, says: 'what is saved is the ride he rode: its workout, its intervals, its time' },
   'stop-fails': { bad: 5, says: 'Pause, Finish and Save always work' },
   'unsafe-push': { bad: 5, says: 'the coach never says harder with the heart at its top' },
   unsaved: { bad: 4, says: 'when the ride is not being written down, the screen says so' },
