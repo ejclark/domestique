@@ -1,5 +1,5 @@
 /**
- * The mark of a set's one cue (set-cues.js): the words light where they stand, and on him a ring closes on the spot they name and a short line draws the thing to keep.
+ * The mark of a set's one cue (set-cues.js): the words light where they stand, and on him a ring closes on the spot they name and leaves a short line on the thing to keep.
  * In the pink of the rest before it (rest-wire.js), on the same canvas, but without the long line from the words to him: tried, and in a set it pulled the eyes across the
  * whole screen, ran over his legs, and was louder than the number. He watches the lifter for the pace, so the mark is where he looks already.
  *
@@ -21,10 +21,11 @@ export function setRing(canvas) {
     const live = canvas.parentNode, unit = W / live.offsetWidth || 1, css = getComputedStyle(live), [color, night] = ['--wire', '--shade'].map((n) => rgbOf(css.getPropertyValue(n)));
     const [at, a, b] = [spot.at, ...spot.line].map(([p, q]) => [p - box.left, q - box.top]), to = [0, 1].map((i) => a[i] + (b[i] - a[i]) * now.land), lit = (rgb, o) => `rgba(${rgb},${(o * now.power).toFixed(3)})`;
     x.lineCap = 'round';
-    for (const [w, style] of [[6.4, lit(night, 0.55)], [3.4, lit(color, 1)]]) { x.strokeStyle = style; x.lineWidth = w * unit; x.beginPath(); x.moveTo(...a); x.lineTo(...to); x.stroke(); } // a dark edge in place of a glow: light on his skin reads as color on the muscle
-    const r = (6.5 + 26 * (1 - now.land)) * unit;
-    for (const [w, style] of [[5, lit(night, 0.55 * now.land)], [2.6, lit(color, now.land)]]) { x.strokeStyle = style; x.lineWidth = w * unit; x.beginPath(); x.arc(...at, r, 0, 7); x.stroke(); }
-    if (now.land > 0.6) { x.fillStyle = lit(color.map((c) => Math.round(c + (255 - c) * 0.7)), (now.land - 0.6) / 0.4); x.beginPath(); x.arc(...at, 3 * unit, 0, 7); x.fill(); }
+    // a dark edge in place of a glow: light on his skin reads as color on the muscle
+    for (const [w, style] of [[5.6, lit(night, 0.55)], [2.6, lit(color, 1)]]) { x.strokeStyle = style; x.lineWidth = w * unit; x.beginPath(); x.moveTo(...a); x.lineTo(...to); x.stroke(); }
+    for (const p of [a, to]) for (const [r, style] of [[5.2, lit(night, 0.55)], [3.7, lit(color, 1)]]) { x.fillStyle = style; x.beginPath(); x.arc(...p, r * unit, 0, 7); x.fill(); } // both ends alike, as on a measure
+    const ring = Math.sin(Math.PI * now.land); // it closes on the spot and is gone: what stays is the line
+    if (ring > 0.01) { x.strokeStyle = lit(color, ring); x.lineWidth = 2.4 * unit; x.beginPath(); x.arc(...at, (5 + 26 * (1 - now.land)) * unit, 0, 7); x.stroke(); }
   }
   return { draw, clear };
 }
