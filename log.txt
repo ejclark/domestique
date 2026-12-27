@@ -1,0 +1,12 @@
+written down: [{"kind":"work","ex":"split-squat","name":"Split squat","load":"each","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":1798364983368,"by":"own","wait":1798364896368,"ready":1798364897868,"go":1798364900468}] | the small picture was up at 80 moments
+NOT the same set in 14 moments:
+33.6 s: {"screen":"set","count":"switch","reps":"0 / 8 reps × 10 lb each hand"} against {"screen":"set","count":"lead","reps":"0 / 8 reps other side × 10 lb each hand"}
+34 s: {"screen":"set","count":"switch","reps":"0 / 8 reps × 10 lb each hand"} against {"screen":"set","count":"lead","reps":"0 / 8 reps other side × 10 lb each hand"}
+36.8 s: {"screen":"set","count":"lead","reps":"0 / 8 reps other side × 10 lb each hand"} against {"screen":"set","count":"follow","reps":"0 / 8 reps other side × 10 lb each hand"}
+40.4 s: {"screen":"set","count":"follow","reps":"0 / 8 reps other side × 10 lb each hand"} against {"screen":"set","count":"follow","reps":"1 / 8 reps other side × 10 lb each hand"}
+44.4 s: {"screen":"set","count":"follow","reps":"1 / 8 reps other side × 10 lb each hand"} against {"screen":"set","count":"follow","reps":"2 / 8 reps other side × 10 lb each hand"}
+48.4 s: {"screen":"set","count":"follow","reps":"2 / 8 reps other side × 10 lb each hand"} against {"screen":"set","count":"follow","reps":"3 / 8 reps other side × 10 lb each hand"}
+52.4 s: {"screen":"set","count":"follow","reps":"3 / 8 reps other side × 10 lb each hand"} against {"screen":"set","count":"follow","reps":"4 / 8 reps other side × 10 lb each hand"}
+56.4 s: {"screen":"set","count":"follow","reps":"4 / 8 reps other side × 10 lb each hand"} against {"screen":"set","count":"follow","reps":"5 / 8 reps other side × 10 lb each hand"} | errors: [] | after it: {"screen":"rest","count":"","reps":""}
+(node:2665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
