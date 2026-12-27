@@ -1,0 +1,4 @@
+pass  the finish: every word whole, and "Don't count this workout" in view, over nothing  86057 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":87149,"results":[{"name":"the finish: every word whole, and \"Don't count this workout\" in view, over nothing","device":"pixel6","ok":true,"ms":86057,"detail":{"looked":26,"drawn":96}}]}
+(node:2420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
