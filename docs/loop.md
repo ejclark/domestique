@@ -239,7 +239,7 @@ The rows pick the fix: a script, one question up front, a skill (only if it beat
 holding, replacing or removing it. One at a time. Every kind has a source and a date, every fix also the day it is kept or removed (`metrics/repeats.json`).
 
 "It shipped" is not the end either: `tools/kit/done.mjs` has a fresh reader say whether he can now do the thing (ADR 0071).
-A whole task: `tools/kit/task-done.mjs --task <file>` looks the proof up on main and wants a home for every open end its note admits (ADR 0097, proposed).
+A whole task: `tools/kit/task-done.mjs --task <file> --thread <its newest messages>` looks the proof up on main, reads the end of its conversation and wants a home for every open end its note admits (ADR 0097, proposed).
 What it leaves open goes in with `tools/kit/loose.mjs --add`, which looks at every open end again each morning: closed by its proof, or brought up
 after two days without a move. Before new work: `loose.mjs --area <lane>`, and finish those first.
 

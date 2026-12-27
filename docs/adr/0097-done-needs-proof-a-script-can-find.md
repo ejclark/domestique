@@ -1,7 +1,7 @@
 # 0097 A task is called done only with proof a script can find
 
 - Status: proposed
-- Date: 2026-12-25, `loose.mjs` added 2026-12-27
+- Date: 2026-12-25, `loose.mjs` and the end of the conversation added 2026-12-27
 
 ## Context
 33 tasks read "ready to close" on the strength of their own done notes. Read against the code, the shared files and the live
@@ -14,9 +14,15 @@ itself admits without saying who has them. ADR 0071 asks a reader about a push; 
 - Every proof is looked up: a commit or a file on `origin/main`, or a kept file. "Merged" on a pull request is no proof.
 - Every step is ticked.
 - Each sentence of the note that admits something open needs a row: an open task that isn't about to close too, or why it's dropped.
+- **The end of its conversation is read** (`--thread <file>`, its newest messages). Every step left open there, question, offer and "can still"
+  needs a row that quotes it. Without the thread there is no pass, and `--audit` doesn't count one. Nothing goes on a list of tasks to close before that.
 - "Not on a real phone yet" is never done. It's "live, waiting on him", until the task says how we know he tried it.
 
 `--audit <task list>` names the tasks that read ready with no pass on file, for whoever holds the list to run.
+
+Why the conversation: on Dec 27, 23 tasks were closed on code and files alone. Read again to the end of their threads, 4 of them had work left: a fault
+only the last report named, a setting only a checklist held, a draft that never went out. Tried on those four endings, it stopped all four, and
+flagged three of four good ones for something small ("not on a real phone"), which costs one row each.
 
 **Then somebody has to look again.** All 24 parked tasks sat untouched for two days. Looked at again on Dec 27, 28 of their 66 open ends had
 been closed by later work, and no one knew. So every open end is one row in `loop/loose.jsonl` with what would show it closed, and
@@ -34,6 +40,7 @@ It lives in Build & test on the app map: it's only for making the app, so riders
 ## What it can't do
 - **Stop anyone.** Cloud threads don't run this repo's hooks (tested Dec 23), and marking a task is a tool call in the chat. The
   command refuses only whoever runs it. The audit finds the rest afterwards.
+- **Know that the thread it is given is whole and new.** Whoever fetches it reads it too: leftovers are found by their words.
 - **See what nobody wrote.** On the 33 it held 27 of the 31 that weren't finished and let 4 through. For 7 of the 27 it only said
   "waits on him" and missed that something was open too. It held 1 of the 2 finished ones for no reason.
 - **Tell good proof from bad.** A real commit that does the wrong thing passes. That takes a reader (ADR 0071) or the owner.

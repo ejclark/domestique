@@ -3,20 +3,24 @@
  * The gate behind the word "done", for a whole task (ADR 0097). done.mjs asks
  * a fresh reader about one push; this is free and asks git and the disk: is
  * the proof really there, is a step still open, and does every open end the
- * note admits have an open task to go to?
+ * note admits have an open task to go to? And it wants the end of the task's
+ * conversation: four of 23 closed on Dec 27 had a leftover only that showed.
  *
- *   node tools/kit/task-done.mjs --task task.json [--open tasks.json]   exit 0 only when it can be called done
+ *   node tools/kit/task-done.mjs --task task.json --thread thread.json [--open tasks.json]   exit 0 only when it can be called done
  *   node tools/kit/task-done.mjs --audit tasks.json                     which tasks read ready with no pass on file
  *
  * task.json: { id, title, description, done_note, steps,
  *   proof: [{ commit: sha } | { file: path, has: "words" } | { kept: path, has: "words" }],
- *   loose: [{ what, home: "<open task id or title>" } | { what, dropped: "why" }],
+ *   loose: [{ what, said, home: "<open task id or title>" } | { what, said, dropped: "why, or how it was answered" }],
  *   his: "ride: what only he can show" | "seen: how we know he did" }
  * `commit` and `file` are looked up on origin/main (fetch first), `kept` in the shared folder.
+ * thread.json: its newest ten or so messages, as the chat tool gives them. Every step left open there, question, offer and
+ * "can still" needs a `loose` row whose `said` quotes it (two words or more). No thread, no pass.
  * tasks.json: the open task list, as the task tool gives it.
  *
  * What it can't do. It reads what a job says about itself: an open end nobody
- * wrote down goes straight through, and so does proof of the wrong thing.
+ * wrote down goes straight through, and so does proof of the wrong thing. It
+ * finds leftovers by their words, so whoever fetched the thread reads it too.
  * Nor can it stop anyone: cloud threads don't run this repo's hooks, so a task
  * can be marked ready without it. --audit finds those afterwards.
  */
@@ -40,8 +44,12 @@ const OPEN = [
   /\b(?:once|until|when) (?:it|draft \d+|that) (?:is|gets) (?:merged|joined|released)\b|\bready to be joined\b|\b(?:in|a|tested) (?:tested )?draft\b/i,
   /\bshould be (?:counted|tested|tried|checked)\b|\bto be decided\b/i,
   /\bstill (?:miss(?:es|ing)?|needs?|fails?|breaks?|awkward|open)\b|\bcan still\b/i,
+  /\bstill there\b|\bnot released\b|\bis on (?:the|its|our)\b[^.]*\blist\b|\bwaiting (?:for|on)\b|\buntil (?:you|both|then)\b/i,
   /\blater step\b|\bleft out\b|\bneeds? (?:a )?later\b/i,
 ];
+
+/** Words by which a report hands something over: a question, or an offer nobody took up. */
+const OFFER = /\?$|\bI(?: can|'d| could| suggest| would)\b(?! (?:not|see|hear)\b)|\bif you (?:want|like)\b|\bwant me to\b/i;
 
 const sentences = (text) => String(text ?? '').replace(/[’]/g, "'").split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
 
@@ -54,6 +62,35 @@ export function admits(text) {
   }
   return out;
 }
+
+/** A thread's messages, oldest first, each `{ who, kind, text }`; the harness's own lines are left out. */
+function talk(thread) {
+  const list = Array.isArray(thread) ? thread : thread?.messages ?? [];
+  return [...list].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).flatMap((m) => {
+    let j = null;
+    try { j = JSON.parse(m.body); } catch { /* plain words */ }
+    if (j?.kind) return j.kind === 'status' ? [{ id: m.id, who: m.author, kind: 'status', text: String(j.text ?? '') }] : [];
+    return [{ id: m.id, who: m.author, kind: 'words', text: String(m.body ?? '') }];
+  });
+}
+
+/**
+ * What the end of a conversation leaves: steps not ticked on its newest checklist, whatever its last report asks, offers or
+ * admits, and his own words when nobody answered them.
+ * @returns {string[]|null} null when there is nothing to read
+ */
+export function leftAtTheEnd(thread) {
+  const all = talk(thread), words = all.filter((m) => m.kind === 'words'), last = words.at(-1);
+  if (!last) return null;
+  const steps = (all.filter((m) => m.kind === 'status').at(-1)?.text ?? '').split('\n').map((l) => l.replace(/\*\*/g, '').trim()).filter((l) => /^[✱○]/.test(l));
+  if (last.who !== 'agent') return [...steps, `he wrote last: ${last.text}`];
+  const { open, his } = admits(last.text);
+  return [...steps, ...sentences(last.text).filter((s) => open.includes(s) || his.includes(s) || OFFER.test(s))];
+}
+
+const plain = (s) => String(s ?? '').replace(/[’]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+/** Does this row quote that leftover? One word is no quote. */
+const quotes = (l, left) => plain(l?.said).includes(' ') && plain(left).includes(plain(l.said));
 
 /** Whichever of the two texts admits more: they mostly say the same thing twice. */
 const more = (a, b) => (b.length > a.length ? b : a);
@@ -77,10 +114,11 @@ function homeWhy(l, task, open) {
 
 /**
  * @param {object} task as above
- * @param {{eyes: {commit: Function, file: Function, kept: Function}, open?: object[]}} world each eye returns null, or what is wrong
+ * @param {{eyes: {commit: Function, file: Function, kept: Function}, open?: object[], thread?: object}} world each eye returns null, or what is wrong; thread: the end of its conversation
  * @returns {{state: 'clear'|'his'|'open', why: string[]}} his: live, but it waits on him, so say that and not "done"
  */
-export function judge(task, { eyes, open = [] }) {
+export function judge(task, { eyes, open = [], thread }) {
+  const end = leftAtTheEnd(thread);
   const note = admits(task.done_note), about = admits(task.description);
   const proof = task.proof ?? [], loose = task.loose ?? [];
   const left = more(note.open, about.open), his = more(note.his, about.his);
@@ -89,6 +127,8 @@ export function judge(task, { eyes, open = [] }) {
     ...(proof.length ? proof.map((p) => proofWhy(p, eyes)).filter(Boolean) : ['no proof: name a commit, a file on main, or a kept file']),
     ...(/\blive\b/i.test(task.done_note ?? '') && proof.length && !proof.some((p) => p.commit || p.file) ? ['the note says live, but no proof points at main'] : []),
     ...(loose.length < left.length ? [`the note admits ${left.length} open end(s) and ${loose.length} are listed: ${left.join(' / ')}`] : []),
+    ...(end ?? []).filter((e) => !loose.some((l) => quotes(l, e))).map((e) => `its conversation ends with this, and no row quotes it: ${e}`),
+    ...(end ? [] : ["its conversation hasn't been read: fetch its newest messages and give them with --thread <file>"]),
     ...loose.map((l) => homeWhy(l, task, open)).filter(Boolean),
   ];
   if (why.length) return { state: 'open', why };
@@ -127,8 +167,8 @@ export function tasksIn(json) {
   return list;
 }
 
-/** Tasks that read ready whose newest answer here isn't a pass. */
-export const audit = (tasks, rows) => tasks.filter((t) => t.proposed_done && !t.done && rows.filter((r) => r.id === t.id).at(-1)?.state !== 'clear');
+/** Tasks that read ready whose newest answer here isn't a pass with its conversation read. */
+export const audit = (tasks, rows) => tasks.filter((t) => { const r = rows.filter((x) => x.id === t.id).at(-1); return t.proposed_done && !t.done && !(r?.state === 'clear' && r.read); });
 
 const rowsOf = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').flatMap((l) => { try { return l.trim() ? [JSON.parse(l)] : []; } catch { return []; } }) : []);
 
@@ -145,9 +185,9 @@ function main(argv) {
     return;
   }
   if (typeof f.task !== 'string') throw new Error('--task <file> or --audit <file>');
-  const task = json(f.task);
-  const r = judge(task, { eyes: repoEyes(f.repo, f.shared), open: typeof f.open === 'string' ? tasksIn(json(f.open)) : [] });
-  if (existsSync(dirname(ledger))) appendFileSync(ledger, `${JSON.stringify({ at: new Date().toISOString(), id: task.id, state: r.state, why: r.why })}\n`);
+  const task = json(f.task), thread = typeof f.thread === 'string' ? json(f.thread) : undefined;
+  const r = judge(task, { eyes: repoEyes(f.repo, f.shared), open: typeof f.open === 'string' ? tasksIn(json(f.open)) : [], thread });
+  if (existsSync(dirname(ledger))) appendFileSync(ledger, `${JSON.stringify({ at: new Date().toISOString(), id: task.id, state: r.state, read: talk(thread).at(-1)?.id, why: r.why })}\n`);
   const head = { clear: 'can be called done', his: 'Live, but it waits on him. Say that, not done', open: 'Not done' }[r.state];
   console.log(r.why.length ? `${head}:\n${r.why.map((w) => `- ${w}`).join('\n')}` : `"${task.title}" ${head}.`);
   process.exitCode = r.state === 'clear' ? 0 : 1;
