@@ -1,0 +1,17 @@
+rdl-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+rdl rest {"there":3,"points":507,"words":[],"near":146,"wide":21}
+rdl-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+rdl set {"there":3,"points":507,"words":[],"near":129,"wide":21}
+lateral-raise-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+lateral-raise rest {"there":3,"points":507,"words":[],"near":122,"wide":21}
+lateral-raise-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+lateral-raise set {"there":3,"points":507,"words":[],"near":19,"wide":21}
+incline-press-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+incline-press rest {"there":3,"points":507,"words":[],"near":77,"wide":21}
+incline-press-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps × 10 lb each hand"}
+incline-press set {"there":3,"points":507,"words":[],"near":77,"wide":21}
+split-squat-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+split-squat rest {"there":3,"points":507,"words":[],"near":151,"wide":21}
+split-squat-set-buttons: its own {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand"}
+split-squat set {"there":3,"points":507,"words":[],"near":146,"wide":21}
+errors: []
