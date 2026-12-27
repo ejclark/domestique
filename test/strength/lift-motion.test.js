@@ -21,8 +21,8 @@ test('a machine that draws every picture slowly keeps the pace, and only that', 
   assert.match(jumps(film(...slow, [700, 700])).bad[0], /jumps 700 ms/, 'a stall of its own among slow pictures');
   assert.match(jumps(film(...slow.slice(2), [246, 246])).bad[0], /jumps 246 ms/, 'too soon to know');
 });
-/** 60 pictures of about `each` ms, moved on by `clock` and seen up to `late` ms after it read the time. */
-function watched(random, each, late, clock) {
+/** 60 pictures of about `each` ms, moved on by `clock`. */
+function watched(random, each, clock) {
   const seen = [];
   let timer = 250 * random(); // the page's own, four a second (main.js, loop)
   for (let k = 0, at = 0, t = 0; k < 60; k += 1) {
@@ -30,14 +30,14 @@ function watched(random, each, late, clock) {
     for (; timer < at + gap; timer += 250) if (timer > at) clock.check(timer);
     at += gap;
     t += clock.frame(at);
-    seen.push([at + random() * late, 'row', t / 1000]);
+    seen.push([at, 'row', t / 1000]);
   }
   return seen;
 }
-test('the figure and its watcher read the time a few ms apart: no right step is called a jump, however slow the pictures come', () => {
+test('the figure keeps its own rule, with the page's timer in between: no right step is called a jump, however slow the pictures come', () => {
   let n = 1; const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
   for (const each of [60, 100, 125, 135, 150, 170, 190, 220, 260, 320, 400, 600]) for (let run = 0; run < 200; run += 1) {
-    assert.deepEqual(jumps(watched(random, each, 15, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
+    assert.deepEqual(jumps(watched(random, each, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
   }
 });
 test('close to the limit a real jump is still one', () => {

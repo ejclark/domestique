@@ -15,17 +15,15 @@ const MOST = 130;
 const SLOWER = 4; // times, at most
 /** Between the page's stalls, pictures a second: under the first the slowing is halved, over the second it is put back. */
 const HELD = [11, 22];
-/** The wait is read a moment before or after the figure's own reading of it, ms. */
-const LOOSE = 40;
 const STALL = 700; // ms the page is kept busy, now and then
 const screen = (is) => `document.getElementById('live').dataset.screen === '${is}'`;
 
 /** Page code: watch until STOP. The page's own work, plus a stall every two seconds. It begins before the press that brings the figure: one whose first pictures nobody saw can't be judged. */
 const WATCH = `(() => {
-  const seen = window.watched = []; const host = document.getElementById('demo-fig'); const t0 = performance.now(); let next = 2000;
+  const seen = window.watched = []; const host = document.getElementById('demo-fig'); const t0 = performance.now(), from = Date.now(); let next = 2000;
   const look = () => {
     const now = performance.now() - t0; const s = host.filmed;
-    if (s && seen.at(-1)?.[3] !== s) seen.push([now, s.id, s.t, s]);
+    if (s && seen.at(-1)?.[3] !== s) seen.push([s.at - from, s.id, s.t, s]);
     if (now > next) { next += 2000; const until = performance.now() + ${STALL}; while (performance.now() < until); }
     if (window.watched === seen) requestAnimationFrame(look);
   };
@@ -42,30 +40,26 @@ export function slowing(rate, drawn) {
 
 /**
  * What is wrong with a run of pictures, in words, and the largest step in it. A step longer than MOST is right only where the
- * figure's own rule says so: every picture before it took as long, STALLS of them in a row, and it moves on by no more than the wait.
- * A figure that has just come starts from nothing: what was slow before it is not its own. The figure's clock and this one read the time a few ms apart. Where pictures take about STALL_MS, one saw five slow ones in a row and the
- * other started over at the third, so a right step was called a jump (Dec 26). A picture nearly that slow goes on with the row, then, but
- * only among pictures that were slow for certain: after quick ones a long step stays a jump.
+ * figure's own rule says so (figure-clock.js): every picture before it took as long, STALLS of them in a row, and it moves on by no more than the wait.
+ * A figure that has just come starts from nothing: what was slow before it is not its own. When a picture was drawn is written on it: read by
+ * the watcher after the drawing, the time was off by as long as that took, and on a busy machine right steps were called jumps (Dec 26 and 27).
  */
 export function jumps(seen) {
   const bad = [];
   let most = 0;
   let row = 0; // slow pictures one after another, each about as long as the last
   let slow = Infinity;
-  const waits = [];
   for (let k = 1; k < seen.length; k += 1) {
     const [[before, was, a], [at, id, b]] = [seen[k - 1], seen[k]];
     const gap = at - before;
-    if (id !== was) { row = 0; slow = Infinity; waits.length = 0; continue; }
-    const near = gap > STALL_MS - LOOSE;
-    row = !near ? 0 : gap > 2 * slow ? 1 : row + 1;
-    if (near) slow = gap;
-    const sure = waits.slice(-STALLS).some((w) => w > STALL_MS); // of the pictures before this one
-    waits.push(gap);
+    if (id !== was) { row = 0; slow = Infinity; continue; }
+    row = gap <= STALL_MS ? 0 : gap > 2 * slow ? 1 : row + 1;
+    if (row) slow = gap;
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
-    if (by < 0) bad.push(`${id} goes back ${-by} ms at ${(at / 1000).toFixed(1)} s`);
-    if (by > MOST + 1 && !(row > STALLS && sure && by <= gap + LOOSE)) bad.push(`${id} jumps ${by} ms at ${(at / 1000).toFixed(1)} s (waits and steps up to it: ${seen.slice(Math.max(1, k - 8), k + 1).map(([t, , c], n, all) => `${Math.round(t - seen[Math.max(0, k - all.length + n)][0])}/${Math.round((c - seen[Math.max(0, k - all.length + n)][2]) * 1000)}`).join(' ')})`);
+    const when = () => `${(at / 1000).toFixed(1)} s (waits and steps up to it: ${seen.slice(Math.max(1, k - 8), k + 1).map(([t, , c], n, all) => { const [t0, , c0] = seen[k - all.length + n]; return `${Math.round(t - t0)}/${Math.round((c - c0) * 1000)}`; }).join(' ')})`;
+    if (by < 0) bad.push(`${id} goes back ${-by} ms at ${when()}`);
+    if (by > MOST + 1 && !(row > STALLS && by <= gap + 1)) bad.push(`${id} jumps ${by} ms at ${when()}`);
   }
   return { bad, most, pictures: seen.length };
 }
