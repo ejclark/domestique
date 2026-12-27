@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "4k",
+  "--walk",
+  "recap-full,recap-two"
+ ],
+ "code": 0,
+ "seconds": 17
+}
