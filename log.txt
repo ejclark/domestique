@@ -1,0 +1,16 @@
+pass  lifting from the laptop  20749 ms
+pass  new looks in a real lift, and the old ones back  21637 ms
+pass  lifts from the laptop, on the phone  62152 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  213634 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  208185 ms
+pass  one skin on the lifter, working or not, from every side  196023 ms
+pass  the 3D lifter stands soon on a slow phone, whatever day is picked  17537 ms
+pass  a page that loads again in the middle of a lift goes on by itself  10245 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  34764 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  137266 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  155270 ms
+pass  a whole lift, closed midway  153883 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":248006,"results":[{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":20749,"detail":{"back":"Done for now","file":"lift 2026-12-27T17-55-27 1798394127819.json"}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":21637,"detail":{"file":"lift 2026-12-27T17-55-36 1798394136674.json"}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":62152,"detail":{"lifts":2}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":213634,"detail":{"flips":30}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":true,"ms":208185,"detail":{"flips":22}},{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":true,"ms":196023,"detail":{"bodyweight-squat":"46,12,15","db-bench":"53,12,14","row":"50,12,15","incline-press":"52,12,14","curl":"48,12,14","push-up":"59,13,16"}},{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"pixel6","ok":true,"ms":17537,"detail":{"stands":"17.1 s","afterStart":"6.1 s","still":"1.3 s","kb":694}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":10245,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":34764,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":137266,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":155270,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":153883,"detail":{"sets":22,"minutes":39,"missed":[]}}]}
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
