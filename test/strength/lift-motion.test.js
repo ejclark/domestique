@@ -60,6 +60,17 @@ test('a picture looked at twice while it is waited for is still one slow picture
     assert.deepEqual(jumps(busy(random, each, 15, new FigureClock())).bad, [], `pictures of about ${each} ms, run ${run}`);
   }
 });
+test('no pictures at all (another window over the page): the count goes on, and a whole set never ends up at five', () => {
+  for (const every of [250, 200, 1000]) {
+    let lost = 0;
+    const clock = new FigureClock((ms) => { lost += ms; });
+    clock.frame(0);
+    for (let at = every; at <= 47000; at += every) clock.check(at);
+    assert.ok(lost < 6000 && lost <= 5 * every, `a look every ${every} ms: ${lost} ms left out of 47 s`);
+    clock.frame(47000);
+    assert.ok(clock.last === 47000);
+  }
+});
 test('close to the limit a real jump is still one', () => {
   const quick = Array.from({ length: 8 }, () => [115, 115]), close = [[128, 128], [135, 40], [129, 129], [140, 40], [128, 128]];
   assert.match(jumps(film(...quick, [200, 200])).bad[0], /jumps 200 ms/, 'after pictures that were never slow');
