@@ -29,6 +29,7 @@
   --muted: #6f81a3;
   --accent: #1aa8be;
   --ok: #a8d936;
+  --done: #a8d936; /* finished: a set, a lift, a day. In the garage its own paint (docs/palette.md) */
   --warn: #e09a1c;
   --bad: #e0574f;
   --on-accent: #040a16;
@@ -86,6 +87,7 @@
   --muted: #3e4a63;
   --accent: #006f84;
   --ok: #3a6e00;
+  --done: #3a6e00;
   --warn: #a35f00;
   --bad: #b3261e;
   --on-accent: #ffffff;
@@ -112,6 +114,22 @@
   --mood-fuel: #5a1b00; /* cinnamon */
   --go: #a6d03c;
   --weave: #f3a873; --linen: #ffffff; --weave-soft: 58%; --weave-line: 58%;
+}
+/*
+ * The garage at night, with the lights on (Eric, Dec 27; docs/palette.md, ADR 0111): a page asks for it with <html data-room="garage">. Always dark. Four meanings, a color
+ * each, and never the color alone: finished is a pass of green paint, press this a filled blue button with a word, working on it chalk, and what needs you a triangle.
+ * One place for the tones: change one here and every page in the garage follows. Check it first: node tools/palette/check.mjs
+ */
+:root[data-room="garage"] {
+  color-scheme: dark;
+  --bg: #060a12; --panel: rgba(15, 23, 36, 0.88); --panel-solid: #0f1724; --edge: rgba(150, 175, 215, 0.12); --rule: rgba(150, 175, 215, 0.24); --track: rgba(150, 175, 215, 0.15);
+  --strong: #f3f0e9; --text: #c6ccd6; --muted: #8490a4; --on-accent: #060a12;
+  --done: #6bcb5e;
+  --go: #2b6c9b; --on-go: #ffffff;
+  --ok: #ffffff; --cue: #ffffff; --accent: #ffffff; --mark-cyan: #ffffff; --mark-lime: #f3f0e9;
+  --warn: #ff5a76; --bad: #ff5a76; --on-warn: #060a12;
+  --glow-ok: rgba(255, 255, 255, 0.25); --glow-warn: rgba(255, 90, 118, 0.35); --glow-bad: rgba(255, 90, 118, 0.35);
+  --mood-strength: #f3f0e9;
 }
 body {
   font-family: var(--font-text);

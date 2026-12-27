@@ -1,0 +1,26 @@
+/* Written by tools/palette/marks.mjs: don't edit it here. Shapes only, each used as a mask in the color of its job (docs/palette.md).
+   --mark-avoid: the mistake: a cross, always beside its words
+   --mark-next: goes on to what comes next
+   --mark-back: goes back to where they were
+   --mark-up: heavier next time
+   --mark-down: lighter next time
+   --mark-more: more reps next time
+   --mark-same: the same next time
+   --mark-warn: it needs you: a triangle, always beside its words
+   --mark-mic: the microphone is on
+   --mark-mic-off: the microphone is off: the same, struck out
+   --paint-pass, --paint-stroke: finished; the short pass on one lift, the long one under what is finished whole */
+:root {
+  --mark-avoid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.3 5.6L6.5 3.6L19.7 16.8L20.7 18.4L17.5 20.4L4.3 7.2ZM3.3 18.8L16.5 5.6L19.7 3.6L20.7 5.2L7.5 18.4L4.3 20.4Z'/%3E%3C/svg%3E");
+  --mark-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.9 5L10.1 3L17.3 10.2L18.3 11.8L15.1 13.8L7.9 6.6ZM6.9 19.4L14.1 12.2L17.3 10.2L18.3 11.8L11.1 19L7.9 21Z'/%3E%3C/svg%3E");
+  --mark-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.7 12.2L12.9 5L16.1 3L17.1 4.6L9.9 11.8L6.7 13.8ZM5.7 12.2L8.9 10.2L16.1 17.4L17.1 19L13.9 21L6.7 13.8Z'/%3E%3C/svg%3E");
+  --mark-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.9 6.2L13.1 4.2L14.1 5.8L14.1 19.8L10.9 21.8L9.9 20.2ZM3.3 11.6L9.9 5L13.1 3L14.1 4.6L7.5 11.2L4.3 13.2ZM9.9 5L13.1 3L19.7 9.6L20.7 11.2L17.5 13.2L10.9 6.6Z'/%3E%3C/svg%3E");
+  --mark-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.9 4.2L13.1 2.2L14.1 3.8L14.1 17.8L10.9 19.8L9.9 18.2ZM3.3 12.8L6.5 10.8L13.1 17.4L14.1 19L10.9 21L4.3 14.4ZM9.9 19.4L16.5 12.8L19.7 10.8L20.7 12.4L14.1 19L10.9 21Z'/%3E%3C/svg%3E");
+  --mark-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.9 4.6L13.1 2.6L14.1 4.2L14.1 19.4L10.9 21.4L9.9 19.8ZM2.3 12.2L5.5 10.2L20.7 10.2L21.7 11.8L18.5 13.8L3.3 13.8Z'/%3E%3C/svg%3E");
+  --mark-same: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.3 8.2L5.5 6.2L20.7 6.2L21.7 7.8L18.5 9.8L3.3 9.8ZM2.3 16.2L5.5 14.2L20.7 14.2L21.7 15.8L18.5 17.8L3.3 17.8Z'/%3E%3C/svg%3E");
+  --mark-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1.4 19.6L10.4 3L12 2.2L13.6 3L22.6 19.4L21.4 21.4L2.8 21.4ZM10.4 8.8L12.8 7.2L13.6 8.4L13.6 13.2L11.2 14.8L10.4 13.6ZM10.3 17.8L12.9 16.1L13.7 17.4L13.7 17.5L11.1 19.2L10.3 17.9Z'/%3E%3C/svg%3E");
+  --mark-mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.7 4.6L10.9 2.4L14 2.4L15.3 3.9L15.3 11.6L13.1 13.9L10 13.9L8.7 12.4ZM17.3 14.3L17.7 12.6L20.2 11L20.9 12.3L20.5 14L18 15.5ZM16.4 15.8L17.3 14.3L19.7 12.7L20.5 14L19.7 15.5L17.2 17.1ZM15.2 17.1L16.4 15.8L18.9 14.3L19.7 15.5L18.5 16.8L16 18.4ZM13.8 18.1L15.2 17.1L17.7 15.6L18.5 16.8L17 17.8L14.6 19.4ZM12.1 18.7L14.6 17.2L16.2 16.6L17 17.8L14.6 19.4L12.9 20ZM10.4 19L12.8 17.4L14.6 17.2L15.4 18.4L12.9 20L11.2 20.2ZM8.6 18.7L11.1 17.2L12.8 17.4L13.6 18.6L11.2 20.2L9.4 20ZM7 18.1L9.4 16.6L11.1 17.2L11.9 18.4L9.4 20L7.8 19.4ZM5.5 17.1L8 15.6L9.4 16.6L10.2 17.8L7.8 19.4L6.3 18.4ZM4.3 15.8L6.8 14.3L8 15.6L8.8 16.8L6.3 18.4L5.1 17.1ZM3.5 14.3L6 12.7L6.7 14L7.6 15.5L5.1 17.1L4.3 15.8ZM3.1 12.6L5.5 11L6.3 12.3L6.7 14L4.3 15.5L3.5 14.3ZM10.3 19.6L12.9 18L13.7 19.2L13.7 21L11.1 22.6L10.3 21.4Z'/%3E%3C/svg%3E");
+  --mark-mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='c'%3E%3Cpath fill='white' d='M0 0H24V24H0Z'/%3E%3Cpath d='M-0.7 5L5.6 1.1L22.6 17.7L24.5 20.8L18.2 24.7L1.2 8.1Z'/%3E%3C/mask%3E%3Cpath mask='url(%23c)' d='M8.7 4.6L10.9 2.4L14 2.4L15.3 3.9L15.3 11.6L13.1 13.9L10 13.9L8.7 12.4ZM17.3 14.3L17.7 12.6L20.2 11L20.9 12.3L20.5 14L18 15.5ZM16.4 15.8L17.3 14.3L19.7 12.7L20.5 14L19.7 15.5L17.2 17.1ZM15.2 17.1L16.4 15.8L18.9 14.3L19.7 15.5L18.5 16.8L16 18.4ZM13.8 18.1L15.2 17.1L17.7 15.6L18.5 16.8L17 17.8L14.6 19.4ZM12.1 18.7L14.6 17.2L16.2 16.6L17 17.8L14.6 19.4L12.9 20ZM10.4 19L12.8 17.4L14.6 17.2L15.4 18.4L12.9 20L11.2 20.2ZM8.6 18.7L11.1 17.2L12.8 17.4L13.6 18.6L11.2 20.2L9.4 20ZM7 18.1L9.4 16.6L11.1 17.2L11.9 18.4L9.4 20L7.8 19.4ZM5.5 17.1L8 15.6L9.4 16.6L10.2 17.8L7.8 19.4L6.3 18.4ZM4.3 15.8L6.8 14.3L8 15.6L8.8 16.8L6.3 18.4L5.1 17.1ZM3.5 14.3L6 12.7L6.7 14L7.6 15.5L5.1 17.1L4.3 15.8ZM3.1 12.6L5.5 11L6.3 12.3L6.7 14L4.3 15.5L3.5 14.3ZM10.3 19.6L12.9 18L13.7 19.2L13.7 21L11.1 22.6L10.3 21.4Z'/%3E%3Cpath d='M1.6 3.6L4.3 1.9L21.5 19.1L22.4 20.4L19.7 22.1L2.5 4.9Z'/%3E%3C/svg%3E");
+  --paint-pass: url("icons/marks/pass.png");
+  --paint-stroke: url("icons/marks/stroke.png");
+}
