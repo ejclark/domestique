@@ -418,7 +418,7 @@ export function drawKept(host, row, { first = '', hears = false, open = true, ne
   const lift = row.ex && row.ex !== next ? shortName(row) : '';
   host.disabled = !open;
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
-  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', did), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
+  show(host, `${lift}|${did}|${first}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', `Fix: “${first ? `${first}, ` : ''}I got ${fewer(row.reps)}”`)] : [])]);
 }
 
 /** What the next lift works, on a small body, between two different lifts; null puts it away. @param {string|null} ex */

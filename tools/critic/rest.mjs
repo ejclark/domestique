@@ -41,7 +41,7 @@ try {
   await h.run(14); await h.say('start light'); await h.run(6);
   if (!only || only.includes(-1)) for (const s of [0, 4, 4, 5, 5, 25]) { await h.run(s); await snap(`ready-${rows.length}`); }
   let rest = -1, was = '';
-  for (let n = 0; n < 600; n += 1) {
+  for (let n = 0; n < 6000; n += 1) {
     const now = await p.evaluate(NOW);
     if (!['ready', 'set', 'rest'].includes(now.screen)) break;
     if (now.screen === 'rest') {

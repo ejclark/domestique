@@ -45,7 +45,7 @@ const knees = ({ s, good }) => ({ guide: [], line: SIDES.map((d) => { const a = 
 const heel = (s) => { const a = j(s, 'R', 'ankle'); return add(add(a, mul(facingOf(s).ahead, -0.055)), [0, -0.045, sign('R') * 0.035]); };
 const shoe = ({ good }) => { const a = j(good, 'R', 'ankle'), { ahead } = facingOf(good), on = (u) => { const p = add(a, mul(ahead, u)); return [p[0], 0.006, p[2] + sign('R') * 0.05]; }; return { guide: [], line: [[on(-0.1), on(0.22)]] }; };
 /** The line his back keeps, on it, from his seat to his neck. */
-const back = ({ good }) => { const { hips, neck } = good.joints, up = [0, 0.13, 0]; return { guide: [], line: [[add(neck, up), add(hips, up)]] }; };
+const back = ({ good }) => { const { hips, neck } = good.joints, up = [0, 0.13, 0]; return { guide: [], line: [[add(hips, up), add(neck, up)]] }; };
 /** Level across both shoulders. */
 const square = ({ good }) => ({ guide: [], line: [[j(good, 'R', 'shoulder'), j(good, 'L', 'shoulder')]] });
 /** The way a joint goes from the start of the rep to where it is now. */
@@ -62,7 +62,7 @@ const press = (up) => [
   { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
   { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
 ];
-const CURL = { round: 14, up: 4 };
+const CURL = { round: 14, up: 4 }, ROW = { round: -66, up: 9 };
 export const ROUNDS = {
   'db-bench': press(68),
   'incline-press': press(50),
@@ -72,9 +72,9 @@ export const ROUNDS = {
     { say: 'Heels stay on the floor', view: { round: 150, up: 4 }, at: 0, move: 2.6, hold: 1.8, spot: heel, mark: shoe, grow: 'move' },
   ],
   row: [
-    { say: 'Back flat as the bench', view: { round: 4, up: 6 }, at: 0, move: 0, hold: 4, spot: (s) => add(s.joints.neck, [0, 0.1, 0]), mark: back, grow: 'hold' },
-    { say: 'Chest faces the floor', view: { round: -38, up: 9 }, at: 0, move: 0, hold: 3.8, spot: (s) => j(s, 'R', 'shoulder'), mark: square, grow: 'hold' },
-    { say: 'Elbow to your back pocket', view: { round: -38, up: 9 }, at: 1, move: 2.1, hold: 2.4, home: 1.7, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'elbow'), grow: 'move' },
+    { say: 'Back flat as the bench', view: { round: 4, up: 6 }, at: 0, move: 0, hold: 4, spot: (s) => add(s.joints.hips, [0, 0.13, 0]), mark: back, grow: 'hold' },
+    { say: 'Chest faces the floor', view: ROW, at: 0, move: 0, hold: 3.8, spot: (s) => j(s, 'R', 'shoulder'), mark: square, grow: 'hold' },
+    { say: 'Elbow to your back pocket', view: ROW, at: 1, move: 2.1, hold: 2.4, home: 1.7, spot: (s) => j(s, 'R', 'elbow'), mark: way('R', 'elbow'), grow: 'move' },
   ],
   curl: [
     { say: 'Arms hang straight down', view: CURL, at: 0, move: 0, hold: 4, spot: (s) => j(s, 'L', 'elbow'), mark: hangs, grow: 'hold' },
