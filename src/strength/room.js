@@ -12,7 +12,7 @@
 import { normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
-import { UNWELL_ASK, danger, mayBeDanger, onlyHard, stuckWay } from './buddy-safety.js';
+import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, stuckWay } from './buddy-safety.js';
 import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
@@ -282,7 +282,8 @@ export const room = {
     const wide = mayBeDanger(text, { lifting });
     if (wide || onlyHard(text) || this.readsAs(text)?.type === 'swap') return wide; // "something else instead"
     if (lifting && this.setIsDue(this.now(), HALF) && scoreOf(text, TO_WHOM.done) > Math.max(scoreOf(text, TO_WHOM.stuck), scoreOf(text, TO_WHOM.hurt))) return null; // "dropped them, that's it"
-    if (lifting && this.soundsLike('stuck', text)) return 'stuck';
+    if (aboutApp(text)) return null;
+    if (lifting && overThem(this.session.step.ex) && this.soundsLike('stuck', text)) return 'stuck';
     if (!this.soundsLike('hurt', text) || aboutLife(text)) return null;
     return /\b(head|dizz\w*|breath\w*|air|heart|chest|sick|black|spin\w*|see|seeing|vision|eyes|faint\w*|throat|light|blood|sugar|sweat\w*|stomach|pass|weird|funny)\b/.test(normal(text)) ? 'unwell' : 'pain';
   },

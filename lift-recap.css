@@ -1,6 +1,8 @@
 /* A day's lifts in pictures (src/strength/lift-tile.js): on the first screen what is coming, at the end what was done (src/strength/finish/recap.js).
    Eric, Dec 27: like a menu with a photo of every dish. The picture is a square of one size and the words begin at its top, so every row
    is as high as the next one whatever a lift has to say. Tile parts: lift-start.css. */
+/* The one mark for done, here and beside the title of the end: swap the drawing here and both change. A shape only: each place gives it its color (Eric, Dec 27: a tick is not him yet) */
+:root { --done-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5.5 6L20 5'/%3E%3C/svg%3E"); }
 .st-lift .st-lift-card { align-items: start; }
 .st-lift .st-tile-pic { align-self: start; aspect-ratio: 1; }
 .st-tech-note { margin: 0 0 8px; color: var(--strong); font: 600 16px/1.35 var(--font-text); }
@@ -14,7 +16,8 @@
 .st-recap .st-tile-dose b { font-size: 19px; }
 .st-recap .st-tile-load { --tall: 19px; font-size: 14px; }
 /* Done has its tick on the picture; skipped steps back and says so, with nothing beside it that it should have been */
-.st-recap [data-did="true"] .st-tile-pic::after { content: '✓'; position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); color: var(--bg); font: 800 13px/1 var(--font-text); }
+.st-recap [data-did="true"] .st-tile-pic::before, .st-recap [data-did="true"] .st-tile-pic::after { content: ''; position: absolute; z-index: 1; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); }
+.st-recap [data-did="true"] .st-tile-pic::after { background: var(--bg); -webkit-mask: var(--done-mark) center / 11px no-repeat; mask: var(--done-mark) center / 11px no-repeat; }
 .st-recap [data-did="false"] .st-tile-pic > * { opacity: 0.5; filter: grayscale(1); }
 .st-recap [data-did="false"] .st-tile-name, .st-lift .st-recap [data-did="false"] .st-note { color: var(--muted); }
 
