@@ -1,0 +1,34 @@
+FAIL  the first program (Dec 19)  2 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar a712eaae
+fatal: not a valid object name: a712eaae
+
+FAIL  the first gym buddy (Dec 22)  2 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar 8556ccff
+fatal: not a valid object name: 8556ccff
+
+FAIL  the first to keep an open lift (Dec 22)  3 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar 2da4b93e
+fatal: not a valid object name: 2da4b93e
+
+FAIL  the first with a row for each lift (Dec 22)  2 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar c3ff577b
+fatal: not a valid object name: c3ff577b
+
+FAIL  the clock coach (Dec 24)  3 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar f372be64
+fatal: not a valid object name: f372be64
+
+FAIL  the corrected lifts (Dec 24)  6 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar b193f09e
+fatal: not a valid object name: b193f09e
+
+FAIL  the laptop version (Dec 24)  6 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar 34d8caab
+fatal: not a valid object name: 34d8caab
+
+FAIL  the laptop version that hears no name (Dec 26)  4 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ archive --format=tar fced9b48
+fatal: not a valid object name: fced9b48
+
+(node:2604) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+fatal: not a valid object name: b193f09e
+fatal: not a valid object name: f372be64
+fatal: not a valid object name: 8556ccff
+fatal: not a valid object name: c3ff577b
+fatal: not a valid object name: a712eaae
+fatal: not a valid object name: 2da4b93e
+fatal: not a valid object name: 34d8caab
+fatal: not a valid object name: fced9b48
