@@ -44,6 +44,7 @@ import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
+import { leaveOut } from './leave-out.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
@@ -271,7 +272,11 @@ function wireOpen() {
   });
   $('open-drop').addEventListener('click', () => {
     const open = loadOpen(phone);
-    askSure(dropWords(open ? openLines(open, Date.now()).sets : 0), { loses: true, onGo: () => { dropOpen(phone); drawPick(); } }); // there is no undo
+    askSure(dropWords(open ? openLines(open, Date.now()).sets : 0), { loses: true, onGo: () => {
+      dropOpen(phone);
+      if (open?.session.startedAt && liftRows) leaveOut(phone, liftRows, open.session.startedAt).catch(() => {}); // finished on a full phone, it has a row by now: deleted is deleted
+      drawPick();
+    } }); // there is no undo
   });
 }
 

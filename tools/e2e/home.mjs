@@ -104,8 +104,21 @@ export const homeScenario = {
       await p.waitFor(`document.querySelector('[data-do="auto"]:not(:checked)') && /Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'copying switched off');
       await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
       await p.waitFor(`${SAID} === 'Everything is copied.'`, 'on again, and all copied');
+      await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
+      await p.waitFor(`/Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'switched off once more');
       h.db.exec(`CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
-      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] }))`);
+      // saved while the round this page began is still going: it has to be noticed all the same (the night of Dec 26 timed out on it)
+      await p.evaluate(`(async () => {
+        const { records } = await import('./src/saved.js');
+        const { fetch } = window;
+        let asked = false;
+        const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        window.fetch = async (...o) => { asked = true; await wait(500); return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
+        document.querySelector('[data-do="auto"]').click();
+        while (!asked) await wait(5);
+        window.fetch = fetch;
+        await records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] });
+      })()`);
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
       check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
