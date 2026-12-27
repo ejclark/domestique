@@ -10,6 +10,8 @@ import { settleLift } from './settle.js';
 export const WORDS = {
   tap: 'Don’t count this workout',
   kept: 'Not counted. Your weights and progress stay as they were. Your notes are kept.',
+  /** In a list, by the name of the workout. */
+  short: 'Don’t count it',
   undo: 'Count it',
   back: 'It counts again.',
   fault: 'Not saved: this device has no room for it.',

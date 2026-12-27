@@ -1,0 +1,12 @@
+/* "Don't count this workout" (src/strength/not-counted.js): on the finish page, on a workout still open, and by the last ones under Your progress. */
+.st-not-said { grid-column: 1 / -1; margin: 6px 0 0; font: 600 17px/1.35 var(--font-text); text-align: center; text-wrap: balance; }
+.st-not-said:empty { display: none; }
+#summary[data-not="true"] > .st-saved:not([data-failed="true"]) { display: none; } /* the line above says what is kept */
+
+/* The ways out of an open workout: the two that don't count it side by side when nothing is left to do, else beside End */
+.st-lift .st-ways:has(> #open-go[hidden]):has(> #open-not:not([hidden])) > #open-drop { grid-column: auto; }
+.st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) > #open-drop { grid-column: 1 / -1; }
+
+#progress-last .st-pg-list li { padding: 6px 0; }
+#progress-last .st-sub { display: block; margin: 0; }
+#progress-last button { min-height: 44px; padding: 0 14px; font-size: 16px; }

@@ -100,7 +100,7 @@ test('Later, or by mistake: under Your progress each of the last workouts has th
   assert.equal(button().textContent, 'Count it');
   button().click(); await settle();
   assert.deepEqual(value().lifts, as.lifts);
-  assert.equal(button().textContent, 'Don’t count this workout');
+  assert.equal(button().textContent, 'Don’t count it');
   button().click(); await settle();
   assert.deepEqual(value().lifts, { 'db-bench': bench });
   $('progress-close').click();

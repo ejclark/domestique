@@ -117,6 +117,7 @@ wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], can
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen, onChange: () => drawPick() });
 
 const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), open: $('sum-open'), hard: $('hard'), next: $('sum-next'), not: $('sum-not'), notSaid: $('sum-not-said') }, log: buddy.log, onNot: (on) => {
+  $('summary').dataset.not = String(on);
   $('sum-more').hidden = on; // next time's weights, lift by lift
   const d = loadDone();
   if (d && Boolean(d.not) !== on) keepDone(Object.assign(d, { not: on }));

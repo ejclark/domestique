@@ -5,7 +5,7 @@
  *
  *   CHROME=/path/to/chrome node tools/finish/shoot.mjs --out dir [--day 60] [--size laptop|tv|phone|side] [--theme day] [--hard 9,9] [--away 3,4,5]
  *   --hard: how hard the last ones were, the newest answered on the page; --moment start: the start page after it; not: "Don't count this workout" pressed;
- *   back: and taken back; open: the workout as it stands when the page was closed on it; last: the last workouts under Your progress; button: scrolled to the button
+ *   back: and taken back; open, open-left: a workout the page was closed on, all of it done or not; last: the last workouts under Your progress; button: scrolled to the button
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ const SIZES = { laptop: [1440, 789, 1], tv: [1920, 1080, 1], phone: [412, 785, 2
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Up to the summary on a real page. @returns {Promise<object>} the page */
-export async function finishOn(cdp, base, seed, { size = 'laptop', theme = 'night', open = false } = {}) {
+export async function finishOn(cdp, base, seed, { size = 'laptop', theme = 'night', open = false, left = false } = {}) {
   const [width, height, deviceScaleFactor, mobile = false] = SIZES[size];
   const p = await cdp.page(null);
   await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile, screenWidth: width, screenHeight: height });
@@ -30,6 +30,11 @@ export async function finishOn(cdp, base, seed, { size = 'laptop', theme = 'nigh
   await p.go(`${base}strength.html?v=2`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page again');
   await p.evaluate(`document.documentElement.dataset.theme = ${JSON.stringify(theme)}`);
+  if (left) { // the last two sets still to do
+    await p.evaluate(`{ const k = ${JSON.stringify(K.liftOpen)}, o = JSON.parse(localStorage.getItem(k)); o.session.log.splice(-2); o.session.phase = 'set'; o.session.i -= 1; localStorage.setItem(k, JSON.stringify(o)); }`);
+    await p.go(`${base}strength.html?v=3`);
+    await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page once more');
+  }
   if (open) return p;
   await p.evaluate(`document.getElementById('open-done').click()`);
   await p.waitFor(`!document.getElementById('summary').hidden && !document.getElementById('sum-climb').hidden`, 'the climb');
@@ -42,7 +47,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(out, { recursive: true });
   const site = await serve(), { ws, stop } = await launch(findChrome()), cdp = await Cdp.open(ws);
   try {
-    const p = await finishOn(cdp, site.url, seedOf({ days: day, away, hard: hard.slice(0, -1) }), { size, theme, open: opt('--moment') === 'open' });
+    const p = await finishOn(cdp, site.url, seedOf({ days: day, away, hard: hard.slice(0, -1) }), { size, theme, open: opt('--moment', '').startsWith('open'), left: opt('--moment') === 'open-left' });
     const press = async (id) => { await p.evaluate(`document.getElementById('${id}').click()`); await wait(1200); };
     if (['not', 'back', 'last'].includes(opt('--moment'))) await press('sum-not');
     if (opt('--moment') === 'back') { await press('sum-not'); await p.evaluate(`document.getElementById('sum-not').scrollIntoView({ block: 'center' })`); }
