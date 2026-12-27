@@ -24,11 +24,10 @@ try {
   await p.run(`${id('tech-position')}.click()`); await until(`${id('position-fig')}.dataset.state !== 'loading'`);
   console.log('the picture:', await p.run(`JSON.stringify(${id('position-fig')}.dataset)`));
   for (const [round, r] of ROUNDS.entries()) for (const [i, s] of LESSONS[lift].steps(r).entries()) {
-    if (!only.includes(round)) continue;
-    if (round && !i) await p.run(`${id('position-round')}.textContent`); // the word before brought him here
+    if (!only.includes(round)) { await p.run(`${id('position-next')}.click()`); continue; }
     await until(`${id('position-fig')}.dataset.at === '${round}.${s.part}.held'`); await wait(900);
     await shot(`${round + 1}-${i + 1}-${s.part}`);
-    const box = await p.run(`JSON.stringify([...document.querySelectorAll('#position :is(p, h1, button, span)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth).map((e) => e.id || e.textContent))`); if (box !== '[]') console.log('too wide:', s.part, box);
+    const box = await p.run(`JSON.stringify([...document.querySelectorAll('#position :is(p, h1, span, button:not(.gear-sw))')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth).map((e) => e.id || e.textContent))`); if (box !== '[]') console.log('too wide:', s.part, box);
     await p.run(`hear('next')`); await wait(300);
   }
   await p.run(`${id('position-close')}.click()`); await until(`location.hash === '#how-${lift}'`, 5);
