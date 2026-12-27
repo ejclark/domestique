@@ -1,0 +1,3 @@
+(node:2433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+the walk could not end the workout (tools/critic/scripts.mjs). The coach's last lines: Knees up, sit up. / Rest 90. / Here I answer you in my own words. / Same again. 10 reps. Last set. / I'll count you in. / Go.
