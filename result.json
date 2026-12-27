@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "hd2|lift=row&lb=20&draws&pace|3-5.97@30|1920x1080"
+ ],
+ "code": 0,
+ "seconds": 256
+}
