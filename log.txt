@@ -1,0 +1,21 @@
+npm run gym says: Lifting is at http://localhost:8765/strength.html (server of 31bdc9ca, pages of this version)
+ok    http://localhost:8765/strength.html -> localhost:8765/strength.html | "" | ways in: none | Google's own button: no
+ok    http://localhost:8765/strength.html#done -> localhost:8765/strength.html | "" | ways in: none | Google's own button: no
+ok    http://localhost:8765/devices.html -> localhost:8765/devices.html | "Start Lifting again to sign in" | ways in: none | Google's own button: no | says: Start Lifting again to sign in In Terminal, press Control and C, then start it again. Sign in is on the first screen. Your workouts are safe on this laptop.
+ok    http://localhost:8765/devices.html#laptop -> localhost:8765/devices.html#laptop | "Start Lifting again to sign in" | ways in: none | Google's own button: no | says: Start Lifting again to sign in In Terminal, press Control and C, then start it again. Sign in is on the first screen. Your workouts are safe on this laptop.
+ok    http://localhost:8765/index.html -> localhost:8765/index.html | "Pick an app, or see them work together" | ways in: none | Google's own button: no
+ok    http://localhost:8765/apps.html -> localhost:8765/apps.html | "" | ways in: none | Google's own button: no
+ok    http://localhost:8765/ride.html -> localhost:8765/ride.html | "Bike coach" | ways in: none | Google's own button: no
+ok    http://localhost:8765/today.html -> localhost:8765/today.html | "Today" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/strength.html -> localhost:8765/strength.html | "" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/strength.html#done -> localhost:8765/strength.html | "" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/devices.html -> localhost:8765/devices.html | "Start Lifting again to sign in" | ways in: none | Google's own button: no | says: Start Lifting again to sign in In Terminal, press Control and C, then start it again. Sign in is on the first screen. Your workouts are safe on this laptop.
+ok    http://127.0.0.1:8765/devices.html#laptop -> localhost:8765/devices.html#laptop | "Start Lifting again to sign in" | ways in: none | Google's own button: no | says: Start Lifting again to sign in In Terminal, press Control and C, then start it again. Sign in is on the first screen. Your workouts are safe on this laptop.
+ok    http://127.0.0.1:8765/index.html -> localhost:8765/index.html | "Pick an app, or see them work together" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/apps.html -> localhost:8765/apps.html | "" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/ride.html -> localhost:8765/ride.html | "Bike coach" | ways in: none | Google's own button: no
+ok    http://127.0.0.1:8765/today.html -> localhost:8765/today.html | "Today" | ways in: none | Google's own button: no
+All as it should be.
+fatal: Not a valid object name 31bdc9ca185b5a1aad34be48e5d49f286512aeb4^{commit}
+(node:2899) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
