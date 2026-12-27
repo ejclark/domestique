@@ -8,15 +8,17 @@ import { DEFAULT_ANCHORS } from '../coach-ui.js';
 import { DEFAULT_KIT } from '../strength/library.js';
 import { DEFAULT_DAYS } from '../strength/program.js';
 import { StrengthStore } from '../strength/store.js';
+import { FITS, PLAN, fit, fitKnows, named } from './sets-fit.js';
 import { look, pack, unpack, SignedOut } from './sync.js';
 
 /** Earlier versions kept beside each, here and online. */
 const EARLIER = 3;
+/** How a row is written. A page that finds another number leaves the row alone: whoever changes what a field means raises it. */
+const FORM = 1;
 
 /** The same words for the same values, whatever order they were written in; '' for none. */
 export const plain = (v) => (v === undefined || v === null ? '' : JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x)));
 const alike = (a, b) => plain(a) === plain(b);
-const pick = (o, names) => Object.fromEntries(names.filter((n) => o?.[n] !== undefined && o[n] !== null).map((n) => [n, o[n]]));
 const read = (storage, key) => {
   try {
     const v = JSON.parse(storage.getItem(key) ?? 'null');
@@ -27,11 +29,6 @@ const read = (storage, key) => {
 };
 
 const ANCHORS = ['power', 'hr', 'lthr'];
-const EASED = ['from', 'to', 'at', 'prevAt', 'day', 'skip'];
-/** What is kept of an exercise's next time (liftUpdates in strength/progression.js), and of the program (store.js). */
-const LIFT = ['weight', 'reps', 'tempo', 'guess', 'last', 'high', 'addSets', 'to'];
-const PLAN = ['days', 'phase', 'short', 'superset', 'ease', 'effort'];
-const DATES = ['startAt', 'planAt', 'was'];
 const PLAN_START = { days: DEFAULT_DAYS, phase: 'build', short: false, superset: true };
 
 /** The lifting page's one value, changed in place. @returns {boolean} whether it is on the phone */
@@ -40,7 +37,7 @@ const editLifting = (storage, change) => new StrengthStore(storage).edit(change,
 const lifted = (v) => Boolean(v?.sessions?.length || Object.keys(v?.lifts ?? {}).length);
 
 /**
- * The five groups. read: what may leave the device, field by field: a new field stays here until it is added. null: there is none, or it can't be read.
+ * The five groups. read: what may leave the device, as sets-fit.js names it: a new field stays here until it is added there. null: there is none, or it can't be read.
  * guess: nobody chose this, the app did; lost: what was here is gone, and what stands there now is the app's; old: a page from before this wrote it;
  * same: would the person see the same? write: put it in place. @type {Record<string, object>}
  */
@@ -49,7 +46,9 @@ export const GROUPS = {
     app: 'ride',
     read: (s) => {
       const c = read(s, K.coach);
-      return c && { anchors: { ...DEFAULT_ANCHORS, ...pick(c.anchors, ANCHORS) }, anchorsAt: pick(c.anchorsAt, ANCHORS), eased: pick(read(s, K.comeback), EASED) };
+      if (!c) return null;
+      const v = FITS.numbers({ ...c, eased: read(s, K.comeback) });
+      return { ...v, anchors: { ...DEFAULT_ANCHORS, ...v.anchors } };
     },
     guess: (v) => !Object.keys(v.anchorsAt).length && !v.anchors.lthr && v.anchors.power === DEFAULT_ANCHORS.power && v.anchors.hr === DEFAULT_ANCHORS.hr,
     lost: (s) => Boolean(read(s, K.coach)?.fresh),
@@ -63,14 +62,14 @@ export const GROUPS = {
   },
   weight: {
     app: 'ride',
-    read: (s) => { const w = read(s, K.weight); return w && { value: w.value ?? null, unit: w.unit }; },
+    read: (s) => { const w = read(s, K.weight); return w && FITS.weight(w); },
     guess: () => false,
     same: alike,
     write: (s, v) => s.setItem(K.weight, JSON.stringify(v)),
   },
   kit: {
     app: 'lift',
-    read: (s) => { const v = read(s, K.strength); return v && { kit: { ...DEFAULT_KIT, ...v.kit }, seen: Boolean(v.gearSeen) }; },
+    read: (s) => { const v = read(s, K.strength); const { kit, seen } = FITS.kit({ kit: v?.kit, seen: v?.gearSeen }); return v && { kit: { ...DEFAULT_KIT, ...kit }, seen }; },
     guess: (v) => alike(v.kit, DEFAULT_KIT),
     same: (a, b) => alike(a.kit, b.kit),
     write: (s, v) => editLifting(s, (d) => { d.kit = { ...DEFAULT_KIT, ...v.kit }; d.gearSeen = Boolean(d.gearSeen || v.seen); }),
@@ -79,7 +78,7 @@ export const GROUPS = {
     app: 'lift',
     read: (s) => {
       const v = read(s, K.strength);
-      return v && { lifts: Object.fromEntries(Object.entries(v.lifts ?? {}).map(([ex, l]) => [ex, pick(l, LIFT)])), usual: v.usual ? pick(v.usual, ['at', 'weights']) : null, ...(v.hand && { hand: v.hand }) };
+      return v && FITS.weights(v);
     },
     guess: (v) => !Object.keys(v.lifts).length && !v.usual,
     same: (a, b) => alike(a.lifts, b.lifts) && alike(a.usual?.weights, b.usual?.weights),
@@ -87,12 +86,12 @@ export const GROUPS = {
   },
   program: {
     app: 'lift',
-    read: (s) => { const v = read(s, K.strength); return v && { ...PLAN_START, ...pick(v, [...PLAN, ...DATES]) }; },
-    guess: (v, s) => alike(pick(v, PLAN), PLAN_START) && !read(s, K.strength)?.sessions?.length,
-    same: (a, b) => alike(pick(a, PLAN), pick(b, PLAN)), // only its dates differ: the ones online count, so every device is in the same week
+    read: (s) => { const v = read(s, K.strength); return v && { ...PLAN_START, ...FITS.program(v) }; },
+    guess: (v, s) => alike(named(v, PLAN), PLAN_START) && !read(s, K.strength)?.sessions?.length,
+    same: (a, b) => alike(named(a, PLAN), named(b, PLAN)), // only its dates differ: the ones online count, so every device is in the same week
     write: (s, v) => editLifting(s, (d) => {
       if (v.days !== d.days) d.pick = null;
-      Object.assign(d, { ease: null, effort: null, was: null }, pick(v, [...PLAN, ...DATES]));
+      Object.assign(d, { ease: null, effort: null, was: null }, FITS.program(v));
     }),
   },
 };
@@ -151,12 +150,10 @@ export const setsNews = (storage, person) => (Object.keys(setsNote(storage, pers
 const knew = (knows, id, seq) => Boolean(knows) && seq <= knows.upTo && !knows.but?.includes(String(id));
 /** Is a lift with this number in the weights here already (settle.js)? */
 export const inWeights = (storage, person, id, seq) => { const { seen, knows } = setsNote(storage, person); return Boolean(seen.weights?.changed) && knew(knows, id, seq); };
-/** For a lift whose number nobody noted: when the weights here were last agreed on. */
-export const weightsSince = (storage, person) => setsNote(storage, person).seen.weights?.changed ?? 0;
 
 /** Lifts from other devices are settled here: the weights they leave aren't this person's own change, and the home may not have them yet. */
 export function settled(storage, person, settle) {
-  const was = plain(GROUPS.weights.read(storage));
+  const was = plain(GROUPS.weights.read(storage) ?? { lifts: {}, usual: null }); // a page's first look makes an empty one
   const did = notHis(storage, person, settle);
   if (plain(GROUPS.weights.read(storage)) !== was) keep(storage, { ...setsNote(storage, person), owed: true });
   return did;
@@ -185,13 +182,13 @@ function take(storage, note, g, set, changed, at, knows = null) {
  * One look. Before the rides and lifts have their round it only takes, and asks; after it, it sends too: then the weights have every lift in them.
  * @param {{ask: ReturnType<typeof import('./sync.js').asker>, storage: Storage, person: number, used: {ride: boolean, lift: boolean}, busy: () => boolean, send?: boolean, has?: (id: string, changed: number) => boolean, clock?: () => number}} o
  *   used: whether there are rides, and lifts, on this device: on one without, numbers the app guessed are nobody's; has: is this version of a lift here, and settled?
- * @returns {Promise<{did: 'all'|'ask'|'part'|'stopped'|'later'|'signed-out', took: string[], sent: string[], toSend: string[], lifts?: Map<string, number>, why?: string}>}
- *   ask: all but what the person has to choose; toSend: what only the second look may send; lifts: the lifts the weights that were just taken don't know of, by id
+ * @returns {Promise<{did: 'all'|'ask'|'part'|'stopped'|'later'|'signed-out', took: string[], sent: string[], toSend: string[], lifts: Map<string, number>, why?: string}>}
+ *   ask: all but what the person has to choose; toSend: what only the second look may send; lifts: the number of each lift on the home's list, by id
  */
 export async function syncSets({ ask, storage, person, used, busy, send = true, has = () => true, clock = Date.now }) {
   const [took, sent, left, toSend] = [[], [], [], []];
-  let lifts;
-  const end = (did, why) => ({ did, took, sent, toSend, ...(lifts && { lifts }), ...(why && { why }) });
+  const lifts = new Map();
+  const end = (did, why) => ({ did, took, sent, toSend, lifts, ...(why && { why }) });
   try {
     const first = setsNote(storage, person);
     for (const g of names) { // an empty browser has nothing to say: whatever is online is the news, also once lifts have come in between
@@ -203,12 +200,16 @@ export async function syncSets({ ask, storage, person, used, busy, send = true, 
     keep(storage, first);
     const there = await look(ask);
     const list = [...there.values()].filter((l) => l.kind === 'lift');
+    for (const l of list) lifts.set(l.id, l.seq);
     const but = list.filter((l) => !has(l.id, l.changed)).map((l) => l.id);
     const inThem = { upTo: Math.max(0, ...[...there.values()].map((l) => l.seq)), ...(but.length && { but }) }; // what the weights that go from here have in them
     const online = async (g) => {
       const bytes = new Uint8Array(await (await ask(`/row/set/${g}`)).arrayBuffer());
       const row = await unpack(bytes).catch(() => null);
-      return row?.id === g && row.set && typeof row.set === 'object' ? row : null;
+      if (row?.id !== g) return null;
+      if (row.form !== FORM) return undefined; // from a newer page than this one: it stays, unread
+      const set = fit(g, row.set);
+      return set && { ...row, set, knows: fitKnows(row.knows) };
     };
     const went = new Map();
     for (const g of names) {
@@ -233,8 +234,7 @@ export async function syncSets({ ask, storage, person, used, busy, send = true, 
       const clean = isClean(storage, note, g);
       const asked = note.ask[g];
       const get = () => {
-        take(storage, note, g, row.set, at, clock(), row.knows ?? null);
-        if (g === 'weights') lifts = new Map([...there.values()].filter((r) => r.kind === 'lift' && !r.gone && !knew(row.knows, r.id, r.seq)).map((r) => [r.id, r.seq]));
+        take(storage, note, g, row.set, at, clock(), row.knows);
       };
       if (at && !row) { // what is there is no use to anybody: what is here may take its place, if this device has seen it so
         if (!same || asked || here.lost || here.guess) continue;
@@ -265,7 +265,7 @@ export async function syncSets({ ask, storage, person, used, busy, send = true, 
       }
       const changed = changeTime(Math.max(at, known), clock());
       const earlier = row ? [{ changed: at, set: row.set }, ...(row.earlier ?? [])].slice(0, EARLIER) : (note.earlier[g] ?? []).map((e) => ({ changed: e.at, set: e.set }));
-      const body = await pack({ id: g, form: 1, changed, from: known, set: here.set, ...(g === 'weights' && { knows: inThem }), ...(earlier.length && { earlier }) });
+      const body = await pack({ id: g, form: FORM, changed, from: known, set: here.set, ...(g === 'weights' && { knows: inThem }), ...(earlier.length && { earlier }) });
       let kept;
       try {
         ({ kept } = await (await ask(`/row/set/${g}?was=${at}`, { method: 'PUT', headers: { 'x-changed': String(changed) }, body })).json());

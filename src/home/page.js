@@ -45,7 +45,7 @@ const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence
 const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p><p><b>Stays here:</b> what you say to the coach, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
 
 const LEFT = {
-  deleted: ['Your account is deleted', 'Everything copied online is gone, your numbers too, and you’re signed out on all your devices. The backups behind it run out within 7 days. Signing in again makes a new account and copies what is on this phone.'],
+  deleted: ['Your account is deleted', 'Everything copied online is gone, your numbers too, and you’re signed out on all your devices. The backups behind it run out within 7 days. Whoever signs in here next gets a new copy of what is on this phone: rides, lifts and these numbers.'],
   out: ['You’re signed out', 'New rides, lifts and numbers stay on this phone until you sign in again.'],
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };

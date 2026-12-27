@@ -94,7 +94,7 @@ export const homeCutScenario = (serve) => ({
       await p.go(`${site.url}devices.html?new`);
       await until(() => online().length === 6, 'this version to send the sixth');
       await p.waitFor(COPIED, 'this version to say it is copied');
-      check(home.count(/^PUT/) === 1, `the update sent ${home.count(/^PUT/)} rows where one was missing`);
+      check(home.count(/^PUT \/row\/(ride|lift)\//) === 1, `the update sent ${home.count(/^PUT \/row\/(ride|lift)\//)} rides and lifts where one was missing`);
       check((await p.evaluate(rows('ride'))).length === 4 && (await p.evaluate(rows('lift'))).length === 2, 'the update changed what is on the phone');
 
       // the signal goes with one ride there, one whose answer never comes back, and one still here

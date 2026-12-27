@@ -11,7 +11,9 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 
 ## Decision
 - **Five small rows a person**, kind `set`: `numbers` (FTP, max and threshold heart rate, their dates, the "eased after a break" note), `weight`, `kit`, `weights` (next weight and reps by
-  exercise, what he says he usually lifts), `program`. Each is a yes-list of fields (`GROUPS` in `src/home/sets.js`) and moves whole.
+  exercise, what he says he usually lifts), `program`. Each is a yes-list of fields (`src/home/sets-fit.js`) and moves whole.
+- **What comes down is checked against the same list**: a row with anything else in it is never put in place, since pages draw these values as they are. A row carries `form`; a page that finds a form it
+  doesn't know leaves the row alone, here and there. Whoever changes what a field means raises it.
 - **Taken first, sent last** (`oneRound` in `src/home/follow.js`): take the numbers, then the rides and lifts have their round, then send. A device that never had a number set, or lost them, only takes.
   What is taken is told at once: a workout may start while the rest still comes.
 - **The server refuses a blind write.** A send names the version it replaces (`?was=`); if another is there by then, nothing is kept and the device looks again.
@@ -32,11 +34,12 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 - A row for every change, never replaced: nothing can be lost, but it grows without end, and what is right still has to be asked.
 
 ## Consequences
-- Pages from before this skip the new kind; this page with the older server says "Syncing…" and keeps everything here. The server goes first.
+- Pages from before this skip the new kind; this page with the older server says "Will sync later" and keeps everything here. Both go out with the same merge, in whatever order they finish.
 - No table changes. "Delete my account" always took every row; its words now say so.
 - The laptop names its kinds (`['lift']`), so nothing changes there until it names `set` too and its own server lets it through.
 - Known: a workout done on two devices between two rounds can end in a question about working weights. Count these before building any merging.
 - Known: numbers equal to the app's own guesses, never dated, aren't sent: clearing the browser gives the same ones back.
 - Known: a device with lifts on it whose equipment was never set is asked once, when another one sets it.
 - Tried on made-up weeks (three devices, a cleared browser, a laptop that sends no numbers): an independent reader's 2,100 found eight ways to lose or spread a number; all eight have a test in `test/home-sets.test.js`.
+- Known: after "Delete my account" the next person to sign in on that browser gets its numbers with its rides; the page says so. Someone still signed in or only signed out keeps others off it, as before.
 - Known: missed days' reasons don't travel, so a cleared browser asks about last week's missed day again.

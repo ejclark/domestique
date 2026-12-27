@@ -12,7 +12,9 @@ import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { keepLift } from '../src/strength/lift-rows.js';
 import { choose, GROUPS, plain, putBack, setsNews, setsNote, syncSets } from '../src/home/sets.js';
 import { oneRound } from '../src/home/follow.js';
-import { asker, sync, unpack } from '../src/home/sync.js';
+import { setsHtml } from '../src/home/sets-words.js';
+import { setsPage } from '../src/home/sets.js';
+import { asker, pack, sync, unpack } from '../src/home/sync.js';
 import { leave, takeCard } from '../src/home/page.js';
 import { home } from '../tools/home/stand-in.mjs';
 
@@ -27,7 +29,7 @@ async function device(h, { used = false, email = ME } = {}) {
   d.me = () => JSON.parse(d.storage.getItem(K.homeSignIn));
   d.get = h.fetch;
   d.round = async (o = {}) => {
-    const { toSend, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
+    const { toSend, lifts, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
     assert.deepEqual(toSend, []); // only the look before the rides and lifts leaves something to send
     return r;
   };
@@ -336,6 +338,86 @@ test('a weight set by hand after a workout stays, though that workout comes from
   await laptop.all();
   await quiet(a);
   assert.equal(a.bench(), 50);
+});
+
+test('a workout came while the phone had no room for its list: it still sets its weight, though the phone’s own weights went online after it', async () => {
+  const h = home();
+  const a = await device(h);
+  await a.lift(Date.now() - 5 * DAY, { 'db-bench': 40 });
+  const laptop = await device(h);
+  laptop.laptop = true;
+  await laptop.lift(Date.now() - DAY, { 'db-bench': 50 });
+  await a.all(); // the clock says these weights are newer than that workout
+  await laptop.all();
+  const { setItem } = a.storage;
+  a.storage.setItem = (k, v) => { if (k === K.strength) throw new Error('full'); setItem(k, v); };
+  await a.all();
+  assert.deepEqual([a.bench(), a.store().sessions.length], [40, 1]);
+  a.storage.setItem = setItem;
+  a.store().setLifts({ 'goblet-squat': { weight: 60, reps: 8, guess: false } });
+  await quiet(a);
+  assert.deepEqual([a.bench(), a.store().sessions.length, (await bodyOf(h, 'weights')).set.lifts['db-bench'].weight], [50, 2, 50]);
+});
+
+test('a phone with a ride and nothing else has nothing waiting to go', async () => {
+  const h = home();
+  const a = await device(h);
+  await a.rows.ride.put({ id: T, sum: { moving: '15:00' }, samples: [], events: [] });
+  assert.equal((await a.all()).did, 'all');
+  assert.deepEqual([a.news(), rowsOf(h).length], ['', 0]);
+});
+
+test('a damaged copy online breaks no page, is never put in place, and stops nothing else', async () => {
+  const bad = {
+    numbers: [{}, { anchors: { power: '<img src=x onerror=alert(1)>', hr: 187 } }, { anchors: { power: 231 } }],
+    weight: [{}, { value: 'much', unit: 'lb' }, { value: 171, unit: '<b>' }],
+    kit: [{}, { kit: { plates: 5 } }, { kit: { ezBar: '15' } }],
+    weights: [{}, { lifts: null }, { lifts: { 'db-bench': 5 } }, { lifts: { 'db-bench': { weight: '<b>45' } } }],
+    program: [{}, { days: 'constructor', phase: 'build' }, { days: 4, phase: 'build', effort: 5 }],
+  };
+  for (const [g, sets] of Object.entries(bad)) {
+    for (const set of sets) {
+      const h = home();
+      const a = await device(h);
+      setAll(a);
+      await a.round();
+      const b = await device(h, { used: true });
+      openPages(b);
+      b.ftp(199);
+      saveWeight(b.storage, 150, 'lb');
+      const had = [groups(a), groups(b)];
+      const changed = Date.now() + 1000;
+      await asker(HOME, a.me().token, h.fetch)(`/row/set/${g}?was=${rowsOf(h).find((r) => r.id === g).changed}`, { method: 'PUT', headers: { 'x-changed': String(changed) }, body: await pack({ id: g, form: 1, changed, set }) });
+      const r = await a.round();
+      assert.deepEqual([r.did, r.why, r.took, groups(a)], ['part', `${g} can't be read there`, [], had[0]], `${g} ${JSON.stringify(set)}`);
+      await b.round();
+      assert.deepEqual(groups(b)[g], had[1][g]);
+      assert.equal(Object.keys(b.note().ask).includes(g), false);
+      setsHtml(setsPage(b.storage, b.me().person));
+    }
+  }
+});
+
+test('a row a newer page wrote in a new way is left alone, here and there', async () => {
+  const h = home();
+  const a = await device(h);
+  a.ftp(222);
+  await a.round();
+  const changed = Date.now() + 1000;
+  await asker(HOME, a.me().token, h.fetch)(`/row/set/numbers?was=${rowsOf(h)[0].changed}`, { method: 'PUT', headers: { 'x-changed': String(changed) }, body: await pack({ id: 'numbers', form: 2, changed, set: { ftp: 240 } }) });
+  assert.equal((await a.round()).did, 'part');
+  a.ftp(223);
+  assert.equal((await a.round()).did, 'part');
+  assert.deepEqual([a.numbers().power, (await bodyOf(h, 'numbers')).set], [223, { ftp: 240 }]);
+});
+
+test('only what is named goes online: a new field beside the numbers stays here', async () => {
+  const h = home();
+  const a = await device(h);
+  setAll(a);
+  a.store().edit((d) => { d.kit.note = 'said'; d.hand = { ...d.hand, x: 'said' }; d.usual.weights.said = 'said'; d.lifts['db-bench'].why = 'said'; d.hurt = 'said'; });
+  await a.round();
+  for (const { id } of rowsOf(h)) assert.doesNotMatch(JSON.stringify(await bodyOf(h, id)), /said/, id);
 });
 
 test('after an answer and a few quiet rounds every device and the home say the same', async () => {

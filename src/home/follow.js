@@ -95,17 +95,21 @@ const setsState = (storage, me, where = WHERE) => (me && sets && hasSets(where) 
  *   both: the numbers too; came: something from another device is in place, told as it happens
  */
 export async function oneRound({ ask, storage, person, rows, busy, both, came = () => {} }) {
-  const [{ rideCame }, { settleLift, settleLifts }, { syncSets, settled, inWeights, weightsSince, setsWaiting }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js'), loadSets()]);
+  const [{ rideCame }, { settleLift, settleLifts, unlisted }, { syncSets, settled, inWeights, setsWaiting }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js'), loadSets()]);
   let some = false;
   const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
+  const seqs = new Map(); // each lift's number on the home's list
+  const known = (l) => both && seqs.has(String(l.id)) && inWeights(storage, person, l.id, seqs.get(String(l.id)));
   const settle = (fn) => (both ? settled(storage, person, fn) : fn());
   const any = async (kind) => Boolean((await rows[kind]?.ids().catch(() => [0]))?.length);
   const used = both && { ride: await any('ride'), lift: await any('lift') };
   const setsRound = async (send) => {
     const { had = {} } = markOf(storage, person);
-    const r = await syncSets({ ask, storage, person, busy, used, send, has: (id, changed) => had[`lift:${id}`] >= changed });
+    const late = new Set(unlisted(storage, [...lifts.values()]).map((l) => String(l.id))); // here, but not in the list or the weights yet: a full phone
+    const r = await syncSets({ ask, storage, person, busy, used, send, has: (id, changed) => had[`lift:${id}`] >= changed && !late.has(id) });
+    for (const [id, seq] of r.lifts) seqs.set(id, seq);
     // the weights just taken don't know of these: a workout on a device that sends none, or one still on its way then
-    const unknown = [...lifts.values()].filter((l) => !l.discarded && r.lifts?.has(String(l.id))).sort((x, y) => x.id - y.id);
+    const unknown = [...lifts.values()].filter((l) => r.took.includes('weights') && !l.discarded && seqs.has(String(l.id)) && !known(l)).sort((x, y) => x.id - y.id);
     for (const row of unknown) settle(() => settleLift(storage, row, [...lifts.values()]));
     if (r.took.length) came(); // now: a workout may be started while the rest still comes
     return r;
@@ -119,7 +123,8 @@ export async function oneRound({ ask, storage, person, rows, busy, both, came = 
       some = true;
       if (kind === 'lift') {
         lifts.set(row.id, row);
-        settle(() => settleLift(storage, row, [...lifts.values()], both && inWeights(storage, person, row.id, seq) ? Infinity : 0));
+        seqs.set(String(row.id), seq);
+        settle(() => settleLift(storage, row, [...lifts.values()], known(row)));
       } else if (row.discarded) gone.push([row, had]);
       else rideCame(storage, row, had);
     },
@@ -129,7 +134,7 @@ export async function oneRound({ ask, storage, person, rows, busy, both, came = 
   const now = await rows.lift?.readable().catch(() => null);
   if (now) lifts.clear();
   for (const l of now?.rows ?? []) lifts.set(l.id, l);
-  if (now && settle(() => settleLifts(storage, now.rows, both ? weightsSince(storage, person) : 0))) some = true; // what an earlier round, or a full phone, left undone
+  if (now && settle(() => settleLifts(storage, now.rows, known))) some = true; // what an earlier round, or a full phone, left undone
   if (sets && !['stopped', 'signed-out'].includes(r.did) && sets.did !== 'stopped' && (sets.toSend.length || setsWaiting(storage, person))) {
     const { took } = sets;
     sets = await setsRound(true);
