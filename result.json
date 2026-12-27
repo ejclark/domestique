@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/e2e/again.mjs",
+  "--only",
+  "microphone on",
+  "--times",
+  "2",
+  "--size",
+  "phone",
+  "--root",
+  "{root}"
+ ],
+ "code": 2,
+ "seconds": 0
+}
