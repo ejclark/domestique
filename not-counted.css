@@ -6,6 +6,9 @@
 /* While it counts, the button stands at the top, by the workout's name: seen without scrolling, and far from Done, where the thumb is */
 .st-lift #summary { position: relative; }
 .st-lift #summary[data-not="false"] > #sum-not { position: absolute; z-index: 1; top: 0; right: 0; width: auto; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 14px; color: var(--text); font: 600 15px/1.2 var(--font-text); }
+@media (orientation: landscape), (min-width: 600px) { /* under the name, over day one: he and the line about him come to the top right as he climbs */
+  .st-lift #summary[data-not="false"] > #sum-not { top: 34px; right: auto; left: 0; min-height: 40px; font-size: 14px; }
+}
 @media (orientation: portrait) and (max-width: 599px) {
   .st-lift #summary[data-not="false"]:has(> #sum-not:not([hidden])) > #sum-title { box-sizing: border-box; min-height: 58px; padding-right: 206px; font-size: 21px; line-height: 1.15; text-wrap: balance; }
 }
