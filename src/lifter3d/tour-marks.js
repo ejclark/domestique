@@ -29,6 +29,13 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
   return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
 }
 
+/** A cross where it goes wrong, in no color of its own: a light one with a dark edge. show: 0..1 */
+export function drawCross(x, [a, b], r, show) {
+  x.save(); x.globalAlpha = clamp(show); x.lineCap = 'round';
+  for (const [c, w] of [['#04070e', 0.75], ['#f2f7ff', 0.32]]) { x.strokeStyle = c; x.lineWidth = r * w; x.beginPath(); for (const s of [1, -1]) { x.moveTo(a - r, b - r * s); x.lineTo(a + r, b + r * s); } x.stroke(); }
+  x.restore();
+}
+
 /**
  * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
  * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
