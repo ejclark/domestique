@@ -229,3 +229,39 @@ test('Q: Back after ten minutes, it says "Say ready". Does the next set of the s
   await g.wait(3);
   assert.equal(g.session.phase, 'set');
 });
+
+test('Q: I closed the page in the middle of a set, opened it an hour later, did two and said done. Are ten saved?', () => {
+  let t = MIN;
+  let s = new Session(curls());
+  s.start(t);
+  s = Session.restore(JSON.parse(JSON.stringify(s.snapshot())), { now: t + 60 * MIN, savedAt: t + 5000 });
+  s.done((t += 60 * MIN + 8000));
+  assert.equal(s.quick, true, 'it asks');
+  assert.equal(s.log.at(-1).unsure, true, 'and until I say, it stays a question');
+  const next = new Session(curls());
+  next.start(MIN);
+  next.done(MIN + 50_000);
+  assert.equal(next.quick, false, 'a set nobody closed the page on is not asked about for that');
+});
+
+test('Q: A new version came in two seconds before my rest was over, and the coach says "say ready". Does the set wait for me?', async () => {
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] }, key: null });
+  g.session.getIn = (x) => getInSec(x.ex);
+  await g.wait(16);
+  await g.say('ready');
+  await g.wait(100);
+  await g.say('done');
+  await g.wait(5);
+  await g.say('two left');
+  Object.assign(g.session, { restSec: 45, restEnd: g.now() + (g.session.leadSec + 2) * 1000, fired: new Set() }); // as open-lift.js brings a rest back
+  g.b.again(null, false, { gate: true });
+  const tick = g.b.tick.bind(g.b);
+  g.b.tick = () => {}; // as on the page: the workout's clock first, then the coach
+  for (let k = 0; k < 4 * 180; k += 1) { await g.wait(0.25); tick(); }
+  assert.match(g.all(), /Updated\. .*[Ss]ay ready/);
+  assert.equal(g.session.phase, 'rest', 'for as long as it takes');
+  g.b.tick = tick;
+  await g.say('ready');
+  await g.wait(3);
+  assert.equal(g.session.phase, 'set');
+});

@@ -84,6 +84,7 @@ export class Session {
     this.setAt = null; // when the set on screen began
     this.clocked = false;
     this.quick = false;
+    this.reopened = null; // the set the page was closed on, and opened again: how far it got nobody knows
     this.countOf = () => null; // the reps on the page's own count, for an open set nobody gave a number for
     this.getIn = () => 0; // seconds before a set's first rep, where the page counts the reps (count.js): no part of how long the reps took
     this.reached = undefined; // () => whole reps, both sides, on the page's count by now; null: it can't say
@@ -118,6 +119,7 @@ export class Session {
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
     Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, taught: data.taught ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
+    if (s.phase === 'set') s.reopened = s.i;
     if (data.short) Object.assign(s, data.short, { quick: true }); // "did you get them all?" is still open
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
     s.restAt = s.aliveAt = now; // that time is counted: not once more when they carry on
@@ -262,10 +264,11 @@ export class Session {
 
   /**
    * Did they stop short? The page's count knows how far it got, less the time to put the weight down; with no count, a set done
-   * in under a third of the time its reps need. @returns {number|null} the reps the count had reached, 0 with no count; null: no reason to ask
+   * in under a third of the time its reps need. A set the page was closed on has lost its count and its clock: always asked. @returns {number|null} the reps the count had reached, 0 with no count; null: no reason to ask
    */
   shortBy(s, now) {
-    if (!this.clocked || s.kind !== 'work') return null;
+    if (s.kind !== 'work') return null;
+    if (!this.clocked) return this.reopened === this.i ? 0 : null;
     const sec = (now - this.setAt) / 1000 - this.getIn(s);
     const all = s.reps * (s.side ? 2 : 1);
     const pace = setMs(s) / 1000 / all;

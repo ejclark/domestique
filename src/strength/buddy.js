@@ -271,13 +271,14 @@ export class Buddy {
       return this.cue(() => `${W.againLine(s.step, this.kit, this.guide(s.step, false))} ${this.sayDone()}`);
     }
     this.events([{ type: 'rest-start', step: s.step, next: s.next, sec: s.restSec, ask: false, move: true }]);
-    this.rest.gate = true; // the microphone isn't open yet; if it never opens, mic() lets the clock run
+    Object.assign(this.rest, { gate: true, land: 0, due: false }); // gate: the microphone isn't open yet; if it never opens, mic() lets the clock run. Nobody is landing: the line below is the rest's own
     this.queue = [];
     this.paused = paused;
     if (paused) return this.cue(() => W.STILL_LINE);
     for (const r of s.log) this.seen.add(r.ex); // set up already
     if (brief) {
       this.rest.gate = brief.gate;
+      if (brief.gate) s.hold(this.now(), HOLD_SEC); // the rest may be as good as over: then its last call comes once more, and the clock stands at it
       if (brief.answer) this.answer = { text: brief.answer, set: null };
       return this.cue(() => (brief.gate ? `Updated. ${W.READY}` : 'Updated. Your rest is still running.'));
     }

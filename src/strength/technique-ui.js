@@ -24,6 +24,7 @@ import { paint } from './in3d.js';
 import { loadSvg } from './load-ui.js';
 import { stillPic, flat } from './stills.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
+import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -179,17 +180,32 @@ export function openSheet(id, { start = null, fixed = '' } = {}) {
   $('tech').hidden = false;
   $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
+  openId = id;
+  go(howHash(id), { replace: placeOf(here()).name === 'how' });
+}
+/** The lift whose sheet is up, or null. */
+let openId = null;
+export const sheetOf = () => openId;
+
+/** The sheet gone, and nothing else: whoever asks shows what comes instead. */
+export function sheetOff() {
+  if (!openId) return;
+  openId = null;
+  stopCard();
+  $('tech').hidden = true;
 }
 
 /** Close the sheet, back to the program. */
 export function closeSheet() {
-  stopCard();
-  $('tech').hidden = true;
+  if (!openId) return;
+  sheetOff();
   $('pick').hidden = false;
+  if (placeOf(here()).name === 'how') leave();
 }
 
 /** Wire the sheet's close buttons (call once). */
 export function wireTechnique() {
+  onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
   // a picture that doesn't come (no signal on a first visit) gives its place to the drawing
