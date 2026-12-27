@@ -136,7 +136,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     return { at: stage.project(step.spot(s)), guide: on(m.guide), line: on(m.line), fan: m.fan ? m.fan.map(stage.project) : null, label: m.label ? { ...m.label, at: stage.project(m.label.at) } : null, grow: step.grow };
   };
   /** Where a set's cue is on him in the picture that is up now (set-spots.js), in shares of the picture, or null. */
-  const spot = (name) => { const at = last && !last.round && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null; return at ? { at: stage.project(at.at(last.solved)), line: at.line(last.solved).map(stage.project) } : null; };
+  const spot = (name) => { const at = last && !last.round && fade >= 1 ? SET_SPOTS[last.ex]?.[name] : null; return at ? { at: stage.project(at.at(last.solved)), line: at.line(last.solved).map(stage.project), bar: !!at.bar } : null; };
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**

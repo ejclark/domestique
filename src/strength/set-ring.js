@@ -25,10 +25,10 @@ export function setRing(canvas) {
     x.lineCap = 'round';
     // a dark edge in place of a glow: light on his skin reads as color on the muscle
     if (whole > 0) for (const [w, r, style] of [[6.2, 5.9, lit(night, 0.55 * whole)], [3.2, 4.4, lit(color, whole)]]) {
-      x.strokeStyle = x.fillStyle = style; x.lineWidth = w * unit; x.beginPath(); x.moveTo(...line[0]); x.lineTo(...line[1]); x.stroke();
-      for (const p of line) { x.beginPath(); x.arc(...p, r * unit, 0, 7); x.fill(); } // both ends alike, as on a measure
+      x.strokeStyle = x.fillStyle = style; x.lineWidth = (spot.bar ? w + 2 : w) * unit; x.beginPath(); x.moveTo(...line[0]); x.lineTo(...line[1]); x.stroke();
+      if (!spot.bar) for (const p of line) { x.beginPath(); x.arc(...p, r * unit, 0, 7); x.fill(); } // both ends alike, as on a measure
     }
-    if (ring > 0.01) { x.strokeStyle = lit(color, ring); x.lineWidth = 3 * unit; x.beginPath(); x.arc(...at, (5 + 26 * (1 - now.land)) * unit, 0, 7); x.stroke(); } // it closes on the spot and is gone: what stays is the line
+    if (ring > 0.01) { x.strokeStyle = lit(color, ring); x.lineWidth = 3 * unit; x.beginPath(); x.arc(...at, (6 + 16 * (1 - now.land)) * unit, 0, 7); x.stroke(); } // it closes on the spot and is gone: what stays is the line
   }
   return { draw, clear };
 }

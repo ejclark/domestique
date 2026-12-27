@@ -194,7 +194,7 @@ export function lightNow() {
 export function spotNow(name) {
   const s = canvas?.isConnected ? live?.spot(name) : null; if (!s) return null;
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
-  return { at: on(s.at), line: s.line.map(on) };
+  return { at: on(s.at), line: s.line.map(on), bar: s.bar };
 }
 /** Can this lift be drawn right now? */
 export const has = (ex) => Boolean(live && ids.has(ex));

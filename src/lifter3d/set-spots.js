@@ -25,12 +25,13 @@ const under = (s, p, [from, to], nearer) => {
 /**
  * The squat is seen from the front of his left. Heels: the far foot, which shows from the side, so the mark lies flat right under its heel; the near one points at the camera, and
  * there it looked like a stick lying beside the shoe. Knees: the near one, down to the top of the toes of the same foot, with the toes left in sight. Thighs: they open a little, so
- * only the far one looks level from there. Its line stops short of his hip, which is behind the near knee: all the way, it read as going from knee to knee.
+ * only the far one looks level from there. Its line stops short of his hip, which is behind the near knee: all the way, it read as going from knee to knee;
+ * and the ring closes on the middle of it, since on the knee it said knee. bar: a plain bar, without the two dots of a measure: on the floor by a shoe they made a tiny dumbbell.
  */
 export const SET_SPOTS = {
   'bodyweight-squat': {
-    heel: { at: (s) => sole(s, 'R', -0.055, -0.05), line: (s) => under(s, sole(s, 'R', -0.04, -0.05), [-0.08, 0.022], 0.03) },
+    heel: { bar: true, at: (s) => add(sole(s, 'R', -0.05, -0.03), [0, 0.035, 0]), line: (s) => under(s, sole(s, 'R', -0.04, -0.05), [-0.1, 0.004], 0.03) },
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), add(sole(s, 'L', 0.185), [0, 0.056, 0])] },
-    thigh: { at: (s) => j(s, 'R', 'knee'), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
+    thigh: { at: (s) => add(mul(j(s, 'R', 'knee'), 0.71), mul(j(s, 'R', 'hip'), 0.29)), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
   },
 };
