@@ -1,0 +1,6 @@
+angles: 3
+squat: 4
+rowstill: 5
+row: 120
+(node:3113) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
