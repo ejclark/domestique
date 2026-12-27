@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/peek-app.mjs",
+  "--busy",
+  "--lift",
+  "row",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "seconds": 102
+}
