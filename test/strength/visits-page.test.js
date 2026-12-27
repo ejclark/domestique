@@ -49,12 +49,18 @@ test('Q: "It’s evening. How do I go on?" One button: only what is left, a ques
   const was = JSON.stringify(value());
   mock.timers.tick(20000);
   assert.equal(JSON.stringify(value()), was, 'later writes nothing down');
+  assert.equal(text('start'), 'Carry on Bench and rows', 'the big button goes on with it, and says so');
+  assert.match(text('start-day'), /^Start .+ instead$/, 'the plan’s own next workout is one button down');
+  assert.equal($('start-day').hidden, false);
+  assert.equal($('done-by').hidden, true, 'that time was the other workout’s');
   $('left-row').click();
   assert.equal($('left-over').hidden, false, 'and it comes back at a tap');
+  assert.deepEqual([$('start').textContent.startsWith('Start'), $('start-day').hidden, $('done-by').hidden], [true, true, false], 'as it was');
   assert.equal(text('left-title'), '3 left');
   assert.match(text('left-go'), /^Carry on\s*About \d+ min$/);
   assert.equal($('left-menu').children.length, 5, 'the whole day in pictures');
-  $('left-go').click(); await settle();
+  $('left-later').click(); await settle();
+  $('start').click(); await settle(); // put aside, and then Start: the unfinished one, not another
   assert.equal($('live').hidden, false);
   nothingHurts(mock); await settle();
   advance(5000);

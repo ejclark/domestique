@@ -192,8 +192,22 @@ function drawLeftOver() {
   const steps = open && stepsFor(restOf(open), store.kit);
   drawLeft(open, up, open && leftWords(open, { now, minutes: Math.max(1, Math.round(planSec(steps, ownPace(store.sessions)) / 60)) }), store.kit);
   if (up) $('pick').dataset.open = 'true';
+  drawStart(startsLeft(open) ? open : null);
   return open;
 }
+/** Does Start go on with what is left? Once they said later, unless they picked another workout, or stand in the plan of the next one, whose own button it is. */
+const startsLeft = (open) => Boolean(open && later && !store.data.pick && $('pick').dataset.more !== 'true');
+/** The big button and what it starts, in words: a workout stopped half way was one line above a Start that meant another. @param {object|null} open */
+function drawStart(open) {
+  const [word, name] = open ? leftWords(open, { now: Date.now(), minutes: 0 }).start : ['Start', vm.start.replace(/^Start/, '')];
+  $('start').replaceChildren(word, el('span', { textContent: name }));
+  $('start').classList.toggle('st-left', Boolean(open));
+  $('start-day').hidden = !open;
+  $('start-day').textContent = `${vm.start} instead`;
+  $('done-by').hidden = Boolean(open); // it says when the plan's own workout would be over
+}
+const startDay = () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); }));
+const startIt = () => { const open = stillLeft(); if (startsLeft(open)) begin(false, restOf(open), null, open); else startDay(); };
 function wireLeft() {
   $('left-go').addEventListener('click', () => { const open = stillLeft(); if (open) begin(false, restOf(open), null, open); else drawPick(); });
   $('left-later').addEventListener('click', () => { later = true; drawPick(); globalThis.scrollTo?.(0, 0); });
@@ -281,7 +295,6 @@ function drawPick() {
   labeled($('load'), vm.load);
   $('guide').open = !store.sessions.length;
   $('build-up').textContent = vm.buildUp;
-  $('start').replaceChildren('Start', el('span', { textContent: vm.start.replace(/^Start/, '') }));
   $('mark').textContent = vm.markDone;
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
@@ -605,7 +618,8 @@ function wirePick() {
   $('day-more').addEventListener('click', () => {
     if ($('pick').dataset.more === 'true') leave(); else go('#plan');
   });
-  $('start').addEventListener('click', () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); })));
+  $('start').addEventListener('click', startIt);
+  $('start-day').addEventListener('click', startDay);
   $('mark').addEventListener('click', () => markDone());
   for (const id of ['show', 'show-row']) $(id).addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {

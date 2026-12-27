@@ -71,6 +71,13 @@ export const LONG_SET_MS = 180000;
 export const SHORT_NUDGE_MS = 75000;
 /** After the coach's own question, a bare answer needs no name for this long: a phone call can hold a stray "two", so not longer. */
 export const ANSWER_MS = 8000;
+/** The microphone closes and opens again by itself, and what is said in between is lost. A line that begins this soon after it opened may have lost its first word, ms (our own number). */
+const CUT_MS = 1500;
+/**
+ * "End workout" with its "end" lost: "workout" and nothing else. Eric's page let it go as somebody else's word while it counted him in to a set.
+ * Only this one is made whole: it asks before it ends anything, so being wrong costs a "no". @param {string} text @param {number} since ms from the microphone opening to the line
+ */
+const wholeEnd = (text, since) => (since >= 0 && since < CUT_MS && /^(the |my |this )?workout$/.test(normal(text)) ? 'end workout' : text);
 /** "End the workout here?" waits this long for a bare yes. */
 const ENDING_MS = 30000;
 /** "Once more" stays up this long after a "ready" that wasn't taken. */
@@ -123,6 +130,7 @@ export class Buddy {
     this.wonderedAt = null;
     this.toldWords = new Set(); // words the coach has taught out loud
     this.lineAt = null; // the line coming in began then
+    this.earAt = -Infinity; // the microphone's own session opened then
     this.missedAt = -Infinity; // "ready" was heard, and not taken for theirs
     this.calledAt = -Infinity; // by name alone: what comes next is for the coach
     this.canHear = false;
@@ -550,6 +558,7 @@ export class Buddy {
 
   /** The microphone opened or failed (talk-listen.js states). @param {string} s */
   mic(s) {
+    if (s === 'listening') this.earAt = this.now(); // every session of it, also the next one a moment after the last
     this.deaf.mic(s, this.now());
     this.canHear = !this.deaf.why && (s === 'listening' || (this.canHear && s === 'offline'));
     if (this.canHear && this.owed) { // asked as the page went, or never
@@ -664,6 +673,7 @@ export class Buddy {
     if (this.mode === 'off') return;
     this.hearsAgain();
     const t = this.now();
+    text = wholeEnd(text, (this.lineAt ?? t - 330 * wordsIn(text)) - this.earAt);
     this.partial = null;
     this.hearing = null;
     const { rescued } = this;

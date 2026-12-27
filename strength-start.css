@@ -27,7 +27,7 @@
     & .st-today::after { display: none; } /* one bright thing on the left: Start */
     & .st-today[data-long="true"] .st-part:not(:first-child, :last-of-type) { font-size: 35px; line-height: 1.05; white-space: normal; text-wrap: balance; }
     & #start { margin-top: 16px; min-height: 66px; font-size: 25px; padding: 0 8px; }
-    & #start:not(.st-early) span { display: none; } /* the day's name is right above it */
+    & #start:not(.st-early, .st-left) span { display: none; } /* the day's name is right above it */
     & :is(#buddy-row, #left-row, #easy-row, #bonus-row) { min-height: 0; margin-top: 5px; padding-block: 3px; border-bottom: 0; }
     & #buddy-row { border: 0; }
     & :is(#buddy-row, #left-row, #easy-row, #bonus-row) b { font-size: 15px; line-height: 1.25; }
