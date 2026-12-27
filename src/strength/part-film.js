@@ -44,6 +44,19 @@ export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
   return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
 }
 
+/** Seconds of the right way that are left before the mistake begins, and how much faster he gets there. */
+const RIGHT = 0.8, HASTE = 1.6;
+/**
+ * The lesson of a mistake as he asked for it: the mistake soon. He gets there faster and stands right only a moment, enough to see what goes wrong; from there on it is as it was.
+ * @param {{sec: number, at: (t: number) => object}} tour lifter3d/tour.js, the one stop
+ */
+export function soon(tour) {
+  const first = (is) => { let t = 0; while (t < tour.sec && !is(tour.at(t))) t += 0.05; return t; };
+  const moves = Math.max(0, first((m) => m.k > 0.001) - 0.1), there = first((m) => m.show > 0.99), wrong = first((m) => m.drift > 0); if (wrong >= tour.sec || wrong - there <= RIGHT) return tour;
+  const way = (there - moves) / HASTE, cut = moves + (there - moves - way) + (wrong - there - RIGHT), was = (t) => (t < way ? moves + t * HASTE : t < way + RIGHT ? there + Math.min(1, (t - way) / RIGHT) * 0.01 : t + cut);
+  return { ...tour, sec: tour.sec - cut, at: (t) => tour.at(was(t)) };
+}
+
 /** From where he is in the rep to where the film begins, without a jump. */
 function fromHere(film, k0, n, ex) {
   const lead = k0 > 0.02 ? 0.3 + 1.1 * k0 : 0, move = moveFor(ex), { sec, step } = film, s = (t) => t - lead;
@@ -87,7 +100,7 @@ export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }
   if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });
   const { steps, avoid } = partsOf(ex, ask), k0 = now ? now.at(t) : 0;
   const l = lesson(ex, {}), one = l && (n === AVOID_AT ? l.wrongStep : l.steps.indexOf(steps[n]));
-  if (l && one >= 0) { const tour = lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
+  if (l && one >= 0) { const tour = n === AVOID_AT ? soon(lesson(ex, { stop: one })) : lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
   if (n === AVOID_AT) return fromHere(wrongFilm(ex, avoid), k0, n, ex);
   const taught = taughtIn(ex), k = taught.findIndex((s) => s.say === steps[n]), place = (film) => { const f = film; return { ...f, part: (s) => { const i = f.step(s); return i < 0 ? -1 : steps.indexOf(taught[i].say); } }; };
   const film = filmOf(ex, { teach: 'all', begin: k, stand: 0.3 });

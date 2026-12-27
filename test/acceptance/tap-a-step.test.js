@@ -112,3 +112,13 @@ test('Q: "Where did his head go?" Seen from near, he is still whole under the li
   drawCross(pen, [50, 50], 10, 1); assert.equal(inks.length, 2);
   for (const ink of inks) { const [r, g, b] = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)); assert.ok(r <= g && g <= b, `${ink} is not red`); }
 });
+test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mistake is on within five seconds of the tap', () => {
+  for (const ex of LIFTS) {
+    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
+    const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
+    assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.05, `${ex} never jumps`);
+  }
+});
+test('Q: "Is the bench flat for the row?" With "each side" on the line there is still room for the bench: "10 each side", then "bench flat"', () => {
+  assert.match(css('lift-rest'), /:has\(\.st-bench-say\)[^{]*\.st-cell:first-child:has\(> \.st-per\) > \.st-u \{[^}]*clip-path/, '"reps" is left for a voice to read');
+});
