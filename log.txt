@@ -1,0 +1,8 @@
+all-no-flesh close 
+all-no-flesh set 
+all-no-scan close 
+all-no-scan set 
+all-no-place close 
+all-no-place set 
+(node:3123) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

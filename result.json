@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/live-look.mjs",
+  "{out}",
+  "--only",
+  "all-no-flesh,all-no-scan,all-no-place"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 77
+}

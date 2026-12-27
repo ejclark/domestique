@@ -1,0 +1,32 @@
+[
+ {
+  "name": "all-no-flesh",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all-no-flesh",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "all-no-scan",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all-no-scan",
+  "view": "set",
+  "ms": null
+ },
+ {
+  "name": "all-no-place",
+  "view": "close",
+  "ms": null
+ },
+ {
+  "name": "all-no-place",
+  "view": "set",
+  "ms": null
+ }
+]
