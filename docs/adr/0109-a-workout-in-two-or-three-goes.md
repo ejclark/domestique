@@ -1,4 +1,4 @@
-# 0108. A workout in two or three goes, inside 24 hours
+# 0109. A workout in two or three goes, inside 24 hours
 
 Status: accepted to build, in draft (Dec 27, 2026)
 

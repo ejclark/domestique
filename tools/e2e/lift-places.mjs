@@ -59,7 +59,7 @@ export const liftPlacesScenario = {
     await snap('first-screen-still-on');
     await forward(); await is('#workout', 'live', 'Forward into the workout');
     await wait(700); await p.evaluate(`dispatchEvent(new Event('pointermove'))`); await wait(100);
-    await p.tap('#leave'); await is('', 'pick', 'the arrow');
+    await p.tap('#finish'); await p.tap('#sure-out'); await is('', 'pick', 'Step out');
     await p.tap('#open-go'); await is('#workout', 'live', 'the way back in');
     const before = (await at()).clock;
     await refresh();

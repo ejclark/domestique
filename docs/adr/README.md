@@ -132,4 +132,5 @@ What gets easier, what gets harder, what to watch.
 | [0106](0106-one-frame-for-a-whole-workout.md) | One frame for a whole workout on a big screen: nothing changes places, and he stays at the end | accepted |
 | [0100](0100-you-talk-to-the-coach-as-to-a-trainer.md) | You talk to the lifting coach as to a trainer, with no name first: the words, the moment and the other talk in the room say who a line is for, and in doubt it asks "Was that for me?" | proposed, in draft |
 | [0107](0107-every-lifting-screen-has-an-address.md) | Every lifting screen has an address; a whole workout is one of them, and Back leaves it on | accepted, in draft |
-| [0108](0108-a-workout-in-two-or-three-goes.md) | A workout stays open for 24 hours: what is left is offered again, each go is saved on its own and read as one, and leftovers go without a word | accepted to build, in draft |
+| [0108](0108-four-words-set-the-pace.md) | Four words set the pace of a workout: ready, wait, back, note; the microphone shows what it heard | proposed, in draft |
+| [0109](0109-a-workout-in-two-or-three-goes.md) | A workout stays open for 24 hours: what is left is offered again, each go is saved on its own and read as one, and leftovers go without a word | accepted to build, in draft |

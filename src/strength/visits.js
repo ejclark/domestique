@@ -1,5 +1,5 @@
 /**
- * A workout in two or three goes (ADR 0108). Whatever is left of the last one stays open for 24 hours from its first set: two lifts before
+ * A workout in two or three goes (ADR 0109). Whatever is left of the last one stays open for 24 hours from its first set: two lifts before
  * work, the rest at night. Each go is saved as a workout of its own, as always, with `partOf`: the first go's time. What is left is worked
  * out from the saved sets, so nothing is kept for it, one saved by an older version opens the same way, and after the 24 hours nothing has to
  * happen: it is only no longer offered. No count of what was left.

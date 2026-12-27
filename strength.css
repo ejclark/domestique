@@ -325,9 +325,9 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 
 /* The lift on screen: its pictures, and out of it */
 .st-lift-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.st-lift-ctl:where(:has(#undo[hidden]):not(:has(#swap[hidden]))) { grid-template-columns: repeat(3, 1fr); gap: 6px; } /* three share one row: a second would take it from the figure */
+.st-lift-ctl:where(:has(#swap:not([hidden]))) { grid-template-columns: repeat(3, 1fr); gap: 6px; } /* three share one row: a second would take it from the figure */
 .st-lift .st-lift-ctl button { min-height: 44px; padding: 4px 8px; font-size: 15px; color: var(--mark-cyan); }
-.st-lift .st-lift-ctl :is(#drop, #undo, #set-was) { color: var(--text); }
+.st-lift .st-lift-ctl :is(#drop, #set-was) { color: var(--text); }
 .st-lift .st-lift-ctl button[hidden] { display: none; }
 /* Another weight for the next set, a button each (drawLoads); and the ways to get time back */
 .st-load-pick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
@@ -400,7 +400,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 #live[data-screen="rest"] .st-ask-did { margin-left: 8px; white-space: nowrap; }
 .st-kept .st-fix-word { color: var(--muted); font: 600 15px/1.25 var(--font-text); }
 .st-lift #live[data-buttons="true"] > .st-kept:enabled b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }
-#live:has(> .st-can-say:not([hidden])) > :is(.st-kept, .st-shown) { visibility: hidden; } /* the list of words has their place */
+#live:has(> .st-can-say:not([hidden], [data-first="true"])) > :is(.st-kept, .st-shown) { visibility: hidden; } /* the list of words has their place */
 .st-lift #live[data-options="true"] > .st-kept .st-fix-word, #live[data-options="true"] > .st-shown { display: none; }
 /* Lighter than the plan on purpose: it says so as loudly as the weight */
 .st-next > .st-next-set.st-warm { color: var(--strong); font-weight: 700; font-size: 19px; }

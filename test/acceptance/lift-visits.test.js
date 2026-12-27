@@ -1,4 +1,4 @@
-/** W-strength: a workout in two or three goes inside 24 hours (ADR 0108). Every lifter, day and number here is made up. */
+/** W-strength: a workout in two or three goes inside 24 hours (ADR 0109). Every lifter, day and number here is made up. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KIT as kit, EXERCISES } from '../../src/strength/library.js';

@@ -83,7 +83,9 @@ export function nextTime(item, sets, kit) {
   const raise = () => (bigStep(ex, from, up) && item.last !== 'again' ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
   if (up != null && !tooClose && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low)) return raise();
   // 4 or more in the tank on every set was too light, whether or not the weight is still a guess
-  if (!item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
+  // (asked once a lift, so a set nobody spoke about is no answer against it; at the weight it is about)
+  const light = sets.some((s) => s.rir >= 4 && s.weight === from) && sets.every((s) => (s.rir == null || s.rir >= 4) && s.reps >= item.low);
+  if (!item.light && up != null && light) return { action: 'up', weight: up, reps: item.low, from };
   if (!topAll || tooClose) return hold;
   if (up != null) return raise();
   const stage = ceilingStage({ tempo: false, ...item, sets: item.asked ?? item.sets ?? 3 }, ex);

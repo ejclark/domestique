@@ -20,6 +20,8 @@ import { PUT_DOWN_SEC } from './session.js';
 import { goesOn } from './next-load.js';
 
 export const LEAD = 3;
+/** "Wait", before the first rep or between two arms: this much more time, seconds (our own number). */
+export const WAIT_SEC = 10;
 /** The figure's pause at each end of a rep (card.js repPhase). */
 const HOLD = 0.5;
 /** Said, heard and turned into words takes about this long: they are that much further than the number they said. */
@@ -198,6 +200,11 @@ export class RepCount {
   /** The coach is still talking: the first rep waits until there is room for the 3, 2, 1. */
   wait(now) {
     if (!this.isOff && this.first > now && this.first - now < (LEAD + 0.5) * 1000) this.first = now + (LEAD + 0.5) * 1000;
+  }
+
+  /** They asked for more time before the next rep. @param {number} sec */
+  later(sec) {
+    this.first += sec * 1000;
   }
 
   off() {

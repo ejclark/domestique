@@ -14,6 +14,7 @@
  */
 
 import { leftSec } from './planner.js';
+import { back, tried } from './step-back.js';
 
 /** Rest after a set whose superset partner was dropped (planner.js ROUND_REST). */
 const FULL_REST = 75;
@@ -104,12 +105,20 @@ export class Session {
     this.restAt = 0; // when the rest on screen began
     this.stillFrom = null; // it stands still, and this is when it should have moved on
     this.asked = false; // they asked for that: "pause"
+    this.trail = []; // how it stood before each thing they did (step-back.js), the newest last
+    this.undone = []; // sets taken off the list again: kept, never counted
+    this.page = null; // { keep, put }: what the page holds that a step back has to put back as well (a swapped lift)
+  }
+
+  /** "Back": the last thing they did, undone. @param {number} now */
+  back(now) {
+    return back(this, now);
   }
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
     const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, setSec, setReps, restSec, restEnd } = this;
-    return { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got, setSec, setReps } }), ...(phase === 'rest' && { restSec, restEnd }) };
+    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got, setSec, setReps } }), ...(phase === 'rest' && { restSec, restEnd }) };
   }
 
   /**
@@ -118,7 +127,7 @@ export class Session {
    */
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
-    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, taught: data.taught ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, undone: data.undone ?? [], taught: data.taught ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
     if (s.phase === 'set') s.reopened = s.i;
     if (data.short) Object.assign(s, data.short, { quick: true }); // "did you get them all?" is still open
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
@@ -404,7 +413,7 @@ export class Session {
     for (let n = ticks; n >= 1; n--) marks.push([`tick-${n}`, n]);
     if (left <= 0) {
       for (const [k] of marks) this.fired.add(k);
-      return this.go(now, true, leadSec);
+      return tried(this, () => this.go(now, true, leadSec)); // the clock can be too soon as well: there is a way back from that too
     }
     let latest = null;
     for (const [k, sec] of marks) {

@@ -7,7 +7,9 @@
  *   "got eight" / "only did 7"               reps done
  *   "ready"                                  set up for the next lift
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
- *   "more time" / "hold on"                  30 s more rest
+ *   "wait" / "more time" / "hold on"         30 s more rest
+ *   "back" / "undo"                          the last thing taken back (step-back.js)
+ *   "note ..."                               the clock stops and an idea is written down (note.js)
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none
  *   "closer to failure" / "leave more in the tank"   how close every set goes, from here on
@@ -179,6 +181,7 @@ const SHORT = [
   ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
   ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
   ['options', /^((show |open |close )?(the )?options|close)$/],
+  ['words', /^(so |and |ok |okay )?((show me )?(what (else )?)?(can|do|could|should) i say( to you| here| now)?|what are (the|my) (words|commands)|(show me )?(the |my )?commands)$/],
   ['gotit', /^((ok|okay|yeah|yep) )?(i )?got it( now)?$|^skip (the )?(pictures|steps|teaching|clip|video|how to)$/],
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
@@ -186,7 +189,7 @@ const SHORT = [
   ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^next (lift|exercise)$/],
   ['swap', /^(please |can we |lets |ill |i will )*(swap|switch)( (it|this|that|lifts?|the lift|exercises?|squats?|to|for|back)| the other( one)?| (the |a )?(goblet|dumbbell)( squats?)?| out)*( please)?$|^(do |give me |i want )?(the |a )?((other|different) (one|lift|exercise|squat)|another (lift|exercise|squat|one instead))( instead)?$|^something else( instead)?$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
-  ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
+  ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment)| (for )?(30|thirty)( s| sec| seconds)?)?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
   ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
   ['resume', /^(im |i am |its |its all |all |yeah |yes |no )*(ok|okay|fine|good|alright|carry on|keep going|resume|continue)( now)?$|^(resume|continue|carry on|keep going)( the workout)?$/],
   ['ready', /^(?!set$)(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go)( to go| now)?$/],
@@ -202,7 +205,8 @@ const SHORT = [
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
   ['chat', /^(talk to me|you can talk( again)?|unmute)$/],
-  ['undo', /^(undo( that)?|go back|(im |i am |i was )?not done( yet)?|(i )?wasnt done|back to (the |my |that )?set|undo skip|bring it back)$/],
+  ['back', /^(ok |okay |oops |no |please )*((go |take me |one step |a step |step )?back( (one|a) step| up| one)?|undo( (that|it))?|(take|bring) (that|it) back)( please)?$/],
+  ['undo', /^((im |i am |i was )?not done( yet)?|(i )?wasnt done|back to (the |my |that )?set|undo skip)$/],
   ['pounds', /^(in |its |the |i mean )*(pounds?|lbs?|weight)$/],
   ['reps', /^(its |the |i mean )*reps?$/],
   ['yes', /^(yes|yeah|yep|yup|sure|do it|please|please do|yes please|go ahead)$/],
@@ -280,6 +284,33 @@ export function usualIn(text) {
   });
   return Object.keys(out).length ? out : null;
 }
+/** Only a lift, its pounds left out: "bench press". @param {string} text @returns {string|null} */
+export function liftOnly(text) {
+  const t = normal(text).replace(/^((the|my|a|uh|um|so|for|on|like|maybe|i|do|usually) )+/, '').replace(/ (please|i guess|i think|mostly)$/, '');
+  return CALLED.find(([, r]) => new RegExp(`^(?:${r})$`).test(t))?.[0] ?? null;
+}
+/** The question wasn't clear to them. */
+export const askedBack = (text) => /^(what|huh|sorry|pardon|(sorry )?what (do you mean|was that|is that|did you say|was the question|is the question|are you asking)( by that)?|(i )?(dont|didnt|do not) (understand|get (it|that)|follow)|like what|for what|of what|usually lift( what| for what)?)$/.test(normal(text));
+
+/** Nobody has more than this left after a set (our own number). */
+const MOST_MORE = 12;
+const MANY = /^(a lot|lots|lots more|plenty|tons|a ton|way more|a bunch|many|quite a few|a lot more|plenty more)( more)?( left)?$/;
+const FILL = '(?:maybe|about|probably|at least|like|around|uh|um|well|yeah|oh|easily|another|i think|id say|i guess|i could have done|i couldve done|could have done|couldve done|i had|had|i could do|say)';
+const HOW_MUCH = new RegExp(`^(?:${FILL} )*(\\d{1,2})(?: (?:to|or|maybe|through) (\\d{1,2}))?((?: (?:more|left|reps?|easy|easily|at least|in the tank|probably|maybe|i think|or so|for sure))*)$`);
+/**
+ * How many more they could have done, answered to that question: "five to ten more" is in between. named: "more" or "left" is in it.
+ * @param {string} text @returns {{n: number, named: boolean}|null}
+ */
+export function moreLeft(text) {
+  const t = digits(normal(String(text ?? '').replace(/(\d)\s*[-–]\s*(\d)/g, '$1 to $2')));
+  if (MANY.test(t)) return { n: 6, named: true };
+  const m = t.match(HOW_MUCH);
+  if (!m || (/\breps?\b/.test(m[3]) && !/\b(more|left|tank)\b/.test(m[3]))) return null; // "eight reps" is how many they did
+  const [a, b] = [Number(m[1]), m[2] ? Number(m[2]) : null];
+  if (a > MOST_MORE) return null; // "fifteen" may be a weight: asked
+  return { n: b !== null && b > a ? Math.floor((a + b) / 2) : a, named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t) };
+}
+
 /** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
 export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
 /** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
@@ -289,7 +320,15 @@ export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|
 
 /** Is this feedback for the people who build the app? Says so plainly: "feedback", "file an issue", "note this". */
 const FEEDBACK = /\bfeedback\b|\b(feature|bug) (request|idea|report)\b|\b(file|log|open|make|create|raise|add|take|write) (this |that |me |up )?(as )?(a |an )?(note|issue|bug|ticket|feature)\b|\b(log|note|write|jot|record) (this|that|it) (down|for)\b|\bfor (the|your) (report|developers?|diagnostics)\b/;
-export const isFeedback = (text) => FEEDBACK.test(normal(text));
+/** "Note", at the head of a line: what follows is not about the next set (note.js). */
+const NOTE = /^(i have |some |a bit of |my |ok |okay )*feedback$|^((ok|okay|hey|so|and|coach|quick|i have|heres|here is|take|make|leave|add|new|a|an|another|one|my) )*note( (this|that|it|to self|down|for (you|claude|later|(the|my|your) (report|app))|please))*\b(?! (is|was|that i|the time))/;
+export const isNote = (text) => NOTE.test(normal(text));
+/** What came after the word, in the same breath. */
+export function noteText(text) {
+  const [head] = normal(text).match(NOTE) ?? [''];
+  return String(text).trim().split(/\s+/).slice(head.split(' ').filter(Boolean).length).join(' ').replace(/^[\s,:.–-]+/, '');
+}
+export const isFeedback = (text) => FEEDBACK.test(normal(text)) || isNote(text);
 
 /** The end of a piece of feedback, said out loud. */
 export const isFeedbackEnd = (text) => /\b(thats (it|all|the feedback|my feedback)|end (of )?feedback|feedback over|done with (the |my )?feedback|over and out)$/.test(normal(text));
