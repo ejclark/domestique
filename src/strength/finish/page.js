@@ -123,6 +123,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
   }
 
   function drawNext() {
+    if (shown?.w.rest && !shown.not) return void hosts.next.replaceChildren(el('small', { textContent: 'Still open' }), el('b', { textContent: shown.w.rest })); // the rest of today first (visits.js)
     const now = Date.now(), up = nextWorkout({ ...store.data, sessions: store.sessions }, now);
     hosts.next.replaceChildren(el('small', { textContent: up.day === 'Next' ? up.day : `Next, ${up.day.toLowerCase().replace(/^(mon|tues|wednes|thurs|fri|satur|sun)/, (d) => d[0].toUpperCase() + d.slice(1))}` }), el('b', { textContent: up.focus }));
   }
@@ -166,15 +167,17 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
 
   return {
     not,
+    /** Is the workout on the page one that doesn't count? */
+    isNot: () => Boolean(shown?.not),
     rate,
     openSet,
     fixSet,
     /** Is it answered, by voice or by tap, or is it not asked: the page is gone, or the workout isn't to count? */
     rated: () => !shown?.asks || shown.not || Boolean(shown.n),
     /**
-     * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>, sets?: object[], fix?: Function, hears?: boolean, not?: boolean, wasNot?: boolean}|null} w the workout just ended; null: a made-up one, or nothing done.
+     * @param {{at: number, endedAt: number, name: string, row: object|null, saved: Promise<unknown>, sets?: object[], fix?: Function, hears?: boolean, not?: boolean, wasNot?: boolean, rest?: string}|null} w the workout just ended; null: a made-up one, or nothing done.
      *   not: it was ended as one not to count; wasNot: it was that when this tab last showed it
-     *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; hears: somebody listens, so it can be said
+     *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; hears: somebody listens, so it can be said; rest: the next lifts of what is still open
      */
     async show(w) {
       shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: readBody(storage).hard.find((e) => e.at === w.at)?.n ?? null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, hears: Boolean(w.hears), list: null, w, not: Boolean(w.not || w.wasNot) };
@@ -195,6 +198,8 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
       if (is !== mine.not) { mine.not = is; drawAs(); }
       await drawClimb(w, mine, play);
     },
+    /** The next lifts of what is still open, known only once the sets of the other goes are read. */
+    rest(names) { if (shown && shown.w.rest !== names) { shown.w.rest = names; drawNext(); } },
     hide() { shown = null; },
   };
 }

@@ -117,6 +117,7 @@ export function missedDay(s) {
   const cell = [...past.map((c) => (dayAt(c.at) === before && c.state === 'plan' ? { ...c, state: 'missed' } : c)), ...week.cells].findLast((c) => c.state === 'missed');
   if (!cell) return null;
   if ((s.misses ?? []).some((m) => m.day === isoOf(cell.at))) return null;
+  if (s.sessions.some((x) => x.dayId === cell.id && x.setsDone > 0 && dayAt(x.at) === cell.at)) return null; // begun, and put down again: nothing got in the way of nothing
   if (s.sessions.some((x) => [...SPLITS[s.days].days, EASY].includes(x.dayId) && didDay(x) && x.at > cell.at)) return null;
   const moved = week.cells.find((c) => c.state === 'plan' && c.id === cell.id && c.at > cell.at && past.every((p) => p.at !== cell.at));
   return { day: cell.at, id: cell.id, to: moved?.at ?? null };

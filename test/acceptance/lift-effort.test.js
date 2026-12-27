@@ -114,7 +114,7 @@ test('Q: "Do I have to say how many were left every time?" Not a word needed: it
   const sets = g.session.log.filter((r) => r.kind === 'work');
   assert.ok(sets.length >= 2);
   assert.ok(sets.every((r) => r.rir === null && r.aim.join() === '1,2'), 'kept as where they always stop, not as an answer');
-  assert.match(g.all(), /Stop with 1 or 2 left/);
+  assert.match(g.all(), /Leave 1 or 2 in the tank/);
 });
 
 test('Q: "That one was way off." A word about it is enough, either way', async () => {
