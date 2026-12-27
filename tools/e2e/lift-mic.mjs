@@ -5,6 +5,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.js';
+import { CUT } from './words.mjs';
 
 /** px: rounding in a zoomed page. */
 const SAME = 1.5;
@@ -60,7 +61,7 @@ export const liftMicScenario = {
       const flip = async (what) => {
         if (done.has(what)) return; done.add(what);
         await run(400);
-        const on = await p.evaluate(PLACES); await shot(`${size} ${what} on`);
+        const on = await p.evaluate(PLACES), cut = await p.evaluate(CUT('#live')); for (const c of cut) bad.push(`${size}, ${what}: ${c}`); await shot(`${size} ${what} on`);
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(400);
         const off = await p.evaluate(PLACES); await shot(`${size} ${what} off`);
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(400);
@@ -78,6 +79,7 @@ export const liftMicScenario = {
         if (v.over) { await run(3000); if (mobile) done.add('the end'); else await flip('the end'); break; } // on a phone the switch has become "Nothing", which ends the talk and gives its room back
         if (v.screen === 'ready' || v.ask) { if (!v.ask) await flip('before the first set'); await say(v.ask ? 'no' : 'ready'); await run(1500); } else if (v.screen === 'set') {
           await flip(`a set, ${['finished', 'own', ''].includes(v.count) ? v.count || 'no count' : v.reps ? 'counting' : 'about to begin'}`);
+          if (v.count === '' || v.reps) if (!done.has('a set, shown how')) { await say('show me'); await run(1500); await flip('a set, shown how'); await say('show me'); await run(800); continue; }
           if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { await say('done'); await run(1500); } else await run(2000);
         } else if (v.screen === 'rest') {
           await flip(`a rest${v.held === 'true' ? ', waiting' : v.how ? ', a question' : ''}`);

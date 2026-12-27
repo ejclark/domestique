@@ -40,7 +40,10 @@
   #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
   #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
   #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
-  #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue { visibility: hidden; }
+  #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue, #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
+  body.st-lift #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; align-self: start; justify-self: start; margin: 136px 0 0; max-width: 430px; text-align: left; } /* "show me": one line at a time, where the cue was */
+  body.st-lift #live[data-screen="set"] > .st-steps-3 li { text-align: left; font-size: 24px; line-height: 1.2; }
+  #live[data-screen="set"] > .st-shown { display: none; }
   /* when it ends stands where it always does */
   body.st-lift #live[data-screen="set"]:not([data-options="true"]) > .st-bar > .st-time { position: static; width: 236px; height: auto; overflow: visible; clip-path: none; }
   #live[data-screen="set"] > .st-bar #progress { display: none; }
@@ -103,7 +106,8 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 6; align-self: start; justify-self: start; display: block; width: 428px; margin: 14px 0 0; }
   #summary[data-scene="true"] > .st-open > .st-open-say { margin: 2px 0 8px; }
   #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next, #summary[data-scene="true"]:has(> .st-open:not([hidden])) > #sum-still { display: none; }
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 18px; color: var(--muted); }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 22px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { display: inline; margin-left: 6px; color: var(--mark-cyan); font: 600 18px/1.2 var(--font-text); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 148px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 3 / 7 / 6; justify-self: start; align-self: end; width: 138px; min-height: 50px; margin: 0; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }

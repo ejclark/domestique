@@ -77,7 +77,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     }));
     const said = el('p', { className: 'st-hard-said', textContent: fault || (n ? STAYS : '') });
     said.setAttribute('role', 'status');
-    hard.replaceChildren(el('h2', { textContent: TITLE }), bars, said);
+    hard.replaceChildren(el('h2', { textContent: TITLE }, ...(shown.hears ? [el('small', { textContent: ' Say a number' })] : [])), bars, said);
   }
 
   /** The first set nobody has spoken for. @returns {{i: number, lift: string, set: number, reps: number, near: boolean}|null} */

@@ -433,6 +433,7 @@ export function drawKept(host, row, { hears = false, open = true, next = row?.ex
   const did = didText(row);
   const lift = row.ex && row.ex !== next ? shortName(row) : '';
   host.disabled = !open;
+  host.dataset.unsure = String(Boolean(row.unsure));
   host.setAttribute('aria-label', `Last set: ${lift ? `${lift}, ` : ''}${did}${open ? '. Fix it' : ''}`);
   show(host, `${lift}|${did}|${hears}`, () => [el('span', 'st-past', 'Last set'), ...(lift ? [el('span', 'st-kept-lift', lift)] : []), el('b', '', ...did.split(/(?= · )/).map((t, k) => (k ? el('span', 'st-kept-lb', t) : t))), ...(hears ? [el('span', 'st-fix-word', row.unsure ? `Say “yes” or “I got ${fewer(row.reps)}”` : `Fix: “I got ${fewer(row.reps)}”`)] : [])]);
 }

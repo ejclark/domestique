@@ -13,6 +13,7 @@
 
 /* How hard: ten bars, a taller one for each step up; the number is on every one of them */
 .st-lift .st-hard h2 { margin: 8px 0 4px; color: var(--strong); font: 700 22px/1.2 var(--font-num); letter-spacing: -0.01em; text-transform: none; }
+.st-lift .st-hard h2 > small { display: none; } /* where the microphone's strip has words, they say it (lift-frame.css) */
 .st-hard-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
 .st-lift .st-hard-row button { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 3px; min-height: 66px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text); font: 700 16px/1.2 var(--font-num); }
 .st-hard-row i { align-self: end; width: min(26px, 80%); height: calc(7px + 3.6px * var(--n)); border-radius: 5px; background: color-mix(in srgb, var(--mark-cyan) 42%, var(--bg)); }
