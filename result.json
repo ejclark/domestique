@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "curl,reverse-crunch,bodyweight-squat,dead-bug,calf-raise-bw",
+  "--out",
+  "{out}",
+  "--films",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 207
+}
