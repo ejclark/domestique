@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop",
+  "--walk",
+  "first-voice",
+  "--only",
+  "avoid"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 25
+}
