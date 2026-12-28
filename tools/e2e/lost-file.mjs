@@ -8,7 +8,7 @@
 import { launch, Cdp, findChrome } from './run.mjs';
 import { pickDevices } from './devices.mjs';
 
-const AT_ONCE = 8;
+const AT_ONCE = 4; // eight, each asking for 280 files twice, took a gate's machine past the 15 seconds a page is given, with nothing wrong
 const READY = `document.documentElement?.dataset.ready === 'strength'`;
 const START = `(() => { const s = document.getElementById('start'), l = document.getElementById('boot-failed'); return { word: s?.textContent, off: s?.disabled, line: Boolean(l && !l.hidden && l.getClientRects().length), pick: !document.getElementById('pick').hidden }; })()`;
 /** A tap on Start leads somewhere: the start screen goes, for the workout or for the one question before the first. */
