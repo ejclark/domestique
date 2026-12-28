@@ -1,0 +1,29 @@
+{"cpu":"AMD EPYC 7763 64-Core Processor","changed":true}
+{"which":"before","page":8531,"there":19153,"afterTap":7545,"longest":1940,"kb":{"page":1171,"solid":728},"files":{"page":371,"solid":93}}
+{"which":"after","page":7782,"there":18339,"afterTap":7471,"longest":1910,"kb":{"page":1059,"solid":728},"files":{"page":338,"solid":93}}
+{"which":"after","page":7804,"there":18584,"afterTap":7688,"longest":1966,"kb":{"page":1059,"solid":728},"files":{"page":338,"solid":93}}
+{"which":"before","page":8814,"there":19363,"afterTap":7461,"longest":1962,"kb":{"page":1171,"solid":728},"files":{"page":371,"solid":93}}
+{"which":"before","page":8289,"there":18923,"afterTap":7547,"longest":1962,"kb":{"page":1171,"solid":728},"files":{"page":371,"solid":93}}
+{"which":"after","page":7729,"there":18046,"afterTap":7243,"longest":1821,"kb":{"page":1059,"solid":728},"files":{"page":338,"solid":93}}
+{"which":"after","page":8030,"there":19434,"afterTap":8318,"longest":2209,"kb":{"page":1059,"solid":728},"files":{"page":338,"solid":93}}
+{"which":"before","page":8216,"there":19234,"afterTap":7942,"longest":1970,"kb":{"page":1171,"solid":728},"files":{"page":371,"solid":93}}
+{"which":"before","page":8439,"there":18921,"afterTap":7397,"longest":1948,"kb":{"page":1171,"solid":728},"files":{"page":371,"solid":93}}
+{"which":"after","page":7527,"there":18244,"afterTap":7629,"longest":2029,"kb":{"page":1059,"solid":728},"files":{"page":338,"solid":93}}
+{"before":[19153,19363,18923,19234,18921],"after":[18339,18584,18046,19434,18244]}
+(node:2642) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+(node:2642) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2642) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2642) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2642) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
