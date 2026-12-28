@@ -46,8 +46,8 @@ const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1) } : null);
  * @param {HTMLCanvasElement} canvas @param {string} id a lift of WAYS @param {{width: number, height: number, quality?: string, ratio?: number, lb?: number, view?: string, room?: number[], marks?: HTMLCanvasElement, font?: string}} o
  *   room: what to leave free round him, shares of the picture [left, right, under, over]; marks: a canvas over his, for the few words beside a chalk mark; font: theirs
  */
-export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif' }) {
-  const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
+export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain' }) {
+  const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, outfit, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
   const { make, bench, bells: waits, lies = [], views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
   stage.set({ bells: 'dial', lb, bench }); stage.lifter.work([]);
   const gear = makeGear(stage, { id: 'way-in', muscles: [], gear: [...(waits ? ['L', 'R'].map((d) => ({ kind: 'bell', at: (s) => s.bells[d] })) : []), { kind: 'toes' }] });

@@ -80,8 +80,8 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif' } = {}) {
-  const [body, pictures] = await Promise.all([theBody(), paintings()]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures }), lifts = {};
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain' } = {}) {
+  const [body, pictures] = await Promise.all([theBody(), paintings()]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), chalk = makeChalk(stage.scene);
   stage.set({ bells: 'dial' }); await turn();
   const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };

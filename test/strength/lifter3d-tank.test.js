@@ -56,3 +56,11 @@ test('the tank keeps clear of the colors that teach, and says no word', () => {
   assert.deepEqual(Object.keys(TOPS), ['tank', 'bare']); assert.equal(outfit('bare').top, null); assert.equal(outfit('tank').shorts, outfit().shorts);
   const [r, g, b] = [16, 8, 0].map((s) => (TANK.cloth >> s) & 255); assert.ok(b > g && g > r && b < 110, 'dark, and more blue than green'); assert.notEqual(TANK.mark, COLOR.work);
 });
+test('"can I choose?" a tank until somebody says bare; the word stays on the phone, and the pictures follow it', async () => {
+  const { setWears, wears } = await import('../../src/strength/wears.js'), { stillUrl, bigUrl } = await import('../../src/strength/stills.js'), { TOPS } = await import('../../src/lifter3d/outfits.js');
+  assert.equal(setWears(null), 'tank'); assert.equal(setWears('cape'), 'tank'); assert.match(stillUrl('row'), /stills\/row-far\.webp$/);
+  assert.equal(setWears('bare'), 'bare'); assert.equal(wears(), 'bare'); assert.match(stillUrl('row'), /stills\/bare\/row-far\.webp$/); assert.match(bigUrl('row'), /stills\/bare\/big\/row-far\.webp$/);
+  assert.deepEqual(Object.keys(TOPS), ['tank', 'bare']); setWears(null);
+  const { StrengthStore } = await import('../../src/strength/store.js'), kept = new Map(), box = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+  new StrengthStore(box).setPrefs({ top: 'bare' }); assert.equal(new StrengthStore(box).data.top, 'bare');
+});

@@ -25,7 +25,7 @@ import { HURT_TELL } from './buddy-safety.js';
 import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
-import { prepare as prepare3d, has as in3d } from './in3d.js';
+import { dress, prepare as prepare3d, has as in3d } from './in3d.js';
 import { Lessons } from './lesson/live.js';
 import { speechMs } from '../director.js';
 import { film3d } from './lesson3d.js';
@@ -136,6 +136,7 @@ const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen, 
 } });
 
 const usual = setupUsual({ store, canOpen, onChange: () => drawPick() });
+dress(store.data.top);
 const settings = wireSettings({ store, onChange: () => drawPick() });
 wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen, onChange: () => { settings.opened(); drawPick(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen, onChange: () => drawPick() });

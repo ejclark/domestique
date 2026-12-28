@@ -15,6 +15,7 @@
  *   figures()               his own times on this device, for the report the lifter can copy (buddy-log.js)
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
+import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
 
 export const IN_3D = true;
@@ -133,7 +134,7 @@ async function load(first) {
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
   seen.quality = handheld() ? 'phone' : 'laptop';
-  const l = await makeLive(c, [first], { quality: seen.quality, marks: m, font: getComputedStyle(document.body).fontFamily });
+  const l = await makeLive(c, [first], { quality: seen.quality, outfit: wears(), marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
   const most = mode === 'any' ? Infinity : SLOW_MS;
@@ -262,6 +263,8 @@ export function figures() {
 }
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */
+/** A tank or bare: from here on, and at once on the lifter who is already loaded. */
+export const dress = (top) => { const now = setWears(top); live?.stage.lifter.wear(now); live?.again(); return now; };
 export const again = () => live?.again();
 /** How far the rep on screen is, 0..1, and whether it is on its way back. */
 export function where() {

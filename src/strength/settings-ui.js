@@ -4,6 +4,7 @@
  */
 import { SHORTER, SWITCHES } from './render.js';
 import { el } from './week-ui.js';
+import { dress } from './in3d.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,6 +19,8 @@ function choices(host, items, onPick) {
   }));
 }
 
+/** What the lifter on the screen wears. */
+const TOP = [['tank', 'In a tank', 'a shirt on, as in a gym'], ['bare', 'Bare', 'see the chest and back work']];
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 
 /** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o @returns {{draw: (vm: object) => void, opened: () => void}} */
@@ -37,6 +40,7 @@ export function wireSettings({ store, onChange }) {
     $('settings-counts').textContent = s.counts;
     choices($('days'), s.days.map((d) => ({ label: d.label, notes: [d.note, d.minutes], on: d.on, value: d.n })), setDays);
     choices($('phase'), vm.phases.map((p) => ({ label: p.name, notes: [GOAL[p.id]], on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); onChange(); });
+    choices($('top'), TOP.map(([value, label, note]) => ({ label, notes: [note], on: value === (store.data.top ?? 'tank'), value })), (top) => { store.setPrefs({ top }); dress(top); onChange(); });
     $('phase-line').textContent = vm.phaseLine;
     say('short', SHORTER, s.short);
     say('superset', 'Supersets', s.superset);

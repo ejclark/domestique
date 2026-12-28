@@ -3,6 +3,7 @@
  * address. Every step is a button and a word: Next, Again, a step by its name; "next", "again", "back", "stop". The microphone is on only while this is open,
  * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D the words do it alone, beside the lift's own picture.
  */
+import { wears } from './wears.js';
 import { after, asksFor, begin, flows, LESSONS, mirrored, nextWords, partOf, roundOf, roundWords, stepsOf, teaches } from './position.js';
 import { asked, noCard } from './in3d.js';
 import { moveFor } from './technique.js';
@@ -106,7 +107,7 @@ async function load(lift) {
     const [{ makeWay }, { lessonOf, partsOf }] = await Promise.all([import('../lifter3d/way-in/scene.js'), import('../lifter3d/way-in/lesson.js')]);
     if (at?.lift !== lift) return;
     const canvas = document.createElement('canvas'), words = document.createElement('canvas'), over = document.createElement('canvas'), box = host().getBoundingClientRect(), { width, height } = box, size = [Math.round(width), Math.round(height)];
-    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: roomIn(box), marks: words, font: getComputedStyle(document.body).fontFamily });
+    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: roomIn(box), outfit: wears(), marks: words, font: getComputedStyle(document.body).fontFamily });
     if (at?.lift !== lift) return scene.stop();
     canvas.addEventListener('webglcontextlost', () => at && plain('the graphics card let go'));
     shown = { lift, scene, size, over, lessons: Object.fromEntries(partsOf(lift).map((p) => [p, lessonOf(scene.way, p)])) };
