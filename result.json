@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "leg-extension,leg-curl,calf-raise,ez-curl",
+  "--films",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 222
+}
