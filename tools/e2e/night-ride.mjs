@@ -1,0 +1,33 @@
+/**
+ * By night the riders stand behind the bike coach's opening page and nowhere else (docs/night-riders.md): there as it opens and in the path,
+ * gone with their film the moment the demo runs. By day, never. SHOTS keeps the pictures.
+ */
+import { writeFileSync } from 'node:fs';
+
+const need = (ok, why) => { if (!ok) throw new Error(why); };
+
+export const nightRideScenario = {
+  name: 'night riders, before a ride only',
+  async run(p, base) {
+    const shot = async (name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/night-${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
+    const seen = () => p.evaluate(`(() => { const s = document.querySelector('.night-ride'); return s ? { scene: getComputedStyle(s).display !== 'none', film: Boolean(s.querySelector('video')) } : { scene: false, film: false }; })()`);
+    const is = async (scene, where) => { const got = await seen(); need(got.scene === scene, `${where}: the riders are ${got.scene ? 'there' : 'gone'}`); need(scene || !got.film, `${where}: the film still runs`); };
+    const open = async (theme, path) => {
+      await p.go(`${base}${path}`);
+      await p.evaluate(`localStorage.setItem('ride-coach:theme', '${theme}')`);
+      await p.go(`${base}${path}`);
+      await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
+    };
+    await open('day', 'ride.html');
+    await is(false, 'by day');
+    await open('night', 'ride.html');
+    await is(true, 'as it opens');
+    await shot('opens');
+    await p.evaluate(`document.getElementById('demo').click()`);
+    await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo');
+    await is(false, 'on the demo');
+    await new Promise((ok) => { setTimeout(ok, 1200); });
+    await shot('demo');
+    return seen();
+  },
+};
