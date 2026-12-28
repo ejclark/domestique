@@ -1,0 +1,7 @@
+rdl film: 59 s
+db-squat film: 61 s
+db-bench film: 69 s
+close-press film: 70 s
+4 lifts
+(node:2436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
