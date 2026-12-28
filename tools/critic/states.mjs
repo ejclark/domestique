@@ -31,6 +31,8 @@ export const SIZES = { laptop: desk(1512, 860), tv: desk(1920, 1080), '4k': { ..
 /** Made-up days: somebody's first Monday, and a Thursday five weeks in. */
 const FIRST = Date.UTC(2027, 0, 4, 15);
 const LATER = Date.UTC(2027, 1, 4, 6);
+/** The fourth week's Monday, at noon in Chicago: the first day a lift can have been done four times. */
+const BEHIND = Date.UTC(2027, 0, 18, 18);
 
 /** The Sunday before a Monday of the four-day plan, a little after ten in the morning. */
 const SUNDAY = Date.UTC(2027, 0, 10, 16);
@@ -194,6 +196,7 @@ export const WALKS = [
     await h.tap('options');
     await snap('options', 'You are resting and pressed Options.');
     await h.tap('options');
+    for (let n = 0; n < 10 && !(await h.is(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length > 3`)); n += 1) await h.run(2); // the four lines come once the questions are over
     if (await h.press('#steps li[data-part="1"]')) { await h.run(3); await snap('step-tapped', 'You are resting and tapped the second step of the lift, to see that part.'); }
     if (await h.press('#steps li[data-part="3"]')) { await h.run(4); await snap('avoid-tapped', 'You are resting and tapped what to avoid.'); }
     await h.oneSet();
@@ -615,6 +618,10 @@ export const WALKS = [
     await h.tap('body-close');
     await h.tap('gear-later'); await h.run(1);
     await snap('gear', 'You want to know what your equipment is called.');
+  } },
+  { name: 'one-missed-a-week', now: BEHIND, saved: lifterSaved(BEHIND, { miss: [3, 7, 11], stall: ['row'] }), async go(h, snap) {
+    await h.tap('progress-row'); await h.run(1);
+    await snap('progress-one-missed-a-week', 'You missed one workout in each of the first three weeks, and your row stayed the same. You want to know where you stand.');
   } },
   { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');

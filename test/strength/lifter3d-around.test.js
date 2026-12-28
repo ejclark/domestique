@@ -59,6 +59,10 @@ test('from the front the split squat drops the width of the hips straight down, 
   const turned = reps(hand, [[1, false], [0.5, true]]); assert.equal(turned.strokes.filter((x) => x.pts.length === 31).length, 2, 'turned to the side, they stay on to the end of the rep'); assert.ok(!(turned.say?.show > 0), 'the words come once');
   const next = reps(hand, [[0, true], [0.1, false], [1, false]]); assert.equal(next.strokes.filter((x) => x.pts.length === 31).length, 0, 'then the side has its own mark');
 });
+test('with less motion he is shown from one side and then the other, and each side has its own mark at once', async () => {
+  const { o } = await splitSquat(), hand = makeHand('split-squat', o), still = (front) => hand.at({ k: 1, back: false, by: 1000, front }), said = []; for (const front of [false, false, true, true, false, false]) said.push(still(front).say?.text);
+  assert.deepEqual(said.map((x) => x === 'feet under hips'), [false, false, true, true, false, false]);
+});
 test('closer shows what the lift is about', () => {
   const j = (y) => ({ shoulder: [0, 1.4, 0], elbow: [0, 1.1, 0], hip: [0, 0.9, 0], knee: [0, 0.5, 0], ankle: [y, 0.1, 0] }), s = { joints: { hips: [0, 0.9, 0], L: j(0), R: j(1) }, grip: { L: { at: [0, 0.8, 0] }, R: { at: [0, 0.8, 0] } } };
   assert.ok(Math.max(...closeTo('split-squat', [s]).map((p) => p[1])) < 0.7); assert.ok(Math.min(...closeTo('row', [s], 'R').map((p) => p[1])) > 0.6);
@@ -100,4 +104,14 @@ test('the row shows where the elbow stops: a level line at the height of the bac
   assert.ok(Math.abs(y - 0.01 - tip) < 0.01, `the point of the elbow comes up to its lower edge: ${y - 0.01 - tip}`); assert.ok(Math.abs(tip - back) < 0.01, `and is as high as the back beside it: ${tip - back}`); assert.ok(Math.abs(line.pts.at(-1)[0] - elbow[0]) < 0.02, 'it ends at the elbow');
   const chest = (k) => show.by(k).joints; assert.ok(Math.abs(chest(1).neck[1] - chest(0).neck[1]) < 0.015 && Math.abs(chest(1).hips[1] - chest(0).hips[1]) < 0.005, 'the body stays where it is'); assert.ok(Math.abs(top.joints.R.shoulder[1] - elbow[1]) < 0.03, 'the upper arm is level with the floor');
   assert.equal(flat(reps(hand, [[0.5, true]])).length, 0); assert.equal(flat(reps(hand, [[0, true], [0.1, false], [1, false]])).length, 1); assert.equal(flat(reps(hand, [[0, true], [0.1, false], [1, false]])).length, 0, 'gone from the third rep');
+});
+
+test('from the front the row has a line his elbow stays inside of: straight, beside him, and it is said only while the elbow is up by it', async () => {
+  const { makeHand: hand, MARKS: marks } = await import('../../src/lifter3d/drawn.js'), { clear } = marks.row.front[0].fence;
+  const elbow = (k) => [0.49 - 0.25 * k, 0.67 + 0.34 * k, 0.394 + 0.053 * k], pen = hand('row', { at: (name, k) => (name === 'R.elbow' ? elbow(k) : [0.3, 0.4 + k * 0.3, 0.4]), good: () => ({}), speed: () => 1 });
+  let d = null; const said = [];
+  for (let i = 0; i <= 90; i++) { const k = i / 90; d = pen.at({ k, back: false, by: 1000 / 60, front: true }); said.push([k, d.say?.show ?? 0]); }
+  const [{ pts }] = d.strokes; assert.equal(d.strokes.length, 1); assert.ok(pts.every((p) => Math.abs(p[2] - (0.447 + clear)) < 1e-9 && p[0] === pts[0][0]), 'plumb');
+  assert.ok(pts[0][1] > elbow(1)[1] && pts.at(-1)[1] < elbow(0)[1], 'over and under where the elbow goes'); assert.ok(Array.from({ length: 11 }, (_, i) => elbow(i / 10)[2]).every((z) => z + 0.05 < pts[0][2]), 'the arm itself stays inside');
+  assert.ok(said.filter(([k]) => k < 0.5).every(([, s]) => !s) && said.at(-1)[1] > 0.9); assert.match(d.say.text, /elbow close/);
 });

@@ -251,7 +251,7 @@ export function passage(from, to, down = 0) {
       const w = who(t);
       const past = t < t2 ? 0 : clamp((t - t2) / WALK_SEC);
       const lone = w.front ? facingUs() : w.move ? person(w.move, w.pose) : person(small(1), w.pose);
-      return `<svg class="st-fig" viewBox="${box(t).map((v) => v.toFixed(2)).join(' ')}" role="img" aria-label="${esc(`From ${a.name} to ${b.name}`)}">${[
+      return `<svg class="st-fig" data-drawn="1" viewBox="${box(t).map((v) => v.toFixed(2)).join(' ')}" role="img" aria-label="${esc(`From ${a.name} to ${b.name}`)}">${[
         g([floor]),
         t < tu && A.whole ? g(A.whole(upAt(t)), { dx: off }) : g(ink(a, A.world(t < tu ? upAt(t) : 0)), { dx: off, o: 1 - ease((past - 0.35) / 0.6), by: past > 0 }),
         g(ink(b, B.world(t < t4 ? 0 : inAt(t))), { o: ease((past - 0.05) / 0.6), by: past < 1 }),

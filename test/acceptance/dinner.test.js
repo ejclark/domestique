@@ -117,8 +117,7 @@ test('each photo is here, and names who took it, its licence and what was done t
     assert.match(p.license, /^CC(0| BY(-SA)? [234]\.0)$/, d.id);
     for (const part of [p.by, p.license, p.licurl, p.url, 'cropped']) assert.ok(credit(d.id).includes(part), `${d.id}: ${part}`);
   }
-  assert.match(read('src/apps/list.js'), /PHOTO\.friedrice/);
-  assert.equal(PHOTO.friedrice.license, 'CC0', 'the front door shows it with no credit');
+  for (const part of [PHOTO.honeychicken.by, PHOTO.honeychicken.licurl, 'changed']) assert.ok(read('index.html').includes(part), `the front door shows it relit, so it says so: ${part}`);
 });
 
 test('picks stay on the phone: the page keeps two notes of its own and sends nothing', () => {

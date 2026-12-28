@@ -3,6 +3,7 @@
   "pages": {
     "strength.html": {
       "judged": "every push",
+      "repeats": "ask",
       "walk": "lift",
       "size": "1512x860",
       "laptop": true,

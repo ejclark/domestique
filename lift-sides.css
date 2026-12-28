@@ -1,0 +1,21 @@
+/* A rep from the front and then from the side, going round, on the how-to of a lift that has it (src/strength/technique-ui.js, src/lift-loop.js) and in the lesson
+   (position-ui.js). On a phone it is the first thing on the page; on a laptop or a TV it has the left of it, what the rep's steps say under it, and the way in and out beside it. */
+.st-tech-turn { display: contents; }
+.st-tech-two { order: -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: min(100%, calc(76 * var(--dvh, 1dvh))); margin: 6px auto 12px; }
+.st-tech-two > img { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; } /* less motion: both sides at once, still */
+.st-lift .st-tech-told { display: grid; grid-template: "name" auto "words" auto / minmax(0, 1fr); gap: 4px; padding: 12px 0; border-top: 1px solid var(--rule); color: var(--text); text-align: left; }
+@media (min-width: 900px) and (min-height: 560px) {
+  #tech-cards#tech-cards[data-turns="true"] { --rows: 1; --loop: 330px; grid-template-columns: minmax(0, var(--loop)) repeat(var(--m), minmax(0, 1fr)); grid-template-rows: auto minmax(0, max-content) 1fr; column-gap: 12px; }
+  #tech-cards#tech-cards[data-turns="true"][data-n="8"] { --loop: 260px; }
+  .st-tech-turn { grid-area: 1 / 1 / -1 / 2; display: flex; flex-direction: column; gap: 6px; min-height: 0; padding-top: 6px; }
+  .st-tech-two { flex: 1 1 0; min-height: 0; order: 0; width: 100%; margin: 0; container-type: size; place-content: center; justify-items: center; }
+  .st-tech-two > * { width: min(100cqw, 100cqh); }
+  .st-tech-two:has(> img) { grid-auto-flow: row; grid-auto-rows: auto; grid-auto-columns: auto; justify-items: center; }
+  .st-tech-two:has(> img) > * { width: min(100cqw, calc(50cqh - 4px)); }
+  .st-lift .st-tech-turn > .st-tech-told { grid-template: "name words" auto / 72px minmax(0, 1fr); gap: 6px; padding: 0; border: 0; }
+  .st-tech-told .st-tech-name { align-self: start; font-size: 13px; }
+}
+/* the lesson: which side he is seen from, in the corner over his picture; gone while the camera goes round */
+.st-pos-fig[data-view]::after { content: attr(data-view); position: absolute; left: 10px; top: 6px; color: var(--strong); font: 600 16px/1.3 var(--font-text); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.st-pos-fig[data-seen="true"]::after { opacity: 1; }
+@media (orientation: landscape), (min-width: 600px) { .st-pos-fig[data-view]::after { left: 14%; top: 26px; font-size: 20px; } }

@@ -15,6 +15,7 @@
  *   figures()               his own times on this device, for the report the lifter can copy (buddy-log.js)
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
+import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
 
 export const IN_3D = true;
@@ -133,7 +134,7 @@ async function load(first) {
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
   seen.quality = handheld() ? 'phone' : 'laptop';
-  const l = await makeLive(c, [first], { quality: seen.quality, marks: m, font: getComputedStyle(document.body).fontFamily });
+  const l = await makeLive(c, [first], { quality: seen.quality, outfit: wears(), marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
   const most = mode === 'any' ? Infinity : SLOW_MS;
@@ -186,7 +187,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
     const how = roomIn(w, h, ...besides(host, at, mirrored));
     place(canvas, how, mirrored, Math.min(1, live.at()?.near ?? 0));
     const cut = how.tall > 1 ? cutAt(want.ex) : 0;
-    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room };
+    shot = { width: Math.round(w * how.all), height: Math.round(h * how.tall), room: cut ? [...how.room, cut] : how.room, mirrored };
     small(want, by, mirrored);
     live.draw({ ...want, lone: host.closest?.('#live')?.dataset.wired !== 'true' }, { ...shot, by, mirrored });
     breathe(host, live.at()?.breath, by);
@@ -245,6 +246,8 @@ export function spotNow(name) {
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
   return { at: s.at.map(on), line: s.line.map((l) => l.map(on)) };
 }
+/** Where he goes in a whole rep, on the window, px (../lifter3d/live.js reach); none with no 3D. For tools/lifter3d/around-app.mjs --buttons. */
+export function reachNow() { if (!canTurn() || !live.reach) return []; const b = canvas.getBoundingClientRect(); try { return live.reach().map(([u, v]) => [b.left + (shot?.mirrored ? 1 - u : u) * b.width, b.top + v * b.height]); } catch { return []; } } // a place for buttons is never worth his picture
 /** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
 export const goesRound = (ex) => Boolean(live?.opens(ex));
 /** Is he on his way for this lift? Then the flat figure isn't shown first, only to be swapped for him. */
@@ -262,6 +265,8 @@ export function figures() {
 }
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */
+/** A tank or bare: from here on, and at once on the lifter who is already loaded. */
+export const dress = (top) => { const now = setWears(top); live?.stage.lifter.wear(now); live?.again(); return now; };
 export const again = () => live?.again();
 /** How far the rep on screen is, 0..1, and whether it is on its way back. */
 export function where() {

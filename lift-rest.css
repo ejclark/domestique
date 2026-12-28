@@ -19,6 +19,7 @@
   /* How long */
   #live#live[data-screen="rest"] > .st-label, #live#live[data-screen="rest"] .st-next-set, #live#live[data-screen="rest"] .st-next-set::before { margin: 0; padding: 0; background: none; color: var(--muted); font: 600 18px/26px var(--font-text); letter-spacing: 0; text-transform: none; }
   #live#live[data-screen="rest"][data-soon="true"] > .st-label { color: var(--mark-cyan); }
+  .st-lift #live#live[data-screen="rest"][data-held="true"] > .st-label { color: var(--strong); font: 700 24px/26px var(--font-text); } /* "Stay standing": he lies under the weights already, and small and grey it was read last */
   .st-lift main:has(> #live#live[data-screen="rest"]:not([hidden]))::before { opacity: 0; } /* no light over the page in the last seconds: the clock says it, in its own place */
   .st-lift #live#live[data-screen="rest"] .st-clock { margin: 0; color: var(--strong); font: 700 68px/64px var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .st-lift #live#live[data-screen="rest"][data-held="true"] .st-clock { font-size: 34px; letter-spacing: -0.02em; color: var(--mark-cyan); }

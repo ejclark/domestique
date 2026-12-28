@@ -37,6 +37,7 @@ const PAST = [
   ['31bdc9ca185b5a1aad34be48e5d49f286512aeb4', 'the laptop version with the four days (Dec 26)'],
   ['d8185f1a7855e28684da69abf1f3b1e93efeeb3b', 'the laptop version he first lifted on (Dec 26)'],
   ['1c5d355c9f26c7b79defa2e631d51975d52faa18', 'the laptop version with the fixed frame (Dec 27)'],
+  ['a8bd928e1e07c1b0bff4bc9ac1e92ff9cd837bb2', 'the public version (Dec 27)'],
 ];
 if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
@@ -179,6 +180,7 @@ async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
   const was = await p.evaluate(HELD);
   check(was.store.sessions.length === 1 && was.store.sessions[0].setsDone > 0, `the old version kept ${JSON.stringify(was.store.sessions).slice(0, 200)}`);
   const again = await doneAgain(p, () => show(repo), `${srv.url}strength.html`, name);
+  show(repo); // a version that keeps no last screen (doneAgain says null) has not been swapped yet
   const planned = was.rows[0].items, done = new Set(was.rows[0].log.filter((l) => l.kind === 'work').map((l) => l.ex));
   await open(evening + 12 * HOUR);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
@@ -201,6 +203,46 @@ async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
   const errors = await p.evaluate('rehearsal.errors');
   check(!errors.length, `page error: ${errors[0]}`);
   return { first, goes: [before.setsDone, second.setsDone], again };
+}
+
+/**
+ * "The page loaded again in the middle of my workout, and it was the new one. Where am I?" The same tab, seconds later, between two sets and in one: at the same set,
+ * with every set done so far, and on to the end. Twice over: the second time it is this version that loads again.
+ */
+async function reloaded({ p, show, open, begin, walk, day }) {
+  const seen = [];
+  await open(day);
+  await begin();
+  const again = async (inSet) => {
+    if (inSet) { // on from the rest into the next set
+      await p.evaluate(`(async () => { for (let k = 0; k < 40 && document.getElementById('live').dataset.screen !== 'set'; k += 1) { const s = document.getElementById('skip'); if (s?.checkVisibility()) s.click(); await rehearsal.run(1000); } })()`);
+    }
+    const at = `(() => { const o = JSON.parse(localStorage.getItem('${K.liftOpen}')); return o && { i: o.session.i, phase: o.session.phase, reps: o.session.log.map((l) => [l.ex, l.set, l.reps, l.weight]), workout: o.workout.items.map((it) => [it.ex, it.sets, it.weight]) }; })()`;
+    const was = await p.evaluate(at);
+    check(was?.reps.length > 0, 'no open workout is kept');
+    show(repo);
+    await p.evaluate(`sessionStorage.setItem('rehearsal:clock', String(rehearsal.now() + 4000)); window.goneOld = true; location.reload()`).catch(() => {}); // the page goes away under the call
+    await p.waitFor(`!window.goneOld && document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'this version, loaded again');
+    await p.evaluate('rehearsal.run(1500)');
+    const now = await p.evaluate(at);
+    check(same(now?.reps, was.reps) && same(now.workout, was.workout), `sets or the plan changed: ${JSON.stringify(was)} became ${JSON.stringify(now)}`);
+    const by = await p.evaluate(`document.getElementById('open-go')?.checkVisibility() ? 'asks' : document.getElementById('live').checkVisibility() ? 'goes on' : 'neither'`);
+    check(by !== 'neither', 'the workout under way is on no screen');
+    if (by === 'asks') { await p.evaluate(`document.getElementById('open-go').click()`); await p.evaluate('rehearsal.run(1500)'); }
+    seen.push([was.phase, was.reps.length, by]);
+  };
+  check((await walk(4)).sets === 4, 'the old version did not get to its fourth set');
+  await again(false);
+  check((await walk(3)).sets === 3, 'it did not go on after the first time');
+  await again(true);
+  const rest = await walk(1e9);
+  check(rest.over, `it does not go on to the end: ${JSON.stringify(rest)}`);
+  await p.evaluate('rehearsal.run(1500)');
+  const end = await p.evaluate(HELD), [last] = end.store.sessions;
+  check(end.store.sessions.length === 1 && last.setsDone === (last.setsPlanned ?? last.setsDone), `it kept ${last?.setsDone} of ${last?.setsPlanned} sets in ${end.store.sessions.length} lifts`);
+  const errors = await p.evaluate('rehearsal.errors');
+  check(!errors.length, `page error: ${errors[0]}`);
+  return { seen, sets: last.setsDone };
 }
 
 /** One past release and a page open on it, for `go` to live through. */
@@ -237,7 +279,7 @@ const scenario = ([sha, name], go = twoLifts) => ({ name, long: true, async run(
 } });
 
 try {
-  const report = await e2e({ only: opt('--only'), scenarios: [...PAST.map((v) => scenario(v)), ...PAST.slice(-2).map(([sha, name]) => scenario([sha, `ended early in ${name}`], endedEarly))] });
+  const report = await e2e({ only: opt('--only'), scenarios: [...PAST.map((v) => scenario(v)), ...PAST.slice(-2).map(([sha, name]) => scenario([sha, `ended early in ${name}`], endedEarly)), ...PAST.slice(-2).map(([sha, name]) => scenario([sha, `loaded again in the middle of ${name}`], reloaded))] });
   if (report.skipped) { console.log(`skipped: ${report.skipped}`); process.exitCode = 1; } else {
     for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`);
     process.exitCode = report.ok ? 0 : 1;

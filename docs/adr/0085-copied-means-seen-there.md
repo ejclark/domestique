@@ -52,5 +52,6 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - Dec 25: three more readers went over the F-95 to F-97 change in turn (fourteen faults, most of them on a full phone), the first with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.js` has the cases).
 - Known, not built for: a wiped home and another device's older version can bring back what was thrown away here over a week ago.
 - Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
-- Known: where the browser can't read one stored ride, Past rides still shows none; only the copying steps over it.
+- Where the browser can't read one stored ride, Past rides shows the others and says how many it can't. A best taken back meanwhile is worked
+  out from the rides that can be read.
 - Known: settings, kit and what is under way still live on this phone only.

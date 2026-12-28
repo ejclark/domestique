@@ -4,7 +4,8 @@
  *
  *   node tools/critic/critic.mjs                 walk the page; same screens and words as last time: a free receipt. Else: the prompts to hand out
  *   node tools/critic/critic.mjs record          check the readers' answers and write the receipt (metrics/critic.jsonl)
- *   node tools/critic/critic.mjs answer K-3 2 "why it may ship"     one point the critics would stop at
+ *   node tools/critic/critic.mjs answer K-3 2 "why it may ship"     one point the critics would stop at; on the lifting page a point raised
+ *                                                again after a release takes --ask "<question for the owner>" or --his "<his decision>" (ADR 0113)
  *   node tools/critic/critic.mjs missed "<what he found, reworded>" --kind layout [--caught]    a find of the owner's, against the last receipt
  *   node tools/critic/critic.mjs score           what the critics catch of his finds, by kind
  *   ... --walked <dir>   judge a walk made elsewhere: nobody starts a browser from a shell, so `node tools/look/ask.mjs critic` has GitHub walk (ADR 0103)
@@ -21,6 +22,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, fingerprint, load, openStops } from './gate.mjs';
 import { bonesPrompt, glancePrompt, looksPrompt, recheckPrompt, talkPrompt } from './looks.mjs';
+import { ASKED, HIS, repeats, settled, shippedOf } from './repeat.mjs';
 import { codeHash, walk } from './walk.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -30,6 +32,7 @@ const MOST_GLANCES = 11;
 const LIFT = 'strength.html';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const read = (f) => readFileSync(f, 'utf8');
+const asks = (page) => load(ROOT).screens[page]?.repeats === 'ask';
 
 /**
  * What a walk showed and said, as one hash each: the words, and the pictures without their codes, and on the ride page the talk of
@@ -255,20 +258,25 @@ function record({ root, ledger, page, at }) {
   copyFileSync(join(dir, 'heard.txt'), join(ledger, `metrics/critic/${id}.txt`));
   const { readers, stand, ...kept } = job;
   add(ledger, { id, ...kept, at, readers: Object.keys(readers), found: count, stops });
-  for (const st of stops.filter((x) => x.was)) { // an answer given before still holds
-    const old = rows.find((x) => x.id === job.of)?.answers[st.was];
-    if (old) add(ledger, { id, stop: st.n, answer: old, at });
+  const out = asks(page) ? shippedOf(ledger) : new Set();
+  for (const st of stops.filter((x) => x.was)) { // an answer given before holds for the release it was given for, and after that only when the owner was asked
+    const of = rows.find((x) => x.id === job.of), old = of?.answers[st.was];
+    if (old && !(asks(page) && out.has(`${of.id} ${st.was}`) && !settled(old))) add(ledger, { id, stop: st.n, answer: old, at });
   }
   return [`Receipt ${id}: ${count.stops} would stop a person, ${count.worse} worse than before, ${count.slows} slow them, ${count.small} small. All of it: metrics/critic/${id}.json`,
     ...stops.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`), stops.length ? `Fix each (then run this again), or: node tools/critic/critic.mjs answer ${id} <n> "<why it may ship>"` : 'Commit metrics/critic.jsonl and metrics/critic/.'].join('\n');
 }
 
-function answer({ ledger, id, n, why, at }) {
-  const row = load(ledger).rows.find((r) => r.id === id);
+function answer({ ledger, id, n, why, ask, his, at }) {
+  const all = load(ledger).rows, row = all.find((r) => r.id === id);
   if (!row?.stops?.some((x) => String(x.n) === String(n))) throw new Error(`${id} has no stop ${n}`);
   if (!why || why.length < 15) throw new Error('say why it may ship, in a sentence someone can disagree with');
+  const again = asks(row.page) && !ask && !his && repeats(row.stops.find((x) => String(x.n) === String(n)), why, all.filter((r) => r.page === row.page && r.id !== id), shippedOf(ledger));
+  if (again) throw new Error(`This was raised before (${again}), answered in words, and the version went out. Saying it again is how a real fault got waved off (ADR 0113). Fix it and walk again, or put it to the owner as one question: node tools/critic/critic.mjs answer ${id} ${n} --ask "<one question he can answer>". His decision, in generic words: --his "<it>"`);
+  if (ask) why = `${ASKED} ${why}`;
+  if (his) why = `${HIS} ${why}`;
   add(ledger, { id, stop: Number(n), answer: why, at });
-  return `${id} ${n} answered. ${openStops(load(ledger).rows.find((r) => r.id === id), load(ledger).rows).length} left.`;
+  return `${id} ${n} answered. ${openStops(load(ledger).rows.find((r) => r.id === id), load(ledger).rows).length} left.${ask ? ' Put that question in your hand-back.' : ''}`;
 }
 
 /** His finds against what the critics had already said: the only score that counts. @param {object[]} cases */
@@ -290,7 +298,7 @@ async function main(a) {
   const o = { root: resolve(opt('--root', ROOT)), ledger: ROOT, page: opt('--page', LIFT), full: a.includes('--full'), walked: opt('--walked') && resolve(opt('--walked')), at: new Date().toISOString().slice(0, 10) };
   switch (a[0]) {
     case 'record': return record(o);
-    case 'answer': return answer({ ...o, id: a[1], n: a[2], why: a[3] });
+    case 'answer': return answer({ ...o, id: a[1], n: a[2], why: opt('--ask') ?? opt('--his') ?? a[3], ask: a.includes('--ask'), his: a.includes('--his') });
     case 'missed': return missed({ ...o, what: a[1], kind: opt('--kind'), caught: a.includes('--caught') });
     case 'score': return tally(casesOf(ROOT)).map((r) => `${r.kind.padEnd(9)} ${r.caught} of ${r.of}`).join('\n') || 'no cases yet';
     case 'gate': { const bad = check(o.root); process.exitCode = bad.length ? 1 : 0; return bad.map((b) => `✗ ${b.why}`).join('\n') || 'clear'; }

@@ -136,3 +136,6 @@ What gets easier, what gets harder, what to watch.
 | [0109](0109-a-workout-in-two-or-three-goes.md) | A workout stays open until the day is over: what is left is offered again, each go is saved on its own and read as one, and leftovers go without a word | accepted to build, in draft |
 | [0110](0110-a-held-draft-does-not-fail.md) | A draft that only owes a critics' reading passes under another name than the check a merge asks for; a look that says no is an answer | accepted |
 | [0111](0111-the-garage-has-its-own-colors-and-one-hand.md) | The lifting pages have their own colors by job, green paint for finished, and one brush that draws every mark, icon and line | accepted to build, in draft |
+| [0113](0113-checks-sit-on-a-bench-before-they-go.md) | Checks that caught nothing on lifting sit on a bench, off by default, and come back when a miss shows they would have caught it; a repeated complaint is fixed or asked | accepted, look again Jan 24 |
+| [0114](0114-a-lift-in-a-loop-is-a-film.md) | A lift that goes round for ever is one shared part, played from a film of the 3D lifter, not from the live 3D | accepted to build, in draft |
+| [0115](0115-clothes-are-a-layer-on-the-skin.md) | The lifter's tank is numbers on the skin's own points and bones, its look is data, and tank or bare is one choice kept on the phone | accepted to build |

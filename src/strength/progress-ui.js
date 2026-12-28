@@ -3,7 +3,7 @@
  * address of its own, strength.html#progress, so it can be bookmarked and the phone's Back closes it. Adding a tape reading
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
-import { progressView, progressRow, dayOf, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { progressView, progressRow, isSame, dayOf, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
 import { anyNotCounted, drawLast } from './not-counted-ui.js';
 import { readBody, saveTape, tapeFault } from './body-log.js';
 import { sourceFor } from './sources.js';
@@ -52,7 +52,7 @@ function rise(line) {
 function moved(l) {
   const at = (s) => (['band', 'body'].includes(l.load) ? weightText({ load: l.load, weight: s.weight }) : `${s.weight} lb`);
   if (l.state === 'light') return ['light so far, ', at(l.best)];
-  if (l.state === 'stuck') return ['stalled at ', at(l.best)];
+  if (l.state === 'flat' && isSame(l)) return ['still ', at(l.best)];
   if (l.state === 'first') return ['start, ', at(l.first)];
   if (l.state === 'soon') return ['same so far, ', at(l.best)];
   if (l.harder && l.first === l.best) return ['harder kind, ', at(l.best)];
@@ -87,7 +87,7 @@ function ratingBars(all, what, of) {
 /** Where the judgments come from, in the order of the screen. */
 const HOW = (from) => [
   `Workouts: ${LINE.goal} of ${LINE.weeks * LINE.perWeek}, ${LINE.perWeek} a week from ${dayWords(from)}. A week is judged once it is over. A workout counts once half its sets are done; the bonus is extra.`,
-  `Lifts: your best set the first time against your best of the last two. The line is one point a workout. More weight is up; so is the same weight for more reps. ${STALL} times with no gain on the first is a stall. Our own rules.`,
+  `Lifts: your best set the first time against your best of the last two. The line is one point a workout. More weight is up; so is the same weight for more reps. After ${STALL} times with no gain on the first it says so, and doesn't judge it. Our own rules.`,
   `Tape: ${sourceFor('tape-change').note}`,
   'How hard: 1 to 10 for the whole workout, to compare with yourself.',
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
@@ -138,7 +138,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
       el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), ` of ${w.goal} to reach`),
       weekMarks(w), plan ? null : sub(w.text), plan, change].filter(Boolean));
-    const order = ['stuck', 'up', 'soon', 'first', 'light'];
+    const order = ['up', 'flat', 'soon', 'first', 'light'];
     const seen = v.lifts.lifts.filter((l) => l.state !== 'none').toSorted((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
     $('progress-lifts').replaceChildren(h2('Main lifts'), sub(v.lifts.text), el('ul', { className: 'st-pg-list' }, ...seen.map(liftRow)), (seen.length ? sub(waitingLine(v.lifts.lifts.filter((l) => l.state === 'none'))) : null) ?? '');
     $('progress-tape').replaceChildren(...[el('ul', { className: 'st-pg-list' }, ...[tapeRow('Right arm', v.tape.arm), tapeRow('Chest', v.tape.chest)].filter(Boolean)), sub([v.tape.again, v.tape.text].filter(Boolean).join(' '))].filter(Boolean));

@@ -74,7 +74,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   in. Until Dec 25 it asked for energy, 1 to 5: those answers stay, on their own bars. Pictures: `tools/finish/shoot.mjs`.
 - **Your progress** (`finish-line.js` works it out, `progress-ui.js` draws it, `strength.html#progress`): workouts done against
   the plan (`LINE`), each main lift's first best set against its latest, tape typed in, how hard each workout was, and hard sets for chest and
-  arms over seven days, with one line that says on track, not on track, or too soon to tell. ADR 0076 has the rules. A workout
+  arms over seven days, with one line on top: on track, what is still in reach, or too soon to tell. It never says "not on track". ADR 0076 has the rules. A workout
   can only be missed after the lifter's first one. Adding a reading has the sheet to itself (`#measure`).
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
@@ -102,7 +102,7 @@ no harder version, one more set (to 5). **Presses and rows have none**: the next
 be a heavy bar over the chest, face or head, or hung from a bent back, with no rack and nobody
 there. A step up has to stand in `SAFE_ALONE` (`library.js`) with its way out, or
 `test/acceptance/lift-alone.test.js` fails; a phone that saved such a move goes back to the lift it
-came from. Stuck on a press: to the chest, and if that fails let go, one out to each side (`let-go`).
+came from. Stuck on a press: to the chest, and if that fails let go, one out to each side (`let-go`). The coach says it before the first heavy press of a workout, while that lift is still taught.
 The bar is loaded and unloaded on the floor: across the end of the bench one side alone tips it.
 Bands go lighter → heavier → both first. Each lift's numbers are kept by lift
 (`store.lifts`), so they carry to every day the lift appears.

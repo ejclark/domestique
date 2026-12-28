@@ -66,20 +66,20 @@ function trail({ of, off, over, head: arrow, back: returns, pace, ticks, level, 
   const mark = (i, o) => (i === 0 && under ? line(some(16, (u) => [stops[0][0], mix(stops[0][1] - 0.085, palm[1] - 0.03, u), stops[0][2]]), pressed(CHALK.tick, 0.08, 0.08), o) : tick(stops[i], ticks.way, ticks.half ?? 0.085, CHALK.tick, o));
   const roof = level && add(place(level.of, 1), level.off);
   const foot = drop && place(drop.to, 1), end = pts[40], true_ = drop && Math.abs(foot[0] - end[0]) <= drop.within, low = drop && [end[0], foot[1], end[2]], word = drop && [end[0], 0.004, end[2]];
-  let out = 0, home = 1, reps = 0, was = null, tip = 0, near = [0, 0], down = 0, high = 0;
+  let out = 0, home = 1, reps = 0, was = null, tip = 0, near = [0, 0], down = 0, high = 0, going = 1;
   return {
     keep: () => (true_ ? [low, [word[0], -0.1, word[2]]] : []),
-    clear() { out = 0; home = 1; reps = 0; was = null; tip = 0; near = [0, 0]; down = 0; high = 0; },
-    draw({ k, back, by }, o) {
-      if (was && was.back && !back) reps += 1; was = { back };
+    clear() { out = 0; home = 1; reps = 0; was = null; tip = 0; near = [0, 0]; down = 0; high = 0; going = 1; },
+    draw({ k, back, by, always }, o) {
+      if (was && was.back && !back) reps += 1; was = { back }; going = fade(going, !back, by);
       if (back) home = Math.min(home, k); else out = Math.max(out, k);
       tip = out > 0.96 ? clamp(tip + by / 260) : 0;
-      const fresh = (u, now, own) => (own && u <= now ? 1 : LEFT), list = [], a = cut(pts, out);
-      list.push(line(a, (u) => (wide ? pressed(1, 0.09, 0.02)(u * out) * broad(u * out) : pressed(CHALK.pull, 0.12, 0.06)(u * out)), (u) => o * (reps ? fresh(u * out, k, !back) : back ? LEFT + 0.25 : 1)));
-      if (tip && arrow) list.push(...head(pts, 0.085 * tip, CHALK.pull * 0.8, o * (back ? LEFT + 0.25 : 1), flat));
-      if (returns && home < 0.98) { const b = cut([...beside].reverse(), 1 - home); list.push(line(b, CHALK.back, (u) => o * (reps ? fresh(u * (1 - home), 1 - k, back) : back ? 1 : LEFT))); }
+      const fresh = (u, now, own) => (u <= now ? mix(LEFT, 1, own) : LEFT), list = [], a = cut(pts, out);
+      list.push(line(a, (u) => (wide ? pressed(1, 0.09, 0.02)(u * out) * broad(u * out) : pressed(CHALK.pull, 0.12, 0.06)(u * out)), (u) => o * (reps ? fresh(u * out, k, going) : back ? LEFT + 0.25 : 1)));
+      if (tip && arrow) list.push(...head(pts, 0.085 * tip, CHALK.pull * 0.8, o * mix(LEFT + 0.25, 1, going), flat));
+      if (returns && home < 0.98) { const b = cut([...beside].reverse(), 1 - home); list.push(line(b, CHALK.back, (u) => o * (reps ? fresh(u * (1 - home), 1 - k, 1 - going) : back ? 1 : LEFT))); }
       if (stops) { near = near.map((x, i) => fade(x, Math.abs(k - i) < 0.14, by)); near.forEach((x, i) => x > 0.02 && list.push(mark(i, o * x))); }
-      if (roof) { high = fade(high, reps < 2 && k > 0.8, by); if (high > 0.02) list.push(tick(roof, [1, 0, 0], level.half, CHALK.tick, o * high)); }
+      if (roof) { high = fade(high, (always || reps < 2) && k > 0.8, by); if (high > 0.02) list.push(tick(roof, [1, 0, 0], level.half, CHALK.tick, o * high)); }
       if (true_) { down = fade(down, k > 0.9, by * 0.6); if (down > 0.02) list.push(line(some(12, (u) => [end[0], mix(end[1], low[1], u * down), end[2]]), pressed(CHALK.drop, 0.05, 0.05), o)); }
       return { strokes: over ? list.map((s) => ({ ...s, over })) : list, say: true_ && down > 0.02 ? { at: word, text: drop.say, show: o * smooth(0.5, 1, down), under: true } : null };
     },
@@ -105,36 +105,54 @@ function drops({ from, say }, { at }) {
   return {
     keep: () => way.map((l) => [l[0][0], -0.18, l[0][2]]),
     clear() { t = 0; reps = 0; was = null; },
-    draw({ k, back, by }, o) {
+    draw({ k, back, by, always }, o) {
       if (was && was.back && !back) reps += 1; was = { back }; t += by / 1000; const [a, b] = way.map((l) => now(l, k)), across = smooth(0, 0.35, t - 0.1), fall = smooth(0.35, 0.35 + DRAW, t - 0.1), lands = smooth(0, 0.2, t - 0.1 - 0.35 - DRAW * 0.9), list = [];
       if (across > 0.02) list.push(line(some(12, (u) => a.map((v, i) => mix(v, b[i], u * across))), pressed(CHALK.drop, 0.05, 0.05), o));
       if (fall > 0.02) for (const p of [a, b]) { const low = [p[0], mix(p[1], 0.004, fall), p[2]]; list.push(line(some(30, (u) => [p[0], mix(p[1], low[1], u), p[2]]), pressed(CHALK.drop, 0.04, 0.04), o)); }
       if (lands) for (const p of [a, b]) list.push(tick([p[0], 0.004, p[2]], unit(sub(b, a).map((v, i) => (i === 1 ? 0 : v))), 0.05, CHALK.tick, o * lands));
-      return { strokes: list.map((s) => ({ ...s, over: true })), say: say && !reps ? { at: [mix(a[0], b[0], 0.5), -0.06, mix(a[2], b[2], 0.5)], text: say, show: o * lands * (1 - smooth(0.1, 0.4, back ? 1 - k : 0)), under: true } : null };
+      return { strokes: list.map((s) => ({ ...s, over: true })), say: say && (always || !reps) ? { at: [mix(a[0], b[0], 0.5), -0.06, mix(a[2], b[2], 0.5)], text: say, show: o * lands * (1 - smooth(0.1, 0.4, back ? 1 - k : 0)), under: true } : null };
     },
   };
 }
-const KINDS = { trail, gap, drops };
+/**
+ * A line beside him that a joint stays inside of, all through the rep: straight up and down, `clear` metres past the farthest the joint goes out, so it is as true as he is. It is drawn once, from the top
+ * down, and what it asks is said while the joint is up by it. way: which way is out, [x, y, z]; reach: metres over and under where the joint goes; word: where what it says stands: under the nearest thing on the floor, seen from there.
+ */
+function fence({ of, way, clear, reach, say, word }, { at }) {
+  const path = some(20, (k) => at(of, k)), out = Math.max(...path.map((p) => p.reduce((a, v, i) => a + v * way[i], 0))) + clear, mid = path[20], ys = path.map((p) => p[1]);
+  const on = (y) => mid.map((v, i) => (i === 1 ? y : v * (1 - Math.abs(way[i])) + out * way[i])), top = Math.max(...ys) + reach[0], low = Math.min(...ys) - reach[1]; let t = 0, up = 0;
+  return {
+    keep: () => [on(top), on(low), [word[0], word[1] - 0.13, word[2]]],
+    clear() { t = 0; up = 0; },
+    draw({ k, by }, o) {
+      t += by / 1000; up = fade(up, k > 0.55, by); const down = smooth(0, DRAW, t - 0.1); if (down < 0.02) return { strokes: [], say: null };
+      return { strokes: [{ ...line(some(30, (u) => on(mix(top, low, u * down))), pressed(CHALK.drop, 0.05, 0.05), o), over: true }], say: up > 0.02 ? { at: word, text: say, show: o * up, under: true } : null };
+    },
+  };
+}
+const KINDS = { trail, gap, drops, fence };
 
 /** What there is to draw on each lift, in the words told at the top. */
 export const MARKS = {
-  row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.12, 0.026, 0], half: 0.11 } } }] },
+  row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.12, 0.026, 0], half: 0.11 } } }],
+    front: [{ fence: { of: 'R.elbow', way: [0, 0, 1], clear: 0.115, reach: [0.1, 0.1], say: 'elbow close to your ribs', word: [0.85, -0.03, 0.17] } }] }, // out wide the work leaves the side of the back (technique-sheets/row.js armToTorso)
   'split-squat': {
     side: [{ trail: { of: 'R.hip', off: [0, 0, 0], over: true, ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
     front: [{ drops: { from: ['L.hip', 'R.hip'], say: 'feet under hips' } }],
   },
 };
 
+/** always: what is said only in the first reps of a set is said in every one, and the lift's first mark is the only one: a rep that goes round for ever (../lift-loop.js) has no first. */
 export function makeHand(ex, o, marks = MARKS[ex]) {
   if (!marks) return null; const make = (list) => (list ?? []).map((m) => { const [kind] = Object.keys(m); return { ...KINDS[kind](m[kind], o), show: 0 }; });
   const side = make(marks.side), front = make(marks.front), all = [...side, ...front]; let reps = 0, was = null, last = null;
   return {
-    at({ k, back, by = 0, on = true, front: seen = false }) {
+    at({ k, back, by = 0, on = true, front: seen = false, always = false }) {
       const begins = Boolean(was && was.back && !back); if (begins) reps += 1; was = { back }; const list = seen && front.length ? front : side, strokes = []; let say = null;
-      const now = !on ? null : front.includes(last) && !begins ? last : list[reps % list.length]; last = now; // what he is shown from the front stays on while he is turned
+      const now = !on ? null : front.includes(last) && !begins && (seen || by < 1000) ? last : list[always ? 0 : reps % list.length]; last = now; // what he is shown from the front stays on while he is turned; with less motion (a second a picture) he is never turned
       for (const m of all) {
         m.show = clamp(m.show + (m === now ? by / 200 : -by / 1000 / WIPE)); if (m !== now && !m.show) { m.clear(); continue; }
-        const d = m.draw({ k, back, by }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;
+        const d = m.draw({ k, back, by, always }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;
       }
       if (!on && !strokes.length) { reps = 0; was = null; }
       return { strokes, say };

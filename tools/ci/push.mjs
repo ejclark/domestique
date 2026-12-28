@@ -97,7 +97,8 @@ export function mergeMain(root) {
   }
 }
 
-const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
+// room for what a full test run prints: at 1 MB, Node's own limit, a green run was called red (Dec 27: 4,333 tests, 206 bytes over)
+const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6, ...opts });
 
 /**
  * Run npm test on a clean copy of HEAD, one commit deep like CI's checkout,

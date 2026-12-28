@@ -496,6 +496,7 @@ export function toSvg(p) {
   const st = `${p.stroke ? ` stroke="${col(p.stroke)}" stroke-width="${r1(p.sw)}"` : ''}${p.under ? ' paint-order="stroke"' : ''}${p.o == null ? '' : ` opacity="${Math.round(p.o * 100) / 100}"`}`;
   const dash = p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : '';
   switch (p.k) {
+    case 'image': return `<image href="${esc(p.href)}" x="${r1(p.x)}" y="${r1(p.y)}" width="${r1(p.w)}" height="${r1(p.h)}"/>`;
     case 'cap': return `<line x1="${r1(p.a[0])}" y1="${r1(p.a[1])}" x2="${r1(p.b[0])}" y2="${r1(p.b[1])}" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="round"/>`;
     case 'line': return `<polyline points="${pts(p.pts)}" fill="none" stroke="${col(p.c)}" stroke-width="${p.w}" stroke-linecap="${p.dash ? 'butt' : 'round'}" stroke-linejoin="round"${dash}${st}/>`;
     case 'poly': if (p.disc) return `<circle cx="${r1((p.pts[0][0] + p.pts[2][0]) / 2)}" cy="${r1((p.pts[0][1] + p.pts[2][1]) / 2)}" r="${p.disc}" fill="${col(p.c)}"${st}/>`;
@@ -538,7 +539,7 @@ function drawSvg(move, id, opts) {
   const label = typeof id === 'number' ? `${move.name}, one rep, moving` : describe(move, id);
   // a bail flag makes a move's cards taller: the sheet's CSS ratio (200 / 275) gives way to the card's own
   const ratio = H === PIC || H === FULL_H ? '' : ` style="aspect-ratio: ${PIC} / ${H}"`;
-  return `<svg class="st-fig"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
+  return `<svg class="st-fig" data-drawn="1"${ratio} viewBox="${opts.box ?? `0 0 ${PIC} ${H}`}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${scene(move, id, opts).map(toSvg).join('')}</svg>`;
 }
 
 /** A card in words (alt text): what the picture and its caption say. */

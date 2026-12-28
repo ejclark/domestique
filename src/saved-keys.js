@@ -80,7 +80,7 @@ const LIST = {
   voiceErrors: ['ride-coach:voice-errors', 'scratch', 'the last voice errors'],
   tour: ['domestique:tour', 'scratch', 'stops of the tour opened (this tab)'],
   updatedTo: ['domestique:updated-to', 'scratch', 'the version this page last tried (this tab)'],
-  bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html)'],
+  bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html and strength.html)'],
 };
 
 /** The name each is saved under. One that `starts` a name takes the rest after it: K.device + 'hr'. */

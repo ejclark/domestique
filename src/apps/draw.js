@@ -16,17 +16,20 @@ function pictureOf(a) {
   }
 }
 
+/** A picture is the tile, with the name on its darkened foot; what the app does is said to a screen reader, and shown where no picture is. */
 function tile(a) {
-  const words = `<b>${esc(a.name)}</b>${a.open ? `<span class="ap-line">${esc(a.line)}</span>` : '<span class="ap-line">Not open yet</span>'}`;
-  if (!a.open) return `<div class="ap-tile ap-shut">${words}</div>`;
-  if (a.pair) return `<div class="ap-tile ap-pair" data-app="${esc(a.id)}">${pictureOf(a)}<div class="ap-words">${words}</div><div class="ap-doors">${[a.own, a.go].map((d) => `<a class="ap-own" href="${esc(d.href)}">${esc(d.label)}</a>`).join('')}</div></div>`;
-  if (!a.big) return `<a class="ap-tile" data-app="${esc(a.id)}" href="${esc(a.go.href)}" aria-label="${esc(`${a.name}. ${a.line}`)}">${pictureOf(a)}${words}</a>`;
+  const pic = a.open ? pictureOf(a) : '';
+  const words = (line) => `<b>${esc(a.name)}</b>${line ? `<span class="ap-line">${esc(line)}</span>` : ''}`;
+  if (!a.open) return `<div class="ap-tile ap-shut">${words('Not open yet')}</div>`;
+  if (!a.big) return `<a class="ap-tile${a.pair ? ' ap-pair' : ''}" data-app="${esc(a.id)}" href="${esc((a.pair ? a.own : a.go).href)}" aria-label="${esc(`${a.name}. ${a.line}`)}">${pic}${words(pic ? '' : a.line)}</a>`;
   const own = door(a.own) ? a.own : null; // yours is the button and the tile around it; a demo is a link under it, never the other way round
-  return `<div class="ap-tile ap-big"><a href="${esc((own ?? a.go).href)}">${pictureOf(a)}${words}<span class="ap-go">${esc((own ?? a.go).label)}</span></a>${own ? `<a class="ap-demo" href="${esc(a.go.href)}"><u>${esc(a.go.label)}</u>${a.go.note ? `<small>${esc(a.go.note)}</small>` : ''}</a>` : ''}</div>`;
+  return `<div class="ap-tile ap-big"><a href="${esc((own ?? a.go).href)}">${pic}${words(a.short ?? a.line)}<span class="ap-go">${esc((own ?? a.go).label)}</span></a>${own ? `<a class="ap-demo" href="${esc(a.go.href)}"><u>${esc(a.go.label)}</u>${a.go.note ? `<small>${esc(a.go.note)}</small>` : ''}</a>` : ''}</div>`;
 }
 
+const example = (a) => (a.open && a.pair ? `<a class="ap-demo ap-example" href="${esc(a.go.href)}"><u>${esc(a.go.label)}</u></a>` : '');
+
 /** @param {object[]} apps */
-export const drawApps = (apps) => `<div class="ap-list">${apps.filter(isApp).map(tile).join('')}</div>`;
+export const drawApps = (apps) => `<div class="ap-list">${apps.filter(isApp).map(tile).join('')}</div>${apps.filter(isApp).map(example).join('')}`;
 
 /** What was left open, above the list. @param {{label: string, href: string}[]} open */
 export const drawOpen = (open) => open.map((o) => `<a class="ap-back" href="${esc(o.href)}">${esc(o.label)}${icon('next', 20)}</a>`).join('');
