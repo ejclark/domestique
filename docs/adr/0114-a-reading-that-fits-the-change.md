@@ -25,9 +25,12 @@ Tried on three real changes (dry, nobody read):
 
 | Change | Compared | Reading |
 |---|---|---|
-| Past rides (d865fdfb) | 0 of 387 screens, 0 lines | none by the pictures; but `saved.js` holds saved data, so rule four gives one reader 6 screens |
-| The finish page's bigger pictures (64ee2216) | 33 of 387 screens (32 real, 1 a clock on the TV), 0 lines | one reader, 17 pictures |
+| Past rides (d865fdfb), on GitHub twice | 0 of 387 screens, then 1 by chance (since closed), 0 lines | none by the pictures; but `saved.js` holds saved data, so rule four gives one reader 6 screens |
+| The finish page's bigger pictures (64ee2216), on a builder's machine; on GitHub it ran past 20 minutes | 33 of 387 screens (32 real, 1 a clock on the TV), 0 lines | one reader, 17 pictures |
 | The lifting release (ba371c36) | not needed | whole, joins several |
+
+**Before this goes live:** give each screen size a machine of its own, so a change that moves many screens fits the 20 minutes, and have one
+reader read a real part.
 
 **Open for the owner:** Past rides meets both "nothing changed: no reader" and "saved data: always a reader". The stricter one is built.
 

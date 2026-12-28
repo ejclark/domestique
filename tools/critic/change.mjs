@@ -151,6 +151,10 @@ export function compare(was, is) {
   });
 }
 
+/** Of the screens that differed in words, those that read the same as before in the last pictures, taken for the reader: that was chance too. */
+export const byChance = (left, last, before) => left.filter((l) => l.why === 'words' && last.some((r) => key(r) === l.key) && before.some((x) => key(x) === l.key
+  && still(x.words) === still(last.find((r) => key(r) === l.key).words) && JSON.stringify(x.said ?? null) === JSON.stringify(last.find((r) => key(r) === l.key).said ?? null))).map((l) => l.key);
+
 /** Do two folders show this screen differently? One that wasn't photographed there says nothing. */
 function differs(was, is, k) {
   if (!existsSync(join(was, `${k}.png`)) || !existsSync(join(is, `${k}.png`))) return true;
@@ -204,8 +208,10 @@ async function shootBoth(root, base, near, out) {
     const { codeHash } = await import('./walk.mjs');
     const at = rowsOf(m.is).filter((r) => show.includes(key(r))), then = rowsOf(m.was), marked = join(tmpdir(), 'domestique-change', 'marked');
     await states({ root, out: marked, sizes: SIZES.filter((x) => at.some((r) => r.size === x)), only: at.map((r) => r.state), walks: WALKS.filter((w) => at.some((r) => r.walk === w.name)), mark: true });
-    const now = rowsOf(marked), told = [], unlike = [];
-    for (const [i, k] of show.entries()) {
+    const now = rowsOf(marked), told = [], unlike = [], chance = byChance(m.left, now, then);
+    m.left = m.left.filter((l) => !chance.includes(l.key));
+    const shown = pick(m, TOUCHY.filter((t) => near.includes(t.what)));
+    for (const [i, k] of shown.entries()) {
       const r = now.find((x) => key(x) === k), x = then.find((y) => key(y) === k), name = `${String(i + 1).padStart(2, '0')}.png`;
       if (!r) throw new Error(`${k} could not be photographed again`);
       copyFileSync(join(marked, r.picture), join(out, name));
@@ -220,7 +226,7 @@ async function shootBoth(root, base, near, out) {
     writeFileSync(join(out, 'sizes.txt'), 'Weigh it by the pictures.\n');
   }
   writeFileSync(join(out, 'change.json'), `${JSON.stringify({ base, prints, near, screens: m.of, changed: m.left.map(({ key: k, why }) => ({ screen: k, why })), lines: m.lines, codes }, null, 1)}\n`);
-  return `${m.left.length} of ${m.of} screens and ${m.lines.length} lines changed; ${show.length} for a reader`;
+  return `${m.left.length} of ${m.of} screens and ${m.lines.length} lines changed; ${Object.keys(codes).length} for a reader`;
 }
 
 async function main(a) {
