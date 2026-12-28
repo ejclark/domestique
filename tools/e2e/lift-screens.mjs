@@ -111,6 +111,20 @@ const walk = (name, store) => ({
     };
     /** One lifter uses the buttons, the other never touches the page after Start: a word does what each button does. */
     const press = async (id, words) => { if (store) await p.evaluate(`document.getElementById('${id}').click()`); else await say(words); await run(store ? 1200 : 2500); };
+    /**
+     * Said until the page got the whole of it: a word may fall between two sessions of the made-up microphone (world.js), and anyone would say it again. But not at once: what did
+     * arrive is still being answered, and a sentence that begins within about a second of it is taken for the rest of the same thought ("should I avoid what should I avoid"),
+     * which means nothing to the coach. A sentence that arrived whole has to work the first time.
+     */
+    const heard = async (words) => {
+      for (let i = 0; i < 4; i += 1) {
+        const lost = await p.evaluate('rehearsal.ear.lost.length');
+        await say(words); await run(2500);
+        if (await p.evaluate('rehearsal.ear.lost.length') === lost) return;
+        await run(6000);
+      }
+      throw new Error(`"${words}" fell into a gap of the microphone four times`);
+    };
     /** Look once at each kind of moment of each lift. */
     const once = async (key, what) => { if (!looked.has(key)) { looked.add(key); await look(what); } };
     await p.evaluate(`document.getElementById('start').click()`);
@@ -127,10 +141,7 @@ const walk = (name, store) => ({
         if (s.felt === 'true') await once('felt', 'how many more, asked in a rest'); // it comes some seconds in and goes again: met by luck, it was cut off on one run and passed the next
         if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
           if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else {
-            const lost = await p.evaluate('rehearsal.ear.lost.length');
-            await say(words);
-            await run(2500);
-            if (await p.evaluate('rehearsal.ear.lost.length') > lost) await say(words); // it fell between two sessions of the microphone (world.js): anyone would say it once more
+            await heard(words);
           }
           await run(2500);
           const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}${store ? '' : `; the microphone was closed for: ${await p.evaluate("rehearsal.ear.lost.slice(-4).join(' ')")}`}`, ['1512x860']);
