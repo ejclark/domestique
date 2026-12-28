@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "index.html",
+  "--size",
+  "360x640,412x815,1512x860"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 17
+}
