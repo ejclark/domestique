@@ -1,0 +1,155 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "r2-00",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-01",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-02",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-03",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-04",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-05",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-06",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-07",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-08",
+   "ex": "db-bench",
+   "steps": ">Feet flat"
+  },
+  {
+   "name": "r2-09",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-10",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-11",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-12",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r2-13",
+   "ex": "db-bench",
+   "steps": "Feet flat"
+  },
+  {
+   "name": "r3-00",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-01",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-02",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-03",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-04",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-05",
+   "ex": "db-bench",
+   "steps": ">Elbows halfway out"
+  },
+  {
+   "name": "r3-06",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-07",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-08",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-09",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-10",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-11",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-12",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "r3-13",
+   "ex": "db-bench",
+   "steps": "Elbows halfway out"
+  },
+  {
+   "name": "s3-0030",
+   "n": 0,
+   "t": 1.31,
+   "cue": "Elbows halfway out",
+   "lit": 0,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
