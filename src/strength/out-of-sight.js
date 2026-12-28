@@ -12,10 +12,10 @@ const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'clo
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
 /**
  * On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. What says so, as those seconds
- * begin: told to stay standing, nobody lies down by themselves (critics, Dec 27 and 28). Never "back": that word takes the last thing back.
+ * begin, with the knee kick it was taught with (kick-up.js): told to stay standing, nobody lies down by themselves (critics, Dec 27 and 28). Never "back": that word takes the last thing back.
  */
 export const GET_DOWN = {
-  'db-bench': 'Sit, lie down, weights up.', 'incline-press': 'Sit against the pad, weights up.', 'close-press': 'Sit, lie down, weights up.', 'skull-crusher': 'Sit, lie down, bar up.',
+  'db-bench': 'Sit, kick them up, lie down.', 'incline-press': 'Sit, kick them up, lie down.', 'close-press': 'Sit, kick them up, lie down.', 'skull-crusher': 'Sit, lie down, bar up.',
   'floor-press': 'Lie down, weights up.', 'ez-floor-press': 'Lie down, bar up.', 'db-hip-thrust': 'Sit down, weight on your hips.', 'ez-hip-thrust': 'Sit down, bar on your hips.',
 };
 export const GOES_UNDER = new Set(Object.keys(GET_DOWN));
