@@ -1,0 +1,10 @@
+push-up film: 107 s
+ohp film: 128 s
+ez-ohp film: 83 s
+lean-lateral-raise film: 90 s
+band-lateral-raise film: 89 s
+skull-crusher film: 103 s
+ez-row film: 70 s
+7 lifts
+(node:2665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
