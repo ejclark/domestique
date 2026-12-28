@@ -28,7 +28,7 @@ export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own,
   const lay = () => { for (let i = 0; i < at.length; i++) at[i] = pos[i] + tank.off[i]; };
   lay(); g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('skinIndex', who); g.setAttribute('skinWeight', how); g.setIndex(new T.BufferAttribute(index, 1)); g.computeVertexNormals();
   g.setAttribute('atRest', new T.BufferAttribute(pos, 3)); g.setAttribute('skinN', skinNormal); g.setAttribute('inside', new T.BufferAttribute(tank.edge, 1));
-  const material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, alphaToCoverage: true, side: T.DoubleSide }); // where a strap stands off him you look in under it
+  const material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, alphaToCoverage: true, side: T.DoubleSide, shadowSide: 1 }); // where a strap stands off him you look in under it; the shadow is cast by its far side (BackSide), or it speckles itself
   material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, cloth);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 atRest; attribute vec3 skinN; attribute float inside; varying float vInside; varying vec3 vRest; varying vec3 vRestN; ${vertex.declare}`)
@@ -38,7 +38,7 @@ export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own,
 float cut = clamp(vInside / max(fwidth(vInside), 0.0001) + 0.5, 0.0, 1.0); if (cut < 0.02) discard; diffuseColor.a = cut;
 vec3 tn = normalize(vRestN); float ax = abs(vRest.x), dotM = length(fwidth(vRest)), low = smoothstep(0.985, 0.96, vRest.y), front = step(0.0, tn.z);
 // ribs run up and down (a whole number of them, so they meet at the back; way is for clouds and folds, which must meet there too): round the trunk they are counted by the way round, over the shoulders straight across
-float round_ = atan(vRest.x, vRest.z - 0.005) * 0.165, way = abs(round_) + 0.35 * vRest.x + 1.0, wales = mix(round_, vRest.x * 1.1, smoothstep(1.32, 1.42, vRest.y)), see = 1.0 - smoothstep(0.0007, 0.0016, dotM), rib = (0.5 + 0.5 * sin(wales * 1963.636)) * see + 0.5 * (1.0 - see);
+float round_ = atan(vRest.x, vRest.z - 0.005) * 0.165, side0 = sqrt(round_ * round_ + 0.0003), way = 1.5184 - sqrt((0.5184 - side0) * (0.5184 - side0) + 0.0003) + 0.35 * vRest.x, wales = mix(round_, vRest.x * 1.1, smoothstep(1.32, 1.42, vRest.y)), see = 1.0 - smoothstep(0.0005, 0.0010, dotM), rib = (0.5 + 0.5 * sin(wales * 1963.636)) * see + 0.5 * (1.0 - see);
 // nothing here is ever thinner than a dot of the screen, or it breaks up into dots; a strap is all band, too narrow for a seam at either side
 float strap = smoothstep(1.375, 1.395, vRest.y), wide = max(0.0010, 0.8 * dotM), band = max(1.0 - smoothstep(0.0100 - wide, 0.0100 + wide, vInside), strap) * (1.0 - low), line = (exp(-pow((vInside - 0.0118) / wide, 2.0)) * (1.0 - low) * (1.0 - strap) + low * exp(-pow((vInside - 0.0205) / wide, 2.0))) * min(1.0, 0.0016 / wide);
 rib = mix(rib, 0.62, band);
