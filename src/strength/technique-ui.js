@@ -19,7 +19,7 @@ import { FigureClock } from './figure-clock.js';
 import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
-import { howPic, howFilm, filmPic, standIn, wrongIn } from './how-pics.js';
+import { howPic, howFilm, filmPic, standIn, wrongIn, closer } from './how-pics.js';
 import { hasLoop, file as loopFile } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
@@ -108,7 +108,9 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
   if (two) nodes.splice(nodes.indexOf(told[0]), told.length, turning(id, told));
   $('tech-cards').replaceChildren(...nodes);
   $('tech-cards').dataset.turns = String(two);
-  $('tech-cards').dataset.n = String(cardsOf(move).length);
+  const n = cardsOf(move).length, near = closer(id, n);
+  Object.assign($('tech-cards').dataset, { n: String(n), rows: String(near.rows) });
+  $('tech-cards').setAttribute('style', `${near.style}; --m: ${nodes.length - 1}`); // m: the steps beside the first one
   $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
   $('tech').hidden = false;
   $('pick').hidden = true;

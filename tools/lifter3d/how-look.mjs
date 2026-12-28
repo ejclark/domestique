@@ -2,7 +2,7 @@
 /**
  * The how-to page of a lift as someone sees it, in a browser on GitHub: the whole of it on a phone, and on a laptop as it fits the window, with what can be measured:
  * every picture came, no drawing stands beside him, nothing is cut off, and a tap on a step of the rep plays that one and nothing else.
- *   node tools/look/ask.mjs run tools/lifter3d/how-look.mjs db-squat,rdl --out "{out}" [--phone] [--bare] [--places]
+ *   node tools/look/ask.mjs run tools/lifter3d/how-look.mjs db-squat,rdl --out "{out}" [--phone | --laptop] [--bare] [--places]
  * --bare: as somebody who chose bare; --places: also where a flat drawing stood last: the leg attachment on the gear page, the lists when their pictures don't load, and "Avoid" tapped in the first rests of a pretend workout.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { open } from './film.mjs';
 import { worldSource } from '../rehearse/world.js';
 
 const argv = process.argv.slice(2), out = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : 'out', ids = (argv.find((a) => /^[a-z]/.test(a) && a !== out) ?? 'db-squat').split(','), bad = []; mkdirSync(out, { recursive: true });
-const site = await serve(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), SIZES = argv.includes('--phone') ? { phone: [412, 780] } : { phone: [412, 780], laptop: [1512, 860] };
+const site = await serve(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), SIZES = argv.includes('--phone') ? { phone: [412, 780] } : argv.includes('--laptop') ? { laptop: [1512, 860] } : { phone: [412, 780], laptop: [1512, 860] };
 const BARE = argv.includes('--bare'), before = BARE ? `localStorage.setItem('domestique:strength:v2', '{"top":"bare"}')` : '';
 const SEEN = `(() => { const t = document.getElementById('tech'), W = innerWidth, H = innerHeight, all = [...t.querySelectorAll('p, button, .st-tech-name, .st-tech-words, .st-how')].filter((e) => e.getClientRects().length), pics = [...t.querySelectorAll('.st-how')];
   return { cut: all.filter((e) => { const b = e.getBoundingClientRect(); return b.right > W + 1 || b.left < -1 || (W > 900 && b.bottom > H + 1); }).map((e) => e.className || e.textContent.slice(0, 30)), pics: pics.length, broken: pics.filter((i) => !(i.complete && i.naturalWidth)).map((i) => i.src), drawn: t.querySelectorAll('.st-tech-cards svg').length, bare: t.querySelectorAll('.st-tech-told').length, playing: [...t.querySelectorAll('video')].filter((v) => !v.paused).length }; })()`;
