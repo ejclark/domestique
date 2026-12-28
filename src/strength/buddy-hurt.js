@@ -84,7 +84,7 @@ export const hurt = {
       if (isJustTired(text)) { // misheard, or their call: the lift is theirs again
         this.paused = null;
         this.reply('Your call. If it was a pop, get it looked at today.');
-        if (this.rest) this.rest.gate = this.canHear;
+        if (this.rest) this.rest.gate = this.waits;
         return true;
       }
       if (cmd !== 'ready' && cmd !== 'skiplift' && !/\b(carry on|keep going|resume|continue)\b/.test(normal(text))) return cmd === 'resume'; // "okay" is only that they heard; anything else goes to Claude
@@ -96,7 +96,7 @@ export const hurt = {
     if (cmd === 'resume' || cmd === 'ready' || (why === 'pain' && isJustTired(text))) {
       this.paused = null;
       this.reply(why === 'pain' ? `Your call. If ${W.liftName({ ex, name: 'it' }).toLowerCase()} does it again, we drop it.` : "Okay. Easy does it. Say ready when you're set.");
-      if (this.rest) this.rest.gate = this.canHear;
+      if (this.rest) this.rest.gate = this.waits;
       return true;
     }
     return false;
