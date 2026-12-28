@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/sides-look.mjs",
+  "--only",
+  "lesson",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 308
+}
