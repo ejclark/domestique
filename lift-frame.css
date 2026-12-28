@@ -135,6 +135,7 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #buddy-report { grid-row: 10; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-progress { grid-row: 11; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-saved { grid-row: 12; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > [data-only]:not([hidden]) { grid-row: 13; }
   /* ended too early to count: that it is still to do says what comes next */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-still { grid-area: 5 / 2 / 6 / 5; margin: 20px 0 0; max-width: var(--left); font-size: 20px; }
   #summary[data-scene="true"] > #sum-still:not(:empty) ~ .st-on-next { display: none; }
