@@ -1,0 +1,41 @@
+pass  no buttons while the microphone works, and back at once when it dies #1  23422 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #2  26843 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #3  26878 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #4  26836 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #5  25632 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #6  26577 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #7  23981 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #8  24282 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #9  24029 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #10  24050 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #11  24592 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #12  23276 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #13  23081 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #14  22693 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #15  24611 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #16  22783 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #17  23133 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #18  21665 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #19  19235 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #20  20471 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #21  22075 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #22  21276 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #23  20422 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #24  19998 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #25  21070 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #26  20890 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #27  20952 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #28  21717 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #29  22998 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #30  23154 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #31  25262 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #32  26626 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #33  25062 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #34  25469 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #35  24235 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #36  23935 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #37  16177 ms  {"sizes":3,"lost":""}
+pass  no buttons while the microphone works, and back at once when it dies #38  13802 ms  {"sizes":3,"lost":""}
+0 of 38 went wrong
+(node:2527) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
