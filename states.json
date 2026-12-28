@@ -1,0 +1,1535 @@
+{
+ "rows": [
+  {
+   "state": "pain-finish",
+   "size": "phone",
+   "moment": "You stopped after your elbow hurt, and said how hard it was.",
+   "picture": "phone/pain-finish.png",
+   "words": [
+    "Anything to change next time? Say it, like “the rests are too long”",
+    "[Nothing]",
+    "Easy day, ended early",
+    "Squat 1 of 3 sets",
+    "Bench press skipped",
+    "One-arm row skipped",
+    "Incline press skipped",
+    "Curl skipped",
+    "Bodyweight squat, set 1: 13 reps?",
+    "Say “I got 12”",
+    "[Fewer]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[11]",
+    "[12]",
+    "[All 13]",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "Kept on this device only.",
+    "[Next Split squat, bench]",
+    "[Done]",
+    "[Copy report]",
+    "[Don’t count this workout]",
+    "Saved on this device.",
+    "Report for the chat",
+    "No feedback in your last workout, but everything said is here.",
+    "[Copy report] (below the screen)",
+    "[Delete report] (below the screen)",
+    "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. The words of each workout are also under Past workouts. (below the screen)",
+    "[Read it first] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Easy day, ended early",
+      "share": 6.7,
+      "letters": 21,
+      "box": [
+       16,
+       20,
+       396,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Next Split squat, bench",
+      "share": 5.4,
+      "letters": 17,
+      "box": [
+       16,
+       593,
+       396,
+       641
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat: 1 × 13? at bodyweight Squat 1 of 3 sets",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       93,
+       199,
+       167
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Bodyweight squat: 1 × 13? at bodyweight",
+      "share": 4,
+      "letters": 17,
+      "box": [
+       16,
+       93,
+       199,
+       167
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: skipped Bench press skipped",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       213,
+       93,
+       396,
+       167
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: skipped One-arm row skipped",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       177,
+       199,
+       251
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline dumbbell press: skipped Incline press skipped",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       213,
+       177,
+       396,
+       251
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell curl: skipped Curl skipped",
+      "share": 4,
+      "letters": 16,
+      "box": [
+       16,
+       261,
+       199,
+       335
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything to change next time? Say it, like “the rests are to",
+      "share": 3.5,
+      "letters": 16,
+      "box": [
+       16,
+       759,
+       303,
+       800
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 3.3,
+      "letters": 26,
+      "box": [
+       16,
+       649,
+       199,
+       709
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Copy report",
+      "share": 3.3,
+      "letters": 17,
+      "box": [
+       210,
+       649,
+       393,
+       709
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat, set 1: 13 reps?",
+      "share": 3,
+      "letters": 22,
+      "box": [
+       16,
+       345,
+       396,
+       372
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 3,
+      "letters": 22,
+      "box": [
+       16,
+       468,
+       396,
+       495
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Don’t count this workout",
+      "share": 2.7,
+      "letters": 15,
+      "box": [
+       190,
+       14,
+       396,
+       58
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": [
+    "How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-question",
+   "size": "phone",
+   "moment": "You pressed Done after a workout in which your elbow hurt.",
+   "picture": "phone/pain-question.png",
+   "long": "phone/pain-question.long.png",
+   "screens": 1.1,
+   "words": [
+    "Save pain notes with your workouts?",
+    "They go to your private account, and your coach can use them next time. Until you say yes, they stay on this device.",
+    "You can change this in Plan settings.",
+    "[Keep them here]",
+    "[Save them]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "They go to your private account, and your coach can use them",
+      "share": 8.4,
+      "letters": 17,
+      "box": [
+       16,
+       112,
+       396,
+       186
+      ],
+      "cut": false
+     },
+     {
+      "what": "Save pain notes with your workouts?",
+      "share": 6.5,
+      "letters": 26,
+      "box": [
+       16,
+       38,
+       396,
+       95
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything to change next time? Say it, like “the rests are to",
+      "share": 3.5,
+      "letters": 16,
+      "box": [
+       16,
+       324,
+       303,
+       365
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Keep them here",
+      "share": 2.7,
+      "letters": 17,
+      "box": [
+       16,
+       237,
+       201,
+       286
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Save them",
+      "share": 2.7,
+      "letters": 17,
+      "box": [
+       211,
+       237,
+       396,
+       286
+      ],
+      "cut": false
+     },
+     {
+      "what": "You can change this in Plan settings.",
+      "share": 2.5,
+      "letters": 15,
+      "box": [
+       16,
+       203,
+       396,
+       225
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything to change next time?",
+      "share": 1.7,
+      "letters": 16,
+      "box": [
+       16,
+       324,
+       303,
+       344
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Nothing",
+      "share": 1.2,
+      "letters": 14,
+      "box": [
+       315,
+       320,
+       396,
+       368
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 73
+   },
+   "plain": [],
+   "said": [
+    "How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-switch-off",
+   "size": "phone",
+   "moment": "You changed your mind and switched it off.",
+   "picture": "phone/pain-switch-off.png",
+   "long": "phone/pain-switch-off.long.png",
+   "screens": 1.8,
+   "words": [
+    "Plan settings",
+    "Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay.",
+    "[Close]",
+    "Days a week",
+    "[2 days full body 58 min]",
+    "[3 days full body 49 min]",
+    "[4 days upper, lower 38 min]",
+    "Goal",
+    "[Build gain muscle]",
+    "[Lean out lose fat]",
+    "Build: the weight goes up each time you get all the reps.",
+    "Your weights",
+    "[What you usually lift › Nothing filled in: new lifts start light.]",
+    "Shorter or lighter",
+    "Shorter workouts Every workout from now on: main lifts only, about 29 min.",
+    "Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 20 min.",
+    "During a workout",
+    "Count my reps The figure on the screen lifts with you and keeps the count.",
+    "Gym buddy Runs your sets by voice and talks with you between them.",
+    "To Google: the sound, to turn it into words. To Claude: what sounds meant for the coach, at times a line of a call or a film, and your sets. To your account, once you sign in: what was said. Pain notes only with the switch below. Stays here: your answers about pain before the first set.",
+    "Save pain notes What Claude finds about pain, health or energy stays on this device. It can miss some.",
+    "[Remove the stored ones too]",
+    "The ones already stored stay in your account until you remove them.",
+    "Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu.",
+    "[Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "To Google: the sound, to turn it into words. To Claude: what",
+      "share": 12.5,
+      "letters": 13,
+      "box": [
+       54,
+       410,
+       396,
+       533
+      ],
+      "cut": false
+     },
+     {
+      "what": "The ones already stored stay in your account until you remov",
+      "share": 4.9,
+      "letters": 15,
+      "box": [
+       16,
+       671,
+       396,
+       715
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Remove the stored ones too",
+      "share": 3.9,
+      "letters": 17,
+      "box": [
+       16,
+       616,
+       280,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "Shorter workouts",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       63,
+       396,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "Supersets",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       143,
+       396,
+       166
+      ],
+      "cut": false
+     },
+     {
+      "what": "Count my reps",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       264,
+       396,
+       287
+      ],
+      "cut": false
+     },
+     {
+      "what": "Gym buddy",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       343,
+       396,
+       367
+      ],
+      "cut": false
+     },
+     {
+      "what": "Save pain notes",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       546,
+       396,
+       569
+      ],
+      "cut": false
+     },
+     {
+      "what": "Garmin watch",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       730,
+       396,
+       754
+      ],
+      "cut": false
+     },
+     {
+      "what": "SHORTER OR LIGHTER",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       30,
+       396,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "DURING A WORKOUT",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       231,
+       396,
+       249
+      ],
+      "cut": false
+     },
+     {
+      "what": "button What you usually lift › Nothing filled in: new lifts start l",
+      "share": 1.4,
+      "letters": 16,
+      "box": [
+       16,
+       0,
+       396,
+       12
+      ],
+      "cut": false
+     },
+     {
+      "what": "To your account, once you sign in:",
+      "share": 1.1,
+      "letters": 13,
+      "box": [
+       54,
+       461,
+       266,
+       479
+      ],
+      "cut": false
+     },
+     {
+      "what": "To Google:",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       54,
+       409,
+       121,
+       427
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 64
+   },
+   "plain": [],
+   "said": [
+    "How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-switch-on",
+   "size": "phone",
+   "moment": "You said yes, and look for where to change it.",
+   "picture": "phone/pain-switch-on.png",
+   "long": "phone/pain-switch-on.long.png",
+   "screens": 1.7,
+   "words": [
+    "Plan settings",
+    "Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay.",
+    "[Close]",
+    "Days a week",
+    "[2 days full body 58 min]",
+    "[3 days full body 49 min]",
+    "[4 days upper, lower 38 min]",
+    "Goal",
+    "[Build gain muscle]",
+    "[Lean out lose fat]",
+    "Build: the weight goes up each time you get all the reps.",
+    "Your weights",
+    "[What you usually lift › Nothing filled in: new lifts start light.]",
+    "Shorter or lighter",
+    "Shorter workouts Every workout from now on: main lifts only, about 29 min.",
+    "Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 20 min.",
+    "During a workout",
+    "Count my reps The figure on the screen lifts with you and keeps the count.",
+    "Gym buddy Runs your sets by voice and talks with you between them.",
+    "To Google: the sound, to turn it into words. To Claude: what sounds meant for the coach, at times a line of a call or a film, and your sets. To your account, once you sign in: what was said. Pain notes only with the switch below. Stays here: your answers about pain before the first set.",
+    "Save pain notes What you say about pain, health or energy is stored in your private account. Your coach can use it next time.",
+    "Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu.",
+    "[Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "To Google: the sound, to turn it into words. To Claude: what",
+      "share": 12.5,
+      "letters": 13,
+      "box": [
+       54,
+       465,
+       396,
+       588
+      ],
+      "cut": false
+     },
+     {
+      "what": "button What you usually lift › Nothing filled in: new lifts start l",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       16,
+       9,
+       396,
+       67
+      ],
+      "cut": false
+     },
+     {
+      "what": "Shorter workouts",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       118,
+       396,
+       142
+      ],
+      "cut": false
+     },
+     {
+      "what": "Supersets",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       198,
+       396,
+       221
+      ],
+      "cut": false
+     },
+     {
+      "what": "Count my reps",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       319,
+       396,
+       342
+      ],
+      "cut": false
+     },
+     {
+      "what": "Gym buddy",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       398,
+       396,
+       422
+      ],
+      "cut": false
+     },
+     {
+      "what": "Save pain notes",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       601,
+       396,
+       624
+      ],
+      "cut": false
+     },
+     {
+      "what": "Garmin watch",
+      "share": 2.4,
+      "letters": 17,
+      "box": [
+       54,
+       705,
+       396,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "SHORTER OR LIGHTER",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       85,
+       396,
+       103
+      ],
+      "cut": false
+     },
+     {
+      "what": "DURING A WORKOUT",
+      "share": 2,
+      "letters": 13,
+      "box": [
+       16,
+       286,
+       396,
+       304
+      ],
+      "cut": false
+     },
+     {
+      "what": "To your account, once you sign in:",
+      "share": 1.1,
+      "letters": 13,
+      "box": [
+       54,
+       516,
+       266,
+       534
+      ],
+      "cut": false
+     },
+     {
+      "what": "To Google:",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       54,
+       464,
+       121,
+       482
+      ],
+      "cut": false
+     },
+     {
+      "what": "To Claude:",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       54,
+       481,
+       121,
+       499
+      ],
+      "cut": false
+     },
+     {
+      "what": "Stays here:",
+      "share": 0.4,
+      "letters": 13,
+      "box": [
+       54,
+       552,
+       125,
+       570
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 65
+   },
+   "plain": [],
+   "said": [
+    "How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-finish",
+   "size": "tv",
+   "moment": "You stopped after your elbow hurt, and said how hard it was.",
+   "picture": "tv/pain-finish.png",
+   "words": [
+    "Done at 3:01",
+    "Easy day, ended early",
+    "1 set in 1 minute",
+    "Squat 1 of 3 sets",
+    "Bench press skipped",
+    "One-arm row skipped",
+    "Incline press skipped",
+    "Curl skipped",
+    "Bodyweight squat, set 1: 3 reps?",
+    "Say “I got 6”",
+    "[Fewer]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[More]",
+    "How hard was it?",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4]",
+    "[5]",
+    "[6]",
+    "[7]",
+    "[8]",
+    "[9]",
+    "[10]",
+    "[Done]",
+    "[Copy report]",
+    "[Details ›]",
+    "[Don’t count this workout]",
+    "Saved on this device. (below the screen)",
+    "Report for the chat (below the screen)",
+    "No feedback in your last workout, but everything said is here. (below the screen)",
+    "[Copy report] (below the screen)",
+    "[Delete report] (below the screen)",
+    "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. The words of each workout are also under Past workouts. (below the screen)",
+    "[Read it first] (below the screen)",
+    "[Each lift today] (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Bodyweight squat: 1 × 3? at bodyweight Squat 1 of 3 sets",
+      "share": 7,
+      "letters": 35,
+      "box": [
+       750,
+       128,
+       1111,
+       528
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Bodyweight squat: 1 × 3? at bodyweight",
+      "share": 7,
+      "letters": 37,
+      "box": [
+       750,
+       128,
+       1111,
+       528
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell bench press: skipped Bench press skipped",
+      "share": 7,
+      "letters": 35,
+      "box": [
+       1137,
+       128,
+       1498,
+       528
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row: skipped One-arm row skipped",
+      "share": 7,
+      "letters": 35,
+      "box": [
+       1524,
+       128,
+       1885,
+       528
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline dumbbell press: skipped Incline press skipped",
+      "share": 7,
+      "letters": 35,
+      "box": [
+       750,
+       548,
+       1111,
+       948
+      ],
+      "cut": false
+     },
+     {
+      "what": "Dumbbell curl: skipped Curl skipped",
+      "share": 7,
+      "letters": 35,
+      "box": [
+       1137,
+       548,
+       1498,
+       948
+      ],
+      "cut": false
+     },
+     {
+      "what": "Easy day, ended early",
+      "share": 4.6,
+      "letters": 78,
+      "box": [
+       106,
+       161,
+       686,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bodyweight squat, set 1: 3 reps?",
+      "share": 3,
+      "letters": 44,
+      "box": [
+       106,
+       427,
+       686,
+       532
+      ],
+      "cut": false
+     },
+     {
+      "what": "1 set in 1 minute",
+      "share": 1.8,
+      "letters": 48,
+      "box": [
+       106,
+       354,
+       686,
+       417
+      ],
+      "cut": false
+     },
+     {
+      "what": "How hard was it?",
+      "share": 1.6,
+      "letters": 49,
+      "box": [
+       106,
+       705,
+       686,
+       763
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done at 3:01",
+      "share": 1.1,
+      "letters": 44,
+      "box": [
+       35,
+       51,
+       554,
+       95
+      ],
+      "cut": false
+     },
+     {
+      "what": "Say “I got 6”",
+      "share": 1.1,
+      "letters": 33,
+      "box": [
+       106,
+       537,
+       686,
+       576
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 1.1,
+      "letters": 44,
+      "box": [
+       106,
+       945,
+       308,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Copy report",
+      "share": 1.1,
+      "letters": 33,
+      "box": [
+       321,
+       948,
+       532,
+       1058
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 44
+   },
+   "plain": [],
+   "said": [
+    "I'll put 3 reps for that set. How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-question",
+   "size": "tv",
+   "moment": "You pressed Done after a workout in which your elbow hurt.",
+   "picture": "tv/pain-question.png",
+   "long": "tv/pain-question.long.png",
+   "screens": 1.2,
+   "words": [
+    "Save pain notes with your workouts?",
+    "They go to your private account, and your coach can use them next time. Until you say yes, they stay on this device.",
+    "You can change this in Plan settings.",
+    "[Keep them here]",
+    "[Save them]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Anything to change next time? Say it, like “the rests are to",
+      "share": 6.6,
+      "letters": 35,
+      "box": [
+       35,
+       601,
+       1753,
+       680
+      ],
+      "cut": false
+     },
+     {
+      "what": "They go to your private account, and your coach can use them",
+      "share": 6.4,
+      "letters": 38,
+      "box": [
+       344,
+       184,
+       1576,
+       292
+      ],
+      "cut": false
+     },
+     {
+      "what": "Save pain notes with your workouts?",
+      "share": 3.7,
+      "letters": 56,
+      "box": [
+       344,
+       84,
+       1576,
+       146
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Keep them here",
+      "share": 3.1,
+      "letters": 37,
+      "box": [
+       344,
+       404,
+       949,
+       512
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Save them",
+      "share": 3.1,
+      "letters": 37,
+      "box": [
+       971,
+       404,
+       1576,
+       512
+      ],
+      "cut": false
+     },
+     {
+      "what": "Anything to change next time?",
+      "share": 2.8,
+      "letters": 28,
+      "box": [
+       35,
+       601,
+       1753,
+       635
+      ],
+      "cut": false
+     },
+     {
+      "what": "You can change this in Plan settings.",
+      "share": 2.8,
+      "letters": 33,
+      "box": [
+       344,
+       330,
+       1576,
+       378
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 76
+   },
+   "plain": [],
+   "said": [
+    "I'll put 3 reps for that set. How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-switch-off",
+   "size": "tv",
+   "moment": "You changed your mind and switched it off.",
+   "picture": "tv/pain-switch-off.png",
+   "long": "tv/pain-switch-off.long.png",
+   "screens": 1.6,
+   "words": [
+    "Plan settings",
+    "Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay.",
+    "[Close]",
+    "Days a week",
+    "[2 days full body 58 min]",
+    "[3 days full body 49 min]",
+    "[4 days upper, lower 38 min]",
+    "Goal",
+    "[Build gain muscle]",
+    "[Lean out lose fat]",
+    "Build: the weight goes up each time you get all the reps.",
+    "Your weights",
+    "[What you usually lift › Nothing filled in: new lifts start light.]",
+    "Shorter or lighter",
+    "Shorter workouts Every workout from now on: main lifts only, about 29 min.",
+    "Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 20 min.",
+    "During a workout",
+    "Count my reps The figure on the screen lifts with you and keeps the count.",
+    "Gym buddy Runs your sets by voice and talks with you between them.",
+    "To Google: the sound, to turn it into words. To Claude: what sounds meant for the coach, at times a line of a call or a film, and your sets. To your account, once you sign in: what was said. Pain notes only with the switch below. Stays here: your answers about pain before the first set.",
+    "Save pain notes What Claude finds about pain, health or energy stays on this device. It can miss some.",
+    "[Remove the stored ones too]",
+    "The ones already stored stay in your account until you remove them.",
+    "Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu.",
+    "[Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "To Google: the sound, to turn it into words. To Claude: what",
+      "share": 7,
+      "letters": 29,
+      "box": [
+       1409,
+       0,
+       1867,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Remove the stored ones too",
+      "share": 4.2,
+      "letters": 37,
+      "box": [
+       1325,
+       522,
+       1867,
+       680
+      ],
+      "cut": false
+     },
+     {
+      "what": "button What you usually lift › Nothing filled in: new lifts start l",
+      "share": 3.8,
+      "letters": 35,
+      "box": [
+       53,
+       181,
+       660,
+       309
+      ],
+      "cut": false
+     },
+     {
+      "what": "The ones already stored stay in your account until you remov",
+      "share": 3.8,
+      "letters": 33,
+      "box": [
+       1325,
+       694,
+       1867,
+       837
+      ],
+      "cut": false
+     },
+     {
+      "what": "Build: the weight goes up each time you get all the reps.",
+      "share": 2.6,
+      "letters": 30,
+      "box": [
+       53,
+       22,
+       660,
+       112
+      ],
+      "cut": false
+     },
+     {
+      "what": "To your account, once you sign in:",
+      "share": 1.6,
+      "letters": 29,
+      "box": [
+       1409,
+       125,
+       1834,
+       202
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOUR WEIGHTS",
+      "share": 1.1,
+      "letters": 28,
+      "box": [
+       53,
+       134,
+       660,
+       172
+      ],
+      "cut": false
+     },
+     {
+      "what": "Save pain notes",
+      "share": 1.1,
+      "letters": 35,
+      "box": [
+       1409,
+       341,
+       1867,
+       388
+      ],
+      "cut": false
+     },
+     {
+      "what": "Garmin watch",
+      "share": 1.1,
+      "letters": 35,
+      "box": [
+       1409,
+       864,
+       1867,
+       911
+      ],
+      "cut": false
+     },
+     {
+      "what": "To Claude:",
+      "share": 0.3,
+      "letters": 28,
+      "box": [
+       1409,
+       9,
+       1555,
+       48
+      ],
+      "cut": false
+     },
+     {
+      "what": "Stays here:",
+      "share": 0.3,
+      "letters": 28,
+      "box": [
+       1409,
+       241,
+       1566,
+       280
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Build gain muscle",
+      "share": 0.1,
+      "letters": 33,
+      "box": [
+       53,
+       0,
+       350,
+       5
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Lean out lose fat",
+      "share": 0.1,
+      "letters": 33,
+      "box": [
+       363,
+       0,
+       660,
+       5
+      ],
+      "cut": false
+     },
+     {
+      "what": "Equipment",
+      "share": 0,
+      "letters": 38,
+      "box": [
+       91,
+       1075,
+       288,
+       1080
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 74
+   },
+   "plain": [],
+   "said": [
+    "I'll put 3 reps for that set. How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  },
+  {
+   "state": "pain-switch-on",
+   "size": "tv",
+   "moment": "You said yes, and look for where to change it.",
+   "picture": "tv/pain-switch-on.png",
+   "long": "tv/pain-switch-on.long.png",
+   "screens": 1.4,
+   "words": [
+    "Plan settings",
+    "Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay.",
+    "[Close]",
+    "Days a week",
+    "[2 days full body 58 min]",
+    "[3 days full body 49 min]",
+    "[4 days upper, lower 38 min]",
+    "Goal",
+    "[Build gain muscle]",
+    "[Lean out lose fat]",
+    "Build: the weight goes up each time you get all the reps.",
+    "Your weights",
+    "[What you usually lift › Nothing filled in: new lifts start light.]",
+    "Shorter or lighter",
+    "Shorter workouts Every workout from now on: main lifts only, about 29 min.",
+    "Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 20 min.",
+    "During a workout",
+    "Count my reps The figure on the screen lifts with you and keeps the count.",
+    "Gym buddy Runs your sets by voice and talks with you between them.",
+    "To Google: the sound, to turn it into words. To Claude: what sounds meant for the coach, at times a line of a call or a film, and your sets. To your account, once you sign in: what was said. Pain notes only with the switch below. Stays here: your answers about pain before the first set.",
+    "Save pain notes What you say about pain, health or energy is stored in your private account. Your coach can use it next time.",
+    "Garmin watch Reminds you to start it. Its reps then come in by themselves, through intervals.icu.",
+    "[Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "To Google: the sound, to turn it into words. To Claude: what",
+      "share": 8.5,
+      "letters": 29,
+      "box": [
+       1409,
+       208,
+       1867,
+       594
+      ],
+      "cut": false
+     },
+     {
+      "what": "button What you usually lift › Nothing filled in: new lifts start l",
+      "share": 3.8,
+      "letters": 35,
+      "box": [
+       53,
+       456,
+       660,
+       584
+      ],
+      "cut": false
+     },
+     {
+      "what": "Build: the weight goes up each time you get all the reps.",
+      "share": 2.6,
+      "letters": 30,
+      "box": [
+       53,
+       297,
+       660,
+       387
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Build gain muscle",
+      "share": 1.9,
+      "letters": 33,
+      "box": [
+       53,
+       148,
+       350,
+       280
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Lean out lose fat",
+      "share": 1.9,
+      "letters": 33,
+      "box": [
+       363,
+       148,
+       660,
+       280
+      ],
+      "cut": false
+     },
+     {
+      "what": "To your account, once you sign in:",
+      "share": 1.6,
+      "letters": 29,
+      "box": [
+       1409,
+       400,
+       1834,
+       477
+      ],
+      "cut": false
+     },
+     {
+      "what": "GOAL",
+      "share": 1.1,
+      "letters": 28,
+      "box": [
+       53,
+       92,
+       660,
+       130
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOUR WEIGHTS",
+      "share": 1.1,
+      "letters": 28,
+      "box": [
+       53,
+       409,
+       660,
+       447
+      ],
+      "cut": false
+     },
+     {
+      "what": "Supersets",
+      "share": 1.1,
+      "letters": 35,
+      "box": [
+       805,
+       76,
+       1264,
+       123
+      ],
+      "cut": false
+     },
+     {
+      "what": "Gym buddy",
+      "share": 1.1,
+      "letters": 35,
+      "box": [
+       1409,
+       76,
+       1867,
+       123
+      ],
+      "cut": false
+     },
+     {
+      "what": "Save pain notes",
+      "share": 1.1,
+      "letters": 35,
+      "box": [
+       1409,
+       616,
+       1867,
+       663
+      ],
+      "cut": false
+     },
+     {
+      "what": "Garmin watch",
+      "share": 1.1,
+      "letters": 35,
+      "box": [
+       1409,
+       863,
+       1867,
+       911
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2 days full body 58 min",
+      "share": 0.6,
+      "letters": 33,
+      "box": [
+       53,
+       0,
+       246,
+       70
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 days full body 49 min",
+      "share": 0.6,
+      "letters": 33,
+      "box": [
+       260,
+       0,
+       453,
+       70
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 72
+   },
+   "plain": [],
+   "said": [
+    "I'll put 3 reps for that set. How hard was it, 1 to 10?",
+    "Good work. Next time is split squat and bench."
+   ]
+  }
+ ],
+ "trouble": []
+}
