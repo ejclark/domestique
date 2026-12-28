@@ -4,6 +4,7 @@
  * what was said, what the coach was saying and what the page showed. So a word that never reached the page is told from one it left alone.
  *
  * --sweep 120: instead, on a clock only we turn, "done" is said that many times, each 75 ms later into the same set, on a page of its own.
+ * --nudge 120: the check itself, on a clock only we turn, with its first "done" said 75 ms later each time.
  *
  *   node tools/look/ask.mjs run tools/rehearse/done-probe.mjs --only "no buttons" --times 15 --camera --ref <commit> --from <this branch>
  */
@@ -40,10 +41,22 @@ const sweep = (later) => ({ name: `done ${later} ms later`, async run(p, base) {
   let again = null; if (!rest) { await say('done'); again = await is('rest'); }
   return { later, open, lost, rest, again, state };
 } });
+/** @param {number} later ms more before the check's first "done" */
+const nudge = (later) => ({ ...one, name: `the check, "done" ${later} ms later`, async run(p, base) {
+  const q = Object.create(p); let first = true, lost = null, at = null;
+  q.evaluate = async (js, ...rest) => {
+    if (js === `rehearsal.run(300)` && at === null) { at = 0; await p.evaluate('rehearsal.held = true'); }
+    if (first && js === `rehearsal.ear.say("done")`) { first = false; await p.evaluate(`rehearsal.run(${later})`); const was = await p.evaluate('rehearsal.ear.lost.length'); const got = await p.evaluate(js, ...rest); await p.evaluate('rehearsal.run(5)'); lost = await p.evaluate('rehearsal.ear.lost.length') > was; return got; }
+    return p.evaluate(js, ...rest);
+  };
+  try { await one.run(q, base); return { later, lost, ended: 'passed' }; } catch (e) { return { later, lost, ended: e.message, state: await p.evaluate(STATE) }; }
+} });
+const G = Number(opt('--nudge') ?? 0);
 const N = Number(opt('--sweep') ?? 0);
-const report = await e2e({ scenarios: N ? Array.from({ length: N }, (_, k) => sweep(k * 75)) : scenarios });
+const report = await e2e({ scenarios: G ? Array.from({ length: G }, (_, k) => nudge(k * 75)) : N ? Array.from({ length: N }, (_, k) => sweep(k * 75)) : scenarios });
 if (report.skipped) { console.log(report.skipped); process.exit(1); }
 for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`);
+if (G) { const n = new Map(); for (const { detail: d } of report.results.filter((r) => r.ok)) { const k = `${d.lost ? 'lost by the microphone' : 'reached the page'}, ${d.ended.slice(0, 90)}`; n.set(k, [...(n.get(k) ?? []), d.later]); } for (const [k, v] of n) console.log(`nudge: ${v.length} ${k}: ${v.sort((a, b) => a - b).join(' ')}`); }
 if (N) { const d = report.results.filter((r) => r.ok).map((r) => r.detail); console.log(`sweep: ${d.length} said, ${d.filter((x) => x.rest).length} heard; ${d.filter((x) => x.lost).length} lost by the microphone, of those ${d.filter((x) => x.lost && x.rest).length} heard; ${d.filter((x) => !x.lost && !x.rest).length} reached the page and were left alone; said again: ${d.filter((x) => x.again).length} of ${d.filter((x) => !x.rest).length}`); }
 console.log(`${report.results.filter((r) => !r.ok).length} of ${report.results.length} went wrong`);
 process.exit(report.ok ? 0 : 1);
