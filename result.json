@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "--all",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 241
+}
