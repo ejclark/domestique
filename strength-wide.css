@@ -48,7 +48,7 @@
   #live[data-screen="rest"] .st-foot { grid-column: 1 / -1; }
   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
   #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* two lines fill the last row: the tails of the lower one ran out of the page */
-  #live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; }
+  #live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
   #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; } /* the words they asked for lie over its place */
   #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
   #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }

@@ -47,7 +47,7 @@
   /* the words by the microphone and the strip of sets share a place: a word that just came goes first, and so does how to get a lost microphone back */
   .st-lift main:has(> .st-buddy:not([hidden]):is([data-tell="heard"], [data-tell="learn"], [data-state="trouble"])) > #live > .st-track { visibility: hidden; }
   /* "Made-up workout" stands right beside the time and ends before the strip (strength-places.css has it begin at 390) */
-  .st-lift #live#live > .st-bar:has(> .st-tag:not([hidden])) > .st-time { max-width: 170px; margin-right: 0; }
+  .st-lift #live#live > .st-bar:has(> .st-tag:not([hidden])) > .st-time { max-width: 162px; margin-right: 0; }
   .st-lift main > .st-buddy[data-tell="heard"] .st-buddy-text b { font-size: 15px; }
 }
 

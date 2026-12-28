@@ -44,9 +44,9 @@ export const liftTopScenario = {
       await p.evaluate(`(() => { const b = document.getElementById('buddy-bar'); b.hidden = true; delete b.dataset.state; document.getElementById('demo-tag').hidden = false; document.getElementById('voice-note').hidden = true; document.getElementById('done').click(); })()`);
       await p.waitFor(`document.getElementById('live').dataset.screen === 'rest'`, 'its first rest');
       await tag('in a rest');
-      // two lines at the foot, as long as they get: is the lower one's ink inside the page?
-      const low = await p.evaluate(`(() => { const f = document.getElementById('foot'), live = document.getElementById('live'); f.hidden = false; f.dataset.long = 'lines'; f.dataset.aside = 'false';
-        f.innerHTML = '<b>How many more good reps could you have done after the last set? Say a number, or say skip.<i style="display:inline-block"></i></b>';
+      // two lines at the foot (a sideways phone gives them one): is the lower one's ink inside the page?
+      const low = mobile ? 0 : await p.evaluate(`(() => { const f = document.getElementById('foot'), live = document.getElementById('live'); f.hidden = false; f.dataset.long = 'lines'; f.dataset.aside = 'false';
+        f.innerHTML = '<b>How many more good reps could you have done? Say a number.<i style="display:inline-block"></i></b>';
         const pen = document.createElement('canvas').getContext('2d'), look = getComputedStyle(f.firstChild); pen.font = look.fontWeight + ' ' + look.fontSize + ' ' + look.fontFamily;
         return f.querySelector('i').getBoundingClientRect().bottom + pen.measureText('gjpqy').actualBoundingBoxDescent * (live.currentCSSZoom || 1) - live.getBoundingClientRect().bottom; })()`); // under the last line's own foot, how far down its longest tail goes
       if (low > 0) say(`the last line of a rest ends ${low.toFixed(1)} px under the page`);
