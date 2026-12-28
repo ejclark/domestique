@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "db-squat,rdl",
+  "--films",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 109
+}
