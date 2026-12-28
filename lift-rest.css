@@ -76,7 +76,7 @@
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 35px; top: calc(100% + 7px); color: var(--text); font: 600 18px/20px var(--font-text); white-space: nowrap; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"] { color: color-mix(in srgb, var(--muted) 72%, var(--bg)); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: "✓"; } /* in the number's place: a mark after the words would break them elsewhere, and the steps would move */
-  /* Between two sets of a lift: the one thing the coming set reminds them of, big and alone, and readable to the end of the rest (Eric, Dec 27: the rest before is where he looks) */
+  /* Between two sets of a lift: the one thing the coming set reminds them of, big and alone, and readable to the end of the rest (the rest before is where they look) */
   .st-lift #live#live > .st-steps-3[data-alone="true"][data-list="true"] li { padding-left: 0; color: var(--strong); font: 700 40px/43px var(--font-text); }
   .st-lift #live#live > .st-steps-3[data-alone="true"][data-list="true"] li[data-on="true"] { color: var(--cue); }
   .st-lift #live#live > .st-steps-3[data-alone="true"][data-list="true"] li::before { display: none; }

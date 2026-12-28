@@ -48,7 +48,7 @@ export const SET_SPOTS = {
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), add(sole(s, 'L', 0.185), [0, 0.056, 0])] },
     thigh: { at: (s) => add(mul(j(s, 'R', 'knee'), 0.71), mul(j(s, 'R', 'hip'), 0.29)), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
   },
-  /* Seen from high over his feet, his head at the top (Eric's rule for a press). */
+  /* Seen from high over his feet, his head at the top (the rule for a press). */
   'db-bench': PRESS, 'incline-press': PRESS,
   /* From behind his working side. The pull's way and how high the elbow goes are in chalk already (drawn.js), so neither is drawn here. */
   row: {
