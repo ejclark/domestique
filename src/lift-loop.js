@@ -75,7 +75,8 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     if (this.dataset.state === 'plays') { if (this.film) this.film.loop = true; return; }
     this.dataset.state = 'plays'; await this.load(); const v = this.film; if (!v) { this.dataset.state = 'still'; return; } if (this.dataset.state !== 'plays') return;
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
-    const tick = () => { if (v !== this.film || v.paused) return; this.say(v.currentTime); requestAnimationFrame(tick); }; tick();
+    // the words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side
+    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)), tick = (_, shown) => { if (v !== this.film || v.paused || mine !== this.ticks) return; this.say(shown?.mediaTime ?? v.currentTime); next(tick); }; tick();
   }
   rest() {
     if (this.dataset.state !== 'plays') return; const v = this.film;
