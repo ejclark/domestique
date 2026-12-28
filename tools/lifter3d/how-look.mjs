@@ -34,7 +34,7 @@ try {
     try { await gear.run(`[...document.querySelectorAll('#gear-cards svg image')][0]?.scrollIntoView({ block: 'center' })`); await wait(1500); await shot(gear, 'gear'); if (!(await gear.run(`document.querySelectorAll('#gear-cards svg image').length`))) bad.push(`gear ${size}: he is not on the leg attachment`); } finally { await gear.close(); }
     for (const [name, page, on] of [['week', 'strength.html', ready], ['today', 'today.html', `document.readyState === 'complete'`]]) {
       const p = await open(`${site.url}${page}`, w, h, { before, ready: on, first: async (send) => { await send('Network.enable'); await send('Network.setBlockedURLs', { urls: ['*/lifter3d/stills/*'] }); } });
-      try { await wait(1500); await shot(p, `no-pictures-${name}`); } finally { await p.close(); }
+      try { await wait(1500); await p.run(`document.querySelector(".st-still-none")?.scrollIntoView({ block: "start" })`); await wait(400); await shot(p, `no-pictures-${name}`); } finally { await p.close(); }
     }
     const p = await open(`${site.url}strength.html?day=easy`, w, h, { before: `${worldSource({})};${before}`, ready: `${ready} && window.rehearsal` }), run = (ms) => p.run(`rehearsal.run(${ms})`), say = (t) => p.run(`rehearsal.ear.say(${JSON.stringify(t)})`), seen = new Set();
     try {
