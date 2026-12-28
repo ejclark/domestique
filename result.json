@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html#how-db-squat",
+  "--size",
+  "phone"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 15
+}
