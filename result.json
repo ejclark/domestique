@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "db-squat",
+  "--phone",
+  "--places",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 25
+}
