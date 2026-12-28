@@ -252,8 +252,9 @@ function drawAgain() {
 function drawToday(open) {
   const { rest } = vm.today, on = startsLeft(open) ? restOf(open) : null;
   const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
-  const about = on && `about ${leftMinutes(open)} min left`;
-  dotted($('today-title'), on ? `${(rest?.title ?? vm.today.header).split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : rest?.title ?? vm.today.header);
+  const about = on && `about ${leftMinutes(open)} min left`, own = rest?.title ?? vm.today.header;
+  const after = open && !on && !rest && !store.data.pick && $('pick').dataset.more === 'true'; // its own page: what is left goes first, so this one is the next
+  dotted($('today-title'), on ? `${own.split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : after ? ['Next', ...own.split(' · ').slice(1)].join(' · ') : own);
   $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
   $('today-did').textContent = rest?.did ?? vm.today.part;
   $('today-next').textContent = rest?.next ?? '';
@@ -331,12 +332,14 @@ function drawDay(workout) {
     return el('li', {}, el('span', {}, name, ways ?? lb), el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
   }));
   const many = rows.length > 5;
+  const left = workout === vm.workout ? null : workout;
   const doneToday = vm.today.rest ? store.sessions.find((x) => dayAt(x.at) === dayAt(Date.now()))?.dayId ?? null : null; // what is on the screen then is the next one, not today's
   $('day-lifts').dataset.many = String(many);
   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
-  $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, vm.today.rest ? doneToday : vm.today.id).map((d, k) => {
-    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, d.name || 'off', ...(d.name && !k && doneToday ? [mark('done')] : [])));
-    n.dataset.on = String(Boolean(d.id));
+  $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, left?.id ?? (vm.today.rest ? doneToday : vm.today.id)).map((d, k) => {
+    const name = left && !k ? left.name : d.name; // today is what Start goes on with, and it isn't done
+    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, name || 'off', ...(name && !k && doneToday && !left ? [mark('done')] : [])));
+    n.dataset.on = String(Boolean(name));
     return n;
   }));
 }

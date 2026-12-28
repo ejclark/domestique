@@ -37,8 +37,12 @@ test('Q: "I put the rest of my easy day off. What does this page start?" The eas
   assert.match(text('today-meta'), new RegExp(`^${left} lifts, about \\d+ min left$`));
   assert.equal($('day-lifts').children.length, left);
   assert.match(text('plan-how'), /^Day [A-C]: /, 'the pictures further down are the next workout, and say so');
+  const week = () => $('day-week').children.map((c) => c.textContent).filter((t) => !t.endsWith('off'));
+  assert.deepEqual(week().slice(0, 2), ['TodayEasy day', 'WedDay A'], 'today in the week is that workout too, and the plan moves on by a day');
   $('day-more').click(); await settle();
   assert.match(text('start'), /^Start/);
+  assert.match(text('today-title'), /^Next · Day [A-C] · about \d+ min$|^Next\s*Day [A-C]\s*about \d+ min$/, 'the easy day goes first, so this one is the next');
+  assert.equal(week()[0], 'TodayDay A', 'its own page shows the plan’s own week');
   assert.doesNotMatch(text('today-title'), /Easy day/, 'on Plan and settings the page is the plan’s own');
   assert.ok($('day-lifts').children.length > left);
   $('left-row').click(); await settle();
