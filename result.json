@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "index.html?tiles=a",
+  "--size",
+  "412x815,412x732,360x640,1512x860"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 13
+}
