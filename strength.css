@@ -153,6 +153,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
   .st-lift #live > .st-steps-3[data-list="true"] li { grid-area: auto; box-sizing: border-box; display: flex; align-items: center; height: 48px; padding: 0 8px; font-size: 15.5px; line-height: 17px; white-space: normal; }
   .st-lift #live > .st-steps-3[data-list="true"] li::before { flex: 0 0 20px; margin: 0; }
   .st-lift #live > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: attr(data-under); position: absolute; left: 0; bottom: calc(100% + 4px); width: 100%; font: 600 15.5px/18px var(--font-text); color: var(--text); text-align: center; white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  #live:has(> .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])) .st-demo-fig svg.st-stand-in.st-stand-in { max-height: calc(100% - 26px); margin-bottom: 26px; } /* a picture of him ends over that line: his feet are not behind it */
 }
 /* In a rest: the clock, what is next, and that lift moving */
 #live[data-screen="rest"] > .st-label { grid-area: label; }

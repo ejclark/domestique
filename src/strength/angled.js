@@ -329,5 +329,5 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
 /** The view as an SVG string; '' for a lift that has none. */
 export function angledSvg(move, at, when) {
   const prims = angledView(move, at, when);
-  return prims ? `<svg class="st-fig" viewBox="0 0 ${PIC} ${ANGLED_H}" role="img" aria-label="${esc(`${move.name}, seen from the feet`)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${prims.map(toSvg).join('')}</svg>` : '';
+  return prims ? `<svg class="st-fig" data-drawn="1" viewBox="0 0 ${PIC} ${ANGLED_H}" role="img" aria-label="${esc(`${move.name}, seen from the feet`)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${prims.map(toSvg).join('')}</svg>` : '';
 }

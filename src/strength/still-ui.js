@@ -4,7 +4,7 @@
  * page closed on (open-lift.js, drawn by main.js with the same parts). Three screens, one look, one word for each way: Carry on, End workout.
  * The same two by voice: buddy-commands.js.
  */
-import { cardSvg, repBox } from './card.js';
+import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { loadSvg } from './load-ui.js';
 import { setMarks } from './live-ui.js';
@@ -84,7 +84,7 @@ export function drawMarks(host, { steps, i, phase }) {
 export function drawWhere(pic, words, step, kit) {
   const move = step && moveFor(step.ex);
   pic.hidden = !move;
-  pic.innerHTML = move ? cardSvg(move, 0.5, { mode: 'demo', clean: true, box: repBox(move) }) : '';
+  pic.innerHTML = move ? stillPic(move) : '';
   words.hidden = !step;
   if (!step) return;
   const load = el('span', 'st-load-mark');

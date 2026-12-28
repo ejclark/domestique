@@ -27,6 +27,7 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   count: true, known: {}, // the figure counts along (count.js); when a lift's teaching was last sent away, for that day only (teach.js)
   // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
   planAt: null, was: null, misses: [],
+  top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.js)
   letGo: null, // the workout they ended for good with lifts left (visits.js)
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.js); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.js effortOf)
@@ -129,7 +130,7 @@ export class StrengthStore {
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
       if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'stopTold', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'stopTold', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'top']) if (p[k] !== undefined) d[k] = p[k];
       if (p.pick !== undefined) d.pickAt = now;
       if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
     });
