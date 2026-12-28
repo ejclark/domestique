@@ -23,8 +23,8 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in scope, from its table; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence above; "behind" = vs plan [3, 26, 46, 108, 161]
+- Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 220]
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
@@ -924,3 +924,7 @@ Rule: where a miss costs more than a question, list what is harmless, not what i
 Loops were asked for right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. What was meant was one loop that shows the lift
 from both sides. Two hours and five films later we knew.
 Rule: before building a format, say back in one line what it lets the rider see or do; the format alone (loop, card, page) isn't the job.
+
+## 220. "Not on track" was waiting for week three (Dec 27, before it reached anyone)
+The progress page looked fair on the day it was looked at: "Too soon to tell". Run forward day by day with made-up lifters, it told somebody with every workout done "Not on track" at a lift's fourth
+same weight, in week three. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.
