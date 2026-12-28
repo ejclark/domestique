@@ -92,9 +92,9 @@ test('close refuses before it writes anything, says why in a dry run, and closes
   const dir = mkdtempSync(join(tmpdir(), 'done-'));
   try {
     const git = (...a) => execFileSync('git', a, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-    // Any commit in reach that added enough of what he loads; one commit deep (CI) there is none to diff.
+    // Any commit in reach, no merge (what it brought in is not what it changed), that added enough of what he loads; one commit deep (CI) there is none to diff.
     let big = null;
-    for (const s of git('log', '-400', '--format=%h', '--', 'src').split('\n').filter(Boolean)) { try { if (shownLines(git('diff', '--numstat', `${s}~1`, s, '--', 'src')) >= SHOWN_LINES) { big = s; break; } } catch { /* no parent here */ } }
+    for (const s of git('log', '-400', '--no-merges', '--format=%h', '--', 'src').split('\n').filter(Boolean)) { try { if (shownLines(git('diff', '--numstat', `${s}~1`, s, '--', 'src')) >= SHOWN_LINES) { big = s; break; } } catch { /* no parent here */ } }
     if (!big) return;
     const done = join(dir, 'done.jsonl'), ledger = join(dir, 'f.jsonl');
     writeFileSync(ledger, '');

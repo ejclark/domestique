@@ -20,7 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange, turned, LOCK_LINE } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
-import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS } from './put-down.js';
+import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.js';
 import { HURT_TELL } from './buddy-safety.js';
 import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
@@ -1486,12 +1486,16 @@ function footNow(v, { b, ask, said, now, step, list, more }) {
   if (said !== run.said?.text) run.said = { text: said, at: now };
   const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
+  if (!b?.gate) run.outAt = null;
+  else if (b.said?.includes(STUCK_SAY)) run.outAt ??= now;
+  const dialed = Boolean(turned(run.session.log, v.next, store.kit));
+  const out = run.outAt == null ? '' : outLine(now - run.outAt, dialed ? LOCK_LINE : ''); // the way out from under the weights, for as long as they are waited for
   const voice = Boolean(run.free && $('live').dataset.buttons === 'false'); // with buttons up the question has its own
   return restFoot({
-    ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, step, more, gate: Boolean(b?.gate),
+    ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, step: out ? '' : step, more: out ? [] : more, gate: Boolean(b?.gate),
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
-    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', list, setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
+    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', list, setup: out ? [out] : setupLines(v.step, v.next, dialed), down: comingDown(now) ? DOWN_SAY : '',
   });
 }
 /** How long the question about a guessed weight has a rest to itself, ms. */

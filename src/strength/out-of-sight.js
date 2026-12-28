@@ -12,10 +12,10 @@ const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'clo
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
 /**
  * On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. What says so, as those seconds
- * begin: told to stay standing, nobody lies down by themselves (critics, Dec 27 and 28). Never "back": that word takes the last thing back.
+ * begin, with the knee kick it was taught with (kick-up.js): told to stay standing, nobody lies down by themselves (critics, Dec 27 and 28). Never "back": that word takes the last thing back.
  */
 export const GET_DOWN = {
-  'db-bench': 'Sit, lie down, weights up.', 'incline-press': 'Sit against the pad, weights up.', 'close-press': 'Sit, lie down, weights up.', 'skull-crusher': 'Sit, lie down, bar up.',
+  'db-bench': 'Sit, kick, lie down, weights up.', 'incline-press': 'Sit, kick, lie down, weights up.', 'close-press': 'Sit, kick, lie down, weights up.', 'skull-crusher': 'Sit, lie down, bar up.',
   'floor-press': 'Lie down, weights up.', 'ez-floor-press': 'Lie down, bar up.', 'db-hip-thrust': 'Sit down, weight on your hips.', 'ez-hip-thrust': 'Sit down, bar on your hips.',
 };
 export const GOES_UNDER = new Set(Object.keys(GET_DOWN));
@@ -26,6 +26,8 @@ export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 export const FOLLOW_LINE = 'Follow my count.';
 /** Said before each later set of them: up to sixteen seconds go by while they lie down and get the weights up, and the screen that shows it is behind them. */
 export const COUNT_IN_LINE = "I'll count you in.";
+/** While the lift is still taught: the time to get under the weights is ours, not theirs, and one word gives ten seconds more (count.js WAIT_SEC). */
+export const LONGER_LINE = 'Say wait if you need longer.';
 /** The set is counted through and nobody has said done for this long: asked once (six seconds put the weight down). */
 export const DONE_SEC = 20;
 
