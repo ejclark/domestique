@@ -61,11 +61,17 @@ const PLAIN_NO = /^(no|nope|nah)( coach)?$/;
 const STOP_IT = /\b(stop|stopping|quit|quitting|(im|i am|i think im) (done|finished|through|out)|cant (continue|go on|carry on|keep going|do (it|this|that|any ?more|another)))\b/;
 const DONT_STOP = /\b(dont|do not|never|cant|wont|no need to|not) (stop|stopping|quit|quitting)\b/;
 /** "Did something hurt?" "No, just tired." The whole of it is an all-clear: "no, it's not fine" and "no, only when I press" begin the same way. */
-const NO_HARM = /^((no|nope|nah) )?(nothing( hurts?)?|nothings? (is )?wrong|no pain|not at all|just kidding|everything(s| is) (fine|good|okay|ok)|(no )?thanks im (fine|good)|dont worry( im (fine|good|okay|ok))?|were (fine|good))$|^(no|nope|nah) (no|nope|nah|(its |it is |it was |that was |thats |im |i am )?(just |only |all |totally )?(nothing( hurts?)?|not (hurt|really|me|bad)|fine|good|okay|ok|alright|tired|heavy|hard|warm|sweaty|(it|that) (didnt|doesnt)( hurt)?|(a |the )?(joke|tv|radio|television|burn)))$/;
+const NO_HARM = /^((no|nope|nah) )?(nothing( hurts?)?|nothings? (is )?wrong|no pain|not at all|just kidding|everything(s| is) (fine|good|okay|ok)|(no )?thanks im (fine|good)|dont worry( im (fine|good|okay|ok))?|were (fine|good))$|^(no|nope|nah) (?!(good|okay|ok|alright|bad)$)(no|nope|nah|(its |it is |it was |that was |thats |im |i am )?(just |only |all |totally )?(nothing( hurts?)?|not (hurt|really|me|bad)|fine|good|okay|ok|alright|tired|heavy|hard|warm|sweaty|(it|that) (didnt|doesnt)( hurt)?|(a |the )?(joke|tv|radio|television|burn)))$/;
 /** Said to nobody as the count goes on again: no second thought about the pain. */
-const ON_WITH_IT = /^(okay|ok|right|good|great|cool|thanks|thank you|sure|alright|lets go|here we go|go|go go|back to it|(one|two|three) more|last one|almost( there)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)$/;
+const ON_WITH_IT = /^(okay|ok|right|good|great|cool|thanks|thank you|sure|alright|lets go|here we go|go|go go|come on|push|back to it|(one|two|three) more|last one|almost( there)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)$/;
 /** An answer goes on for this long after the count went on: a microphone cuts a sentence in two, and some answer late. ms after an all-clear, and after nobody said anything. */
-const LATE = { clear: 5000, silence: 15000 };
+const LATE = { clear: 8000, silence: 15000 };
+/** With other talk about, what may answer "did something hurt?": a short line about oneself, a shorter one of doubt or a stop, or little more than a part of the body. @param {string} n */
+const mayAnswer = (n) => [
+  [6, /\b(i|im|ive|my|me|cant)\b/],
+  [4, /\b(dont|not|no|nope|nah|actually|yes|yeah|yep|yup|uh|um|ow|ouch|argh|god|jeez|shit|damn|crap|maybe|kinda|kind of|sort of|sorta|a (bit|little)|think|guess|dunno|stop|enough|quit|wait|hold|hang|pause|break|rest|down|minute|moment|second|sec|bad|worse|wrong|off|weird|funny)\b/],
+  [3, /\b(sharp|sore|dizzy|sick|pop|popped|pulled|pinch\w*|twinge\w*|tweak\w*|sting\w*|burn\w*|numb|tight|cramp\w*|slip\w*|gone|went|shoulders?|back|spine|knees?|elbows?|wrists?|necks?|chest|hips?|arms?|legs?|ankles?|heads?|hands?|ribs?|side|heart|breath\w*)\b/],
+].some(([most, words]) => n.split(' ').length <= most && words.test(n));
 /** An all-clear this soon after a word of doubt is the other half of it: "I can't | carry on". ms. */
 const HALF_MS = 3000;
 /** What may be done all the same while it stands still and is asked: nothing here sets the count going. */
@@ -334,7 +340,7 @@ export const room = {
       return { act: `told, ${risk}` };
     }
     const own = this.session.stillFrom !== null && (!this.wonder?.holds || this.wonder.own); // they had paused it themselves: no answer here ends that
-    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && (this.session.stillFrom !== null || this.stopCount(t)); // a film that nobody answered for asks again, but no longer stops the set each time
+    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && this.busy(t) && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && (this.session.stillFrom !== null || this.stopCount(t)); // a film that nobody answered for asks again, but no longer stops the set each time
     this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, own, until: SERIOUS.includes(risk) && known ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
     this.urgent(line);
     return { act: `asked, ${risk}` };
@@ -386,8 +392,9 @@ export const room = {
    */
   lateAnswer(text, t, named) {
     const { w, t: at, ms } = this.lapsed ?? {};
-    if (!w || t - at > ms || this.session.phase !== 'set' || w.when !== `set${this.session.i}` || this.session.stillFrom !== null || (this.room && !named && this.busy(t))) return null;
+    if (!w || t - at > ms || this.session.phase !== 'set' || w.when !== `set${this.session.i}` || this.session.stillFrom !== null) return null;
     const n = normal(afterName(text) || text);
+    if (this.room && !named && this.busy(t) && !mayAnswer(n)) return null; // the TV's
     if (ON_WITH_IT.test(n)) return null;
     if (PLAIN_NO.test(n) || ALL_FINE.test(n) || NO_HARM.test(n)) return (this.ache = null), 'no';
     if (STILL_TAKES.includes(parseHeard(n)?.type) || parseHeard(n)?.type === 'finish') return null;
@@ -551,7 +558,7 @@ export const room = {
       }
       const asked = !this.room || t - (w.said ?? Infinity) > 1500;
       if (asked && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
-      const about = w.holds && asked && !(this.room && !named && this.busy(t) && !(short && /\b(i|im|ive|my|me|cant)\b/.test(n)));
+      const about = w.holds && asked && !(this.room && !named && this.busy(t) && !mayAnswer(n));
       if (about && more && !this.voice.active()) return (this.wonder = null), { cmd: null, text: w.text, risk: more }; // a whole sentence about it
       if (about && !STILL_TAKES.includes(parseHeard(n)?.type)) return this.staysStill(w, t); // words, and no all-clear: "shoulder just went"
       if (t > w.until) return this.letGoOn(w, t), (this.wonder = null); // only for pain: a faint, or a weight they are under, waits for an answer however long

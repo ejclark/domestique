@@ -278,7 +278,7 @@ async function after(room, answer) {
 for (const [room, name] of [[false, 'phone'], [true, 'laptop']]) {
   test(`Q: "Did something hurt?" I say what is wrong in my own words. Does the count start again over me? On the ${name}: it never does`, async () => {
     const on = [];
-    for (const l of [...LINES.hurt, "no it's not fine", 'no only when i press', 'no just wait', "no i'm under it", 'back', 'okay', 'shoulder just went', 'knee buckled', 'not sure', 'coach my knee buckled']) if (await after(room, l) === 'goes on') on.push(l);
+    for (const l of [...LINES.hurt, "no it's not fine", 'no only when i press', 'no just wait', "no i'm under it", 'back', 'okay', 'shoulder just went', 'knee buckled', 'not sure', 'no good', 'coach my knee buckled']) if (await after(room, l) === 'goes on') on.push(l);
     assert.deepEqual(on, []);
     for (const l of ["no i'm done", "no i'm stopping", "i can't continue"]) assert.equal(await after(room, l), 'ends', l);
   });
@@ -326,3 +326,19 @@ for (const [room, name] of [[false, 'phone'], [true, 'laptop']]) {
     }
   });
 }
+test('Q: The TV is on across the room, and my answer comes late. Is it lost in the talk? No, on the laptop too; and the TV alone gives me my set back', async () => {
+  const tv = async (g) => { await g.say('the weather today will be sunny'); await g.say('and now back to the studio'); };
+  for (const wait of [5, 12, 14, 16]) for (const l of ['stop', 'my back', "i can't", 'not sure', 'wait']) {
+    const g = await inSet(true);
+    await tv(g); await g.say('my tummy hurts'); await g.wait(wait); await g.say(l); await g.wait(3);
+    assert.ok(g.session.phase !== 'set' || g.session.stillFrom !== null, `"${l}" after ${wait} s`);
+  }
+  const g = await inSet(true);
+  await tv(g); await g.say('my tummy hurts'); await g.wait(6); await tv(g); await g.wait(14);
+  assert.equal(g.session.stillFrom, null);
+});
+test('Q: "I\'m fine." Four seconds on: "actually, no." Is that heard?', async () => {
+  const g = await inSet(true);
+  await g.say('my tummy hurts'); await g.wait(5); await g.say("i'm fine"); await g.wait(4); await g.say('actually no'); await g.wait(1);
+  assert.ok(g.session.stillFrom !== null);
+});
