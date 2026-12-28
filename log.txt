@@ -1,0 +1,28 @@
+fatal: bad object 73cab319d127a96a6feac9bd692bb747d178908f
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git -C /home/runner/work/domestique/domestique/job/ diff --name-only 73cab319d127a96a6feac9bd692bb747d178908f dabcc1edde3e45a972d5a642be3ab25e84a94ccb
+fatal: bad object 73cab319d127a96a6feac9bd692bb747d178908f
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at git (file:///home/runner/work/domestique/domestique/job/tools/deploy-shots/run.mjs:28:23)
+    at deployShots (file:///home/runner/work/domestique/domestique/job/tools/deploy-shots/run.mjs:60:17)
+    at file:///home/runner/work/domestique/domestique/job/tools/deploy-shots/run.mjs:185:21 {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    '',
+    'fatal: bad object 73cab319d127a96a6feac9bd692bb747d178908f\n'
+  ],
+  pid: 2876,
+  stdout: '',
+  stderr: 'fatal: bad object 73cab319d127a96a6feac9bd692bb747d178908f\n'
+}
+
+Node.js v22.24.0
