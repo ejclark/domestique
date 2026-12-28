@@ -1,6 +1,6 @@
 /**
- * A lift going round for ever: one contained part, the same wherever a lift is shown (Eric, Dec 27: "animated into infinite loops, a component type ... a nice
- * contained organism"). He does the rep at a set's own pace and it ends exactly where it began, so nobody can say where the round starts.
+ * A lift going round for ever: one contained part, the same wherever a lift is shown.
+ * He does the rep at a set's own pace and it ends exactly where it began, so nobody can say where the round starts.
  *
  *   <lift-loop lift="row"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side; plain: no chalk; lead: the one that matters on this page (today's first lift)
  *   hasLoop('row')                          is there one? Without one the page shows its still picture (strength/stills.js)
@@ -10,7 +10,7 @@
  *   - A still picture first: the far end of the rep, chalk and all. It is the round's own first picture, so it starts and stops without a jump.
  *   - One at a time on a page: the one touched, else the lead, else the only one there. The others stand still in their best pose.
  *   - It plays while it is in view. Sent to rest, it finishes its round first. A tap on the one that plays rests it, a tap on another plays that one.
- *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more (Eric, Dec 27).
+ *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more (settled Dec 27).
  *   - A device that asks for less motion gets the still; a tap still plays it.
  *   - The words of the chalk stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).

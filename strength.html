@@ -5,6 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#040a16">
   <title>Domestique · Lifting</title>
+  <!-- Boot guard, as on the ride page: a file of ours that gets lost on the way is asked for again by loading the page once more. Lost
+       again, or nothing for 20 seconds, and the page says so in one line and Start becomes "Load again". Inline, because it can't
+       wait for a file of its own, and before the first of them. Start itself waits for main.js. -->
+  <script id="boot-guard">
+    (function () {
+      var KEY = 'domestique:boot-retry';
+      var page = document.documentElement;
+      var over = false;
+      function tried() { try { return Number(sessionStorage.getItem(KEY) || 0); } catch (e) { return 1; } }
+      function note(n) { try { if (n) sessionStorage.setItem(KEY, String(n)); else sessionStorage.removeItem(KEY); return true; } catch (e) { return false; } }
+      function say() {
+        var line = document.getElementById('boot-failed');
+        var start = document.getElementById('start');
+        if (!line || !start) return document.addEventListener('DOMContentLoaded', say);
+        line.hidden = false;
+        if (page.dataset.ready) return; // only its looks are missing: Start works
+        page.dataset.bootFailed = 'true'; // what else stands here would do nothing (lift-start.css)
+        start.textContent = 'Load again';
+        start.disabled = false;
+        start.onclick = function () { location.reload(); };
+      }
+      function lost() {
+        if (over || page.dataset.ready) return;
+        over = true;
+        if (tried() < 1 && note(1)) location.reload();
+        else say();
+      }
+      window.addEventListener('error', function (e) {
+        var t = e && e.target;
+        var ours = t && (t.tagName === 'SCRIPT' ? t.src : t.tagName === 'LINK' && t.rel === 'stylesheet' ? t.href : '');
+        if (ours && ours.indexOf(location.origin + '/') === 0) lost();
+      }, true);
+      var long = setTimeout(function () { if (!over && !page.dataset.ready) say(); }, 20000);
+      window.addEventListener('domestique:booted', function () {
+        clearTimeout(long);
+        note(0);
+        delete page.dataset.bootFailed;
+        document.getElementById('start').onclick = null;
+        if (!over) document.getElementById('boot-failed').hidden = true; // it only took long
+      });
+    })();
+  </script>
   <!-- Home free-weight program and coach between sets (explore): the week's
        workouts as picture cards (technique: src/strength/card.js, moves/,
        docs/strength-moves.md), and a coach that talks you through rests.
@@ -89,7 +131,8 @@
         <p id="dropped" class="st-sub"></p>
         <!-- What is left of the last workout, once they said later (visits.js): its pictures again. Start carries on with it, and says so; the plan's next one is #start-day -->
         <button id="left-row" class="st-row-btn st-easy-row" type="button" hidden><b id="left-row-title"></b><span id="left-row-sub"></span></button>
-        <button id="start" class="st-primary st-huge" type="button">Start</button>
+        <p id="boot-failed" class="st-boot" role="alert" hidden>A part of this page didn't load. Check the connection, then load it again. Your workouts are kept.</p>
+        <button id="start" class="st-primary st-huge" type="button" disabled>Getting ready</button><!-- main.js gives it its words and lets it go; until then the guard above has it -->
         <button id="start-day" class="st-ghost" type="button" hidden></button>
         <button id="day-more" class="st-ghost" type="button" aria-expanded="false">Plan and settings</button><!-- only on a laptop or a TV, where the rest waits behind it (strength-start.css) -->
         <!-- The one note a week can carry: the plan changed, or a day was missed (week-plan.js) -->

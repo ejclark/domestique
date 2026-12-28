@@ -19,6 +19,11 @@
 /* Nothing left to do today: Start would begin the next one early, so it steps back */
 .st-lift button.st-primary.st-early { min-height: 56px; font-size: 20px; background: transparent; color: var(--strong); border: 2px solid var(--rule); }
 
+/* Until everything behind it is there Start is a quiet word in its own place (strength.html, the boot guard) */
+.st-lift button#start:disabled { background: transparent; color: var(--muted); border: 2px solid var(--rule); opacity: 1; cursor: default; }
+.st-boot { margin: 10px 0 0; color: var(--strong); font: 600 17px/1.4 var(--font-text); border-left: 3px solid var(--warn); padding-left: 12px; }
+:root[data-boot-failed] :is(#pick > :not(.st-now), .st-now > :not(#boot-failed, #start)) { display: none; }
+
 /* Two ways to look round first */
 .st-looks:has(> [hidden] ~ [hidden]) { display: none; }
 

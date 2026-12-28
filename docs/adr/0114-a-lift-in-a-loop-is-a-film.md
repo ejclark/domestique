@@ -3,8 +3,7 @@
 Status: accepted to build, in draft (Dec 27, 2026)
 
 ## Context
-Eric, Dec 27: the lifts "should be animated into infinite loops, a component type", "a nice contained organism.. that is polished", one full iteration that "starts and stops at
-identical spots", and predictable: who missed something watches a few seconds more. A lift is shown in four ways today: a still, a flat drawing, the live 3D lifter, and clips for him.
+The lifts should go round without an end, as one polished part that can stand anywhere: a whole rep that starts and stops at the same spot, and is predictable, so who missed something watches a few seconds more. A lift is shown in four ways today: a still, a flat drawing, the live 3D lifter, and clips.
 
 ## Decision
 - **One part, `<lift-loop>`** (`src/lift-loop.js`, `lift-loop.css`), wherever a lift is shown. No page builds its own. The rules are at its top; the ones that shape a page: always a square, still
@@ -12,7 +11,7 @@ identical spots", and predictable: who missed something watches a few seconds mo
 - **It plays a film of the live lifter**, drawn beforehand by `tools/lifter3d/loops.mjs`: one rep at a set's own pace. The round begins in the middle of the stop at the far end, so its
   first picture is also the best still, and a player's small wait at the join falls where nothing moves.
 - **The round closes, by measure**: the picture after the last is compared with the first, and a film that doesn't close is refused. The chalk has a mode in which every round is the same.
-- **A loop is there to teach** (Eric, Dec 27, after the first five showed one side each): a compound lift (split squat, row) gets a round from two sides, a whole rep from the front, then one from the side.
+- **A loop is there to teach** (settled Dec 27, after the first five showed one side each): a compound lift (split squat, row) gets a round from two sides, a whole rep from the front, then one from the side.
   The camera goes round only while he stands still, so form is never read off a moving picture. A cut was tried: it lands like a join, and the hip lines don't turn into one before your eyes.
 - **The words stand on the page**, not in the film: sharp at any size, left out where they'd be too small.
 - **The live 3D stays where it earns its load**: a running set, a lesson, turning him by hand.

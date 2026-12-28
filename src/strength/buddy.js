@@ -74,7 +74,7 @@ export const ANSWER_MS = 8000;
 /** The microphone closes and opens again by itself, and what is said in between is lost. A line that begins this soon after it opened may have lost its first word, ms (our own number). */
 const CUT_MS = 1500;
 /**
- * "End workout" with its "end" lost: "workout" and nothing else. Eric's page let it go as somebody else's word while it counted him in to a set.
+ * "End workout" with its "end" lost: "workout" and nothing else. In a real workout it was let go as somebody else's word during the count into a set.
  * Only this one is made whole: it asks before it ends anything, so being wrong costs a "no". @param {string} text @param {number} since ms from the microphone opening to the line
  */
 const wholeEnd = (text, since) => (since >= 0 && since < CUT_MS && /^(the |my |this )?workout$/.test(normal(text)) ? 'end workout' : text);

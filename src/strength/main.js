@@ -1861,4 +1861,6 @@ if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.s
   setTimeout(show, WAIT_MS);
 } else readGoes();
 tookIn.then(() => liftRows && finishLeaving(phone, liftRows, store)).then((late) => { if (late && !run && $('summary').hidden) drawPick(); progress.look(); }); // nothing on the page waits for it but the progress screen, if the address opens it
+$('start').disabled = false; // only now is everything behind it
 document.documentElement.dataset.ready = 'strength';
+globalThis.dispatchEvent?.(new Event('domestique:booted')); // the boot guard in strength.html stands down
