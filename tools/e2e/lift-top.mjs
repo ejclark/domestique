@@ -1,7 +1,7 @@
 /**
  * What shares a place on the lifting screens and must not lie on top of each other, in a real Chrome at a laptop's, a TV's and a sideways phone's size:
- * "Made-up workout" and the strip of sets, "The voice stopped" and "Set done", how to get a lost microphone back and the strip, the words that open the
- * options and the line at the foot of a rest. And the tails of the letters in a rest's last line, which the page's end cut off.
+ * "Made-up workout" and the strip of sets, "The voice stopped" and "Set done", the words that open the options and the line at the
+ * foot of a rest (how to get a lost microphone back, and that strip: lift-mic.mjs). And the tails of the letters in a rest's last line, which the page's end cut off.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "nothing lies over" --shots "{out}"
  */
 import { writeFileSync } from 'node:fs';
@@ -39,13 +39,7 @@ export const liftTopScenario = {
       // put back where they stood on Dec 28, this check has to say so
       const old = await p.evaluate(`(() => { const css = document.createElement('style'); css.textContent = '.st-lift #live#live#live .st-bar > .st-time { max-width: none; margin-right: auto; } #live#live#live > #voice-note { margin: 0; }'; document.head.append(css); const out = [${touch('demo-tag', 'track')}, ${touch('voice-note', 'done')}]; css.remove(); return out; })()`);
       if (!mobile) must(old.every(Boolean), `${size}: the old places lie over each other, and this check says nothing: ${old}`);
-      // the words of a lost microphone, on the real page's own elements: what the state looks like, not how it comes about (lift-mic.mjs does that)
-      await p.evaluate(`(() => { const b = document.getElementById('buddy-bar'); b.hidden = false; b.dataset.state = 'trouble'; b.dataset.tell = ''; for (const e of b.querySelectorAll('.st-note-key, .st-hears')) { e.hidden = false; e.dataset.off = 'true'; } document.getElementById('buddy-state').textContent = 'Mic blocked. Allow it for this page in Chrome.'; document.getElementById('demo-tag').hidden = true; })()`);
-      if (await p.evaluate(touch('buddy-state', 'track'))) say('"Mic blocked" lies over the strip of sets');
-      if (await p.evaluate(touch('buddy-state', 'left'))) say('"Mic blocked" lies over the time');
-      if (size === 'laptop') must(await p.evaluate(`(() => { const t = document.getElementById('track'); t.style.visibility = 'visible'; const n = ${touch('buddy-state', 'track')}; t.style.visibility = ''; return n; })()`), '"Mic blocked" over the strip, and this check says nothing');
-      await shot('set-mic-blocked');
-      await p.evaluate(`(() => { const b = document.getElementById('buddy-bar'); b.hidden = true; delete b.dataset.state; document.getElementById('demo-tag').hidden = false; document.getElementById('voice-note').hidden = true; document.getElementById('done').click(); })()`);
+      await p.evaluate(`(() => { document.getElementById('voice-note').hidden = true; document.getElementById('done').click(); })()`);
       await p.waitFor(`document.getElementById('live').dataset.screen === 'rest'`, 'its first rest');
       await tag('in a rest');
       // two lines at the foot (a sideways phone gives them one): is the lower one's ink inside the page?
