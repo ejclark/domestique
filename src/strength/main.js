@@ -187,10 +187,11 @@ function stillLeft(now, rows) {
   const open = openNow(now, rows);
   return open?.left.length ? open : null;
 }
+/** Minutes for what is left, at their own pace. */
+const leftMinutes = (open) => Math.max(1, Math.round(planSec(stepsFor(restOf(open), store.kit), ownPace(store.sessions)) / 60));
 function drawLeftOver() {
   const now = Date.now(), open = loadOpen(phone) || run ? null : stillLeft(now), up = Boolean(open && $('pick').dataset.more !== 'true' && !later);
-  const steps = open && stepsFor(restOf(open), store.kit);
-  drawLeft(open, up, open && leftWords(open, { now, minutes: Math.max(1, Math.round(planSec(steps, ownPace(store.sessions)) / 60)) }), store.kit);
+  drawLeft(open, up, open && leftWords(open, { now, minutes: leftMinutes(open) }), store.kit);
   if (up) $('pick').dataset.open = 'true';
   drawStart(startsLeft(open) ? open : null);
   return open;
@@ -253,13 +254,14 @@ function drawPick() {
   drawOpen();
   const open = drawLeftOver();
   const { rest } = vm.today;
+  const on = startsLeft(open) ? restOf(open) : null; // the heading, the time and the lifts are of the workout Start goes on with
   const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
-  dotted($('today-title'), half ? rest.title.replace(rest.word, open.name) : rest?.title ?? vm.today.header);
+  dotted($('today-title'), half ? rest.title.replace(rest.word, open.name) : on?.name ?? rest?.title ?? vm.today.header);
   $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
   $('today-did').textContent = rest?.did ?? vm.today.part;
   $('today-next').textContent = rest?.next ?? '';
-  $('today-meta').textContent = vm.today.meta;
-  $('today-gear').textContent = vm.today.gear;
+  $('today-meta').textContent = on ? `${on.items.length} lift${on.items.length === 1 ? '' : 's'} left, about ${leftMinutes(open)} min` : vm.today.meta;
+  $('today-gear').textContent = on ? '' : vm.today.gear;
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
@@ -270,7 +272,7 @@ function drawPick() {
   $('bonus-row').hidden = !vm.bonus.offer || Boolean(open); // what is left goes before anything extra
   $('bonus-title').textContent = `${vm.bonus.title} ›`;
   $('bonus-sub').textContent = vm.bonus.sub;
-  drawDay();
+  drawDay(on ?? vm.workout);
   drawStrip(vm.strip);
   drawNote();
   asker.prepare(vm.workout.items.map((it) => it.ex));
@@ -285,7 +287,7 @@ function drawPick() {
   $('show-row-sub').textContent = vm.showSub;
   $('show').hidden = vm.fresh; // the same button, up by Start
   $('show').textContent = vm.show;
-  $('plan-how').replaceChildren(el('b', { textContent: vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
+  $('plan-how').replaceChildren(el('b', { textContent: on ? `${vm.workout.name}: ${vm.today.how}` : vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
     ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aimOf(l.id) })))));
@@ -308,11 +310,11 @@ function drawPick() {
   drawKit();
 }
 
-/** What today works, on one screen (day-map.js). */
-function drawDay() {
-  $('day-body').innerHTML = dayBodyHtml(vm.workout);
-  $('today-title').dataset.long = String(vm.workout.name.length > 10);
-  const rows = liftRowsOf(vm.workout);
+/** What today works, on one screen (day-map.js). @param {object} workout the plan's own, or what is left of the last one */
+function drawDay(workout) {
+  $('day-body').innerHTML = dayBodyHtml(workout);
+  $('today-title').dataset.long = String(workout.name.length > 10);
+  const rows = liftRowsOf(workout);
   $('day-lifts').replaceChildren(...rows.map((l) => {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
