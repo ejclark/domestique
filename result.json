@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "db-squat,rdl,db-bench,leg-curl,ez-curl,close-press,lateral-raise,db-hip-thrust,ohp,floor-press",
+  "--places",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 50
+}
