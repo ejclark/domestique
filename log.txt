@@ -1,0 +1,4 @@
+FAIL  nothing lies over anything else at the edges of a set and a rest  29889 ms  laptop: the last line of a rest ends 14.8 px under the page; TV: the last line of a rest ends 19.4 px under the page; phone on its side: the last line of a rest ends 82.5 px under the page; 1 did not load, first 404 http://127.0.0.1:41247/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":40773,"results":[{"name":"nothing lies over anything else at the edges of a set and a rest","device":"pixel6","ok":false,"ms":29889,"why":"laptop: the last line of a rest ends 14.8 px under the page; TV: the last line of a rest ends 19.4 px under the page; phone on its side: the last line of a rest ends 82.5 px under the page; 1 did not load, first 404 http://127.0.0.1:41247/favicon.ico","errors":[]}]}
+(node:2697) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
