@@ -51,4 +51,4 @@ NEW  lifting, set done
      answers (high): nothing on screen shows that it was heard or tapped, whole screen
 ok   today
 ok   dinner
-37 screens in 20 s
+37 screens in 15 s
