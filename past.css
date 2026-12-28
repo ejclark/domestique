@@ -38,9 +38,9 @@ body.st-lift:has(#past-panel:not([hidden])) > :is(p[data-build], p[data-home]) {
 .st-papers-send label { display: flex; gap: 10px; align-items: start; min-height: 44px; padding: 6px 0; }
 .st-papers-send input[type="checkbox"] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--mark-cyan); }
 /* "Save pain notes?" (pain-ui.js): one question, two answers side by side */
-.st-lift .st-pain:not([hidden]) { display: grid; align-content: center; min-height: 60vh; max-width: 560px; margin-inline: auto; }
+.st-lift .st-pain { padding-top: 9vh; max-width: 560px; margin-inline: auto; }
 .st-lift .st-pain h1:focus { outline: none; } /* read out first, not a thing to press */
 .st-lift .st-pain h1 { margin: 24px 0 10px; font-size: 26px; }
 .st-pain p { font: 500 17px/1.45 var(--font-text); }
-.st-lift #pain-wipe { margin-left: 44px; white-space: nowrap; padding-inline: 14px; }
+.st-lift #pain-wipe { margin: 0 0 8px 38px; max-width: calc(100% - 38px); padding-inline: 12px; font-size: 15px; }
 .st-lift .st-pain .st-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
