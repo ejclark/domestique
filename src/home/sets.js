@@ -7,7 +7,6 @@ import { K, changeTime } from '../saved.js';
 import { DEFAULT_ANCHORS } from '../coach-ui.js';
 import { DEFAULT_KIT } from '../strength/library.js';
 import { DEFAULT_DAYS, SPLITS } from '../strength/program.js';
-import { newer } from './said.js';
 import { StrengthStore } from '../strength/store.js';
 import { FITS, PLAN, fit, fitKnows, named } from './sets-fit.js';
 import { look, pack, unpack, SignedOut } from './sync.js';
@@ -101,8 +100,7 @@ export const GROUPS = {
     same: (a, b) => alike(planSeen(a), planSeen(b)), // only its dates differ: the ones online count, so every device is in the same week
     write: (s, v) => editLifting(s, (d) => {
       if (v.days !== d.days) d.pick = null;
-      const pain = newer(d.pain, v.pain); // an answer of theirs is never undone by an older one
-      Object.assign(d, { ease: null, effort: null, was: null }, FITS.program(v), pain && { pain });
+      Object.assign(d, { ease: null, effort: null, was: null }, FITS.program(v));
     }),
   },
 };

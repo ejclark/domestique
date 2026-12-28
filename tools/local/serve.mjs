@@ -33,14 +33,7 @@ const MAX_BODY = 2_000_000; // a page's lifts, all of them
 /** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0104). Google knows no other address of ours. */
 export const DOOR = 'https://ejclark.github.io/domestique/devices.html#laptop';
 /** What goes on to the home online, by method: the list, one lift, and signing out here. Never a ride, a new sign-in, feedback or the account. */
-const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40}|note\/[\w-]{22})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, POST: /^\/note$/, DELETE: /^\/signin$/ };
-/** Of the feedback door only what a lift needs: an idea from one, and letting go of its words. A ride's feedback goes the public site's way. */
-const ofALift = (bytes) => {
-  try {
-    const { op, id, workout, lines } = JSON.parse(bytes.toString('utf8'));
-    return op === 'add' ? lines === undefined && /^lift-\d{1,15}-m\d{1,4}$/.test(id) : op === 'forget' && /^\d{1,15}$/.test(workout);
-  } catch { return false; }
-};
+const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/ };
 const HOLD_MS = 25_000;
 
 /** What the page may load: the app's own files and nothing hidden. @returns {string|null} the path from the root */
@@ -76,11 +69,9 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  *
  *   behind: an update changed this program since it was started, and the page says so (page.js)
  *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
- *   plain: an idea as one clean line for the public list (src/strength/idea.js), or null
- *   sort: which lines of a transcript stay on the device (src/strength/sort-talk.js), or null
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
-export function createLocal({ root = ROOT, port = PORT, ask, plain = null, sort = null, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
+export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
   const waiting = new Set();
@@ -111,12 +102,6 @@ export function createLocal({ root = ROOT, port = PORT, ask, plain = null, sort 
       say(words ? `Coach answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Coach had no answer: ${TROUBLE[error] ?? error}${detail ? `\n  Claude Code said: ${detail}` : ''}`);
       return json(res, 200, words ? { text: words, parts } : { error, parts });
     }
-    if (path === '/local/plain' || path === '/local/sort') {
-      const think = path === '/local/plain' ? plain : sort;
-      if (!think || !text(j?.said, 8000)) return json(res, 400, { error: 'request' });
-      const { text: words, error } = await think(j.said);
-      return json(res, 200, words ? { text: words } : { error });
-    }
     if (path === '/local/keep') return json(res, 200, practice ? { kept: [], open: false } : await keeper.save(j));
     if (path === '/local/changes') {
       const since = Number(j?.version) || version;
@@ -141,11 +126,10 @@ export function createLocal({ root = ROOT, port = PORT, ask, plain = null, sort 
       if ((n += c.length) <= MAX_BODY) sent.push(c); // read to its end either way, so that the answer arrives
     }
     if (n > MAX_BODY) return json(res, 413, { error: 'too big' });
-    if (req.method === 'POST' && !ofALift(Buffer.concat(sent))) return json(res, 404, { error: 'request' });
     const headers = Object.fromEntries(['x-changed', 'x-gone'].filter((k) => req.headers[k]).map((k) => [k, req.headers[k]]));
     let back, bytes;
     try {
-      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(['PUT', 'POST'].includes(req.method) && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
+      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(req.method === 'PUT' && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
       bytes = Buffer.from(await back.arrayBuffer());
     } catch {
       return json(res, 502, { error: 'no answer' }); // no internet: the lift stays here, and the page tries again
@@ -168,7 +152,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, plain = null, sort 
     if (!data) { res.writeHead(404, { 'content-type': TYPES['.txt'] }); return res.end('Not here'); }
     loaded.add(path);
     // every page, for all of them share one saved sign-in: Google signs people in on the public site only, so here there is no home or one by way of this server
-    const where = path.endsWith('.html') ? `<script>globalThis.domestiqueHome = ${JSON.stringify(online ? { home: `http://localhost:${port}/local/home`, door: online.door, ideas: true, kinds: ['lift'], place: 'laptop' } : { home: null })};</script>` : '';
+    const where = path.endsWith('.html') ? `<script>globalThis.domestiqueHome = ${JSON.stringify(online ? { home: `http://localhost:${port}/local/home`, door: online.door, kinds: ['lift'], place: 'laptop' } : { home: null })};</script>` : '';
     if (where && path !== 'strength.html') data = data.toString('utf8').replace('</head>', () => `${where}</head>`);
     if (path === 'strength.html') {
       // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
@@ -278,15 +262,11 @@ async function main(argv) {
   const { MODEL } = await import('../../src/talk-claude.js');
   let mind = await import(words);
   let claude = null;
-  const { PLAIN } = await import('../../src/strength/idea.js');
-  const { SORT } = await import('../../src/strength/sort-talk.js');
-  const editor = has('--no-claude') ? null : createClaude({ system: PLAIN.system, schema: PLAIN.schema, model: MODEL, keep: 'none' }); // seldom asked, so nothing waits for it
-  const sorter = has('--no-claude') ? null : createClaude({ system: SORT.system, schema: SORT.schema, model: MODEL, keep: 'none', answerMs: 55_000 });
   const begin = () => { claude?.close(); claude = createClaude({ system: mind.SYSTEM, schema: mind.SCHEMA, model: MODEL }); };
   if (!has('--no-claude')) begin();
   const dir = join(homedir(), 'Domestique lifts');
   let seen = 0;
-  const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), plain: editor && ((said) => editor.ask(`They said: ${said}`)), sort: sorter && ((lines) => sorter.ask(lines)), keeper: createKeeper(dir), home: port === PORT ? { url: WHERE.home, door: DOOR } : null, say: (s) => console.log(s) });
+  const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), keeper: createKeeper(dir), home: port === PORT ? { url: WHERE.home, door: DOOR } : null, say: (s) => console.log(s) });
   local.server.on('request', () => { seen = Date.now(); });
   try { await local.listen(); } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;

@@ -118,13 +118,11 @@ function plain(mobile) {
 }
 
 /** The page open at a moment, with what was saved before. */
-export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark', signedIn = false }) {
+export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark' }) {
   const p = await cdp.page(device);
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   const seed = Object.entries({ ...saved, ...(saved.body && { 'domestique:strength:body': saved.body }) }).filter(([k]) => k !== 'body').map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('');
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${now}'); ${seed} }${worldSource()};${deaf ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition;' : ''}` });
-  // a home that answers nobody: the page is signed in, and nothing leaves this machine
-  if (signedIn) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(globalThis, 'domestiqueHome', { get: () => ({ home: 'https://home.invalid', google: 'made-up', notes: true }), set() {} })` });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${looker})()` });
   await p.go(`${base}${path}`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 90000);
@@ -635,29 +633,6 @@ export const WALKS = [
     await h.tap('sure-stay');
     await h.tap('open-go'); await h.run(3);
     await snap('resumed', 'You pressed Carry on.');
-  } },
-  { name: 'pain-notes', voice: true, signedIn: true, now: FIRST, path: 'strength.html?day=easy', saved: { 'domestique:home-sign-in': { token: 'a'.repeat(64), person: 1, who: 'x', email: 'rider@example.com' } }, async go(h, snap, p) {
-    await h.tap('start'); await h.run(3);
-    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
-    await h.run(14); await h.say('start light');
-    await h.toLift(/./);
-    await h.run(14); await h.say('done'); await h.run(8);
-    await h.say('my elbow hurts'); await h.run(6);
-    await h.say('no'); await h.run(6);
-    await h.tap('finish'); await h.tap('sure-go'); await h.run(6);
-    await h.until(shown('summary'), 30);
-    await h.press('.st-hard-row button:nth-of-type(7)');
-    await h.run(1);
-    await snap('pain-finish', 'You stopped after your elbow hurt, and said how hard it was.');
-    await h.tap('again');
-    await snap('pain-question', 'You pressed Done after a workout in which your elbow hurt.');
-    await h.tap('pain-yes');
-    await h.tap('settings-row'); await h.run(1);
-    await snap('pain-switch-on', 'You said yes, and look for where to change it.', { at: '#pain-line' });
-    // Claude read it and it was copied: made here, since nobody answers
-    await p.evaluate(`import('./src/saved.js').then(async ({ records }) => { const all = records('lift'); for (const { id } of (await all.readable()).rows) { const { before, ...row } = await all.get(id); await all.put({ ...row, said: { ...row.said, pain: 5, sorted: 1, lines: row.said.lines.map((l) => [...l.slice(0, 5), l[5] ?? null, 2]) } }); } })`);
-    await h.tap('pain'); await new Promise((ok) => setTimeout(ok, 500));
-    await snap('pain-switch-off', 'You changed your mind and switched it off.', { at: '#pain-line' });
   } },
 ];
 

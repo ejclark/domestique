@@ -45,7 +45,7 @@ const when = (ms) => (ms < 0 ? '' : clock(Math.round(ms / 1000)));
 function shown([ms, who, what, , , act], whole) {
   const at = when(ms);
   if (who === 'coach') return { at, who: 'Coach', text: what, tone: 'coach' };
-  if (who === 'me' && (whole || what)) return { at, who: 'You', text: what, tone: 'me' };
+  if (who === 'me' && whole) return { at, who: 'You', text: what, tone: 'me' };
   if (who === 'me') return ASKED[act] ? { at, who: '', text: ASKED[act], tone: 'act' } : null;
   return who === 'held' ? { at, who: '', text: HELD, tone: 'held' } : null;
 }
@@ -65,7 +65,7 @@ function talk(said) {
     if (groups.at(-1)?.head !== head) groups.push({ head, items: [] });
     groups.at(-1).items.push(item);
   };
-  const mark = (x) => put(x.lift, x.set, x.at, (open = { at: when(x.at), who: '', text: KIND[x.kind] ?? KIND.idea, tone: 'mark', id: x.id, issue: x.issue ?? null, ref: x.ref ?? null, words: [] }));
+  const mark = (x) => put(x.lift, x.set, x.at, (open = { at: when(x.at), who: '', text: KIND[x.kind] ?? KIND.idea, tone: 'mark', issue: x.issue ?? null, words: [] }));
   for (const l of said.lines ?? []) {
     const [ms, who, what, lift, set, act] = l;
     while (m < marks.length && marks[m].at <= ms) mark(marks[m++]);
@@ -77,13 +77,6 @@ function talk(said) {
   while (m < marks.length) mark(marks[m++]);
   return groups;
 }
-
-const wordsLine = ({ whole, words, sorted, pain }) => (whole && words
-  ? `Every word. ${sorted ? `Copied while you are signed in${pain > 0 ? ', pain notes too' : ', but for what Claude found about pain, health or energy'}.` : 'None is copied until Claude has read them.'}`
-  : whole ? 'Every word, on this device only.'
-    : words && pain > 0 ? 'What was said, pain notes too. What Claude hasn’t read stays on the device you lifted with.'
-    : words ? 'What was said, but for what stays on the device you lifted with: anything about pain, health or energy, and what Claude hasn’t read.'
-      : 'The words are on the device you lifted with. Here is when, and what you asked for.');
 
 /** @param {object} row a saved lift */
 export function pastView(row) {
@@ -97,7 +90,7 @@ export function pastView(row) {
     id: row.id, title: row.name ?? 'Workout', day: dayLabel(row.at, undefined, { weekday: true }),
     sub: [row.setsDone ? `${row.setsPlanned && row.setsPlanned !== row.setsDone ? `${row.setsDone} of ${row.setsPlanned}` : row.setsDone} sets` : '', row.minutes ? `${row.minutes} min` : ''].filter(Boolean).join(', '),
     did: doneLines(row), up: upLines(row), ideas: [...of('idea', (n) => count(n, 'idea')), ...of('problem', (n) => count(n, 'problem')), ...of('liked', (n) => `${n} liked`)].join(', '),
-    said: said?.off ? 'You deleted what was said.' : !lines.length && !ideas ? 'Nothing was kept of what was said.' : wordsLine(said),
+    said: said?.off ? 'You deleted what was said.' : !lines.length && !ideas ? 'Nothing was kept of what was said.' : said.whole ? 'Every word, on this device only.' : 'The words are on the device you lifted with. Here is when, and what you asked for.',
     talk: said && !said.off ? talk(said) : [], canDelete: Boolean(said && !said.off && (lines.length || ideas)),
   };
 }

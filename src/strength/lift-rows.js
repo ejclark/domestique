@@ -5,7 +5,6 @@
  */
 import { changedAt, changeTime } from '../saved.js';
 import { isOf, toFile } from './said.js';
-import { sortTalk } from './sort-talk.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const adds = (more, row) => Object.keys(more).some((k) => k !== 'changed' && !same(more[k], row[k]));
@@ -82,49 +81,6 @@ export const fileSaid = (rows, log) => inTurn(async () => {
   } catch { /* full or blocked: the coach's log still has it, and the next open tries again */ }
   return n;
 });
-
-/** What became of one mark: the issue it is now, and the reference its words are kept under. */
-export const markFiled = (rows, id, mark, { issue, ref }) => inTurn(async () => {
-  const row = await rows.get(id);
-  if (!row?.said?.marks) return;
-  await rows.put({ ...row, said: { ...row.said, marks: row.said.marks.map((m) => (m.id === mark ? { ...m, issue, ref } : m)) } });
-});
-
-/**
- * Which lines of each new transcript may be copied is settled once, after the workout (sort-talk.js). Until then, and without anybody to ask, none may.
- * @param {(text: string) => Promise<{text?: string}>} think @returns {Promise<number>} how many were settled
- */
-export async function sortSaid(rows, think) {
-  let n = 0;
-  try {
-    const waits = ((await rows?.readable())?.rows ?? []).filter((r) => r.said?.whole && r.said.words && !r.said.sorted && !r.discarded);
-    for (const { id, said } of waits) {
-      const done = await sortTalk(said, think); // asked outside the line: a lift finished meanwhile doesn't wait for it
-      if (!done) break;
-      n += await inTurn(async () => {
-        const row = await rows.get(id);
-        if (!row?.said?.whole || row.discarded || !same(row.said.lines, said.lines)) return 0; // deleted, or longer by now: the next look
-        await rows.put({ ...row, said: { ...row.said, lines: done.lines, sorted: 1 } });
-        return 1;
-      });
-    }
-  } catch { /* full or blocked: nothing is copied that nobody looked at */ }
-  return n;
-}
-
-/** "Save pain notes" switched off, and the stored ones taken out: every copy lets go of them; the words stay where they were said. @returns {Promise<number>} */
-export const dropPain = (rows, now = Date.now()) => inTurn(async () => {
-  let n = 0;
-  for (const { id, said } of (await rows.readable()).rows) {
-    if (!(said?.pain > 0)) continue;
-    const { before, ...row } = await rows.get(id);
-    await rows.put({ ...row, said: { ...row.said, ...(!row.said.whole && { lines: row.said.lines.filter((l) => l[6] !== 2) }), pain: -now } });
-    n += 1;
-  }
-  return n;
-});
-/** Are any stored? */
-export const painStored = async (rows) => ((await rows?.readable().catch(() => null))?.rows ?? []).some((r) => r.said?.pain > 0 && r.said.lines.some((l) => l[6] === 2));
 
 /** The words of one workout, deleted: the row says so, and that travels, so no other device brings them back. */
 export const dropSaid = (rows, id, now = Date.now()) => inTurn(async () => {

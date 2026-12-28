@@ -2,7 +2,6 @@
  * Where the home online is (ADR 0067), or null while there is none: then no page mentions it, nothing is loaded and nothing
  * leaves the phone. Both are public by nature: every visitor's browser is told the address and the Google client ID.
  * notes: the server has its key for the feedback list, so a ride's feedback can go through it (send-note.js).
- * ideas: an idea from a workout can, from the laptop's own server, which lets no other feedback through.
  * laptop: where the lifting app runs on the owner's own machine, the one address the window devices.html#laptop hands a sign-in to (laptop.js).
  * A test puts its own in place before the page's scripts run, and so does the laptop's own server (tools/local/serve.mjs): its home goes through
  * that server, `door` is the public window to sign in by, `kinds` what is copied there and `place` what the device is called.

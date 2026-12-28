@@ -109,13 +109,6 @@ export class BuddyLog {
     this.open = this.next = null;
   }
 
-  /** Their answer about pain notes counts for this workout too (pain-notes.js). @param {number} pain */
-  chose(pain) {
-    const w = this.open ?? this.workouts.at(-1);
-    if (w) Object.assign(w, { pain });
-    this.save();
-  }
-
   /** Which saved workout this log is of: its first set's time. */
   isOf(row) {
     const w = this.open ?? this.workouts.at(-1);

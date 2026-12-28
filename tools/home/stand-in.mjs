@@ -43,15 +43,12 @@ export function madeUpGoogle() {
 
 /** A made-up GitHub: keeps what it is asked, numbers issues from 41, and answers `status` when told to. */
 export function madeUpGitHub() {
-  const g = { calls: [], status: 201, down: false, slow: 0, cut: false, issues: [] };
+  const g = { calls: [], status: 201, down: false, slow: 0 };
   let n = 40;
   g.fetch = async (url, o) => {
     await new Promise((r) => setTimeout(r, g.slow));
     if (g.down) throw new TypeError('Failed to fetch');
-    if (o.method === 'GET') return Response.json(/direction=asc/.test(url) ? [...g.issues].reverse() : g.issues, { status: g.status < 300 ? 200 : g.status });
     g.calls.push({ url, method: o.method, headers: o.headers, body: JSON.parse(o.body) });
-    if (o.method === 'POST' && g.status < 300) g.issues.unshift({ number: n + 1, body: JSON.parse(o.body).body });
-    if (g.cut) { n += 1; throw new TypeError('the answer was lost'); }
     return Response.json(g.status < 300 ? { number: o.method === 'POST' ? (n += 1) : n } : { message: 'no' }, { status: g.status });
   };
   return g;

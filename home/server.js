@@ -9,10 +9,9 @@
  *   GET    /row/ride/<id>     one row; PUT keeps it (x-changed, x-gone: when)
  *   PUT    /row/set/kit?was=9 numbers and lifting setup: kept only if version 9 is still the one here (0: none is)
  *   POST   /note              ride feedback, filed as a public issue (notes.js)
- *   GET    /note/<ref>        the words behind an idea of theirs, as they came
  *   DELETE /me                everything of this person's, now
  */
-import { forgetDiscarded, readContext, takeNote } from './notes.js';
+import { takeNote } from './notes.js';
 
 const KINDS = ['ride', 'lift', 'set'];
 /** The numbers and lifting setup (ADR 0108): five rows a person, each small, each replaced only by a device that names the version it saw. */
@@ -85,11 +84,10 @@ async function keepRow(req, env, me, kind, id) {
   if (body.byteLength > MAX) return say({ error: 'too big' }, 413);
   if (!body.byteLength) return say({ error: 'empty' }, 400);
   const kept = gone ? null : body; // discarded: nothing it held stays here, whatever an older page sends along
-  const keeping = env.DB.prepare(`INSERT INTO rows (person, kind, id, changed, seq, gone, body)
+  const { meta } = await env.DB.prepare(`INSERT INTO rows (person, kind, id, changed, seq, gone, body)
     SELECT ?1, ?2, ?3, ?4, (SELECT coalesce(max(seq), 0) + 1 FROM rows WHERE person = ?1), ?5, ?6 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?1)
     ON CONFLICT (person, kind, id) DO UPDATE SET changed = excluded.changed, seq = excluded.seq, gone = excluded.gone, body = excluded.body
-    WHERE excluded.changed > rows.changed`).bind(me, kind, id, changed, gone, kept);
-  const [{ meta }] = await env.DB.batch(gone && kind === 'lift' ? [keeping, forgetDiscarded(id, me, env)] : [keeping]); // both or neither: a second try finds the row there and would not ask again
+    WHERE excluded.changed > rows.changed`).bind(me, kind, id, changed, gone, kept).run();
   return say({ kept: meta.changes > 0 });
 }
 
@@ -126,7 +124,7 @@ async function answer(req, env, now) {
     return say({ out: true });
   }
   if (what === 'me' && req.method === 'DELETE') {
-    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM forgotten WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
+    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
     return say({ gone: true });
   }
   if (what === 'note' && req.method === 'POST') {
@@ -136,10 +134,6 @@ async function answer(req, env, now) {
       console.error('note', err?.message); // GitHub's answer only: never the words or the key
       return { ok: false, why: 'later' };
     }));
-  }
-  if (what === 'note' && req.method === 'GET') {
-    const words = /^[\w-]{22}$/.test(kind ?? '') && !id ? await readContext(kind, me, env) : null;
-    return words ? new Response(words, { headers: { 'content-type': 'application/octet-stream' } }) : say({ error: 'none' }, 404);
   }
   if (what === 'since' && req.method === 'GET') {
     await env.DB.prepare('UPDATE rows SET body = NULL WHERE person = ?1 AND gone < ?2 AND body IS NOT NULL').bind(me, now - WEEK).run();

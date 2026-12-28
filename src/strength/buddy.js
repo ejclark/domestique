@@ -42,7 +42,6 @@ import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
 import { OWN } from './buddy-log.js';
-import { ASK_LINE as PAIN_LINE, PAIN, yesOrNo } from './pain-notes.js';
 import { ASK_LINE, hardIn } from './finish/hard.js';
 import { WORDS, notCountedIn } from './not-counted.js';
 
@@ -111,14 +110,12 @@ export class Buddy {
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', technique = null, turned = () => false, check = null, before = () => [] }) {
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', technique = null, turned = () => false, check = null }) {
     Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, leave, counting, guide, lastTime, handsUp, tellHurt, technique, turned, check });
     this.hurtLine = ''; // said once, in front of the first lift
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
     this.hurt = hurt;
-    this.before = before; // pain notes they chose to save from earlier workouts (pain-notes.js)
-    this.painAsk = null; // "Save pain notes?" after the workout: { answer(yes) }
     this.hearing = null; // { text, at }: words of an answer to a question before the first set, as they come in; for the screen alone
     this.others = []; // other talk heard lately: when, and how many words
     this.wonder = null; // { cmd, text, until }: was that for me?
@@ -957,7 +954,7 @@ export class Buddy {
     this.spend.calls += 1;
     const row = this.lastWork();
     const aside = this.aside.filter((x) => !isPrivate(x));
-    const now = situation({ name: this.name, view: this.session.view(this.now()), log: this.session.log, kit: this.kit, weight: weightLine(this.session, row, this.kit, this.raised), state: this.stateLine(), aside, notes, before: this.before() });
+    const now = situation({ name: this.name, view: this.session.view(this.now()), log: this.session.log, kit: this.kit, weight: weightLine(this.session, row, this.kit, this.raised), state: this.stateLine(), aside, notes });
     this.log.add('ask', { text: said, notes: notes.join('; ') });
     const from = this.now();
     const lifting = this.session.phase === 'set';
@@ -1243,16 +1240,14 @@ export class Buddy {
    * The summary is on screen. How hard it was is asked first and the goodbye is the last thing they hear: a question after it takes it back (Dec 26).
    * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
    * @param {(() => string)|null} [bye] the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
-   * @param {{open: () => boolean, answer: (yes: boolean) => void}|null} [pain] "Save pain notes with your workouts?" (pain-notes.js), asked after how hard it was; null: not today
    */
-  finished(line, how = null, bye = null, pain = null) {
+  finished(line, how = null, bye = null) {
     this.how = how;
-    this.painAsk = pain;
     this.bye = how && this.canHear ? bye : null;
     const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
     this.lastKept = '';
-    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : this.painNext() || W.WRAP_LINE}`.trim() : all), ok: () => true });
+    this.queue.push({ kind: 'reply', line: () => (this.canHear ? `${all} ${how ? ASK_LINE : W.WRAP_LINE}`.trim() : all), ok: () => true });
   }
 
   /** The goodbye, once; after that only its first words. */
@@ -1262,22 +1257,7 @@ export class Buddy {
     return bye?.() || W.GOOD_WORK;
   }
 
-  /** What is asked once how hard it was is out of the way. */
-  painNext() {
-    if (!this.painAsk?.open()) return '';
-    this.painAsk.asked = true;
-    this.paused = null; // "is it sharp?" from the workout is over: a yes now is to this
-    return PAIN_LINE;
-  }
-
-  /** The question is on the screen now: out loud too, once. */
-  get painOpen() { return Boolean(this.painAsk?.asked && this.painAsk.open()); }
-
-  askPain() {
-    if (this.mode === 'wrap' && this.painAsk?.open() && !this.painAsk.asked) this.reply(this.painNext());
-  }
-
-  /** After the workout: how hard it was, whether pain notes are saved, then "nope" ends it. @returns {boolean} handled */
+  /** After the workout: how hard it was, then "nope" ends it. @returns {boolean} handled */
   wrapAnswer(text) {
     const not = this.how?.not ? notCountedIn(text) : null;
     if (not !== null) { // nobody asks for it
@@ -1292,13 +1272,7 @@ export class Buddy {
     const hard = this.how && hardIn(text);
     if (hard) {
       const { kept } = this.how.rate(hard);
-      this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${this.painNext() || this.goodbye()}`); // the screen goes on to ask what to change, and it is still heard
-      return true;
-    }
-    const yes = this.painOpen ? yesOrNo(text) : null;
-    if (yes !== null) {
-      this.painAsk.answer(yes);
-      this.reply(`${yes ? PAIN.saved : PAIN.here} ${PAIN.later} ${this.bye ? this.goodbye() : W.WRAP_LINE}`);
+      this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${this.goodbye()}`); // the screen goes on to ask what to change, and it is still heard
       return true;
     }
     const n = normal(text);
@@ -1359,7 +1333,7 @@ export class Buddy {
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),
       waiting: Boolean(this.rest?.waiting) && this.session.phase === 'rest',
       paused: this.paused?.why ?? null,
-      wrap: this.mode === 'wrap', pain: this.painOpen,
+      wrap: this.mode === 'wrap',
       rating: this.mode === 'wrap' && Boolean(this.how) && !this.how.rated?.(), // it has just asked how hard: the screen asks that too, and what to change only after
     };
   }

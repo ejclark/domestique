@@ -270,8 +270,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       if (!row) continue;
       const changed = changedAt(row);
       here.set(name, { kind, id, changed, ...(row.discarded && { discarded: row.discarded }) });
-      const filed = row.said?.marks?.some?.((m) => m?.ref); // the words behind an idea of it are online, and go when the home hears
-      if (there >= changed || (row.discarded && !there && !filed)) continue; // thrown away, and no copy online: it never leaves
+      if (there >= changed || (row.discarded && !there)) continue; // thrown away, and no copy online: it never leaves
       const no = mark.refused?.[name];
       if (no?.changed === changed && Math.abs(now() - no.at) < AGAIN) {
         left.push(no.status);
@@ -284,11 +283,6 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
         continue;
       }
       try {
-        if (row.said?.off && mark.forgot?.[name] !== row.said.off) { // its words were deleted: what was kept behind its ideas goes too (ADR 0110)
-          await ask('/note', { method: 'POST', body: JSON.stringify({ op: 'forget', workout: String(row.id) }) }).then((r) => r.json(), (err) => { if (err.status !== 404) throw err; return { ok: true }; }) // 404: a laptop server from before this, which has filed none
-            .then((r) => { if (!r.ok) throw Object.assign(new Error('the words are still there'), { status: 503 }); });
-          mark.forgot = { ...mark.forgot, [name]: row.said.off };
-        }
         await ask(`/row/${kind}/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...(row.discarded && { 'x-gone': String(row.discarded) }) }, body });
         n.sent += 1;
         went.set(name, changed);

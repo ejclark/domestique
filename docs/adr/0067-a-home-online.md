@@ -16,7 +16,7 @@ GitHub, places near a visitor and posting to Strava each need somewhere online a
 - **`home/server.js`**, one file on Cloudflare Workers with one D1 database: rows by person, kind and id, squeezed on the phone and never
   opened there. Each person's changes carry a running number, so a device asks "what is new since 41?" and no clock decides what is news.
   Of two copies the newer `changed` wins, as ADR 0065 says.
-- **What goes is a list, field by field** (`TRAVELS` in `src/home/sync.js`). What was said to the coach isn't on it, nor any key (since ADR 0109 a lift says when each set began and which of ten short asks were made; its words only as ADR 0111 says).
+- **What goes is a list, field by field** (`TRAVELS` in `src/home/sync.js`). What was said to the coach isn't on it, nor any key (since ADR 0109 a lift says when each set began and which of ten short asks were made, never the words).
   Since Dec 26 `HUSH` beside it also takes out what only pain or feeling unwell leaves: why a set was cut short (it then looks like any set with fewer reps, with the same fields), that a lift
   was held light for it, the question on a ride, and the words the voice said. Copies sent before that are replaced once; reps, weights, dates and readings in them stay as they were.
   Known: on a sore day lighter weights go up as ordinary lift data. No field or label says why, but beside the numbers for next time, which stay as they were, somebody could guess.

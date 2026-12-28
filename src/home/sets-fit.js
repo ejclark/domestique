@@ -34,8 +34,6 @@ const EASED = { from: num, to: num, at: when, prevAt: when, day: when, skip: wor
 const LIFT = { weight: num, reps: num, tempo: yes, guess: yes, last: word, high: num, addSets: num, to: word };
 export const PLAN = { days: num, phase: oneOf('build', 'lean'), short: yes, superset: yes, ease: yes, effort: (v) => nums(v) && v.length === 2 };
 const DATES = { startAt: num, planAt: num, was: num };
-/** "Save pain notes?" (strength/pain-notes.js): a time, below 0 for no. */
-const CHOSEN = { pain: (v) => Number.isFinite(v) && Math.abs(v) < 1e14 };
 const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, anchor: yes };
 
 /** @type {Record<string, (v: object, sure?: boolean) => object>} */
@@ -48,7 +46,7 @@ export const FITS = {
     usual: v.usual ? { ...named(v.usual, { at: num }, sure), weights: numberEach(v.usual.weights ?? {}, sure) } : null,
     ...(v.hand && { hand: numberEach(v.hand, sure) }),
   }),
-  program: (v, sure) => named(v, { ...PLAN, ...DATES, ...CHOSEN }, sure),
+  program: (v, sure) => named(v, { ...PLAN, ...DATES }, sure),
 };
 /** Fields without which the group is no use to a page. */
 const NEEDS = { numbers: (v) => v.anchors.power && v.anchors.hr, weight: (v) => v.unit, kit: () => true, weights: () => true, program: (v) => v.days && v.phase };
