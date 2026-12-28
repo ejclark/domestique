@@ -1,0 +1,8 @@
+row: 57 s
+db-bench: 68 s
+leg-extension: 35 s
+close-press: 48 s
+leg-curl: 24 s
+5 lifts
+(node:2486) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
