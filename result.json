@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "push-up,seated-ohp,ohp,ez-ohp,lateral-raise,lean-lateral-raise,band-lateral-raise,triceps,skull-crusher,kickback,row,cs-row",
+  "--stills",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 151
+}
