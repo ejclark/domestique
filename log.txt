@@ -1,0 +1,4 @@
+pass  ride bar, every view  35619 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":36945,"results":[{"name":"ride bar, every view","device":"pixel6","ok":true,"ms":35619,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}}]}
+(node:2620) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
