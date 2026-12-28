@@ -1,0 +1,652 @@
+{
+ "rows": [
+  {
+   "state": "week",
+   "size": "laptop",
+   "moment": "You want to see this week and maybe pick another day.",
+   "picture": "laptop/week.png",
+   "words": [
+    "This week",
+    "2 of 4 done. Next: Incline and curls, today.",
+    "[Close]",
+    "[Mon done Bench and rows Bench press One-arm row Close-grip press Curl Lean-away raise 36 min Do it again ›]",
+    "[Tue done Thighs and calves Dumbbell squat Leg curl Romanian deadlift Leg extension One-leg calf raise 36 min Do it again ›]",
+    "Wed Rest",
+    "[Thu today Incline and curls Incline press Hammer curl Chest-supported row Lateral raise Kickback Pull-apart 42 min Go to Start ›]",
+    "[Fri Hips and core Hip thrust One-leg calf raise Reverse lunge Reverse crunch Single-leg RDL 35 min Do it today ›]",
+    "Sat Rest Sun Rest Extras, not in the plan",
+    "[Any day Easy day Light. For a first lift, or after a break. 34 min Do it today ›]",
+    "[Spare day Bonus Core, shoulders, calves. No bench needed. 18 min Do it today ›]",
+    "Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped. Hard rides on the days between.",
+    "In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Mon done Bench and rows Bench press One-arm row Close-grip p",
+      "share": 10.4,
+      "letters": 30,
+      "box": [
+       42,
+       117,
+       320,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tue done Thighs and calves Dumbbell squat Leg curl Romanian ",
+      "share": 10.4,
+      "letters": 30,
+      "box": [
+       334,
+       117,
+       613,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Thu today Incline and curls Incline press Hammer curl Chest-",
+      "share": 10.4,
+      "letters": 30,
+      "box": [
+       718,
+       117,
+       996,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Fri Hips and core Hip thrust One-leg calf raise Reverse lung",
+      "share": 10.4,
+      "letters": 30,
+      "box": [
+       1010,
+       117,
+       1288,
+       603
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Any day Easy day Light. For a first lift, or after a break. ",
+      "share": 6.6,
+      "letters": 30,
+      "box": [
+       193,
+       634,
+       824,
+       771
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Spare day Bonus Core, shoulders, calves. No bench needed. 18",
+      "share": 6.6,
+      "letters": 30,
+      "box": [
+       838,
+       634,
+       1470,
+       771
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss a day and its workout moves to the next open one. What ",
+      "share": 3.3,
+      "letters": 23,
+      "box": [
+       42,
+       781,
+       732,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "In 5 weeks a few of the smaller lifts change for variety. Yo",
+      "share": 3.3,
+      "letters": 23,
+      "box": [
+       781,
+       781,
+       1470,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 of 4 done. Next: Incline and curls, today.",
+      "share": 2.9,
+      "letters": 30,
+      "box": [
+       308,
+       41,
+       1274,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 29,
+      "box": [
+       1316,
+       18,
+       1470,
+       103
+      ],
+      "cut": false
+     },
+     {
+      "what": "This week",
+      "share": 0.9,
+      "letters": 49,
+      "box": [
+       42,
+       33,
+       266,
+       87
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "week-missed",
+   "size": "laptop",
+   "moment": "You missed one day this week and want to see what became of it.",
+   "picture": "laptop/week-missed.png",
+   "long": "laptop/week-missed.long.png",
+   "screens": 1.1,
+   "words": [
+    "This week",
+    "2 of 4 done. Next: Incline and curls, today.",
+    "[Close]",
+    "[Mon done Bench and rows Bench press One-arm row Close-grip press Curl Lean-away raise 36 min Do it again ›]",
+    "[Tue done Thighs and calves Dumbbell squat Leg curl Romanian deadlift Leg extension One-leg calf raise 36 min Do it again ›]",
+    "Wed Rest Thu missed, now Fri Incline and curls",
+    "[Fri today Incline and curls Incline press Hammer curl Chest-supported row Lateral raise Kickback Pull-apart 42 min Go to Start ›]",
+    "[Sat moved from Fri Hips and core Hip thrust One-leg calf raise Reverse lunge Reverse crunch Single-leg RDL 35 min Do it today ›]",
+    "Sun Rest Extras, not in the plan",
+    "[Any day Easy day Light. For a first lift, or after a break. 34 min Do it today ›]",
+    "[Spare day Bonus Core, shoulders, calves. No bench needed. 18 min Do it today ›]",
+    "Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped. Hard rides on the days between.",
+    "In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Mon done Bench and rows Bench press One-arm row Close-grip p",
+      "share": 9.7,
+      "letters": 30,
+      "box": [
+       42,
+       117,
+       287,
+       630
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tue done Thighs and calves Dumbbell squat Leg curl Romanian ",
+      "share": 9.7,
+      "letters": 30,
+      "box": [
+       301,
+       117,
+       545,
+       630
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Fri today Incline and curls Incline press Hammer curl Chest-",
+      "share": 9.7,
+      "letters": 30,
+      "box": [
+       876,
+       117,
+       1120,
+       630
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Sat moved from Fri Hips and core Hip thrust One-leg calf rai",
+      "share": 9.7,
+      "letters": 30,
+      "box": [
+       1134,
+       117,
+       1379,
+       630
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Any day Easy day Light. For a first lift, or after a break. ",
+      "share": 6.5,
+      "letters": 30,
+      "box": [
+       193,
+       658,
+       824,
+       792
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Spare day Bonus Core, shoulders, calves. No bench needed. 18",
+      "share": 6.5,
+      "letters": 30,
+      "box": [
+       838,
+       658,
+       1470,
+       792
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss a day and its workout moves to the next open one. What ",
+      "share": 3.1,
+      "letters": 23,
+      "box": [
+       42,
+       802,
+       732,
+       860
+      ],
+      "cut": false
+     },
+     {
+      "what": "In 5 weeks a few of the smaller lifts change for variety. Yo",
+      "share": 3.1,
+      "letters": 23,
+      "box": [
+       781,
+       802,
+       1470,
+       860
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 of 4 done. Next: Incline and curls, today.",
+      "share": 2.9,
+      "letters": 30,
+      "box": [
+       308,
+       41,
+       1274,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 29,
+      "box": [
+       1316,
+       18,
+       1470,
+       103
+      ],
+      "cut": false
+     },
+     {
+      "what": "This week",
+      "share": 0.9,
+      "letters": 49,
+      "box": [
+       42,
+       33,
+       266,
+       87
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 34
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "week",
+   "size": "tv",
+   "moment": "You want to see this week and maybe pick another day.",
+   "picture": "tv/week.png",
+   "words": [
+    "This week",
+    "2 of 4 done. Next: Incline and curls, today.",
+    "[Close]",
+    "[Mon done Bench and rows Bench press One-arm row Close-grip press Curl Lean-away raise 36 min Do it again ›]",
+    "[Tue done Thighs and calves Dumbbell squat Leg curl Romanian deadlift Leg extension One-leg calf raise 36 min Do it again ›]",
+    "Wed Rest",
+    "[Thu today Incline and curls Incline press Hammer curl Chest-supported row Lateral raise Kickback Pull-apart 42 min Go to Start ›]",
+    "[Fri Hips and core Hip thrust One-leg calf raise Reverse lunge Reverse crunch Single-leg RDL 35 min Do it today ›]",
+    "Sat Rest Sun Rest Extras, not in the plan",
+    "[Any day Easy day Light. For a first lift, or after a break. 34 min Do it today ›]",
+    "[Spare day Bonus Core, shoulders, calves. No bench needed. 18 min Do it today ›]",
+    "Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped. Hard rides on the days between.",
+    "In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Mon done Bench and rows Bench press One-arm row Close-grip p",
+      "share": 10.5,
+      "letters": 37,
+      "box": [
+       53,
+       147,
+       407,
+       759
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tue done Thighs and calves Dumbbell squat Leg curl Romanian ",
+      "share": 10.5,
+      "letters": 37,
+      "box": [
+       425,
+       147,
+       780,
+       759
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Thu today Incline and curls Incline press Hammer curl Chest-",
+      "share": 10.5,
+      "letters": 37,
+      "box": [
+       912,
+       147,
+       1266,
+       759
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Fri Hips and core Hip thrust One-leg calf raise Reverse lung",
+      "share": 10.5,
+      "letters": 37,
+      "box": [
+       1284,
+       147,
+       1638,
+       759
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Any day Easy day Light. For a first lift, or after a break. ",
+      "share": 6.7,
+      "letters": 37,
+      "box": [
+       242,
+       796,
+       1046,
+       968
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Spare day Bonus Core, shoulders, calves. No bench needed. 18",
+      "share": 6.7,
+      "letters": 37,
+      "box": [
+       1063,
+       796,
+       1867,
+       968
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss a day and its workout moves to the next open one. What ",
+      "share": 3.3,
+      "letters": 29,
+      "box": [
+       53,
+       981,
+       929,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "In 5 weeks a few of the smaller lifts change for variety. Yo",
+      "share": 3.3,
+      "letters": 29,
+      "box": [
+       991,
+       981,
+       1867,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 of 4 done. Next: Incline and curls, today.",
+      "share": 2.9,
+      "letters": 38,
+      "box": [
+       387,
+       52,
+       1621,
+       100
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1674,
+       22,
+       1867,
+       130
+      ],
+      "cut": false
+     },
+     {
+      "what": "This week",
+      "share": 0.9,
+      "letters": 61,
+      "box": [
+       53,
+       42,
+       334,
+       110
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 33
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "week-missed",
+   "size": "tv",
+   "moment": "You missed one day this week and want to see what became of it.",
+   "picture": "tv/week-missed.png",
+   "words": [
+    "This week",
+    "2 of 4 done. Next: Incline and curls, today.",
+    "[Close]",
+    "[Mon done Bench and rows Bench press One-arm row Close-grip press Curl Lean-away raise 36 min Do it again ›]",
+    "[Tue done Thighs and calves Dumbbell squat Leg curl Romanian deadlift Leg extension One-leg calf raise 36 min Do it again ›]",
+    "Wed Rest Thu missed, now Fri Incline and curls",
+    "[Fri today Incline and curls Incline press Hammer curl Chest-supported row Lateral raise Kickback Pull-apart 42 min Go to Start ›]",
+    "[Sat moved from Fri Hips and core Hip thrust One-leg calf raise Reverse lunge Reverse crunch Single-leg RDL 35 min Do it today ›]",
+    "Sun Rest Extras, not in the plan",
+    "[Any day Easy day Light. For a first lift, or after a break. 34 min Do it today ›]",
+    "[Spare day Bonus Core, shoulders, calves. No bench needed. 18 min Do it today ›]",
+    "Miss a day and its workout moves to the next open one. What has no room by Sunday is dropped. Hard rides on the days between.",
+    "In 5 weeks a few of the smaller lifts change for variety. Your main lifts stay, so they keep climbing."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Mon done Bench and rows Bench press One-arm row Close-grip p",
+      "share": 9.6,
+      "letters": 37,
+      "box": [
+       53,
+       147,
+       361,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Tue done Thighs and calves Dumbbell squat Leg curl Romanian ",
+      "share": 9.6,
+      "letters": 37,
+      "box": [
+       379,
+       147,
+       687,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Fri today Incline and curls Incline press Hammer curl Chest-",
+      "share": 9.6,
+      "letters": 37,
+      "box": [
+       1104,
+       147,
+       1412,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Sat moved from Fri Hips and core Hip thrust One-leg calf rai",
+      "share": 9.6,
+      "letters": 37,
+      "box": [
+       1430,
+       147,
+       1738,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Any day Easy day Light. For a first lift, or after a break. ",
+      "share": 6.5,
+      "letters": 37,
+      "box": [
+       242,
+       829,
+       1038,
+       999
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Spare day Bonus Core, shoulders, calves. No bench needed. 18",
+      "share": 6.5,
+      "letters": 37,
+      "box": [
+       1056,
+       829,
+       1852,
+       999
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 of 4 done. Next: Incline and curls, today.",
+      "share": 2.9,
+      "letters": 38,
+      "box": [
+       387,
+       52,
+       1606,
+       100
+      ],
+      "cut": false
+     },
+     {
+      "what": "Miss a day and its workout moves to the next open one. What ",
+      "share": 2.9,
+      "letters": 29,
+      "box": [
+       53,
+       1012,
+       922,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "In 5 weeks a few of the smaller lifts change for variety. Yo",
+      "share": 2.9,
+      "letters": 29,
+      "box": [
+       983,
+       1012,
+       1852,
+       1080
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1,
+      "letters": 37,
+      "box": [
+       1659,
+       22,
+       1852,
+       130
+      ],
+      "cut": false
+     },
+     {
+      "what": "This week",
+      "share": 0.9,
+      "letters": 61,
+      "box": [
+       53,
+       42,
+       334,
+       110
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": [
+  "asked at laptop: did you get all never came up",
+  "uncounted at laptop: pressing the last set did not ask again",
+  "asked at tv: did you get all never came up",
+  "uncounted at tv: pressing the last set did not ask again"
+ ]
+}
