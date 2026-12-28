@@ -119,9 +119,6 @@ export const TOKENS = {
   'on-go': { kind: 'on-fill', job: 'The words on the go button; not plain text on the page.', on: [{ on: 'go', need: 4.5, as: 'text' }] },
   chalk: { kind: 'texture', job: "Lifting's stroke of chalk, a mask under its titles and on its tile." },
   weave: { kind: 'texture', job: "The thread of dinner's cloth and the rim of the first plate; the second plate brings its own.", on: [{ on: 'bg', need: 3, as: 'mark', themes: ['night'] }] },
-  'sky-night': { kind: 'texture', job: "The night behind every app, where the front door's sky is darkest: scenery, never a mark." },
-  'sky-deep': { kind: 'texture', job: 'The dark blue green at the foot of a page at night: scenery, never a mark.' },
-  'sky-teal': { kind: 'texture', job: "The water's edge at the very foot of a page at night: scenery, never a mark." },
   linen: { kind: 'texture', job: "What dinner's cloth is woven on." },
   'weave-soft': { kind: 'texture', job: "How strongly a square of dinner's cloth is dyed." },
   'weave-line': { kind: 'texture', job: "How strongly the thread at the edge of a square shows: a check by day, a fine line by night." },
@@ -186,14 +183,6 @@ export function parseTheme(css) {
     else if (sel.length === 1 && sel[0] === ':root[data-theme="day"]') Object.assign(day, decls(m[2]));
   }
   return { night: resolve(night), day: resolve({ ...night, ...day }) };
-}
-
-/** One selector's own tokens, with their var()s resolved over night: what a page that asks for that block sees ({} when the sheet has no such block). */
-export function resolveBlock(css, selector) {
-  const at = bare(css).indexOf(`${selector} {`);
-  if (at < 0) return {};
-  const own = decls(bare(css).slice(at + selector.length + 2, bare(css).indexOf('}', at))), all = resolve({ ...parseTheme(css).night, ...own });
-  return Object.fromEntries(Object.keys(own).map((k) => [k, all[k]]));
 }
 
 /** WCAG relative luminance of '#rrggbb'. */

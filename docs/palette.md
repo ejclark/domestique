@@ -45,7 +45,7 @@ Tried on Dec 27, one round: the same four icons (weights, heart, sleep, kitchen)
 the work, so this stays a list and is no skill. Try again when an icon comes back twice.
 
 ## The household: a touch of the night in every app
-The front door's sky and water behind every app at night, so that they feel like one place. One layer in `family.css`, tones in `theme.css`.
+The front door's sky and water behind every app at night, so that they feel like one place. One sheet, `night.css`, tones included, linked right after `family.css`.
 
 | Token | Tone | Where |
 |---|---|---|
@@ -58,7 +58,7 @@ The front door's sky and water behind every app at night, so that they feel like
 2. **Gone on a ride and in a set**, panels too. By day there is none: the pages are white.
 3. **Quiet words are #a3b1cf here**, not the ride's #6f81a3, so that they read on the brightest cloud (4.7 to 1).
 4. **A thing painted `var(--bg)` to hide what scrolls under it shows as a strip.** Give it the sky instead: `background: var(--sky); background-attachment: fixed`.
-5. **A room asks for it**: `<html data-room="garage" data-sky>` gets a smaller, quieter piece in the corner. Lifting does not ask yet.
+5. **A room asks for it**: link `night.css` and write `<html data-room="garage" data-sky>`; it gets a smaller, quieter piece in the corner. Lifting does not ask yet.
 6. The photo in it needs its credit: Milky Way, ESO/S. Brunier, CC BY 4.0, changed. It stands at the foot of the front door.
 
 Look at it, with the words measured where they stand: `tools/palette/sky.mjs` (its head says how).
