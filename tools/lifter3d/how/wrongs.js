@@ -27,7 +27,7 @@ export const WRONGS = {
   /** The dumbbells end over his face, not his shoulders. */
   'db-bench': (body, lift) => { const p = at(body, lift, 0), arms = Object.fromEntries(SIDES.map((s) => [s, { ...p.arms[s], wrist: (S, a) => { const w = p.arms[s].wrist(S, a); return add(w, [0.24, -0.07, 0]); }, pole: [0.2, -0.3, sign(s)] }])); return { k: 0, view: { round: 38, up: 14 }, pose: { ...p, arms } }; },
   /** The low back comes up off the floor. */
-  'dead-bug': (body, lift) => { const p = at(body, lift, 1); return { hands: lift.hands, pose: { ...moved(p, [0, 0.035, 0]), pelvis: facing(68), chest: facing(99) } }; },
+  'dead-bug': (body, lift) => { const p = at(body, lift, 1); return { hands: lift.hands, view: { round: 4, up: 7 }, pose: { ...moved(p, [0, 0.055, 0]), pelvis: facing(62), chest: facing(101) } }; },
 };
 /** kickback is written facing the head end already turned round (lifts/kit.js spin): his arm goes the other way about. */
 function turnedArm(arm) { const t = (v) => [-v[0], v[1], -v[2]]; const back = (f) => (S, a) => { const d = f([0, 0, 0], a); return add(S, t(d)); }; return { ...arm, wrist: back(arm.wrist), pole: (S, a) => t(arm.pole([0, 0, 0], a)), handle: t(arm.handle) }; }
