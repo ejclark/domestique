@@ -1,0 +1,79 @@
+plain: 47.8 min (lift 20.6, rest 13.1, questions 0.8, setUp 5.0, countIn 5.2, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3, gap 1
+beginner: 51.4 min (lift 20.6, rest 13.6, questions 1.4, setUp 7.5, countIn 5.2, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3
+talker: 47.7 min (lift 20.6, rest 12.9, questions 0.8, setUp 5.2, countIn 5.1, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3, deaf 1
+floor: 43.9 min (lift 15.4, rest 13.1, questions 0.8, setUp 6.1, countIn 5.6, putDown 2.3, end 0.4), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. clean
+slow: 73.9 min (lift 25.8, rest 14.0, questions 2.5, setUp 15.6, countIn 10.0, putDown 5.1, end 0.8), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3, began 8
+early: 14.9 min (lift 3.8, rest 4.7, questions 0.8, setUp 2.4, countIn 2.0, putDown 1.2, end 0.0), 9 sets, 9 kept, 0 walks to the laptop, ended at the summary. kept 1, deaf 2, warm 2
+more: 44.5 min (lift 17.9, rest 13.1, questions 0.8, setUp 6.1, countIn 3.2, putDown 2.6, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. warm 2
+silent: 59.8 min (lift 20.6, rest 13.9, questions 2.0, setUp 4.3, countIn 5.3, putDown 12.9, end 0.3), 24 sets, 24 kept, 26 walks to the laptop, ended at the summary. down 3, began 2, hand 26, deaf 50
+offline: 50.6 min (lift 20.6, rest 13.1, questions 0.8, setUp 6.1, countIn 5.2, putDown 4.1, end 0.7), 24 sets, 24 kept, 4 walks to the laptop, ended at the summary. down 3, hand 4, gap 8
+sleeper: 58 min (lift 28.9, rest 12.9, questions 0.8, setUp 7.0, countIn 5.3, putDown 2.5, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3, gap 1
+notes: 49.6 min (lift 21.6, rest 13.1, questions 0.8, setUp 5.8, countIn 5.3, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3, note 1
+pauser: 52.8 min (lift 22.9, rest 13.1, questions 0.8, setUp 6.7, countIn 6.3, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. down 3
+misspeaks: 47.9 min (lift 20.7, rest 13.1, questions 0.8, setUp 5.1, countIn 5.2, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. kept 4, down 3
+
+KEPT   early       6:58  Hip thrust, set 2: 8 reps done, 10 kept
+KEPT   misspeaks  11:09  Hip thrust, set 3: 15 lb in the hands, 25 kept
+KEPT   misspeaks  11:09  the set says 25 lb, and I have 15 in my hands: that is what it told me in the rest
+KEPT   misspeaks  12:24  Chest-supported row, set 3: 15 lb in the hands, 25 kept
+KEPT   misspeaks  12:24  the set says 25 lb, and I have 15 in my hands: that is what it told me in the rest
+DOWN   plain      28:51  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   plain      32:35  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   plain      36:18  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   beginner   31:33  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   beginner   35:16  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   beginner   38:59  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   talker     28:41  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   talker     32:24  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   talker     36:08  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   slow       45:55  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   slow       50:36  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   slow       55:16  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   silent     37:10  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   silent     41:47  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   silent     46:23  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   offline    31:38  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   offline    35:22  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   offline    39:06  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   sleeper    39:02  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   sleeper    42:46  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   sleeper    46:29  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   notes      30:38  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   notes      34:22  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   notes      38:06  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   pauser     33:52  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   pauser     37:35  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   pauser     41:20  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   misspeaks  28:52  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   misspeaks  32:36  Seated press: the last rep is up, and nothing says how to get the weights down
+DOWN   misspeaks  36:20  Seated press: the last rep is up, and nothing says how to get the weights down
+NOTE   notes      23:47  “I have an idea it could dim the lights” (rest) isn't in his notes
+BEGAN  slow       14:47  a set began and I was not ready
+BEGAN  slow       17:29  a set began and I was not ready
+BEGAN  slow       19:12  a set began and I was not ready
+BEGAN  slow       31:50  a set began and I was not ready
+BEGAN  slow       36:30  a set began and I was not ready
+BEGAN  slow       49:38  a set began and I was not ready
+BEGAN  slow       54:18  a set began and I was not ready
+BEGAN  slow       70:51  a set began and I was not ready
+BEGAN  silent     36:12  a set began and I was not ready
+BEGAN  silent     50:59  a set began and I was not ready
+HAND   silent      0:40  it does not hear me: I walked over and pressed No
+HAND   silent      1:57  it did not take “ready” three times: I walked over and pressed I'm ready
+HAND   silent      3:15  it did not take “done” three times: I walked over and pressed Through? Set done (24 times)
+HAND   offline     4:50  it did not take “done” three times: I walked over and pressed Through? Set done (4 times)
+DEAF   talker      0:15  said again: “no”
+DEAF   early       5:42  said again: “done” (2 times)
+DEAF   silent      1:39  said again: “ready” (2 times)
+DEAF   silent      2:57  said again: “done” (48 times)
+GAP    plain      16:14  said again: “ready”
+GAP    offline     4:32  said again: “done” (8 times)
+GAP    sleeper    21:50  said again: “done”
+WARM   early       0:46  Hip thrust, warm-up 1: 3 reps done, 8 kept
+WARM   early       1:51  Hip thrust, warm-up 2: 3 reps done, 5 kept
+WARM   more        0:46  Hip thrust, warm-up 1: 11 reps done, 8 kept
+WARM   more        2:07  Hip thrust, warm-up 2: 6 reps done, 5 kept
+
+395 s
+(node:2437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
