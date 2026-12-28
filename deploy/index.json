@@ -1,5 +1,11 @@
 [
   {
+    "sha": "73cab31",
+    "at": "2026-12-28T02:07:15.030Z",
+    "run": "52206459036",
+    "note": "Put the household's night behind the front door (#177). Look at screens: apps, apps (night)."
+  },
+  {
     "sha": "3b527e0",
     "at": "2026-12-28T01:30:55.002Z",
     "run": "52202278358",
@@ -112,11 +118,5 @@
     "at": "2026-12-26T20:19:54.589Z",
     "run": "52002923509",
     "note": "Say how the weights come down, and that hurting stops the set; Take the release's workout pictures before the release too; Record that the ride page reads the same as before; +2 more. Look at screens: lift-set, lift-rest, lift-feedback, lift-next, lift-bar."
-  },
-  {
-    "sha": "fd1504e",
-    "at": "2026-12-26T19:49:15.641Z",
-    "run": "51999344506",
-    "note": "Know the rider's own day, and fit Overview to a laptop; Log the reviews of the rider's day; Give the rider's day a file of its own; +3 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
