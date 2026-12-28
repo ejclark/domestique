@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "bodyweight-squat,curl,incline-press,push-up,band-row,db-hip-thrust",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 26
+}
