@@ -16,22 +16,21 @@ const advance = async (ms) => { for (let t = 0; t < ms; t += 250) { mock.timers.
 const live = () => $('live').dataset;
 const reps = () => (/^Go/.test($('target').textContent) ? 0 : Number($('target').textContent.match(/\d+/)[0])); // "Go" until the first is done
 const until = async (state) => { for (let k = 0; k < 400 && live().count !== state; k += 1) await advance(250); assert.equal(live().count, state); };
-/** First the lift's own points on the figure, then every card: this long, then back to the set. */
-const lookUp = async (ms) => {
+/** The lift shown on the figure, to its end: then the set is back by itself. */
+const lookUp = async () => {
   $('how').click();
   await advance(500);
-  if (!document.body.dataset.sheet) $('how').click();
-  assert.equal(document.body.dataset.sheet, 'live');
-  await advance(ms);
-  $('tech-close').click();
+  assert.deepEqual([live().screen, live().lesson, $('how').textContent], ['set', 'true', 'Back to the set']);
+  for (let k = 0; k < 400 && $('how').textContent !== 'How to do it'; k += 1) await advance(250);
+  assert.equal($('how').textContent, 'How to do it');
 };
 
-test('Q: "I only looked up how it goes. Why does it say five?" Opened before the first rep, nothing is counted, however long they read', async () => {
+test('Q: "I only looked up how it goes. Why does it say five?" Opened before the first rep, nothing is counted, however long they look', async () => {
   $('week').children.find((b) => /Easy day/.test(b.textContent)).click();
   startWell(mock);
   for (let k = 0; k < 20 && live().screen !== 'set'; k += 1) { if (live().screen === 'ready' && !$('done').hidden) $('done').click(); await advance(1000); }
   assert.match(live().count, /watch|lead/);
-  await lookUp(90000);
+  await lookUp();
   await advance(500);
   assert.match(live().count, /watch|lead/, 'back before the first rep');
   await until('follow');
@@ -41,7 +40,7 @@ test('Q: "I only looked up how it goes. Why does it say five?" Opened before the
 test('Q: "And in the middle?" The reps they had stand; there is time to get into place, and a 3, 2, 1 before the next one', async () => {
   for (let k = 0; k < 200 && reps() < 4; k += 1) await advance(250);
   assert.equal(reps(), 4);
-  await lookUp(60000);
+  await lookUp();
   await advance(250);
   assert.match(live().count, /watch|lead/);
   await until('follow');

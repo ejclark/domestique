@@ -27,6 +27,8 @@ Score each 0 to 3: 0 missing, 1 present but inconsistent, 2 solid, 3 a strength 
 | R8 | **Flexibility** | Does it hold up in day and night, at icon size, on a lock screen, and as voice only? | Wheeler: flexibility [B2] |
 | R9 | **Durability** | Are core assets frozen and evolved, not replaced each round? | Romaniuk: evolve, don't replace [B1] |
 
+**Words left, picture right** (Eric, Dec 26, on the rest screen: he reads the step, then "I look to the right where the picture's at"). Words that explain or teach a picture stand left of it, close by, and the part they speak of is marked in the same moment. A name or a number for something else (the next weight) isn't bound by it. Where a phone has no width, words go right under or over the picture.
+
 Quick check for a new idea: which criterion does it raise, which could it lower, and does it add an asset (sprawl) or strengthen one already in the core?
 
 ## Domestique today (scored harshly)

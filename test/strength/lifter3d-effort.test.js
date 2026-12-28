@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { FOLD, effort, shortness } from '../../src/lifter3d/effort.js';
 import { NAMES, SHEET, paintParts, parts } from '../../src/lifter3d/muscles.js';
@@ -51,4 +52,15 @@ test('a bent arm keeps its fullness: what bending the skin takes away above the 
   /** How far the skin of the front of the upper arm, just above the elbow, lies from the bone. */
   const thick = (id, k) => { const s = perform(LIFTS[id], body).by(k), J = s.joints.R, axis = sub(J.elbow, J.shoulder), l = Math.hypot(...axis), u = axis.map((v) => v / l); let sum = 0, all = 0; for (let i = 0; i < n; i++) { const x = -pos[i * 3] - 0.2, y = pos[i * 3 + 1] - 1.39, z = pos[i * 3 + 2], t = (x * along[0] + y * along[1]) / 0.256; if (t < 0.75 || t > 0.95 || Math.abs(x * along[1] - y * along[0]) > 0.08 || z < 0.03) continue; let p = [0, 0, 0]; for (let q = 0; q < 4; q++) { const w = how[i * 4 + q] / 255; if (w) { const b = s.bones[who[i * 4 + q]]; p = add(p, add(b.p, turn(b.q, sub([pos[i * 3], pos[i * 3 + 1], z], rig.bones[who[i * 4 + q]].head))).map((v) => v * w)); } } const d = sub(p, J.shoulder), a = d[0] * u[0] + d[1] * u[1] + d[2] * u[2]; sum += Math.hypot(...d.map((v, q) => v - u[q] * a)); all++; } assert.ok(all > 20); return sum / all; };
   for (const id of ['row', 'curl']) { const lost = thick(id, 0) - thick(id, 1); assert.ok(lost < FOLD, `${id}: ${(lost * 100).toFixed(1)} cm lost`); }
+});
+
+test('Q: "Is he one man in one skin?" the work gives a muscle shape, never a color, a light or a shine: only a map of the muscles has a color', () => {
+  const code = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8');
+  assert.match(code, /mapped = \{ value: 0 \}/, 'he starts as himself, not as a map');
+  // every line that sets his color, roughness or shine, and hears how hard a muscle works, is out unless he is a map
+  const hears = code.split('\n').filter((l) => /(diffuseColor|roughnessFactor|outgoingLight|specular\w*)(\.rgb)? *[*+]?=/.test(l) && /\b(effort|taut|full|seamed|shows|glow)\b/.test(l));
+  assert.match(code, /float w = [^;]*\* mapped;/, 'how much of the tint shows');
+  assert.ok(hears.length > 0);
+  for (const l of hears) assert.match(l, /mapped|\* min\(w /, l.trim().slice(0, 160));
+  assert.doesNotMatch(code, /blood:|LAMP/);
 });

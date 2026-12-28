@@ -65,7 +65,7 @@ export default {
   setup: 'Back pad and seat flat. Shake-test each dial: plates must not move. Dumbbells out of the cradles to the bench end.',
   depth: 'dumbbells beside your mid-chest, a light stretch',
   up: 'press to straight arms over your shoulders. Stop while you could still do 2-3 more good reps.',
-  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Never drop them out to the sides: it breaks the dials.',
+  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Not stuck? Never drop them: it breaks the dials.',
   tooHeavy: 'elbows flare or the dumbbells wobble: 2.5 lb lighter on the dial.', // pinned in engine.test.js
   mistake: { fault: 'Dumbbells drift over face', fix: 'finish over your shoulders, not your face', parts: ['hands'] },
   supports: [BENCH, ...feetUp(lieBack, kick)],

@@ -55,7 +55,7 @@ export default {
   bench: 'Bench flat.',
   sides: ['right arm', 'left arm'],
   setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
-  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs',
+  depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs, shoulder away from your ear',
   up: 'pull your elbow to your back pocket, close to your side; the dumbbell ends beside your lowest ribs.',
   down: 'let the dumbbell down until your arm is long, a stretch across your back.',
   finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',

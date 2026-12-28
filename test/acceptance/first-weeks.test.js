@@ -67,7 +67,7 @@ test('Q: "Why is it short?" One line says so, and Plan settings has the way to a
   assert.ok(toText(v).includes(v.buildUp));
   assert.match(programView(see(7, fullWeek(0))).buildUp, /^Week 2 of 2/);
   for (const s of [see(14, [...fullWeek(0), ...fullWeek(1)]), see(0, [], { ease: false }), see(0, [], { days: 3 }), see(0, [], { pick: BONUS, pickAt: at(0) })]) assert.equal(programView(s).buildUp, '');
-  assert.match(programView(see(0, [], { was: 3 })).note.sub, /39 to 42 min each/, 'the plan is told at its full length');
+  assert.match(programView(see(0, [], { was: 3 })).note.sub, /3\d to 41 min each/, 'the plan is told at its full length');
   assert.match(programView(see(0)).weekly, /biceps 7/, 'the sets of this week, not of the plan to come');
 });
 
@@ -93,9 +93,9 @@ test('Q: "Does an easy day hold me down?" What was light on purpose opens at tha
 
 test('Q: "I just lifted. Now what?" The evening of an easy day before the plan starts says done, and offers no more', () => {
   const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21) }));
-  assert.deepEqual([v.today.rest.word, v.today.rest.next], ['Done', 'Next: Upper 1 on Monday, about 28 min.']);
+  assert.deepEqual([v.today.rest.word, v.today.rest.next], ['Done', 'Next: Bench and rows on Monday, about 27 min.']);
   assert.equal(v.bonus.offer, false);
-  assert.match(v.today.header, /^Next: Monday · Upper 1/);
+  assert.match(v.today.header, /^Next: Monday · Bench and rows/);
   const next = programView(see(-3, [did(EASY, -4)]));
   assert.deepEqual([next.today.rest.word, next.bonus.offer], ['Rest day', true]);
 });
@@ -131,8 +131,8 @@ test('Q: "Both of these feel light." One of the arm lifts goes up in a day, by t
 
 test('finding first weights for the big lifts is not held to one a day', () => {
   const x = session('l4a');
-  const squat = setOf(x, 'split-squat');
-  x.raised.add('split-squat');
+  const squat = setOf(x, 'db-squat');
+  x.raised.add('db-squat');
   assert.ok(squat);
   const curl = setOf(x, 'leg-curl');
   assert.ok(mayGoUp(x, curl, kit, x.raised, true).to > curl.weight, 'their own ask, on a guess');

@@ -42,6 +42,8 @@ export const pausedScenario = {
   async run(p, base) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource()};window.addEventListener('domestique:booted', () => { window.started = true; })` });
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
+    /** Between two questions the clock goes on at the usual speed, unless it is held. */
+    const hold = (on) => p.evaluate(`void (rehearsal.held = ${on})`);
     await p.go(`${base}ride.html`);
     await p.waitFor('window.started', 'the page');
     await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["dial","lap","all"]'); window.started = false`);
@@ -75,7 +77,8 @@ export const pausedScenario = {
     await run(1200);
     /** One view, paused. */
     const look = async (v) => {
-      const [sign, bar, clock, shown, now, words, reach] = [await p.evaluate(box('#paused-sign')), await p.evaluate(box('.controls')), await p.evaluate(text('clock')), await p.evaluate(text('paused-for')), await p.evaluate('rehearsal.now()'), await p.evaluate(WORDS), await p.evaluate(REACH)];
+      const [shown, now] = await p.evaluate(`[${text('paused-for')}, rehearsal.now()]`); // both at once: the clock goes on between two questions, by half a second on a slow machine
+      const [sign, bar, clock, words, reach] = [await p.evaluate(box('#paused-sign')), await p.evaluate(box('.controls')), await p.evaluate(text('clock')), await p.evaluate(WORDS), await p.evaluate(REACH)];
       check(clock === at, `${v}: paused at ${at}, the clock says ${clock}`);
       const behind = (now - began) / 1000 - secs(shown); // whole seconds, drawn once a second: up to two behind, never ahead
       check(behind > -0.5 && behind < 2.2, `${v}: paused for ${(now - began) / 1000} s, the sign says ${shown}`);
@@ -94,6 +97,7 @@ export const pausedScenario = {
       check(await p.evaluate(`(() => { const r = document.getElementById('effort-tap').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id === 'effort-tap'; })()`), `${v}: the \u00b1 is not in sight`);
       // the target opens right above the sign, and changes
       const plusMinus = () => p.evaluate(`(() => { const r = document.getElementById('effort-tap').getBoundingClientRect(); document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).dispatchEvent(new MouseEvent('click', { bubbles: true })); })()`);
+      await hold(true); // the target closes by itself after a while: a slow machine's looking is no while
       await plusMinus();
       await run(300);
       await settled();
@@ -106,6 +110,7 @@ export const pausedScenario = {
       await p.tap('#effort-down');
       await plusMinus();
       check(await p.evaluate(`document.body.dataset.effort === 'shut'`), `${v}: the target stays up`);
+      await hold(false);
       // what else can wait at the foot stands above the sign, on the screen and clear of each other
       const foot = await p.evaluate(`(() => {
         const [u, n, s] = ['update-note', 'pause-notes', 'paused-sign'].map((id) => document.getElementById(id));
@@ -123,11 +128,13 @@ export const pausedScenario = {
     check(views.join() === Object.keys(seen).join(), `paused, the views were ${Object.keys(seen)}`);
 
     // pedaling ends it, and what was pedaled counts
+    await hold(true); // fourteen seconds, and none of those it takes to ask
     await legs(130);
     await run(14000);
     check(await p.evaluate(`document.body.dataset.paused === 'false'`), 'fourteen seconds of pedaling did not end the pause');
     const [clock, sign] = [secs(await p.evaluate(text('clock'))) - secs(at), await p.evaluate(`document.getElementById('paused-sign').checkVisibility()`)];
     check(clock >= 11 && clock <= 15 && !sign, `pedaling again for 14 s, the clock went on by ${clock} s; the sign is ${sign ? 'still up' : 'gone'}`);
+    await hold(false);
     await clean(p);
     return { views, at };
   },

@@ -361,16 +361,16 @@ test('"Where do I sign in?" At the top of the front door, in those words, and it
 test('"Am I signed in, and is it copied?" The same place says so in words, never with an email', () => {
   const min = 60_000;
   const at = (ago, did, since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
-  assert.deepEqual(at(null), { state: 'going', title: 'You', note: 'Syncing…' });
-  assert.deepEqual(at(4 * min), { state: 'copied', title: 'You', note: 'Synced 4 min ago' });
+  assert.deepEqual(at(null), { state: 'going', title: 'Signed in', note: 'Syncing…' });
+  assert.deepEqual(at(4 * min), { state: 'copied', title: 'Signed in', note: 'Synced 4 min ago' });
   assert.deepEqual(at(10 * min).state, 'copied');
   assert.deepEqual(at(10 * min + 1).state, 'going', 'an old answer isn’t ticked before it is asked again');
   assert.equal(at(3 * 60 * min).note, 'Synced 3 h ago');
-  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'You', note: 'Will sync later' }, did);
+  for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'Signed in', note: 'Will sync later' }, did);
   assert.equal(at(1, 'all').state, 'copied');
   assert.deepEqual(at(1 * min, 'later', 2 * min).state, 'copied', 'another tab’s copy since then counts');
   assert.equal(at(null, 'later').note, 'Will sync later');
-  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'You', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
+  assert.deepEqual(at(4 * min, 'kept'), { state: 'going', title: 'Signed in', note: 'Syncing…' }, 'a ride just saved isn’t copied yet');
   assert.doesNotMatch(wayHtml(at(0)), /@|rider/);
 });
 

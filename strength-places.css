@@ -1,0 +1,23 @@
+/* The way back out of a workout (src/strength/places.js): one arrow in the corner every way back stands in, as on the ride page. It goes
+   and comes with a set's and a rest's buttons, so a set lifted by voice still has the screen to itself. The way to end it stays, in plain small letters with no frame:
+   Eric, Dec 26, never saw that there was one (it came with a touch, too), and thought he had to skip to the end to send his notes. */
+.st-lift #live > .st-bar > #finish { border-color: transparent; background: none; color: var(--text); }
+.st-lift .st-bar #leave { flex: none; display: grid; place-items: center; width: 48px; min-width: 48px; padding: 0; }
+#leave svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#live > .st-bar > .st-time { margin-right: auto; }
+#leave { transition: opacity 0.25s; }
+#live[data-buttons="false"] #leave { opacity: 0; visibility: hidden; pointer-events: none; }
+#live[data-screen="set"] > .st-bar > #finish { margin-left: auto; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift .st-bar #leave { width: 40px; min-width: 40px; min-height: 40px; }
+  .st-lift #live > .st-track { left: 302px; }
+  .st-lift #live > .st-bar:has(> .st-tag:not([hidden])) ~ .st-track { left: 390px; }
+}
+
+/* A workout still on, seen from the first screen: one screen, with the microphone's line under it while there is one */
+.st-lift #pick[data-going="true"] #open-done { grid-column: 1 / -1; }
+.st-lift main:has(> .st-buddy:not([hidden])) > #pick[data-going="true"] > #open-lift { height: calc(100dvh - 54px - 72px); }
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift main:has(> .st-buddy:not([hidden])) > #pick[data-going="true"] > #open-lift { height: calc(100 * var(--dvh) - 24px - 72px); }
+}

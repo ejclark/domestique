@@ -56,6 +56,8 @@ function steps(ex, from, to) {
 const freshOf = (storage, now) => readBody(storage).hurt.findLast((h) => now - h.at < FRESH_MS && h.at <= now) ?? null;
 /** The parts that hurt today, for a workout picked up again. */
 export const soreNow = (storage, now) => Object.keys(freshOf(storage, now)?.where ?? {});
+/** A lift that comes into the day later, with what hurts today taken into account; null when it isn't for today. */
+export const fitLift = (storage, item, kit, now) => dayWith({ items: [item] }, freshOf(storage, now)?.where ?? {}, kit).workout.items[0] ?? null;
 
 export class HurtAsk {
   /**
@@ -69,6 +71,7 @@ export class HurtAsk {
     this.area = null;
     this.asked = 0; // times a line wasn't understood in one place
     this.said = '';
+    this.hurried = false; // "ready" was all they said, once
     this.torn = false; // they told of a pop or the like, and not yet where
     const fresh = freshOf(storage, now);
     this.at = now;
@@ -202,6 +205,23 @@ export class HurtAsk {
     return '';
   }
 
+  /**
+   * "Ready" is no answer to "anything hurting?", and is never kept as one (Dec 27): it is asked once more, and after a second "ready" the
+   * workout goes on with the question open. A part they have named is asked about until they say: it isn't dropped for a "ready". After
+   * "anywhere else?" what hurts is known, and "ready" means nowhere else.
+   */
+  eager() {
+    if (this.step === 'more') return this.close(true);
+    if (this.step !== 'ask') return this.line();
+    if (!this.hurried) {
+      this.hurried = true;
+      return 'One thing first. Anything hurting? Say no, or where.';
+    }
+    this.step = null;
+    this.onClose({ go: true, off: false });
+    return '';
+  }
+
   /** Delete every answer kept, today's too; what today's changed stays for this workout. */
   wipe() { return clearHurt(this.storage); }
 
@@ -218,7 +238,7 @@ export class HurtAsk {
       return where ? this.tap(where) : this.line();
     }
     const a = sayHurt(t) || (this.step === 'where' && t.split(' ').length <= 3) ? areaIn(t) : null;
-    if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.close(true);
+    if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.eager();
     if (this.step === 'move' && STILL_MOVES.test(t)) return this.tap('no');
     if (!a && this.step !== 'where' && sayGreat(t) && !(this.step === 'move' && /^(no|nope|nah)$|\b(only|just)\b/.test(t))) return this.step === 'move' ? this.tap('not') : this.close(/\b(ready|lets go|lets do (it|this))\b/.test(t));
     if (this.step === 'move') {

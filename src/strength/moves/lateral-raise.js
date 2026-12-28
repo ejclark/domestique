@@ -1,7 +1,7 @@
 /**
  * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
  * the arms move out to the sides, which a side view can't show). Set up is
- * where the light fixed dumbbells sit (beside your feet), then two steps:
+ * where the light dumbbells sit (beside your feet), then two steps:
  * squat down to them, knees bent and back flat (side view, figure-g4.js; fix list
  * r7), then stand tall with soft knees (front view); the Finish card sets
  * them back the same way
@@ -36,7 +36,7 @@ const AHEAD = Math.round((Math.acos(Math.hypot(HANDS[0] - 115, HANDS[1] - 52) / 
 const top = both(HANDS, 0); // arms level, hands about 20° in front (bend 0 draws them shortened), a little below the elbows (r4)
 const pick = dbFloorPick(); // r7: off the floor beside your feet, squatting, as its own step
 const F = 'front';
-// light fixed dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
+// light dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
 // The front plate is nearer you than the fist that holds the handle, so the full cards draw it again
 // on top of the hand (plates), and so does the looping rep (hold's over).
 const small = (p) => dbEnd(p, { size: 0.85 });
@@ -51,14 +51,14 @@ export default {
   // r7: name the dumbbell (riders didn't know which); the floor pick-up is its own step.
   // r8 (coach): where they are comes first; these words lead Get in 1, then pick up, then stand.
   // No weight number: the start line owns it.
-  setup: 'The light fixed dumbbells sit on the floor beside your feet.',
+  setup: 'The light dumbbells sit on the floor beside your feet.',
   depth: 'raise until your elbows reach shoulder height, hands just below them, a little in front of you',
   up: 'both arms out and a little forward, elbows leading, thumbs level or slightly up.',
   down: 'lower slowly to your thighs. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, bend your knees, back flat, and set the dumbbells on the floor beside your feet.',
   // r5: the fix is the body cue; the Too heavy line names the lighter pair from the 5 lb first-session start
   mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop at shoulder height', parts: ['shoulder'] },
-  tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Use the fixed 3 lb dumbbells.',
+  tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Raise one arm at a time.',
   ahead: AHEAD, // the small view from above (planeInset) is drawn from this
   supports: [],
   sources: [],

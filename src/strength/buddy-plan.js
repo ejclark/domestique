@@ -43,6 +43,7 @@ export function mayGoUp(session, row, kit, raised, theirs = false) {
   if (theirs && plan.guess) return { to, why: '' };
   if (raised.has(row.ex)) return { to: null, code: 'plan', could: to, why: 'it already went up once today' };
   if (!plan.guess) return { to: null, code: 'plan', could: to, why: 'it goes up next session if today goes well' };
+  if (row.unsure) return { to: null, why: 'nobody said how many the last set was' };
   const keep = plan.assume ? plan.rir[0] : KEEP_BACK;
   const need = plan.high + keep - row.reps; // reps left that would make room for more weight; 4 is the most anyone reports
   if (row.rir == null && need <= 4) return { to: null, why: `only with ${need} or more left in the tank` };
@@ -59,10 +60,10 @@ export function lighterTo(session, row, kit) {
   return to < row.weight ? to : null;
 }
 
-/** Did the set miss the low end of the range? Then a step lighter is the program's own rule. */
+/** Did the set miss the low end of the range? Then a step lighter is the program's own rule. Not on a count nobody has confirmed (unsure). */
 export const missedLow = (session, row) => {
   const plan = row && steps(session, row.ex)[0];
-  return Boolean(plan && row.reps < plan.low);
+  return Boolean(plan && !row.unsure && row.reps < plan.low);
 };
 
 /** What the program allows for the last lift, as one line for Claude. */

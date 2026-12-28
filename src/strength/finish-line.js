@@ -7,6 +7,7 @@
  * tape can be wrong by (tape-change); energy and chest are shown and not judged: we hold no source that says how much is a lot.
  */
 import { EXERCISES } from './library.js';
+import { whole, wholeRows } from './visits.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
@@ -117,7 +118,7 @@ export function mainLifts(days) {
 
 /** The heaviest working set of a lift in one saved workout that made its rep range; the heaviest of all when none did. */
 function bestSet(row, item) {
-  const sets = (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === item.ex && l.reps > 0);
+  const sets = (row.log ?? []).filter((l) => l.kind === 'work' && l.ex === item.ex && l.reps > 0 && !l.unsure);
   const made = sets.filter((s) => s.reps >= (item.low ?? 0));
   return (made.length ? made : sets).toSorted((a, b) => b.weight - a.weight || b.reps - a.reps)[0] ?? null;
 }
@@ -139,7 +140,7 @@ const trend = (runs) => runs.map((r) => (runs.some((x) => x.weight !== runs[0].w
  * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order @param {number} days
  */
 export function liftsView(rows, days) {
-  const list = rows.filter((r) => !r.discarded && r.log?.length).toSorted((a, b) => a.at - b.at);
+  const list = wholeRows(rows).filter((r) => r.log?.length).toSorted((a, b) => a.at - b.at);
   const lifts = mainLifts(days).map((slot) => {
     const inPlace = (it) => (it.slot ?? it.ex) === slot;
     const runsOf = (is) => list.flatMap((row) => {
@@ -246,7 +247,8 @@ function verdict(workouts, lifts, over, line, any) {
  *   rows: saved workouts with their sets; sessions: the same ones as the start screen has them, for a browser that keeps no rows; keeps: false in one
  */
 export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }) {
-  const all = [...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()];
+  const out = new Set(rows.filter((r) => r.discarded).map((r) => r.at));
+  const all = whole([...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()].filter((s) => !out.has(s.at)));
   line ??= lineFor(all);
   const workouts = workoutsView(all, now, line, days);
   const lifts = liftsView(rows, days);
@@ -258,7 +260,7 @@ export function progressView({ rows, sessions, days, body, now, line = null, kee
     from: line.from,
     when: workouts.now < 0 ? `${dayWords(line.from)} to ${dayWords(end)}` : left < 0 ? `Ended ${dayWords(end)}` : left < 14 ? `${left + 1} ${left ? 'days' : 'day'} left, to ${dayWords(end)}` : `${Math.round((left + 1) / 7)} weeks left, to ${dayWords(end)}`,
     verdict: verdict(workouts, lifts, left < 0, line, all.some((s) => !s.discarded && s.setsDone)),
-    workouts, lifts, tape: tapeView(body.tape, now), energy: energyView(body.energy), hard: hardView(body.hard ?? []), sets: keeps ? setsView(rows, now) : null,
+    workouts, lifts, tape: tapeView(body.tape, now), energy: energyView(body.energy), hard: hardView((body.hard ?? []).filter((h) => !rows.some((r) => r.discarded && r.at === h.at))), sets: keeps ? setsView(rows, now) : null,
   };
 }
 

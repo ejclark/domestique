@@ -31,7 +31,7 @@ const ROUGH = {
   5: { set: { say: 'got seven' }, rest: { quiet: true, say: [[16, 'that was too heavy']] } },
   6: { set: { sec: 5 }, rest: { say: [[9, '!not now, I am lifting, ask me in half an hour']] } },
   7: { rest: { away: 300 } },
-  8: { set: { sec: 18 }, rest: { tap: [[5, 'undo']] } },
+  8: { set: { sec: 18 }, rest: { tap: [[5, 'leave']] } },
   9: { rest: { say: [[8, 'how do I set the bench']] } },
   10: { rest: { quiet: true, say: [[16, 'that was too light']] } },
   11: { set: { mid: "what's next" } },
@@ -41,7 +41,7 @@ const ROUGH = {
 };
 
 /** In the page: turns the clock until a new screen, and does what the lifter does. State lives in window.walking. */
-async function onward({ plan: first, name, follow }) {
+async function onward({ plan: first, follow }) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
   const w = (window.walking ??= { log: [], sets: 0, saysAt: 0, key: '', text: '', since: r.now(), did: {}, from: r.now(), plan: first });
@@ -49,7 +49,7 @@ async function onward({ plan: first, name, follow }) {
   const t = () => Math.round((r.now() - w.from) / 100) / 10;
   const note = (who, what) => w.log.push([t(), who, what]);
   const say = (words) => { // a word said while the microphone starts again is lost, as in Chrome: written down, so a deaf coach and a lost word can be told apart
-    const aloud = words.startsWith('!') ? words.slice(1) : `${name}${words}`;
+    const aloud = words.startsWith('!') ? words.slice(1) : words;
     const lost = r.ear.lost.length;
     note('LIFTER SAYS', aloud);
     r.ear.say(aloud);
@@ -102,7 +102,7 @@ async function onward({ plan: first, name, follow }) {
     }
     if (screen === 'set') {
       const o = plan[w.sets + 1]?.set ?? {};
-      const reps = Number(/\d+/.exec($('target').textContent)?.[0] ?? 10) * (/each side/.test($('target').textContent) ? 2 : 1);
+      const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10) * (/each side|\b(?:right|left) (?:arm|leg|side|hand)\b|\b(?:first|other) side\b/i.test($('target').textContent) ? 2 : 1);
       if (o.mid) slip('mid', 12, () => say(o.mid));
       const sec = o.sec ?? reps * 3.5 + 5;
       const through = $('live').dataset.count === 'finished'; // follow: they lift to the count, put it down and say so
@@ -113,11 +113,11 @@ async function onward({ plan: first, name, follow }) {
       continue;
     }
     const o = plan[w.sets]?.rest ?? {};
-    for (const [at, id] of o.tap ?? []) slip(`tap${at}`, at, () => { if ($(id).checkVisibility()) { tap(id); if (id === 'undo') { w.sets -= 1; plan[w.sets + 1] = {}; } } });
+    for (const [at, id] of o.tap ?? []) slip(`tap${at}`, at, () => { if ($(id).checkVisibility()) { tap(id); if (id === 'leave') { w.sets -= 1; plan[w.sets + 1] = {}; } } });
     for (const [at, line] of o.say ?? []) slip(`say${at}`, at, () => say(line));
     const asked = r.says.slice(-3).find((x) => /how many|tank/i.test(x.text) && x.end && r.now() - x.end < 9000);
     if (!o.quiet && !talking && (o.late ? s > o.late : asked && r.now() - asked.end > 1500)) { if (w.answered !== w.sets) { w.answered = w.sets; say('two left'); } }
-    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && /ready/i.test(e.textContent))) { // not heard: said again, as anyone would
+    if (!talking && [$('wait'), $('skip')].some((e) => e.checkVisibility() && (e.id === 'skip' ? /I.m ready/ : /ready/i).test(e.textContent))) { // not heard: said again, as anyone would
       if (!once('ready', o.away ?? 40, () => { w.did.readyAt = s; say('ready'); }) && w.did.ready && s > w.did.readyAt + 25) { w.did.readyAt = s; note('LIFTER THINKS', 'It did not hear me'); say('ready'); }
     }
   }
@@ -160,7 +160,7 @@ const scenario = {
       await p.go(`${url}strength.html?day=${day}`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
       const plan = has('--tidy') ? {} : ROUGH;
-      const next = () => p.evaluate(`(${onward})(${JSON.stringify({ plan, name: has('--laptop') ? 'coach, ' : '', follow: has('--follow') })})`);
+      const next = () => p.evaluate(`(${onward})(${JSON.stringify({ plan, follow: has('--follow') })})`);
       let step = await next();
       await shoot(step.at, step.key);
       await p.evaluate(`walking.log.push([Math.round((rehearsal.now() - walking.from) / 100) / 10, 'LIFTER TAPS', document.getElementById('start').textContent])`);

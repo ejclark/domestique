@@ -236,7 +236,7 @@ test('the copy online was emptied, and the page closes after the first is sent a
   a.storage.setItem = (k, v) => { if (!shut) set(k, v); };
   a.answer = (m, i) => { if (m === 'PUT' && i === 1) { shut = true; dead(); } return null; };
   await a.go();
-  assert.deepEqual(a.door(), { state: 'waits', title: 'You', note: '5 only on this phone' });
+  assert.deepEqual(a.door(), { state: 'waits', title: 'Signed in', note: '5 only on this phone' });
 });
 
 test('one ride can’t be read, so the browser lists none: the others go and come, and nobody says that all is copied', async () => {
@@ -279,7 +279,7 @@ test('sent, and the check afterwards doesn’t find it: the round says so, and c
   assert.deepEqual([r.did, r.sent], ['part', 2]);
   assert.doesNotMatch(roundLine(r), /Everything is copied|copied online/);
   assert.deepEqual(await a.only(), [1]);
-  assert.deepEqual(a.door(), { state: 'waits', title: 'You', note: '1 only on this phone' });
+  assert.deepEqual(a.door(), { state: 'waits', title: 'Signed in', note: '1 only on this phone' });
   // thrown away, and the word of it didn't stick: its copy is still online
   const b = await device(home(), 1); await b.go();
   await b.rows.ride.put({ ...(await b.rows.ride.get(at(0))), discarded: Date.now() });

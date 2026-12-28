@@ -73,7 +73,7 @@ const musclesSvg = (tones) => ['front', 'behind'].map((side) => {
   return `<svg class="st-bm" viewBox="24 4 152 358" aria-hidden="true">${HEAD}${parts}</svg>`;
 }).join('');
 
-/** One lift's muscles, in the figure's muscle color. @param {string[]} muscles */
+/** One lift's muscles, in the chart's own green. @param {string[]} muscles */
 export const worksSvg = (muscles) => musclesSvg(Object.fromEntries(muscles.map((m) => [m, 'works'])));
 /** What a workout trained: the muscles its lifts are for, bright, and those that only helped, dim. @param {Record<string, 'main'|'helped'>} worked summary.js */
 export const workedSvg = (worked) => musclesSvg(Object.fromEntries(Object.entries(worked).map(([m, how]) => [m, how === 'main' ? 'full' : 'some'])));

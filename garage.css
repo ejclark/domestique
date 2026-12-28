@@ -1,0 +1,60 @@
+/* The garage (theme.css [data-room="garage"], docs/palette.md): where a mark of the family stands on the lifting pages. Shapes come from marks.css, colors from theme.css, each
+   by its job: chalk is what they are working on, a pass of paint is finished, a triangle needs them. Nothing here says a thing by its color alone. */
+
+/* One mark in a line of words: as high as its letters */
+.st-mk { flex: none; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.st-mk[data-mark="next"] { --m: var(--mark-next); }
+.st-mk[data-mark="back"] { --m: var(--mark-back); }
+.st-mk[data-mark="up"] { --m: var(--mark-up); }
+.st-mk[data-mark="down"] { --m: var(--mark-down); }
+.st-mk[data-mark="more"] { --m: var(--mark-more); }
+.st-mk[data-mark="same"] { --m: var(--mark-same); }
+.st-mk[data-mark="avoid"] { --m: var(--mark-avoid); }
+.st-mk[data-mark="warn"] { --m: var(--mark-warn); }
+.st-mk[data-mark="done"] { --m: var(--paint-pass); width: 1.7em; height: 0.82em; margin-left: 0.3em; vertical-align: -0.06em; background: var(--done); }
+#leave .st-mk { width: 22px; height: 22px; }
+.st-lift-next .st-mk { width: 20px; height: 20px; }
+
+/* The microphone, on every page of the garage */
+[data-room="garage"] { --mic: var(--mark-mic); --mic-off: var(--mark-mic-off); }
+
+/* ---------- finished: paint ---------- */
+/* One lift: a pass of paint over the corner of its picture and the wall behind it, as a mechanic stripes a bolt that is tight. Small and off the lifter, because eight can stand on one page */
+.st-recap .st-lift-card { overflow: visible; }
+.st-recap [data-did="true"] .st-tile-pic::before, .st-recap [data-did="true"] .st-tile-pic::after { display: none; }
+.st-recap [data-did="true"] .st-lift-card::before { content: ''; position: absolute; z-index: 2; left: -5px; top: -4px; width: 38px; height: 18px; background: var(--done); -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; pointer-events: none; }
+/* The whole of it: one long stroke under the title. Ended before its end it stays chalk */
+#sum-title { position: relative; }
+#sum-title::after { background: var(--done); -webkit-mask: var(--paint-stroke) 0 0 / 100% 100% no-repeat; mask: var(--paint-stroke) 0 0 / 100% 100% no-repeat; }
+#summary:is([data-whole="false"], [data-not="true"]) > #sum-title::after { background: var(--strong); }
+.st-day[data-state="done"] :is(b, span), .st-wk[data-done="true"] :is(.st-wk-state, .st-wk-min) { color: var(--strong); } /* the paint says it, the words stay chalk */
+.st-did { color: var(--strong); }
+#pick[data-rest="done"] .st-today .st-part:nth-child(3)::after { content: ''; display: inline-block; width: 1.05em; height: 0.5em; margin-left: 0.14em; vertical-align: 0.06em; background: var(--done); -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
+#live[data-count="finished"] > .st-target .st-n { color: var(--done); }
+#live[data-count="finished"] > .st-set-line::after { background: var(--done); }
+.st-did-body .st-bm [data-tone="full"] { fill: var(--done); }
+.st-did-body .st-bm [data-tone="some"] { fill: color-mix(in srgb, var(--done) 32%, var(--bg)); }
+.st-pg-week i[data-is="done"] { background: var(--done); border-color: var(--done); }
+#sum-line { color: var(--text); }
+
+/* ---------- working on it: chalk ---------- */
+/* A step he has been through is gone over with chalk; the mistake has its cross */
+.st-lift #live#live > .st-steps-3[data-list="true"] li[data-done="true"]::before { content: ''; top: 0.4em; width: 25px; height: 13px; background: currentColor; -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
+.st-lift #live .st-steps-3[data-list="true"] li.st-avoid::before { content: ''; display: inline-block; width: 0.95em; height: 0.95em; vertical-align: -0.12em; background: currentColor; -webkit-mask: var(--mark-avoid) center / contain no-repeat; mask: var(--mark-avoid) center / contain no-repeat; }
+.st-lift #live#live > .st-steps-3[data-list="true"] li.st-avoid::before { left: -1px; top: 4px; width: 24px; height: 24px; }
+
+/* ---------- it needs them: a triangle, and words that stay chalk ---------- */
+.st-lift .st-buddy[data-state="trouble"] .st-buddy-text b { color: var(--strong); }
+.st-lift .st-buddy[data-state="trouble"] .st-buddy-text b:not(:empty)::before, .st-saved[data-failed="true"]::before { content: ''; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.4em; vertical-align: -0.16em; background: var(--warn); -webkit-mask: var(--mark-warn) center / contain no-repeat; mask: var(--mark-warn) center / contain no-repeat; }
+.st-saved[data-failed="true"] { color: var(--strong); }
+
+.st-lift button.st-on-next b::after { content: ''; display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.2em; vertical-align: -0.06em; background: currentColor; -webkit-mask: var(--mark-next) center / contain no-repeat; mask: var(--mark-next) center / contain no-repeat; }
+.st-hard-row i { background: color-mix(in srgb, var(--muted) 85%, var(--bg)); }
+
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  body.st-lift .st-recap.st-recap [data-did="true"] .st-lift-card::before { left: -8px; top: -7px; width: 54px; height: 26px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title { position: relative; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::before { display: none; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::after { display: block; position: absolute; left: -7px; top: calc(100% - 4px); width: min(100%, 252px); max-width: none; height: 15px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line { margin-top: 13px; }
+}

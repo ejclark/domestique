@@ -1,0 +1,78 @@
+/* A day's lifts in pictures (src/strength/lift-tile.js): on the first screen what is coming, at the end what was done (src/strength/finish/recap.js).
+   Eric, Dec 27: like a menu with a photo of every dish. The picture is a square of one size and the words begin at its top, so every row
+   is as high as the next one whatever a lift has to say. Tile parts: lift-start.css. */
+/* The one mark for done, here and beside the title of the end: swap the drawing here and both change. A shape only: each place gives it its color (Eric, Dec 27: a tick is not him yet) */
+:root { --done-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5.5 6L20 5'/%3E%3C/svg%3E"); }
+.st-lift .st-lift-card { align-items: start; }
+.st-lift .st-tile-pic { align-self: start; aspect-ratio: 1; }
+.st-tech-note { margin: 0 0 8px; color: var(--strong); font: 600 16px/1.35 var(--font-text); }
+.st-tech-note:empty { display: none; }
+
+/* ---------- the end: every lift of the day, two across ---------- */
+.st-recap { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px 14px; }
+.st-recap[hidden] { display: none; }
+.st-lift .st-recap .st-lift-card { grid-template-columns: 74px minmax(0, 1fr); gap: 9px; min-height: 0; padding: 0; }
+.st-recap .st-tile-name { font-size: 17px; }
+.st-recap .st-tile-load { --tall: 22px; font-size: 14px; }
+.st-recap .st-tile-dose { font-size: 15px; color: var(--text); }
+.st-recap .st-lift-card .st-note { color: var(--text); font: 700 15px/1.2 var(--font-num); }
+.st-recap .st-lift-card .st-note.st-went-up { color: var(--ok); }
+/* The weight and the reps wait for a tap, in the place where the news stands */
+.st-recap .st-tile-words { max-height: 74px; } /* the picture's height: what a tap brings up moves no row */
+.st-recap li:not([data-open="true"]) :is(.st-tile-load, .st-tile-dose), .st-recap li[data-open="true"] .st-note { display: none; }
+/* Done has its tick on the picture; skipped steps back and says so, with nothing beside it that it should have been */
+.st-recap [data-did="true"] .st-tile-pic::before, .st-recap [data-did="true"] .st-tile-pic::after { content: ''; position: absolute; z-index: 1; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); }
+.st-recap [data-did="true"] .st-tile-pic::after { background: var(--bg); -webkit-mask: var(--done-mark) center / 11px no-repeat; mask: var(--done-mark) center / 11px no-repeat; }
+.st-recap [data-did="false"] .st-tile-pic > * { opacity: 0.5; filter: grayscale(1); }
+.st-recap [data-did="false"] .st-tile-name, .st-lift .st-recap [data-did="false"] .st-note { color: var(--muted); }
+
+/* What comes next is a way to its lifts, in the same pictures */
+.st-lift button.st-on-next { width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; text-align: left; }
+.st-lift button.st-on-next b::after { content: ' ›'; color: var(--mark-cyan); }
+#sum-line { margin: 4px 0 0; color: var(--ok); font: 700 19px/1.3 var(--font-text); }
+/* The brush stroke under the title ends before the button beside it */
+#sum-title::after { max-width: 160px; }
+#sum-line:empty { display: none; }
+
+@media (orientation: portrait) and (max-width: 599px) { .st-recap .st-tile-dose { white-space: normal; } } /* "10?, 10?, 10?" in one line made the whole page wider than the phone */
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift .st-today-lifts > .st-plan { grid-auto-rows: 1fr; }
+  .st-recap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .st-lift button.st-on-next { width: auto; }
+}
+
+/* The workout's own frame: the words left, and the lifter's side for the pictures (lift-frame.css has the places) */
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  body.st-lift #summary[data-scene="true"]:not([hidden]) { --left: 264px; } /* two fifths for the words, three for the lifts (Eric, Dec 27: "B looked better because it wasn't wrapped in the words") */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-recap:not([hidden]) { grid-area: 2 / 5 / 7 / 6; justify-self: end; align-self: start; width: 516px; margin: 0; }
+  /* The picture is the tile, large enough to know the lift from across the room, and its name stands under it on one line. News, and what a tap brings up, lie on the picture's foot, so no row moves */
+  body.st-lift .st-recap.st-recap { --ar: 0.667; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 9px 12px; }
+  body.st-lift .st-recap.st-recap:is([data-deep="1"], [data-deep="2"]) { --ar: 0.96; }
+  body.st-lift .st-recap.st-recap[data-across="2"] { --ar: 0.68; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.st-lift .st-recap.st-recap[data-deep="4"] { --ar: 0.46; }
+  body.st-lift .st-recap.st-recap .st-lift-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 3px; }
+  body.st-lift .st-recap.st-recap .st-lift-card .st-note { max-width: calc(100% - 42px); font-size: 14px; } /* clear of the mark for done */
+  body.st-lift .st-recap.st-recap .st-tile-pic { grid-area: 1 / 1; width: 100%; aspect-ratio: 1 / var(--ar); overflow: hidden; border-radius: 10px; }
+  /* As close as still-focus.js says, and never past the picture's own edge */
+  body.st-lift .st-recap.st-recap .st-still { --half: calc(var(--ar) * 0.5 / var(--close)); inset: auto; left: 50%; top: 50%; width: calc(100% * var(--close)); height: auto; aspect-ratio: 1; border-radius: 0; transform: translate(calc(-100% * clamp(0.5 / var(--close), var(--across), 1 - 0.5 / var(--close))), calc(-100% * clamp(var(--half), var(--down), 1 - var(--half)))); }
+  body.st-lift .st-recap.st-recap .st-tile-words { display: contents; }
+  body.st-lift .st-recap.st-recap .st-tile-name { grid-area: 2 / 1; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+  body.st-lift .st-recap.st-recap .st-tile-words > :is(.st-note, .st-tile-dose, .st-tile-load) { grid-area: 1 / 1; z-index: 1; align-self: end; justify-self: start; margin: 6px; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 82%, transparent); white-space: nowrap; }
+  body.st-lift .st-recap.st-recap .st-tile-words > .st-tile-load { margin-bottom: 36px; }
+  body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::before, body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::after { right: 6px; bottom: 6px; width: 24px; height: 24px; }
+  body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::after { -webkit-mask-size: 14px; mask-size: 14px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { width: var(--left); }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-weights { max-width: var(--left); }
+  body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))):has(> .st-hard [aria-pressed="true"]) > #sum-weights { margin-top: 65px; } /* answered, the question stands a line higher */
+  /* three buttons under the words, never under a lift */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { width: 92px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { margin-left: 98px; padding-inline: 8px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { margin-left: 98px; width: 96px; font-size: 15px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 198px; }
+}
+/* A phone on its side: four across, or three beside what is left (lift-visits.css) */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-recap .st-tile-name { font-size: 15px; }
+  .st-visit .st-recap .st-tile-name { font-size: 14px; }
+  .st-visit .st-recap .st-tile-words { max-height: 56px; }
+}

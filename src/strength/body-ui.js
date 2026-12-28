@@ -8,6 +8,7 @@ import { bodyView, bodyWords, areaWorkout, areaChoices, areaWeek, AREAS } from '
 import { bodySvg, areaAt, sideFor, showsOn, BOX } from './body-map.js';
 import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
+import { wireSheet } from './week-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -22,8 +23,8 @@ function areaUnder(e, host, side) {
   return areaAt(BOX.x + ((e.clientX - r.left) / r.width) * BOX.w, BOX.y + ((e.clientY - r.top) / r.height) * BOX.h, side);
 }
 
-/** @param {{store: import('./store.js').StrengthStore, onStart: (workout: object) => void}} o @returns {{draw: () => void}} */
-export function wireBody({ store, onStart }) {
+/** @param {{store: import('./store.js').StrengthStore, canOpen: () => boolean, onStart: (workout: object) => void}} o @returns {{draw: () => void}} */
+export function wireBody({ store, canOpen, onStart }) {
   let view = null;
   let picked = null;
   let side = 'front';
@@ -38,10 +39,7 @@ export function wireBody({ store, onStart }) {
     $('body-row-fig').innerHTML = bodySvg(view, { side: sideFor(view.nudge) });
   }
 
-  function start(choice) {
-    $('body').hidden = true;
-    onStart(areaWorkout(view, picked, choice));
-  }
+  const start = (choice) => onStart(areaWorkout(view, picked, choice)); // the workout takes this screen's place in the address
 
   /** What a pick can start: a card a lift, the whole of it the button, and both under them. */
   function choice(c, i) {
@@ -80,18 +78,14 @@ export function wireBody({ store, onStart }) {
     drawSheet();
   }
 
-  function open() {
+  function onShow() {
     view = read();
     picked = view.nudge;
     side = sideFor(picked);
     drawSheet();
-    $('body').hidden = false;
-    $('pick').hidden = true;
-    globalThis.scrollTo?.(0, 0);
   }
 
-  $('body-row').addEventListener('click', open);
-  $('body-close').addEventListener('click', () => { $('body').hidden = true; $('pick').hidden = false; });
+  wireSheet({ id: 'body', hash: '#body', from: ['body-row'], canOpen, onShow });
   $('body-fig').addEventListener('click', (e) => pick(areaUnder(e, $('body-fig'), side)));
   $('body-turn').addEventListener('click', () => { side = side === 'behind' ? 'front' : 'behind'; drawSheet(); });
   for (const a of Object.keys(AREAS)) $(`body-${a}`).addEventListener('click', () => pick(a));

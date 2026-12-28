@@ -48,7 +48,8 @@ test('rest, set-up and weight', () => {
 test('a weight by name, and taking back a "done"', () => {
   all(['make it 20', 'make it 20 pounds', 'drop it to 20 pounds', 'change the weight to 20', "let's go down to 20"], { type: 'weight', weight: 20 });
   all(['make it 22.5 pounds', 'make it 22 and a half'], { type: 'weight', weight: 22.5 });
-  all(['undo', "I wasn't done", 'go back'], { type: 'undo' });
+  all(["I wasn't done", 'back to the set'], { type: 'undo' });
+  all(['back', 'go back', 'undo', 'take that back', 'one step back'], { type: 'back' });
 });
 
 test('talk is talk: it goes to the buddy whole, never half-read as a command', () => {

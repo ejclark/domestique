@@ -21,7 +21,7 @@ async function toFirstRest(g) {
 test('Q: Can I get through a whole workout without touching the phone?', async () => {
   const g = gym();
   await g.wait(14);
-  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Check the plates are locked\. One dumbbell upright, hugged to your chest\. Palms under the top plate\. Say ready\.$/);
+  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Check the plates are locked\. One dumbbell upright, hugged to your chest\. Palms half under its top\. Say ready\.$/);
   assert.equal(g.session.phase, 'ready', 'nothing starts until I say so');
   for (let i = 0; i < 80 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'ready') await g.say('ready');
@@ -41,7 +41,7 @@ test('Q: What am I lifting, how much, how many, and what do I watch? One cue, th
   const at = g.now();
   await g.wait(60);
   const said = g.since(at);
-  assert.deepEqual(said, ['Set 1 of 2, 10 reps. Thighs about level, lower if your heels stay down. Stop with 2 or 3 left. Say done.']);
+  assert.deepEqual(said, ['Set 1 of 2, 10 reps. Thighs about level, lower if your heels stay down. Leave 2 or 3 in the tank. Say done.']);
 });
 
 test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', async () => {
@@ -65,12 +65,12 @@ test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', 
 /** One set and it is over: the only time it asks how that went. */
 const ONE = { name: 'One', items: [{ ex: 'goblet-squat', sets: 1, low: 8, high: 12, reps: 10, weight: 25 }] };
 
-test('Q: Do I have to report after every set? No: silence means it went to plan, and it asks once, at the end, when I have my breath', async () => {
+test('Q: Do I have to report after every set? No: it asks how many more I had once a lift, when I have my breath, and silence means it went to plan', async () => {
   const g = gym({ workout: { ...ONE, items: [{ ...ONE.items[0], sets: 2, guess: false }] } });
   await toFirstRest(g);
   const at = g.now();
   await g.wait(60);
-  assert.deepEqual(g.since(at).filter((s) => /could you have done|left/.test(s)), []);
+  assert.equal(g.since(at).filter((s) => /could you have done/.test(s)).length, 1, 'Eric, Dec 27: he had five or ten more in him, and nothing asked');
   assert.equal(g.session.log.at(-1).rir, null, 'nothing made up');
   await g.say('I had four left');
   assert.equal(g.session.log.at(-1).rir, 4, 'and it hears me when it was off');
@@ -136,17 +136,18 @@ test('Q: I give a long, rambling piece of feedback. Is it kept whole, with no cl
   await g.say('I have some feedback');
   const at = g.now();
   for (let i = 0; i < 5; i++) { await g.say(RAMBLE); await g.wait(2.5); } // about 95 s, in a 90 s rest
-  assert.deepEqual(g.since(at), [], 'not a word from it while I talk');
+  assert.deepEqual(g.since(at).filter((s) => s !== 'Go ahead.'), [], 'not a word from it while I talk');
   assert.equal(g.session.phase, 'rest', 'the next set waited');
-  await g.wait(3);
-  assert.match(g.since(at)[0], /^Got it\.$/);
+  await g.say('done');
+  await g.wait(1);
+  assert.equal(g.last(), 'Noted. Carrying on.');
   const [f] = g.log.workouts[0].feedback;
-  assert.equal(f.text, ['I have some feedback', ...Array(5).fill(RAMBLE)].join(' '));
+  assert.equal(f.text, Array(5).fill(RAMBLE).join('. '));
   assert.equal(f.where, 'after Goblet squat, set 1 of 2');
   assert.equal(g.calls.length, 0, 'and it cost nothing');
 });
 
-test('Q: I only say "feedback", then think. Does it wait for me? And if I go on after "Got it", is it one piece?', async () => {
+test('Q: I only say "feedback", then think. Does it wait for me until I say done, and is it one piece?', async () => {
   const g = gym();
   await toFirstRest(g);
   await g.wait(4);
@@ -158,7 +159,8 @@ test('Q: I only say "feedback", then think. Does it wait for me? And if I go on 
   await g.wait(6);
   await g.say('and the bench one too');
   await g.wait(6);
-  assert.deepEqual(g.log.workouts[0].feedback.map((f) => f.text), ['feedback the elbows bend the wrong way on the row picture and the bench one too']);
+  await g.say('done');
+  assert.deepEqual(g.log.workouts[0].feedback.map((f) => f.text), ['the elbows bend the wrong way on the row picture. and the bench one too']);
 });
 
 test('Q: I complain without saying the word feedback. Does it still land in the report?', async () => {
@@ -182,7 +184,7 @@ test('Q: What do I send, and can it be turned into work items? Feedback first, w
   assert.match(text, /^domestique-gym-report v1\nbuild: abc1234/);
   assert.ok(text.indexOf('### feedback') < text.indexOf('### sets') && text.indexOf('### sets') < text.indexOf('### lines'));
   const row = JSON.parse(text.split('### feedback\n')[1].split('\n')[0]);
-  assert.equal(row.text, `note this for the report ${RAMBLE}`);
+  assert.equal(row.text, RAMBLE);
   assert.match(row.where, /Goblet squat, set 1 of 2/);
   assert.match(text, /"lift":"Goblet squat","set":"1\/2","reps":10,"weight":25,"load":"one","left":2/);
   assert.match(text, /heard \{"text":"I think I had about two in me"/);
@@ -200,7 +202,7 @@ test('Q: Loading a bar takes longer than the rest. Does the set wait until I say
   await g.say('okay ready');
   await g.wait(1);
   assert.equal(g.session.phase, 'set');
-  assert.match(g.last(), /^Go\. Set 1 of 2, 10 reps each side\. .*Stop with 2 or 3 left\.$/);
+  assert.match(g.last(), /^Go\. Set 1 of 2, 10 reps each side\. .*Leave 2 or 3 in the tank\.$/);
 });
 
 test('Q: A lift I already set up starts on the clock, with the set said before it', async () => {
@@ -328,7 +330,7 @@ test('Q: I am stuck under the dumbbells. The way out comes first, then a lighter
   await g.say('ready');
   await g.wait(20);
   await g.say("I'm stuck");
-  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
+  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. Can't\? Let go, one out to each side\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
   await g.wait(12);
   await g.say('six');
   assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir, g.session.next.weight], [6, 0, 25]);

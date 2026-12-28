@@ -13,8 +13,8 @@ async function motion({ p, pass, take }, why, n = 4) {
 
 /** A lifting workout by voice. @param {object} w the walk's own tools */
 export async function LIFT(w) {
-  const { p, url, pass, take, add, sec, settle, minutes, onLaptop } = w;
-  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(onLaptop ? `coach, ${line}` : line)})`); await pass(2); };
+  const { p, url, pass, take, add, sec, settle, minutes, solid = false } = w;
+  const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await pass(2); };
   /** Only what a person could tap: the driver would press a hidden button too, and the readers then report a fault nobody can have. */
   const tap = async (id, what) => {
     if (!await p.evaluate(shown(id))) return false;
@@ -22,7 +22,7 @@ export async function LIFT(w) {
     await p.tap(`#${id}`);
     return true;
   };
-  await p.go(`${url}strength.html?day=easy`);
+  await p.go(`${url}strength.html?day=easy${solid ? '&lifter=3d-any' : ''}`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await settle();
   const from = await sec();
@@ -58,6 +58,11 @@ export async function LIFT(w) {
   await p.evaluate('scrollTo(0, 0)');
   await pass(1);
   if (!await tap('start')) throw new Error('the walk found no Start button (tools/critic/scripts.mjs)');
+  if (solid) { // his body and his lifts are a few MB: a person waits for them on the start screen
+    const up = () => p.evaluate(`import('/src/strength/in3d.js').then((m) => m.state().ready)`);
+    for (let i = 0; i < 120 && !await up(); i += 1) { await p.evaluate('rehearsal.run(50)'); await new Promise((ok) => setTimeout(ok, 500)); }
+    if (!await up()) throw new Error('the 3D lifter never came (tools/critic/scripts.mjs)');
+  }
   await pass(3);
   await take('after Start');
   const end = from + minutes * 60;
@@ -73,6 +78,7 @@ export async function LIFT(w) {
   };
   const seen = new Set();
   let sets = 0;
+  let rests = 0;
   let key = '';
   while ((await sec()) < end && await p.evaluate(shown('live'))) {
     if (await answer()) continue;
@@ -113,11 +119,12 @@ export async function LIFT(w) {
       continue;
     }
     if (at === 'rest' || at === 'checkin') {
+      rests += 1;
       await pass(3);
-      await take(`the ${at === 'rest' ? 'rest' : 'last question'}`, { spoilt: sets === 1 });
+      await take(`the ${at === 'rest' ? 'rest' : 'last question'}`, { spoilt: rests === 1 }); // by the rests: a set whose label changes under way is met twice
       await pass(25, { until: `/left|tank|many more/.test(rehearsal.says.at(-1)?.text ?? '') && ${quiet}` });
       if (await on(/left in the tank|many more/i) || await p.evaluate(`/left in|tank|many more/.test(rehearsal.says.at(-1)?.text ?? '')`)) await say('two left'); // only when asked: said into the blue it would go to the stand-in brain
-      if (sets === 1) { await pass(4); await say("what's next and why"); await pass(3); await take("just after the coach's answer"); await pass(6); await take('six seconds later'); }
+      if (rests === 1) { await pass(4); await say("what's next and why"); await pass(3); await take("just after the coach's answer"); await pass(6); await take('six seconds later'); }
       await pass(12);
       if (await answer()) continue;
       if (at === 'rest') await pass(110, { until: `(${go}) || document.getElementById('live').dataset.screen !== 'rest'` });
@@ -127,14 +134,17 @@ export async function LIFT(w) {
   }
   await take('where I stopped');
   // enough for today: end it, read what it says about the workout, and go back to where it began
-  for (const [line, wait] of [['end workout', 6], ['yes', 8]]) if (await p.evaluate(shown('live'))) { await say(line); await pass(wait, { until: shown('summary') }); }
-  if (!await p.evaluate(shown('summary'))) throw new Error('the walk could not end the workout (tools/critic/scripts.mjs)');
+  const asks = `/end the workout here/i.test(rehearsal.says.at(-1)?.text ?? '')`;
+  for (let again = 0; again < 3 && await p.evaluate(`${shown('live')} && !(${asks})`); again += 1) { await say('end workout'); await pass(6, { until: asks }); } // nothing comes back: say it once more, as anyone would (it can fall between two sessions of the microphone)
+  if (await p.evaluate(shown('live'))) { await say('yes'); await pass(8, { until: shown('summary') }); }
+  if (!await p.evaluate(shown('summary'))) { await take('could not end it'); throw new Error(`the walk could not end the workout (tools/critic/scripts.mjs). The microphone was closed for: ${await p.evaluate(`rehearsal.ear.lost.slice(-4).join(' / ')`)}. The coach's last lines: ${await p.evaluate(`rehearsal.says.slice(-6).map((x) => x.text).join(' / ')`)}`); }
   await pass(3);
   await take('the workout is over');
   await pass(10);
   await tap('again');
   await pass(2);
   await take('back at the start page, one workout done');
+  if (await tap('left-later')) { await pass(2); await take('the lifts left kept for later'); } // what is left of a workout stopped early has the first screen to itself (visits-ui.js)
   if (await tap('day-more')) await pass(1);
   if (!await tap('progress-row')) throw new Error('the walk found no way to Your progress (tools/critic/scripts.mjs)');
   await pass(3);

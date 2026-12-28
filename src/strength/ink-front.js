@@ -11,7 +11,6 @@
 import { add, sub, mul, unit, lerp2, len } from './figure.js';
 import { smooth, along, limb } from './anatomy.js';
 import { path, brush, press, edged, solid, grain } from './ink-brush.js';
-import { lit } from './ink-muscle.js';
 import { wake, TAIL_LAG } from './ink-cloth.js';
 import { FRONT } from './figure-views.js';
 
@@ -209,24 +208,4 @@ export function facing(j) {
     near: { ...j.near, hip: add(j.hip, mul(n, 6)), shoulder: j.shoulder },
     far: { ...j.far, hip: add(j.hip, mul(n, -8)), shoulder: add(c, mul(n, -w)) },
   };
-}
-
-const row = (at, rows) => smooth([...rows.map(([u, , o]) => at(u, o)), ...[...rows].reverse().map(([u, i]) => at(u, i))], 3, true);
-/** Working muscles from the front, on one side: s that side's joints, o the way out. */
-const MUSCLES = {
-  delts: (j, s, o) => row(armFront(s, o).up.at, [[-0.14, -2.4, 3], [0.02, -4, 5.6], [0.2, -3.6, 5.6], [0.36, -1.6, 4.4], [0.48, 0, 2.6]]),
-  biceps: (j, s, o) => row(armFront(s, o).up.at, [[0.26, -3.4, 1.4], [0.45, -4.6, 1.6], [0.66, -4.6, 1.6], [0.88, -3.4, 0.6]]),
-  triceps: (j, s, o) => row(armFront(s, o).up.at, [[0.3, 1.8, 4.8], [0.5, 1.6, 4.4], [0.7, 1.4, 4], [0.92, 0.8, 3]]),
-  chest: (j, s, o) => row((v, x) => trunkFront(j).at(v, x * o), [[0.7, 1.4, 8], [0.76, 1.1, 11.6], [0.86, 1.1, 13.4], [0.95, 1.2, 13], [1, 2, 9]]),
-  back: (j, s, o) => row((v, x) => trunkFront(j).at(v, x * o), [[0.4, 11.4, 12.4], [0.56, 11, 14], [0.72, 11.6, 15.8], [0.86, 13.4, 16.8]]),
-  quads: (j, s, o) => row(legFront(s, o).th.at, [[0.12, -4, 5], [0.35, -5.6, 7.2], [0.62, -5, 6.2], [0.86, -3.4, 4.4], [0.94, -2, 3]]),
-  calves: (j, s, o) => row(legFront(s, o).sh.at, [[0.12, 2, 4.4], [0.3, 2.4, 5.4], [0.46, 2.2, 4.6], [0.6, 2, 3.4]]),
-};
-const SAME = { shoulders: 'delts', 'rear-delts': 'delts', 'side-delts': 'delts' };
-/** A working muscle on a figure facing you: both sides, or the near one alone on a side-view pose turned to face you. [] for one behind the lifter. */
-export function frontShape(j, name, c) {
-  const shape = MUSCLES[SAME[name] ?? name];
-  if (!shape) return [];
-  const q = j.view === 'front' ? j : facing(j);
-  return (j.view === 'front' ? ['far', 'near'] : ['near']).flatMap((k) => lit(name, shape(q, q[k], OUT[k]), c));
 }

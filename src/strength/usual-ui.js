@@ -7,7 +7,8 @@ import { EFFORTS, EXERCISES, KNOWS_EFFORT, hasKit, weightsFor } from './library.
 import { effortOf } from './build-up.js';
 import { shortName } from './buddy-words.js';
 import { ASKED } from './program.js';
-import { stillOf } from './week-ui.js';
+import { leave } from './places.js';
+import { stillOf, wireSheet } from './week-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -36,22 +37,19 @@ export const usualWays = (first, any) => (first
   ? { close: 'Not now, go back', go: 'Start with these', light: any ? 'Start light instead' : 'Not sure, start light' }
   : { close: 'Back', go: 'Keep these', light: 'Clear them all' });
 
-/** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o */
-export function setupUsual({ store, onChange }) {
+/** Its place in the address is #usual: asked at Start, the workout takes that place, so Back from the workout doesn't ask again. @param {{store: import('./store.js').StrengthStore, canOpen: () => boolean, onChange: () => void}} o */
+export function setupUsual({ store, canOpen, onChange }) {
   let then = null; // a workout waiting for the answer
-  let from = 'pick'; // the screen it was opened over, and goes back to
   let picks = []; // one a lift
   let effort = null; // the last line's choice
   let chose = false; // and whether it was made here
-  const close = () => { $('usual').hidden = true; $(from).hidden = false; };
   const answer = (weights, left = null) => {
     store.setUsual(weights);
     if (left) store.setPrefs({ effort: left });
-    close();
     onChange();
-    const go = then;
+    const start = then;
     then = null;
-    go?.();
+    if (start) start(); else leave();
   };
   /** Asked at Start, the filled button is the answer as it stands: no weight yet, then starting light; any weight, then these. */
   function drawWays() {
@@ -71,10 +69,8 @@ export function setupUsual({ store, onChange }) {
     effort.addEventListener('change', () => { chose = true; });
     return el('label', { className: 'st-us-effort' }, el('span', {}, 'When you stop a set, how many more could you do?', el('small', { textContent: 'It tells the coach how hard you train.' })), effort);
   }
-  function open(go = null) {
-    then = go;
-    from = go || $('settings-panel').hidden ? 'pick' : 'settings-panel';
-    $('usual-sub').textContent = go ? USUAL_SUB : LATER_SUB;
+  function draw() {
+    $('usual-sub').textContent = then ? USUAL_SUB : LATER_SUB;
     picks = [];
     chose = false;
     $('usual-lifts').replaceChildren(...usualRows(store.kit, store.data.usual?.weights).map((r) => {
@@ -86,17 +82,12 @@ export function setupUsual({ store, onChange }) {
       return el('label', { className: 'st-us-lift' }, stillOf(r.ex, 'st-us-pic'), el('span', {}, r.name, el('small', { textContent: r.counted })), pick);
     }), effortRow());
     drawWays();
-    $('usual').hidden = false;
-    $(from).hidden = true;
-    globalThis.scrollTo?.(0, 0);
   }
-  $('usual-row').addEventListener('click', () => open());
-  $('usual-close').addEventListener('click', () => { then = null; close(); });
+  const sheet = wireSheet({ id: 'usual', hash: '#usual', from: ['usual-row'], canOpen, onShow: draw, onHide: () => { then = null; } });
   $('usual-light').addEventListener('click', () => answer({}));
   $('usual-go').addEventListener('click', () => answer(Object.fromEntries(picks.filter((s) => s.value).map((s) => [s.dataset.usual, Number(s.value)])), chose || picks.some((s) => s.value) ? EFFORTS[effort.value] : null));
-  globalThis.addEventListener?.('hashchange', () => { if (!$('usual').hidden && from !== 'pick') { from = 'pick'; close(); } }); // the browser's Back, from the settings under it
   return {
     /** Start was tapped: ask first if nobody has, else straight on. */
-    first: (workout, go) => (asksUsual(workout, store.data.usual) ? open(go) : go()),
+    first: (workout, go) => { if (!asksUsual(workout, store.data.usual)) return go(); then = go; sheet.open(); },
   };
 }

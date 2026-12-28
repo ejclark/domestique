@@ -1,0 +1,37 @@
+/* A set and a rest on a phone held upright, with the gym buddy on: the buttons stand beside the microphone, in the strip that is there anyway. They come and go with
+   it (hands-free.js), and nothing above them makes room: the lifter, the numbers and the line of words keep their places and their sizes whatever the microphone says.
+   Eric, Dec 26, on his phone: "Content shift happens when toggling the mic". Measured by tools/e2e/lift-mic.mjs. */
+@media (orientation: portrait) and (max-width: 599px) {
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]):not([hidden]) { position: relative; overflow: visible; }
+  .st-lift main:has(> .st-buddy:not([hidden]) ~ #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) { overflow: clip; }
+  /* the strip is 72 px high, 10 px under the workout; the microphone and Note have the right end of it. What the microphone shows in words waits while the buttons are there */
+  .st-lift .st-buddy .gears { gap: 6px; }
+  .st-lift .st-buddy .st-note-key { width: 52px; min-width: 0; padding: 0; }
+  .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"])[data-buttons="true"]:not([hidden])) > .st-buddy:not([data-state="trouble"]) :is(.st-buddy-text, .st-hears) { visibility: hidden; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > :is(#rest-ctl, .st-done) { position: absolute; z-index: 1; top: calc(100% + 20px); right: 118px; left: 0; width: auto; height: 56px; min-height: 0; margin: 0; padding: 0; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > #rest-ctl button { height: 56px; min-height: 56px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > #rest-ctl { right: auto; width: 92px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > .st-done { left: 100px; border-radius: 18px; }
+
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-fix="true"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px auto minmax(100px, 1fr) auto auto auto auto; }
+
+  /* A question about the last set, by tap: what it was keeps its place under the clock, the question stands on the free strip of floor, the answers on the line of words */
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px minmax(92px, auto) minmax(120px, 1fr) 102px auto auto auto; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask:not([hidden]) { display: contents; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { grid-area: line; display: grid; justify-items: start; gap: 3px; align-self: start; margin: 22px 0 0; height: 0; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row > .st-ask-did { margin: 0; font-size: 18px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-q { grid-area: stage; align-self: end; z-index: 1; margin: 0; text-align: center; font-size: 18px; line-height: 24px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-rir-row { grid-area: foot; align-self: center; margin: 0; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-rir-row button { min-height: 50px; height: 50px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > #hint { display: none; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-buttons="true"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) :is(.st-foot, .st-steps-3) { visibility: hidden; }
+
+  /* What is wrong with the microphone: in a set beside the number, where nothing else stands; in a rest over the line of words, long enough to read, and then the microphone's own color says it */
+  .st-lift main:has(> .st-buddy[data-state="trouble"]):has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) { position: relative; }
+  .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { position: absolute; z-index: 2; }
+  .st-lift main:has(> #live[data-screen="set"]:not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { top: 124px; right: 16px; width: 168px; text-align: right; }
+  .st-lift main:has(> #live[data-screen="rest"]:not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { left: 16px; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); height: 54px; align-content: center; text-align: center; background: var(--bg); animation: st-strip-said 9s linear forwards; }
+  .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) > .st-buddy[data-state="trouble"] b { color: var(--warn); }
+  .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) > .st-buddy > .gears { grid-column: 2; }
+}
+@keyframes st-strip-said { 0%, 92% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }

@@ -1,0 +1,89 @@
+/**
+ * What the coach has asked out loud and nobody has answered: on the screen as well, with a tap for each answer (ask-ui.js draws it).
+ * A tap goes the way the spoken word goes, so both end the same. What has a screen of its own is not here: what hurts, a raise that is
+ * a lot, what they usually lift, how hard it was. buddy.js mixes these in.
+ */
+import { EXERCISES } from './library.js';
+import { ANSWER_MS } from './buddy.js';
+import { liftName } from './buddy-words.js';
+
+/** "How many more could you have done?", or a question they brought back, may go unanswered, so it gives the rest back after this long, ms (our own number). */
+export const TANK_MS = 20000;
+/** How many numbers a count is offered as: the likely ones, and another way to any (our own number). */
+const COUNTS = 5;
+
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+/** The likely counts of a set, as it is kept now. fewer: it was less than that. @param {number} reps @param {boolean} [fewer] */
+export const likely = (reps, fewer = false) => (fewer ? range(Math.max(1, reps - COUNTS), Math.max(1, reps - 1)) : range(Math.max(1, reps - 1), Math.max(1, reps - 1) + COUNTS - 1));
+
+/** Methods of Buddy; `this` is the buddy. */
+export const asks = {
+  /** The set or sets "how many more?" is about, the first of them first. @returns {number[]} places in the log */
+  tankOf() {
+    const { log, pending } = this.session;
+    if (!this.tank || this.session.phase === 'set' || this.now() - this.tank.at > TANK_MS) return [];
+    return this.tank.rows.filter((k) => log[k]?.rir == null && (this.tank.rows.length > 1 || k === pending));
+  },
+
+  /**
+   * The open question of a rest. @returns {{id: string, line: string, words: string[], free?: boolean, buttons: [string, string][]}|null}
+   *   words: what can be said back; free: no answer is fine
+   */
+  openAsk() {
+    const s = this.session;
+    if (s.phase !== 'rest' || this.ending || this.paused || this.limits.open || this.hurt?.open) return null;
+    const row = this.lastWork();
+    if (this.wantUnit != null) {
+      const n = this.wantUnit;
+      return { id: 'unit', line: `${n}: pounds or reps?`, words: ['pounds', 'reps'], buttons: [['pounds', `${n} lb`], ['reps', `${n} reps`]] };
+    }
+    if (!row) return null;
+    const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
+    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    const back = this.again?.i === s.i && this.now() - this.again.at < TANK_MS && this.openRow() === row; // they pressed "10? reps"
+    if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    if (back || (this.hurried && this.askedAll)) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
+    const [k] = this.tankOf();
+    if (k == null) return null;
+    const both = this.tank.rows.length > 1;
+    return { id: 'tank', free: true, line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [both ? 'two and one' : 'two left'], buttons: [0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)]) };
+  },
+
+  /** The question about the last set once more, big: its line was pressed. @returns {boolean} false: it has its answer */
+  askAgain() {
+    this.again = { i: this.session.i, at: this.now() };
+    return Boolean(this.openRow());
+  },
+
+  /** A set the coach thinks is over, or over too soon: its question, or ''. "Done" answers it, by word or by tap. */
+  setAsk() {
+    if (this.session.phase !== 'set' || this.paused || this.session.stillFrom !== null) return '';
+    if (this.doubt === this.session.i && this.now() - this.doubtAt < 2 * ANSWER_MS) return 'Over so soon?';
+    return this.nudged ? (this.through === this.session.i ? 'Through?' : 'Still going?') : '';
+  },
+
+  /** An answer by tap. @param {string} id @returns {boolean} false: that question is gone, or it wants the stepper */
+  tapped(id) {
+    if (this.voice.active()) this.cutOff();
+    if (this.ending) return this.command({ type: id === 'yes' ? 'yes' : 'no' }, '');
+    const open = this.openAsk();
+    if (id === 'other' || !open?.buttons.some(([b]) => b === id)) return false;
+    const n = Number(id.slice(1));
+    if (open.id === 'count') {
+      this.inAll = 'asked'; // the number tapped is the whole count
+      this.numbers({ reps: n }, '');
+      if (this.hurried) this.settled();
+      this.inAll = this.fewer = this.wantReps = false;
+      return true;
+    }
+    if (open.id === 'tank') {
+      const [k] = this.tankOf();
+      if (this.tankOf().length < 2) this.tank = null;
+      this.session.fix(k, { rir: n });
+      this.log.sets(this.session.log);
+      this.limitSays(this.limits.follow(this.session.log[k]));
+      return true;
+    }
+    return this.command({ type: id }, '');
+  },
+};

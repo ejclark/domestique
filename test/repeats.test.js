@@ -1,14 +1,18 @@
 /** ADR 0071: the third miss of a kind starts its own fix, picked from the rows, and every fix has a way out. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { KINDS_FILE, due, fixFor, lapsed, line, onMiss, problems, start } from '../tools/loop/repeats.mjs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { KINDS_FILE, due, fixFor, lapsed, line, onMiss, problems, quiet, reminders, start, told } from '../tools/loop/repeats.mjs';
 import { row } from '../tools/loop/signal.mjs';
 import { queue } from '../tools/loop/next.mjs';
+import { brief } from '../tools/kit/brief.mjs';
 
 const now = new Date('2026-12-24T20:00:00Z');
 const m = (miss, at, c = 'check') => ({ miss, at, catch: c });
-const kind = (id, more = {}) => ({ id, name: `the ${id} thing`, source: 's', added: '2026-12-24', fix: null, ...more });
+const kind = (id, more = {}) => ({ id, name: `the ${id} thing`, source: 's', added: '2026-12-24', fix: null, ask: 'q', ...more });
 const three = (id, c) => ['2026-12-20', '2026-12-21', '2026-12-22'].map((d) => m(id, `${d}T10:00:00.000Z`, c));
 
 test('Q: Do I have to ask for the fix? No: the third time starts it, the second does not', () => {
@@ -77,4 +81,55 @@ test('the lap card carries it, after a fault that blocks shipping', () => {
   const f = { id: 'F-1', where: 'w', severity: 4, status: 'open' };
   assert.deepEqual(queue({ ...s, findings: [f] }, {}, { checks: [] }).fix.map((x) => x.kind), ['finding', 'repeat']);
   assert.equal(queue({ ...s, repeat: null }, {}, { checks: [] }).fix.length, 0);
+});
+
+test('Q: I said it yesterday. Does the next job know? Twice in two days puts one line in its brief, once does not', () => {
+  const reg = { kinds: [kind('jumps', { ask: 'Does anything move?' }), kind('words', { ask: 'Plain?' })] };
+  const rows = [m('jumps', '2026-12-23T10:00Z'), m('jumps', '2026-12-24T10:00Z'), m('words', '2026-12-24T11:00Z'), m('words', '2026-12-20T11:00Z')];
+  assert.deepEqual(reminders(rows, reg, now), [{ id: 'jumps', ask: 'Does anything move?' }], 'one remark is a note, and an old one has gone quiet');
+  assert.deepEqual(reminders(rows, { ...reg, on: false }, now), []);
+  const four = { kinds: ['a', 'b', 'c', 'd'].map((id) => kind(id, { ask: id })) };
+  const all = [...'abbcccddadd'].map((id, i) => m(id, `2026-12-24T${String(i + 5).padStart(2, '0')}:00Z`));
+  assert.deepEqual(reminders(all, four, now).map((k) => k.id), ['d', 'c', 'a'], 'three at most: most said first, a tie to the latest');
+  const once = ['10:00', '10:04', '10:29'].map((h) => m('jumps', `2026-12-24T${h}Z`));
+  assert.deepEqual(reminders(once, reg, now), [], 'three words on one picture are one occasion');
+  assert.equal(reminders([...once, m('jumps', '2026-12-24T11:00Z')], reg, now).length, 1);
+  const text = brief({ task: 't', name: 'n', again: ['Does anything move?'] });
+  assert.match(text, /came up twice in two days[^\n]*\n- Does anything move\?/); assert.doesNotMatch(brief({ task: 't', name: 'n', again: [] }), /two days/);
+});
+
+test('Q: Nothing came back this week, or did nobody write it down? A silent count says so', () => {
+  const reg = { kinds: [kind('jumps')] };
+  assert.match(quiet([m('jumps', '2026-12-22T10:00Z')], reg, now), /Nothing logged since 2026-12-22/);
+  assert.equal(quiet([m('jumps', '2026-12-23T10:00Z')], reg, now), null);
+  assert.match(quiet([m('jumps', '2026-12-24T10:00Z'), m('gear', '2026-12-24T10:00Z')], reg, now), /not in metrics\/repeats\.json: gear \(1\)/);
+  assert.match(quiet([], reg, now), /Nothing logged yet/, 'an empty count is not a calm one');
+  assert.match(problems({ kinds: [kind('a', { ask: '' })] }).join(), /no ask/);
+});
+
+test('Q: Does being told help? The same kind within two days, after a brief that carried it and after spikes before briefs did', () => {
+  const rows = [m('jumps', '2026-12-10T10:00Z'), m('jumps', '2026-12-10T12:00Z'), m('jumps', '2026-12-11T12:00Z'), m('words', '2026-12-12T10:00Z'), m('words', '2026-12-12T12:00Z'), m('jumps', '2026-12-20T10:00Z')];
+  const reg = { kinds: [kind('jumps'), kind('words')] };
+  // spikes stand on Dec 10 (came back), 11 (didn't) for jumps, 12 (didn't) for words
+  assert.deepEqual(told(rows, [], reg, now).before, { back: 1, of: 3 });
+  const briefs = [{ at: '2026-12-19T09:00Z', kinds: ['jumps', 'words'] }, { at: '2026-12-19T15:00Z', kinds: ['jumps'] }, { at: '2026-12-24T19:00Z', kinds: ['jumps'] }];
+  assert.deepEqual(told(rows, briefs, reg, now).after, { back: 1, of: 2 }, 'a kind counts once a day, and only once its two days are over');
+});
+
+test('Q: Who looks at a picture before I do? The brief asks someone who did not make it', () => {
+  const text = brief({ task: 't', name: 'n' });
+  assert.match(text, /picture, clip, screen or message[^\n]*didn't make it[^\n]*What would he want fixed before seeing this\?/);
+  assert.match(text, /No helper\? Report "nobody has looked"/);
+});
+
+test('a printed brief carries the questions and logs which kinds went in, in the folder it was given', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'loop-')), at = (h) => new Date(Date.now() - h * 36e5).toISOString();
+  const run = () => execFileSync('node', ['tools/kit/brief.mjs', '--task', 't', '--name', 'n'], { cwd: new URL('..', import.meta.url), env: { ...process.env, LOOP_PRIVATE_DIR: dir }, encoding: 'utf8', stdio: 'pipe' });
+  try {
+    run(); assert.ok(!existsSync(join(dir, 'briefs.jsonl')), 'nothing carried, nothing logged');
+    writeFileSync(join(dir, 'misses.jsonl'), [m('nothing-jumps', at(5)), m('nothing-jumps', at(2))].map((r) => `${JSON.stringify(r)}\n`).join(''));
+    assert.match(run(), /does anything move, appear late or get covered\?/);
+    const [row, ...more] = readFileSync(join(dir, 'briefs.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual([row.name, row.kinds, more.length], ['n', ['nothing-jumps'], 0]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

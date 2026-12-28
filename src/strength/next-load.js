@@ -25,7 +25,7 @@ const fits = (ex) => ['each', 'one', 'ez'].includes(ex.load) && !ex.muscles.some
  */
 export function repsAt(row, to) {
   const ex = EXERCISES[row.ex];
-  if (row.rir == null || !(row.weight > 0) || !(to > 0) || !fits(ex)) return null;
+  if (row.rir == null || row.unsure || !(row.weight > 0) || !(to > 0) || !fits(ex)) return null;
   const most = Math.min(row.reps + row.rir, 30); // the equation runs out at 37
   const there = 37 - ((37 - most) * to) / row.weight;
   return Math.max(1, Math.min(MOST, Math.floor(there + 1e-9) - (row.aim ?? RIR[ex.kind])[0]));

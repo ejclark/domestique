@@ -1,6 +1,6 @@
 /**
  * While the microphone works, the lift has the screen: a rest and a set show no buttons (Eric, Dec 25: "if we're going mostly
- * for voice command, it's kind of strange"). The moment it can't hear, they are there, and stay. A touch, a mouse or a key
+ * for voice command, it's kind of strange"), but the way to end it (strength-places.css). The moment it can't hear, they are there, and stay. A touch, a mouse or a key
  * brings them back for a while, over the picture and never moving it. "Options" lists what can be said, and goes by itself.
  */
 
@@ -10,14 +10,16 @@ export const NEAR_MS = 6000;
 export const READ_MS = 20000;
 export const LIST_MS = 9000;
 
-/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number, open?: boolean}} o open: are the options unfolded @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
-export function handsFree({ phase, hears, touchedAt, now, open = false }) {
+/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number, open?: boolean}} o open: are the options unfolded; asks: the coach asks whether this set is over, and the button is the answer by tap @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
+export function handsFree({ phase, hears, touchedAt, now, open = false, asks = false }) {
   const free = hears && (phase === 'set' || phase === 'rest');
-  return { free, buttons: !free || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
+  return { free, buttons: !free || (asks && phase === 'set') || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
 }
 
-/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {string[]} */
+/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {(string|[string, string])[]} a pair: the word, and what it does */
 export function canSay({ phase, counting = false, canFix = false }) {
-  if (phase === 'rest') return ['ready', 'more rest', 'show me how', 'skip this lift', 'back to set', ...(canFix ? ['fix last set'] : []), 'end workout'];
-  return ['done', 'show me how', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
+  const four = [['ready', { ready: 'start', rest: 'go now' }[phase] ?? 'count me in again'], ['wait', phase === 'rest' ? '30 s more' : 'more time'], ['back', 'undo the last thing'], ['note', 'stop the clock, tell me an idea']]; // the ones that always work, and what each does
+  if (phase === 'ready') return [...four, 'swap', 'skip this lift', 'go easy'];
+  if (phase === 'rest') return [...four, 'side view', 'what should I avoid', 'skip this lift', ...(canFix ? ['fix last set'] : []), 'stop', 'end workout'];
+  return [['done', 'set over'], ...four, 'stop', 'show me again', 'side view', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
 }

@@ -91,8 +91,8 @@ function girths() {
   const chestY = S[1] - 0.1, waistY = spotOf('spine04')[1] + 0.03;
   return { neck: tape(along(spotOf('neck01'), spotOf('head'), 0.35), less(spotOf('head'), spotOf('neck01')), 0.1), chest: flat(chestY, 0.205), waist: flat(waistY, 0.24), arm: widest(S, E, [0.45, 0.55, 0.65], 0.09), forearm: widest(E, Wr, [0.12, 0.2, 0.28], 0.08), wrist: Math.min(...[0.88, 0.93, 0.97].map((u) => tape(along(E, Wr, u), less(Wr, E), 0.06))), thigh: widest(H, K, [0.2, 0.26], 0.135), calf: widest(K, A, [0.22, 0.3, 0.38], 0.1), ankle: tape(along(K, A, 0.86), less(A, K), 0.08) };
 }
-/** What we size him to: men who train with weights, 78 kg and 176 cm (14 men, table 1 of the streetlifting study in SOURCE.md), at this height; the wrist, ankle, neck and waist it leaves out are our own choice, in proportion. Arm: their flexed arm less 3 cm, since his hangs straight. */
-const WANT = Object.fromEntries(Object.entries({ neck: 38.5, chest: 108.7, waist: 81, arm: 36.6, forearm: 29.7, wrist: 17.6, thigh: 63, calf: 40, ankle: 22.5 }).map(([k, v]) => [k, (v * 174) / 175.8]));
+/** What we size him to: men who train with weights, 78 kg and 176 cm (14 men, table 1 of the streetlifting study in SOURCE.md), at this height; the wrist, ankle, neck and waist it leaves out are our own choice, in proportion, and the calf is 2 cm over the study, by eye: under these thighs the mean read thin. Arm: their flexed arm less 3 cm, since his hangs straight. */
+const WANT = Object.fromEntries(Object.entries({ neck: 38.5, chest: 108.7, waist: 81, arm: 36.6, forearm: 29.7, wrist: 17.6, thigh: 63, calf: 42, ankle: 23 }).map(([k, v]) => [k, (v * 174) / 175.8]));
 /** Let a limb out (or take it in) round its own middle line: [where along it (0..1), which girth] by joint pairs, eased between, shared by how much each point hangs on those bones. */
 function letOut(chain, bonesOf, knots) {
   for (const s of ['L', 'R']) {

@@ -24,7 +24,7 @@ test('every lift says what to hold, and a number comes only from a sheet with a 
   assert.equal(sourcedRange('db-bench', { checks: [{ at: 1, measure: 'armToTorso', min: 1, max: 2, backing: 'ours', src: [] }] }), null);
 });
 test('every lift has a name to show, the app\'s own', () => {
-  const NAMELESS = ['db-squat']; // drawn in 3D, not in the app's library yet; off the list once it is
+  const NAMELESS = []; // drawn in 3D, not in the app's library yet; off the list once it is
   assert.deepEqual([...new Set([...Object.keys(HOLD), ...Object.keys(SPOTS)])].filter((id) => !EXERCISES[id]?.name), NAMELESS);
 });
 test('the squat line is the path the weight really takes, and the thighs really end on the level line', async () => {

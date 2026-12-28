@@ -37,7 +37,7 @@ test('Q: My last rep is up and I’m on my back with a weight in each hand. How 
 });
 
 test('Q: An open set stops when I stop, and nobody can see that. Do I know the way out before it begins?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, room: true, key: null });
   g.b.counting = () => true;
   g.session.steps = g.session.steps.map((s) => ({ ...s, open: true }));
   await g.wait(16);
@@ -47,7 +47,7 @@ test('Q: An open set stops when I stop, and nobody can see that. Do I know the w
 });
 
 test('Q: Is it said after the last number, and not lost under it?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] }, room: true, key: null });
   g.b.counting = () => true;
   await g.wait(16);
   await g.say('coach ready');
@@ -89,13 +89,14 @@ test('Q: I said done and the figure sits there with the weights on its thighs. D
 
 /* ---------- the other arm ---------- */
 
-test('Q: I face the floor and row. Right arm done: what now, and have I time to walk round?', () => {
-  assert.ok(switchSec('row') >= 20, 'set it down, walk round the bench, kneel, take it up');
+test('Q: I face the floor and row. Right arm done: what now, and how long do I wait?', () => {
+  assert.equal(switchSec('row'), 5, 'time to change hands, not to rest');
+  assert.ok(switchSec('rfe-split-squat') > 5 && switchSec('rfe-split-squat') < 10, 'a foot to put up behind');
   const c = new RepCount({ ex: 'row', reps: 3, side: true }, { now: 0 });
   const said = [];
   let was = null;
   for (let t = 0; t < 200e3; t += 100) { const v = c.view(t); const s = sayAfter(v, was, step({ ex: 'row', side: true })); said.push(...s); was = v; }
-  assert.deepEqual(said, ['Set it down.', 'Now your left arm, from the other side.']);
+  assert.deepEqual(said, ['Left arm.']);
 });
 
 test('Q: Which arm does the picture row with?', async () => {

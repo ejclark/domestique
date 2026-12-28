@@ -36,7 +36,7 @@ export default {
   setup: 'Sit on the end, dumbbells on thighs. Lie back; one knee at a time drives each to your chest. Press up, palms facing.',
   depth: 'dumbbells beside your lower chest, elbows close to your ribs',
   up: 'press up to straight arms over your shoulders, dumbbells close together.',
-  finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Never drop them out to the sides.',
+  finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Not stuck? Never drop them: it breaks the dials.',
   mistake: { fault: 'Elbows flare out', fix: 'elbows close to your ribs', parts: [] },
   supports: [BENCH, ...feetUp(drive)], // the knee-drive step lifts one foot
   sources: [],
@@ -56,7 +56,7 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
+      say: 'Arms straight over your shoulders, feet flat. Lower over 2 s to your lower chest, elbows close to your ribs.',
       cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
       arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
       extra: lime(triceps),

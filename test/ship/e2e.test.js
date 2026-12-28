@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { partOf, shares } from '../../tools/e2e/parts.mjs';
-import { e2e, findChrome, liveToo, serve, SCENARIOS } from '../../tools/e2e/run.mjs';
+import { e2e, findChrome, liveToo, serve, SCENARIOS, turns } from '../../tools/e2e/run.mjs';
 import { traffic } from '../../tools/lifter3d/phone.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
@@ -44,7 +44,9 @@ test('the gate runs every scenario: its parts together are the whole list, each 
   assert.deepEqual(names(got.flat()), names(SCENARIOS));
   assert.deepEqual(shares(SCENARIOS, parts.length), got, 'every machine works out the same shares');
   assert.ok(got.every((g) => g.length >= 5), 'none is nearly empty');
-  assert.equal(new Set(got.map((g) => g.findIndex((s) => /every lifting screen/.test(s.name)) >= 0)).size > 1 || got.length <= 2, true, 'the two longest are apart');
+  const { seconds } = JSON.parse(readFileSync(new URL('../../tools/e2e/times.json', import.meta.url), 'utf8'));
+  const longest = SCENARIOS.map((s) => s.name).sort((a, b) => (seconds[b] ?? 20) - (seconds[a] ?? 20)).slice(0, parts.length), holds = (g) => g.filter((s) => longest.includes(s.name)).length;
+  assert.deepEqual(got.map(holds), got.map(() => 1), 'the longest are apart, one to a machine');
   assert.deepEqual(shares([{ name: 'a' }, { name: 'b' }, { name: 'new' }], 2, { a: 50, b: 30 }).map((g) => g.map((s) => s.name)), [['a'], ['b', 'new']]);
   assert.deepEqual(partOf('2/3'), { n: 2, of: 3 });
   for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
@@ -112,7 +114,15 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
 // The strip scenarios guard F-87 (Pause and Stop slid under the coach's strip as the address bar appeared: fails every run
 // on the build before the fix) and, in the nightly's laptop run, F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
-  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'lifting from the laptop', 'lifts from the laptop, on the phone', 'the big screen', 'every moving figure: never back, never a jump, on a slow computer', 'the 3D lifter stands soon on a slow phone, whatever day is picked', 'the flat figure is never swapped for the 3D one while it is being read', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride']);
+  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'lifting from the laptop', 'new looks in a real lift, and the old ones back', 'lifts from the laptop, on the phone', 'signed in, back where it began', 'the big screen', 'one frame for a whole workout: nothing changes places from set to set to the end', 'the microphone on, off or gone: nothing on the lifting page moves, on a phone', 'the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV', 'stop a workout now and copy the report, from a set and from a rest', 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', 'every moving figure: never back, never a jump, on a slow computer', 'one skin on the lifter, working or not, from every side', 'the 3D lifter stands soon on a slow phone, whatever day is picked', 'the flat figure is never swapped for the 3D one while it is being read', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen at its own address: Back, refresh, links, a second tab', 'a workout left halfway: every way into Lifting lands on what is left', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride']);
+});
+
+// Dec 27: two of the heaviest counted as light, stood on one machine with the check that watches time, and it failed with nothing wrong.
+test('a long one is timed, so it is shared out as what it is; one that watches time runs by itself, last', () => {
+  const { seconds } = JSON.parse(readFileSync(new URL('../../tools/e2e/times.json', import.meta.url), 'utf8'));
+  assert.deepEqual(SCENARIOS.filter((x) => x.long && !seconds[x.name]).map((x) => x.name), [], 'its seconds go in tools/e2e/times.json');
+  assert.deepEqual(turns([{ alone: true, long: true }, {}, { long: true }, {}]), { queue: [2, 1, 3], alone: [0] });
+  assert.deepEqual(SCENARIOS.filter((x) => x.alone).map((x) => x.name), ['every moving figure: never back, never a jump, on a slow computer', 'the 3D lifter stands soon on a slow phone, whatever day is picked']);
 });
 
 test('the live site is asked what it can answer, and never what a stand-in on this machine would', () => {
@@ -120,7 +130,7 @@ test('the live site is asked what it can answer, and never what a stand-in on th
   for (const s of ['first run', 'demo ride', 'today page', 'front door', 'dinner game', 'stop, resume, done', 'a whole lift, closed midway', 'what the phone already holds']) assert.ok(live.includes(s), `${s} is no longer asked of the live site`);
   assert.deepEqual(live.filter((s) => /mock/.test(s)), []);
   assert.deepEqual(live.filter((s) => /version/.test(s)), [], 'an update brings its own builds and server: the live site is never asked');
-  assert.deepEqual(live.filter((s) => /two devices|on the phone/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
+  assert.deepEqual(live.filter((s) => /two devices|on the phone|signed in/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
   const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
   assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');
 });

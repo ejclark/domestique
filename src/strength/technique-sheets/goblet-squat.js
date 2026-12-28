@@ -3,7 +3,7 @@ export default {
   id: 'goblet-squat',
   job: 'Build the thighs and glutes with a squat made harder by one dumbbell hugged to the chest, which also helps you stay upright.',
   phases: {
-    in: 'Dumbbell standing on its end by your feet. Bend the knees with a flat back, pick it up, bring it to your chest, palms under the top plate.',
+    in: 'Dumbbell standing on its end by your feet. Bend the knees with a flat back, pick it up, bring it to your chest, palms half under the top plate.',
     start: 'Tall, feet about shoulder width, toes out a little. Weight against the chest, elbows down. Breathe in and brace the belly.',
     lowering: 'Sit down between your feet over about 2 seconds. Knees follow the toes, whole foot stays down, the weight stays where it is on your chest.',
     bottom: 'Thighs about level, or lower if heels and back allow. Elbows just inside the knees, chest tall with some lean, back flat.',

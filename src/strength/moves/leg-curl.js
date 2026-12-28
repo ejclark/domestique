@@ -101,7 +101,7 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad up a notch, seat down a notch: one 15° slope, head low. Knees at the pivot, roller just above your heels.',
+  setup: 'Back pad to 15°, seat down 15°: one slope, head low. Knees at the pivot, roller just above your heels.',
   depth: 'heels up until your knees make a right angle, hips still down',
   up: 'curl your heels up until your knees make a right angle, hips pressed into the pad.',
   down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',

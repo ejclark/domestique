@@ -8,7 +8,7 @@ import { K, changedAt, changeTime } from '../saved.js';
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
 export const TRAVELS = {
   ride: ['id', 'form', 'changed', 'discarded', 'sum', 'samples', 'snap', 'inBand', 'totals', 'events'],
-  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted'],
+  lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted', 'partOf'],
 };
 /** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
 const GONE = ['id', 'form', 'changed', 'discarded'];
@@ -16,12 +16,21 @@ const GONE = ['id', 'form', 'changed', 'discarded'];
  * What would tell that something hurt, or that they felt unwell, stays on the device, as the lifting page promises (hurt-ask.js): a set cut short for it, a lift
  * held light because of it, the question itself on a ride. Of what the voice said, that it spoke and when, not the words: they can answer what was told.
  */
+/** The k-th set of a lift in the words a workout is kept in ("3 × 10, 9?, 8 at 20 lb", summary.js setsText), without its question mark. */
+const answered = (text, at) => { const [, head, reps, rest] = /^(\d+ × )([\d?, ]+)( .*)$/s.exec(text ?? '') ?? []; return reps ? head + reps.split(', ').map((r, k) => (at.has(k) ? r.replace('?', '') : r)).join(', ') + rest : text; };
+/** Which sets of each lift were cut short, counted within the lift, warm-ups aside. @returns {Map<string, Set<number>>} */
+const cutsOf = (log) => { const n = {}, at = new Map(); for (const { ex, kind, cut } of log) { if (kind === 'warmup') continue; const k = n[ex] = (n[ex] ?? -1) + 1; if (cut) at.set(ex, (at.get(ex) ?? new Set()).add(k)); } return at; };
 const HUSH = {
-  lift: (row) => ({
-    ...row,
-    ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
-    ...(row.log && { log: row.log.map(({ cut, ...set }) => (cut ? { ...set, toldReps: true, told: true } : set)) }), // like any set that ended early: fewer reps that nobody had told would stand out too
-  }),
+  lift: (row) => {
+    const cuts = cutsOf(row.log ?? []);
+    return {
+      ...row,
+      ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
+      // like any set that ended early and was told: fewer reps that nobody had told, or that nobody was sure of, would stand out too
+      ...(row.log && { log: row.log.map(({ cut, unsure, ...set }) => (cut ? { ...set, toldReps: true, told: true } : { ...set, ...(unsure !== undefined && { unsure }) })) }),
+      ...(row.lifts && cuts.size && { lifts: row.lifts.map((l) => (cuts.has(l.ex) && l.sets ? { ...l, sets: answered(l.sets, cuts.get(l.ex)) } : l)) }),
+    };
+  },
   ride: (row) => ({
     ...row,
     ...(row.events && { events: row.events.filter((e) => e.type !== 'talk-asked' || e.intent !== 'unwell').map((e) => { const { text, ...rest } = e; return /^speech-/.test(e.type) ? rest : e; }) }),
@@ -29,7 +38,7 @@ const HUSH = {
 };
 export const forTheRoad = (kind, row) => HUSH[kind](Object.fromEntries((row.discarded ? GONE : TRAVELS[kind]).filter((f) => row[f] !== undefined).map((f) => [f, row[f]])));
 /** Did a page from before HUSH send more of this row than that? */
-const toldMore = (kind, row) => { const { items, log, events } = HUSH[kind](row); return JSON.stringify([items, log, events]) !== JSON.stringify([row.items, row.log, row.events]); };
+const toldMore = (kind, row) => { const { items, log, events, lifts } = HUSH[kind](row); return JSON.stringify([items, log, events, lifts]) !== JSON.stringify([row.items, row.log, row.events, row.lifts]); };
 
 const withoutBefore = ({ before, ...row }) => row;
 
@@ -335,8 +344,8 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
           if (!got) continue;
           const { mine, wins } = await newer(); // again: it may have been changed or thrown away here while the home's was on its way
           if (!wins) continue;
-          // discarded since the list was read: only that word came, so what this device has stays whole, to put back
-          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
+          // discarded since the list was read: only that word came, so what this device has stays whole, to put back; an older version sends a second go without saying whose it is
+          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...(mine?.partOf && { partOf: mine.partOf }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
           if (row) { // a discard of something this device never had needs nothing
             await rows[kind].put(row, { changed, came: true });
             here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });

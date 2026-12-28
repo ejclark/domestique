@@ -10,7 +10,7 @@ import { add, mul, rad, sub, unit } from './maths.js';
 import { tube, rod, slab, moved, mesh, plate } from './shapes.js';
 
 /** Where the beams meet, and where each ends (side view). */
-const TOP = [0.02, 0.318], BEAMS = { back: [0.8, 0.052], seat: [-0.222, 0.05] }, DEEP = 0.056;
+const TOP = [0.02, 0.318], BEAMS = BENCH.feet, DEEP = 0.056;
 /** A post: at how far along its pad it hangs, how long, how far off its beam's middle line the pins sit. */
 const POSTS = { back: { at: 0.24, long: 0.425, off: 0.045 }, seat: { at: 0.15, long: 0.212, off: 0.045 } };
 const UNDER = BENCH.thick + 0.03; // from the top of a pad down to where its post hangs

@@ -20,6 +20,8 @@ import { PUT_DOWN_SEC } from './session.js';
 import { goesOn } from './next-load.js';
 
 export const LEAD = 3;
+/** "Wait", before the first rep or between two arms: this much more time, seconds (our own number). */
+export const WAIT_SEC = 10;
 /** The figure's pause at each end of a rep (card.js repPhase). */
 const HOLD = 0.5;
 /** Said, heard and turned into words takes about this long: they are that much further than the number they said. */
@@ -34,10 +36,13 @@ export function getInSec(ex) {
   const steps = (move && wayIn(move)?.length - 1) || 0;
   return Math.max(10, 6 + 3 * steps);
 }
-/** One hand and one knee on the bench: the other side means putting it down, walking round and kneeling again. */
-export const WALK_ROUND = new Set(['row', 'kickback']);
-/** From one side's last rep to the other side's first. */
-export const switchSec = (ex) => Math.max(WALK_ROUND.has(ex) ? 20 : 0, getInSec(ex) + 2);
+/** The back foot goes up on the bench again, and the balance has to be found. */
+const FOOT_UP = new Set(['rfe-split-squat', 'rfe-1half']);
+/**
+ * From one side's last rep to the other side's first, the 3, 2, 1 in it: long enough to change hands or feet. It was as long as getting in from nothing (20 s for
+ * the row), and with a weight in hand that broke the set in two (Eric, Dec 27: it takes "a second or two"). "Ready" still starts it sooner, "start over" gives it back.
+ */
+export const switchSec = (ex) => (FOOT_UP.has(ex) ? 8 : 5);
 
 /** One rep at the figure's pace, seconds. */
 export const repSec = (ex) => {
@@ -195,6 +200,11 @@ export class RepCount {
   /** The coach is still talking: the first rep waits until there is room for the 3, 2, 1. */
   wait(now) {
     if (!this.isOff && this.first > now && this.first - now < (LEAD + 0.5) * 1000) this.first = now + (LEAD + 0.5) * 1000;
+  }
+
+  /** They asked for more time before the next rep. @param {number} sec */
+  later(sec) {
+    this.first += sec * 1000;
   }
 
   off() {

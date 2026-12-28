@@ -21,7 +21,8 @@ Finish used up the day.
   left open. All of it works with no key, no microphone and no signal.
 - **An easy day** is offered after 14 days without a lift. It is never next by itself, so the program's order stands.
 - **A day counts at half its planned sets.** Fewer keeps every number and leaves the day next. Lifts saved before this carry no planned
-  count and stay counted.
+  count and stay counted. That is about the day, not about the break: since Dec 27, 2026 three sets, one lift, are enough to have lifted (`longAway`),
+  or a workout put down in the evening brought the easy day, with the same lifts, the morning after.
 - **Next set's weight by tap** goes through the same rule as by voice (`buddy-plan.js`): down always, up only where the program allows.
   The reps beside it are an estimate (reps-at-weight), and say "about".
 - **The push is direct and upbeat, and stops when something hurts.** (Dropped Dec 24, 2026, in the first dry run: "it's just extra, and it gets in the way". A line is now a fact or an instruction, or silence.) Safety lines stay plain. Skipping a lift is never argued with.

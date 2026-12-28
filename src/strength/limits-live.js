@@ -209,7 +209,7 @@ export class Limits {
     this.note.took = took;
     if (took === 'anyway') {
       const said = o.apply(o.to);
-      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Stop with 1 or 2 left.`;
+      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Leave 1 or 2 in the tank.`;
     }
     if (o.to == null) return (took === 'safe' && o.extra && this.add(o.extra)) || 'Okay.';
     const up = took === 'safe' && wayOf(o) === 'up';

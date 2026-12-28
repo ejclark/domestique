@@ -49,7 +49,7 @@ export const SCHEMA = {
   },
 };
 
-const setLine = (r, i) => `${i + 1}. ${r.name}, ${r.kind === 'warmup' ? 'warm-up' : `set ${r.set} of ${r.of}`}, ${r.reps} reps × ${weightText(r)}${r.kind === 'warmup' ? '' : r.told ? ` (they said${r.toldReps ? '' : ' nothing about reps'}${r.rir == null ? '' : `; ${r.rir} left`})` : ' (planned numbers; they have not said how it went)'}${r.cut ? ' (stopped early)' : ''}`;
+const setLine = (r, i) => `${i + 1}. ${r.name}, ${r.kind === 'warmup' ? 'warm-up' : `set ${r.set} of ${r.of}`}, ${r.reps} reps${r.unsure ? ' planned, but it ended too soon for them and they have not said how many' : ''} × ${weightText(r)}${r.kind === 'warmup' ? '' : r.told ? ` (they said${r.toldReps ? '' : ' nothing about reps'}${r.rir == null ? '' : `; ${r.rir} left`})` : ' (planned numbers; they have not said how it went)'}${r.cut ? ' (stopped early)' : ''}`;
 
 /**
  * The workout as lines Claude can read.

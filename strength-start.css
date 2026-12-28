@@ -1,13 +1,11 @@
 /* The start screen on a laptop, a tablet or a TV: today on one screen, no scrolling, read from across the room (day-map.js).
-   Left: the day and the one button. Middle: the lifter, front and back, lit by today's sets. Right: every lift, with its
+   Left: the day and the one button. Middle: the lifter, front and back. Right: every lift, with its
    muscle, its bench and its weight on its own row. Along the foot the next seven days. Everything else waits behind "Plan and settings", as lift-start.css
    lays it out. A phone keeps that one, upright or on its side: this one is drawn for 864 by 491. */
 .st-day-map, .st-day-side, .st-day-week, #day-more { display: none; }
-.st-day-body { display: flex; justify-content: center; gap: 6px; }
-.st-day-fig { position: relative; display: block; }
+.st-day-body { display: flex; justify-content: center; }
+.st-day-fig { display: block; }
 .st-day-fig img { display: block; }
-.st-day-fig i { position: absolute; inset: 0; background: var(--work); -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; opacity: calc(0.2 + 0.74 * var(--deep)); }
-.st-day-fig i:is([data-m="quads"], [data-m="hamstrings"], [data-m="glutes"]) { background: var(--work-cloth); }
 
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
   .st-lift #pick:not([data-open="true"]) #day-more { display: block; }
@@ -16,13 +14,13 @@
   .st-lift main:has(> #pick:not([hidden], [data-more="true"], [data-open="true"])) { box-sizing: border-box; height: calc(100 * var(--dvh)); padding-bottom: 12px; overflow: hidden; }
   .st-lift #pick:not([hidden], [data-more="true"], [data-open="true"]) { height: 100%; grid-template-columns: 204px 340px minmax(0, 320px); grid-template-rows: repeat(10, auto) minmax(0, 1fr) auto; justify-content: space-between; column-gap: 24px;
     & > .st-now { display: contents; }
-    & > :not(.fr-bar, .st-now, .st-day-map, .st-day-side, .st-day-week), & > .st-now > :not(#today-title, #today-did, #today-next, #dropped, #start, #buddy-row:not([data-tone="on"]), #week-note:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #day-more) { display: none; }
+    & > :not(.fr-bar, .st-now, .st-day-map, .st-day-side, .st-day-week), & > .st-now > :not(#today-title, #today-did, #today-next, #dropped, #start, #buddy-row:not([data-tone="on"]), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #day-more) { display: none; }
 
     /* Left */
     & > .st-now > * { grid-column: 1; }
     #today-title { margin: 74px 0 0; }
     /* with more to say on the left, the day moves up to make room */
-    &:has(:is(#today-did:not(:empty), #today-next:not(:empty), #dropped:not(:empty), #week-note:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #buddy-row:not([data-tone="on"]))) #today-title { margin-top: 14px; }
+    &:has(:is(#today-did:not(:empty), #today-next:not(:empty), #dropped:not(:empty), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #buddy-row:not([data-tone="on"]))) #today-title { margin-top: 14px; }
     & .st-today .st-part:first-child { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
     & .st-today .st-part:not(:first-child, :last-of-type) { font-size: 49px; white-space: nowrap; margin-bottom: 9px; }
     & .st-today .st-part:nth-child(5) { display: block; font: 600 19px/1.3 var(--font-text); letter-spacing: 0; color: var(--text); }
@@ -30,9 +28,9 @@
     & .st-today[data-long="true"] .st-part:not(:first-child, :last-of-type) { font-size: 35px; line-height: 1.05; white-space: normal; text-wrap: balance; }
     & #start { margin-top: 16px; min-height: 66px; font-size: 25px; padding: 0 8px; }
     & #start:not(.st-early) span { display: none; } /* the day's name is right above it */
-    & :is(#buddy-row, #easy-row, #bonus-row) { min-height: 0; margin-top: 5px; padding-block: 3px; border-bottom: 0; }
+    & :is(#buddy-row, #left-row, #easy-row, #bonus-row) { min-height: 0; margin-top: 5px; padding-block: 3px; border-bottom: 0; }
     & #buddy-row { border: 0; }
-    & :is(#buddy-row, #easy-row, #bonus-row) b { font-size: 15px; line-height: 1.25; }
+    & :is(#buddy-row, #left-row, #easy-row, #bonus-row) b { font-size: 15px; line-height: 1.25; }
     & #buddy-row span { font-size: 12.5px; line-height: 1.3; }
     & :is(#easy-row, #bonus-row) span { display: none; }
     & #day-more { grid-area: 12 / 1; align-self: center; justify-self: start; width: auto; min-height: 32px; margin: 0; padding: 0 12px; border-radius: 10px; color: var(--text); font-size: 13.5px; }
@@ -50,8 +48,17 @@
     .st-day-lifts b { font: 700 19px/1.2 var(--font-num); color: var(--strong); }
     .st-day-lb, .st-day-of { margin-left: auto; }
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
+    /* The weight is a button here too (tile-weight.js); its steps take the row's right side whole */
+    .st-day-lifts li { position: relative; }
+    .st-day-lifts .st-tile-set { position: relative; min-height: 0; margin: 0 0 0 auto; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+    .st-day-lifts .st-tile-set::after { content: ''; position: absolute; inset: -9px 0 -22px -24px; }
+    .st-day-lifts .st-tile-set > .st-day-lb { border-bottom: 2px dotted var(--rule); }
+    .st-day-lifts li.st-day-aim { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; white-space: normal; padding-block: 3px; }
+    .st-day-lifts li > .st-tile-aim { display: grid; grid-template-columns: 34px auto 34px; margin-right: -4px; }
+    .st-day-lifts .st-tile-aim .st-tile-lb { min-width: 48px; }
+    .st-day-ask { color: var(--warn); }
     .st-day-bench { width: 34px; margin-left: 10px; vertical-align: -3px; fill: none; stroke: var(--text); stroke-linecap: round; }
-    .st-day-area { min-width: 50px; margin-right: 8px; color: var(--work-ink); }
+    .st-day-area { min-width: 50px; margin-right: 8px; font-weight: 700; }
     /* long names or more than five lifts: all a step smaller */
     .st-day-lifts[data-tight="true"] li { padding: 8px 0; font-size: 13px; }
     .st-day-lifts[data-tight="true"] b { font-size: 16px; }
@@ -67,10 +74,10 @@
 
     /* The foot: one quiet line, seven even steps, today boxed */
     & > .st-day-week { display: grid; grid-area: 12 / 2 / 13 / 4; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 8px; }
-    .st-day-week li { display: grid; align-content: start; gap: 2px; padding: 6px 0 6px 10px; border-radius: 9px; min-width: 0; }
+    .st-day-week li { display: grid; align-content: start; gap: 2px; padding: 6px 4px 6px 10px; border-radius: 9px; min-width: 0; }
     .st-day-week li:first-child { margin-right: 4px; background: var(--track); box-shadow: inset 0 0 0 1.5px var(--rule); }
     .st-day-week span { font: 600 12.5px/1.2 var(--font-text); color: var(--text); }
-    .st-day-week b { font: 700 13px/1.2 var(--font-num); color: var(--strong); }
+    .st-day-week b { font: 700 13px/1.2 var(--font-num); color: var(--strong); text-wrap: balance; }
     .st-day-week li[data-on="false"] b { color: var(--muted); font-weight: 500; }
   }
 }

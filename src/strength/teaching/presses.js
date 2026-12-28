@@ -10,7 +10,7 @@ export const families = {
     breath: 'push',
     least: 'feel', // how low is there to see; shoulder blades are not
     cues: {
-      in: { at: 'start', say: 'Shoulder blades back and down', src: ['ace-chest-press', 'ace-incline-press', 'nasm-close-grip', 'bench-shoulder-load'] },
+      in: { at: 'start', say: 'Shoulders back and down', src: ['ace-chest-press', 'ace-incline-press', 'nasm-close-grip', 'bench-shoulder-load'] },
       // the source is the flat dumbbell press; on the incline and the floor it is common practice
       avoid: { at: 'back', say: 'Finish over your shoulders', src: ['hk-db-bench', 'common'], safety: true },
     },
@@ -37,7 +37,7 @@ export const lifts = {
     },
     also: { at: 'setup-2' },
     first: 'avoid',
-    more: 'Elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
+    more: 'Head and hips stay on the bench, elbows halfway between your ribs and straight out, knuckles to the ceiling. If your shoulders are sore, stop the set, and next time turn your palms to face each other.',
     moreSrc: ['nasm-bench-elbow', 'hk-db-bench'],
     differ: 'ACE ends the press nearer eye level; Human Kinetics starts and ends over the shoulders, where a straight arm carries the weight. We use the shoulders.',
   },

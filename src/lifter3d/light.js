@@ -49,13 +49,39 @@ export function makeFloor({ floor, under, shade = 0.62 }, { fine = true, dots } 
   return g;
 }
 
+/** A lamp's color as the renderer counts it: [red, green, blue], 0..1 each. */
+const linear = (c) => [16, 8, 0].map((k) => { const v = ((c >> k) & 255) / 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; });
+/**
+ * How much red, green and blue light falls on skin that faces the camera, for a camera in direction d (a line from him to it). The lamp hangs
+ * over him and the lights behind him are blue, so from above he was a much paler man than from the side, and from behind a grayer one. stage.js
+ * evens the lamps out by this, as a camera sets its white, and his skin keeps one tone.
+ */
+export function onSkin(look, d) {
+  const len = Math.hypot(...d) || 1, u = d.map((v) => v / len);
+  // a body is round: the side to the camera and what is turned half away from it, up, down, left and right
+  const flat = Math.hypot(u[0], u[2]), side = flat > 0.05 ? [u[2] / flat, 0, -u[0] / flat] : [1, 0, 0], high = [u[1] * side[2] - u[2] * side[1], u[2] * side[0] - u[0] * side[2], u[0] * side[1] - u[1] * side[0]];
+  const faces = [u, u, ...[[high, 1], [high, -1], [side, 1], [side, -1]].map(([v, s]) => u.map((x, i) => (x + s * v[i]) * Math.SQRT1_2))];
+  const lamps = [look.key, ...look.rims].map(({ color, power, at }) => ({ color: linear(color), power, at: at.map((v) => v / Math.hypot(...at)) }));
+  if (look.front) lamps.push({ color: linear(FRONT), power: look.front, at: u });
+  const above = linear(look.sky.above), below = linear(look.sky.below), sum = [0, 0, 0];
+  for (const n of faces) for (let c = 0; c < 3; c += 1) {
+    sum[c] += look.sky.power * (below[c] + (above[c] - below[c]) * (0.5 + 0.5 * n[1]));
+    for (const l of lamps) sum[c] += l.power * l.color[c] * Math.max(n[0] * l.at[0] + n[1] * l.at[1] + n[2] * l.at[2], 0);
+  }
+  return sum.map((v) => v / faces.length);
+}
+/** The view every other is matched to: a man standing, seen from his front, a little to the side. */
+export const PLAINLY = [-0.905, 0.052, 0.422];
+/** The light that stands by the camera. */
+const FRONT = 0xfff3e6;
+
 /** The lamps, and what the steel reflects. Answers { key, all, reflect, front }. */
 export function makeLights(renderer, scene, look, { shadow = 2048 } = {}) {
   const lamp = ({ color, power, at }) => { const l = new T.DirectionalLight(color, power); l.position.set(...at); scene.add(l); return l; };
   const key = lamp(look.key); key.target.position.set(0.1, 0.4, 0); scene.add(key.target); key.castShadow = shadow > 0; key.shadow.mapSize.set(shadow || 1, shadow || 1); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.03; key.shadow.radius = 5; key.shadow.intensity = 0.62; // a shadow on him is a shade, never a hole
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 8 });
   const all = [key, ...look.rims.map(lamp)], sky = new T.HemisphereLight(look.sky.above, look.sky.below, look.sky.power); scene.add(sky); all.push(sky);
-  const front = look.front ? lamp({ color: 0xfff3e6, power: look.front, at: [0, 1, 4] }) : null; if (front) { all.push(front); scene.add(front.target); }
+  const front = look.front ? lamp({ color: FRONT, power: look.front, at: [0, 1, 4] }) : null; if (front) { all.push(front); scene.add(front.target); }
   // a dark studio with soft boxes, seen only in the steel, the vinyl and the edges of the body
   const room = new T.Scene(), box = (x, y, z, w, h, d, k, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); room.add(m); }, { warm } = look.room, cool = new T.Color(0x8fb4ff).lerp(new T.Color(0xffd6a8), warm).getHex();
   room.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x0a1020, side: T.BackSide })));

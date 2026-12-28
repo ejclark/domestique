@@ -26,7 +26,7 @@ const usable = (rows) => rows.filter((r) => !r.discarded && r.log?.length && r.i
 /** Today's lifts, each with its best set: { slot, id, set }. */
 function bests(row) {
   return row.items.filter((it) => !it.light && EXERCISES[it.ex]).flatMap((it) => {
-    const ex = EXERCISES[it.ex], sets = row.log.filter((l) => l.kind === 'work' && l.ex === it.ex && l.reps > 0 && (noWeight(ex) || l.weight > 0));
+    const ex = EXERCISES[it.ex], sets = row.log.filter((l) => l.kind === 'work' && l.ex === it.ex && l.reps > 0 && !l.unsure && (noWeight(ex) || l.weight > 0));
     return sets.length ? [{ slot: it.slot ?? it.ex, id: it.ex, set: sets.toSorted((a, b) => worth(ex, b) - worth(ex, a))[0] }] : [];
   });
 }

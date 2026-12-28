@@ -92,3 +92,26 @@ test('not asked when nothing was done, of the made-up workout, or of one closed 
   lift(11, 3); // the page had closed on it
   assert.equal($('hard').hidden, true, 'three hours later it is a guess');
 });
+
+test('A set I stopped early and never answered for: it says "10?", and one tap puts it right everywhere', async () => {
+  const { open, now } = seedOf({ days: 20 });
+  const at = open.session.log.findIndex((r) => r.kind === 'work'), row = open.session.log[at], plan = row.reps;
+  row.unsure = true;
+  mock.timers.setTime(now);
+  storage.set(K.liftOpen, JSON.stringify(open));
+  $('open-done').click();
+  await later();
+  const saved = () => sessions()[0].reps, was = saved();
+  assert.equal($('sum-open').hidden, false);
+  assert.match($('sum-open').textContent, new RegExp(`, set ${row.set}: ${plan} reps\\?`));
+  assert.match($('sum-lifts').textContent, new RegExp(`${plan}\\?`));
+  button('sum-open', String(plan - 2)).click();
+  assert.equal(saved(), was, 'the tail of a double tap says nothing');
+  mock.timers.tick(1000);
+  button('sum-open', String(plan - 2)).click();
+  assert.equal(saved(), was - 2);
+  assert.equal($('sum-open').hidden, true);
+  assert.doesNotMatch($('sum-lifts').textContent, /\\d\\?/);
+  assert.equal(bars().length, 10, 'how hard it was is still there to answer');
+  $('again').click();
+});

@@ -92,8 +92,8 @@ test('one side at a time: the first side, time to change over, the second side',
   assert.equal(at(c, g + 5 * REP).side, 1);
   const between = at(c, g + 10 * REP + 1);
   assert.deepEqual([between.state, between.side], ['switch', 2]);
-  assert.ok(between.left >= 8);
-  const two = c.view(sec(g + 10 * REP + 12 + REP));
+  assert.equal(between.left, 4, 'five seconds in all, the 3, 2, 1 in them');
+  const two = c.view(sec(g + 10 * REP + 5 + REP));
   assert.equal(two.side, 2);
   assert.equal(at(c, g + 20 * REP + 20).state, 'finished');
   assert.equal(at(c, g + 20 * REP + 20).n, 10);
