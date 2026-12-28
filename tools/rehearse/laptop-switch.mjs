@@ -53,6 +53,7 @@ const go = (name, when, day) => ({ name, long: true, async run(p) {
       drawn.add(`${s.canvas ? '3D' : 'still'}`);
       must(s.before || reloaded, `the page went away in the middle of the lift, at ${was}`);
       was = `${s.screen}, ${s.now}, ${s.done} done`;
+      if (s.screen === 'checkin') { await pause(1200); await p.evaluate(`document.querySelector('#rir-row button, #checkin button')?.click()`); await pause(1500); continue; } // the last set: how many were left
       if (s.ask) { await p.evaluate(`document.querySelector('#ask-box button').click()`); await pause(700); continue; }
       if (s.screen === 'set') {
         await pause(2300);
