@@ -129,6 +129,7 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
   /* Three groups side by side, the gear under them */
   .st-set:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .st-set > :is(.st-sheet-bar, #kit) { grid-column: 1 / -1; }
+  .st-set > .st-set-him { grid-area: 2 / 2; align-self: end; } /* in the room under the shortest group */
   .st-set-next { padding: 0 0 0 14px; }
   .st-lift .st-set h2 { margin: 10px 0 4px; }
   .st-lift .st-set #phase-line { font-size: 14px; }

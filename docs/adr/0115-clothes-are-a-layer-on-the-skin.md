@@ -7,7 +7,7 @@ The lifter trains in shorts and nothing on top. In a gym he would wear a shirt, 
 Both are wanted. A new body is being made, so whatever he wears has to move to it with the same tools, and the app has to stay as quick on a phone as it is.
 
 ## Decision
-- **The tank is numbers on the body's own points** (`body/tank.bin`, 21 KB): how far the cloth stands off the skin, how far inside the edge. It has the skin's bones and shares, so it can't come apart from him. Real cloth was dropped on him in Blender to get those numbers (`tools/lifter3d/tank/README.md`).
+- **The tank is numbers on the body's own points** (`body/tank.bin`, 23 KB): how far the cloth stands off the skin, how far inside the edge. It has the skin's bones and shares, so it can't come apart from him. Real cloth was dropped on him in Blender to get those numbers (`tools/lifter3d/tank/README.md`).
 - **Skin well under the cloth isn't drawn** while he wears it, so he costs about what he did bare (within 5% of the triangles, tested).
 - **What it looks like is data** (`outfits.js` TANK): color, wear, mark, chalk. Lifter, clothes, room and light stay four parts that can each be changed alone.
 - **A tank for everybody, bare as a choice** in the lifting settings, kept on that phone (`strength/wears.js`). The live lifter, the lesson and the pictures all follow the one word. The muscle map stays bare: it is about the muscles.

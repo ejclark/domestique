@@ -27,5 +27,5 @@ o=sn*np.maximum(fill,low)[:,None]; c_=V+o; w_=K.ss(.0,.02,e)[:,None]*.6
 for _ in range(14): c_=np.where((e>-.02)[:,None],c_+w_*(M@c_-c_),c_); h_=((c_-V)*sn).sum(1); c_=c_+sn*np.maximum(low-h_,0)[:,None]
 o=c_-V; print('stands off mm: middle %.1f, most %.1f'%(np.median(fill[e>0])*1e3,fill[e>0].max()*1e3),'points',(e>-.012).sum(),'hem',at['hem'])
 np.savez(sys.argv[1],off=o[inv],edge=e[inv],V=P,F=F,C=C,g=g)
-q=np.zeros((len(P),4),'i1'); o_,e_=o[inv],e[inv]; q[:,:3]=np.round(np.clip(o_/.00025,-127,127)); q[:,3]=np.clip(np.round(e_/.0005),-124,60); far=e_<-.012; q[far,:3]=0; q[far,3]=-124
+q=np.zeros((len(P),4),'i1'); o_,e_=o[inv],e[inv]; q[:,:3]=np.round(np.clip(o_/.00025,-127,127)); q[:,3]=np.clip(np.round(e_/.0005),-124,60); far=e_<-.045; q[far,:3]=0; q[far,3]=-124
 import gzip; open(sys.argv[1].replace('.npz','.bin'),'wb').write(gzip.compress(b''.join(q[:,k].tobytes() for k in range(4)),9,mtime=0))

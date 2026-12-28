@@ -20,7 +20,7 @@ function choices(host, items, onPick) {
 }
 
 /** What the lifter on the screen wears. */
-const TOP = [['tank', 'In a tank', 'a shirt on, as in a gym'], ['bare', 'Bare', 'see the chest and back work']];
+const TOP = [['tank', 'In a tank', 'dressed for a gym'], ['bare', 'Bare', 'every muscle shows']];
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 
 /** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o @returns {{draw: (vm: object) => void, opened: () => void}} */

@@ -30,7 +30,7 @@ export const OUTFITS = {
   },
 };
 /** The tank he comes in: dark blue green, washed many times, the bars small over his heart and large in the cloth's own tone on his back, chalk where he wipes his hand. */
-export const TANK = { cloth: 0x0f4650, mark: 0x9fc3c4, worn: 0.8, heart: 0.85, back: 0.55, chalk: 1 };
+export const TANK = { cloth: 0x0e373f, mark: 0xa9c2c1, worn: 0.8, heart: 0.8, back: 0.6, chalk: 1 };
 /** What the app's choice is called, and what it puts on him: `tank` for everybody who hasn't chosen, `bare` for those who would rather see the muscles. */
 export const TOPS = { tank: { top: TANK }, bare: { top: null } };
 /** A whole outfit from a name, or from data that says only what differs from plain. */
