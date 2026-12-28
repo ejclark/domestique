@@ -125,9 +125,14 @@ const walk = (name, store) => ({
       } else if (s.screen === 'rest') {
         await once(`rest ${s.now}`, 'a rest');
         if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
-          if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else await say(words);
+          if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else {
+            const lost = await p.evaluate('rehearsal.ear.lost.length');
+            await say(words);
+            await run(2500);
+            if (await p.evaluate('rehearsal.ear.lost.length') > lost) await say(words); // it fell between two sessions of the microphone (world.js): anyone would say it once more
+          }
           await run(2500);
-          const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}`, ['1512x860']);
+          const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}${store ? '' : `; the microphone was closed for: ${await p.evaluate("rehearsal.ear.lost.slice(-4).join(' ')")}`}`, ['1512x860']);
           await once(`part ${n}`, n === 3 ? 'what to avoid' : 'one step of it');
         }
         if (!looked.has('options')) {

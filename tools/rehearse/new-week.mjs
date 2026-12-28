@@ -261,11 +261,15 @@ const scenarios = [
   scenario('put down on Saturday, finished on Sunday, four days picked after it, then Monday', page, async (l) => {
     const before = await putDown(l);
     await l.open(at(-1, 10));
-    await l.p.evaluate(`document.getElementById('left-go').click()`);
+    const opened = performance.now(); // the saved sets are read in real time, not in the rehearsal's: until then there is no such button to press
+    await l.p.waitFor(`document.getElementById('left-go').checkVisibility()`, 'Carry on, for what is left of the Saturday');
+    const shown = Math.round(performance.now() - opened);
+    await l.p.tap('#left-go');
     await l.p.evaluate('rehearsal.run(1000)');
     if (await l.p.evaluate(`document.querySelector('#ask-box button')?.checkVisibility() ?? false`)) await l.p.tap('#ask-box button');
     await l.p.evaluate('rehearsal.run(2500)');
-    check((await l.walk()).over, 'the Sunday go never ended');
+    const go = await l.walk();
+    check(go.over && go.sets > 0, `the Sunday go ${go.over ? 'never began' : 'never ended'} (${go.sets} sets)`);
     await l.p.evaluate('rehearsal.run(2000)');
     const [second, first] = (await l.saved()).sessions;
     check(second.partOf === first.at && second.setsDone + first.setsDone === first.setsPlanned, `the two goes kept ${first.setsDone} and ${second.setsDone} of ${first.setsPlanned}`);
@@ -273,7 +277,7 @@ const scenarios = [
     await pickFour(l);
     const four = await offered(l);
     check(!four.left && !four.row, `it is all done, and Sunday still offers ${JSON.stringify(four)}`);
-    return { goes: [first.setsDone, second.setsDone], ...(await monday(l, before, 'finished')) };
+    return { shown, goes: [first.setsDone, second.setsDone], ...(await monday(l, before, 'finished')) };
   }),
   scenario('put down on Saturday, four days picked on Monday morning', page, async (l) => {
     const before = await putDown(l);

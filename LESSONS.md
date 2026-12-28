@@ -23,8 +23,8 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in scope, from its table; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
+- Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 220]
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
@@ -33,11 +33,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; know a line's job; live cue first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 220]
+- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 222]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: fresh reader, plain ask; text draws what the page does [88, 107, 144, 151, 211, 214, 221]
+- Judge a drawn view by its picture: fresh reader, plain ask; text draws what the page does [88, 107, 144, 151, 211, 214, 223]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -920,16 +920,25 @@ Rule: a count that people feed says how old its newest row is, and warns when th
 The front door's night picture showed only when the phone was set to dark, and every picture shown for the yes was taken in dark mode. Nobody said that a phone set to light would get the plain page.
 Rule: a look is shown for a yes in light and in dark mode, on the sizes people hold, or the yes covers less than he thinks.
 
-## 219. Loops to teach with were asked for, and loops to decorate with were built (Dec 27)
-The ask for endless loops came right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen; what was wanted was one loop
-that shows the lift from both sides. It took five films to find out.
-Rule: before building a format, say back in one line what it lets him see or do; the format alone (loop, card, page) isn't the job.
+## 219. Asked for loops to teach with, we made loops to decorate with (Dec 27)
+Loops were asked for right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. What was meant was one loop that shows the lift
+from both sides. Two hours and five films later we knew.
+Rule: before building a format, say back in one line what it lets the rider see or do; the format alone (loop, card, page) isn't the job.
 
-## 220. The list was the new lifter and one tap further was the old one (Dec 27)
+## 220. "Not on track" was waiting for week three (Dec 27, before it reached anyone)
+The progress page looked fair on the day it was looked at: "Too soon to tell". Run forward day by day with made-up lifters, it told somebody with every workout done "Not on track" at a lift's fourth
+same weight, in week three. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.
+
+## 221. The list of sentences lost each time somebody new talked (Dec 27, four readers)
+Three times the words for pain were widened with what the last reader had said, and the next reader's 50 or 110 lines lost a quarter to a half again. The rule now is that one word is enough, and only what is known to be harmless is let go.
+The answers had the same hole: asked whether something hurt, 41 of the same 110 lines counted as silence and the count went on.
+Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither. The same goes for the answer to that question.
+
+## 222. The list was the new lifter and one tap further was the old one (Dec 27)
 Every list, set and rest had moved to the 3D lifter, and the how-to page behind each lift still had the flat drawings: a note in the code said why, and nobody told the one who opens it.
 He met two different men a tap apart. No check could see it, since each page was right by itself.
 Rule: when a look replaces another, walk one tap past every screen that changed, list where the old one can still appear, and add a check that fails there. A part kept old on purpose goes on that list, said out loud.
 
-## 221. All 48 lifts passed, and overhead the tank was a boat neck (Dec 28, the lifter's tank)
+## 223. All 48 lifts passed, and overhead the tank was a boat neck (Dec 28, the lifter's tank)
 A test moved him through every lift and found no skin through the cloth, and clay pictures of the standing pose looked right. The first drawn sheet showed what neither asked: with the arms overhead the armholes rode up like sleeves, and the edge ran in steps, because points just past it were saved as "far outside".
 Rule: a test for one fault says nothing about how it looks. Draw what is worn at the far end of every lift, and look at an overhead one at full size, before calling the cut done.

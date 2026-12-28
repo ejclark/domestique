@@ -215,7 +215,7 @@ export async function live(o) {
       continue;
     }
     if (screen === 'set') {
-      const blind = p.blind?.some((w) => did.lift.toLowerCase().includes(w));
+      const blind = p.blind?.some((w) => did.lift?.toLowerCase().includes(w)); // carried on straight into a set: no lift named yet
       const v = label();
       g.ready = true;
       if (g.first == null) { // the first rep: when the count says so, or, for who can't see it, when they are in place

@@ -67,3 +67,21 @@ test('Q: I paused in the middle of a set, then pressed "I did this set, all 10 r
   const kept = JSON.parse(storage.get(OPEN_KEY)).session.log.filter((r) => r.kind === 'work');
   assert.deepEqual(kept.map((r) => r.reps), [all]);
 });
+
+test('Q: A word for pain in the middle of a set. Does the page stop, ask, and do what I tap?', async () => {
+  const inSet = () => $('live').dataset.screen === 'set';
+  const until = async (ok, act) => { for (let k = 0; k < 60 && !ok(); k += 1) { await advance(4000); await act?.(); } assert.ok(ok()); };
+  await until(inSet, () => say('ready'));
+  await advance(14_000);
+  await say('my tummy hurts');
+  assert.deepEqual([$('still').hidden, text('still-title')], [false, 'Hurt?']);
+  $('still-go').click();
+  await advance(1000);
+  assert.deepEqual([$('still').hidden, inSet()], [true, true], 'the set goes on');
+  await advance(9000);
+  await say('my tummy really hurts');
+  assert.equal($('still').hidden, false);
+  $('still-done').click();
+  await advance(1000);
+  assert.equal(inSet(), false, 'the set is over');
+});

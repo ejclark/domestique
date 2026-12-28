@@ -7,7 +7,7 @@ import { shortName } from '../../src/strength/buddy-words.js';
 export const RANK = ['lost', 'kept', 'down', 'arm', 'note', 'stuck', 'began', 'hand', 'deaf', 'twice', 'wait', 'page', 'gap', 'warm'];
 
 /** The screen may show a lift by its short name; what is saved has the full one. */
-const same = (a, b) => a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
+const same = (a, b) => Boolean(a && b) && a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
 
 /** @param {{sets: object[], saved: object[]|null, stuck: boolean, errors: string[]}} r @param {object[]} log */
 export function faults(r, log) {
