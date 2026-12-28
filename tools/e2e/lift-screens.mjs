@@ -188,7 +188,11 @@ export const liftHandsScenario = {
       await run(300);
       if (size === SIZES[2]) { await p.evaluate(`document.getElementById('start').click()`); await run(12000); }
       for (const screen of ['set', 'rest']) {
-        if (screen === 'set') await intoSet(); else await say('done');
+        if (screen === 'set') await intoSet(); else {
+          const lost = await p.evaluate('rehearsal.ear.lost.length');
+          await say('done');
+          if (await p.evaluate('rehearsal.ear.lost.length') > lost) await say('done'); // it fell between two sessions of the microphone (world.js), at 3 of 124 moments of a set: anyone would say it once more. A word the page did get still has to work the first time
+        }
         must(await is(screen), `not in a ${screen}`);
         for (let k = 0; k < 4 && await p.evaluate(`Boolean(document.querySelector('#ask-box[data-kind="coach"]:not([hidden])'))`); k += 1) await say('yes'); // a question has its answers to tap (buddy-asks.js), and is gone once it is answered
         // a rest has its line of text under the floor, so the lifter is a little smaller there: never by more than this
