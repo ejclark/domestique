@@ -47,11 +47,15 @@ before saying what this is: two of two simulated visitors left after the demo an
   green, "Show me a ride" second (this replaces ADR 0012's order). Tests fail if the demo is first, bigger or filled again.
 - The demo starts from its link's own tap where the browser counts it (Chrome does); where it doesn't, one more tap starts it.
 - A stranger's words: no watts or zones on the gauge or the example day. Every simulated visitor shown them stumbled there.
+- **The tiles are windows into the page's own night** (owner's pick of two takes, Dec 27, 2026). A picture and a name each: the first
+  app large with its button, the rest three in a row, all on a phone's first screen. What a small tile does is said aloud (its label) and no longer
+  shown; the cost is a stranger who has only a picture and a name. The gauge and the lifter drawing left the page with their code. `pair` now means: the tile opens
+  your own page, the example is a small link under the tiles.
 
 ## Consequences
 - The checks behind this are simulated, two visitors a screen. Real people opening the link decide.
 - The demo ride itself still shows watts and zones, with one line that explains them.
-- A stranger who taps the Today tile's words lands on their own empty day, not the example, as the band did; the example is a button on it.
+- A stranger who taps the Today tile's words lands on their own empty day, not the example, as the band did; the example is a link under the tiles.
 - A stranger who taps the big button or the picture lands on the ride page's question, not in a demo: one more tap for them.
 - A rider is one tap further from Start than before, unless they bookmark `ride.html`.
 - With no signal, the ride page opens only on a phone that has opened `ride.html` once since the move.

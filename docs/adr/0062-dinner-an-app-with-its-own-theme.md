@@ -24,7 +24,7 @@ address. On a public site they say where someone lives, and for a visitor hours 
   them in. `test/acceptance/dinner.test.js` allows links to the recipes, photo pages, licences and that map, nothing else.
 - A real list later joins in one function, `placesFor` in `main.js`.
 - Picks stay in the visitor's browser under two names of its own. Nothing is sent, and nothing in it places an order.
-- Photos are from Wikimedia Commons, each licence checked, credited in the app. The front door shows a CC0 one, since a tile has no room for a credit.
+- Photos are from Wikimedia Commons, each licence checked, credited in the app. The front door shows one relit, credited at the foot of that page (Dec 27, 2026; before that a CC0 one).
 - The end-to-end check plays a whole game (`tools/e2e/dinner.mjs`), and each deploy pictures it at four moments.
 
 ## Consequences
