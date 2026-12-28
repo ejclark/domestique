@@ -32,7 +32,7 @@ try {
     await until(still ? `(() => { const i = document.querySelector('#position-fig img'); return i?.complete && i.naturalWidth && i.src.endsWith('-${s.part}${r.bells ? '-bells' : ''}.webp'); })()` : `${id('position-fig')}.dataset.at === '${round}.${s.part}.held'`); await p.run(`window.noDrawing = false; new Promise((ok) => { let n = 0; const go = () => (++n > 3 ? ok(1) : requestAnimationFrame(go)); go(); })`);
     await shot(`${round + 1}-${i + 1}-${s.part}`);
     const box = await p.run(`JSON.stringify([...document.querySelectorAll('#position :is(p, h1, span, button:not(.gear-sw))')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth).map((e) => e.id || e.textContent))`); if (box !== '[]') console.log('too wide:', s.part, box);
-    await p.run(`window.noDrawing = true; hear('next')`); await wait(300);
+    await p.run(still ? `${id('position-next')}.click()` : `window.noDrawing = true; hear('next')`); await wait(300); // stills come at once, and a word said twice in one breath is one word
   }
   await p.run(`${id('position-close')}.click()`); await until(`location.hash === '#how-${lift}'`, 5);
   console.log('closed: back at the how-to,', await p.run('ears.size'), 'microphones on');

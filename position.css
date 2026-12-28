@@ -11,7 +11,7 @@ body.st-lift:has(#position:not([hidden])) { overflow: hidden; }
 .st-pos-fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
 .st-pos-fig[data-state="loading"]::after { content: "The lifter is on his way"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 600 16px/1.3 var(--font-text); }
 .st-pos-fig[data-state] { container-type: size; }
-.st-pos-still { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh); height: auto; aspect-ratio: 1; -webkit-mask: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent) intersect, linear-gradient(transparent, #000 4%, #000 94%, transparent); mask: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent) intersect, linear-gradient(transparent, #000 4%, #000 94%, transparent); }
+.st-pos-still { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh); height: auto; aspect-ratio: 1; -webkit-mask: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent) intersect, linear-gradient(transparent, #000 7%, #000 92%, transparent); mask: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent) intersect, linear-gradient(transparent, #000 7%, #000 92%, transparent); }
 .st-pos-still[data-turned="true"] { transform: scaleX(-1); }
 .st-pos-gone { animation: st-pos-gone 0.45s ease both; } /* he is there now: the still melts into him */
 @keyframes st-pos-gone { to { opacity: 0; } }
