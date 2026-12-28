@@ -1,0 +1,48 @@
+pass  demo ride  10282 ms
+pass  icu refused (mock)  1269 ms
+pass  laps by voice (mock)  8035 ms
+pass  coach strip keeps every view clear (steady, group)  45377 ms
+pass  paused, every view  26566 ms
+pass  the Lab, in Settings and on the ride  10804 ms
+pass  a ride on two devices  54543 ms
+pass  today page  2868 ms
+pass  front door  24044 ms
+pass  the big screen  7660 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  102014 ms
+pass  the 3D lifter stands soon on a slow phone, whatever day is picked  17747 ms
+pass  the flat figure is never swapped for the 3D one while it is being read  7844 ms
+pass  no buttons while the microphone works, and back at once when it dies  20908 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  87307 ms
+pass  dinner game  11176 ms
+pass  a whole lift, closed midway  55207 ms
+pass  a new version  19042 ms
+pass  a new version mid-ride, by voice  64492 ms
+pass  feedback sent from a pause  17476 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":128899,"results":[{"name":"demo ride","device":"pixel6","ok":true,"ms":10282,"detail":{"smoke":"pass"}},{"name":"icu refused (mock)","device":"pixel6","ok":true,"ms":1269,"detail":{"head":"Couldn't read today at 5:14 PM. intervals.icu turned the key down. Check the key and athlete ID in its Developer Settings."}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":8035,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":45377,"detail":{"checked":27}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":26566,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"the Lab, in Settings and on the ride","device":"pixel6","ok":true,"ms":10804,"detail":{"seen":["overview","heart","pwr","power","dial","lap","data"]}},{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":54543,"detail":{"readings":900}},{"name":"today page","device":"pixel6","ok":true,"ms":2868,"detail":{"h":915,"page":915,"button":850.9500122070312}},{"name":"front door","device":"pixel6","ok":true,"ms":24044,"detail":{"wide":0}},{"name":"the big screen","device":"pixel6","ok":true,"ms":7660,"detail":{"ms":71}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":102014,"detail":{"flips":33}},{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"pixel6","ok":true,"ms":17747,"detail":{"stands":"17.2 s","afterStart":"6.0 s","still":"1.4 s","kb":728}},{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"pixel6","ok":true,"ms":7844,"detail":{"kept":"flat","next":"3D"}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":20908,"detail":{"sizes":3}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":87307,"detail":{"looked":45,"sizes":7,"most":13}},{"name":"dinner game","device":"pixel6","ok":true,"ms":11176,"detail":{"list":15}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":55207,"detail":{"sets":22,"minutes":38,"missed":[]}},{"name":"a new version","device":"pixel6","ok":true,"ms":19042,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":64492,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"feedback sent from a pause","device":"pixel6","ok":true,"ms":17476,"detail":{"minutes":11,"title":"Feedback: feedback the beeps are too loud over the class"}}]}
+(node:2447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 12 s  the Lab, in Settings and on the ride  10804 ms
+ended after 28 s  paused, every view  26566 ms
+ended after 31 s  a new version  19042 ms
+ended after 47 s  coach strip keeps every view clear (steady, group)  45377 ms
+ended after 49 s  feedback sent from a pause  17476 ms
+ended after 51 s  icu refused (mock)  1269 ms
+ended after 56 s  a whole lift, closed midway  55207 ms
+ended after 57 s  demo ride  10282 ms
+ended after 59 s  laps by voice (mock)  8035 ms
+ended after 60 s  today page  2868 ms
+ended after 68 s  the big screen  7660 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 76 s  the flat figure is never swapped for the 3D one while it is being read  7844 ms
+ended after 84 s  front door  24044 ms
+home full
+home full
+ended after 88 s  every lifting screen: a dozen words, nothing cut, lifts still new  87307 ms
+ended after 93 s  a new version mid-ride, by voice  64492 ms
+home full
+ended after 95 s  dinner game  11176 ms
+ended after 98 s  no buttons while the microphone works, and back at once when it dies  20908 ms
+ended after 103 s  the microphone on, off or gone: nothing on the lifting page moves, on a phone  102014 ms
+ended after 111 s  a ride on two devices  54543 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 129 s  the 3D lifter stands soon on a slow phone, whatever day is picked  17747 ms
