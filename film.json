@@ -1,0 +1,155 @@
+{
+ "rep": 4,
+ "ms": 41.666666666666664,
+ "rows": [
+  {
+   "name": "r2-00",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-01",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-02",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-03",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-04",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-05",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-06",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-07",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-08",
+   "ex": "row",
+   "steps": ">Elbow to your back pocket"
+  },
+  {
+   "name": "r2-09",
+   "ex": "row",
+   "steps": ">Elbow to your back pocket"
+  },
+  {
+   "name": "r2-10",
+   "ex": "row",
+   "steps": ">Elbow to your back pocket"
+  },
+  {
+   "name": "r2-11",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-12",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r2-13",
+   "ex": "row",
+   "steps": "Elbow to your back pocket"
+  },
+  {
+   "name": "r3-00",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-01",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-02",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-03",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-04",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-05",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-06",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-07",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-08",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-09",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-10",
+   "ex": "row",
+   "steps": ">Chest faces the floor"
+  },
+  {
+   "name": "r3-11",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-12",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "r3-13",
+   "ex": "row",
+   "steps": "Chest faces the floor"
+  },
+  {
+   "name": "s3-0030",
+   "n": 0,
+   "t": 1.31,
+   "cue": "Chest faces the floor",
+   "lit": 0,
+   "say": ""
+  }
+ ],
+ "errors": []
+}
