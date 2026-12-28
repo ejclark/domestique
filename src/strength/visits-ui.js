@@ -64,6 +64,7 @@ export function leftWords(open, { now, minutes }) {
     later: ['Later', till],
     end: ['End this workout', ''],
     row: [`${many(n)} left in ${open.name} ›`, till],
+    start: ['Carry on', ` ${open.name}`],
   };
 }
 
