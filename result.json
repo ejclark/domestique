@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/tank-sheet.mjs",
+  "{out}",
+  "sheet=designs&w=560&h=800",
+  "sheet=designs&near=1&w=620&h=620"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 62
+}
