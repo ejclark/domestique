@@ -1,0 +1,14 @@
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'tools/look/night-known.json'
+    at readFileSync (node:fs:440:20)
+    at file:///home/runner/work/domestique/domestique/tool/tools/look/shots.mjs:59:206 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'tools/look/night-known.json'
+}
+
+Node.js v22.24.0
