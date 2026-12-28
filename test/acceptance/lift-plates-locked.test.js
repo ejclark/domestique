@@ -30,7 +30,7 @@ test('Q: Did I turn the dials for this set? Read from what I lifted, not from th
 test('Q: I changed the weight. Does anybody tell me to look before it is over my chest? Once, while I am at the dials', async () => {
   const g = gym({ workout: { name: 'S', items: [lift('db-bench', 20), lift('row', 30)] }, key: null });
   await g.wait(16);
-  assert.match(g.all(), /20 pounds each hand\. Check the plates are locked\. Bench flat\./, 'while I am at the dials, before how to hold them');
+  assert.match(g.all(), /20 pounds each hand\. Dial both ends in the cradle\. Shake it: no plate moves\. Bench flat\./, 'while I am at the dials, before how to hold them');
   for (let i = 0; i < 60 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'set') { await g.wait(45); await g.say('done'); } else if (g.session.phase === 'ready' || g.b.view().gate) await g.say('ready');
     else await g.wait(6);
@@ -44,7 +44,7 @@ test('Q: I make it lighter after it has said so. New weight, new look?', async (
   await g.wait(16);
   await g.say('make it 17.5');
   await g.wait(6);
-  assert.match(locks(g).at(-1), /17\.5 pounds.*\. Check the plates are locked\./);
+  assert.match(locks(g).at(-1), /17\.5 pounds.*\. Dial both ends in the cradle\. Shake it: no plate moves\./);
   assert.equal(locks(g).length, 2, locks(g).join(' | '));
   await g.say('ready');
   await g.wait(45);
@@ -75,4 +75,21 @@ test('Q: No voice, or I missed it. Is it on the screen?', () => {
   assert.deepEqual(setupLines(s('db-bench', 20), s('db-bench', 25), true), [LOCK_LINE]);
   assert.equal(setupLines(s('curl', 15), s('db-bench', 25), true).at(-1), LOCK_LINE, 'after how to hold them');
   assert.deepEqual(setupLines(s('db-bench', 20), s('db-bench', 20)), []);
+});
+
+/** A warm-up with 8s, over after this many seconds; then 20s. @returns what is said as it ends */
+async function warm(sec) {
+  const g = gym({ warmup: true, workout: { name: 'S', straight: true, items: [lift('db-bench', 20, { warm: 8 })] }, kit: { ...gym().b.kit, lightdb: true }, key: null });
+  await g.wait(24);
+  await g.say('ready');
+  await g.wait(sec);
+  assert.equal(g.session.step.kind, 'warmup');
+  const n = g.spoken.length;
+  await g.say('done');
+  await g.wait(8);
+  return g.spoken.slice(n).map((s) => s.text).join(' ');
+}
+test('Q: I gave the warm-up up halfway, and 20s come next, over my chest. Does anybody ask? It says when to speak up; after a whole warm-up nothing', async () => {
+  assert.match(await warm(18), /You stopped early\. If something hurt, say so before you go heavier\./);
+  assert.doesNotMatch(await warm(60), /stopped early/);
 });

@@ -376,7 +376,8 @@ export class Buddy {
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       const said = W.downLine(step, next, this.kit);
       const { rest } = this;
-      this.cue(() => W.landLine({ sec, down, said })); // all they can use while they land (land.js)
+      const early = step.kind === 'warmup' && next.kind === 'work' && next.ex === step.ex && this.cutShort ? `${W.WARM_SHORT} ` : '';
+      this.cue(() => `${early}${W.landLine({ sec, down, said })}`); // all they can use while they land (land.js)
       this.cue(() => {
         if (!rest.due) return ''; // told already, as an answer
         rest.due = false;

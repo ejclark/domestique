@@ -106,6 +106,8 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
 /** What to do with the weights just lifted, said at once: "Put the 5s down." '' when the hands keep what they have. */
 export const downLine = (from, next, kit) => /^Put .*?\.(?= |$)/.exec(handsSay(from, next, kit))?.[0] ?? '';
 
+/** A warm-up given up halfway, and the working weight comes next: the one moment to say that it went badly. */
+export const WARM_SHORT = 'You stopped early. If something hurt, say so before you go heavier.';
 /** Right after "done": what to do with the weights, and how long there is, which also says that "done" was heard. A move to the paired lift has no length worth saying. */
 export const landLine = ({ sec, down = '', said = '' }) => sentence(down, said, sec > PAIR_MOVE ? `Rest ${sec}.` : down || said ? '' : 'Got it.');
 

@@ -121,8 +121,8 @@ export function gearStep(from, next, kit = DEFAULT_KIT) {
   return `${down} ${how ? `Load ${how}.` : ''}`.trim();
 }
 
-/** After new numbers on the dials, before anything is lifted. What the plates do when a dial isn't home is in the owner's manual (sources.js dumbbell-steps). */
-export const LOCK_LINE = 'Check the plates are locked.';
+/** After new numbers on the dials, before anything is lifted: how it is turned, and how to tell that it holds (gear.js says the same; sources.js dumbbell-steps). */
+export const LOCK_LINE = 'Dial both ends in the cradle. Shake it: no plate moves.';
 /**
  * Have the adjustable dumbbells new numbers on them for this set? Read from what was lifted: a fixed pair, a bar or a band in between
  * leaves them as they stood, and before the first lift nobody knows how that is.

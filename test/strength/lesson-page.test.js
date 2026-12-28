@@ -16,7 +16,7 @@ const heardSaid = (re, from = 0) => said.slice(from).filter((s) => re.test(s.tex
 const set = async () => { await wait(/lunge|Single|One-leg|each side/i.test($('exercise').textContent) ? 125 : 62); await say('done'); for (let n = 0; n < 3 && screen() === 'set'; n++) { await wait(15); await say('done'); } }; // "Over so soon?" is asked of a set that has hardly begun
 
 test('before the first set: into place, the mistake, the fix, the reason, one line at a time and the same out loud', async () => {
-  await wait(30);
+  await wait(33);
   assert.equal(screen(), 'ready');
   assert.deepEqual(shown.filter((s) => s.tone).map((s) => [s.tone, s.text]), [['wrong', 'Low back arches'], ['right', 'Stop flat like a table'], ['why', 'Then your glutes lift it, not your lower back.']]);
   assert.deepEqual([...$('steps').children].map((li) => li.textContent), stepsOf('db-hip-thrust'), 'then its three short steps to read, with clean reps');
