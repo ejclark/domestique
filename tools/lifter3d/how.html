@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>how</title><style>html,body{margin:0;background:#04070e;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
 <script type="module">
-// The pictures of a lift's how-to page, one after the other, and its rep as it moves (how.mjs takes them). ?lift=db-squat&quality=laptop[&lb=8&bells=fixed][&outfit=red-black]
+// The pictures of a lift's how-to page, one after the other, and its rep as it moves (how.mjs takes them). ?lift=db-squat&quality=laptop[&lb=8&bells=fixed][&outfit=bare]
 //   window.cards: the steps that have a picture of their own      window.picture(card)      window.rep(sec): a second of the rep at the app's own tempo
 import { makeStage, fit } from '/src/lifter3d/stage.js';
 import { loadBody } from '/src/lifter3d/body.js';
@@ -16,9 +16,8 @@ import { moveFor } from '/src/strength/technique.js';
 import { unit } from '/src/lifter3d/maths.js';
 import { momentsOf, viewOf } from '/tools/lifter3d/how/scenes.js';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift'), kind = q.get('bells') ?? 'dial', ROOM = [0.04, 0.04, 0.05, 0.05], main = (SPOTS[id] ?? PLAIN).main;
-const body = await loadBody(), stage = makeStage(document.querySelector('#c'), body, { width: W, height: H, quality: q.get('quality') ?? undefined });
+const body = await loadBody(), stage = makeStage(document.querySelector('#c'), body, { width: W, height: H, quality: q.get('quality') ?? undefined, outfit: q.get('outfit') ?? 'tank' });
 stage.set({ bells: kind, lb: q.has('lb') ? +q.get('lb') : undefined, bench: false });
-if (q.has('outfit')) stage.lifter.wear(q.get('outfit')); // before his shoes are measured
 const all = await momentsOf(id, body), height = Object.values(all).flatMap((m) => m.gear).find((g) => g.kind === 'toes')?.height;
 const plain = (g) => g.traverse((o) => { for (const t of o.userData.turning ?? []) t.visible = false; }); // the page says his weight; a number here would be another one
 /** Everything a picture has to have in it: him, what he holds and what lies there; the bench alone when he isn't there. */

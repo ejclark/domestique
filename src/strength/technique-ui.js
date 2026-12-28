@@ -20,7 +20,7 @@ import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { flat } from './stills.js';
 import { howPic, howFilm, filmPic, standIn } from './how-pics.js';
-import { hasLoop } from '../lift-loop.js';
+import { hasLoop, file as loopFile } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -120,7 +120,7 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
 /** The loop and, with it, what the rep's steps say. For less motion the other side stands beside it as a still. */
 function turning(id, told) {
   turns = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', 'angles'], ['lead', '']]) turns.setAttribute(k, v);
-  const pic = el('div', { className: 'st-tech-two' }, turns); if (still()) pic.append(el('img', { src: new URL(`../lifter3d/loops/${id}-side.webp`, import.meta.url).href, alt: 'The same, from the side' }));
+  const pic = el('div', { className: 'st-tech-two' }, turns); if (still()) pic.append(el('img', { src: loopFile(`${id}-side`, 'webp'), alt: 'The same, from the side' }));
   return el('div', { className: 'st-tech-turn' }, pic, ...told);
 }
 /** The lift whose sheet is up, or null. */

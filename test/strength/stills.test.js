@@ -8,10 +8,11 @@ import { moveFor } from '../../src/strength/technique.js';
 import { hasStill, stillPic, stillUrl } from '../../src/strength/stills.js';
 import { stale } from '../../tools/lifter3d/stills.mjs';
 
-const DIR = new URL('../../src/lifter3d/stills/', import.meta.url);
+const DIR = new URL('../../src/lifter3d/stills/', import.meta.url), BARE = new URL('bare/', DIR);
 
 test('every lift has its picture, none left over, and each shows the pose and the side he has in a set today (else: node tools/lifter3d/stills.mjs)', async () => {
-  assert.deepEqual(await stale(), []);
+  assert.deepEqual(await stale(), []); assert.deepEqual(await stale('bare'), [], 'and with nothing on top: --outfit bare');
+  assert.deepEqual(readdirSync(BARE).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
   assert.deepEqual(readdirSync(DIR).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
   assert.ok(Object.keys(EXERCISES).every(hasStill));
   assert.deepEqual(readdirSync(new URL('big/', DIR)).sort(), MOVED.map((id) => `${id}-far.webp`).sort(), 'and once more with all its dots, for a large screen');

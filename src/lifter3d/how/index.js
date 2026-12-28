@@ -12,7 +12,9 @@ export const HOW = {
    "mistake": "split-squat-mistake"
   },
   "film": false,
-  "shows": "c70e5380a093"
+  "shows": {
+   "bare": "e16556c04a57"
+  }
  },
  "rfe-split-squat": {
   "steps": {
@@ -22,7 +24,9 @@ export const HOW = {
    "up": "rfe-split-squat-up"
   },
   "film": false,
-  "shows": "0aa3bf69af15"
+  "shows": {
+   "bare": "75aaeba8ff35"
+  }
  },
  "rfe-1half": {
   "steps": {
@@ -32,7 +36,9 @@ export const HOW = {
    "up": "rfe-1half-up"
   },
   "film": false,
-  "shows": "0aa3bf69af15"
+  "shows": {
+   "bare": "75aaeba8ff35"
+  }
  },
  "goblet-squat": {
   "steps": {
@@ -45,7 +51,9 @@ export const HOW = {
    "mistake": "goblet-squat-mistake"
   },
   "film": false,
-  "shows": "d5eb9d034688"
+  "shows": {
+   "bare": "0b53f2bc9435"
+  }
  },
  "db-squat": {
   "steps": {
@@ -58,7 +66,9 @@ export const HOW = {
    "mistake": "db-squat-mistake"
   },
   "film": true,
-  "shows": "f0010a69ece7"
+  "shows": {
+   "bare": "05104fb7386b"
+  }
  },
  "bodyweight-squat": {
   "steps": {
@@ -69,7 +79,9 @@ export const HOW = {
    "mistake": "bodyweight-squat-mistake"
   },
   "film": false,
-  "shows": "630e3fce8139"
+  "shows": {
+   "bare": "636cfeaec729"
+  }
  },
  "reverse-lunge": {
   "steps": {
@@ -83,7 +95,9 @@ export const HOW = {
    "mistake": "reverse-lunge-mistake"
   },
   "film": false,
-  "shows": "f76a7ebe2362"
+  "shows": {
+   "bare": "a89d633db661"
+  }
  },
  "leg-extension": {
   "steps": {
@@ -96,7 +110,9 @@ export const HOW = {
    "mistake": "leg-extension-mistake"
   },
   "film": true,
-  "shows": "49d4a2e78144"
+  "shows": {
+   "bare": "5a6a11566ad3"
+  }
  },
  "leg-curl": {
   "steps": {
@@ -110,7 +126,9 @@ export const HOW = {
    "mistake": "leg-curl-mistake"
   },
   "film": true,
-  "shows": "e40c8253c6c4"
+  "shows": {
+   "bare": "13fc9375212c"
+  }
  },
  "calf-raise": {
   "steps": {
@@ -121,7 +139,9 @@ export const HOW = {
    "mistake": "calf-raise-mistake"
   },
   "film": true,
-  "shows": "f2215aa68cf0"
+  "shows": {
+   "bare": "2464f6a1f480"
+  }
  },
  "calf-raise-bw": {
   "steps": {
@@ -131,7 +151,9 @@ export const HOW = {
    "down": "calf-raise-bw-down"
   },
   "film": false,
-  "shows": "a093cdd7c74d"
+  "shows": {
+   "bare": "155914a32cba"
+  }
  },
  "rdl": {
   "steps": {
@@ -145,7 +167,9 @@ export const HOW = {
    "mistake": "rdl-mistake"
   },
   "film": true,
-  "shows": "2f10034926b2"
+  "shows": {
+   "bare": "5a6c21878e39"
+  }
  },
  "ez-rdl": {
   "steps": {
@@ -155,7 +179,9 @@ export const HOW = {
    "up": "ez-rdl-up"
   },
   "film": false,
-  "shows": "b433fef76250"
+  "shows": {
+   "bare": "9eb0faef4f23"
+  }
  },
  "sl-rdl": {
   "steps": {
@@ -169,7 +195,9 @@ export const HOW = {
    "mistake": "sl-rdl-mistake"
   },
   "film": false,
-  "shows": "152c2add7a43"
+  "shows": {
+   "bare": "f64213cd1514"
+  }
  },
  "db-hip-thrust": {
   "steps": {
@@ -185,7 +213,9 @@ export const HOW = {
    "mistake": "db-hip-thrust-mistake"
   },
   "film": false,
-  "shows": "4a8d7b33d983"
+  "shows": {
+   "bare": "6a50619a3096"
+  }
  },
  "ez-hip-thrust": {
   "steps": {
@@ -195,7 +225,9 @@ export const HOW = {
    "down": "ez-hip-thrust-down"
   },
   "film": false,
-  "shows": "739585ac9554"
+  "shows": {
+   "bare": "673c8a234547"
+  }
  },
  "glute-bridge": {
   "steps": {
@@ -205,7 +237,9 @@ export const HOW = {
    "down": "glute-bridge-down"
   },
   "film": false,
-  "shows": "1c395e1ea8dc"
+  "shows": {
+   "bare": "3da3dc423ca4"
+  }
  },
  "reverse-crunch": {
   "steps": {
@@ -216,7 +250,9 @@ export const HOW = {
    "mistake": "reverse-crunch-mistake"
   },
   "film": false,
-  "shows": "9011a368d4d1"
+  "shows": {
+   "bare": "17acf9c5fef0"
+  }
  },
  "dead-bug": {
   "steps": {
@@ -227,7 +263,9 @@ export const HOW = {
    "mistake": "dead-bug-mistake"
   },
   "film": false,
-  "shows": "a805baf4866b"
+  "shows": {
+   "bare": "392c2a565f9e"
+  }
  },
  "db-bench": {
   "steps": {
@@ -241,7 +279,9 @@ export const HOW = {
    "mistake": "db-bench-mistake"
   },
   "film": true,
-  "shows": "d8b98bd9cb0c"
+  "shows": {
+   "bare": "09980ebfd6e4"
+  }
  },
  "incline-press": {
   "steps": {
@@ -255,7 +295,9 @@ export const HOW = {
    "mistake": "incline-press-mistake"
   },
   "film": false,
-  "shows": "02ee44ef0f5f"
+  "shows": {
+   "bare": "2683080cf8a2"
+  }
  },
  "close-press": {
   "steps": {
@@ -268,7 +310,9 @@ export const HOW = {
    "mistake": "close-press-mistake"
   },
   "film": true,
-  "shows": "11a35de32e01"
+  "shows": {
+   "bare": "be0770519206"
+  }
  },
  "floor-press": {
   "steps": {
@@ -278,7 +322,9 @@ export const HOW = {
    "up": "floor-press-up"
   },
   "film": false,
-  "shows": "2ef1823a21ed"
+  "shows": {
+   "bare": "c444e46a1395"
+  }
  },
  "ez-floor-press": {
   "steps": {
@@ -288,7 +334,9 @@ export const HOW = {
    "up": "ez-floor-press-up"
   },
   "film": false,
-  "shows": "d1f80e4f7d3b"
+  "shows": {
+   "bare": "d01c63c2945b"
+  }
  },
  "push-up": {
   "steps": {
@@ -298,7 +346,9 @@ export const HOW = {
    "up": "push-up-up"
   },
   "film": false,
-  "shows": "33d6fc339861"
+  "shows": {
+   "bare": "a5ab821920f3"
+  }
  },
  "seated-ohp": {
   "steps": {
@@ -312,7 +362,9 @@ export const HOW = {
    "mistake": "seated-ohp-mistake"
   },
   "film": false,
-  "shows": "73a0d1a6700b"
+  "shows": {
+   "bare": "a05fa0034c8a"
+  }
  },
  "ohp": {
   "steps": {
@@ -323,7 +375,9 @@ export const HOW = {
    "finish": "ohp-finish"
   },
   "film": false,
-  "shows": "c648be15dbe9"
+  "shows": {
+   "bare": "aefe85f90c94"
+  }
  },
  "ez-ohp": {
   "steps": {
@@ -333,7 +387,9 @@ export const HOW = {
    "down": "ez-ohp-down"
   },
   "film": false,
-  "shows": "470ae17d931a"
+  "shows": {
+   "bare": "1f24cec38b4f"
+  }
  },
  "lateral-raise": {
   "steps": {
@@ -346,7 +402,9 @@ export const HOW = {
    "mistake": "lateral-raise-mistake"
   },
   "film": true,
-  "shows": "2666bbeb460b"
+  "shows": {
+   "bare": "19846432b1a1"
+  }
  },
  "lean-lateral-raise": {
   "steps": {
@@ -356,7 +414,9 @@ export const HOW = {
    "down": "lean-lateral-raise-down"
   },
   "film": false,
-  "shows": "c7b5d2c907a0"
+  "shows": {
+   "bare": "0ae8e78a40e2"
+  }
  },
  "band-lateral-raise": {
   "steps": {
@@ -366,7 +426,9 @@ export const HOW = {
    "down": "band-lateral-raise-down"
   },
   "film": false,
-  "shows": "64c48fcdd933"
+  "shows": {
+   "bare": "424269b4de56"
+  }
  },
  "triceps": {
   "steps": {
@@ -380,7 +442,9 @@ export const HOW = {
    "mistake": "triceps-mistake"
   },
   "film": false,
-  "shows": "beafb95f90ab"
+  "shows": {
+   "bare": "6139e4371817"
+  }
  },
  "skull-crusher": {
   "steps": {
@@ -390,7 +454,9 @@ export const HOW = {
    "up": "skull-crusher-up"
   },
   "film": false,
-  "shows": "f62b58ddb417"
+  "shows": {
+   "bare": "48569daa3a09"
+  }
  },
  "kickback": {
   "steps": {
@@ -402,7 +468,9 @@ export const HOW = {
    "mistake": "kickback-mistake"
   },
   "film": false,
-  "shows": "7e6a147f7046"
+  "shows": {
+   "bare": "267ab99172f8"
+  }
  },
  "row": {
   "steps": {
@@ -414,7 +482,9 @@ export const HOW = {
    "mistake": "row-mistake"
   },
   "film": false,
-  "shows": "badfbede7337"
+  "shows": {
+   "bare": "0a5e8c8df56c"
+  }
  },
  "cs-row": {
   "steps": {
@@ -425,7 +495,9 @@ export const HOW = {
    "mistake": "cs-row-mistake"
   },
   "film": false,
-  "shows": "ea9056c14620"
+  "shows": {
+   "bare": "daddbacd275c"
+  }
  },
  "ez-row": {
   "steps": {
@@ -435,7 +507,9 @@ export const HOW = {
    "down": "ez-row-down"
   },
   "film": false,
-  "shows": "874cfc1d1650"
+  "shows": {
+   "bare": "42ac418191b4"
+  }
  },
  "band-row": {
   "steps": {
@@ -445,7 +519,9 @@ export const HOW = {
    "down": "band-row-down"
   },
   "film": false,
-  "shows": "2ef238ae60b2"
+  "shows": {
+   "bare": "9701ba843cf7"
+  }
  },
  "band-pull-apart": {
   "steps": {
@@ -457,7 +533,9 @@ export const HOW = {
    "mistake": "band-pull-apart-mistake"
   },
   "film": true,
-  "shows": "1aa390c5b455"
+  "shows": {
+   "bare": "77afa68d3001"
+  }
  },
  "face-pull": {
   "steps": {
@@ -467,7 +545,9 @@ export const HOW = {
    "down": "face-pull-down"
   },
   "film": false,
-  "shows": "5927f6c0054e"
+  "shows": {
+   "bare": "8f27d09fe233"
+  }
  },
  "rear-delt-fly": {
   "steps": {
@@ -477,7 +557,9 @@ export const HOW = {
    "down": "rear-delt-fly-down"
   },
   "film": false,
-  "shows": "9b2975ab4972"
+  "shows": {
+   "bare": "4b3092308d25"
+  }
  },
  "curl": {
   "steps": {
@@ -490,7 +572,9 @@ export const HOW = {
    "mistake": "curl-mistake"
   },
   "film": false,
-  "shows": "083637b2422b"
+  "shows": {
+   "bare": "01dfd17f24b5"
+  }
  },
  "hammer-curl": {
   "steps": {
@@ -503,7 +587,9 @@ export const HOW = {
    "mistake": "hammer-curl-mistake"
   },
   "film": true,
-  "shows": "f4fd545e5703"
+  "shows": {
+   "bare": "15c2a82093ee"
+  }
  },
  "incline-curl": {
   "steps": {
@@ -513,7 +599,9 @@ export const HOW = {
    "down": "incline-curl-down"
   },
   "film": false,
-  "shows": "5e5c2a49ea77"
+  "shows": {
+   "bare": "f1accfa84a1b"
+  }
  },
  "preacher-curl": {
   "steps": {
@@ -523,7 +611,9 @@ export const HOW = {
    "down": "preacher-curl-down"
   },
   "film": false,
-  "shows": "2fb01bd75cb2"
+  "shows": {
+   "bare": "2f321d77d325"
+  }
  },
  "ez-curl": {
   "steps": {
@@ -536,7 +626,9 @@ export const HOW = {
    "mistake": "ez-curl-mistake"
   },
   "film": true,
-  "shows": "564985768905"
+  "shows": {
+   "bare": "b5a075236301"
+  }
  },
  "ez-reverse-curl": {
   "steps": {
@@ -546,7 +638,9 @@ export const HOW = {
    "down": "ez-reverse-curl-down"
   },
   "film": false,
-  "shows": "ade653c19955"
+  "shows": {
+   "bare": "6840295a0238"
+  }
  },
  "band-curl": {
   "steps": {
@@ -556,6 +650,8 @@ export const HOW = {
    "down": "band-curl-down"
   },
   "film": false,
-  "shows": "b10434a59927"
+  "shows": {
+   "bare": "798e7feda31f"
+  }
  }
 };

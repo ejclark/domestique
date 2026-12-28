@@ -20,7 +20,8 @@ import { LOOPS } from './lifter3d/loops/index.js';
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(LOOPS[loopKey({ lift, ...o })]);
-const file = (key, end) => new URL(`./lifter3d/loops/${key}.${end}`, import.meta.url).href;
+/** Where a film or its still lies: the bare set, until the tank's is drawn. */
+export const file = (key, end) => new URL(`./lifter3d/loops/${'bare/'}${key}.${end}`, import.meta.url).href;
 
 /**
  * Which one plays. @param {{seen: boolean, lead: boolean, touched: number, rested: boolean}[]} all in the page's own order; touched: when he last asked for it, 0 never

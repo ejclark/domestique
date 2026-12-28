@@ -14,6 +14,7 @@ import { PLAN_KEY } from '../start-steps.js';
 import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
 import { StrengthStore } from '../strength/store.js';
+import { setWears } from '../strength/wears.js';
 import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
 import { parseWellness } from '../readiness.js';
 import { localDay as isoOf } from '../day.js';
@@ -39,6 +40,7 @@ export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }) {
   const before = new Date(midnight);
   before.setDate(before.getDate() - 1);
   const store = new StrengthStore({ getItem: (k) => storage.getItem(k), setItem: () => {} }, nowMs); // read only: opening this page must not start the program
+  setWears(store.data.top); // the lift's picture is the man they chose
   const coach = loadCoach(storage);
   const rode = rides.filter((r) => r.id >= before.getTime() && r.id < midnight).reduce((t, r) => t + (rodeMinutes(r) ?? 0), 0);
   return {

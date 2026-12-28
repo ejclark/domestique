@@ -24,7 +24,9 @@ export const LOOPS = {
     "to": 8.85
    }
   ],
-  "shows": "c2c3a8ea3d82"
+  "shows": {
+   "bare": "c2c3a8ea3d82"
+  }
  },
  "split-squat-angles": {
   "sec": 10,
@@ -57,15 +59,21 @@ export const LOOPS = {
     "to": 8.85
    }
   ],
-  "shows": "988dd19fdffc"
+  "shows": {
+   "bare": "988dd19fdffc"
+  }
  }
 };
 /** The other side as a still, for less motion. */
 export const SIDES = {
  "row-side": {
-  "shows": "8dd79bbea155"
+  "shows": {
+   "bare": "8dd79bbea155"
+  }
  },
  "split-squat-side": {
-  "shows": "b9f7a5d90542"
+  "shows": {
+   "bare": "b9f7a5d90542"
+  }
  }
 };

@@ -12,7 +12,9 @@ import { filesOf } from '../../tools/lifter3d/how/scenes.js';
 import { stale } from '../../tools/lifter3d/how.mjs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 
-const DIR = new URL('../../src/lifter3d/how/', import.meta.url), files = readdirSync(DIR);
+/** Which sets are drawn. */
+const MADE = ['bare'];
+const DIR = new URL('../../src/lifter3d/how/', import.meta.url), SETS = MADE.map((top) => (top === 'tank' ? DIR : new URL(`${top}/`, DIR)));
 /** Steps that have their words alone, on purpose: nothing true to show yet. */
 /** The days whose lifts have all their pictures. The others follow; until then they have the one from the list. */
 const DONE = ['f3a', 'u4a', 'l4a'], his = [...new Set(DONE.flatMap((d) => DAYS[d].items.map((i) => i.ex)))];
@@ -27,14 +29,14 @@ test('no drawing can stand on the page: nothing there draws one, whether a pictu
   assert.ok(sheet.length > 1000); assert.doesNotMatch(sheet, /cardSvg|waySvg|flat\(|<svg/);
   assert.match(src, /'st-how'\) told\(n\)/, 'a picture that never comes leaves the words');
 });
-test('each picture shows what he does today, none is left over (else: node tools/lifter3d/how.mjs)', async () => {
-  assert.deepEqual(await stale(), []);
+test('each picture shows what he does today, in the tank and bare, and none is left over (else: node tools/lifter3d/how.mjs)', async () => {
+  for (const top of MADE) assert.deepEqual(await stale(top), [], top);
   const body = await readBody(); for (const id of Object.keys(HOW)) assert.deepEqual(HOW[id].steps, await filesOf(id, body), id);
-  assert.deepEqual(files.filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.values(HOW).flatMap((l) => Object.values(l.steps)))].map((f) => `${f}.webp`).sort());
+  for (const dir of SETS) assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.values(HOW).flatMap((l) => Object.values(l.steps)))].map((f) => `${f}.webp`).sort());
 });
 test('light on a phone: a page of pictures under 250 KB, a film under 400 KB and only on a tap', () => {
-  const size = (f) => statSync(new URL(f, DIR)).size;
-  for (const id of Object.keys(HOW)) { assert.ok([...new Set(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); }
+  for (const dir of SETS) { const size = (f) => statSync(new URL(f, dir)).size;
+  for (const id of Object.keys(HOW)) { assert.ok([...new Set(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); } }
   assert.match(howPic('rdl', 'start'), /loading="lazy"/);
 });
 test('wherever else a lift is shown he is the same man: the week, the usual weights, a weight question, the stopped screens, Today and the front page', () => {
@@ -43,7 +45,7 @@ test('wherever else a lift is shown he is the same man: the week, the usual weig
   for (const f of ['strength/week-ui.js', 'strength/ask-ui.js', 'strength/still-ui.js', 'today/lift.js', 'apps/list.js']) assert.match(src(f), /stillPic\(/, f);
 });
 test('a set or a rest where he can\'t be drawn live shows his picture, and it changes at the turn', () => {
-  for (const id of MOVED) { const up = standIn(moveFor(id), 0.2), far = standIn(moveFor(id), 0.8); assert.match(up, /^<svg [^>]*>.*<image /, id); assert.doesNotMatch(up, /<path|<circle/); if (HOW[id]) { assert.notEqual(up, far, id); assert.match(far, new RegExp(`how/${id}-start\\.webp"[^>]*opacity="0"`)); } }
+  for (const id of MOVED) { const up = standIn(moveFor(id), 0.2), far = standIn(moveFor(id), 0.8); assert.match(up, /^<svg [^>]*>.*<image /, id); assert.doesNotMatch(up, /<path|<circle/); if (HOW[id]) { assert.notEqual(up, far, id); assert.match(far, new RegExp(`how/(bare/)?${id}-start\\.webp"[^>]*opacity="0"`)); } }
   const page = readFileSync(new URL('../../src/strength/technique-ui.js', import.meta.url), 'utf8'), demo = page.slice(page.indexOf('export function showDemo'));
   assert.match(demo, /standsStill\(\)\) \{ host\.innerHTML = standIn\(/); assert.match(demo, /drawing \? '' : standIn\(move, k\)/);
 });

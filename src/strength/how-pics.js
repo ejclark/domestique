@@ -11,7 +11,8 @@ import { esc, farCard, title } from './card.js';
 import { moveFor } from './technique.js';
 import { hasStill, bigUrl } from './stills.js';
 
-const at = (file) => new URL(`../lifter3d/how/${file}`, import.meta.url).href;
+/** The bare set, until the tank's is drawn. */
+const at = (file) => new URL(`../lifter3d/how/${'bare/'}${file}`, import.meta.url).href;
 const urlOf = (id, card) => (HOW[id] ? HOW[id].steps[card] && at(`${HOW[id].steps[card]}.webp`) : hasStill(id) && card === farCard(moveFor(id)) && bigUrl(id)) || null;
 export const howPic = (id, card) => (urlOf(id, card) ? `<img class="st-how" src="${esc(urlOf(id, card))}" alt="" width="640" height="640" loading="lazy" decoding="async">` : '');
 export const howFilm = (id) => (HOW[id]?.film ? at(`${id}.mp4`) : null);

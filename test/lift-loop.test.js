@@ -46,9 +46,9 @@ test('the chalk of the third round is the chalk of the fourth: the line has no s
   }
 });
 test('every film is there, light enough for a phone, and shows the lift as it is now', async () => {
-  assert.deepEqual(await stale(), [], 'node tools/lifter3d/loops.mjs says how to film them again');
+  for (const top of ['bare']) assert.deepEqual(await stale(top), [], `${top}: node tools/lifter3d/loops.mjs says how to film them again`);
   assert.deepEqual([Object.keys(LOOPS), Object.keys(SIDES)], [Object.keys(FILMS), Object.keys(STILLS)]); for (const { lift } of Object.values(FILMS)) assert.ok(SIDES[`${lift}-side`], `${lift}: the other side as a still`);
-  for (const k of Object.keys(LOOPS)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${k}.mp4`, import.meta.url)); assert.ok(b.length < 250_000 * LOOPS[k].sec, `${k}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k}: begins at once`); }
+  for (const k of Object.keys(LOOPS)) for (const top of Object.keys(LOOPS[k].shows)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${top === 'bare' ? 'bare/' : ''}${k}.mp4`, import.meta.url)); assert.ok(b.length < 250_000 * LOOPS[k].sec, `${k} ${top}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k} ${top}: begins at once`); }
   assert.ok(hasLoop('row', { view: 'angles' }) && hasLoop('split-squat', { view: 'angles' }) && !hasLoop('row') && !hasLoop('curl', { view: 'angles' })); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
 });
 
