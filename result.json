@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--walk",
+  "uncounted"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 19
+}

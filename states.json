@@ -1,0 +1,397 @@
+{
+ "rows": [
+  {
+   "state": "uncounted-rest",
+   "size": "phone",
+   "moment": "You stopped the last set early and did not answer how many it was. You rest.",
+   "picture": "phone/uncounted-rest.png",
+   "words": [
+    "Got “done”",
+    "[Note]",
+    "[Back]",
+    "Done by 3:28",
+    "[End workout]",
+    "Rest",
+    "1:28",
+    "Bench press set 2 of 3 10 reps 20 lb",
+    "Weights to your chest, then knees up, sit up",
+    "[Last set 10? reps · 20 lb Say “yes” or “I got 8”]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 36.9,
+      "letters": 0,
+      "box": [
+       30,
+       265,
+       382,
+       616
+      ],
+      "cut": false
+     },
+     {
+      "what": "Weights to your chest, then knees up, sit up",
+      "share": 11.6,
+      "letters": 20,
+      "box": [
+       16,
+       619,
+       396,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 7.4,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 10? reps · 20 lb Say “yes” or “I got 8”",
+      "share": 2.9,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       159,
+       261
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "Got “done”",
+      "share": 1.3,
+      "letters": 16,
+      "box": [
+       16,
+       760,
+       242,
+       780
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       271,
+       145,
+       383,
+       183
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28 4 of 13 sets · 5:07",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       245,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       245,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.7,
+      "letters": 15,
+      "box": [
+       344,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.7,
+      "letters": 46,
+      "box": [
+       172,
+       197,
+       225,
+       239
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.6,
+      "letters": 46,
+      "box": [
+       172,
+       146,
+       219,
+       188
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": [
+    "3.",
+    "Weights to your chest, then knees up, sit up. Rest 90."
+   ]
+  },
+  {
+   "state": "uncounted-two-left",
+   "size": "phone",
+   "moment": "You rest. You said \"two left\", but not how many you did.",
+   "picture": "phone/uncounted-two-left.png",
+   "words": [
+    "[Note]",
+    "[Back]",
+    "Done by 3:28 6 min early",
+    "[End workout]",
+    "Get set",
+    "0 / 10",
+    "2 left, starts in 20",
+    "Bench press set 2 of 3 10 reps 20 lb"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 55.8,
+      "letters": 0,
+      "box": [
+       0,
+       169,
+       412,
+       622
+      ],
+      "cut": true
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 7.4,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 left, starts in 20",
+      "share": 2.9,
+      "letters": 20,
+      "box": [
+       99,
+       642,
+       313,
+       687
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "0 / 10 reps × 20 lb each hand",
+      "share": 1.5,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       101,
+       167
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 1.4,
+      "letters": 66,
+      "box": [
+       17,
+       137,
+       94,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       271,
+       145,
+       383,
+       183
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28 6 min early 4 of 13 sets · 6:16",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       245,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:28",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       245,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.8,
+      "letters": 50,
+      "box": [
+       254,
+       642,
+       313,
+       687
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Note",
+      "share": 0.7,
+      "letters": 15,
+      "box": [
+       344,
+       746,
+       396,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "0",
+      "share": 0.7,
+      "letters": 66,
+      "box": [
+       16,
+       106,
+       54,
+       167
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 31
+   },
+   "plain": [],
+   "said": [
+    "2 left.",
+    "Same again. 10 reps."
+   ]
+  }
+ ],
+ "trouble": [
+  "uncounted at phone: pressing the last set did not ask again"
+ ]
+}
