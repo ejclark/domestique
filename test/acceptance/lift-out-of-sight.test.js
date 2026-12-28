@@ -99,13 +99,13 @@ test('Q: I was told to stay standing and said ready. When do I lie down, and wha
   for (const ex of GOES_UNDER) assert.ok(GET_DOWN[ex], `${ex} says how to get there`);
   for (const line of Object.values(GET_DOWN)) assert.ok(line.split(' ').length <= 6 && !/\bback\b/.test(line), `${line}: short, and no word the coach takes for an order`);
   const g = await onTheBench();
-  assert.match(g.all(), /Stay standing\..*Sit, kick them up, lie down\. Follow my count\./s);
+  assert.match(g.all(), /Stay standing\..*Sit, kick, lie down, weights up\. Follow my count\./s);
   await g.wait(40);
   await g.say('coach done');
   const n = g.spoken.length;
   for (let i = 0; i < 200 && g.session.phase !== 'set'; i += 1) await g.wait(1);
   await g.wait(3);
-  assert.match(g.spoken.slice(n).map((x) => x.text).join(' '), /Sit, kick them up, lie down\. I'll count you in\./, 'before the next set too: that one starts by itself');
+  assert.match(g.spoken.slice(n).map((x) => x.text).join(' '), /Sit, kick, lie down, weights up\. I'll count you in\./, 'before the next set too: that one starts by itself');
 });
 
 test('Q: It guesses 20 pounds and I am new. What do I say when that is too much?', async () => {
