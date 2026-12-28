@@ -54,7 +54,7 @@ test('Q: "It’s evening. How do I go on?" One button: only what is left, a ques
   assert.match(text('start-day'), /^Start .+ instead$/, 'the plan’s own next workout is one button down');
   assert.equal($('start-day').hidden, false);
   assert.equal($('done-by').hidden, true, 'that time was the other workout’s');
-  assert.match(text('today-meta'), /^3 lifts left, about \d+ min$/, 'the time is for what is left');
+  assert.match(text('today-meta'), /^3 lifts, about \d+ min left$/, 'the time is for what is left');
   assert.equal($('day-lifts').children.length, 3, 'and so are the lifts beside it');
   $('left-row').click();
   assert.equal($('left-over').hidden, false, 'and it comes back at a tap');

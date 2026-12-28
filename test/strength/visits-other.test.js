@@ -32,11 +32,15 @@ test('Q: "I put the rest of my easy day off. What does this page start?" The eas
   mock.timers.tick(20000);
   $('left-later').click(); await settle();
   assert.equal(text('start'), 'Carry on Easy day');
-  assert.equal(text('today-title'), 'Easy day');
+  assert.match(text('today-title'), /^\w+, \w+ · Easy day · about \d+ min left$|^\w+, \w+\s*Easy day\s*about \d+ min left$/);
   const left = day.items.length - 2;
-  assert.match(text('today-meta'), new RegExp(`^${left} lifts left, about \\d+ min$`));
+  assert.match(text('today-meta'), new RegExp(`^${left} lifts, about \\d+ min left$`));
   assert.equal($('day-lifts').children.length, left);
   assert.match(text('plan-how'), /^Day [A-C]: /, 'the pictures further down are the next workout, and say so');
+  $('day-more').click(); await settle();
+  assert.match(text('start'), /^Start/);
+  assert.doesNotMatch(text('today-title'), /Easy day/, 'on Plan and settings the page is the plan’s own');
+  assert.ok($('day-lifts').children.length > left);
   $('left-row').click(); await settle();
-  assert.notEqual(text('today-title'), 'Easy day', 'without Later it is the plan’s own again');
+  assert.doesNotMatch(text('today-title'), /Easy day/, 'without Later it is the plan’s own again');
 });

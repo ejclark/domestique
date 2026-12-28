@@ -248,20 +248,27 @@ function drawAgain() {
   progress.refresh();
 }
 
+/** The heading, the time and the lifts of the workout Start begins: the plan's own, or what is left of the last one. @param {object|null} open what is left */
+function drawToday(open) {
+  const { rest } = vm.today, on = startsLeft(open) ? restOf(open) : null;
+  const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
+  const about = on && `about ${leftMinutes(open)} min left`;
+  dotted($('today-title'), on ? `${(rest?.title ?? vm.today.header).split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : rest?.title ?? vm.today.header);
+  $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
+  $('today-did').textContent = rest?.did ?? vm.today.part;
+  $('today-next').textContent = rest?.next ?? '';
+  $('today-meta').textContent = on ? `${on.items.length} lift${on.items.length === 1 ? '' : 's'}, ${about}` : vm.today.meta;
+  $('today-gear').textContent = on ? '' : vm.today.gear;
+  $('plan-how').replaceChildren(el('b', { textContent: on ? `${vm.workout.name}: ${vm.today.how}` : vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
+  drawDay(on ?? vm.workout);
+}
+
 function drawPick() {
   drawnOn = dayAt(Date.now());
   vm = view();
   drawOpen();
   const open = drawLeftOver();
-  const { rest } = vm.today;
-  const on = startsLeft(open) ? restOf(open) : null; // the heading, the time and the lifts are of the workout Start goes on with
-  const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
-  dotted($('today-title'), half ? rest.title.replace(rest.word, open.name) : on?.name ?? rest?.title ?? vm.today.header);
-  $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
-  $('today-did').textContent = rest?.did ?? vm.today.part;
-  $('today-next').textContent = rest?.next ?? '';
-  $('today-meta').textContent = on ? `${on.items.length} lift${on.items.length === 1 ? '' : 's'} left, about ${leftMinutes(open)} min` : vm.today.meta;
-  $('today-gear').textContent = on ? '' : vm.today.gear;
+  drawToday(open);
   $('dropped').textContent = vm.today.dropped;
   $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
@@ -272,7 +279,6 @@ function drawPick() {
   $('bonus-row').hidden = !vm.bonus.offer || Boolean(open); // what is left goes before anything extra
   $('bonus-title').textContent = `${vm.bonus.title} ›`;
   $('bonus-sub').textContent = vm.bonus.sub;
-  drawDay(on ?? vm.workout);
   drawStrip(vm.strip);
   drawNote();
   asker.prepare(vm.workout.items.map((it) => it.ex));
@@ -287,7 +293,6 @@ function drawPick() {
   $('show-row-sub').textContent = vm.showSub;
   $('show').hidden = vm.fresh; // the same button, up by Start
   $('show').textContent = vm.show;
-  $('plan-how').replaceChildren(el('b', { textContent: on ? `${vm.workout.name}: ${vm.today.how}` : vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
     ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aimOf(l.id) })))));
@@ -310,9 +315,11 @@ function drawPick() {
   drawKit();
 }
 
+let bodyIs = '';
 /** What today works, on one screen (day-map.js). @param {object} workout the plan's own, or what is left of the last one */
 function drawDay(workout) {
-  $('day-body').innerHTML = dayBodyHtml(workout);
+  const html = dayBodyHtml(workout);
+  if (html !== bodyIs) $('day-body').innerHTML = bodyIs = html; // the same two pictures aren't put up again
   $('today-title').dataset.long = String(workout.name.length > 10);
   const rows = liftRowsOf(workout);
   $('day-lifts').replaceChildren(...rows.map((l) => {
@@ -506,7 +513,7 @@ function toStart(more) {
   drawDoneBy(); // it isn't kept while another screen covers it: the day may be another one by now
   if (run) drawStill(null);
   drawOpen();
-  if (vm) drawLeftOver(); // on Plan and settings it steps back to a row
+  if (vm) drawToday(drawLeftOver()); // on Plan and settings it steps back to a row, and the page is the plan's own again
 }
 
 /** The workout, as it stands now. */
