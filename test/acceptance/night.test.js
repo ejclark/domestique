@@ -1,5 +1,5 @@
 /**
- * A touch of the front door's night in every app (Eric, Dec 27; docs/palette.md, "The household"). Scenery only.
+ * A touch of the front door's night in every app (docs/palette.md, "The household"). Scenery only.
  * Written before the build; the answers stand in each test's name.
  */
 import { test } from 'node:test';

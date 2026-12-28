@@ -33,7 +33,7 @@
 .home-line { display: inline-block; padding: 12px 0; color: var(--text); font: 600 15px/1.4 var(--font-text); }
 
 /*
- * The night behind every app: a touch of the front door's sky and water (Eric, Dec 27; docs/palette.md, "The household"). Scenery only: it means nothing, nothing is
+ * The night behind every app: a touch of the front door's sky and water (docs/palette.md, "The household"). Scenery only: it means nothing, nothing is
  * drawn on it but the page, and it is gone on a ride and in a set. By day there is no sky. A page with a room of its own asks for it with <html data-sky>.
  * The picture is a piece of the front door's sky, darkened. The Milky Way in it: ESO/S. Brunier, CC BY 4.0, changed; the front door carries the credit.
  */

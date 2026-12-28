@@ -45,7 +45,7 @@ Tried on Dec 27, one round: the same four icons (weights, heart, sleep, kitchen)
 the work, so this stays a list and is no skill. Try again when an icon comes back twice.
 
 ## The household: a touch of the night in every app
-The front door's sky and water behind every app at night (Eric, Dec 27: the purple and teal, "a touch in every app", and "a really dark blue green"). One layer in `family.css`, tones in `theme.css`.
+The front door's sky and water behind every app at night, so that they feel like one place. One layer in `family.css`, tones in `theme.css`.
 
 | Token | Tone | Where |
 |---|---|---|
