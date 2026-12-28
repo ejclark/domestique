@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "push-up,ohp,ez-ohp,lean-lateral-raise,band-lateral-raise,skull-crusher,ez-row",
+  "--out",
+  "{out}",
+  "--films",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 355
+}
