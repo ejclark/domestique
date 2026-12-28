@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a141075",
+    "at": "2026-12-28T04:47:54.082Z",
+    "run": "52226162042",
+    "note": "Make every tile on the front door a window into its night (#181). Look at screens: apps, apps (night)."
+  },
+  {
     "sha": "0491f98",
     "at": "2026-12-28T03:58:39.455Z",
     "run": "52220271691",
@@ -112,11 +118,5 @@
     "at": "2026-12-26T21:10:51.949Z",
     "run": "52008901691",
     "note": "Hear a pop, numbness, sudden weakness or a bruise, and say today; Hear a kicked calf, a knee that buckles and a muscle that grabs; Record the critics' reading of the pain words; +4 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "affd8c3",
-    "at": "2026-12-26T20:46:40.406Z",
-    "run": "52006272148",
-    "note": "Check that a lit muscle sits where a real one does; Keep the muscle reader's bad answer from blocking a file; Renumber sparks that clashed with main: P-459 → P-463; +1 more. Nothing to rate: docs/test/tooling only."
   }
 ]
