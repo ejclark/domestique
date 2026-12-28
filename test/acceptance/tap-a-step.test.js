@@ -91,11 +91,12 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
   assert.notEqual(live().screen, 'rest', 'they are ready: nothing they asked to see is in the way');
 });
 
-test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the cross and the words: on every lift no color lands on the body itself', async () => {
+test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the cross and the words, or by his own picture of it: no color lands on the body, and no drawing', async () => {
+  const { wrongIn } = await import('../../src/strength/how-pics.js'), { moveFor } = await import('../../src/strength/technique.js');
   for (const ex of LIFTS) {
-    const f = partFilm(ex, AVOID_AT, { room: 50, ask: FLAT }); let crosses = 0;
-    for (let t = 0; t < f.sec; t += 0.1) { const svg = f.svg(t); assert.doesNotMatch(svg, /var\(--bad/, `${ex} at ${t.toFixed(1)}`); assert.doesNotMatch(svg, /<circle[^>]*--warn/, ex); if ((svg.match(/<polyline[^>]*--bg[^>]*stroke-width="7"/g) ?? []).length >= 2) crosses += 1; }
-    assert.ok(crosses, ex);
+    const f = partFilm(ex, AVOID_AT, { room: 50, ask: FLAT }), pic = wrongIn(moveFor(ex)); let shown = 0; assert.equal(f.svg, undefined, `${ex}: no drawing to show`);
+    for (let t = 0; t < f.sec; t += 0.1) { if (f.card(t) === 'mistake') shown += 0.1; assert.ok(f.solid(t), 'he stands there for a lift with no picture of it'); }
+    assert.ok(shown > 4, ex); if (pic) assert.match(pic, /^<svg [^>]*><image href="[^"]*-mistake\.webp"[^>]*\/><\/svg>$/, ex);
   }
   const from = (f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8');
   assert.doesNotMatch(from('lifter3d/live'), /sore/, 'the 3D lifter has no red spot'); assert.match(from('lifter3d/tour-marks'), /fills: \[\]/, 'nor a red patch over him');

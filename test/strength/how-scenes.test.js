@@ -1,0 +1,31 @@
+/** "Would I believe a person does this?" The ways in and out and the mistakes on the how-to pages (tools/lifter3d/how/), checked on the body itself, before a picture is drawn. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MOVED } from '../../src/strength/in3d.js';
+import { DAYS } from '../../src/strength/program.js';
+import { moveFor } from '../../src/strength/technique.js';
+import { cardsOf, repCards } from '../../src/strength/card.js';
+import { whereIs } from '../../src/lifter3d/lifts/where.js';
+import { momentsOf, filesOf } from '../../tools/lifter3d/how/scenes.js';
+import { readBody } from '../../tools/lifter3d/body.mjs';
+
+const body = await readBody(), all = Object.fromEntries(await Promise.all(MOVED.map(async (id) => [id, await momentsOf(id, body)])));
+const own = Object.entries(all).flatMap(([id, l]) => Object.entries(l).filter(([c, m]) => !m.empty && !repCards(moveFor(id)).includes(c)).map(([c, m]) => [`${id} ${c}`, m]));
+
+test('his hands reach what they hold and his feet where they stand, in every step', () => {
+  for (const [name, { solved: { off } }] of own) for (const s of ['L', 'R']) { if (!/^leg-extension/.test(name)) assert.ok(off[s].wrist < 0.02, `${name}: hand ${s} is ${off[s].wrist} m off`); assert.ok(off[s].ankle < 0.02, `${name}: foot ${s}`); }
+});
+test('a weight on the floor lies on it, and in its stand 14 mm over it; no weight goes through the floor', () => {
+  for (const [name, m] of own) for (const g of m.gear.filter((x) => x.kind === 'bell')) { const { at, axis } = whereIs(g, m.solved, m.k), r = g.lb && g.lb <= 10 ? 0.05 : g.size ? 0.06 : 0.103, low = at[1] - r * Math.sqrt(Math.max(0, 1 - (axis[1] / Math.hypot(...axis)) ** 2)) - Math.abs(axis[1]) * (g.size ? 0.13 : 0.2); assert.ok(low > -0.012, `${name}: ${low}`); }
+  const both = all['db-squat']['setup-1']; assert.equal(both.stands.length, 2); for (const s of ['L', 'R']) assert.ok(Math.abs(both.solved.grip[s].at[1] - 0.117) < 0.002);
+});
+test('a program lift has every step, and a step that shows another one\'s picture names one there is', async () => {
+  const words = { 'cs-row': ['finish'], 'face-pull': ['finish', 'mistake'], 'calf-raise-bw': ['mistake'] };
+  for (const id of new Set(Object.values(DAYS).flatMap((d) => (d.items ?? []).map((i) => i.ex)))) { const f = await filesOf(id, body); assert.deepEqual(cardsOf(moveFor(id)).filter((c) => !f[c]), words[id] ?? [], id); }
+});
+test('the mistake is plainly another pose than the lift done right', () => {
+  for (const [name, m] of own.filter(([n]) => n.endsWith(' mistake'))) {
+    const right = Object.values(all[name.split(' ')[0]]).filter((x) => x !== m && !x.empty), far = (a, b) => Math.max(...['crown', 'hips'].map((j) => Math.hypot(...a[j].map((v, i) => v - b[j][i]))), ...['L', 'R'].flatMap((s) => ['elbow', 'wrist', 'knee', 'ankle'].map((j) => Math.hypot(...a[s][j].map((v, i) => v - b[s][j][i])))));
+    assert.ok(Math.min(...right.map((x) => far(m.solved.joints, x.solved.joints))) > 0.05, name);
+  }
+});

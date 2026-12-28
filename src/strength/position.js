@@ -31,7 +31,7 @@ export const LESSONS = {
       { part: 'kneel', name: 'Kneel', say: r.bells ? 'Kneel between the dumbbells' : 'Kneel, hands empty', more: `${cap(r.front)} foot flat in front, ${r.back} knee under your hip. That's your step.` },
       ...(r.bells ? [{ part: 'take', name: 'Take', say: 'Take both dumbbells', more: 'Sit back, back flat, arms long. Too heavy? Pick them up standing.' }] : []),
       { part: 'stand', name: 'Stand', say: 'Stand up, both feet stay put', more: 'Push through your front heel. Your back heel stays up.' },
-      { part: 'freeze', name: 'Freeze', say: 'Down, and freeze', more: 'Back knee just off the floor, chest tall. Stay as long as you like.' },
+      { part: 'freeze', name: 'Freeze', say: 'Down, and freeze', more: 'Back knee just off the floor, chest tall. Stay, and see it from two sides.' },
       r.bells ? { part: 'put', name: 'Knee down', say: 'Knee down, dumbbells down', more: 'Knee first. Then set them on the floor beside it.' }
         : { part: 'knee', name: 'Knee down', say: 'Let your knee down', more: 'Straight down, the same spot as before.' },
       { part: 'out', name: 'Step out', say: 'Stand, feet together', more: 'Push up and bring your back foot forward.' },

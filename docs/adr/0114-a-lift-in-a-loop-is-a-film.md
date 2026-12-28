@@ -3,7 +3,8 @@
 Status: accepted to build, in draft (Dec 27, 2026)
 
 ## Context
-The lifts should go round without an end, as one polished part that can stand anywhere: a whole rep that starts and stops at the same spot, and is predictable, so who missed something watches a few seconds more. A lift is shown in four ways today: a still, a flat drawing, the live 3D lifter, and clips.
+The owner asked for the lifts as endless loops: one shared part, one full rep that starts and stops at the same spot, and predictable, so who missed something watches a few
+seconds more. A lift is shown in four ways today: a still, a flat drawing, the live 3D lifter, and clips.
 
 ## Decision
 - **One part, `<lift-loop>`** (`src/lift-loop.js`, `lift-loop.css`), wherever a lift is shown. No page builds its own. The rules are at its top; the ones that shape a page: always a square, still
@@ -11,7 +12,7 @@ The lifts should go round without an end, as one polished part that can stand an
 - **It plays a film of the live lifter**, drawn beforehand by `tools/lifter3d/loops.mjs`: one rep at a set's own pace. The round begins in the middle of the stop at the far end, so its
   first picture is also the best still, and a player's small wait at the join falls where nothing moves.
 - **The round closes, by measure**: the picture after the last is compared with the first, and a film that doesn't close is refused. The chalk has a mode in which every round is the same.
-- **A loop is there to teach** (settled Dec 27, after the first five showed one side each): a compound lift (split squat, row) gets a round from two sides, a whole rep from the front, then one from the side.
+- **A loop is there to teach**: a compound lift (split squat, row) gets a round from two sides, a whole rep from the front, then one from the side.
   The camera goes round only while he stands still, so form is never read off a moving picture. A cut was tried: it lands like a join, and the hip lines don't turn into one before your eyes.
 - **The words stand on the page**, not in the film: sharp at any size, left out where they'd be too small.
 - **The live 3D stays where it earns its load**: a running set, a lesson, turning him by hand.
@@ -32,3 +33,8 @@ The live lifter also needs the graphics card to itself, so a page can have one o
 - About 0.8 MB a film, fetched only when it plays and kept for a gym without signal. All 48 lifts would be some 40 MB in the repo; film a lift when a page needs it.
 - A new pose, view, chalk line or look of the lifter means filming again; a test names the films that no longer show what he does (a new face or skin isn't in that name yet).
 - Not in the parts gallery yet: its pieces draw from made-up numbers, and this one has none.
+
+## Where it stands (Dec 28)
+- **On the how-to it is the film.** Nothing 3D is loaded there; the film moves after 4 s on a phone where the live lifter needs 15, and is about 2 MB. It takes the place of the drawings of the rep, whose steps stay as words under it.
+- **In the lesson it is the live lifter** (`src/lifter3d/way-in/two-sides.js`). He is there already, with this foot in front and these weights in hand, so it costs no download, and the round goes on from the held position with no cut. A film would swap the foot, the weights and the room.
+- **Only the two loops from both sides are kept**, with a still of the other side for a device that asks for less motion. The five that showed one side were on no page; `loops.mjs` can film them again by name.

@@ -8,7 +8,7 @@ import { typedLimit } from './limits.js';
 import { AREAS } from './areas.js';
 import { BOX, areaAt, bodySvg } from './body-map.js';
 import { shortName } from './buddy-words.js';
-import { cardSvg, repBox } from './card.js';
+import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { usualIn } from './heard.js';
 import { HEARD_NOTE, JOINTS, NOTE } from './hurt-ask.js';
@@ -69,7 +69,7 @@ function liftTile(r, onPick) {
   const move = moveFor(r.ex);
   const tile = make('label', 'st-ask-tile');
   const pic = make('span', 'st-ask-pic');
-  pic.innerHTML = move ? cardSvg(move, 1, { mode: 'demo', clean: true, box: repBox(move) }) : '';
+  pic.innerHTML = move ? stillPic(move) : '';
   pic.setAttribute('aria-hidden', 'true');
   const lb = make('b', '');
   const pick = make('select', '');

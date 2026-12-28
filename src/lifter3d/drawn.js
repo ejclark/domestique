@@ -149,7 +149,7 @@ export function makeHand(ex, o, marks = MARKS[ex]) {
   return {
     at({ k, back, by = 0, on = true, front: seen = false, always = false }) {
       const begins = Boolean(was && was.back && !back); if (begins) reps += 1; was = { back }; const list = seen && front.length ? front : side, strokes = []; let say = null;
-      const now = !on ? null : front.includes(last) && !begins ? last : list[always ? 0 : reps % list.length]; last = now; // what he is shown from the front stays on while he is turned
+      const now = !on ? null : front.includes(last) && !begins && (seen || by < 1000) ? last : list[always ? 0 : reps % list.length]; last = now; // what he is shown from the front stays on while he is turned; with less motion (a second a picture) he is never turned
       for (const m of all) {
         m.show = clamp(m.show + (m === now ? by / 200 : -by / 1000 / WIPE)); if (m !== now && !m.show) { m.clear(); continue; }
         const d = m.draw({ k, back, by, always }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;

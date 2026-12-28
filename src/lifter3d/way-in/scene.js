@@ -14,6 +14,7 @@ import { perform } from '../lifts/move.js';
 import { kneelIn } from './split-squat.js';
 import { slideIn } from './hip-thrust.js';
 import { smooth, mix, add, mul } from '../maths.js';
+import { wayTo } from './two-sides.js';
 import { DIAL, SLOTS, stackFor } from '../dial-stack.js';
 
 const VIEWS = { side: { way: [0, 0.14, 1], fov: 7 }, three: { way: [-0.72, 0.3, 0.8], fov: 26 }, front: { way: [-1, 0.16, 0.0001], fov: 14 } };
@@ -39,15 +40,15 @@ function faded(g) {
   const all = []; g.traverse((x) => { if (x.isMesh) { x.material = Array.isArray(x.material) ? x.material.map((m) => m.clone()) : x.material.clone(); all.push([x, x.castShadow, [x.material].flat().map((m) => [m, m.transparent, m.opacity])]); } }); let was = 1;
   return (v) => { g.visible = v > 0.01; if (v === was) return; was = v; for (const [x, cast, list] of all) { x.castShadow = cast && v > 0.5; for (const [m, clear, o] of list) { m.transparent = clear || v < 1; m.opacity = o * v; m.needsUpdate = true; } } };
 }
-/** A lift's first mark from the side, and no other. */
-const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1) } : null);
+/** A lift's first mark from the side and its first from the front, and no other. */
+const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1), front: marks.front?.slice(0, 1) } : null);
 
 /**
  * @param {HTMLCanvasElement} canvas @param {string} id a lift of WAYS @param {{width: number, height: number, quality?: string, ratio?: number, lb?: number, view?: string, room?: number[], marks?: HTMLCanvasElement, font?: string}} o
  *   room: what to leave free round him, shares of the picture [left, right, under, over]; marks: a canvas over his, for the few words beside a chalk mark; font: theirs
  */
-export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif' }) {
-  const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
+export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain' }) {
+  const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, outfit, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
   const { make, bench, bells: waits, lies = [], views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
   stage.set({ bells: 'dial', lb, bench }); stage.lifter.work([]);
   const gear = makeGear(stage, { id: 'way-in', muscles: [], gear: [...(waits ? ['L', 'R'].map((d) => ({ kind: 'bell', at: (s) => s.bells[d] })) : []), { kind: 'toes' }] });
@@ -55,7 +56,13 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   const about = (p, fore, aft, y = p[1]) => (bench ? [[p[0], y, p[2] - fore], [p[0], y, p[2] + aft], [p[0], y, p[2] + fore]] : [[p[0] - fore, y, p[2]], [p[0] + aft, y, p[2]]]); // across the bench he faces along z
   const keep = looks(way).flatMap(({ solved: { joints: j }, bells }) => [...about(j.crown, 0.08, 0.12), ...['L', 'R'].flatMap((d) => [j[d].knee, j[d].elbow, ...about(j[d].ankle, 0.21, 0.13, 0), ...(bells ? edges({ kind: 'bell', r: 0.103, size: 1.4 }, bells[d]) : [])])]);
   const mid = [0, 1, 2].map((a) => (Math.min(...keep.map((p) => p[a])) + Math.max(...keep.map((p) => p[a]))) / 2), from = views[view];
-  let cam; const seat = (w, h, r) => { cam = fit({ from: mid.map((m, i) => m + from.way[i] * 9), to: mid, fov: from.fov }, keep, w / h, r); }; seat(width, height, room);
+  const aim = (to, w, h, r) => fit({ from: mid.map((m, i) => m + to[i] * 9), to: [...mid], fov: from.fov }, keep, w / h, r), STOPS = 12;
+  let cam, home, round = null; const seat = (w, h, r) => { cam = home = aim(from.way, w, h, r); round = null; }; seat(width, height, room);
+  /** The camera on its way from his side to the front of him (two-sides.js): he is as well in the picture at every stop of it, and it goes evenly between them. */
+  const lookFrom = (turn) => {
+    if (!turn) return home; round ??= Array.from({ length: STOPS + 1 }, (_, i) => (i ? aim(wayTo(i / STOPS, from.way[1]), W, H, share) : home));
+    const n = Math.min(STOPS - 1, Math.floor(turn * STOPS)), u = turn * STOPS - n, [a, b] = [round[n], round[n + 1]]; return { ...a, from: a.from.map((v, i) => mix(v, b.from[i], u)), to: a.to.map((v, i) => mix(v, b.to[i], u)) };
+  };
   // the chalk: a line beside him from the tip of the front shoe to the ball of the back foot, with a tick at each end
   const { L, R } = way.kneel?.joints ?? {}, marks = L ? { front: L.ankle[0] - 0.205, back: R.ankle[0] - 0.02, side: L.ankle[2] } : null, z = (marks?.side ?? 0) + 0.13, on = (x, off = 0) => [x, 0.004, z + off];
   let left = 1; // how much of it is there: it is never gone from one picture to the next
@@ -65,7 +72,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   // what is drawn beside him in the rep itself (../drawn.js), the same marks as in a workout: only the first of them, since he goes down once and stays
   const bare = perform(lift, body, { brace: false }), kept = new Map(), good = (k) => { if (!kept.has(k)) kept.set(k, bare.by(k)); return kept.get(k); };
   const hand = makeHand(id, { good, speed: () => 1, at: (name, k) => { const [d, j] = name.split('.'), { joints } = good(k); return [...(j ? joints[d][j] : joints[d])]; } }, only(MARKS[id]));
-  let W = width, H = height, lit = false;
+  let W = width, H = height, share = room, lit = false;
   /** The words over the picture, or none. */
   const said = (say) => {
     if (!top || (!say && !lit)) return; const dots = Math.min(globalThis.devicePixelRatio || 1, 2), x = top.getContext('2d'); top.width = Math.round(W * dots); top.height = Math.round(H * dots); lit = Boolean(say);
@@ -81,9 +88,10 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
     put(m, o = {}) {
       const { chalked = 0, empty = false, mirrored = false, rep = false, by = 0, line: line_ = true } = o, solid = m.solid ?? (empty ? 0 : 1); last = [m, o];
       const solved = { ...m.solved, bells: m.bells }; turned = mirrored; stage.mirrored(mirrored);
-      if (hand && rep && (m.k ?? 0) < deep - 0.3) hand.clear(); if (rep) deep = m.k ?? 0; // gone back to the top: drawn afresh
+      cam = lookFrom(m.sides?.turn ?? 0);
+      if (hand && rep && !m.sides && (m.k ?? 0) < deep - 0.3) hand.clear(); if (rep) deep = m.k ?? 0; // gone back to the top: drawn afresh
       left = Math.min(1, Math.max(0, left + (rep || !line_ ? -by : by) / 400)); // one mark at a time, and each is wiped, not cut
-      const pen = hand?.at({ k: rep ? m.k ?? 0 : deep, back: false, by, on: rep }) ?? null; if (!rep && !pen?.strokes.length) deep = 0;
+      const pen = hand?.at({ k: rep ? m.k ?? 0 : deep, back: m.sides?.back ?? false, by, on: rep && (m.sides?.chalk ?? true), front: (m.sides?.turn ?? 0) > 0.5 }) ?? null; if (!rep && !pen?.strokes.length) deep = 0;
       for (const f of bellsOf) f(solid);
       gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...step3(chalked), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); const words = pen?.say?.show > 0.01 ? pen.say : null; said(words && waits && solid < 1 ? { ...words, at: [words.at[0], 0, way.rest.L.at[2] + 0.07] } : words); // under the weights that lie there, not on them
     },
@@ -92,7 +100,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
       if (!last) return false; this.put(last[0], { ...last[1], by: 0 }); into.width = canvas.width; into.height = canvas.height; const x = into.getContext('2d');
       x.drawImage(canvas, 0, 0); if (top && lit) x.drawImage(top, 0, 0, into.width, into.height); hand?.clear(); deep = 0; return true;
     },
-    size(w, h, r = room) { W = w; H = h; stage.size(w, h); seat(w, h, r); },
+    size(w, h, r = room) { W = w; H = h; share = r; stage.size(w, h); seat(w, h, r); },
     stop() { stage.renderer.dispose(); stage.renderer.forceContextLoss?.(); },
   };
 }

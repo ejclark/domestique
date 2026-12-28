@@ -59,6 +59,10 @@ test('from the front the split squat drops the width of the hips straight down, 
   const turned = reps(hand, [[1, false], [0.5, true]]); assert.equal(turned.strokes.filter((x) => x.pts.length === 31).length, 2, 'turned to the side, they stay on to the end of the rep'); assert.ok(!(turned.say?.show > 0), 'the words come once');
   const next = reps(hand, [[0, true], [0.1, false], [1, false]]); assert.equal(next.strokes.filter((x) => x.pts.length === 31).length, 0, 'then the side has its own mark');
 });
+test('with less motion he is shown from one side and then the other, and each side has its own mark at once', async () => {
+  const { o } = await splitSquat(), hand = makeHand('split-squat', o), still = (front) => hand.at({ k: 1, back: false, by: 1000, front }), said = []; for (const front of [false, false, true, true, false, false]) said.push(still(front).say?.text);
+  assert.deepEqual(said.map((x) => x === 'feet under hips'), [false, false, true, true, false, false]);
+});
 test('closer shows what the lift is about', () => {
   const j = (y) => ({ shoulder: [0, 1.4, 0], elbow: [0, 1.1, 0], hip: [0, 0.9, 0], knee: [0, 0.5, 0], ankle: [y, 0.1, 0] }), s = { joints: { hips: [0, 0.9, 0], L: j(0), R: j(1) }, grip: { L: { at: [0, 0.8, 0] }, R: { at: [0, 0.8, 0] } } };
   assert.ok(Math.max(...closeTo('split-squat', [s]).map((p) => p[1])) < 0.7); assert.ok(Math.min(...closeTo('row', [s], 'R').map((p) => p[1])) > 0.6);

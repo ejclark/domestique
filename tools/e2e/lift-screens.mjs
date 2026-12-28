@@ -54,7 +54,7 @@ export const LOOK = `(() => {
   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
   /** The way to end it stays, and Back (strength-places.css, lift-mic.css). A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #finish, #leave, #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
-  return { avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+  return { old: [...document.querySelectorAll('[data-drawn]')].filter(seen).length, avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -75,6 +75,7 @@ export const faults = (v) => [
   ...((v.foot ?? '').split(' ').length > FOOT_WORDS ? [`a long line: ${v.foot}`] : []),
   ...(v.twice?.length ? [`on top of each other: ${v.twice.slice(0, 3).join('; ')}`] : []),
   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
+  ...(v.old ? ['the old drawing of a lift is on the screen'] : []),
   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
   ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
 ];
@@ -123,6 +124,7 @@ const walk = (name, store) => ({
         if (['finished', 'own', ''].includes(s.count)) { if (s.count === 'own') await run(6000); await press('done', 'done'); } else await run(3000);
       } else if (s.screen === 'rest') {
         await once(`rest ${s.now}`, 'a rest');
+        if (s.felt === 'true') await once('felt', 'how many more, asked in a rest'); // it comes some seconds in and goes again: met by luck, it was cut off on one run and passed the next
         if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
           if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else {
             const lost = await p.evaluate('rehearsal.ear.lost.length');
@@ -153,6 +155,14 @@ const walk = (name, store) => ({
 export const liftScreensScenario = walk('every lifting screen: a dozen words, nothing cut, lifts still new');
 export const liftScreensKnownScenario = walk('every lifting screen: a dozen words, nothing cut, lifts they know', known);
 
+/** Page code: with "show me again" up (src/strength/peek-ui.js; here only its place, there is no 3D), what lies on or over "Set done", the button pressed when tired: '' when nothing does. */
+const OVER_DONE = `(() => { const live = document.getElementById('live'), box = document.getElementById('peek'), done = document.getElementById('done'), say = box.querySelector('.st-peek-say'), was = [box.hidden, live.dataset.peek];
+  box.hidden = false; live.dataset.peek = 'true'; say.textContent = 'knee just off the floor';
+  const d = done.getBoundingClientRect(), over = new Set(), at = [.02, .1, .25, .5, .75, .9, .98]; if (!d.width || d.right > innerWidth + 1 || d.bottom > innerHeight + 1) over.add('it is not in the window');
+  for (const x of at) for (const y of at) { if (Math.abs(x - .5) > .4 && Math.abs(y - .5) > .2) continue; /* its corners are round: what is behind them shows */ const e = document.elementFromPoint(d.x + d.width * x, d.y + d.height * y); if (e && !done.contains(e)) over.add(e.id || e.className || e.tagName); }
+  for (const e of [box.querySelector('.st-peek-fig'), say]) { const b = e.getBoundingClientRect(); if (!b.width) over.add('the replay is not there'); if (Math.min(b.right, d.right) - Math.max(b.x, d.x) > 0 && Math.min(b.bottom, d.bottom) - Math.max(b.y, d.y) > 0) over.add(e.className); }
+  [box.hidden] = was; if (was[1] === undefined) delete live.dataset.peek; else live.dataset.peek = was[1]; say.textContent = ''; return [...over].join(', '); })()`;
+
 /** The microphone runs the screen while it works, and never strands anyone when it stops (hands-free.js). */
 export const liftHandsScenario = {
   name: 'no buttons while the microphone works, and back at once when it dies',
@@ -170,14 +180,19 @@ export const liftHandsScenario = {
     const must = (ok, why) => { if (!ok) throw new Error(why); };
     const place = () => p.evaluate(`(() => { const b = document.getElementById('stage').getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(); })()`);
     const rows = () => p.evaluate(`[...document.querySelectorAll('#live > *, #live .st-bar > *, #left')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').map((e) => { const b = e.getBoundingClientRect(); return (e.id || e.className) + ' ' + [b.x, b.y, b.width, b.height].map(Math.round).join() + (e.children.length ? '' : ' "' + e.textContent.trim().slice(0, 40) + '"'); }).join(' | ')`);
-    let inSet = 0;
+    let inSet = 0, covered = null;
     for (const size of [SIZES[2], SIZES[5], SIZES[6]]) {
+      const shown = size;
       await p.send('Emulation.setDeviceMetricsOverride', size);
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: size.mobile });
       await run(300);
       if (size === SIZES[2]) { await p.evaluate(`document.getElementById('start').click()`); await run(12000); }
       for (const screen of ['set', 'rest']) {
-        if (screen === 'set') await intoSet(); else await say('done');
+        if (screen === 'set') await intoSet(); else {
+          const lost = await p.evaluate('rehearsal.ear.lost.length');
+          await say('done');
+          if (await p.evaluate('rehearsal.ear.lost.length') > lost) await say('done'); // it fell between two sessions of the microphone (world.js), at 3 of 124 moments of a set: anyone would say it once more. A word the page did get still has to work the first time
+        }
         must(await is(screen), `not in a ${screen}`);
         for (let k = 0; k < 4 && await p.evaluate(`Boolean(document.querySelector('#ask-box[data-kind="coach"]:not([hidden])'))`); k += 1) await say('yes'); // a question has its answers to tap (buddy-asks.js), and is gone once it is answered
         // a rest has its line of text under the floor, so the lifter is a little smaller there: never by more than this
@@ -192,12 +207,21 @@ export const liftHandsScenario = {
         const near = await look();
         must(near.buttons.includes(screen === 'set' ? 'done' : 'skip'), `${screen}: a touch brings back only ${near.buttons.join(', ')}`);
         must(await place() === before, `${screen}: the picture moved when the buttons came back`);
+        if (screen === 'set' && !covered) { // laptop, TV and phone, once each
+          covered = [];
+          for (const s of [...SIZES, desk(1920, 1080), desk(3840, 2160)]) { await p.send('Emulation.setDeviceMetricsOverride', s); await p.send('Emulation.setTouchEmulationEnabled', { enabled: s.mobile }); await p.evaluate(`dispatchEvent(new PointerEvent('pointermove'))`); /* the buttons go after seven seconds, and a slow machine needs longer for nine sizes */ await run(100); const over = await p.evaluate(OVER_DONE); if (over) covered.push(`${s.width}x${s.height}: ${over}`); }
+          must(!covered.length, `"Set done" is covered while the replay is up: ${covered.join('; ')}`);
+          await p.send('Emulation.setDeviceMetricsOverride', SIZES[2]); const low = (px) => p.evaluate(`document.getElementById('peek').style.marginBottom = '${px}'`);
+          await low('4px'); must(await p.evaluate(OVER_DONE), 'the replay down where it touched the button on Dec 27, and this check says nothing'); await low('');
+          await p.send('Emulation.setDeviceMetricsOverride', shown); await p.send('Emulation.setTouchEmulationEnabled', { enabled: shown.mobile }); await run(100);
+        }
         const sizes = await p.evaluate(`[...document.querySelectorAll('#rest-ctl button')].filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)].join('x'); })`);
         const wide = sizes.map((s) => Number(s.split('x')[0])), least = Math.min(...wide);
         must(new Set(sizes.map((s) => s.split('x')[1])).size === 1 && wide.every((w) => w === least || w > 2 * least), `${screen}: buttons of different sizes: ${sizes.join(' ')}`); // one of them may have a row to itself
         await run(7000);
         must(!(await look()).buttons.length, `${screen}: they stay after the touch`);
         // a line it leaves alone: the microphone says so, also in a set (mic-look.js)
+        for (let k = 0; k < 40 && await p.evaluate(`document.getElementById('buddy-bar').dataset.state === 'talking'`); k += 1) await run(500); // not over the coach's own words: how long its rest line is depends on the lift
         await p.evaluate(`rehearsal.ear.say('did you see where the keys went')`);
         await run(3400); // seven words, then quiet
         must(await p.evaluate(`document.getElementById('buddy-mic').dataset.sign === 'missed' || getComputedStyle(document.getElementById('buddy-state')).visibility === 'visible'`), `${screen}: a line was left alone, and nothing says so`);

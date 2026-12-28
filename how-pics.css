@@ -1,0 +1,33 @@
+/* The 3D lifter on a lift's how-to page (src/strength/how-pics.js): a square picture a step, in his own dark room, and over it the rep as it moves. */
+.st-how, .st-tech-pic video { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.st-tech-pic video { position: absolute; inset: 0; }
+.st-lift #tech-cards > .st-tech-card:not(.st-tech-told) { grid-template-columns: 46% minmax(0, 1fr); }
+.st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template: "name" auto "words" auto / minmax(0, 1fr); }
+@media (orientation: landscape), (min-width: 600px) { .st-lift #tech-cards > .st-tech-card:not(.st-tech-told) { grid-template-columns: 30% minmax(0, 1fr); } }
+@media (min-width: 900px) and (min-height: 560px) {
+  .st-lift #tech-cards > .st-tech-card.st-tech-card { grid-template: subgrid / minmax(0, 1fr); grid-template-areas: "name" "pic" "words"; }
+  .st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template-areas: "name" "words" "words"; }
+  /* The page is his: a low bar over it, and he is looked at closer. Each picture is cut to where he is in all of the lift's pictures (--bx --by: its middle, --bw --bh: its size; how-pics.js closer), so he keeps one size from step to step. */
+  .st-lift #tech > .st-sheet-bar h1 { margin: 0; }
+  .st-lift #tech > .st-sheet-bar button { min-height: 34px; padding-block: 4px; }
+  .st-tech-pic { container-type: size; overflow: hidden; }
+  .st-how, .st-tech-pic video { --s: min(100cqw / var(--bw), 100cqh / var(--bh)); --l: clamp(min(0px, 100cqw - var(--s)), 50cqw - var(--s) * var(--bx), max(0px, 100cqw - var(--s))); --t: clamp(min(0px, 100cqh - var(--s)), 50cqh - var(--s) * var(--by), max(0px, 100cqh - var(--s))); position: absolute; inset: auto; left: var(--l); top: var(--t); width: var(--s); height: var(--s); max-width: none; aspect-ratio: auto; border-radius: 0; clip-path: inset(max(0px, 0px - var(--t)) max(0px, var(--l) + var(--s) - 100cqw) max(0px, var(--t) + var(--s) - 100cqh) max(0px, 0px - var(--l)) round 10px); }
+  /* All steps abreast: a standing man gets the height of the page. The mistake has the most to say, so its words get more width. */
+  #tech-cards[data-rows="1"] { --rows: 1; grid-template-columns: repeat(var(--m), minmax(0, 1fr)) minmax(0, 1.35fr); grid-template-rows: auto minmax(0, max-content) 1fr; column-gap: 10px; }
+  #tech-cards[data-rows="1"] .st-tech-pic { width: 100%; height: auto; max-height: 100%; aspect-ratio: calc(var(--bw) * var(--wider, 1)) / var(--bh); }
+  #tech-cards[data-rows="1"]:not([data-turns="true"]) > .st-dont { --wider: 1.35; }
+  #tech-cards[data-rows="1"]:is([data-n="6"], [data-n="7"]) .st-tech-words p { font-size: 12px; }
+  #tech-cards[data-rows="1"]:not([data-turns="true"], [data-n="5"]) .st-tech-name { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 3px 6px; align-items: start; line-height: 20px; }
+  #tech-cards[data-rows="1"]:not([data-turns="true"], [data-n="5"]) .st-tech-name > .st-play-tag { grid-column: 2; justify-self: start; margin: 0; line-height: 1.2; }
+  #tech-cards[data-rows="2"] { --rows: 2; }
+  #tech-cards[data-rows="2"][data-n="7"] > .st-dont { grid-column: span 2; } /* the eighth place is free */
+}
+/* The same man wherever a lift stands as a small picture: the week, your usual weights, a question about a weight, the stopped screens. */
+:is(.st-ask-pic, .st-wk-pic, .st-us-pic, .st-stop-pic) > .st-still { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.st-ask-pic > .st-still { position: absolute; inset: 0; object-fit: contain; }
+.st-stop-pic { display: grid; place-items: center; container-type: size; }
+.st-stop-pic > .st-still { width: min(100cqw, 100cqh); height: auto; aspect-ratio: 1; } /* all of him, never his head cut off */
+@media (min-width: 900px) and (min-height: 560px) { .st-wk-pic > .st-still { width: auto; margin: 0 auto; aspect-ratio: 1; } }
+/* A set or a rest where he can't be drawn live: his picture, round at the corners like the others. */
+#live .st-demo-fig svg.st-stand-in { height: auto; max-height: 100%; clip-path: inset(0 round 12px); }
+.st-demo-fig:has(> .st-stand-in) { display: grid; grid-template-rows: minmax(0, 1fr); align-items: end; } /* on the same floor in a rest as in a set: he keeps his place and his size */

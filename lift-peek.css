@@ -11,8 +11,8 @@
   .st-peek-say { text-align: right; font-size: 15px; }
 }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
-  body.st-lift #live[data-screen="set"] > .st-peek { grid-area: say; justify-self: start; align-self: end; margin: 0 0 4px; }
-  body.st-lift #live[data-screen="set"] .st-peek-fig { width: 226px; height: 208px; }
+  body.st-lift #live[data-screen="set"] > .st-peek { grid-area: say; justify-self: start; align-self: end; margin: 0 0 20px; } /* the button under it is taller than its row and reaches 12 px up into this one */
+  body.st-lift #live[data-screen="set"] .st-peek-fig { width: 226px; height: 192px; }
   body.st-lift #live[data-screen="set"] .st-peek-say { font-size: 22px; }
   #live[data-peek="true"]:not([data-count="finished"]) > :is(.st-set-cue, .st-steps-3), body.st-lift #live[data-screen="set"][data-peek="true"]:not([data-count="finished"]) > .st-set-say { visibility: hidden; }
   #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.js) */

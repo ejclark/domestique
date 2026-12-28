@@ -26,9 +26,19 @@ and is across the room from the screen. And a set nobody finished ran on for an 
   organic point to get that feedback"). It is the one place the app asks how a lift went. A number they say wins; with none it asks once,
   and unanswered the count on the screen stands, where it went past the plan, less six seconds to put the weight down. Two past the top is a step up. Not on a lift new to them, one kept light, bodyweight, a "go easy" day, or the first workout after two weeks away.
 - A lift new to them is asked for its count on set 1 instead, and that set finds its weight the same day.
-- Every set under the range starts a step lighter next time; a step up needs half the lift's sets. Swapped-in small lifts start at 5 lb.
+- Every set under the range starts a step lighter next time; a step up needs half the lift's sets. Swapped-in small lifts start at 5 lb, the kickback also for someone who told a heavy bench.
 - A new weight that ends within two reps of the range gets one more go. A step of an eighth or more on a small lift or the triceps waits for
   the top twice running (`last: 'again'`). In the made-up season raises that came back went from 15% to 5%, and the end weights stayed (41 to 42% heavier).
+  Dec 27: that second go never came, because the workout steps a weight down by itself after a short set and the next one read the lighter weight as the
+  verdict. A new weight is now judged by its own sets, the best of them. Not after pain, a swap, a hard or an easy day, or
+  where they went more than one step lighter or fell short there too: then the lighter weight stands. Raises taken back: 5.8% to 3.2%, end weights as before. Coaches do the same: judge the load by its first set
+  (rippedbody.com/progression), repeat a weight before giving it up (stronglifts.com, failure). Tried and left out: a second go however short it fell; more
+  lifters then opened twice at a weight far too heavy (43 against 37 in 100).
+- "0 left" with all the reps done holds a weight once, then it goes up (Dec 27). Until then any 0 held it, each time, and two in one area held every lift there: of the
+  made-up lifters who answer honestly, 40 in 100 had a lift stand still three workouts running with the top reached; now none, and they end 43% heavier, not 39%.
+  The price: more raises, so more of them meet one that comes back (69 against 62 in 100; 4.8% of raises against 4.4%).
+  Never off a set that ended stuck or in pain, whatever its reps, and only at the weight the wait was about (an independent reading, before release). At the heaviest
+  dumbbell, or with body weight alone, a 0 still holds the next step.
 - On lifts face up or face down the count is spoken, every rep (`out-of-sight.js`): the screen can't be seen from there.
 - The coach is direct and dry: the number, the next thing, safety. A weight, a cue and an effort are said once, and nothing at the half minute.
 - The first two weeks take sets away, not weight or effort. "Go easy" before the start does the same for one day, and adds a rep left.

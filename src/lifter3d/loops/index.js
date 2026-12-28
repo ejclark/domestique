@@ -1,11 +1,5 @@
 /** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */
 export const LOOPS = {
- "row": {
-  "sec": 4,
-  "says": "One-arm row, from the side, going round: the weight comes back and up, the elbow stops level with the back.",
-  "words": [],
-  "shows": "8dd79bbea155"
- },
  "row-angles": {
   "sec": 10,
   "says": "One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.",
@@ -30,41 +24,10 @@ export const LOOPS = {
     "to": 8.85
    }
   ],
-  "shows": "c2c3a8ea3d82"
- },
- "row-plain": {
-  "sec": 4,
-  "says": "One-arm row, going round.",
-  "words": [],
-  "shows": "41cdc0fca7d6"
- },
- "split-squat": {
-  "sec": 4,
-  "says": "Split squat, from the side, going round: the hip goes straight down, over the back knee.",
-  "words": [
-   {
-    "text": "knee under hip",
-    "x": 0.491,
-    "y": 0.875,
-    "from": 3.567,
-    "to": 0.783
-   }
-  ],
-  "shows": "b9f7a5d90542"
- },
- "split-squat-front": {
-  "sec": 4,
-  "says": "Split squat, from the front, going round: each foot stays under its own hip.",
-  "words": [
-   {
-    "text": "feet under hips",
-    "x": 0.501,
-    "y": 0.873,
-    "from": 1.55,
-    "to": 0.833
-   }
-  ],
-  "shows": "014f72876f6c"
+  "shows": {
+   "bare": "c2c3a8ea3d82",
+   "tank": "0b0fa3d8a421"
+  }
  },
  "split-squat-angles": {
   "sec": 10,
@@ -97,12 +60,24 @@ export const LOOPS = {
     "to": 8.85
    }
   ],
-  "shows": "988dd19fdffc"
+  "shows": {
+   "bare": "988dd19fdffc",
+   "tank": "8f564ab53a44"
+  }
+ }
+};
+/** The other side as a still, for less motion. */
+export const SIDES = {
+ "row-side": {
+  "shows": {
+   "bare": "8dd79bbea155",
+   "tank": "0b78912b90cc"
+  }
  },
- "split-squat-plain": {
-  "sec": 4,
-  "says": "Split squat, going round.",
-  "words": [],
-  "shows": "84a39f8e3da0"
+ "split-squat-side": {
+  "shows": {
+   "bare": "b9f7a5d90542",
+   "tank": "1f21ce7b8517"
+  }
  }
 };
