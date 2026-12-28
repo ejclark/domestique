@@ -1,0 +1,14 @@
+pass  no buttons while the microphone works, and back at once when it dies #1  35163 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #2  33657 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #3  33461 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #4  33444 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #5  35074 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #6  33929 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #7  28145 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #8  28410 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #9  27733 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #10  28342 ms  {"sizes":3}
+pass  no buttons while the microphone works, and back at once when it dies #11  27295 ms  {"sizes":3}
+0 of 11 went wrong
+(node:2493) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
