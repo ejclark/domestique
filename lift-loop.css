@@ -5,3 +5,4 @@ lift-loop > video { pointer-events: none; }
 lift-loop > span { position: absolute; transform: translate(-50%, 60%); /* clear of his shoes at any size */ opacity: 0; color: #f2f5fa; font: 700 clamp(16px, 4.8cqi, 52px) / 1.2 Manrope, system-ui, sans-serif; text-shadow: 0 0 8px #04070e, 0 0 3px #04070e; white-space: nowrap; pointer-events: none; }
 lift-loop > .view { right: 5%; top: 4%; transform: none; font-weight: 600; } /* in the corner: over the middle he has his head, on the left the row has its line */
 @container (max-width: 279px) { lift-loop > span { display: none; } }
+lift-loop[view="close"] { aspect-ratio: 768 / 1200; }

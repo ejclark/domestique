@@ -20,7 +20,7 @@ import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
 import { howPic, howFilm, filmPic, standIn, wrongIn, closer } from './how-pics.js';
-import { hasLoop, file as loopFile } from '../lift-loop.js';
+import { CREDIT, hasLoop, file as loopFile } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +68,7 @@ function stopCard() {
   playing.node.innerHTML = face(playing, howPic(playing.move.id, playing.card), TAG);
   playing.node.setAttribute('aria-pressed', 'false');
   playing = null;
+  turns?.hold?.(false);
 }
 
 /** A step of the rep, tapped: the rep goes round from there, at its tempo; a second tap stops it. */
@@ -76,6 +77,7 @@ function tapCard(node, move, card, start) {
   stopCard();
   if (was) return;
   playing = { node, move, card, start };
+  turns?.hold?.(true); // one thing moves at a time
   node.setAttribute('aria-pressed', 'true');
   node.innerHTML = face(playing, filmPic(move.id, card, card === 'start' ? 0 : card === farCard(move) ? firstHalf(move) : firstHalf(move) + 0.5), tag('❚❚', true));
 }
@@ -106,10 +108,12 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
     return node;
   });
   if (two) nodes.splice(nodes.indexOf(told[0]), told.length, turning(id, told));
+  const seenClose = hasLoop(id, { view: 'close' });
+  if (seenClose) nodes.unshift(closeUp(id));
   $('tech-cards').replaceChildren(...nodes);
-  $('tech-cards').dataset.turns = String(two);
+  Object.assign($('tech-cards').dataset, { turns: String(two), close: String(seenClose) });
   const n = cardsOf(move).length, near = closer(id, n);
-  Object.assign($('tech-cards').dataset, { n: String(n), rows: String(near.rows) });
+  Object.assign($('tech-cards').dataset, { n: String(n), rows: String(seenClose ? 2 : near.rows) });
   $('tech-cards').setAttribute('style', `${near.style}; --m: ${nodes.length - 1}`); // m: the steps beside the first one
   $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
   $('tech').hidden = false;
@@ -117,6 +121,13 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
   globalThis.scrollTo?.(0, 0);
   openId = id;
   go(howHash(id), { replace: placeOf(here()).name === 'how' });
+}
+/** The rep from close by, before the steps, and whose work is in it. It is asked for here and nowhere else: a phone that never opens this page never fetches it. */
+function closeUp(id) {
+  turns = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', 'close'], ['lead', '']]) turns.setAttribute(k, v);
+  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  const says = CREDIT.map((c) => `<p>${c.what}: “${c.at ? link(c.at, c.from) : c.from}” by ${c.by}, ${c.url ? link(c.url, c.license) : c.license}, changed.</p>`).join('');
+  return el('div', { className: 'st-tech-close' }, turns, el('details', { innerHTML: `<summary>Credits</summary><div>${says}</div>` }));
 }
 /** The loop and, with it, what the rep's steps say. For less motion the other side stands beside it as a still. */
 function turning(id, told) {

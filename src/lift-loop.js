@@ -2,11 +2,11 @@
  * A lift going round for ever: one contained part, the same wherever a lift is shown. He does the rep at a set's own pace and it ends exactly where it began, so nobody
  * can say where the round starts.
  *
- *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side; plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/); plain: no chalk; lead: the one that matters on this page (today's first lift)
  *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
- *   - Always a square, as wide as its place. The page gives it room, never another crop.
+ *   - Always a square (seen from close by: upright), as wide as its place. The page gives it room, never another crop.
  *   - A still picture first: the far end of the rep, chalk and all. It is the round's own first picture, so it starts and stops without a jump.
  *   - One at a time on a page: the one touched, else the lead, else the only one there. The others stand still in their best pose.
  *   - It plays while it is in view. Sent to rest, it finishes its round first. A tap on the one that plays rests it, a tap on another plays that one.
@@ -16,13 +16,16 @@
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';
+import { CLOSE, CREDIT } from './lifter3d/close/index.js';
 import { wears } from './strength/wears.js';
 
+export { CREDIT };
+const ALL = { ...LOOPS, ...CLOSE };
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
-export const hasLoop = (lift, o = {}) => Boolean(LOOPS[loopKey({ lift, ...o })]);
+export const hasLoop = (lift, o = {}) => Boolean(ALL[loopKey({ lift, ...o })]);
 /** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
-export const file = (key, end) => new URL(`./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
+export const file = (key, end) => new URL(CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
 
 /**
  * Which one plays. @param {{seen: boolean, lead: boolean, touched: number, rested: boolean}[]} all in the page's own order; touched: when he last asked for it, 0 never
@@ -48,9 +51,9 @@ const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const 
 class LiftLoop extends (globalThis.HTMLElement ?? Object) {
   asks = { seen: false, lead: false, touched: 0, rested: false };
   connectedCallback() {
-    const key = loopKey({ lift: this.getAttribute('lift'), view: this.getAttribute('view'), plain: this.hasAttribute('plain') }); this.is_ = LOOPS[key]; this.key = key; if (!this.is_) return;
+    const key = loopKey({ lift: this.getAttribute('lift'), view: this.getAttribute('view'), plain: this.hasAttribute('plain') }); this.is_ = ALL[key]; this.key = key; if (!this.is_) return;
     this.asks.lead = this.hasAttribute('lead');
-    this.still = Object.assign(new Image(1080, 1080), { src: file(key, 'webp'), alt: this.is_.says, decoding: 'async' });
+    this.still = Object.assign(new Image(...(this.is_.size ?? [1080, 1080])), { src: file(key, 'webp'), alt: this.is_.says, decoding: 'async' });
     this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; }); this.called = (this.is_.views ?? []).map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text, className: 'view' }); n.setAttribute('aria-hidden', 'true'); return n; });
     this.replaceChildren(this.still, ...this.words, ...this.called); this.say(0); this.dataset.state = 'still';
     if (!this.wired) {
@@ -60,6 +63,8 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     }
     page.all.add(this); eye().observe(this);
   }
+  /** Something else moves on the page: this one ends its round and rests, or may go on. */
+  hold(on) { Object.assign(this.asks, { touched: 0, rested: on }); settle(); }
   disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
   say(t) { [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
