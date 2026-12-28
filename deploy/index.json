@@ -1,5 +1,11 @@
 [
   {
+    "sha": "957784c",
+    "at": "2026-12-28T14:10:19.383Z",
+    "run": "52311598652",
+    "note": "Teach a set's cue in the rest right before it (#93). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "54c4255",
     "at": "2026-12-28T13:59:32.774Z",
     "run": "52309766394",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T00:32:35.925Z",
     "run": "52031700822",
     "note": "Say so when a ride isn't being written down; Show the answer when the phone's voice can't say it; Break rides on purpose, in the tests and every night; +45 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "3dbf6ca",
-    "at": "2026-12-27T00:19:23.032Z",
-    "run": "52030325349",
-    "note": "Bring the laptop's lifts to the phone; Give the list and the next weights one home, lift by lift; Hold a full list and the weights to their edges in tests; +9 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

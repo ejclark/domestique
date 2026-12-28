@@ -1,43 +1,27 @@
 {
-  "before": "cf5076dbab23fd6325e5f70748cf43eed74df56f",
-  "after": "3dbf6cae2490a8a78180afdb541e89b6d1eac474",
-  "paths": 36,
+  "before": "54c4255358c857338a3dddd34fb1d085464fb537",
+  "after": "957784c25fccf14689a1454d4f35028451abd8db",
+  "paths": 14,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
-      "docs/adr/0075-one-plug-for-the-coachs-mind.md",
-      "docs/adr/0104-the-laptop-signs-in-through-the-public-page.md",
-      "docs/adr/README.md",
-      "docs/e2e.md",
-      "docs/gym-laptop.md",
-      "docs/look.md",
+      "docs/strength.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-50.json",
-      "metrics/critic/K-50.txt",
-      "metrics/critic/K-51.json",
-      "metrics/critic/K-51.txt",
-      "metrics/critic/K-53.json",
-      "metrics/critic/K-53.txt",
+      "metrics/critic/K-139.json",
+      "metrics/critic/K-139.txt",
       "metrics/findings.jsonl",
-      "test/home.test.js",
-      "test/local/lifts-across.test.js",
-      "test/ship/e2e.test.js",
-      "test/strength/day-map.test.js",
-      "tools/e2e/lifts-across.mjs",
-      "tools/e2e/run.mjs",
-      "tools/local/page.js",
-      "tools/local/serve.mjs"
+      "test/acceptance/set-cues.test.js",
+      "tools/lifter3d/reps.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 79340,
-    "total": 79597
+    "screens": 82558,
+    "total": 84129
   },
   "skipped": [],
   "screens": [
