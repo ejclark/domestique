@@ -1,0 +1,11 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  25852 ms  24 flips. laptop, a rest, waiting, off: label 6 px, clock 34 px
+laptop, a rest, waiting, on again: label 6 px, clock 34 px
+laptop, a rest that waits, 20 s after the microphone was turned off: {"screen":"set","held":"false","clock":"0:01","press":""}
+laptop, a rest that waits, 20 s after it was turned on again: {"screen":"set","held":"false","clock":"0:01","press":""}
+TV, a rest, waiting, off: label 6 px, clock 34 px
+TV, a rest, waiting, on again: label 6 px, clock 34 px
+TV, a rest that waits, 20 s after the microphone was turned off: {"screen":"set","held":"false","clock":"0:01","press":""}
+TV, a rest that waits, 20 s after it was turned on again: {"screen":"set","held":"false","clock":"0:01","press":""}
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":34951,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":false,"ms":25852,"why":"24 flips. laptop, a rest, waiting, off: label 6 px, clock 34 px\nlaptop, a rest, waiting, on again: label 6 px, clock 34 px\nlaptop, a rest that waits, 20 s after the microphone was turned off: {\"screen\":\"set\",\"held\":\"false\",\"clock\":\"0:01\",\"press\":\"\"}\nlaptop, a rest that waits, 20 s after it was turned on again: {\"screen\":\"set\",\"held\":\"false\",\"clock\":\"0:01\",\"press\":\"\"}\nTV, a rest, waiting, off: label 6 px, clock 34 px\nTV, a rest, waiting, on again: label 6 px, clock 34 px\nTV, a rest that waits, 20 s after the microphone was turned off: {\"screen\":\"set\",\"held\":\"false\",\"clock\":\"0:01\",\"press\":\"\"}\nTV, a rest that waits, 20 s after it was turned on again: {\"screen\":\"set\",\"held\":\"false\",\"clock\":\"0:01\",\"press\":\"\"}","errors":[]}]}
+(node:2671) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
