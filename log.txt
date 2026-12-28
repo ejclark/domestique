@@ -1,0 +1,6 @@
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  27913 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  33412 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  33305 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":34696,"results":[{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":27913,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":33412,"detail":{"looked":43,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":33305,"detail":{"looked":41,"sizes":7,"most":13}}]}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
