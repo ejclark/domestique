@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>What he wears</title><style>html,body{margin:0;background:#04070e;color:#dbe4f2;font:600 22px system-ui}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// One sheet of him in what he may wear, from the app's own lifter: ?sheet=designs (three takes, front and back) or ?sheet=lifts&ids=curl,row,.. (each at the two ends of its rep, tank) and &wear=bare. window.ready when it is drawn.
+import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { loadBody } from '/src/lifter3d/body.js';
+import { camera } from '/src/lifter3d/swing.js';
+import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';
+import { TANK } from '/src/lifter3d/outfits.js';
+import { liftFor } from './lift-source.mjs';
+const q = new URLSearchParams(location.search), c = document.querySelector('#c'), x = c.getContext('2d'), body = await loadBody(), W = +(q.get('w') ?? 460), H = +(q.get('h') ?? 620), quality = q.get('quality') ?? 'laptop';
+const gl = document.createElement('canvas'), stage = makeStage(gl, body, { width: W, height: H, quality, outfit: 'tank', keep: true }); stage.set({ bells: 'dial' });
+const TAKES = { plainer: { ...TANK, worn: 0.35, heart: 0.7, back: 0, chalk: 0 }, mine: TANK, bolder: { ...TANK, cloth: 0x0b5560, worn: 1, heart: 1, back: 2, chalk: 1 } };
+const cells = [];
+if ((q.get('sheet') ?? 'designs') === 'designs') { const lift = await liftFor('curl', body, stage, 'dial', { even: true }), front = -90; for (const [name, top] of Object.entries(TAKES)) for (const [side, round, tall] of [['front', front + 28, 0], ['back', front + 180 - 22, 0]]) cells.push({ name: `${name}, ${side}`, lift, top, view: { round, up: 6, fov: 24 }, sec: lift.rep * 0.12 }); }
+else for (const id of (q.get('ids') ?? 'curl,row').split(',')) { const lift = await liftFor(id, body, stage, 'dial', { even: true }); for (const [end, sec] of [['start', 0], ['far', lift.when.far]]) cells.push({ name: `${id}, ${end}`, lift, top: q.get('wear') === 'bare' ? null : TANK, view: (SPOTS[id] ?? PLAIN).main, sec, id }); }
+const across = +(q.get('across') ?? 6), rows = Math.ceil(cells.length / across); c.width = W * across; c.height = (H + 34) * rows; x.fillStyle = '#04070e'; x.fillRect(0, 0, c.width, c.height);
+let was = null;
+for (const [i, cell] of cells.entries()) {
+  if (was !== cell.lift) { was?.use(false); cell.lift.use(true); was = cell.lift; }
+  stage.lifter.wear({ top: cell.top }); const s = cell.lift.solved(cell.sec), pts = cell.lift.keep(); stage.draw(s, fit(camera({ at: [0, 0.8, 0], tall: 2, ...cell.view }), q.has('near') ? pts.filter((p) => p[1] > 0.7) : pts, W / H, [0.04, 0.04, 0.05, 0.04]), { load: cell.lift.load(cell.sec), breath: cell.lift.breath(cell.sec), held: cell.lift.held });
+  const X = (i % across) * W, Y = Math.floor(i / across) * (H + 34); x.drawImage(gl, X, Y + 34, W, H); x.fillStyle = '#dbe4f2'; x.font = '600 20px system-ui'; x.fillText(cell.name, X + 12, Y + 24);
+}
+window.ready = true;
+</script>

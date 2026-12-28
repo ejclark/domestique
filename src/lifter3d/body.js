@@ -1,5 +1,6 @@
 /** The baked body, read into numbers. No three.js here, so a test can read it too. */
 import { makeRig } from './rig.js';
+import { readTank } from './tank-file.js';
 
 const FINE = 32767; // steps along his longest side: a twentieth of a millimetre each
 
@@ -10,9 +11,9 @@ export const theBody = () => (own ??= loadBody());
 export async function loadBody(base = new URL('./body/', import.meta.url)) {
   const bytes = async (name) => { const r = await fetch(new URL(name, base)); return r.ok === false ? null : r.arrayBuffer(); };
   // body.txt is the same file under a name that a laptop's server started before today lets through (tools/local/serve.mjs, TYPES)
-  const [info, bin] = await Promise.all([fetch(new URL('body.json', base)).then((r) => r.json()), bytes('body.bin').then((b) => b ?? bytes('body.txt'))]);
+  const [info, bin, tank] = await Promise.all([fetch(new URL('body.json', base)).then((r) => r.json()), bytes('body.bin').then((b) => b ?? bytes('body.txt')), bytes('tank.bin').catch(() => null)]);
   if (!bin) throw new Error('the body file is not here');
-  return unpack(info, await opened(bin));
+  return { ...unpack(info, await opened(bin)), tank: tank && readTank(await opened(tank), info.points) }; // without it he is bare, and everything else works
 }
 /** The file is squeezed with gzip: these are the bytes inside it. Bytes that were never squeezed come back as they are. */
 export async function opened(bin) {
