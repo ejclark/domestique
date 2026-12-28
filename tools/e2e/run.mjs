@@ -1085,6 +1085,8 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
+    // said as each ends: a run that is cut off at the gate's limit had nothing to show for it (Dec 28)
+    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
@@ -1108,9 +1110,9 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       return runOne({ s, d, name }, true);
     };
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
-      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = ended(await runOne(runs[i]));
     }));
-    for (const i of alone) results[i] = await runOne(runs[i]);
+    for (const i of alone) results[i] = ended(await runOne(runs[i]));
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
