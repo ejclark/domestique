@@ -1,0 +1,112 @@
+pass 17801 ms
+{
+ "rests": 10,
+ "tally": {
+  "asks at once: none": 101,
+  "asks after 300: none": 101,
+  "asks at once: 0,1,2,3,4+,0,1,2,3,4+": 25,
+  "asks after 300: 0,1,2,3,4+,0,1,2,3,4+": 25,
+  "asks held at once: none": 14,
+  "asks held after 300: none": 14
+ },
+ "seen": [
+  {
+   "k": "asks at once",
+   "cut": "0,1,2,3,4+,0,1,2,3,4+",
+   "doc": "2560 1080 2560 1080",
+   "hidden": false,
+   "row": "0 0 0 0",
+   "one": "0 0 0 0",
+   "data": "{\"hands\":\"free\",\"buttons\":\"false\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"rest\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"false\",\"over\":\"false\",\"walks\":\"false\",\"same\":\"false\",\"beside\":\"true\",\"idle\":\"false\",\"wait\":\"true\",\"held\":\"false\",\"beat\":\"false\",\"cued\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\"}",
+   "y": 0,
+   "round": [
+    "ask 0 0 0 0 visible none 0",
+    "live 35 18 2525 1058 hidden none 0",
+    "MAIN 0 0 2560 1080 visible none 0",
+    "st-lift 0 0 2560 1080 hidden none 0"
+   ]
+  },
+  {
+   "k": "asks after 300",
+   "cut": "0,1,2,3,4+,0,1,2,3,4+",
+   "doc": "2560 1080 2560 1080",
+   "hidden": false,
+   "row": "0 0 0 0",
+   "one": "0 0 0 0",
+   "data": "{\"hands\":\"free\",\"buttons\":\"false\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"rest\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"false\",\"over\":\"false\",\"walks\":\"false\",\"same\":\"false\",\"beside\":\"true\",\"idle\":\"false\",\"wait\":\"true\",\"held\":\"false\",\"beat\":\"false\",\"cued\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\"}",
+   "y": 0,
+   "round": [
+    "ask 0 0 0 0 visible none 0",
+    "live 35 18 2525 1058 hidden none 0",
+    "MAIN 0 0 2560 1080 visible none 0",
+    "st-lift 0 0 2560 1080 hidden none 0"
+   ]
+  },
+  {
+   "k": "asks at once",
+   "cut": "0,1,2,3,4+,0,1,2,3,4+",
+   "doc": "2560 1080 2560 1080",
+   "hidden": false,
+   "row": "0 0 0 0",
+   "one": "0 0 0 0",
+   "data": "{\"hands\":\"free\",\"buttons\":\"false\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"rest\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"false\",\"over\":\"false\",\"walks\":\"false\",\"same\":\"false\",\"beside\":\"true\",\"idle\":\"false\",\"wait\":\"true\",\"held\":\"false\",\"beat\":\"false\",\"cued\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\"}",
+   "y": 0,
+   "round": [
+    "ask 0 0 0 0 visible none 0",
+    "live 35 18 2525 1058 hidden none 0",
+    "MAIN 0 0 2560 1080 visible none 0",
+    "st-lift 0 0 2560 1080 hidden none 0"
+   ]
+  },
+  {
+   "k": "asks after 300",
+   "cut": "0,1,2,3,4+,0,1,2,3,4+",
+   "doc": "2560 1080 2560 1080",
+   "hidden": false,
+   "row": "0 0 0 0",
+   "one": "0 0 0 0",
+   "data": "{\"hands\":\"free\",\"buttons\":\"false\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"rest\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"false\",\"over\":\"false\",\"walks\":\"false\",\"same\":\"false\",\"beside\":\"true\",\"idle\":\"false\",\"wait\":\"true\",\"held\":\"false\",\"beat\":\"false\",\"cued\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\"}",
+   "y": 0,
+   "round": [
+    "ask 0 0 0 0 visible none 0",
+    "live 35 18 2525 1058 hidden none 0",
+    "MAIN 0 0 2560 1080 visible none 0",
+    "st-lift 0 0 2560 1080 hidden none 0"
+   ]
+  },
+  {
+   "k": "asks at once",
+   "cut": "0,1,2,3,4+,0,1,2,3,4+",
+   "doc": "2560 1080 2560 1080",
+   "hidden": false,
+   "row": "0 0 0 0",
+   "one": "0 0 0 0",
+   "data": "{\"hands\":\"free\",\"buttons\":\"false\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"rest\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"false\",\"over\":\"false\",\"walks\":\"false\",\"same\":\"false\",\"beside\":\"true\",\"idle\":\"false\",\"wait\":\"true\",\"held\":\"false\",\"beat\":\"false\",\"cued\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\"}",
+   "y": 0,
+   "round": [
+    "ask 0 0 0 0 visible none 0",
+    "live 35 18 2525 1058 hidden none 0",
+    "MAIN 0 0 2560 1080 visible none 0",
+    "st-lift 0 0 2560 1080 hidden none 0"
+   ]
+  },
+  {
+   "k": "asks after 300",
+   "cut": "0,1,2,3,4+,0,1,2,3,4+",
+   "doc": "2560 1080 2560 1080",
+   "hidden": false,
+   "row": "0 0 0 0",
+   "one": "0 0 0 0",
+   "data": "{\"hands\":\"free\",\"buttons\":\"false\",\"parts\":\"false\",\"options\":\"false\",\"screen\":\"rest\",\"felt\":\"true\",\"lesson\":\"false\",\"count\":\"\",\"tall\":\"false\",\"over\":\"false\",\"walks\":\"false\",\"same\":\"false\",\"beside\":\"true\",\"idle\":\"false\",\"wait\":\"true\",\"held\":\"false\",\"beat\":\"false\",\"cued\":\"false\",\"busy\":\"true\",\"wired\":\"false\",\"side\":\"1\",\"down\":\"false\",\"late\":\"false\",\"soon\":\"false\",\"long\":\"false\",\"into\":\"false\",\"fix\":\"false\"}",
+   "y": 0,
+   "round": [
+    "ask 0 0 0 0 visible none 0",
+    "live 35 18 2525 1058 hidden none 0",
+    "MAIN 0 0 2560 1080 visible none 0",
+    "st-lift 0 0 2560 1080 hidden none 0"
+   ]
+  }
+ ]
+}
+(node:2624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
