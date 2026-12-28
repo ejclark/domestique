@@ -119,7 +119,7 @@ test('tapping a lift opens its technique sheet: five cards in order, then the st
   const loops = $('tech-cards').all().filter((c) => c.tagName === 'LIFT-LOOP');
   assert.deepEqual(loops.map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'angles', true]]);
   assert.ok(['start', 'bottom', 'up'].every((k) => { const c = steps.find((x) => x.dataset.card === k); return c.tagName === 'DIV' && !/<svg/.test(c.innerHTML); }));
-  assert.match(steps.find((c) => c.dataset.card === 'setup').innerHTML, /<img class="st-how" src="[^"]*lifter3d\/how\/split-squat-start\.webp"/, 'the way in is the 3D lifter too');
+  assert.match(steps.find((c) => c.dataset.card === 'setup').innerHTML, /<img class="st-how" src="[^"]*lifter3d\/how\/(?:bare\/)?split-squat-start\.webp"/, 'the way in is the 3D lifter too');
   const said = steps.map((c) => c.innerHTML.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).join('|');
   assert.match(said, /^ 1 Set up .*\| 2 Set up .*\| 3 Set up .*\| 4 Start .*\| 5 Bottom .*Back knee just above the floor.*\| 6 Up .*Up in 1 s: .*\| 7 Set them down .*\| ✕ Don&#39;t: chest folds forward Fix: /s, 'every step numbered in order, its words beside its picture');
   assert.match(text('tech-steps'), /^Each side: Right foot back/);
@@ -159,7 +159,7 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
 test('every step of the how-to is the 3D lifter; the rep goes round on tap; with less motion nothing plays', async () => {
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
   openSheet('db-squat', { start: 'Start: 15 lb each hand' });
-  const card = (id) => $('tech-cards').children.find((c) => c.dataset.card === id), shown = (id) => /lifter3d\/how\/([\w-]+)\.webp/.exec(card(id).innerHTML)?.[1];
+  const card = (id) => $('tech-cards').children.find((c) => c.dataset.card === id), shown = (id) => /lifter3d\/how\/(?:bare\/)?([\w-]+)\.webp/.exec(card(id).innerHTML)?.[1];
   assert.match(text('tech-meta'), /Down 2 s, up 1 s\. Tap ▶ to see it move/);
   assert.deepEqual(['setup-1', 'setup', 'start', 'bottom', 'finish', 'mistake'].map(shown), ['setup-1', 'start', 'start', 'bottom', 'setup-1', 'mistake'].map((x) => `db-squat-${x}`));
   assert.ok($('tech-cards').children.every((c) => !/<svg/.test(c.innerHTML)), 'no drawing beside him');
