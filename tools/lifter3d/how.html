@@ -22,11 +22,11 @@ if (q.has('outfit')) stage.lifter.wear(q.get('outfit')); // before his shoes are
 const all = await momentsOf(id, body), height = Object.values(all).flatMap((m) => m.gear).find((g) => g.kind === 'toes')?.height;
 const plain = (g) => g.traverse((o) => { for (const t of o.userData.turning ?? []) t.visible = false; }); // the page says his weight; a number here would be another one
 /** Everything a picture has to have in it: him, what he holds and what lies there; the bench alone when he isn't there. */
-const keeps = (m) => [...(m.empty ? [] : edges(m.solved, false)), ...m.gear.filter((g) => g.kind !== 'toes').flatMap((g) => ends(g, whereIs(g, m.solved, m.k))), ...(m.empty && m.bench ? Object.values(pads(m.bench)).flatMap((p) => [p.from, p.from.map((v, i) => v + p.along[i] * p.long)]).flatMap(([x, y]) => [[x, y, BENCH.wide / 2], [x, 0, -0.2]]) : [])];
-/** The pictures seen from one side share one camera, so he keeps his size and his place from step to step. */
-const keyOf = (m) => { const v = viewOf(m, main); return `${v.round},${v.up}`; }, seats = {};
-for (const m of Object.values(all)) (seats[keyOf(m)] ??= []).push(...keeps(m));
-const camOf = (m) => fit(camera({ at: [0, 0.8, 0], tall: 2, ...main, ...m.view }), seats[keyOf(m)], W / H, ROOM);
+const over = ({ joints: j }) => [[j.crown, 0.11], [j.L.knee, 0.09], [j.R.knee, 0.09], [j.L.ankle, 0.12], [j.R.ankle, 0.12]].flatMap(([p, r]) => [[1, 0], [-1, 0], [0, 1]].map(([x, y]) => [p[0] + x * r, p[1] + y * r, p[2]])); // his hair, and knees and shoes in the air, reach past his joints
+const keeps = (m) => [...(m.empty ? [] : [...edges(m.solved, false), ...over(m.solved)]), ...m.gear.filter((g) => g.kind !== 'toes').flatMap((g) => ends(g, whereIs(g, m.solved, m.k))), ...(m.empty && m.bench ? Object.values(pads(m.bench)).flatMap((p) => [p.from, p.from.map((v, i) => v + p.along[i] * p.long)]).flatMap(([x, y]) => [[x, y, BENCH.wide / 2], [x, 0, -0.2]]) : [])];
+/** Everything of every step is in every camera, so he keeps his size on the whole page, and his place in the pictures seen from one side. */
+const points = Object.values(all).flatMap(keeps);
+const camOf = (m) => fit(camera({ at: [0, 0.8, 0], tall: 2, ...viewOf(m, main) }), points, W / H, ROOM);
 // his shoes bend at the ball of the foot in every picture alike: one set of them, or the next picture would begin with the last one's bend
 const shoes = makeGear(stage, { id, muscles: [], gear: [{ kind: 'toes', ...(height && { height }) }] });
 let out = [];

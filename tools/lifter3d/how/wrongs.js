@@ -19,8 +19,8 @@ export const WRONGS = {
   /** He arches off the pad to get them up. */
   'seated-ohp': (body, lift) => { const p = at(body, lift, 0.8); return { k: 0.8, view: { round: 12, up: 6 }, pose: { ...moved(p, [-0.085, 0, 0]), pelvis: facing(-14), chest: facing(27), head: facing(4) } }; },
   /** The body does the work: seen square enough from the side to show it. */
-  curl: (body, lift) => ({ solved: perform(lift, body, { brace: false }).by(0.8, 0, 1, null, 0, 1), k: 0.8, view: { round: 18, up: 5 } }),
-  'hammer-curl': (body, lift) => ({ solved: perform(lift, body, { brace: false }).by(0.8, 0, 1, null, 0, 1), k: 0.8, view: { round: 18, up: 5 } }),
+  curl: (body, lift) => ({ solved: perform(lift, body, { brace: false }).by(0.62, 0, 1, null, 0, 1), k: 0.62, view: { round: 18, up: 5 } }),
+  'hammer-curl': (body, lift) => ({ solved: perform(lift, body, { brace: false }).by(0.62, 0, 1, null, 0, 1), k: 0.62, view: { round: 18, up: 5 } }),
   kickback: (body, lift) => { const p = at(body, lift, 1), arm = limb(swung('R', -38, 14), swung('R', -60, 8), { handle: swung('R', -150, 4) }); return { pose: { ...p, arms: { ...p.arms, R: { ...turnedArm(arm), blade: { back: 9, up: -3 } } } } }; },
   /** The heels come up and the knees run ahead. */
   'bodyweight-squat': (body, lift) => { const p = at(body, lift, 0.85); return { k: 0.85, hands: lift.hands, gear: [{ kind: 'toes' }], pose: { ...moved(p, [-0.11, 0.045, 0]), legs: Object.fromEntries(SIDES.map((s) => { const a = p.legs[s].ankle; return [s, legTo(s, onBall(s, a[0] - 0.135, Math.abs(a[2]), 24, { toes: 12 }), { apart: 0.3 })]; })) } }; },

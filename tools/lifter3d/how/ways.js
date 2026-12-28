@@ -4,7 +4,7 @@
  */
 import { kneelIn } from '../../../src/lifter3d/way-in/split-squat.js';
 import { slideIn } from '../../../src/lifter3d/way-in/hip-thrust.js';
-import { unit, cross } from '../../../src/lifter3d/maths.js';
+import { unit, cross, mix } from '../../../src/lifter3d/maths.js';
 import { barCurl, ezBar } from '../../../src/lifter3d/lifts/family-arms.js';
 import { swung } from '../../../src/lifter3d/lifts/kit.js';
 import goblet from '../../../src/lifter3d/lifts/goblet-squat.js';
@@ -29,7 +29,7 @@ const beside = (o) => (body) => takeBeside(body, o);
 /** The band let hang between long arms in front of him. */
 const armsDown = (body, lift) => {
   const stood = lift.pose(0, { push: 0, breath: 1 }), arms = Object.fromEntries(SIDES.map((s) => [s, limb(swung(s, 10, 3), swung(s, 16, -8), { handle: way(s, 0.1, 0, 1) })]));
-  return { pose: { ...stood, arms }, gear: [{ kind: 'band', at: ({ grip: { L, R } }) => ({ points: [L.at, ...[0.5, 0, -0.5].map((u) => [(L.at[0] + R.at[0]) / 2, L.at[1] - 0.17 * (1 - u * u * 2.2), L.at[2] * u]), R.at] }) }] };
+  return { pose: { ...stood, arms }, gear: [{ kind: 'band', at: ({ grip: { L, R } }) => ({ points: [L.at, ...[0.86, 0.6, 0.3, 0, -0.3, -0.6, -0.86].map((u) => [mix(R.at[0], L.at[0], (u + 1) / 2), mix(R.at[1], L.at[1], (u + 1) / 2) - 0.2 * (1 - u ** 4), mix(R.at[2], L.at[2], (u + 1) / 2)]), R.at] }) }] };
 };
 /** One moment of a lesson that is already made (way-in/). */
 const kneel = (step, u) => (body, lift) => { const m = kneelIn(body, lift).moment(step, u), g = ['L', 'R'].map((s) => ({ kind: 'bell', at: () => m.bells[s] })); return { solved: m.solved, gear: [...g, { kind: 'toes' }] }; };
