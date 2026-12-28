@@ -219,7 +219,7 @@ for (const room of [false, true]) {
   test(`Out loud${room ? ', across a room' : ''}: said once at the end, it is done, answered, and my next words are still a note`, async () => {
     const did = [], g = gym({ workout: ONE, room }), { finished } = g.buddy;
     g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: () => ({ kept: true }), rated: () => false, not: async (on) => { did.push(on); return true; } });
-    await g.wait(12); await g.say('ready'); await g.wait(50); await g.say('done'); await g.wait(12); await g.say('two left'); await g.wait(16);
+    await g.wait(16); await g.say('ready'); await g.wait(50); await g.say('done'); await g.wait(12); await g.say('two left'); await g.wait(16);
     assert.equal(g.session.phase, 'done', g.all());
     assert.doesNotMatch(g.all(), /count this/, 'nobody asks');
     await g.wait(9);

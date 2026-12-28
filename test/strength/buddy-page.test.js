@@ -64,7 +64,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   await advance(24000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Check the plates are locked\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Dial both ends in the cradle\. Shake it: no plate moves\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
   assert.equal(text('buddy-state'), 'Say “ready” “wait” “back” “note”', 'the words that always work, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');

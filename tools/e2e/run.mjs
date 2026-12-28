@@ -40,6 +40,7 @@
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
+ *   any file of the lifting page lost once   it loads again by itself and Start starts; one that stays lost gets one line (lost-file.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -75,6 +76,7 @@ import { liftPlacesScenario } from './lift-places.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
+import { lostFileScenario } from './lost-file.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -1008,6 +1010,7 @@ export const SCENARIOS = [
   liftReloadScenario,
   liftPlacesScenario,
   liftVisitsScenario,
+  lostFileScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
@@ -1082,6 +1085,8 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
+    // said as each ends: a run that is cut off at the gate's limit had nothing to show for it (Dec 28)
+    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
@@ -1105,9 +1110,9 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       return runOne({ s, d, name }, true);
     };
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
-      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = ended(await runOne(runs[i]));
     }));
-    for (const i of alone) results[i] = await runOne(runs[i]);
+    for (const i of alone) results[i] = ended(await runOne(runs[i]));
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
