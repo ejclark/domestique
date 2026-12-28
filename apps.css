@@ -49,6 +49,9 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap-rail i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; background: var(--app); color: var(--on-accent); }
 .td-i { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
 .ap [data-build] { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.ap .ap-sky { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.ap .ap-sky a { color: inherit; }
+:root:not([data-theme="night"]) .ap-sky { display: none; } /* by day there is no sky to credit */
 .ap-what { font: 700 17px var(--font-text); fill: var(--text); }
 .ap .ap-own { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 10px; border: 1px solid var(--rule); border-radius: 16px; font: 700 17px var(--font-text); }
 /* a ride or workout left open: first, and amber as everywhere something waits */
