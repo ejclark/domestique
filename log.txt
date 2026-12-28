@@ -1,0 +1,5 @@
+{"i":199,"ex":"row","over":false,"screen":"set","held":false,"count":"follow","set":"2","n":4,"t":15.811666748046875,"cue":"Elbow to back pocket","lit":0,"say":""}
+29 pictures 
+(node:2603) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
