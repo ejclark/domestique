@@ -1,0 +1,36 @@
+rfe-split-squat laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":5,"playing":0}
+split-squat laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":3,"playing":0}
+rfe-1half laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":5,"playing":0}
+goblet-squat laptop {"cut":["st-how","st-how"],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-squat laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+bodyweight-squat laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+reverse-lunge laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-extension laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-curl laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise laptop {"cut":["st-how"],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise-bw laptop {"cut":["st-how"],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+rdl laptop {"cut":["st-how"],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+ez-rdl laptop {"cut":["st-how"],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+sl-rdl laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-hip-thrust laptop {"cut":[],"pics":10,"broken":[],"drawn":0,"bare":0,"playing":0}
+ez-hip-thrust laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":4,"playing":0}
+glute-bridge laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+reverse-crunch laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+dead-bug laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-bench laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+incline-press laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+close-press laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+floor-press laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":3,"playing":0}
+ez-floor-press laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":3,"playing":0}
+WRONG:
+goblet-squat laptop: {"cut":["st-how","st-how"],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise laptop: {"cut":["st-how"],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise-bw laptop: {"cut":["st-how"],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+rdl laptop: {"cut":["st-how"],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+ez-rdl laptop: {"cut":["st-how"],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+(node:2650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2650) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2650) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2650) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2650) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

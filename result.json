@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "split-squat,rfe-split-squat,rfe-1half,goblet-squat,db-squat,bodyweight-squat,reverse-lunge,leg-extension,leg-curl,calf-raise,calf-raise-bw,rdl,ez-rdl,sl-rdl,db-hip-thrust,ez-hip-thrust,glute-bridge,reverse-crunch,dead-bug,db-bench,incline-press,close-press,floor-press,ez-floor-press",
+  "--laptop",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 49
+}
