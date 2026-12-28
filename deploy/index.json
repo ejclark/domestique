@@ -1,5 +1,11 @@
 [
   {
+    "sha": "318326e",
+    "at": "2026-12-28T21:48:11.980Z",
+    "run": "52392451377",
+    "note": "Give the 3D lifter 23 seconds to stand, for now (#188). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "bfa6715",
     "at": "2026-12-28T21:02:30.294Z",
     "run": "52384440587",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T02:53:32.021Z",
     "run": "52046841699",
     "note": "Leave sensor readings out of notes; Record that the ride page reads the same. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "6f433e1",
-    "at": "2026-12-27T02:28:02.312Z",
-    "run": "52044130137",
-    "note": "Use made-up numbers in notes and tests; Record the critics' reading of both pages. Nothing to rate: no screen or spoken line differs."
   }
 ]
