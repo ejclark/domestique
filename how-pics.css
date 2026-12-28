@@ -11,3 +11,8 @@
   .st-how, .st-tech-pic video { width: min(100cqw, 100cqh); }
   .st-tech-pic video { inset: auto; }
 }
+/* The same man wherever a lift stands as a small picture: the week, your usual weights, a question about a weight, the stopped screens. */
+:is(.st-ask-pic, .st-wk-pic, .st-us-pic, .st-stop-pic) > .st-still { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.st-ask-pic > .st-still { position: absolute; inset: 0; object-fit: contain; }
+/* A set or a rest where he can't be drawn live: his picture, round at the corners like the others. */
+.st-stand-in { clip-path: inset(0 round 12px); }

@@ -68,7 +68,7 @@ test('This week and Plan settings open alone on the page; Close comes back, and 
   assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [false, true]);
   assert.match(text('week-line'), /^0 of 3 done\. Next: Day A\.$/);
   assert.match(cards()[1].textContent, /Day B.*Hip thrust.*min.*Do it today ›/);
-  assert.ok(cards().every((c) => c.all().some((e) => /<svg/.test(e.innerHTML ?? ''))), 'each with a picture');
+  assert.ok(cards().every((c) => c.all().some((e) => /<img class="st-still"/.test(e.innerHTML ?? ''))), 'each with a picture');
   cards()[1].click();
   assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [true, false], 'back where Start is');
   assert.equal(text('start'), 'Start Day B');

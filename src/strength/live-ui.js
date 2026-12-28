@@ -7,7 +7,6 @@
 import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { formCue, shortName } from './buddy-words.js';
-import { cardSvg, cropBox } from './card.js';
 import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';

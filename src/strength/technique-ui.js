@@ -19,7 +19,7 @@ import { FigureClock } from './figure-clock.js';
 import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { flat } from './stills.js';
-import { howPic, howFilm, filmPic } from './how-pics.js';
+import { howPic, howFilm, filmPic, standIn } from './how-pics.js';
 import { hasLoop } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
@@ -187,7 +187,7 @@ export function showDemo(id, where = null, solid = {}) {
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (standsStill()) { host.innerHTML = cardSvg(move, farCard(move), { mode: 'demo', clean: true, box: repBox(move) }); return; }
+  if (standsStill()) { host.innerHTML = standIn(move, 1) || cardSvg(move, farCard(move), { mode: 'demo', clean: true, box: repBox(move) }); return; }
   const mine = demo;
   let sec = 0;
   let last = 0;
@@ -221,6 +221,9 @@ export function showDemo(id, where = null, solid = {}) {
         waitedOut ||= late && !isFlat && coming(ex);
         isFlat = true;
       }
+      // he can't be drawn live here: a real picture of him, changing at the turn. Only what has no 3D of its own (drawing) is still drawn
+      const s = w.solid, k = s ? s.k ?? repPhase(move.tempo, s.sec, move.starts) : w.at ?? repPhase(move.tempo, w.sec ?? 0, move.starts), real = drawing ? '' : standIn(move, k);
+      if (real) { if (real !== was) host.innerHTML = was = real; mine.raf = raf(frame); return; }
       const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves

@@ -16,7 +16,7 @@
  *   open      false: listed, not linked
  */
 import { gaugeSvg } from './gauge.js';
-import { cardSvg } from '../strength/card.js';
+import { stillPic } from '../strength/stills.js';
 import { moveFor } from '../strength/technique.js';
 import { photoPlate, PHOTO } from '../dinner/plate.js';
 import { icon } from '../today/draw.js';
@@ -25,7 +25,7 @@ export const APPS = [
   { id: 'ride', name: 'Bike coach', line: 'Talks to you while you ride, so you know when to push and when to ease off.', pic: gaugeSvg, big: true, open: true,
     own: { label: 'Ride', href: 'ride.html' },
     go: { label: 'New here? Try a 2-minute demo', href: 'ride.html?play=ride', note: 'No bike needed. Turn your sound on.' } },
-  { id: 'lift', name: 'Lifting', line: 'Shows each move and times your rest.', pic: () => cardSvg(moveFor('row'), 0.5, { mode: 'demo' }), open: true,
+  { id: 'lift', name: 'Lifting', line: 'Shows each move and times your rest.', pic: () => stillPic(moveFor('row')), open: true,
     go: { label: 'Open Lifting', href: 'strength.html' } },
   // a CC0 photo, since a tile has no room for a credit; every photo in the app has one
   { id: 'dinner', name: 'Dinner', line: 'Two people tap what looks good. It finds what you both want.', pic: () => `<svg class="ap-plate" viewBox="0 0 320 320" aria-hidden="true">${photoPlate(PHOTO.friedrice)}</svg>`, open: true,
