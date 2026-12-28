@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/new-week.mjs",
+  "--only",
+  "finished on Sunday",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 52
+}
