@@ -1,0 +1,5 @@
+pass  a whole lift, closed midway [pixel6]  45866 ms
+pass  a whole lift, closed midway [mac]  50098 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":60427,"results":[{"name":"a whole lift, closed midway [pixel6]","device":"pixel6","ok":true,"ms":45866,"detail":{"sets":22,"minutes":39,"missed":[]}},{"name":"a whole lift, closed midway [mac]","device":"mac","ok":true,"ms":50098,"detail":{"sets":22,"minutes":39,"missed":[]}}]}
+(node:2621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
