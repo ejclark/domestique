@@ -1,0 +1,8 @@
+face-pull film: 89 s
+kickback film: 99 s
+reverse-lunge film: 84 s
+sl-rdl film: 74 s
+triceps film: 41 s
+5 lifts
+(node:2426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

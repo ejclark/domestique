@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "kickback,face-pull,reverse-lunge,sl-rdl,triceps",
+  "--out",
+  "{out}",
+  "--films",
+  "--outfit",
+  "tank"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 214
+}
