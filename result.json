@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "db-hip-thrust,cs-row,incline-press,goblet-squat,seated-ohp",
+  "--out",
+  "{out}",
+  "--films",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 319
+}
