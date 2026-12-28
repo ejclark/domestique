@@ -16,6 +16,7 @@ test('where is Start? In front: the scene says nothing, takes no tap, and rests 
   assert.match(scene, /alt=""/);
   assert.match(css, /\.night-ride \{ display: block; position: fixed;[^}]*z-index: -1;[^}]*pointer-events: none/);
   assert.doesNotMatch(css, /#start/, 'Start keeps the look it has');
+  assert.match(css, /\(max-height: 599px\)[^{]*\(max-height: 719px\)[^{]*\{ \.night-ride \{ display: none !important/, 'no riders behind words on a short screen');
   assert.equal(TURNS, 2);
   assert.deepEqual([1, 2, 3].map(afterTurn), ['again', 'rest', 'rest']);
   assert.ok(TURNS * (55 / 24) < 5, 'longer would need a pause button');
@@ -30,8 +31,6 @@ test('is it slow? No: the still comes last and is light, and the film waits for 
 });
 
 test('is anything behind my numbers on a ride, a demo, after a ride or in the menu? No, and by day there is no scene', () => {
-  const shown = [...css.matchAll(/([^{}]*)\{(?=[^{}]*(?:display: block|& \.night-ride))/g)].map((m) => m[1]);
-  assert.ok(shown.length);
   assert.match(css, /^\s*\.night-ride \{ display: none; \}/);
   for (const m of css.match(/:root[^{]+\{/g)) for (const part of ['[data-theme="night"]', '[data-page]', '[data-finish]', '[data-riding="true"]']) assert.ok(m.includes(part), `${part} in ${m}`);
 });
