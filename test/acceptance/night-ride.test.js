@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { TURNS, afterTurn, filmFor, mayMove, move } from '../../src/night-ride.js';
+import { FILM, TURNS, afterTurn, mayMove, move } from '../../src/night-ride.js';
 
 const at = (f) => new URL(`../../${f}`, import.meta.url), read = (f) => readFileSync(at(f), 'utf8');
 const html = read('ride.html'), css = read('night-ride.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -27,7 +27,7 @@ test('is it slow? No: the still comes last and is light, and the film waits for 
   assert.match(scene, /fetchpriority="low"/);
   assert.doesNotMatch(html, /preload[^>]*night-ride|<video[^>]*night-ride/);
   assert.match(read('src/night-ride.js'), /addEventListener\('load', go/);
-  for (const [f, most] of [['phone.webp', 75_000], ['wide.webp', 130_000], ['phone.mp4', 220_000], ['wide.mp4', 450_000]]) assert.ok(statSync(at(`icons/night-ride/${f}`)).size < most, f);
+  for (const [f, most] of [['phone.webp', 75_000], ['wide.webp', 130_000], ['wide.mp4', 450_000]]) assert.ok(statSync(at(`icons/night-ride/${f}`)).size < most, f);
 });
 
 test('is anything behind my numbers on a ride, a demo, after a ride or in the menu? No, and by day there is no scene', () => {
@@ -40,12 +40,10 @@ test('I asked for less motion, save data or ride far from a mast: I get the stil
   assert.equal(mayMove({ reduce: true }), false);
   assert.equal(mayMove({ saveData: true }), false);
   for (const line of ['slow-2g', '2g', '3g']) assert.equal(mayMove({ line }), false, line);
-  assert.equal(filmFor(false), 'icons/night-ride/phone.mp4');
-  assert.equal(filmFor(true), 'icons/night-ride/wide.mp4');
 });
 
 /** A page just big enough for move(): what the scene shows, and what became of the film. */
-function page({ shown = true, reduce = false, wide = false, connection } = {}) {
+function page({ shown = true, reduce = false, wide = true, connection } = {}) {
   const heard = {}, did = [], watch = [], scene = { display: shown ? 'block' : 'none', kids: [], append: (k) => scene.kids.push(k) };
   const film = { dataset: {}, addEventListener: (n, f) => { heard[n] = f; }, play: () => (did.push('play'), Promise.resolve()), pause: () => did.push('pause'), removeAttribute: (a) => did.push(`no ${a}`), load: () => did.push('load'), remove: () => did.push('gone') };
   const win = {
@@ -59,7 +57,7 @@ function page({ shown = true, reduce = false, wide = false, connection } = {}) {
 test('it goes round twice and rests; a ride takes the film away for good', () => {
   const p = page();
   assert.equal(move(p.win), p.film);
-  assert.equal(p.film.src, 'icons/night-ride/phone.mp4');
+  assert.equal(p.film.src, FILM);
   assert.equal(p.film.muted, true);
   p.heard.playing();
   assert.equal(p.film.dataset.on, 'true');
@@ -74,13 +72,12 @@ test('it goes round twice and rests; a ride takes the film away for good', () =>
   assert.deepEqual(p.did.slice(2), ['pause', 'no src', 'load', 'gone']);
 });
 
-test('no film is fetched where the scene does not show or may not move', () => {
-  for (const o of [{ shown: false }, { reduce: true }, { connection: { saveData: true } }, { connection: { effectiveType: '3g' } }]) {
+test('no film is fetched on a phone, or where the scene does not show or may not move', () => {
+  for (const o of [{ wide: false }, { shown: false }, { reduce: true }, { connection: { saveData: true } }, { connection: { effectiveType: '3g' } }]) {
     const p = page(o);
     assert.equal(move(p.win), null, JSON.stringify(o));
     assert.equal(p.scene.kids.length, 0);
   }
-  assert.equal(move(page({ wide: true }).win).src, 'icons/night-ride/wide.mp4');
 });
 
 test('whose pictures are these? The credits stand in docs/night-riders.md, and the page behind the menu leads there', () => {

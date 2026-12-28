@@ -5,7 +5,7 @@ Put there on Dec 27, 2026 as it stood; the look is on the shelf and may change. 
 
 | Screen | Still | Film (one turn, 2.3 s) |
 |---|---|---|
-| under 700 px | `icons/night-ride/phone.webp`, 68 KB: the front two riders and the curve of air | `phone.mp4`, 201 KB |
+| under 700 px | `icons/night-ride/phone.webp`, 68 KB: the front two riders and the curve of air | none: cards stand in front of most of it |
 | wider | `icons/night-ride/wide.webp`, 115 KB: all three, and the house | `wide.mp4`, 415 KB |
 
 Rules
@@ -13,7 +13,7 @@ Rules
 - The still comes last (lazy, low priority), and the film only after the page has loaded.
 - It moves for two turns, 4.6 s, then rests on the still. Anything that moves by itself for more than five seconds beside other content needs a way to
   pause it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)), and it stands right above Start.
-- Only the still for someone who asks for less motion, saves data or has a slow line. Nothing at all for someone who asks for more contrast.
+- Only the still on a phone, and for someone who asks for less motion, saves data or has a slow line. Nothing at all for someone who asks for more contrast.
 - Flashing: under the area [WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html) allows, by our own count, not a certified test.
 
 ## Credits (needed wherever it is public)
