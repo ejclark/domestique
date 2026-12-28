@@ -1,0 +1,21 @@
+row phone {"over":[],"on":["2Start / Arm long under your ","3Top / Row in 1 s: pull you","4Lower / Lower in 2 s: let th"],"loop":[179,179,103],"playing":0,"state":"still"}
+split-squat phone {"over":[],"on":["4Start / Right foot back, hee","5Bottom / Back knee just above","6Up / Up in 1 s: push the "],"loop":[179,179,162],"playing":0,"state":"still"}
+row laptop {"over":[],"on":["2Start / Arm long under your ","3Top / Row in 1 s: pull you","4Lower / Lower in 2 s: let th"],"loop":[180,180,144],"playing":0,"state":"still"}
+split-squat tv {"over":[],"on":["4Start / Right foot back, hee","5Bottom / Back knee just above","6Up / Up in 1 s: push the "],"loop":[226,226,182],"playing":0,"state":"still"}
+split-squat laptop {"over":[],"on":["4Start / Right foot back, hee","5Bottom / Back knee just above","6Up / Up in 1 s: push the "],"loop":[180,180,144],"playing":0,"state":"still"}
+row tv {"over":[],"on":["2Start / Arm long under your ","3Top / Row in 1 s: pull you","4Lower / Lower in 2 s: let th"],"loop":[226,226,182],"playing":0,"state":"still"}
+WRONG:
+row phone: {"over":[],"on":["2Start / Arm long under your ","3Top / Row in 1 s: pull you","4Lower / Lower in 2 s: let th"],"loop":[179,179,103],"playing":0,"state":"still"}
+split-squat phone: {"over":[],"on":["4Start / Right foot back, hee","5Bottom / Back knee just above","6Up / Up in 1 s: push the "],"loop":[179,179,162],"playing":0,"state":"still"}
+row laptop: {"over":[],"on":["2Start / Arm long under your ","3Top / Row in 1 s: pull you","4Lower / Lower in 2 s: let th"],"loop":[180,180,144],"playing":0,"state":"still"}
+split-squat tv: {"over":[],"on":["4Start / Right foot back, hee","5Bottom / Back knee just above","6Up / Up in 1 s: push the "],"loop":[226,226,182],"playing":0,"state":"still"}
+split-squat laptop: {"over":[],"on":["4Start / Right foot back, hee","5Bottom / Back knee just above","6Up / Up in 1 s: push the "],"loop":[180,180,144],"playing":0,"state":"still"}
+row tv: {"over":[],"on":["2Start / Arm long under your ","3Top / Row in 1 s: pull you","4Lower / Lower in 2 s: let th"],"loop":[226,226,182],"playing":0,"state":"still"}
+(node:2415) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
