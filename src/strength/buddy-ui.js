@@ -45,6 +45,7 @@ export const TROUBLE = {
 export function liveLine(v, mic, now = Date.now()) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
+  if (v.pain && v.state !== 'feedback') return { state: v.state, title: 'Say yes or no', sub: '' }; // "Save pain notes?" is on the screen or was just asked: one question at a time
   if (v.wrap && v.rating && v.state !== 'feedback') return { state: v.state, title: 'How hard, 1 to 10?', sub: 'Say a number, like “seven”' };
   if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: 'Say it, like “the rests are too long”' }; // the summary says the rest: this is the one thing it asks
   const learn = v.first && v.state === 'listening' ? `Say ${FOUR.map((w) => `“${w}”`).join(' ')}` : ''; // the few words that always work, by the microphone that hears them
@@ -131,7 +132,7 @@ export function setupBuddy({ storage, voice, wanted, onEnd = () => {} }) {
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
     const b = $('buddy-mic');
-    const wrap = buddy.mode === 'wrap' && !framed(); // after the workout it ends the talk, in a word; in the big screen's frame the microphone keeps its face (lift-frame.css)
+    const wrap = buddy.mode === 'wrap' && !buddy.painOpen && !framed(); // after the workout it ends the talk, in a word; in the big screen's frame the microphone keeps its face (lift-frame.css)
     b.textContent = wrap ? WRAP_NO : '';
     b.className = wrap ? '' : 'gear-sw st-mic';
     const m = micSwitch(buddy.view(), now);

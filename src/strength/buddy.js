@@ -1271,6 +1271,8 @@ export class Buddy {
   }
 
   /** The question is on the screen now: out loud too, once. */
+  get painOpen() { return Boolean(this.painAsk?.asked && this.painAsk.open()); }
+
   askPain() {
     if (this.mode === 'wrap' && this.painAsk?.open() && !this.painAsk.asked) this.reply(this.painNext());
   }
@@ -1293,7 +1295,7 @@ export class Buddy {
       this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${this.painNext() || this.goodbye()}`); // the screen goes on to ask what to change, and it is still heard
       return true;
     }
-    const yes = this.painAsk?.asked && this.painAsk.open() ? yesOrNo(text) : null;
+    const yes = this.painOpen ? yesOrNo(text) : null;
     if (yes !== null) {
       this.painAsk.answer(yes);
       this.reply(`${yes ? PAIN.saved : PAIN.here} ${PAIN.later} ${this.bye ? this.goodbye() : W.WRAP_LINE}`);
@@ -1357,7 +1359,7 @@ export class Buddy {
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),
       waiting: Boolean(this.rest?.waiting) && this.session.phase === 'rest',
       paused: this.paused?.why ?? null,
-      wrap: this.mode === 'wrap',
+      wrap: this.mode === 'wrap', pain: this.painOpen,
       rating: this.mode === 'wrap' && Boolean(this.how) && !this.how.rated?.(), // it has just asked how hard: the screen asks that too, and what to change only after
     };
   }

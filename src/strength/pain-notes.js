@@ -16,9 +16,9 @@ export const PAIN = {
   saved: 'Saved with your workouts.', here: 'They stay on this device.',
   later: 'You can change this in Plan settings.',
   name: 'Save pain notes',
-  on: 'What you say about pain, health or energy is stored in your private account. Your coach can use it next time.',
-  off: 'What Claude finds about pain, health or energy stays on this device. It can miss some.',
-  left: 'The ones already stored stay in your account until you remove them.', wipe: 'Remove the stored ones too', wiped: 'Removed from your account. They are still on the device you lifted with.',
+  on: 'Stored in your private account. Your coach can use them next time.',
+  off: 'They stay on this device, but Claude can miss some.',
+  left: 'Stored ones are still in your account.', wipe: 'Remove the stored ones too', wiped: 'Removed from your account. They are still on the device you lifted with.',
 };
 /** The question out loud: the same words. */
 export const ASK_LINE = `${PAIN.ask} Yes or no.`;

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { gym } from './strength/buddy-gym.js';
 import { dropPain, fileSaid, painStored, sortSaid } from '../src/strength/lift-rows.js';
 import { ASK_LINE, PAIN, lately, spoke, yesOrNo } from '../src/strength/pain-notes.js';
+import { liveLine } from '../src/strength/buddy-ui.js';
 import { situation } from '../src/strength/buddy-claude.js';
 import { joinSaid, newer, onlineSaid } from '../src/home/said.js';
 import { FITS } from '../src/home/sets-fit.js';
@@ -130,7 +131,9 @@ test('out loud: after how hard it was, in the same words as on the screen; yes a
     assert.equal(spoke(g.log.open), true);
     await g.say('about a seven'); await g.wait(8);
     assert.ok(g.spoken.some((s) => s.text.endsWith(ASK_LINE)), g.spoken.map((s) => s.text).join(' | '));
+    assert.deepEqual(liveLine(g.buddy.view(), 'listening').title, 'Say yes or no', 'the one question on the screen');
     await g.say(say); await g.wait(10);
+    assert.notEqual(liveLine(g.buddy.view(), 'listening').title, 'Say yes or no');
     assert.deepEqual(got, [yes], `${say}: ${g.spoken.map((s) => s.text).slice(-4).join(" / ")}`);
     assert.ok(g.spoken.some((s) => s.text.includes(yes ? PAIN.saved : PAIN.here) && s.text.includes('Anything to change next time?')));
     assert.equal(g.stopped, 0, 'and it goes on listening for what to change');
