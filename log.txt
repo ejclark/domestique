@@ -1,0 +1,11 @@
+db-squat phone {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+rdl phone {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-bench phone {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-extension phone {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-squat laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+rdl laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-bench laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-extension laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+all as it should be
+(node:2642) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
