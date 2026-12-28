@@ -22,10 +22,10 @@ export const ENDS = 12.5;
 /** The least there is before them, seconds: he has just put something down. */
 export const FIRST = 2;
 
-/** @param {string} ex @param {{level?: number, hidden?: boolean, room?: number, same?: boolean}} [o] level: how much is still taught (teach.js); room: seconds of rest; same: a rest between two sets of one lift */
-export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, same = false } = {}, ask = roundsNow) {
-  if (hidden || level > (same ? 1 : 2)) return null;
-  const free = Number.isFinite(room), clock = ask(ex, { room: room - (free ? ENDS + FIRST : 0), one: same });
+/** @param {string} ex @param {{level?: number, hidden?: boolean, room?: number, same?: boolean}} [o] level: how much is still taught (teach.js); room: seconds of rest; same: a rest between two sets of one lift; cue: what the coming set reminds them of (set-cues.js), and so what this rest shows, for as long as the set does */
+export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, same = false, cue = '' } = {}, ask = roundsNow) {
+  if (hidden || level > (same && !cue ? 1 : 2)) return null;
+  const free = Number.isFinite(room), clock = ask(ex, { room: room - (free ? ENDS + FIRST : 0), one: same, ...(same && cue && { say: cue }) });
   return clock && filmed(ex, clock, free ? clock.sec + ENDS : 0);
 }
 
@@ -43,7 +43,9 @@ function filmed(ex, clock, part, ends = Infinity) {
   const plain = (t) => { const s = (t - sec - 0.4) % (rep + STANDS); return t >= sec + 0.4 && s < rep && t - s + rep < ends ? s : null; };
   const at = (t) => { const s = plain(t); return s === null ? clock.at(Math.min(t, sec)).k : repPhase(move.tempo, s, move.starts); };
   return {
-    ex, sec, rep, rounds: true, clock, steps: clock.steps, all: clock.steps, at,
+    ex, sec, rep, rounds: true, clock, steps: clock.says ?? clock.steps, all: clock.says ?? clock.steps, at,
+    /** The place of the one step this rest shows, big and alone, or null: the list of three. */
+    one: clock.which ?? null,
     /** Seconds of the rest, counted from its end, that are for the technique. */
     part,
     tOf: (left) => sec + ENDS - left,

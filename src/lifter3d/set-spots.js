@@ -25,7 +25,6 @@ const under = (s, p, [from, to], nearer) => {
 const BOTH = ['R', 'L'];
 const mid = (p, q, u) => add(mul(p, 1 - u), mul(q, u));
 const PRESS = {
-  chest: { at: (s) => mid(s.grip.R.at, s.grip.L.at, 0.5), line: (s) => [mid(s.grip.R.at, s.grip.L.at, 0.34), mid(s.grip.R.at, s.grip.L.at, 0.66)] }, // on his chest only: from weight to weight it was a barbell
   forearm: { at: (s) => j(s, 'R', 'elbow'), line: (s) => [j(s, 'R', 'elbow'), j(s, 'R', 'wrist')] },
   /** The way both shoulders go, away from his ears: an arrow each. A line from one to the other was a bar lying on him. */
   blades: { at: (s) => BOTH.map((d) => j(s, d, 'shoulder')), line: (s) => BOTH.flatMap((d) => {
@@ -49,7 +48,7 @@ export const SET_SPOTS = {
     knee: { at: (s) => j(s, 'L', 'knee'), line: (s) => [j(s, 'L', 'knee'), add(sole(s, 'L', 0.185), [0, 0.056, 0])] },
     thigh: { at: (s) => add(mul(j(s, 'R', 'knee'), 0.71), mul(j(s, 'R', 'hip'), 0.29)), line: (s) => [j(s, 'R', 'knee'), add(mul(j(s, 'R', 'knee'), 0.42), mul(j(s, 'R', 'hip'), 0.58))] },
   },
-  /* Seen from high over his feet, his head at the top (Eric's rule for a press). The line between the weights crosses the part of his chest they should be beside; on the flat bench they are lower than that in the picture, so it has no such cue. */
+  /* Seen from high over his feet, his head at the top (the rule for a press). */
   'db-bench': PRESS, 'incline-press': PRESS,
   /* From behind his working side. The pull's way and how high the elbow goes are in chalk already (drawn.js), so neither is drawn here. */
   row: {
