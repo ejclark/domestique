@@ -1,0 +1,5 @@
+pass  night riders, before a ride only [pixel6]  3980 ms
+pass  night riders, before a ride only [mac]  4024 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":14018,"results":[{"name":"night riders, before a ride only [pixel6]","device":"pixel6","ok":true,"ms":3980,"detail":{"scene":false,"film":false}},{"name":"night riders, before a ride only [mac]","device":"mac","ok":true,"ms":4024,"detail":{"scene":false,"film":false}}]}
+(node:2424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
