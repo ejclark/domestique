@@ -27,7 +27,7 @@
   #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-area: said; margin-top: 0; }
 }
 
-#live[data-screen="rest"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl { display: none; } /* its answers have their place; they are back once it is answered or gone */
+#live[data-screen="rest"]:not([data-wait="true"]):has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl { display: none; } /* its answers have their place; they are back once it is answered or gone. Not in a rest that waits: "I'm ready" is the only way on */
 /* What the coach asks in a rest: read from the bench, so it is as big as there is room for (beside the clock it has the figure's place, strength-lesson.css). Its numbers stand in one row */
 .st-ask-box[data-kind="coach"] .st-ask-line { font: 700 26px/1.15 var(--font-num); letter-spacing: -0.02em; text-wrap: balance; }
 .st-ask-box[data-kind="coach"] .st-ask-say { margin: -2px 0 10px; font-size: 16px; }

@@ -42,6 +42,8 @@ export async function fresh(p, base) {
   }
 }
 
+/** Page code: what the way on out of a rest says, where a thumb can press it; '' where it can't. */
+const PRESS = `(() => { const e = document.getElementById('skip'), r = e.getBoundingClientRect(); return r.width > 0 && e.contains(document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2)) ? e.textContent : ''; })()`;
 /** Two halves, held in the hand and standing in the room: in one it took up to 179 s and a slow machine cut it off at 280 (run.mjs LONGEST_MS), red with nothing wrong. */
 const onOffGone = (where, sizes) => ({
   name: `the microphone on, off or gone: nothing on the lifting page moves, ${where}`,
@@ -61,7 +63,7 @@ const onOffGone = (where, sizes) => ({
       const done = new Set();
       /** A rest that waits for them goes on waiting, whatever the microphone does: it used to let go, and a set began by itself. Off for longer than its last call. */
       const waits = async () => {
-        const see = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, held: document.getElementById('live').dataset.held, clock: document.getElementById('clock').textContent, press: (() => { const e = document.getElementById('skip'), r = e.getBoundingClientRect(); return r.width > 0 && e.contains(document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2)) ? e.textContent : ''; })() })`);
+        const see = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, held: document.getElementById('live').dataset.held, clock: document.getElementById('clock').textContent, press: ${PRESS} })`);
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(20000);
         const off = await see(); await shot(`${size} a wait, long off`);
         if (off.screen !== 'rest' || off.held !== 'true' || off.clock !== 'Tap “ready”' || off.press !== "I'm ready") bad.push(`${size}, a rest that waits, 20 s after the microphone was turned off: ${JSON.stringify(off)}`);
@@ -106,6 +108,18 @@ const onOffGone = (where, sizes) => ({
       }
       if (!done.has('a long wait')) bad.push(`${size}: no rest waited for them, so nothing of that was seen`);
       if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
+      // help, and the microphone turned off: the coach's question is up, and the way on is up with it
+      await fresh(p, base);
+      await p.evaluate(`document.getElementById('start').click()`); await run(12000);
+      for (let i = 0; i < 12 && (await at()).screen !== 'set'; i += 1) { await say((await at()).ask ? 'no' : 'ready'); await run(2500); }
+      await run(12000); await say('help'); await run(3000);
+      await p.evaluate(`document.getElementById('buddy-mic').click()`);
+      for (const [when, ms] of [['at once', 1500], ['a minute later', 60000]]) {
+        await run(ms);
+        const v = await p.evaluate(`({ screen: document.getElementById('live').dataset.screen, clock: document.getElementById('clock').textContent, asks: document.getElementById('ask-box').hidden ? '' : document.getElementById('ask-box').textContent, blocked: ${PLACES}.blocked, press: ${PRESS} })`);
+        await shot(`${size} help, off, ${when}`);
+        if (v.screen !== 'rest' || v.press !== "I'm ready" && v.press !== 'Ready' || v.blocked.length) bad.push(`${size}, "help", then the microphone off, ${when}: ${JSON.stringify(v)}`);
+      }
       // gone for good, in a set and in the rest after it
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);

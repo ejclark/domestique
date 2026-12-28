@@ -569,9 +569,17 @@ export class Buddy {
     return true;
   }
 
-  /** Is there an answer to wait for before a set? A word, or, with the microphone turned off by a tap, "I'm ready" on the screen. Not with one that broke: nobody was told to press. */
+  /**
+   * Is there an answer to wait for before a set? A word, or, with the microphone turned off by a tap, "I'm ready" on the screen. Not with one that broke: nobody was
+   * told to press. But after "help" or "I'm stuck" always: no set begins over somebody who called for help.
+   */
   get waits() {
-    return this.canHear || this.ear === 'off';
+    return this.canHear || this.ear === 'off' || Boolean(this.helped);
+  }
+
+  /** The microphone broke, or hears nothing: a rest that waited for a word goes on by its clock. Not after "help", and not one they turned the microphone off in. */
+  letGo() {
+    if (this.rest && !this.helped && !this.rest.tapped) this.rest.gate = false;
   }
 
   /** Nothing is heard now, so what the coach asks for is pressed. */
@@ -582,6 +590,7 @@ export class Buddy {
   /** The microphone opened or failed (talk-listen.js states), or a tap turned it off: 'off'. @param {string} s */
   mic(s) {
     if (s === 'listening') this.earAt = this.now(); // every session of it, also the next one a moment after the last
+    if (this.rest?.gate && (s === 'off' || this.ear === 'off')) this.rest.tapped = true; // it waits for "I'm ready" now, also when the microphone doesn't come back
     this.ear = s === 'listening' ? '' : s === 'off' ? 'off' : ['blocked', 'no-mic', 'unsupported'].includes(s) ? 'lost' : this.ear;
     this.deaf.mic(s, this.now());
     this.canHear = !this.deaf.why && (s === 'listening' || (this.canHear && s === 'offline'));
@@ -591,7 +600,7 @@ export class Buddy {
     }
     if (s === 'listening') return;
     if (this.ear === 'lost') {
-      if (this.rest) this.rest.gate = false; // nobody can say ready to a dead microphone
+      this.letGo(); // nobody can say ready to a dead microphone
       if (!this.wasDeaf && this.mode === 'lift') this.cue(() => W.DEAF_LINE);
       this.wasDeaf = true;
     }
@@ -605,12 +614,13 @@ export class Buddy {
 
   /** On, and hearing nothing: said once, and nothing waits for a word any more. */
   listensInVain(t, speaking) {
+    if (this.ear === 'off') return; // it doesn't listen: they turned it off
     const was = this.deaf.why;
     const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' });
     if (was && !this.deaf.why) this.canHear = true;
     if (!this.deaf.why) return;
     this.canHear = false;
-    if (this.rest) this.rest.gate = false;
+    this.letGo();
     if (line) this.reply(line, { passing: true });
   }
 
@@ -1110,8 +1120,8 @@ export class Buddy {
   }
 
   speak(item, urgent = false) {
+    if (this.byTap) item = { ...item, text: item.text.replace(/\bSay ready\b/g, 'Press ready') }; // before the room's own words: "Tell me when you're set" is for one it hears
     if (this.room) item = { ...item, text: roomLine(item.text, this.toldWords) };
-    if (this.byTap) item = { ...item, text: item.text.replace(/\bSay ready\b/g, 'Press ready') };
     this.saying = { ...item, at: this.now() };
     if (item.kind === 'ask' || item.asks) this.askedFrom = this.now();
     if (item.kind === 'reply' && !item.passing) this.repliedAt = this.now() + speechMs(item.text);

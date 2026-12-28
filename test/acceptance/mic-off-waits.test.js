@@ -96,3 +96,69 @@ test('Q: Does turning it off change anything else: a pause for pain, a faint, "h
     for (const mute of ['off', 'on again']) assert.equal(await story(said, mute, where), plain, `"${said}" (${where}), then the microphone ${mute}`);
   }
 });
+
+/** "Help" or "I'm stuck" in the first set, and the rest it leaves them in. */
+const called = async (said, o = {}) => {
+  const g = gym(o);
+  await g.wait(12); g.b.onStart(); await g.wait(14);
+  assert.equal(g.session.phase, 'set');
+  await g.say(said); await g.wait(3);
+  return g;
+};
+
+test('Q: I called for help, and then the microphone breaks or goes on and off. Does a set ever start without me?', async () => {
+  const ways = { 'breaks': ['blocked'], 'is gone': ['no-mic'], 'off, then it breaks': ['off', 'no-mic'], 'off, on, then it breaks': ['off', 'listening', 'blocked'], 'breaks, then on again': ['no-mic', 'listening'], 'off, on, off': ['off', 'listening', 'off'] };
+  for (const said of ['help', 'i am stuck']) for (const room of [false, true]) for (const [what, states] of Object.entries(ways)) {
+    const g = await called(said, { room });
+    for (const s of states) { g.b.mic(s); await g.wait(1.5); }
+    await g.wait(240);
+    assert.equal(`${g.session.phase}${g.session.i}`, 'rest0', `"${said}", ${room ? 'room' : 'phone'}, the microphone ${what}`);
+    assert.match(heldWord(g.b.view()), /ready|Waiting/);
+    g.play(g.session.skipRest(g.now(), true));
+    assert.equal(g.session.phase, 'set', 'and "I\'m ready" goes on');
+  }
+});
+
+test('Q: I turn it off in a rest that waits, and it does not come back on. Does the set start?', async () => {
+  for (const back of ['no-mic', 'blocked']) {
+    const g = await newLift();
+    off(g); await g.wait(20); g.b.mic(back); await g.wait(1); g.b.mic(back);
+    await g.wait(120);
+    assert.ok(waits(g), back);
+    assert.equal(heldWord(g.b.view()), 'Tap “ready”');
+  }
+  const g = gym({}); // off in the set before, so the rest began to wait with it off
+  await g.wait(12); await g.say('ready'); await g.wait(30); off(g);
+  for (let i = 0; i < 60 && !waits(g); i += 1) { if (g.session.phase === 'set') { await g.wait(20); g.play(g.session.done(g.now())); } await g.wait(5); }
+  g.b.mic('no-mic'); await g.wait(120);
+  assert.ok(waits(g), 'off before the rest');
+});
+
+test('Q: The coach already doubts the microphone ("I haven\'t heard you yet"), and I turn it off. Does a new lift wait for me?', async () => {
+  const g = gym({});
+  await g.wait(60);
+  assert.equal(g.b.deaf.why, 'quiet');
+  off(g);
+  g.play(g.session.skipRest?.(g.now(), true) ?? []); if (g.session.phase === 'ready') g.b.onStart();
+  for (let i = 0; i < 60 && !waits(g); i += 1) { if (g.session.phase === 'set') { await g.wait(20); g.play(g.session.done(g.now())); } await g.wait(5); }
+  assert.ok(waits(g));
+  await g.wait(180);
+  assert.ok(waits(g), 'three minutes later still');
+});
+
+test('Q: No internet, and I turn it off. Does it think it hears me?', async () => {
+  const g = await newLift();
+  g.b.mic('offline'); await g.wait(12);
+  assert.equal(g.b.deaf.why, 'offline');
+  off(g); await g.wait(5);
+  assert.equal(g.b.canHear, false);
+  assert.ok(g.b.view().byTap);
+});
+
+test('Q: On the laptop, with it off, does the coach ever ask me to tell it something?', async () => {
+  const g = gym({ room: true });
+  await toWait(g); off(g); const at = g.now();
+  for (let i = 0; i < 5; i += 1) { await g.wait(100); g.play(g.session.skipRest(g.now(), true)); await g.wait(30); if (g.session.phase === 'set') g.play(g.session.done(g.now())); }
+  assert.doesNotMatch(g.since(at).join('\n'), /Tell me when|Say ready/);
+  assert.match(g.since(at).join('\n'), /Press ready/);
+});
