@@ -324,3 +324,7 @@
 {"at":"2026-12-28T14:51:27.724Z","sha":"8ed6500e9306537e83e87e0b089f0604f8010a95","lens":"architect","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-28T14:51:27.779Z","sha":"8ed6500e9306537e83e87e0b089f0604f8010a95","lens":"accessibility","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-28T14:54:43.431Z","sha":"8ed6500e9306537e83e87e0b089f0604f8010a95","lens":"product","verdict":"pass","raised":[],"independent":true}
+{"at":"2026-12-28T21:47:16.589Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"data","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-28T21:47:16.655Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"information-architecture","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-28T21:47:16.707Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"accessibility","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-28T21:47:16.783Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"dual-audience","verdict":"pass","raised":[],"independent":false}

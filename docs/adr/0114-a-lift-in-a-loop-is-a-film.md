@@ -38,3 +38,8 @@ The live lifter also needs the graphics card to itself, so a page can have one o
 - **On the how-to it is the film.** Nothing 3D is loaded there; the film moves after 4 s on a phone where the live lifter needs 15, and is about 2 MB. It takes the place of the drawings of the rep, whose steps stay as words under it.
 - **In the lesson it is the live lifter** (`src/lifter3d/way-in/two-sides.js`). He is there already, with this foot in front and these weights in hand, so it costs no download, and the round goes on from the held position with no cut. A film would swap the foot, the weights and the room.
 - **Only the two loops from both sides are kept**, with a still of the other side for a device that asks for less motion. The five that showed one side were on no page; `loops.mjs` can film them again by name.
+
+## Added Dec 28: seen from close by
+The new skin and arm are too heavy to draw on a phone, so they come as a film too (`src/lifter3d/close/`): one rep from close by, first on the lift's how-to, above steps that keep
+their pictures. It is not the live lifter, so it doesn't follow what he wears, there is one file a lift, and whose work is in it is said under it. Only the how-to asks for it. The curl is the first.
+Checked by `tools/lifter3d/close-look.mjs`.
