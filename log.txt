@@ -1,0 +1,19 @@
+ez-rdl: 25 s
+sl-rdl: 36 s
+db-hip-thrust: 27 s
+ez-hip-thrust: 18 s
+glute-bridge: 15 s
+reverse-crunch: 19 s
+dead-bug: 18 s
+db-bench: 29 s
+incline-press: 30 s
+close-press: 28 s
+floor-press: 17 s
+ez-floor-press: 10 s
+12 lifts
+(node:2610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2610) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2610) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2610) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2610) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
