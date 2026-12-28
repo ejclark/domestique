@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/palette/sky.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 273
+}
