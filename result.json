@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "ez-curl,lateral-raise,band-pull-apart,hammer-curl,calf-raise",
+  "--stills",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 90
+}
