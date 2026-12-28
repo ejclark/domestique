@@ -11,7 +11,8 @@ import { MARKS } from '../../src/lifter3d/drawn.js';
 import { OPENS } from '../../src/lifter3d/spots.js';
 import { LOOK_REPS } from '../../src/strength/look-round.js';
 import { UNDER } from '../../src/strength/teaching/under.js';
-import { ROUNDS } from '../../src/lifter3d/rounds.js';
+import { ROUNDS, partsOf, roundsOf } from '../../src/lifter3d/rounds.js';
+import { filmRounds } from '../../src/strength/rounds-film.js';
 import { RepCount, repSec } from '../../src/strength/count.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { opened, unpack } from '../../src/lifter3d/body.js';
@@ -99,4 +100,18 @@ test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, 
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
   assert.match(main, /const own = lifting && [^;]*shownOn3d\(v\.step\.ex\) \? setCueOf\(v\.step\) : null/);
   assert.match(main, /if \(cueSet\.run !== run \|\| cueSet\.key !== key\) cueSet = \{ run, key, on: in3d\(ex\) \}/, 'asked once a set: he may come in the middle of one');
+});
+
+test('Q: "What will this set be about?" The rest right before it has shown it: the first cue is a step of the walk before the lift, and between two sets the lifter does the coming set\'s own, alone', () => {
+  for (const ex of LIFTS) {
+    const all = SET_CUES[ex], says = partsOf(ex).map((s) => s.say);
+    assert.ok(ROUNDS[ex].some((s) => s.say === all[0].from), `${ex}: ${all[0].from} is one of the three steps before the first set`);
+    for (const c of all) assert.ok(says.includes(c.from) && says.indexOf(c.from) !== ROUNDS[ex].length, `${ex}: he can show ${c.from}`);
+    for (const set of [2, 3]) for (const level of [1, 2]) {
+      const cue = setCueOf(stepOf(ex, set)).from, f = filmRounds(ex, { room: 60, same: true, level, cue }, roundsOf), seen = new Set();
+      for (let t = 0; t < f.sec; t += 0.1) if (f.step(t) >= 0) seen.add(f.steps[f.step(t)]);
+      assert.deepEqual([...seen], [cue], `${ex}, set ${set}`); assert.equal(f.steps[f.one], cue);
+    }
+    assert.equal(filmRounds(ex, { room: 60, same: true, level: 3, cue: all[1].from }, roundsOf), null, 'a lift they know: no lesson, and no cue in the set');
+  }
 });

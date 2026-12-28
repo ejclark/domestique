@@ -15,8 +15,9 @@ const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clam
 /**
  * say: two to four words, taken from the lift's checked cues, never written here (a test holds them to it): `from` is the whole line, as the rest's list has it;
  * spot: where on him (set-spots.js). Bodyweight squat, the last set: people cut the depth short when they are worn out. Our own judgement: a study of six people
- * going to exhaustion says so, one of 21 trained men saw no loss of range (docs/strength.md). Curl, the last set: twelve people curling until they were tired
- * moved more at the shoulder (arXiv 2402.11421). The other last ones are our own judgement.
+ * going to exhaustion says so, one of 21 trained men saw no loss of range (docs/strength.md). Curl: twelve people curling until they were
+ * tired moved more at the shoulder (arXiv 2402.11421), so "Only your forearms move" is one of its three. The other last ones are our own judgement.
+ * Never one that nobody has shown them: the first is a step of the rest before the lift, and the rest before a later set shows that set's own (../lifter3d/rounds.js).
  * No spot: the chalk beside him shows that one already (../lifter3d/drawn.js), in the first two reps, so the words light there with it and no second mark is drawn.
  */
 export const SET_CUES = {
@@ -32,7 +33,7 @@ export const SET_CUES = {
     { say: 'Elbows halfway out', from: 'Elbows halfway out', spot: 'elbow' },
   ],
   'incline-press': [
-    { say: 'By your upper chest', from: 'Dumbbells by your upper chest, light stretch', spot: 'chest' },
+    { say: 'Shoulders back and down', from: 'Shoulders back and down', spot: 'blades' },
     { say: 'Wrist over elbow', from: 'Wrist over elbow', spot: 'forearm' },
     { say: 'Elbows halfway out', from: 'Elbows halfway out', spot: 'elbow' },
   ],
@@ -42,9 +43,9 @@ export const SET_CUES = {
     { say: 'Chest faces the floor', from: 'Chest faces the floor', spot: 'shoulders' },
   ],
   curl: [
+    { say: 'Only your forearms move', from: 'Only your forearms move', spot: 'arm' },
     { say: 'Wrists straight', from: 'Wrists straight', spot: 'forearm' },
     { say: 'Body still', from: 'Body still', spot: 'trunk' },
-    { say: 'Elbows at your sides', from: 'Elbows at your sides', spot: 'arm' },
   ],
 };
 
