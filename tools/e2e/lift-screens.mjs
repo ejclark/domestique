@@ -124,6 +124,7 @@ const walk = (name, store) => ({
         if (['finished', 'own', ''].includes(s.count)) { if (s.count === 'own') await run(6000); await press('done', 'done'); } else await run(3000);
       } else if (s.screen === 'rest') {
         await once(`rest ${s.now}`, 'a rest');
+        if (s.felt === 'true') await once('felt', 'how many more, asked in a rest'); // it comes some seconds in and goes again: met by luck, it was cut off on one run and passed the next
         if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
           if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else {
             const lost = await p.evaluate('rehearsal.ear.lost.length');
