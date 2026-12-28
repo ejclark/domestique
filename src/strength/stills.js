@@ -18,7 +18,7 @@ export const hasStill = (id) => has.has(id);
 /** The pictures of him in what they chose (wears.js): the tank's lie here, the bare ones one folder down. */
 const folder = () => `../lifter3d/stills/${wears() === 'bare' ? 'bare/' : ''}`;
 export const stillUrl = (id) => new URL(`${folder()}${id}-far.webp`, import.meta.url).href;
-export const frame = (move) => `<span class="st-still st-still-none" style="display: grid; place-items: center; box-sizing: border-box; padding: 6px; border: 1px solid var(--rule); color: var(--text); font: 600 13px/1.25 var(--font-text); text-align: center"><span>${esc(move.name)}</span></span>`;
+export const frame = (move) => `<span class="st-still st-still-none" style="display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; padding: 6px; border: 1px solid var(--rule); color: var(--text); font: 600 13px/1.25 var(--font-text); text-align: center"><span>${esc(move.name)}</span></span>`;
 /** Once a page: a picture that doesn't come gives its place to the frame. */
 export const framed = (doc) => doc?.addEventListener?.('error', ({ target: n }) => { if (n?.classList?.contains?.('st-still') && n.dataset.lift) n.outerHTML = frame(moveFor(n.dataset.lift)); }, true);
 export const stillPic = (move) => (has.has(move.id) ? `<img class="st-still" src="${esc(stillUrl(move.id))}" data-lift="${esc(move.id)}" alt="" width="480" height="480" loading="lazy" decoding="async">` : frame(move));

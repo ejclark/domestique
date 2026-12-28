@@ -194,6 +194,7 @@ export const WALKS = [
     await h.tap('options');
     await snap('options', 'You are resting and pressed Options.');
     await h.tap('options');
+    for (let n = 0; n < 10 && !(await h.is(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length > 3`)); n += 1) await h.run(2); // the four lines come once the questions are over
     if (await h.press('#steps li[data-part="1"]')) { await h.run(3); await snap('step-tapped', 'You are resting and tapped the second step of the lift, to see that part.'); }
     if (await h.press('#steps li[data-part="3"]')) { await h.run(4); await snap('avoid-tapped', 'You are resting and tapped what to avoid.'); }
     await h.oneSet();
