@@ -1,6 +1,6 @@
 /**
  * A lift from more than one side in one round (loops.mjs, around.html ?angles=front,side): a whole rep from each, and the camera goes from one to the next only while he
- * stands still where the rep begins, so form is never read off a moving picture (Eric, Dec 27: "the compound technique from different angles ... Front to side clip").
+ * stands still where the rep begins, so form is never read off a moving picture.
  */
 import { PACE } from '../../src/lifter3d/around.js';
 

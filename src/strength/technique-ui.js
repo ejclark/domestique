@@ -24,6 +24,7 @@ import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { flat } from './stills.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
+import { hasLoop } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,16 +69,19 @@ function face(p, pic, on = '') {
   const wrong = p.card === 'mistake';
   const name = wrong ? `Don't: ${title(p.move, p.card).toLowerCase()}` : title(p.move, p.card).replace(/ \d$/, '');
   const fitted = pic.replace(/viewBox="[^"]*"/, `viewBox="${sheetBox(p.move)}" preserveAspectRatio="xMidYMax meet"`); // every floor on one line
-  return `<span class="st-tech-name"><i>${wrong ? '✕' : n}</i>${esc(name)}${on}</span><span class="st-tech-pic">${fitted}</span><span class="st-tech-words">${wordsOf(p.move, p.card, p.start)}</span>`;
+  return `<span class="st-tech-name"><i>${wrong ? '✕' : n}</i>${esc(name)}${on}</span>${pic && `<span class="st-tech-pic">${fitted}</span>`}<span class="st-tech-words">${wordsOf(p.move, p.card, p.start)}</span>`;
 }
 const stillOf = (move, card) => cardSvg(move, card, { mode: 'still' });
 
+/** The rep from two sides, going round (../lift-loop.js), on the lifts that have it: it stands in the place of the rep's own drawings, and holds still while a step plays. */
+let turns = null;
 function stopCard() {
   if (!playing) return;
   unraf(playing.raf);
   playing.node.innerHTML = face(playing, stillOf(playing.move, playing.card), tagFor(playing.move, playing.card));
   playing.node.setAttribute('aria-pressed', 'false');
   playing = null;
+  turns?.hold?.(false);
 }
 
 /** Loop draw(seconds) in a card from lead seconds in; a second tap on the playing card stops it. */
@@ -87,6 +91,7 @@ function play(node, move, card, start, lead, draw) {
   if (was) return;
   playing = { node, move, card, start, raf: 0, t0: performance.now() - lead * 1000, last: 0 };
   node.setAttribute('aria-pressed', 'true');
+  turns?.hold?.(true);
   const frame = (now) => {
     if (!playing || playing.node !== node) return;
     if (now - playing.last >= FPS_MS) {
@@ -140,7 +145,9 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
   $('tech-done').textContent = 'Back to the program';
   const reps = repCards(move);
   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
-  $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
+  const two = hasLoop(id, { view: 'angles' }), told = [];
+  const nodes = cardsOf(move).map((card) => {
+    if (two && reps.includes(card)) { const node = el('div', { className: 'st-tech-card st-tech-told', innerHTML: face({ move, card, start }, '') }); node.dataset.card = card; told.push(node); return node; }
     const dir = wayCard(move, card); // 'in' (a Set up step), 'out' (Finish) or null
     const plays = reps.includes(card) || Boolean(dir);
     const node = el(plays ? 'button' : 'div', { className: `st-tech-card${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: face({ move, card, start }, stillOf(move, card), plays ? tagFor(move, card) : '') });
@@ -152,7 +159,10 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
       node.addEventListener('click', () => (dir ? tapWay(node, move, card, dir, start) : tapCard(node, move, card, start)));
     }
     return node;
-  }));
+  });
+  if (two) nodes.splice(nodes.indexOf(told[0]), told.length, turning(id, told));
+  $('tech-cards').replaceChildren(...nodes);
+  $('tech-cards').dataset.turns = String(two);
   $('tech-cards').dataset.n = String(cardsOf(move).length);
   $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
   $('tech').hidden = false;
@@ -160,6 +170,13 @@ export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
   globalThis.scrollTo?.(0, 0);
   openId = id;
   go(howHash(id), { replace: placeOf(here()).name === 'how' });
+}
+/** The loop and, with it, what the rep's steps say. For less motion the other side stands beside it as a still. */
+function turning(id, told) {
+  turns = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', 'angles'], ['lead', '']]) turns.setAttribute(k, v);
+  for (const on of ['click', 'pointerenter']) turns.addEventListener(on, () => stopCard());
+  const pic = el('div', { className: 'st-tech-two' }, turns); if (still()) pic.append(el('img', { src: new URL(`../lifter3d/loops/${id}-side.webp`, import.meta.url).href, alt: 'The same, from the side' }));
+  return el('div', { className: 'st-tech-turn' }, pic, ...told);
 }
 /** The lift whose sheet is up, or null. */
 let openId = null;
@@ -170,6 +187,7 @@ export function sheetOff() {
   if (!openId) return;
   openId = null;
   stopCard();
+  turns?.remove?.(); turns = null; // nothing goes round under a workout
   $('tech').hidden = true;
 }
 

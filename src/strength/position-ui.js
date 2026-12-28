@@ -46,7 +46,7 @@ function act(what) {
   if (!at) return;
   const to = after(at, what);
   if (!to) return close();
-  if (shown && !flows(at, to, t >= shown.lessons[stepsOf(at)[at.step].part].sec)) melt();
+  if (shown && !flows(at, to, shown.lessons[stepsOf(at)[at.step].part].settled(t))) melt();
   at = to; t = 0;
   draw();
 }
@@ -126,11 +126,13 @@ function frame(now) {
   const { scene, lessons, over } = shown, box = host().getBoundingClientRect(), { width, height } = box, size = [Math.round(width), Math.round(height)], { part } = stepsOf(at)[at.step], l = lessons[part], still = standsStill();
   if (size[0] < 2 || size[1] < 2) return;
   if (size[0] !== shown.size[0] || size[1] !== shown.size[1]) { shown.size = size; scene.size(...size, roomIn(box)); }
-  t = still ? l.sec : t + by;
+  t += by; // with less motion he is where each part ends from its first moment
   if (melting > 0) { melting = Math.max(0, melting - by); const u = melting / MELT; over.style.opacity = String(u * u * (3 - 2 * u)); }
   const empty = !roundOf(at).bells;
-  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part), line: part !== 'out' });
-  host().dataset.at = `${at.round}.${part}.${t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
+  const m = l.at(still ? l.sec : t, { empty, calm: still ? t : null }), view = m.sides?.view ?? null;
+  host().dataset.seen = String(Boolean(view)); if (view) host().dataset.view = view === 'front' ? 'From the front' : 'From the side';
+  scene.put(m, { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: still ? 1000 : by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part), line: part !== 'out' });
+  host().dataset.at = `${at.round}.${part}.${still || t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
 }
 
 /* ---------- open and closed ---------- */

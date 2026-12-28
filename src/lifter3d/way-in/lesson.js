@@ -6,6 +6,7 @@
  */
 
 import { smooth } from '../maths.js';
+import { HOLDS, sidesAt, stillsAt } from './two-sides.js';
 
 /** What each part plays: a step of the way in (its own file here), forward (1) or the way back (-1), and how long it takes, seconds. Slower than the film, to move along with. */
 const PLAYS = { 'split-squat': {
@@ -32,15 +33,21 @@ export function solidAt(part, t, sec, empty = false) {
   return part === 'take' ? smooth(0, 0.6, t) : part === 'put' ? 1 - smooth(sec - 0.75, sec - 0.1, t) : 1;
 }
 export const partsOf = (lift) => Object.keys(PLAYS[lift]);
+/** The part he is watched in from two sides, once he has held it for a breath: the move that takes him there. */
+const SIDES = { 'split-squat': { freeze: 'down' } };
 /** A breath while he holds still, seconds, and how far it goes out: he is alive, and stays where he is. */
 const BREATH = { sec: 4.4, out: 0.6 };
 
 /** @param {{lift: string, moment: Function}} way kneelIn(), slideIn() @param {string} part one of partsOf() */
 export function lessonOf(way, part) {
-  const plays = PLAYS[way.lift][part], sec = plays.reduce((t, [, , s]) => t + s, 0);
+  const plays = PLAYS[way.lift][part], sec = plays.reduce((t, [, , s]) => t + s, 0), goes = SIDES[way.lift]?.[part] ?? null, from = sec + HOLDS;
   return {
     sec,
-    at(t, { empty = false } = {}) {
+    /** Is he where the part ends, so that the next can go on from there? */
+    settled: (t) => t >= sec && (!goes || t < from || sidesAt(t - from).home),
+    /** calm: seconds, for a device that asks for less motion: nothing moves, and the held position is shown from each side in turn. */
+    at(t, { empty = false, calm = null } = {}) {
+      if (goes && (calm !== null || t >= from)) { const sides = calm !== null ? stillsAt(calm) : sidesAt(t - from); return { ...way.moment(goes, sides.k, { empty, breath: 1 }), solid: solidAt(part, sec, sec, empty), sides }; }
       let left = Math.min(Math.max(t, 0), sec), i = 0; while (i < plays.length - 1 && left > plays[i][2]) left -= plays[i++][2];
       const [id, way1, long] = plays[i], u = Math.min(left / long, 1), breath = 1 - (BREATH.out * (1 - Math.cos((Math.max(0, t - sec) / BREATH.sec) * 2 * Math.PI))) / 2;
       return { ...way.moment(id, way1 > 0 ? u : 1 - u, { empty, breath }), solid: solidAt(part, t, sec, empty) };

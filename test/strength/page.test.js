@@ -111,15 +111,21 @@ test('tapping a lift opens its technique sheet: five cards in order, then the st
   assert.equal($('pick').hidden, true);
   assert.equal(text('tech-title'), 'Split squat');
   // the plan's first lift is the easier split squat (owner, Dec 19): its cards in order, rep cards play on tap
-  const cards = $('tech-cards').children.map((c) => c.dataset.card);
+  const steps = $('tech-cards').all().filter((c) => c.dataset.card), cards = steps.map((c) => c.dataset.card);
   // the way in: one full-size card a step (split squat: pick up, then step forward), then the rep
   assert.deepEqual([cards[0], cards[cards.indexOf('start') - 1], cards.at(-1)], ['setup-1', 'setup', 'mistake']);
   assert.ok(['start', 'bottom', 'up'].every((c) => cards.includes(c)));
-  assert.equal($('tech-cards').children.find((c) => c.dataset.card === 'bottom').tagName, 'BUTTON', 'rep cards play on tap');
-  const said = $('tech-cards').children.map((c) => c.innerHTML.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).join('|');
+  // it has a loop from two sides (src/lift-loop.js): that shows the rep, so its steps are words under it, and nothing else on the page moves by itself
+  const loops = $('tech-cards').all().filter((c) => c.tagName === 'LIFT-LOOP');
+  assert.deepEqual(loops.map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'angles', true]]);
+  assert.ok(['start', 'bottom', 'up'].every((k) => { const c = steps.find((x) => x.dataset.card === k); return c.tagName === 'DIV' && !/<svg/.test(c.innerHTML); }));
+  assert.equal(steps.find((c) => c.dataset.card === 'setup').tagName, 'BUTTON', 'the way in plays on tap');
+  const said = steps.map((c) => c.innerHTML.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).join('|');
   assert.match(said, /^ 1 Set up .*\| 2 Set up .*\| 3 Set up .*\| 4 Start .*\| 5 Bottom .*Back knee just above the floor.*\| 6 Up .*Up in 1 s: .*\| 7 Set them down .*\| ✕ Don&#39;t: chest folds forward Fix: /s, 'every step numbered in order, its words beside its picture');
   assert.match(text('tech-steps'), /^Each side: Right foot back/);
+  let gone = 0; loops[0].remove = () => { gone += 1; };
   $('tech-close').click();
+  assert.equal(gone, 1, 'the loop goes with the sheet: nothing goes round under a workout');
   assert.equal($('tech').hidden, true);
   assert.equal($('pick').hidden, false);
 });

@@ -916,7 +916,7 @@ stopped the set, as it did on the public site. Every test had a line with pain o
 The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
 Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
 
-## 218. He asked for loops to teach with, and got loops to decorate with (Dec 27)
-Eric asked for the lift clips as endless loops, right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. He meant one loop
-that shows the lift from both sides. Two hours and five films later he said so.
+## 218. Loops to teach with were asked for, and loops to decorate with were built (Dec 27)
+The ask for endless loops came right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen; what was wanted was one loop
+that shows the lift from both sides. It took five films to find out.
 Rule: before building a format, say back in one line what it lets him see or do; the format alone (loop, card, page) isn't the job.
