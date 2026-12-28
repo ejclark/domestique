@@ -6,7 +6,7 @@
 :root:not([data-theme="day"]) body.ap::before { display: none; }
 :root:not([data-theme="day"]) body.ap { position: relative; isolation: isolate; }
 :root:not([data-theme="day"]) .ap-scene { display: block; position: absolute; inset: 0 0 auto; z-index: -1; overflow: hidden; aspect-ratio: 27 / 34; pointer-events: none; }
-.ap-scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ap-scene img { display: block; width: 100%; height: calc(100% - 1px); /* its last row, half a pixel, stood out as a line under the fade */ object-fit: cover; object-position: top; }
 .ap-scene::after { content: ''; position: absolute; inset: 0; background:
   linear-gradient(to top, var(--bg), transparent 34%),
   radial-gradient(125% 46% at 0 8%, color-mix(in srgb, var(--bg) 82%, transparent) 46%, transparent); }
