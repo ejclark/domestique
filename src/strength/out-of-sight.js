@@ -10,8 +10,15 @@ import { putsDown, DOWN_STEPS } from './put-down.js';
 
 const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'glute-bridge', 'db-hip-thrust', 'ez-hip-thrust', 'dead-bug', 'reverse-crunch'];
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
-/** On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. */
-export const GOES_UNDER = new Set(['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'db-hip-thrust', 'ez-hip-thrust']);
+/**
+ * On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. What says so, as those seconds
+ * begin: told to stay standing, nobody lies down by themselves (critics, Dec 27 and 28). Never "back": that word takes the last thing back.
+ */
+export const GET_DOWN = {
+  'db-bench': 'Sit, lie down, weights up.', 'incline-press': 'Sit against the pad, weights up.', 'close-press': 'Sit, lie down, weights up.', 'skull-crusher': 'Sit, lie down, bar up.',
+  'floor-press': 'Lie down, weights up.', 'ez-floor-press': 'Lie down, bar up.', 'db-hip-thrust': 'Sit down, weight on your hips.', 'ez-hip-thrust': 'Sit down, bar on your hips.',
+};
+export const GOES_UNDER = new Set(Object.keys(GET_DOWN));
 export const UP_LINE = 'Stay standing.';
 export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 

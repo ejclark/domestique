@@ -6,19 +6,15 @@
  *   partFilm(ex, n, o) -> a film like any other (film.js), and parts: true, part(t): which line of the list is up, -1 none. n: 0..2 a step, 3 the mistake
  *     o.now, o.t: the film that is on and how far it is, so nothing jumps; o.room: seconds of rest left, or none: no clock
  *
- * How it is shown, the first that can: the 3D lifter's slow rounds (rounds-film.js), his lesson for that one step (lesson3d.js), the flat figure's own film. The
- * mistake is the lift's own Don't card where the 3D lifter has none to show.
+ * How it is shown, the first that can: the 3D lifter's slow rounds (rounds-film.js), his lesson for that one step (lesson3d.js), the lift's own film. The
+ * mistake is his picture from the how-to page where he has none to act out, and the words alone where there is no picture.
  */
 import { roundsNow, lessonOf } from './in3d.js';
 import { filmRounds, jumped } from './rounds-film.js';
 import { filmOf } from './film.js';
-import { lessonFilm, wrongAt, crossed } from './lesson/film.js';
-import { LESSONS } from './lesson/lines.js';
-import { partIn, stepsOf, taughtIn, threeOf } from './teach.js';
-import { teachingFor } from './teaching/index.js';
+import { taughtIn, threeOf } from './teach.js';
 import { moveFor } from './technique.js';
-import { cardSvg, jointsOf, repBox, repPhase, title, toCard } from './card.js';
-import { partPoint } from './figure.js';
+import { repPhase, title } from './card.js';
 import { repSec } from './count.js';
 
 /** The place of the mistake on the list, after the steps. */
@@ -68,30 +64,18 @@ function fromHere(film, k0, n, ex) {
     part: (t) => (t >= sec + lead ? -1 : t < lead ? n : list(s(t))),
     step: () => -1,
     without: (t) => fromHere(film.without(Math.max(0, s(t))), k0, n, ex),
-    svg: (t) => (t < lead ? cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }) : film.svg(s(t))),
     ...(film.solid && { solid: (t) => (t < lead ? { k: at(t), back: true } : film.solid(s(t))) }),
-    ...(film.flat && { flat: true }),
+    ...(film.card && { asks: film.asks, card: (t) => (t < lead ? null : film.card(s(t))) }),
   };
 }
 
-/** The card's own amber mark on the body becomes the cross that every mistake has. */
-const WARN = /<circle cx="([\d.-]+)" cy="([\d.-]+)"[^>]*--warn[^>]*\/>/g;
-const crossedCard = (move, svg) => {
-  const marks = [...svg.matchAll(WARN)].map(([, x, y]) => [Number(x), Number(y)]);
-  return (marks.length ? marks : [toCard(move, partPoint(jointsOf(move, 'mistake'), move.mistake.parts[0] ?? 'knee'))]).reduce((all, at) => crossed(all, at, 1), svg.replace(WARN, ''));
-};
-
-/** The lift's own Don't card, where the figure can't be bent into it (it is seen from the front): right, the mistake, right. */
-function cardFilm(ex) {
-  const move = moveFor(ex), [good, bad, sec] = [1.4, 4.4, 5.6], box = repBox(move);
-  return { sec, at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), svg: (t) => (t > good && t < bad ? (v) => crossedCard(move, v) : (v) => v)(cardSvg(move, t > good && t < bad ? 'mistake' : t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0, { mode: 'demo', clean: true, box })) };
-}
-
-function wrongFilm(ex, avoid) {
-  const move = moveFor(ex), own = LESSONS[ex], right = own?.right ?? teachingFor(ex)?.cues.find((c) => c.role === 'avoid')?.say ?? stepsOf(ex)[0];
-  if (wrongAt(move) === null) return { ...cardFilm(ex), flat: true };
-  const film = lessonFilm({ ex, wrong: avoid, right, why: '', risk: own?.risk ?? null, look: own?.look ?? own?.risk ?? move.mistake.parts[0] ?? partIn(avoid) ?? 'hips' });
-  return { ...film, flat: true };
+/**
+ * The mistake where the 3D lifter has none to show: his picture of it from the how-to page for as long as it takes to look, and then on with the reps. A lift that has
+ * no such picture either has the words alone, and he stands at the start meanwhile. asks: what a screen where nothing moves shows for it.
+ */
+function wrongFilm(ex) {
+  const move = moveFor(ex), [until, sec] = [4.8, 5.6];
+  return { sec, asks: 'mistake', at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), card: (t) => (t < until ? 'mistake' : null), solid: (t) => (t >= sec ? { sec: t - sec } : { k: 0, back: false }) };
 }
 
 export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} } = {}) {
@@ -100,8 +84,8 @@ export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }
   if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });
   const { steps, avoid } = partsOf(ex, ask), k0 = now ? now.at(t) : 0;
   const l = lesson(ex, {}), one = l && (n === AVOID_AT ? l.wrongStep : l.steps.indexOf(steps[n]));
-  if (l && one >= 0) { const tour = n === AVOID_AT ? soon(lesson(ex, { stop: one })) : lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; }, svg: (s) => cardSvg(move, tour.at(s).k, { mode: 'demo', clean: true, box: repBox(move) }) }, k0, n, ex); }
-  if (n === AVOID_AT) return fromHere(wrongFilm(ex, avoid), k0, n, ex);
+  if (l && one >= 0) { const tour = n === AVOID_AT ? soon(lesson(ex, { stop: one })) : lesson(ex, { stop: one }), move = moveFor(ex); return fromHere({ ...tour, part: () => n, at: (s) => (s >= tour.sec ? repPhase(move.tempo, s - tour.sec, move.starts) : tour.at(s).k), solid: (s) => { if (s >= tour.sec) return { sec: s - tour.sec }; const m = tour.at(s); return { k: m.k, back: m.back, look: m }; } }, k0, n, ex); }
+  if (n === AVOID_AT) return fromHere(wrongFilm(ex), k0, n, ex);
   const taught = taughtIn(ex), k = taught.findIndex((s) => s.say === steps[n]), place = (film) => { const f = film; return { ...f, part: (s) => { const i = f.step(s); return i < 0 ? -1 : steps.indexOf(taught[i].say); } }; };
   const film = filmOf(ex, { teach: 'all', begin: k, stand: 0.3 });
   if (film.sec > 0.31 && film.shows(k)) return fromHere(place(film), k0, n, ex);

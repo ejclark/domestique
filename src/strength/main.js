@@ -25,7 +25,7 @@ import { HURT_TELL } from './buddy-safety.js';
 import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
-import { prepare as prepare3d, has as in3d } from './in3d.js';
+import { dress, prepare as prepare3d, has as in3d } from './in3d.js';
 import { Lessons } from './lesson/live.js';
 import { speechMs } from '../director.js';
 import { film3d } from './lesson3d.js';
@@ -85,7 +85,6 @@ import { nextWorkout, plainName } from './finish/view.js';
 import { framed, standsTall } from './frame.js';
 import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, backLine, wasHere, isHere } from './open-lift.js';
-import { ringOn, noRing } from './cue-tag.js';
 import { backTo, tried } from './step-back.js';
 import { wirePosition } from './position-ui.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
@@ -136,6 +135,7 @@ const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen, 
 } });
 
 const usual = setupUsual({ store, canOpen, onChange: () => drawPick() });
+dress(store.data.top);
 const settings = wireSettings({ store, onChange: () => drawPick() });
 wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen, onChange: () => { settings.opened(); drawPick(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen, onChange: () => drawPick() });
@@ -1086,20 +1086,8 @@ const goOff = () => { $('go').hidden = true; };
 
 /** Silence means the set went to plan (ADR 0077): in a rest the question is up only for a weight that is still a guess, or when they open it. */
 const askUp = (v, b) => v.phase !== 'rest' || (!b?.waiting && canFix(v) && (run.open === run.session.i || (!v.asking.byCount && checksGuess(v.step))));
-/** Every lift of a rest stands on one floor, however high its picture is. */
-const FLOOR = '<svg preserveAspectRatio="xMidYMax" ';
 /** Is there a set just done to put right: more reps, fewer, harder than it should have been? */
 const canFix = (v) => v.phase === 'rest' && Boolean(v.asking) && v.asking.ex === v.step.ex;
-
-/** A frame of a rest: the lifter on the floor, and a ring on what the guideline under it is about. */
-function restFrame(steps) {
-  const { film, t, held } = run.film;
-  const [svg, k] = [film.svg(t).replace('<svg ', FLOOR), film.step(t)];
-  if (k < 0 || !steps[k] || film.steps) return svg; // the camera's own lesson has its lines on him, not here
-  if (held) return noRing(svg);
-  if (run.film.cue?.k !== k) run.film.cue = { k, since: t };
-  return ringOn(svg, steps[k], film.joints(t), t - run.film.cue.since);
-}
 
 /** Which of the steps beside him is lit: the camera's lesson has its own, the flat film the lift's. */
 const litNow = (ex) => { const k = run.film.film.step(run.film.t); return run.film.film.steps ? k : stepLit(ex, k); };
@@ -1330,10 +1318,10 @@ function draw() {
     if (id && run.down && v.phase === 'rest' && Date.now() - run.down.at < downMs(run.down.ex)) { // the way down, once, and then the rest
       const { ex, at } = run.down;
       const was = v.step;
-      showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, svg: putDown(ex, sec).svg, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
+      showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
     } else if (id && film) {
       const was = v.step; // the lift this rest walks away from
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), get svg() { return v.phase === 'rest' ? restFrame(one ? [] : steps) : f.svg(t); }, solid: f.flat ? null : f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), card: f.card?.(t) ?? null, asks: f.asks, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
@@ -1724,8 +1712,7 @@ function sumOff() {
 
 /** The lifter once a set is over: where the lift's last rep ends, or where the weights of a press come to. */
 function stillAt(ex) {
-  const down = putsDown(ex) ? putDown(ex, END_SEC) : null;
-  return down ? { t: 0, svg: down.svg, solid: { k: downPress(END_SEC), back: false } } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
+  return putsDown(ex) ? { t: 0, solid: { k: downPress(END_SEC), back: false } } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
 }
 /** Longer than any way of putting the weights down takes, seconds. */
 const END_SEC = 60;

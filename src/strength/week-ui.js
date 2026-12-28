@@ -3,7 +3,7 @@
  * with, a day off kept narrow, a missed one struck through beside the day it moved to. A tap puts that workout behind Start;
  * it starts nothing. Words: week-view.js. Also the way a screen of this kind opens and closes, which Plan settings shares.
  */
-import { cardSvg, repBox } from './card.js';
+import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { go, here, leave, onPlace } from './places.js';
 import { mark } from '../marks.js';
@@ -59,11 +59,10 @@ export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-p
   return { open, close };
 }
 
-/** A lift as a small still, halfway through its rep, where each looks most like itself: no words or arrows (too small to read), standing on the floor of its box. */
+/** A lift as a small still, the same picture as in the day's list. */
 export function stillOf(ex, className) {
   const move = moveFor(ex);
-  const svg = move ? cardSvg(move, 0.5, { mode: 'demo', clean: true, box: repBox(move) }).replace(/<text.*?<\/text>/gs, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMax" ') : '';
-  return el('span', { className, innerHTML: svg });
+  return el('span', { className, innerHTML: move ? stillPic(move) : '' });
 }
 const words = (className, textContent) => (textContent ? el('span', { className, textContent }) : null);
 

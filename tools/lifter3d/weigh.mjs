@@ -13,7 +13,7 @@ import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const NEEDS = ['stage.js', 'body.js', 'swing.js', 'spots.js', 'marks.js', 'hold.js', 'body/body.bin', 'body/body.json', 'lifts/index.js', 'lifts/move.js', 'lifts/gear.js', 'lifts/goblet-squat.js'];
+const NEEDS = ['stage.js', 'body.js', 'swing.js', 'spots.js', 'marks.js', 'hold.js', 'body/body.bin', 'body/body.json', 'body/tank.bin', 'lifts/index.js', 'lifts/move.js', 'lifts/gear.js', 'lifts/goblet-squat.js'];
 /** What showing one lift downloads, in KB as sent: { all, three, body, ours, files, heaviest }. */
 export function weigh(needs = NEEDS) {
   const seen = new Map(), follow = (file) => { if (seen.has(file) || !existsSync(file)) return; const raw = readFileSync(file); seen.set(file, gzipSync(raw, { level: 9 }).length / 1024); if (file.endsWith('.js')) for (const m of raw.toString().matchAll(/(?:from|import)\s*['"](\.[^'"]+)['"]/g)) follow(resolve(dirname(file), m[1])); };

@@ -33,11 +33,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold only that; phone bugs by phone; clips: count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 223]
+- A new check fails first; edges hold only that; phone bugs by phone; clips: count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219]
+- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: fresh reader, plain question; text draws what the page does [88, 107, 144, 151, 211, 214]
+- Judge views by picture: fresh reader, plain ask; text draws what a page does [88, 107, 144, 151, 211, 214, 224, 225]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -938,7 +938,20 @@ Rule: where a miss costs more than a question, list what is harmless, not what i
 The front door got a film-quality night while its tiles kept a flat dial, a line drawing and a checked cloth. Every check passed, since each asked about the picture or the tiles, never both.
 Rule: when one part of a screen gets much better, look at the whole screen and list what now looks left behind, before release; say it with the release if it waits.
 
-## 223. A promised second go never came, because two rules met (Dec 27, the season replayed)
+## 223. The list was the new lifter and one tap further was the old one (Dec 27)
+Every list, set and rest had moved to the 3D lifter, and the how-to page behind each lift still had the flat drawings: a note in the code said why, and nobody told the one who opens it.
+He met two different men a tap apart. No check could see it, since each page was right by itself.
+Rule: when a look replaces another, walk one tap past every screen that changed, list where the old one can still appear, and add a check that fails there. A part kept old on purpose goes on that list, said out loud.
+
+## 224. All 48 lifts passed, and overhead the tank was a boat neck (Dec 28, the lifter's tank)
+A test moved him through every lift and found no skin through the cloth, and clay pictures of the standing pose looked right. The first drawn sheet showed what neither asked: with the arms overhead the armholes rode up like sleeves, and the edge ran in steps, because points just past it were saved as "far outside".
+Rule: a test for one fault says nothing about how it looks. Draw what is worn at the far end of every lift, and look at an overhead one at full size, before calling the cut done.
+
+## 225. The push-up lost his head, and every check was green (Dec 28, the how-to pages)
+Filming the bare set measured the crop again out of the bare pictures, twelve of which were framed as before a later fix, so the tank's page cut him off at the neck. The pictures' names hold what he does, not how the camera is framed, and "nothing is cut off" looked at the page, not into the picture.
+Rule: a number two sets share is measured in one named set, and after new pictures the pages of the odd ones (lying, reaching up) are looked at again, not the ones that were fine.
+
+## 226. A promised second go never came, because two rules met (Dec 27, the season replayed)
 A new weight that fell a rep or two short was to get a second go. Another rule lowers the weight by itself after a short set, so the next workout only saw the lighter one and took the raise back: over half of the raises lost. Each rule had a passing test; no test had both.
 Rule: when a rule reads what a set or a day ended on, test it with every other rule that can change that ending.
 And a limit in a check needs its source: "about 35 minutes" was our own comment, and it called fine workouts a fault for three days.

@@ -3,6 +3,7 @@
  * address. Every step is a button and a word: Next, Again, a step by its name; "next", "again", "back", "stop". The microphone is on only while this is open,
  * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D the words do it alone, beside the lift's own picture.
  */
+import { wears } from './wears.js';
 import { after, asksFor, begin, flows, LESSONS, mirrored, nextWords, partOf, roundOf, roundWords, stepsOf, teaches } from './position.js';
 import { asked, noCard } from './in3d.js';
 import { moveFor } from './technique.js';
@@ -46,7 +47,7 @@ function act(what) {
   if (!at) return;
   const to = after(at, what);
   if (!to) return close();
-  if (shown && !flows(at, to, t >= shown.lessons[stepsOf(at)[at.step].part].sec)) melt();
+  if (shown && !flows(at, to, shown.lessons[stepsOf(at)[at.step].part].settled(t))) melt();
   at = to; t = 0;
   draw();
 }
@@ -106,7 +107,7 @@ async function load(lift) {
     const [{ makeWay }, { lessonOf, partsOf }] = await Promise.all([import('../lifter3d/way-in/scene.js'), import('../lifter3d/way-in/lesson.js')]);
     if (at?.lift !== lift) return;
     const canvas = document.createElement('canvas'), words = document.createElement('canvas'), over = document.createElement('canvas'), box = host().getBoundingClientRect(), { width, height } = box, size = [Math.round(width), Math.round(height)];
-    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: roomIn(box), marks: words, font: getComputedStyle(document.body).fontFamily });
+    const scene = await makeWay(canvas, lift, { width: size[0], height: size[1], room: roomIn(box), outfit: wears(), marks: words, font: getComputedStyle(document.body).fontFamily });
     if (at?.lift !== lift) return scene.stop();
     canvas.addEventListener('webglcontextlost', () => at && plain('the graphics card let go'));
     shown = { lift, scene, size, over, lessons: Object.fromEntries(partsOf(lift).map((p) => [p, lessonOf(scene.way, p)])) };
@@ -126,11 +127,13 @@ function frame(now) {
   const { scene, lessons, over } = shown, box = host().getBoundingClientRect(), { width, height } = box, size = [Math.round(width), Math.round(height)], { part } = stepsOf(at)[at.step], l = lessons[part], still = standsStill();
   if (size[0] < 2 || size[1] < 2) return;
   if (size[0] !== shown.size[0] || size[1] !== shown.size[1]) { shown.size = size; scene.size(...size, roomIn(box)); }
-  t = still ? l.sec : t + by;
+  t += by; // with less motion he is where each part ends from its first moment
   if (melting > 0) { melting = Math.max(0, melting - by); const u = melting / MELT; over.style.opacity = String(u * u * (3 - 2 * u)); }
   const empty = !roundOf(at).bells;
-  scene.put(l.at(t, { empty }), { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part), line: part !== 'out' });
-  host().dataset.at = `${at.round}.${part}.${t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
+  const m = l.at(still ? l.sec : t, { empty, calm: still ? t : null }), view = m.sides?.view ?? null;
+  host().dataset.seen = String(Boolean(view)); if (view) host().dataset.view = view === 'front' ? 'From the front' : 'From the side';
+  scene.put(m, { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: still ? 1000 : by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part), line: part !== 'out' });
+  host().dataset.at = `${at.round}.${part}.${still || t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
 }
 
 /* ---------- open and closed ---------- */

@@ -1,26 +1,28 @@
 /**
- * A lift going round for ever: one contained part, the same wherever a lift is shown.
- * He does the rep at a set's own pace and it ends exactly where it began, so nobody can say where the round starts.
+ * A lift going round for ever: one contained part, the same wherever a lift is shown. He does the rep at a set's own pace and it ends exactly where it began, so nobody
+ * can say where the round starts.
  *
- *   <lift-loop lift="row"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side; plain: no chalk; lead: the one that matters on this page (today's first lift)
- *   hasLoop('row')                          is there one? Without one the page shows its still picture (strength/stills.js)
+ *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side; plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
  *   - Always a square, as wide as its place. The page gives it room, never another crop.
  *   - A still picture first: the far end of the rep, chalk and all. It is the round's own first picture, so it starts and stops without a jump.
  *   - One at a time on a page: the one touched, else the lead, else the only one there. The others stand still in their best pose.
  *   - It plays while it is in view. Sent to rest, it finishes its round first. A tap on the one that plays rests it, a tap on another plays that one.
- *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more (settled Dec 27).
+ *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more.
  *   - A device that asks for less motion gets the still; a tap still plays it.
  *   - The words of the chalk stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';
+import { wears } from './strength/wears.js';
 
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(LOOPS[loopKey({ lift, ...o })]);
-const file = (key, end) => new URL(`./lifter3d/loops/${key}.${end}`, import.meta.url).href;
+/** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
+export const file = (key, end) => new URL(`./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
 
 /**
  * Which one plays. @param {{seen: boolean, lead: boolean, touched: number, rested: boolean}[]} all in the page's own order; touched: when he last asked for it, 0 never
@@ -73,7 +75,8 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     if (this.dataset.state === 'plays') { if (this.film) this.film.loop = true; return; }
     this.dataset.state = 'plays'; await this.load(); const v = this.film; if (!v) { this.dataset.state = 'still'; return; } if (this.dataset.state !== 'plays') return;
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
-    const tick = () => { if (v !== this.film || v.paused) return; this.say(v.currentTime); requestAnimationFrame(tick); }; tick();
+    // the words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side
+    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)), tick = (_, shown) => { if (v !== this.film || v.paused || mine !== this.ticks) return; this.say(shown?.mediaTime ?? v.currentTime); next(tick); }; tick();
   }
   rest() {
     if (this.dataset.state !== 'plays') return; const v = this.film;

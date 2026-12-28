@@ -14,7 +14,7 @@ const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(
 const must = (what, ok, saw) => { said[what] = saw ?? ok; if (!ok) wrong.push(what); };
 const until = async (tab, js, sec = 20) => { for (const end = Date.now() + sec * 1000; Date.now() < end; await rest(60)) if (await tab.run(js)) return true; return false; };
 const shot = async (tab, name) => writeFileSync(join(out, `${name}.png`), Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
-const EIGHT = 'row,split-squat,split-squat:front,row:plain,split-squat:plain,row,split-squat:front,split-squat';
+const EIGHT = 'row:angles,split-squat:angles,row:angles,split-squat:angles,row:angles,split-squat:angles,row:angles,split-squat:angles';
 const mouse = (tab, x, y, type = 'mouseMoved', more = {}) => tab.send('Input.dispatchMouseEvent', { type, x, y, ...more });
 
 async function rules() {
@@ -23,12 +23,12 @@ async function rules() {
   await shot(tab, 'eight'); await mouse(tab, 800, 480); const box = await tab.run(`(() => { const r = loops[5].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await mouse(tab, ...box);
   must('the one under the mouse takes over', await until(tab, `loops[5].dataset.state === 'plays' && loops[5].film && !loops[5].film.paused`)); must('the first finishes its round', (await tab.run('loops[0].dataset.state')) !== 'plays', await tab.run('states()'));
   must('and then stands at its first picture', await until(tab, `loops[0].dataset.state === 'still' && loops[0].film.paused && loops[0].film.currentTime === 0`, 8)); await tab.close();
-  const quiet = await open(`${site.url}tools/lifter3d/loop-page.html?lifts=row`, 480, 520, { first: (send) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }) });
+  const quiet = await open(`${site.url}tools/lifter3d/loop-page.html?lifts=row:angles`, 480, 520, { first: (send) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }) });
   await rest(1500); must('less motion: still, and no film fetched', (await quiet.run('states()')) === 'still' && !(await quiet.run('Boolean(loops[0].film)'))); await shot(quiet, 'less-motion');
   await quiet.run('loops[0].click()'); must('less motion: a tap plays it', await until(quiet, `loops[0].film && !loops[0].film.paused`)); await quiet.close();
 }
 async function join_() {
-  const tab = await open(`${site.url}tools/lifter3d/loop-page.html?lifts=row`, 640, 660); await until(tab, `loops[0].film && !loops[0].film.paused`);
+  const tab = await open(`${site.url}tools/lifter3d/loop-page.html?lifts=row:angles`, 640, 660); await until(tab, `loops[0].film && !loops[0].film.paused`);
   const seen = await tab.run('watch(loops[0], 13)'), gaps = seen.slice(1).map(([at, t], i) => ({ ms: +(at - seen[i][0]).toFixed(1), over: t < seen[i][1] })), sorted = gaps.filter((g) => !g.over).map((g) => g.ms).sort((a, b) => a - b);
   must('longest wait where the round closes, ms', gaps.filter((g) => g.over).length >= 2 && Math.max(...gaps.filter((g) => g.over).map((g) => g.ms)) < 150, gaps.filter((g) => g.over).map((g) => g.ms)); said['between two pictures elsewhere, ms: middle, longest'] = [sorted[sorted.length >> 1], sorted.at(-1)]; await tab.close();
 }
@@ -43,7 +43,7 @@ async function many(n) {
 }
 try {
   await rules(); await join_(); const moving = `window.loops?.[0]?.film && !loops[0].film.paused && loops[0].film.currentTime > 0`;
-  await weigh('film, slow phone', 'tools/lifter3d/loop-page.html?lifts=row', moving); await weigh('still picture, slow phone', 'tools/lifter3d/loop-page.html?lifts=row', `window.loops?.[0]?.still?.complete`);
+  await weigh('film, slow phone', 'tools/lifter3d/loop-page.html?lifts=row:angles', moving); await weigh('still picture, slow phone', 'tools/lifter3d/loop-page.html?lifts=row:angles', `window.loops?.[0]?.still?.complete`);
   await weigh('live 3D, slow phone', 'tools/lifter3d/around.html?lift=row&lb=20&draws&play&quality=phone', 'window.ready'); for (const n of [1, 4, 8]) await many(n);
 } finally { site.close(); }
 said.wrong = wrong; writeFileSync(join(out, 'loops.json'), JSON.stringify(said, null, 1)); console.log(JSON.stringify(said, null, 1)); process.exit(wrong.length ? 1 : 0);
