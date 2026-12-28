@@ -1,0 +1,84 @@
+/**
+ * A lift going round for ever: one contained part, the same wherever a lift is shown (Eric, Dec 27: "animated into infinite loops, a component type ... a nice
+ * contained organism"). He does the rep at a set's own pace and it ends exactly where it began, so nobody can say where the round starts.
+ *
+ *   <lift-loop lift="row"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side; plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   hasLoop('row')                          is there one? Without one the page shows its still picture (strength/stills.js)
+ *
+ * The rules, the same everywhere:
+ *   - Always a square, as wide as its place. The page gives it room, never another crop.
+ *   - A still picture first: the far end of the rep, chalk and all. It is the round's own first picture, so it starts and stops without a jump.
+ *   - One at a time on a page: the one touched, else the lead, else the only one there. The others stand still in their best pose.
+ *   - It plays while it is in view. Sent to rest, it finishes its round first. A tap on the one that plays rests it, a tap on another plays that one.
+ *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more (Eric, Dec 27).
+ *   - A device that asks for less motion gets the still; a tap still plays it.
+ *   - The words of the chalk stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
+ * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
+ */
+import { LOOPS } from './lifter3d/loops/index.js';
+
+export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
+  [lift, view, plain && 'plain'].filter(Boolean).join('-');
+export const hasLoop = (lift, o = {}) => Boolean(LOOPS[loopKey({ lift, ...o })]);
+const file = (key, end) => new URL(`./lifter3d/loops/${key}.${end}`, import.meta.url).href;
+
+/**
+ * Which one plays. @param {{seen: boolean, lead: boolean, touched: number, rested: boolean}[]} all in the page's own order; touched: when he last asked for it, 0 never
+ * @param {boolean} calm the device asks for less motion @returns {number} its place in the list, or -1
+ */
+export function whoPlays(all, calm = false) {
+  const there = all.map((x, i) => ({ ...x, i })).filter((x) => x.seen && !x.rested), asked = there.filter((x) => x.touched).sort((a, b) => b.touched - a.touched)[0];
+  if (asked) return asked.i; if (calm) return -1;
+  return (there.find((x) => x.lead) ?? (all.length === 1 ? there[0] : null))?.i ?? -1;
+}
+/** How much of a word shows at t seconds into the round, 0..1. Its time may run over the end into the next round. */
+export function wordAt({ from, to }, t, sec, ease = 0.25) {
+  const long = (((to - from) % sec) + sec) % sec, into = (((t - from) % sec) + sec) % sec;
+  return into > long ? 0 : Math.min(1, into / ease, (long - into) / ease);
+}
+
+const page = { all: new Set(), eye: null };
+const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+const inOrder = () => [...page.all].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+function settle() { const all = inOrder(), who = whoPlays(all.map((x) => x.asks), calm()); all.forEach((x, i) => (i === who ? x.go() : x.rest())); }
+const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const e of list) e.target.asks.seen = e.isIntersecting; settle(); }, { threshold: 0.5 }));
+
+class LiftLoop extends (globalThis.HTMLElement ?? Object) {
+  asks = { seen: false, lead: false, touched: 0, rested: false };
+  connectedCallback() {
+    const key = loopKey({ lift: this.getAttribute('lift'), view: this.getAttribute('view'), plain: this.hasAttribute('plain') }); this.is_ = LOOPS[key]; this.key = key; if (!this.is_) return;
+    this.asks.lead = this.hasAttribute('lead');
+    this.still = Object.assign(new Image(1080, 1080), { src: file(key, 'webp'), alt: this.is_.says, decoding: 'async' });
+    this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; }); this.called = (this.is_.views ?? []).map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text, className: 'view' }); n.setAttribute('aria-hidden', 'true'); return n; });
+    this.replaceChildren(this.still, ...this.words, ...this.called); this.say(0); this.dataset.state = 'still';
+    if (!this.wired) {
+      this.wired = true; const touch = (on) => { Object.assign(this.asks, { touched: on ? performance.now() : 0, rested: false }); settle(); };
+      this.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && touch(true)); this.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && touch(false));
+      this.addEventListener('click', () => { if (this.dataset.state !== 'plays') return touch(true); Object.assign(this.asks, { touched: 0, rested: true }); settle(); });
+    }
+    page.all.add(this); eye().observe(this);
+  }
+  disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
+  say(t) { [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
+  /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
+  load() {
+    return (this.coming ??= fetch(file(this.key, 'mp4')).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => {
+      if (!this.isConnected) return; this.blob = URL.createObjectURL(b);
+      const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop: true, src: this.blob, disablePictureInPicture: true }); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+      v.addEventListener('ended', () => { v.currentTime = 0; v.loop = true; this.say(0); this.dataset.state = 'still'; });
+      this.film = v; this.still.after(v);
+    }).catch(() => { this.coming = null; })); // no film: the still picture stays
+  }
+  async go() {
+    if (this.dataset.state === 'plays') { if (this.film) this.film.loop = true; return; }
+    this.dataset.state = 'plays'; await this.load(); const v = this.film; if (!v) { this.dataset.state = 'still'; return; } if (this.dataset.state !== 'plays') return;
+    v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
+    const tick = () => { if (v !== this.film || v.paused) return; this.say(v.currentTime); requestAnimationFrame(tick); }; tick();
+  }
+  rest() {
+    if (this.dataset.state !== 'plays') return; const v = this.film;
+    if (v && this.asks.seen && !v.paused) { v.loop = false; this.dataset.state = 'ends'; return; } // it finishes its round: 'ended' puts it back
+    v?.pause(); if (v) v.currentTime = 0; this.say(0); this.dataset.state = 'still';
+  }
+}
+if (globalThis.customElements && !customElements.get('lift-loop')) customElements.define('lift-loop', LiftLoop);

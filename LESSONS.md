@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found, still; know a line's job; live instruction first, one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210]
+- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -919,3 +919,8 @@ Rule: a count that people feed says how old its newest row is, and warns when th
 ## 218. The list of sentences lost each time somebody new talked (Dec 27, four readers)
 Three times the words for pain were widened with what the last reader had said, and the next reader's 50 or 110 lines lost a quarter to a half again. The rule now is that one word is enough, and only what is known to be harmless is let go.
 Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither.
+
+## 219. Asked for loops to teach with, we made loops to decorate with (Dec 27)
+Loops were asked for right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. What was meant was one loop that shows the lift
+from both sides. Two hours and five films later we knew.
+Rule: before building a format, say back in one line what it lets the rider see or do; the format alone (loop, card, page) isn't the job.
