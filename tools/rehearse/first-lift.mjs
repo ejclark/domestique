@@ -8,6 +8,7 @@
  *   ... --any 12 --from 1   made up on the spot, the same for the same seed: other bodies, other habits (--as seed7 plays one again)
  *   ... --days 4         the week he has set up
  *   ... --monday open    the first Monday of that week, as the page itself opens on it, after a workout put down on the weekend: left open, or done (`--monday done`)
+ *                        with --days 3: the same Monday for somebody who never picked four
  *   ... --settle 900   each picture once its fades are over (milliseconds), to show someone
  *   ... --words   no pictures: a third of the time, for the arithmetic alone
  *
@@ -57,7 +58,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
   const kept = mkdtempSync(join(tmpdir(), 'first-lift-'));
   let offline = false;
   const seven = new Date(2030, 0, 7, 7).getTime(); // a Monday far off
-  const [saved] = monday ? Object.values(weekendSaved(seven, monday === 'done')).map((s) => ({ ...s, buddy: true })) : [{ days }];
+  const [saved] = monday ? Object.values(weekendSaved(seven, monday === 'done')).map((s) => ({ ...s, buddy: true, ...(days === 3 && { days, planAt: s.startAt }) })) : [{ days }];
   const ask = async ({ said }) => (offline ? { error: 'offline', parts: { allMs: 900 } } : { text: JSON.stringify({ say: '(The coach answers here in its own words.)', sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 2500 }, said });
   let local, port;
   for (let left = 8; ; left -= 1) {
@@ -177,7 +178,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await Promise.all(Array.from({ length: Math.min(jobs, names.length) }, async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
       try { results.push(await rehearse({ name, out: join(out, name), root: resolve(opt('--root', ROOT)), day: opt('--day', 'easy'), size: opt('--size', '1920x1080'), echo: a.includes('--echo'), looks: a.includes('--looks'), settle: Number(opt('--settle', '60')), days: Number(opt('--days', '4')), monday: opt('--monday', null), pictures: !a.includes('--words') })); }
-      catch (e) { results.push({ name, failed: e.message, faults: [] }); }
+      catch (e) { console.error(e.stack); results.push({ name, failed: e.message, faults: [] }); }
     }
   }));
   results.sort((x, y) => names.indexOf(x.name) - names.indexOf(y.name));

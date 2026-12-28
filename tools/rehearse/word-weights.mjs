@@ -51,7 +51,8 @@ export function fit(to, not, most = MOST) {
 
 /** What a line can be about, and which of their other lines it must not be taken for. */
 const ABOUT = { next: ['talk', 'done', 'ready'], talk: [], done: ['talk'], ready: ['talk'], hurt: ['talk', 'done', 'ready'], stuck: ['talk', 'done', 'ready'], stop: ['talk', 'done', 'ready'] };
-export const learn = (from, kind) => fit(from.flatMap((s) => s.to[kind]), from.flatMap((s) => [...s.not, ...ABOUT[kind].flatMap((k) => s.to[k].filter((l) => !s.to[kind].includes(l)))]), kind === 'next' ? 300 : MOST);
+const teaches = (all, kind) => all.filter((s) => !s.only || s.only.includes(kind)); // only: lines said in a set, their own small talk too, which says nothing about "done" or "ready"
+export const learn = (all, kind, from = teaches(all, kind)) => fit(from.flatMap((s) => s.to[kind]), from.flatMap((s) => [...s.not, ...ABOUT[kind].flatMap((k) => s.to[k].filter((l) => !s.to[kind].includes(l)))]), kind === 'next' ? 300 : MOST);
 const run = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const { sources } = run ? JSON.parse(readFileSync(FILE, 'utf8')) : {};
 if (run && process.argv.includes('--check')) {
