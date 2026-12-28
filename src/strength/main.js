@@ -318,7 +318,7 @@ function drawDay(workout) {
   $('day-lifts').replaceChildren(...rows.map((l) => {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
-    const lb = el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of), aim = aimOf(l.id);
+    const lb = el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of), aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
     const ways = aim && weightWays({ name: l.name, weight: Number(l.weight.n), aim }, lb);
     if (aim?.open) return el('li', { className: 'st-day-aim' }, aim.ask ? say('ask', aim.ask) : el('span', {}, el('b', { textContent: l.name })), ways); // the row is the weight's until it is set
     return el('li', {}, el('span', {}, name, ways ?? lb), el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
