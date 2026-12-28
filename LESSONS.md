@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: fresh reader, plain ask; text draws what the page does [88, 107, 144, 151, 211, 214, 223]
+- Judge a view by its picture: fresh reader, plain ask; text draws what the page does [88, 107, 144, 151, 211, 214, 223, 224]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -942,3 +942,7 @@ Rule: when a look replaces another, walk one tap past every screen that changed,
 ## 223. All 48 lifts passed, and overhead the tank was a boat neck (Dec 28, the lifter's tank)
 A test moved him through every lift and found no skin through the cloth, and clay pictures of the standing pose looked right. The first drawn sheet showed what neither asked: with the arms overhead the armholes rode up like sleeves, and the edge ran in steps, because points just past it were saved as "far outside".
 Rule: a test for one fault says nothing about how it looks. Draw what is worn at the far end of every lift, and look at an overhead one at full size, before calling the cut done.
+
+## 224. The push-up lost his head, and every check was green (Dec 28, the how-to pages)
+Filming the bare set measured the crop again out of the bare pictures, twelve of which were framed as before a later fix, so the tank's page cut him off at the neck. The pictures' names hold what he does, not how the camera is framed, and "nothing is cut off" looked at the page, not into the picture.
+Rule: a number two sets share is measured in one named set, and after new pictures the pages of the odd ones (lying, reaching up) are looked at again, not the ones that were fine.

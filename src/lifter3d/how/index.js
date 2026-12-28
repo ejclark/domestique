@@ -73,9 +73,9 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.516,
+   0.5,
    0.533,
-   0.379,
+   0.348,
    0.906
   ],
   "shows": {
@@ -115,9 +115,9 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.456,
+   0.494,
    0.533,
-   0.585,
+   0.573,
    0.906
   ],
   "shows": {
@@ -222,9 +222,9 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.472,
+   0.513,
    0.527,
-   0.441,
+   0.435,
    0.894
   ],
   "shows": {
@@ -287,9 +287,9 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.484,
+   0.491,
    0.546,
-   0.504,
+   0.516,
    0.906
   ],
   "shows": {
@@ -371,9 +371,9 @@ export const HOW = {
   "film": true,
   "box": [
    0.462,
-   0.599,
+   0.584,
    0.924,
-   0.801
+   0.833
   ],
   "shows": {
    "bare": "17acf9c5fef0",
@@ -516,9 +516,9 @@ export const HOW = {
   "film": true,
   "box": [
    0.528,
-   0.693,
+   0.543,
    0.941,
-   0.614
+   0.688
   ],
   "shows": {
    "bare": "a5ab821920f3",
@@ -579,7 +579,7 @@ export const HOW = {
   "box": [
    0.5,
    0.49,
-   0.535,
+   0.51,
    0.98
   ],
   "shows": {
@@ -618,9 +618,9 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.475,
+   0.509,
    0.49,
-   0.785,
+   0.791,
    0.98
   ],
   "shows": {
@@ -637,9 +637,9 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.503,
+   0.5,
    0.53,
-   0.804,
+   0.798,
    0.9
   ],
   "shows": {
@@ -701,7 +701,7 @@ export const HOW = {
   "film": true,
   "box": [
    0.472,
-   0.586,
+   0.58,
    0.941,
    0.813
   ],
@@ -780,9 +780,9 @@ export const HOW = {
   "film": true,
   "box": [
    0.506,
-   0.508,
+   0.486,
    0.923,
-   0.706
+   0.663
   ],
   "shows": {
    "bare": "9701ba843cf7",
@@ -980,7 +980,7 @@ export const HOW = {
   },
   "film": true,
   "box": [
-   0.494,
+   0.506,
    0.533,
    0.448,
    0.906

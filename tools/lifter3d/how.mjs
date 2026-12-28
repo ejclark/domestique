@@ -72,7 +72,7 @@ async function keep(ids, from, outfit) {
     for (const f of pngs.map((x) => x.slice(0, -4)).filter((x) => mine.has(x))) run('python3', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=${QUALITY}, method=6)`, join(from, `${f}.png`), join(DIR, `${f}.webp`));
     const film = existsSync(frames) && readdirSync(frames).length > 0; if (film) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '25', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
     const missing = [...mine].filter((f) => !existsSync(join(DIR, `${f}.webp`))); if (missing.length) throw new Error(`${id}: no picture of ${missing.join(', ')}`);
-    all[id] = { steps, film: film || existsSync(join(DIR, `${id}.mp4`)), box: boxOf(id, DIR, [...mine]), shows: { ...all[id]?.shows, [outfit]: now[id] } };
+    all[id] = { steps, film: film || existsSync(join(DIR, `${id}.mp4`)), box: boxOf(id, dirOf('tank'), [...mine]), shows: { ...all[id]?.shows, [outfit]: now[id] } };
   }
   const kept = Object.fromEntries(MOVED.filter((id) => all[id]).map((id) => [id, all[id]])), names = new Set(Object.values(kept).flatMap((l) => Object.values(l.steps))); for (const f of readdirSync(DIR)) if (f.endsWith('.webp') && !names.has(f.slice(0, -5))) rmSync(join(DIR, f)); // a step nobody shows any more
   write(kept);
