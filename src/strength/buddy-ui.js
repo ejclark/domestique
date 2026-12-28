@@ -246,6 +246,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     back: () => { if (buddy && voice.active()) buddy.cutOff(); return Boolean(buddy?.back()); },
     /** "Done", by tap, to an open note. @returns {boolean} there was one */
     noteDone: () => buddy?.endNote() ?? false,
+    /** "Yes, stop the set", under "Did something hurt?" @returns {boolean} false: nobody asked */
+    yesHurt: () => buddy?.yesHurt() ?? false,
     askAgain: () => buddy?.askAgain() ?? false,
     /** "End here?" is up by tap: a spoken yes or no counts for it too. */
     askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },

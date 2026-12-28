@@ -87,7 +87,8 @@ export function nextTime(item, sets, kit) {
   const past = sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low);
   const close = sets.some((s, k) => s.rir != null && s.rir < (k === sets.length - 1 ? Math.min(1, rirLow) : rirLow));
   const topped = topAll || past;
-  const tooClose = close && !(topped && item.last === 'held'); // the reps are there: nothing left holds the weight once, not for good
+  const cut = sets.some((s) => s.cut); // stuck under it, or it hurt: that is no top reached
+  const tooClose = close && !(topped && item.last === 'held' && item.weight === from); // the reps are there: nothing left holds the weight once, not for good, and only the weight it was about
   const fewest = Math.min(...sets.filter((s) => s.weight === from).map((s) => s.reps)); // what a heavier weight stopped short says nothing about this one
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
@@ -100,6 +101,7 @@ export function nextTime(item, sets, kit) {
   }
   if (!half) return hold;
   if (sets.some((s) => s.unsure)) return { ...hold, reps: Math.min(hold.reps, Math.max(item.low, item.reps ?? item.low)), why: 'unsure' }; // it may have been less: nothing goes up on a set nobody spoke for
+  if (cut) return hold; // nothing goes up on a set they were stuck under, or that hurt
   /** The top was reached: a step up, or first once more. */
   const raise = () => (bigStep(ex, from, up) && !['again', 'held'].includes(item.last) ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
   if (up != null && !tooClose && !item.light && past) return raise();
@@ -134,7 +136,7 @@ export function nextForWorkout(workout, log, kit) {
     let n = { ex: it.ex, ...nextTime(it, sets, kit) };
     if (n.back && (workout.easy || hard.some((a) => areasOf(it.ex).includes(a)))) n = { ex: it.ex, ...nextTime({ ...it, last: 'hold' }, sets, kit) }; // no second go off a hard day, or one they asked to be easy
     if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: it.before ? 'set' : 'light', weight: it.weight, reps: it.reps, from: n.from };
-    const held = n.action === 'up' && it.last !== 'held' && hard.find((a) => areasOf(it.ex).includes(a));
+    const held = n.action === 'up' && !(it.last === 'held' && it.weight === n.from) && hard.find((a) => areasOf(it.ex).includes(a));
     return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day', held: true } : n;
   });
 }

@@ -344,7 +344,7 @@ test('Q: In words it is less sure of, with others talking: am I told what to do,
   await chat(g);
   await g.say('bit of a twinge in my lower back');
   await g.wait(0.5);
-  assert.match(g.last(), /^If that was you, put it down\. Did something hurt\?$/);
+  assert.match(g.last(), /^If that was you, weights to your chest, knees up, sit up\. Did something hurt\?$/, 'they lie under a dumbbell in each hand');
   assert.equal(g.session.phase, 'set', 'it may have been the TV: my set is not touched');
   await g.wait(3);
   await g.say('yes');

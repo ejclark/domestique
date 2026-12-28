@@ -95,10 +95,11 @@ export const CHECKS = [
       const weeks = Object.values(Object.groupBy(did.filter((c) => c.state === 'plan'), (c) => Math.floor(c.day / 7))).filter((w) => w.length > DAYS_A_WEEK);
       return [...close.map((c) => ({ day: c.day, what: 'together' })), ...weeks.map((w) => ({ day: w[0].day, what: 'more than four' }))];
     } },
-  { id: 'called-stalled', says: 'at the end of a week the progress screen called a main lift stalled that had got at least 8% stronger',
-    find: (s) => s.progress.flatMap((p, i) => p.lifts.lifts.filter((l) => l.state === 'stuck' && l.slot && s.truth[i].strength[l.slot] >= s.truth[0].strength[l.slot] * 1.08).map((l) => ({ ex: l.slot, week: i }))) },
-  { id: 'called-off-track', says: 'the progress screen said "Not on track" with every workout done and every main lift at least 5% stronger',
-    find: (s) => s.progress.flatMap((p, i) => (p.verdict.title === 'Not on track' && p.workouts.state !== 'no' && s.main.every((ex) => s.truth[i].strength[ex] >= s.truth[0].strength[ex] * 1.05) ? [{ week: i, text: p.verdict.text }] : [])) },
+  { id: 'called-stalled', says: 'at the end of a week the progress screen had a main lift no higher than its first time that had got at least 8% stronger',
+    // 'stuck': what the state was called before Dec 27, for --at
+    find: (s) => s.progress.flatMap((p, i) => p.lifts.lifts.filter((l) => ['flat', 'stuck'].includes(l.state) && l.slot && s.truth[i].strength[l.slot] >= s.truth[0].strength[l.slot] * 1.08).map((l) => ({ ex: l.slot, week: i }))) },
+  { id: 'called-off-track', says: 'the one line on the progress screen was a "no" with every workout done and every main lift at least 5% stronger',
+    find: (s) => s.progress.flatMap((p, i) => (p.verdict.tone === 'no' && p.workouts.state !== 'no' && s.main.every((ex) => s.truth[i].strength[ex] >= s.truth[0].strength[ex] * 1.05) ? [{ week: i, text: p.verdict.text }] : [])) },
   { id: 'called-up', says: 'the progress screen called a main lift up that had not got stronger',
     find: (s) => s.after.lifts.lifts.filter((l) => l.state === 'up' && last(s.truth).strength[l.slot] <= s.truth[0].strength[l.slot] * 1.005).map((l) => ({ ex: l.slot })) },
   { id: 'wrong-count', app: true, says: 'the progress screen counted another number of workouts than were done, or put one in the wrong week',

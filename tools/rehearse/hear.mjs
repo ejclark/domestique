@@ -36,6 +36,7 @@ const ROUGH = {
   10: { rest: { quiet: true, say: [[16, 'that was too light']] } },
   11: { set: { mid: "what's next" } },
   12: { rest: { tap: [[4, 'skip']] } },
+  4: { set: { sec: 45, mid: 'my tummy hurts' } }, // nothing is wrong: the count stops, asks, and goes on
   13: { set: { say: "I'm done" } },
   14: { rest: { late: 70 } },
 };
@@ -69,11 +70,11 @@ async function onward({ plan: first, follow }) {
   while (r.now() < end) {
     await r.run(250);
     for (; w.saysAt < r.says.length; w.saysAt++) note('COACH SAYS', r.says[w.saysAt].text);
-    const now = words().join(' | ');
+    const now = [...words(), ...($('still').hidden ? [] : [...$('still').querySelectorAll('h1, p, button')].filter((n) => n.checkVisibility()).map((n) => n.textContent.trim()))].join(' | ');
     const p = part()?.id;
     if (now !== w.text) {
       w.text = now;
-      const key = p === 'live' ? `${$('live').dataset.screen}|${$('exercise').textContent}|${$('label').textContent}` : p;
+      const key = p === 'live' ? `${$('live').dataset.screen}|${$('exercise').textContent}|${$('label').textContent}${$('still').hidden ? '' : $('still-title').textContent}` : p;
       const fresh = key !== w.key;
       if (fresh) { w.key = key; w.since = r.now(); w.did = {}; }
       const [was, is] = [w.had ?? [], now.split(' | ')];
@@ -103,7 +104,7 @@ async function onward({ plan: first, follow }) {
     if (screen === 'set') {
       const o = plan[w.sets + 1]?.set ?? {};
       const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10) * (/each side|\b(?:right|left) (?:arm|leg|side|hand)\b|\b(?:first|other) side\b/i.test($('target').textContent) ? 2 : 1);
-      if (o.mid) slip('mid', 12, () => say(o.mid));
+      if (o.mid && s < 25) slip('mid', 12, () => say(o.mid)); // in the moment after "done" the set before is still on the screen
       const sec = o.sec ?? reps * 3.5 + 5;
       const through = $('live').dataset.count === 'finished'; // follow: they lift to the count, put it down and say so
       if (follow && through) w.throughAt ??= s;

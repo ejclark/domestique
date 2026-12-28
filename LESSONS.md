@@ -23,8 +23,8 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in scope, from its table; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
+- Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 220]
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
@@ -33,11 +33,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- New checks fail first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 222]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found, still; know a line's job; live instruction first, one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210]
+- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -57,7 +57,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
-- Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
+- Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
 - Judge a drawn view by its picture: fresh reader, plain question; text draws what the page does [88, 107, 144, 151, 211, 214]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
@@ -916,7 +916,25 @@ stopped the set, as it did on the public site. Every test had a line with pain o
 The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
 Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
 
-## 218. A promised second go never came, because two rules met (Dec 27, the season replayed)
+## 218. The picture he said yes to was missing on half the phones (Dec 27, the front door)
+The front door's night picture showed only when the phone was set to dark, and every picture shown for the yes was taken in dark mode. Nobody said that a phone set to light would get the plain page.
+Rule: a look is shown for a yes in light and in dark mode, on the sizes people hold, or the yes covers less than he thinks.
+
+## 219. Asked for loops to teach with, we made loops to decorate with (Dec 27)
+Loops were asked for right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. What was meant was one loop that shows the lift
+from both sides. Two hours and five films later we knew.
+Rule: before building a format, say back in one line what it lets the rider see or do; the format alone (loop, card, page) isn't the job.
+
+## 220. "Not on track" was waiting for week three (Dec 27, before it reached anyone)
+The progress page looked fair on the day it was looked at: "Too soon to tell". Run forward day by day with made-up lifters, it told somebody with every workout done "Not on track" at a lift's fourth
+same weight, in week three. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.
+
+## 221. The list of sentences lost each time somebody new talked (Dec 27, four readers)
+Three times the words for pain were widened with what the last reader had said, and the next reader's 50 or 110 lines lost a quarter to a half again. The rule now is that one word is enough, and only what is known to be harmless is let go.
+The answers had the same hole: asked whether something hurt, 41 of the same 110 lines counted as silence and the count went on.
+Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither. The same goes for the answer to that question.
+
+## 222. A promised second go never came, because two rules met (Dec 27, the season replayed)
 A new weight that fell a rep or two short was to get a second go. Another rule lowers the weight by itself after a short set, so the next workout only saw the lighter one and took the raise back: over half of the raises lost. Each rule had a passing test; no test had both.
 Rule: when a rule reads what a set or a day ended on, test it with every other rule that can change that ending.
 And a limit in a check needs its source: "about 35 minutes" was our own comment, and it called fine workouts a fault for three days.

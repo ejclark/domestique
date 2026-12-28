@@ -25,7 +25,7 @@
 
 /* A lift or a tape spot on one line: its name, how it went, where it is now */
 .st-pg-list { list-style: none; margin: 6px 0 0; padding: 0; }
-.st-pg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; min-height: 40px; border-top: 1px solid var(--rule); }
+.st-pg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; box-sizing: border-box; min-height: 40px; padding: 5px 0; border-top: 1px solid var(--rule); }
 .st-pg-name { font: 700 16px/1.2 var(--font-num); color: var(--strong); }
 .st-pg-when { font: 600 13px/1.2 var(--font-text); color: var(--muted); }
 .st-pg-now { min-width: 98px; text-align: right; font: 600 14px/1.2 var(--font-num); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -37,9 +37,6 @@
 .st-pg-list li[data-state="up"] :is(.st-pg-now b) { color: var(--ok); }
 .st-pg-list li[data-state="up"] .st-pg-rise :is(path, circle) { stroke: var(--ok); }
 .st-pg-list li[data-state="up"] .st-pg-rise circle { fill: var(--ok); }
-.st-pg-list li[data-state="stuck"] .st-pg-now b { color: var(--warn); }
-.st-pg-list li[data-state="stuck"] .st-pg-rise :is(path, circle) { stroke: var(--warn); }
-.st-pg-list li[data-state="stuck"] .st-pg-rise circle { fill: var(--warn); }
 
 .st-pg-energy { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 10px 0 4px; border-bottom: 1px solid var(--rule); }
 .st-pg-energy i { flex: 0 1 14px; border-radius: 3px 3px 0 0; background: var(--strong); height: 20%; }

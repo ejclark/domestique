@@ -162,3 +162,20 @@ test('Q: "I got all my reps with nothing left, and I say so. Am I stuck here for
   assert.deepEqual([short.action, short.kept], ['hold', 'hold'], 'the reps come first: short of them, it stays and starts over');
   assert.equal(go(log([null, null, 0], [10, 10, 18]), 'held').action, 'up', 'far past the top on the last set counts too');
 });
+
+test('Q: "I got stuck under them on the last rep. Does it send me heavier?" Never off a set that ended stuck or in pain, however many reps it had', () => {
+  const it = { ex: 'db-bench', low: 8, high: 12, reps: 12, sets: 3, weight: 40 };
+  for (const cut of ['stuck', 'pain']) for (const last of ['hold', 'held', 'up', undefined]) for (const rir of [0, null]) {
+    const rows = [12, 12, 14].map((reps, k) => ({ kind: 'work', ex: 'db-bench', weight: 40, reps, rir: k === 2 ? rir : null, ...(k === 2 && { cut }) }));
+    const [n] = nextForWorkout({ items: [{ ...it, last }] }, rows, kit);
+    assert.deepEqual([n.action, n.weight], ['hold', 40], `${cut}, ${last}, ${rir}`);
+    assert.doesNotMatch(nextText(n, EXERCISES['db-bench']), /goes up/);
+  }
+});
+
+test('Q: "I took the 50s for once, not my 40s." The wait at 40 says nothing about 50, and what it says of today is true', () => {
+  const it = { ex: 'db-bench', low: 8, high: 12, reps: 12, sets: 3, weight: 40, last: 'held' };
+  const next = (weight, rirs, item = it) => nextForWorkout({ items: [item] }, rirs.map((rir) => ({ kind: 'work', ex: 'db-bench', weight, reps: 12, rir })), kit)[0];
+  assert.deepEqual([next(50, [1, 0, 0]).action, next(50, [1, 0, 0]).weight], ['hold', 50]);
+  assert.doesNotMatch(nextText(next(40, [2, 2, 1], { ...it, last: 'hold' }), EXERCISES['db-bench']), /nothing left/);
+});
