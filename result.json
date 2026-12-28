@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "ride.html",
+  "--size",
+  "laptop,phone",
+  "--seed",
+  "tools/look/night.json"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 10
+}
