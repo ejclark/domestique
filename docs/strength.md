@@ -102,7 +102,7 @@ no harder version, one more set (to 5). **Presses and rows have none**: the next
 be a heavy bar over the chest, face or head, or hung from a bent back, with no rack and nobody
 there. A step up has to stand in `SAFE_ALONE` (`library.js`) with its way out, or
 `test/acceptance/lift-alone.test.js` fails; a phone that saved such a move goes back to the lift it
-came from. Stuck on a press: to the chest, and if that fails let go, one out to each side (`let-go`).
+came from. Stuck on a press: to the chest, and if that fails let go, one out to each side (`let-go`). The coach says it before the first heavy press of a workout, while that lift is still taught.
 The bar is loaded and unloaded on the floor: across the end of the bench one side alone tips it.
 Bands go lighter → heavier → both first. Each lift's numbers are kept by lift
 (`store.lifts`), so they carry to every day the lift appears.

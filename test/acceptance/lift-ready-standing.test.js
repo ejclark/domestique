@@ -31,3 +31,18 @@ test('Q: Do I hear that before every lift? Once a workout, at the first one that
   assert.doesNotMatch(g.spoken.find((s) => /Say ready\./.test(s.text)).text, /Stay standing/, 'a curl is done standing: nothing to say');
   assert.equal(g.session.log.length, 6, 'a whole workout');
 });
+
+test('Q: The warm-up is done and these are the heavy ones. Up or down, and what if one won’t go up?', async () => {
+  const g = gym({ workout: { name: 'S', items: [lift('db-bench', 40), lift('incline-press', 35)] }, key: null, warmup: true, fresh: () => true });
+  await through(g);
+  const [light, heavy, ...more] = told(g);
+  assert.doesNotMatch(light, /Stuck\?/, 'the light ones teach the way up and down');
+  assert.match(heavy, /Stuck\? Weights to your chest, knees up, sit up\. Can't\? Let go, one out to each side\. Stay standing\. (Tell me|Say ready)/);
+  assert.equal(more.length, 0, 'and not again at the next press');
+});
+
+test('Q: I have pressed for weeks. Do I still hear how to get out from under it? No', async () => {
+  const g = gym({ workout: { name: 'S', items: [lift('db-bench', 40)] }, key: null, warmup: true });
+  await through(g);
+  assert.doesNotMatch(g.all(), /Stuck\?/);
+});

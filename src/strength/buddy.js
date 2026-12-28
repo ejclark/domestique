@@ -14,7 +14,7 @@ import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, GOES_UNDER, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
-import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS } from './put-down.js';
+import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, isNote, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { danger, mayBeDanger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
@@ -111,15 +111,15 @@ export class Buddy {
    *   play: (events: object[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, room?: boolean, now?: () => number}} o
    *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
    *   count, pace, teach, swap: what a word may do to the page (main.js hooks); counting: the figure counts the reps, so it stays quiet as a set starts;
-   *   guide: the guidelines a lift is still taught (teach.js), in place of its usual cues, or null
+   *   guide: the guidelines a lift is still taught (teach.js), in place of its usual cues, or null; fresh: is this lift still taught
    *   lastTime: the same set last time, or null (last-time.js)
    *   handsUp: a set just over left the weights up over them (put-down.js); tellHurt: that a word stops a set when it hurts, '' when they know
    *   technique: { asks, answer }: a question about how a lift is done, answered from the app's own notes (ask-lift.js), or null; turned: is the 3D lifter turned from his own side now (look-round.js)
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, lastTime = () => null, handsUp = () => false, tellHurt = () => '', technique = null, turned = () => false, check = null }) {
-    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, leave, counting, guide, lastTime, handsUp, tellHurt, technique, turned, check });
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, tellHurt = () => '', technique = null, turned = () => false, check = null }) {
+    Object.assign(this, { session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, leave, counting, guide, fresh, lastTime, handsUp, tellHurt, technique, turned, check });
     this.hurtLine = ''; // said once, in front of the first lift
     this.checking = false; // the one question before a first workout is up
     this.limits = limits ?? new Limits({ session, kit, workout: { items: session.steps } });
@@ -229,13 +229,17 @@ export class Buddy {
     return W.withLock(text, about.weight);
   }
 
-  /** Asked for "ready" before the first lift that goes over them: standing, because the figure is lying down by then. Once a workout. */
+  /**
+   * Asked for "ready" before the first lift that goes over them: standing, because the figure is lying down by then. Once a workout, and
+   * once more where that was a warm-up: with the first heavy press comes the way out of a rep that won't go up, while the lift is still taught.
+   */
   upFirst(text) {
     const s = this.session;
     const about = s.phase === 'rest' ? s.next : s.phase === 'ready' ? s.step : null;
-    if (this.saidUp || !text.endsWith(W.READY) || !GOES_UNDER.has(about?.ex)) return text;
-    this.saidUp = true;
-    return `${text.slice(0, -W.READY.length)}${UP_LINE} ${W.READY}`;
+    const heavy = about?.kind === 'work';
+    if (this.saidUp === 'heavy' || (this.saidUp && !heavy) || !text.endsWith(W.READY) || !GOES_UNDER.has(about?.ex)) return text;
+    this.saidUp = heavy ? 'heavy' : 'light';
+    return `${text.slice(0, -W.READY.length)}${heavy && putsDown(about.ex) && this.fresh(about.ex) ? `${STUCK_SAY} ` : ''}${UP_LINE} ${W.READY}`;
   }
 
   /** Which number the bench goes on for the set that comes, when that is not how it stands. */

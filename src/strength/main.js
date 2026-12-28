@@ -1040,7 +1040,7 @@ const hooks = {
   /** "Back" with nothing to undo: out to today's page, and the workout goes on. */
   leave: () => { leave(); return true; },
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
-  guide: (step, setUp) => (setUp ? null : sayFor(step)),
+  guide: (step, setUp) => (setUp ? null : sayFor(step)), fresh: (ex) => teach(ex).level < 3,
   lastTime: lastOf,
   handsUp: () => Boolean(run?.down),
   /** Once on this device, before their first lift. */
