@@ -1,0 +1,19 @@
+db-squat phone {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+lateral-raise phone {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+band-pull-apart phone {"cut":[],"pics":6,"broken":[],"drawn":0,"bare":0,"playing":0}
+hammer-curl phone {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-extension phone {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise phone {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-squat laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+lateral-raise laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+hammer-curl laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+band-pull-apart laptop {"cut":[],"pics":6,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-extension laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+all as it should be
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2429) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2429) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2429) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2429) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

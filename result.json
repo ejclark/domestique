@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "db-squat,lateral-raise,hammer-curl,band-pull-apart,calf-raise,leg-extension",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 18
+}
