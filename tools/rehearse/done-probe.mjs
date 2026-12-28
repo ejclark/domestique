@@ -3,6 +3,8 @@
  * Diagnosis only: one check of the browser run, many times, unchanged; when it goes wrong it also says what the made-up microphone lost,
  * what was said, what the coach was saying and what the page showed. So a word that never reached the page is told from one it left alone.
  *
+ * --sweep 120: instead, on a clock only we turn, "done" is said that many times, each 75 ms later into the same set, on a page of its own.
+ *
  *   node tools/look/ask.mjs run tools/rehearse/done-probe.mjs --only "no buttons" --times 15 --camera --ref <commit> --from <this branch>
  */
 import { join, resolve } from 'node:path';
@@ -19,8 +21,29 @@ const one = SCENARIOS.find((s) => s.name.includes(opt('--only') ?? 'no buttons w
 const scenarios = Array.from({ length: Number(opt('--times') ?? 10) }, (_, k) => ({ ...one, name: `${one.name} #${k + 1}`, async run(p, base) {
   try { const detail = await one.run(p, base); return { ...detail, lost: await p.evaluate('rehearsal.ear.lost.join()') }; } catch (e) { throw new Error(`${e.message} | ${await p.evaluate(STATE)}`); }
 } }));
-const report = await e2e({ scenarios });
+const { worldSource } = await import(pathToFileURL(join(root, 'tools/rehearse/world.js')).href);
+/** @param {number} later ms into the set before the word */
+const sweep = (later) => ({ name: `done ${later} ms later`, async run(p, base) {
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+  await p.go(`${base}strength.html?day=easy`);
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+  await p.evaluate('rehearsal.held = true');
+  const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), is = (s) => p.evaluate(`document.getElementById('live').dataset.screen === '${s}'`);
+  const say = async (t) => { await p.evaluate(`rehearsal.ear.say('${t}')`); await run(4000); };
+  await p.evaluate(`document.getElementById('start').click()`); await run(12000);
+  for (let k = 0; k < 14 && !(await is('set')); k += 1) await say(await p.evaluate(`!document.getElementById('ask-box').hidden`) ? 'no' : 'ready');
+  if (!(await is('set'))) throw new Error('never in a set');
+  await run(later);
+  const open = await p.evaluate('rehearsal.ear.open'), before = await p.evaluate('rehearsal.ear.lost.length');
+  await say('done');
+  const lost = await p.evaluate('rehearsal.ear.lost.length') > before, rest = await is('rest'), state = rest ? '' : await p.evaluate(STATE);
+  let again = null; if (!rest) { await say('done'); again = await is('rest'); }
+  return { later, open, lost, rest, again, state };
+} });
+const N = Number(opt('--sweep') ?? 0);
+const report = await e2e({ scenarios: N ? Array.from({ length: N }, (_, k) => sweep(k * 75)) : scenarios });
 if (report.skipped) { console.log(report.skipped); process.exit(1); }
 for (const r of report.results) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`);
+if (N) { const d = report.results.filter((r) => r.ok).map((r) => r.detail); console.log(`sweep: ${d.length} said, ${d.filter((x) => x.rest).length} heard; ${d.filter((x) => x.lost).length} lost by the microphone, of those ${d.filter((x) => x.lost && x.rest).length} heard; ${d.filter((x) => !x.lost && !x.rest).length} reached the page and were left alone; said again: ${d.filter((x) => x.again).length} of ${d.filter((x) => !x.rest).length}`); }
 console.log(`${report.results.filter((r) => !r.ok).length} of ${report.results.length} went wrong`);
 process.exit(report.ok ? 0 : 1);
