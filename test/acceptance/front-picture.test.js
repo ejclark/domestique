@@ -1,7 +1,7 @@
 /**
  * The front door's picture (docs/front-door-picture.md). A visitor's questions: "What is this, and where do I press?" and "Is it
  * slow?" Answer key: the picture is scenery the page is whole without, the words stand on darkened sky, the first button keeps its
- * colour and its place in front, the plain dark shows until the picture comes, and by day it isn't even fetched.
+ * colour and its place in front, the plain dark shows until the picture comes, and a phone set to light gets the same night door.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,9 +27,10 @@ test('is it slow? The words never wait: it comes last, is light, and leaves the 
   for (const f of scene.match(/icons\/[\w-]+\.webp/g)) assert.ok(statSync(at(f)).size > 0, f);
 });
 
-test('by day the page is plain: nothing shows and nothing is fetched', () => {
-  assert.match(css, /^\s*\.ap-scene \{ display: none; \}/);
-  for (const [, sel] of css.matchAll(/([^{}]*)\{[^{}]*display: block/g)) if (!/img/.test(sel)) assert.match(sel, /:root:not\(\[data-theme="day"\]\)/);
+test('my phone is set to light, do I get the same door? Yes: this page is always night, and nothing on it follows the phone', () => {
+  assert.match(html, /<html[^>]* data-theme="night"/);
+  assert.doesNotMatch(html, /prefers-color-scheme/);
+  assert.doesNotMatch(read('src/apps/main.js'), /theme\.js/);
 });
 
 test('whose sky is it? One photo, one credit: the line for the shared night (night.test.js) names it, and that night stands aside', () => {

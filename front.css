@@ -1,6 +1,6 @@
 /* The front door's picture (docs/front-door-picture.md): the household at night, behind the words, never beside them for attention.
    Rider's questions stay first: what is this, and where do I press? So the words sit on darkened sky, the tiles are solid, and the
-   page's own dark shows until the picture is there. By day the page is plain, and the picture isn't fetched. */
+   page's own dark shows until the picture is there. The page is a place at night, so it looks the same on a phone set to light. */
 .ap-scene { display: none; }
 /* the sky every other app wears (night.css) stands aside here: one night at a time. Its credit stays, since both come from one photo */
 :root:not([data-theme="day"]) body.ap::before { display: none; }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app="front">
+<html lang="en" data-app="front" data-theme="night"><!-- always night: this page is a place, and its light is its own (front.css) -->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,7 +26,6 @@
   <link rel="stylesheet" href="apps.css">
   <link rel="stylesheet" href="front.css">
   <link rel="stylesheet" href="update.css">
-  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/apps/main.js"></script>
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
 </head>
