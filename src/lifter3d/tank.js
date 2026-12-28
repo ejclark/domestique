@@ -58,7 +58,11 @@ float fingers = smoothstep(0.30, 0.75, 0.5 + 0.5 * cos(wipe.x * 285.0)) * smooth
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.50, 0.47), chalky * fingers * smoothstep(0.22, 0.70, dust) * 0.55);
 float ts = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(ax, vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, ts);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{ vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(tRise) * a + dFdy(tRise) * b) * smoothstep(0.15, 0.5, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - g); }`)
+{ vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(tRise) * a + dFdy(tRise) * b) * smoothstep(0.15, 0.5, abs(dot(normal, normalize(vViewPosition))));
+#if NUM_DIR_LIGHTS > 0
+g *= 0.2 + 0.8 * smoothstep(0.05, 0.4, dot(normal, directionalLights[0].direction)); // where he turns from the lamp its shadow begins in steps, and a fold tipped into the light would show them
+#endif
+normal = normalize(abs(det) * normal - g); }`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= 0.35; material.specularF90 *= 0.35;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.05 + red * ts * 0.9;');
   };
