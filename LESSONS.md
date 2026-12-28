@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 218]
+- Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 218, 219]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -920,3 +920,8 @@ Rule: a count that people feed says how old its newest row is, and warns when th
 The ask for endless loops came right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen; what was wanted was one loop
 that shows the lift from both sides. It took five films to find out.
 Rule: before building a format, say back in one line what it lets him see or do; the format alone (loop, card, page) isn't the job.
+
+## 219. The list was the new lifter and one tap further was the old one (Dec 27)
+Every list, set and rest had moved to the 3D lifter, and the how-to page behind each lift still had the flat drawings: a note in the code said why, and nobody told the one who opens it.
+He met two different men a tap apart. No check could see it, since each page was right by itself.
+Rule: when a look replaces another, walk one tap past every screen that changed, list where the old one can still appear, and add a check that fails there. A part kept old on purpose goes on that list, said out loud.

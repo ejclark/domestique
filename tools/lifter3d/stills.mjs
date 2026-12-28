@@ -29,7 +29,7 @@ const SIZE = 480, QUALITY = 78;
 /** The same picture with all its dots, for where it stands large on a laptop or a TV (stills.js nearPic). */
 const BIG = join(DIR, 'big'), BIG_QUALITY = 72;
 /** The weight he holds in a picture where the lift's usual one would look odd: pounds, and a pair with no dial. */
-const SMALL = { triceps: 8, 'lateral-raise': 5, 'rear-delt-fly': 5, kickback: 5, 'lean-lateral-raise': 5 };
+export const SMALL = { triceps: 8, 'lateral-raise': 5, 'rear-delt-fly': 5, kickback: 5, 'lean-lateral-raise': 5 };
 
 export const KINDS = ['far'];
 
