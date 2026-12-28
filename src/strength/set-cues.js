@@ -1,5 +1,5 @@
 /**
- * Technique inside the reps (Eric, Dec 26: "weaving technique into the lift reps", without a coach that talks all the time). One cue a set, on the screen only,
+ * Technique inside the reps, without a coach that talks all the time. One cue a set, on the screen only,
  * lit at the moment of the rep it is about. It reminds and never judges: nobody sees how they move, so no "good" and no "your heels came up".
  *
  *   SET_CUES        a lift's cues in the order of its sets, the last one for the last set: the thing that goes first when they are tired
