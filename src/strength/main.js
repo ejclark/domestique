@@ -196,8 +196,8 @@ function drawLeftOver() {
   drawStart(startsLeft(open) ? open : null);
   return open;
 }
-/** Does Start go on with what is left? Once they said later, unless they picked another workout, or stand in the plan of the next one, whose own button it is. */
-const startsLeft = (open) => Boolean(open && later && !store.data.pick && $('pick').dataset.more !== 'true');
+/** Does Start go on with what is left? Once they said later, unless they picked another workout. On Plan and settings too: one page about another workout than the one before it reads as a mistake (critics, K-113 to K-118). */
+const startsLeft = (open) => Boolean(open && later && !store.data.pick);
 /** The big button and what it starts, in words: a workout stopped half way was one line above a Start that meant another. @param {object|null} open */
 function drawStart(open) {
   const [word, name] = open ? leftWords(open, { now: Date.now(), minutes: 0 }).start : ['Start', vm.start.replace(/^Start/, '')];
@@ -253,14 +253,14 @@ function drawToday(open) {
   const { rest } = vm.today, on = startsLeft(open) ? restOf(open) : null;
   const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
   const about = on && `about ${leftMinutes(open)} min left`, own = rest?.title ?? vm.today.header;
-  const after = open && !on && !rest && !store.data.pick && $('pick').dataset.more === 'true'; // its own page: what is left goes first, so this one is the next
-  dotted($('today-title'), on ? `${own.split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : after ? ['Next', ...own.split(' · ').slice(1)].join(' · ') : own);
+  dotted($('today-title'), on ? `${own.split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : own);
   $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
   $('today-did').textContent = rest?.did ?? vm.today.part;
   $('today-next').textContent = rest?.next ?? '';
   $('today-meta').textContent = on ? `${on.items.length} lift${on.items.length === 1 ? '' : 's'}, ${about}` : vm.today.meta;
   $('today-gear').textContent = on ? '' : vm.today.gear;
-  $('plan-how').replaceChildren(el('b', { textContent: on ? `${vm.workout.name}: ${vm.today.how}` : vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
+  $('plan-how').replaceChildren(el('b', { textContent: on ? `Next, ${vm.workout.name}: ${vm.today.how}` : vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
+  $('week-sub').textContent = on ? `${vm.weekSub.split(' · ')[0]} · ${on.name} today, then ${vm.workout.name}` : vm.weekSub;
   drawDay(on ?? vm.workout);
 }
 
@@ -271,7 +271,6 @@ function drawPick() {
   const open = drawLeftOver();
   drawToday(open);
   $('dropped').textContent = vm.today.dropped;
-  $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
   settings.draw(vm);
   $('easy-row').hidden = !vm.easy.offer;
