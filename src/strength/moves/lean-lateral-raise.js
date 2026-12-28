@@ -2,7 +2,7 @@
  * Lean-away lateral raise, seen from the front: one hand holds a door
  * frame, the body leans away from it, the free arm raises out to the side.
  * The lean keeps the side delt working from the very bottom. The rep starts
- * at the bottom, arm hanging, with a light fixed dumbbell (the start line
+ * at the bottom, arm hanging, with a light dumbbell (the start line
  * owns the number). Move file
  * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
  * standard coaching cues, not trial results (no source in sources.js
@@ -32,7 +32,7 @@ export default {
   starts: 'bottom',
   muscles: [], // side delt: drawn lime by figure-arms.js delt()
   tempo: { down: 2, up: 1 },
-  setup: 'Light fixed dumbbell. Side-on to a door, hand on the frame at shoulder height, lean away.',
+  setup: 'Light dumbbell. Side-on to a door, hand on the frame at shoulder height, lean away.',
   depth: 'raise until your hand is level with your shoulder',
   up: 'lead with the elbow out to the side, thumbs level or slightly up; stop at shoulder height.',
   down: 'lower slowly until the arm hangs straight down. Stop the set while you could still do 2-3 more good reps.',

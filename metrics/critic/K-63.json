@@ -1,239 +1,287 @@
 {
  "id": "K-63",
- "page": "ride.html",
- "at": "2026-12-27",
+ "page": "strength.html",
+ "at": "2026-12-26",
  "findings": [
   {
-   "by": "talk",
-   "moment": "TALK, ride 1, 12:42 to 13:55",
-   "what": "Heart rate climbs from 183 to 188 in the first interval and the coach never mentions it, while in ride 3 it calls 177 near a max of 190 and orders the rider down.",
-   "hurts": "stops",
-   "seen": "still there since K-61",
-   "was": 4
-  },
-  {
-   "by": "talk",
-   "moment": "TALK, ride 3, 10:43, 14:05, 17:24 and 22:46",
-   "what": "43 seconds into an interval set at 190 to 210 watts the coach orders about 150 watts, and never says for how long or when to go back up.",
-   "hurts": "stops",
-   "seen": "still there since K-61",
-   "was": 5
-  },
-  {
    "by": "looks",
-   "moment": "BEST, end of interval 1, 12:42 to 13:55",
-   "what": "The heart climbs to 188 of a guessed maximum of 190 in the first of five intervals and the coach never mentions it: it only calls the interval on target and sends the rider back to the same watts.",
+   "moment": "DO, 9:01 to 9:09, pictures 24 and 25",
+   "what": "It never says whether to say \"ready\" standing up or lying down with the weights already up: the picture beside the words shows someone lying and pressing, but right after \"ready\" the figure is standing with the weights on the floor.",
    "hurts": "stops",
-   "seen": "still there since K-61",
+   "seen": "still there since K-45",
    "was": 1
   },
   {
-   "by": "bones",
-   "moment": "BONES 8, 02.png",
-   "what": "A ride started without sensors is not kept, although no ride may ever be lost, so afterwards there is no place where it can be found.",
+   "by": "glance",
+   "moment": "10.png, 32.png",
+   "what": "Seconds before the set starts, the screen does not name the exercise.",
    "hurts": "stops",
-   "seen": "still there since K-61",
+   "seen": "still there since K-45",
    "was": 2
   },
   {
    "by": "recheck",
-   "moment": "BELONGS, warm-up, 0:47 to 1:12, 07.png",
-   "what": "A question that is settled once before riding, trainer or road, is asked out loud and with three buttons on the ride screen 16 seconds after the start.",
-   "costs": "Attention and a tap during the ride for something that belongs to getting ready",
+   "moment": "AROUND, 11:17 to 11:51, 28.png",
+   "what": "The coach has counted aloud only to 5 when the person says done, yet the set is written down as 10 reps, and the question that could correct it is replaced by another after 24 seconds without an answer.",
+   "costs": "a wrong set can stand, and the weights go by it",
    "hurts": "slows",
-   "seen": "IT SAYS: Are you on the trainer, or out on the road? and the row Where are you riding? Trainer, Road, Not now"
+   "seen": "\"5.\" then \"coach, done\", then \"LAST SET 10 reps · 20 lb\"; at 11:51 \"How many more could you have done?\""
   },
   {
    "by": "recheck",
-   "moment": "HEARD, warm-up, 1:31",
-   "what": "The coach complains that it heard no answer 44 seconds after asking and 19 seconds after the answer buttons have gone, without naming the question, and blames a phone call.",
-   "costs": "The person wonders what they missed, whether the microphone is broken, and has nothing left to tap",
+   "moment": "TIME, 15:02 to 15:10, 32.png",
+   "what": "After \"coach, end workout\" the countdown keeps running and the coach talks on about the next set over its own question, which never appears on the screen.",
+   "costs": "unsure whether it is ending or starting, and what to answer",
    "hurts": "slows",
-   "seen": "1:12 GONE: Where are you riding?; 1:31 IT SAYS: I heard no answer. A call may have the microphone."
+   "seen": "\"End the workout here?\" at 15:03, then \"I'll count you in.\" at 15:05"
   },
   {
    "by": "recheck",
-   "moment": "BELONGS, rest after interval 1, 14:39",
-   "what": "The coach asks an open question about how the app should be built 44 seconds into the first rest, while the rider is on target and getting their breath back.",
-   "costs": "The rider has to think up and speak an answer in the time meant for recovering, and the quiet on target is broken",
+   "moment": "TIME, 7:54 to 8:08",
+   "what": "The whole lesson on where the press goes is spoken in the first 25 seconds of the rest, while the person is fetching the 8s and setting the bench, and is not said again before the first rep at 9:22.",
+   "costs": "misses the main safety cue for the new lift",
    "hurts": "slows",
-   "seen": "IT SAYS (riding 94 W, asked for under 110 W): What do you wish you could see or hear from me right now?"
+   "seen": "\"Not this: weights end over your face.\" \"Like this: press up over your shoulders.\""
   },
   {
    "by": "recheck",
-   "moment": "GLANCE, off target, 20.png, 24.png and 29.png",
-   "what": "The one thing to act on, push or ease and by how much, stands in small type at the right edge, while the clock beside it is several times as large and nothing else in the upper half changes colour.",
-   "costs": "At arm's length the correction takes a second look",
+   "moment": "LEARN, 1:07 to 1:56",
+   "what": "Someone who just presses Start is never told how to squat: the coach mentions only empty hands and arms, and feet, heels and knees stand only on a card behind Plan and settings.",
+   "costs": "a first set with a guessed stance and form",
    "hurts": "slows",
-   "seen": "Push +29 W, Push +40 W and Ease -24 W under a small Z1, Z3 and Z6, next to 5:29, 2:55 and 1:11"
+   "seen": "\"First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”.\""
   },
   {
    "by": "recheck",
-   "moment": "BELONGS, every riding view, 14.png",
-   "what": "The button that changes the target stands beside the measured power, away from the target it changes, and its panel opens at the far end of the screen.",
-   "costs": "The rider looks for it at 112–150 W and does not find it there, or takes it for something about the power reading",
+   "moment": "LEARN, 7:41, 23.png",
+   "what": "Getting the weights up from the knees, the hardest new move, is said once in the middle of eight short orders and never stands in words on the screen.",
+   "costs": "does not know how to get into position with the weights",
    "hurts": "slows",
-   "seen": "± next to POWER W, 112–150 W in the box below, THIS STEP'S TARGET at the bottom"
+   "seen": "\"Palms face your feet. Knees kick them up, one, then the other.\" while the screen says only \"Palms face your feet.\""
   },
   {
    "by": "recheck",
-   "moment": "HEARD, all ride, 15.png to 18.png",
-   "what": "The microphone looks the same dull grey when it is ready to hear the rider as a switched-off button would, and the megaphone is just as grey while the voice is on.",
-   "costs": "The rider cannot tell before speaking whether the coach is listening",
+   "moment": "AROUND, sets and rests, 19.png and 22.png",
+   "what": "No button for done, ready or stop is on the screen during a set, so if the microphone does not catch the person nothing shows another way on.",
+   "costs": "stuck repeating themselves",
    "hurts": "slows",
-   "seen": "The grey microphone in 14.png and 18.png, a thin ring around it in 15.png only once the rider has spoken"
+   "seen": "22.png: only \"Say “coach, done”\" under the figure"
   },
   {
    "by": "recheck",
-   "moment": "MOVES, warm-up, 07.png against 14.png",
-   "what": "While the question row is up, the heart rate and its strip sit higher, the clock is smaller and one of the coming steps is gone; all of it jumps back when the row leaves.",
-   "costs": "The eye goes to the usual place and finds something else, for a reason that has nothing to do with the ride",
+   "moment": "AROUND, 0:44 to 1:07, 07.png",
+   "what": "Nothing checks or says that the coach can be heard through the TV and that the laptop's microphone reaches 3 metres before the workout depends on both.",
+   "costs": "finds out in mid-workout that it can't hear or be heard",
    "hurts": "slows",
-   "seen": "HEART 121 well above its place in 15.png, the clock 9:25 smaller than 7:27, then 7 more steps instead of then 6 more steps"
+   "seen": "after Start the first thing is \"Anything hurting, not just tired?\""
   },
   {
    "by": "recheck",
-   "moment": "ROOM, Dial view, 10.png",
-   "what": "Heart rate is one small line without zone or scale, exactly as large as the cadence, although the space under it is empty.",
-   "costs": "One of the two leading readings cannot be judged at a glance in this view",
+   "moment": "AROUND, 10.png against 13.png",
+   "what": "The round microphone sign changes between cyan and grey with no word for either, so the person can't tell when it is listening.",
+   "costs": "does not know when to speak",
    "hurts": "slows",
-   "seen": "133 bpm on the left and 85 rpm on the right, same size, blank space down to Pause"
+   "seen": "cyan microphone at \"Starts in 5\", grey at \"Starts in 4\""
   },
   {
    "by": "recheck",
-   "moment": "ROOM, Workout view, 12.png",
-   "what": "The live watts and heart rate stand in small type in the middle of the page, smaller than the line about the next interval, which runs over two lines.",
-   "costs": "The rider has to search for the numbers that matter now",
-   "hurts": "slows",
-   "seen": "127 W and 133 bpm inside the Warm-up card, Next · Interval 1 of 5 · 3 min at 212–240 W larger above the chart"
-  },
-  {
-   "by": "recheck",
-   "moment": "HEARD, warm-up, 8:31",
-   "what": "The announcement of the hard part gives a general length of 3 to 8 minutes, although every effort in this workout is 3 minutes.",
-   "costs": "The rider braces for the wrong length or doubts the plan on the screen",
-   "hurts": "slows",
-   "seen": "IT SAYS: Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes. The screen: Interval 1, 3 min"
-  },
-  {
-   "by": "recheck",
-   "moment": "HEARD, end of the ride, 17:19, 32.png",
-   "what": "The coach says the ride is done and sends the rider to the numbers, but not that the ride still has to be saved.",
-   "costs": "A tired rider may take it as finished and put the phone away with Save ride untouched",
-   "hurts": "slows",
-   "seen": "IT SAYS: Ride done. Moderate ride. Check the numbers on screen. The buttons Save ride, Resume, Discard"
-  },
-  {
-   "by": "recheck",
-   "moment": "MOVES, from view to view, 07.png to 13.png",
-   "what": "The How am I doing? and ± buttons change their place in almost every view, and How am I doing? loses its words in two of them.",
-   "costs": "The thumb cannot learn where they are",
-   "hurts": "slows",
-   "seen": "In the step box in 07.png, right under the bar in 08.png, top left in 11.png, a bare speech bubble in 12.png and 13.png"
-  },
-  {
-   "by": "recheck",
-   "moment": "MOVES, back to the first view, 2:40 to 2:52",
-   "what": "The views end at Data with a dead right arrow, so the way back to the first view is six taps through all the others.",
-   "costs": "Twelve seconds of tapping while riding to get the main screen back",
-   "hurts": "slows",
-   "seen": "The faded right arrow in 13.png; Workout, Loop, Dial, Heart rate, Power, Overview from 2:40 to 2:50"
-  },
-  {
-   "by": "recheck",
-   "moment": "BELONGS, warm-up, 6:31",
-   "what": "The coach asks about hearing a class, though nothing in this workout has a class.",
-   "costs": "The rider does not know what is meant while riding quietly on target",
-   "hurts": "slows",
-   "seen": "IT SAYS: Can you hear the class and me at the same time?"
-  },
-  {
-   "by": "recheck",
-   "moment": "ROOM, target panel, 0:32 to 0:36 and 14.png",
-   "what": "The panel for changing the target covers the whole heart rate reading, and at the start it is open for four seconds without being asked for.",
-   "costs": "Heart rate is out of sight while the effort is being changed",
+   "moment": "AROUND, 12:08, 29.png",
+   "what": "The person's \"coach, yes\" to whether they got all 10 brings no sign that the answer was taken.",
+   "costs": "does not know if the set is settled",
    "hurts": "small",
-   "seen": "THIS STEP'S TARGET lying over the number and strip under HEART bpm"
+   "seen": "\"LAST SET 10 reps · 20 lb\" looks the same before and after"
   },
   {
    "by": "recheck",
-   "moment": "GLANCE, rest, 30.png",
-   "what": "At 110 watts the words say on target, while the strip lights zone 2 and puts the marker outside the target bar and the target reads under 110.",
-   "costs": "Two marks give two answers to am I right",
-   "hurts": "small",
-   "seen": "110, Z2, On target, the target bar over Z1 only, under 110 W"
+   "moment": "DO, 9:45 to 9:52, 26.png",
+   "what": "The voice says to put the 8s down and dial both dumbbells to 20, but the screen keeps only \"Get two 20s\", which sounds like fetching another pair.",
+   "costs": "looks for dumbbells that may not exist",
+   "hurts": "slows",
+   "seen": "\"Dial both dumbbells to 20 pounds.\" against \"Get two 20s\""
   },
   {
    "by": "recheck",
-   "moment": "BEST, end of the ride, 17:19, 32.png",
-   "what": "The closing words and the page do not say that one of five intervals was completed or how it went; the coach only calls the ride moderate.",
-   "costs": "The rider does not learn what they got done of the workout",
-   "hurts": "small",
-   "seen": "IT SAYS: Moderate ride. On the page 140 W, 137 bpm, load 16 and bars without intervals or targets"
+   "moment": "DO, 11:21 to 12:26, 31.png",
+   "what": "The first two bench sets wait for \"coach, ready\", but the next ones start by themselves, and nothing in the bench rest says so.",
+   "costs": "still sitting up when the count begins",
+   "hurts": "slows",
+   "seen": "31.png has no line at the bottom; at 12:26 \"Same again. 10 reps.\" and \"Starts in 25\""
   },
   {
    "by": "recheck",
-   "moment": "ROOM, Overview while working, 25.png and 31.png",
-   "what": "Steps two to four ahead take three full rows in the middle of the screen, more than the whole heart rate reading, and push it to the bottom.",
-   "costs": "Room goes to steps many minutes away instead of the reading that is climbing now",
-   "hurts": "small",
-   "seen": "Interval 2, Rest, Interval 3 and then 5 more steps, 22 min between the clock and HEART"
+   "moment": "DO, 7:48, 23.png",
+   "what": "\"Palms face your feet\" is shown beside a figure sitting with the weights upright on the knees, whose palms do not face the feet, and nothing says it is meant for when lying down.",
+   "costs": "twists the grip at the wrong moment",
+   "hurts": "slows",
+   "seen": "the seated figure above \"Palms face your feet.\""
   },
   {
    "by": "recheck",
-   "moment": "BELONGS, every riding view",
-   "what": "The switch for the light or dark look stands on the ride screen the whole time, without a name.",
-   "costs": "A thing set once takes a place in the top row and invites a wrong tap",
-   "hurts": "small",
-   "seen": "The half-filled circle at the top left of 07.png to 31.png"
+   "moment": "EACH, 1:28 and 10:35",
+   "what": "\"Stop with 2 or 3 left\" right after \"13 reps\" can be taken as stopping at 10 or 11 instead of stopping before you are worn out.",
+   "costs": "stops short, or wonders which number counts",
+   "hurts": "slows",
+   "seen": "\"Set 1 of 3, 13 reps. Stop with 2 or 3 left.\""
   },
   {
    "by": "recheck",
-   "moment": "BELONGS, Settings, 05.png",
-   "what": "The boxes show the guessed numbers as if they were the rider's own; that they are guesses is said only on the page before.",
-   "costs": "The rider can leave a guess standing, thinking it was already set",
-   "hurts": "small",
-   "seen": "190, 173 and 200 filled in without a mark; 02.png: FTP 200 W and max heart rate 190 are guesses"
+   "moment": "EACH, 2:43 and 12:00, 16.png and 29.png",
+   "what": "\"Rep 1\", \"Rep 2\" beside a lifting figure during the rest counts the demonstration, but reads as if the person should be doing reps.",
+   "costs": "starts lifting in the rest, or wonders",
+   "hurts": "slows",
+   "seen": "\"REST 0:35\" with \"Rep 1\" under it"
   },
   {
    "by": "recheck",
-   "moment": "TELLS, both sensors on, 06.png",
-   "what": "The page says all is set while the coach's voice, in the row right below, still waits to be checked.",
-   "costs": "The rider doesn't know if the check is needed before starting",
-   "hurts": "small",
-   "seen": "All set. Ride. above Coach's voice, Tap to check"
+   "moment": "EACH, 6:22",
+   "what": "\"Through?\" is an odd one-word question that does not say what to answer, when the needed words are \"coach, done\".",
+   "costs": "hesitates, or answers with words it may not take",
+   "hurts": "slows",
+   "seen": "\"That's 13. Through?\""
   },
   {
    "by": "recheck",
-   "moment": "GLANCE, just after Resume, 11:36, 27.png",
-   "what": "The screen demands the whole gap to the target the moment the pedals start to turn again.",
-   "costs": "A huge number in warning colour that no one can or should follow at once",
+   "moment": "EACH, 2:37 and 4:50, 15.png",
+   "what": "\"Last set\" means the set just finished on the screen and the final set in the coach's mouth.",
+   "costs": "may answer about, or expect, the wrong set",
    "hurts": "small",
-   "seen": "Push +211 W at 11:36, Push +195 W in 27.png at 2 rpm"
+   "seen": "\"Last set: did you get all 13?\" and \"Same again. 13 reps. Last set.\""
   },
   {
    "by": "recheck",
-   "moment": "ROOM, after Save ride, 33.png",
-   "what": "The largest button offers the same very hard workout again, while the way to the ride just finished is a small button in the top corner and the notice pushes the workout card under the start button.",
-   "costs": "What the rider wants now, their ride, is the least visible thing",
-   "hurts": "small",
-   "seen": "START RIDE across the width, See it at the top right, From a guess: FTP 200 W cut off"
+   "moment": "EACH, 33.png",
+   "what": "The button \"Nothing\" next to \"How hard, 1 to 10?\" could mean it was not hard at all, or no answer.",
+   "costs": "may press it and send the wrong thing",
+   "hurts": "slows",
+   "seen": "\"How hard, 1 to 10? Say a number, like “coach, seven”\" [Nothing]"
   },
   {
    "by": "recheck",
-   "moment": "MOVES, pedals lost, 28.png",
-   "what": "The row of five boxes that shows the interval turns into words when the pedals drop out, although the interval count has nothing to do with the pedals.",
-   "costs": "One more thing looks different at a moment of trouble",
-   "hurts": "small",
-   "seen": "1 of 5 in place of the five boxes in 27.png"
+   "moment": "EACH, 33.png and 35.png",
+   "what": "The end screen says day one is in and fills the first block, but the progress page counts 0 workouts because fewer than half the sets were done.",
+   "costs": "feels the workout was taken away again",
+   "hurts": "slows",
+   "seen": "\"Day one is in\" against \"0 of 30 to reach\" and \"A workout counts once half its sets are done.\""
   },
   {
    "by": "recheck",
-   "moment": "ROOM, Power and Heart rate views, 08.png and 09.png",
-   "what": "The ± button sticks out past the right edge that everything else keeps to.",
-   "costs": "Looks misplaced and sits close to the edge for a thumb",
+   "moment": "EACH, 35.png",
+   "what": "On the first day the page warns in amber that the app's own 3-day plan misses the goal of 30.",
+   "costs": "a discouraging sum about a goal they never set here",
    "hurts": "small",
-   "seen": "± further right than the Pause box and the progress bar"
+   "seen": "\"At 3 days a week you end on 27. 30 takes 4 days.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 3:25 and 5:10, 18.png and 21.png",
+   "what": "In the squat sets \"Go\" and the count are only on the screen, while in the bench sets they are spoken, so a person waiting for the voice hears nothing.",
+   "costs": "starts late or loses the count",
+   "hurts": "slows",
+   "seen": "no IT SAYS between 5:00 and 6:22; at 9:22 \"Go.\" \"1.\" \"2.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 1:36 to 1:46, 14.png",
+   "what": "After \"coach, show me\" the countdown disappears while the figure squats, so it is unclear whether this is the demonstration or the set has begun.",
+   "costs": "joins in too early",
+   "hurts": "slows",
+   "seen": "\"0 / 13\" and the squatting figure, no \"Starts in\""
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 6:22 to 7:40, 22.png",
+   "what": "After asking once, the coach stays silent for 78 seconds, and the rest does not start.",
+   "costs": "loses more than a minute waiting",
+   "hurts": "small",
+   "seen": "\"That's 13. Through?\" at 6:22, next line at 7:41"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 1:35 to 1:46, 14.png",
+   "what": "Asking to be shown gets four or five words about depth and no voice, nothing on feet, heels, knees or back.",
+   "costs": "asked for help and still guesses",
+   "hurts": "slows",
+   "seen": "\"Thighs level with the floor\""
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 8:08 to 9:06, 24.png",
+   "what": "\"Shoulder blades back and down\" is only shown and never spoken, though it is needed lying on the back, facing the ceiling.",
+   "costs": "misses the cue where it counts",
+   "hurts": "slows",
+   "seen": "cyan \"Shoulder blades back and down\", with no IT SAYS line for it"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 24.png and 31.png",
+   "what": "The press is shown only from the side, which hides how wide the hands are and how far the elbows stand out, and no words tell it.",
+   "costs": "guesses the elbow position",
+   "hurts": "slows",
+   "seen": "side view with one arm in front of the other"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 34.png",
+   "what": "Right after a workout the biggest thing on the page is a Start button for a second, 51-minute one today, while what was done is a small line.",
+   "costs": "thinks they should go on today",
+   "hurts": "slows",
+   "seen": "\"Today, Monday Day A about 51 min\" [Start] over \"Done today: 5 sets of Easy day, ended early.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 26.png",
+   "what": "The large figure still shows getting up from the bench while the line under it is about locking the plates.",
+   "costs": "the picture gives no help with the job at hand",
+   "hurts": "small",
+   "seen": "figure lying with a knee up above \"Check the plates are locked.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 25.png and 32.png",
+   "what": "With half the screen empty before the set, the weight to hold is not shown.",
+   "costs": "can't check the weight at the last moment",
+   "hurts": "small",
+   "seen": "\"0 / 10\" and \"Starts in 13\", no pounds anywhere"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 01.png, 03.png, 05.png, 35.png",
+   "what": "The \"Practice: nothing is saved\" label lies over a button and over lines of text.",
+   "costs": "can't read what is under it",
+   "hurts": "small",
+   "seen": "01.png: \"Plan and settings\" half covered"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 09.png",
+   "what": "Two of the six lifts it asks weights for, split squat and Romanian deadlift, are not in today's workout.",
+   "costs": "more to read and answer before starting",
+   "hurts": "small",
+   "seen": "\"Split squat\" and \"Romanian deadlift\" cards; not in the list on 01.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 33.png",
+   "what": "The question how hard it was stands twice on one screen, in two places.",
+   "costs": "wonders if these are two questions",
+   "hurts": "small",
+   "seen": "\"How hard was it?\" with bars, and \"How hard, 1 to 10?\" below"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 9:22 to 13:30",
+   "what": "A trainer would say when to breathe and how far to lower the weights in the first bench sets; the coach only counts.",
+   "costs": "holds the breath or stops short",
+   "hurts": "slows",
+   "seen": "\"Go.\" \"1.\" \"2.\" \"3.\" and nothing else"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 2:35 and 4:25",
+   "what": "A trainer would say a word about the first set ever finished; the coach goes straight to the rest.",
+   "costs": "no feeling of having done it",
+   "hurts": "small",
+   "seen": "\"Rest 45.\""
   }
  ]
 }

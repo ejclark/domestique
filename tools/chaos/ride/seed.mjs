@@ -35,7 +35,8 @@ export const TROUBLE = {
   voice: { odds: 5, likely: 2, sec: [10, 90], of: ['fails', 'drops', 'noend'], says: 'the phone\'s voice fails, says nothing, or never says it is done' },
   lock: { odds: 5, likely: 2, sec: [5, 240], of: ['asleep', 'awake'], says: 'the screen locks; the page sleeps or keeps running' },
   call: { odds: 4, likely: 2, sec: [15, 120], of: [null], says: 'a phone call: page hidden, microphone taken, voice cut' },
-  reload: { odds: 4, likely: 2, sec: [2, 90], of: ['closed', 'killed'], says: 'the page loads again mid-ride' },
+  reload: { odds: 4, likely: 2, sec: [2, 90], of: ['closed', 'killed', 'paused'], says: 'the page loads again mid-ride, or in a pause' },
+  endload: { odds: 5, likely: 2, sec: [2, 90], of: ['paused', 'unsaved', 'saving'], says: 'the page loads again as the ride ends: before Finish, before Save, or right after it' },
   full: { odds: 3, likely: 1, sec: [60, 900], of: ['small', 'all'], says: 'the phone is out of storage' },
   clock: { odds: 2, likely: 1, sec: [0, 0], of: [-3600, -90, -20, 20, 90, 3600], says: 'the phone sets its clock' },
   pause: { odds: 6, likely: 3, sec: [5, 90], of: ['tap', 'long', 'double'], says: 'the rider pauses' },
@@ -76,7 +77,9 @@ export function rideOf(seed, { clean = false, only = null, most = 5 } = {}) {
   const n = clean ? 0 : 1 + Math.floor(r() * most);
   for (let id = 0; id < n; id++) {
     const kind = pick(r, bag);
-    trouble.push({ id, at: between(r, [8, sec - 15]), kind, of: pick(r, TROUBLE[kind].of), sec: between(r, TROUBLE[kind].sec) });
+    const at = between(r, [8, sec - 15]);
+    if (kind === 'endload' && trouble.some((t) => t.kind === kind)) continue; // a ride ends once
+    trouble.push({ id, at: kind === 'endload' ? sec : at, kind, of: pick(r, TROUBLE[kind].of), sec: between(r, TROUBLE[kind].sec) });
   }
   trouble.sort((a, b) => a.at - b.at || a.id - b.id);
   return { seed, mode, plan, sec, says, trouble };

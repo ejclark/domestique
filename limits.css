@@ -26,3 +26,34 @@
 @media (orientation: portrait) and (max-width: 599px) {
   #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-area: said; margin-top: 0; }
 }
+
+#live[data-screen="rest"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl { display: none; } /* its answers have their place; they are back once it is answered or gone */
+/* What the coach asks in a rest: read from the bench, so it is as big as there is room for (beside the clock it has the figure's place, strength-lesson.css). Its numbers stand in one row */
+.st-ask-box[data-kind="coach"] .st-ask-line { font: 700 26px/1.15 var(--font-num); letter-spacing: -0.02em; text-wrap: balance; }
+.st-ask-box[data-kind="coach"] .st-ask-say { margin: -2px 0 10px; font-size: 16px; }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) button { padding: 0; font: 700 28px/1 var(--font-num); }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: 1 / -1; min-height: 44px; font: 600 17px/1 var(--font-text); }
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over "Set done"; upright they share a line */
+  .st-lift #live[data-screen="set"][data-count="finished"][data-buttons="true"] > .st-set-say { font-size: var(--say); } /* the way out of a set that waits is read from the mat, buttons or not */
+  .st-lift #live[data-long="true"] > .st-done { outline-offset: -6px; } /* it stands in the corner: a ring round the outside was cut off */
+  /* The question stands at the foot and the lifter in what is left above it: they are still being shown how to get up */
+  .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box[data-kind="coach"] { grid-area: 6 / 1 / -1 / 3; }
+  .st-lift #live[data-screen="rest"][data-felt="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > .st-stage { visibility: visible; grid-row: 2 / 6; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] { padding-right: 24px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, calc(3.4 * var(--vw)), 58px); }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(18px, calc(2.4 * var(--vw)), 40px); }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 72px; font-size: 28px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { min-height: 48px; font-size: 20px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: 22px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin-bottom: 6px; font-size: 17px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 48px; font-size: 20px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; font-size: 16px; min-height: 48px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="2"] { grid-template-columns: 1fr 1fr; }
+}

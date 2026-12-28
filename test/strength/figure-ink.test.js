@@ -189,36 +189,18 @@ test('the bench press opens its elbows: the technique sheet’s points, both vie
   }
 });
 
-test('from the feet: the same arm as the side view, arms and weights whole in the frame, and the chest is as green as its load', () => {
+test('from the feet: the same arm as the side view, and arms and weights whole in the frame', () => {
   const m = MOVES['db-bench'];
   const phase = (s) => Math.min(Math.max(1 - s, 0), 1); // one second up, then held
-  const lit = (sec, more = {}, at = phase) => angledView(m, at(sec), { sec, phase, ...more }).filter((p) => p.c === 'work' && p.k === 'poly').map((p) => p.o);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
     const prims = inInk(() => angledView(m, t, { sec: 0.5, phase }));
     // only the legs and the bench run out of the picture, at the bottom
     for (const p of prims.filter((q) => q.c !== 'rule')) for (const [x, y] of p.pts ?? []) assert.ok(x > 1 && x < 199 && y > 1 && (y < ANGLED_H - 1 || ['body', 'far', 'bg', 'panel'].includes(p.c)), `${t}: ${p.k} ${p.c} at ${x},${y}`);
     assert.doesNotMatch(angledSvg(m, t), /NaN|undefined/);
   }
-  // the shoulders and arms stay off the chest: nothing drawn later covers the middle of either chest muscle
-  const inside = ([x, y], P) => { let hit = false; P.forEach(([x1, y1], i) => { const [x2, y2] = P.at(i - 1); if ((y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) hit = !hit; }); return hit; };
-  for (let t = 0; t <= 1; t += 0.1) {
-    const prims = angledView(m, t);
-    for (const chest of prims.filter((p) => p.k === 'poly' && p.c === 'work')) {
-      const mid = [0, 1].map((k) => chest.pts.reduce((a, p) => a + p[k], 0) / chest.pts.length);
-      assert.ok(!prims.slice(prims.indexOf(chest) + 1).some((p) => p.k === 'poly' && p.c !== 'work' && inside(mid, p.pts)), `${t.toFixed(1)}: the chest is covered`);
-    }
-  }
   // the marks turn lime where the weight has arrived, and nowhere else
   const marks = (t) => angledView(m, t).filter((p) => p.k === 'line' && p.c !== 'rule').map((p) => p.c);
   assert.deepEqual([marks(0), marks(1)], [['cyan', 'cyan'], ['lime', 'lime']]);
-  // the load follows the arm: it builds through the whole lowering, is greatest at the bottom and early in the push, and never goes out
-  const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
-  for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
-  assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
-  assert.ok(glows[30] < 0.45 && glows[30] > 0.3, 'dim at the top, never off');
-  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.16), 'and it never jumps');
-  // no flash: a thirtieth of a second never changes it by much
-  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
   assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
   // the shorts have one straight waistband, never two humps
   const band = angledView(m, 0).filter((p) => p.c === 'kit' && p.k === 'poly' && Math.max(...p.pts.map(([x]) => x)) - Math.min(...p.pts.map(([x]) => x)) > 24).at(-1);

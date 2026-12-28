@@ -2,7 +2,7 @@
  * Rear-delt fly, chest-supported (fix list r5): chest down on the incline
  * bench (back pad on its 45° notch, the same setting as the chest-supported
  * row on Day B, so the bench doesn't change between them), toes on the
- * floor behind the seat, light fixed dumbbells hanging under the
+ * floor behind the seat, light dumbbells hanging under the
  * shoulders; raise them out wide to the sides. Round 4 drew it standing,
  * bent over, from the front, and riders read it as a lateral raise; now
  * the lifter is plainly face down on the pad. Set up, Finish and Don't are
@@ -51,13 +51,13 @@ export default {
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
   // r7: name the dumbbell (riders didn't know which)
-  setup: 'Back to 45, seat to 0. Fixed dumbbells by the pad\'s front. Lie chest-down; lift one, then the other.',
+  setup: 'Back to 45, seat to 0. Light dumbbells by the pad\'s front. Lie chest-down, head clear; lift one, then the other.',
   depth: 'arms out wide, hands about level with your back',
   up: 'raise your arms out wide to the sides, not back, elbows a little bent. Shoulders away from your ears.',
   down: 'lower slowly until the dumbbells hang under your shoulders again.',
   finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
   mistake: { fault: 'Chest lifts off the pad', fix: 'chest stays down, lighter pair', parts: ['chest'] },
-  tooHeavy: 'the chest lifts or the elbows bend more: use the 3 lb pair instead.',
+  tooHeavy: 'the chest lifts or the elbows bend more: do one arm at a time.',
   supports: [FAR_FLOOR], // the toes on the floor behind the seat, front view only (see FAR_FLOOR)
   sources: [],
   kit: (j, card) => {

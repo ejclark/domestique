@@ -4,8 +4,9 @@
  * the ride's (talk-report-ui.js), with the feedback counted, since that is what the report is for.
  */
 import { reportText, tally } from './buddy-log.js';
+import { notesWord } from './still-ui.js';
 
-export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, and your sets. It stays on this device until you tap. Your key is never in it. The words of each workout are also under Past workouts.";
+export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. The words of each workout are also under Past workouts.";
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -23,10 +24,10 @@ export function reportLine(workouts) {
 }
 
 /**
- * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, onChange?: () => void}} o
+ * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, onChange?: () => void, quick?: HTMLElement|null}} o quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
  * @returns {() => void} redraw after the log changes
  */
-export function mountReport(host, { log, env, onChange = () => {} }) {
+export function mountReport(host, { log, env, onChange = () => {}, quick = null }) {
   if (!host) return () => {};
   const text = () => reportText(log.workouts, { ...env(), now: Date.now() });
   const about = make('p', { className: 'st-sub' });
@@ -40,17 +41,24 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
   host.replaceChildren(make('h2', { textContent: 'Report for the chat' }), about, copy, make('div', { className: 'st-row' }, share, wipe), said, make('p', { className: 'st-sub', textContent: HOLDS }), read);
 
-  copy.addEventListener('click', async () => {
+  const toClipboard = async () => {
     try {
       await navigator.clipboard.writeText(text());
       said.textContent = 'Copied. Paste it into the chat.';
+      return true;
     } catch {
       box.value = text();
       read.open = true;
       box.focus?.();
       box.select?.();
       said.textContent = "Couldn't copy here. It's selected below, so copy it by hand.";
+      return false;
     }
+  };
+  copy.addEventListener('click', toClipboard);
+  quick?.addEventListener('click', async () => {
+    if (await toClipboard()) quick.textContent = 'Copied, now paste it';
+    else host.scrollIntoView?.({ behavior: 'smooth' }); // where it can be done by hand
   });
   share.addEventListener('click', async () => {
     try {
@@ -69,6 +77,7 @@ export function mountReport(host, { log, env, onChange = () => {} }) {
   read.addEventListener('toggle', () => { if (read.open) box.value = text(); });
   function draw() {
     host.hidden = !log.workouts.length;
+    if (quick) { quick.hidden = host.hidden; const n = log.workouts.at(-1)?.feedback.length ?? 0; quick.textContent = n ? `Copy report, ${notesWord(n)} in it` : 'Copy report'; }
     said.textContent = log.saved ? '' : "This device's storage is full, so copy it before you leave the page.";
     wipe.textContent = 'Delete report';
     read.open = false;

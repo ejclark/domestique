@@ -149,9 +149,18 @@ export const homeScenario = {
       await p.tap('[data-home] a');
       await p.waitFor(`document.querySelector('[data-do="sure"]')`, 'the way to delete');
       check(!(await p.evaluate(`document.getElementById('google')`)) && (await p.evaluate(TITLE)) === 'You’re signed in', 'signed in, and asked to sign in');
-      await p.tap('[data-do="sure"]');
-      await p.waitFor(`document.querySelector('[data-do="delete"]')`, 'the question before it');
-      await p.tap('[data-do="delete"]'); // the second half of a double tap answers nothing
+      // the second half of a double tap answers nothing. Both halves on the page's own clock: over the wire a busy machine took longer than
+      // TAP_MS between them, which is a second tap that counts (Dec 27)
+      const half = await p.evaluate(`(async () => {
+        document.querySelector('[data-do="sure"]').click();
+        const from = performance.now();
+        let b;
+        while (!(b = document.querySelector('[data-do="delete"]')) && performance.now() - from < 5000) await new Promise((ok) => setTimeout(ok, 5));
+        const ms = performance.now() - from;
+        b?.click();
+        return b ? ms : null;
+      })()`);
+      check(half !== null && half < TAP_MS, `the question before it took ${half} ms: too late for a double tap to be tried`);
       await sleep(300);
       check((await p.evaluate(TITLE)) === 'Delete your account?' && online().length === 2, 'a double tap deleted the account');
       await shot(p, 'delete-asked');

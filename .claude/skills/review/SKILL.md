@@ -18,7 +18,8 @@ spanned), so a new rule is data, not prose.
 ## 2. Walk
 `reviewers.mjs --show` prints only the needed sections of `lenses.md`. Answer
 each item for this change; a "no" is a finding.
-- **Walk it yourself** (most lenses): the pusher answers, in one pass.
+- **Walk it yourself** (most lenses): the pusher answers, in one pass. Not on a lifting-only change (ADR 0113): the router says
+  "on the bench", and sends saved data, sign-in, private details, pain and safety to a fresh reader; one change in ten is walked anyway.
 - **Independent** (the router says which files): someone who didn't build the
   change. The orchestrator spawns agent `reviewer` with the lens id, the diff
   and the section; a builder without the Agent tool reports

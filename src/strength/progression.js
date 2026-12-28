@@ -27,7 +27,8 @@
  *   2. tempo: lower over 3 seconds, back to the bottom of the range;
  *   3. harder: move to the lift's harder variant (a single-leg or 1½-rep
  *      version, or the EZ bar, which loads to about 195 lb), restoring load
- *      (harder-variant);
+ *      (harder-variant); only to one that is safe alone (library.js
+ *      SAFE_ALONE), so presses and rows have none;
  *   4. set: with no harder variant, add a set, up to 5 (add-set).
  * Bands climb medium band → heavy → both before the ladder.
  */
@@ -55,9 +56,9 @@ export function ceilingStage(item, ex) {
 /**
  * What to do next time with one lift.
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
- * @param {{reps: number, weight: number, rir: number|null}[]} sets this session's working sets of it
+ * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
  * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light', stage?: string, to?: string, low?: number, high?: number}}
+ * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
  */
 export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
@@ -71,20 +72,23 @@ export function nextTime(item, sets, kit) {
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
-  const half = sets.length * 2 >= (item.sets ?? sets.length);
+  const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.js)
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
   }
   if (!half) return hold;
+  if (sets.some((s) => s.unsure)) return { ...hold, reps: Math.min(hold.reps, Math.max(item.low, item.reps ?? item.low)), why: 'unsure' }; // it may have been less: nothing goes up on a set nobody spoke for
   /** The top was reached: a step up, or first once more. */
   const raise = () => (bigStep(ex, from, up) && item.last !== 'again' ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
   if (up != null && !tooClose && !item.light && sets.length > 1 && sets.at(-1).reps >= item.high + OVER && sets.every((s) => s.reps >= item.low)) return raise();
   // 4 or more in the tank on every set was too light, whether or not the weight is still a guess
-  if (!item.light && up != null && sets.every((s) => s.rir >= 4 && s.reps >= item.low)) return { action: 'up', weight: up, reps: item.low, from };
+  // (asked once a lift, so a set nobody spoke about is no answer against it; at the weight it is about)
+  const light = sets.some((s) => s.rir >= 4 && s.weight === from) && sets.every((s) => (s.rir == null || s.rir >= 4) && s.reps >= item.low);
+  if (!item.light && up != null && light) return { action: 'up', weight: up, reps: item.low, from };
   if (!topAll || tooClose) return hold;
   if (up != null) return raise();
-  const stage = ceilingStage({ tempo: false, ...item, sets: item.sets ?? 3 }, ex);
+  const stage = ceilingStage({ tempo: false, ...item, sets: item.asked ?? item.sets ?? 3 }, ex);
   const max = { action: 'max', weight: from, from, stage };
   if (stage === 'reps') return { ...max, reps: item.high + 1, high: CEILING.high };
   if (stage === 'tempo') return { ...max, reps: item.low };
@@ -105,7 +109,7 @@ export function nextForWorkout(workout, log, kit) {
   const hard = hardAreas(log);
   return workout.items.map((it) => {
     const n = { ex: it.ex, ...nextTime(it, log.filter((l) => l.kind === 'work' && l.ex === it.ex), kit) };
-    if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: 'light', weight: it.weight, reps: it.reps, from: n.from };
+    if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: it.before ? 'set' : 'light', weight: it.weight, reps: it.reps, from: n.from };
     const held = n.action === 'up' && hard.find((a) => areasOf(it.ex).includes(a));
     return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day' } : n;
   });

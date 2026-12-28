@@ -24,7 +24,7 @@ const painted = Object.values(MOVES).filter((m) => m.paint);
 const longCard = (m) => (m.starts === 'bottom' ? 'start' : 'bottom');
 const pulledCard = (m) => (m.starts === 'bottom' ? 'top' : 'start');
 
-test('a pull paints only muscles the library says it works, only on the rep cards', () => {
+test('a pull names only muscles the library says it works, and lime stays off the set-up and the Don\'t', () => {
   assert.ok(painted.length >= 2);
   for (const m of painted) {
     const ex = EXERCISES[m.id];
@@ -32,7 +32,6 @@ test('a pull paints only muscles the library says it works, only on the rep card
       assert.ok(PULL_MUSCLES.includes(name), `${m.id}: ${name} is drawable`);
       assert.ok([...ex.muscles, ...ex.also].includes(name), `${m.id}: ${name} is in the library`);
     }
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${m.id} ${c} shows the working muscle`);
     for (const c of ['setup', 'mistake']) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${m.id} ${c} has no lime`);
   }
   assert.deepEqual(paint(joints(MOVES.row.cards.setup.pose), 'setup', ['back']), []);
@@ -151,7 +150,7 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
   const er = MOVES['ez-row'];
   const pick = joints(er.cards.setup.pose);
   assert.ok(kneeDeg(pick, pick.near) < 120, `ez-row set up: the knees bend to reach the bar (${kneeDeg(pick, pick.near).toFixed(0)}°)`);
-  assert.match(er.setup, /^Later lift: start with the chest-supported row instead/);
+  assert.match(er.setup, /^Later lift: chest-supported row first\./);
   const sq = joints(MOVES.rdl.cards.mistake.pose);
   assert.ok(shinDeg(sq.near) > 30 && kneeDeg(sq, sq.near) < 120, 'the RDL Don\'t card bends the knees into a squat');
   assert.equal(MOVES.rdl.mistake.fault, 'Knees bend into a squat');
@@ -166,7 +165,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
   }
   assert.ok(cardOf(m, 'setup').cues.some((q) => /opposite hand/.test(q.word)), 'the dumbbell in the hand opposite the standing leg');
   for (const c of cardsOf(m)) assert.doesNotMatch(`${m.setup} ${m.finish} ${cardOf(m, c).say ?? ''} ${(cardOf(m, c).cues ?? []).map((q) => q.word).join(' ')}`, /front (leg|heel|knee)/i, `${c}: says standing leg, never front leg`);
-  assert.match(m.perSide, /^All reps standing on your right foot\. Then put both feet down, pass it/);
+  assert.match(m.perSide, /^All reps standing on your left foot\. Then put both feet down, pass it/);
   // r5: the kickstand toe just behind the standing heel (not lunge-far), sides named, the hand-over standing tall
   for (const c of ['setup', 'start', 'bottom', 'up', 'mistake']) {
     const j = joints(m.cards[c].pose);
@@ -174,7 +173,7 @@ test('single-leg RDL: the back toes stay on the floor (kickstand), the dumbbell 
     assert.ok(j.near.heel[0] - j.far.toe[0] > 0 && j.near.heel[0] - j.far.toe[0] < 10, `${c}: back toes just behind the standing heel (${(j.near.heel[0] - j.far.toe[0]).toFixed(1)})`);
     assert.ok(j.far.toe[1] > FLOOR - 5, `${c}: back toes on the floor`);
   }
-  assert.match(m.setup, /^The reps start on your right foot, dumbbell in the left hand/); // r8: leads Get in 1, so a preview
+  assert.match(m.setup, /^The reps start on your left foot, dumbbell in the right hand/); // r8: leads Get in 1, so a preview
   assert.match(m.finish, /^Both feet down, pass it to the other hand\./);
   assert.match(m.setup, /Back toes by your standing heel, as a kickstand only\./);
   assert.ok(!scene(m, 'finish').some((p) => p.k === 'text' && /foot up/.test(p.s)), 'no foot-up version on the way out');
@@ -296,7 +295,7 @@ test('rear-delt fly: chest-supported on the 45° pad, face down, arms hang then 
   assert.match(m.setup, /^Back to 45, seat to 0\./, 'the numbers on the bench');
   assert.match(m.setup, /one, then the other/);
   assert.match(m.cards.start.say, /2-3 more good reps/, 'one effort rule');
-  assert.match(m.tooHeavy, /: use the 3 lb pair instead\.$/, 'the exact lighter step from the 5 lb start');
+  assert.match(m.tooHeavy, /: do one arm at a time\.$/, 'the way to make it lighter: 5 lb is the lightest there is');
 });
 
 test('EZ-bar lifts: small plates (the start load), outer-angle grip in words, knees bend to get the bar on and off the bench', () => {

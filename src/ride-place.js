@@ -41,6 +41,28 @@ function stepLog(steps, samples, ftp) {
 }
 
 /**
+ * The work intervals finished so far, with their average watts.
+ * @param {{steps: object[], idx: number, done: boolean}} plan @param {StepLog} log @returns {{step: object, watts: number}[]}
+ */
+export const finishedWork = ({ steps, idx, done }, log) => steps
+  .flatMap((step, i) => (step.kind === 'work' && (done || i < idx) ? [{ step, watts: log.avg(i).watts }] : []))
+  .filter(({ watts }) => Number.isFinite(watts)).map(({ step, watts }) => ({ step, watts: Math.round(watts) }));
+
+/**
+ * The workout a ride followed, from its log alone: a ride saved after the page was closed keeps its name and its intervals.
+ * Until then it was saved as a free ride, and the next run of that workout had no last time to race (made-up rides, Dec 26).
+ * @param {{place?: ReturnType<typeof placeOf>, samples: object[]}} data @param {number} ftp
+ * @returns {{planName: string, intervals: number[], checks: {watts: number, band: [number, number]}[]}|null} null on a free ride, or a workout this app no longer knows
+ */
+export function workoutOf({ place, samples }, ftp) {
+  if (!knownPlace(place)) return null;
+  const { name, steps: as } = PLANS[place.plan];
+  const steps = (place.quick ? quickSteps(as) : as).map((s, i) => ({ ...s, ms: place.ms[i], ...(place.lift?.[i] ? { lift: place.lift[i] } : {}) }));
+  const done = finishedWork({ steps, idx: place.idx, done: place.done }, stepLog(steps, samples, ftp));
+  return { planName: name, intervals: done.map((d) => d.watts), checks: done.map((d) => ({ watts: d.watts, band: bandOf(d.step, 'power', ftp) })) };
+}
+
+/**
  * Put a workout just started (Workout.start, said aloud to nobody) back where the page closed on it.
  * @param {import('./workout.js').Workout} w @param {number} now @param {ReturnType<typeof placeOf>} place @param {object[]} samples
  */

@@ -114,8 +114,8 @@ function fixedDb(cx, cy, k) {
   return [{ k: 'cap', a: [cx - half, cy], b: [cx + half, cy], w: 5, c: 'kit' }, ...head(cx - half - hw), ...head(cx + half + hw)];
 }
 
-/** The three fixed pairs, light to heavy, each named by its weight (the number is cast on the end). */
-const LIGHTS = [[3, 0.8, 62], [5, 1, 106], [8, 1.25, 158]];
+/** The fixed pairs, light to heavy, each named by its weight (the number is cast on the end). */
+const LIGHTS = [[8, 1, 78], [15, 1.4, 142]];
 
 export function lightCard() {
   const P = [];

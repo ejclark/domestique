@@ -17,7 +17,7 @@ and commit the new lines with their work. `pulse.html` charts these files.
 | `loops.json` | retro, by hand | registry of every learning loop and its one number (not JSONL) |
 | `loops.jsonl` | `node tools/loop/loops.mjs --record`, each lap | `{at, loop, value}`: one loop's number at one lap |
 | `reviews.jsonl` | `node tools/loop/reviewers.mjs --log`, per lens walked | one expert review of one change (ADR 0017) |
-| `repeats.json` | by hand, with the fix it records | kinds of miss the owner had to point out, and the fix each has; counts are private (`tools/loop/repeats.mjs`) |
+| `repeats.json` | by hand, with the fix it records | kinds of miss the owner had to point out, the one question each puts in the next briefs (`ask`; does it help: `repeats.mjs --told`), and the fix each has; counts are private (`tools/loop/repeats.mjs`) |
 | `evals.jsonl` | `node tools/evals/run.mjs --record` | one eval case's score at one commit (ADR 0020) |
 | `efficiency.jsonl` | `node tools/metrics/efficiency.mjs --file` (`npm run loop -- --write`: coordinator or nightly) | one run of the process-cost audit against its budgets (ADR 0023) |
 | `budgets.json` | seeded by hand; never rewritten by scripts | one budget per process metric (not JSONL); ratchets apply on top |
@@ -158,3 +158,8 @@ on the same day adds no row. Breach sparks in findings.jsonl carry
 "ceil"}`; `ratchet` `{runs, margin, step}`; `layers.<id>.corrected` (judge
 afresh from then) or `.keep` (why a zero-catch layer stays); `ratchets` logs
 each tightening.
+
+## bench.jsonl
+Checks off by default for lifting (ADR 0113), read with `node tools/loop/bench.mjs`. A check: `{"id", "state": "benched" | "back" | "retired", "at": date,
+"name", "why", "run": how to run it, "sign": last sign of life}`; a later row with the same id moves it. A miss tried on them: `{"miss": generic words, "at",
+"sha": the version with the fault, "caught": ids, "how": what was run and what it said}`; an id under `caught` is back in use from then on.

@@ -18,6 +18,7 @@
 import { readFileSync, appendFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { firstOf, ownLines, sit, spotCheck } from './bench.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const DIR = new URL('.claude/skills/review/', ROOT);
@@ -75,8 +76,11 @@ export function reviewRow(f, registry, now = new Date()) {
 /** Plain text, one lens a line: id, who walks it, why, what triggered it. */
 export function text(routed) {
   if (!routed.length) return 'Reviewers: none needed by rule for this change.';
+  const sat = routed.filter((r) => r.bench), need = routed.filter((r) => !r.bench);
+  const bench = sat.length ? [`On the bench for lifting, so skip your own walk: ${sat.map((r) => r.id).join(', ')} (tools/loop/bench.mjs).`] : [];
+  if (!need.length) return ['Reviewers: nobody has to look at this change.', ...bench].join('\n');
   return ['Reviewers this change needs (checklists: --show; then log each with --log):',
-    ...routed.map((r) => `- ${r.id} (${r.independent.length ? `independent: ${r.independent.slice(0, 3).join(', ')}` : 'walk it yourself'}): ${r.why}; ${[...r.files.slice(0, 4), ...r.content.map((c) => `adds /${c}/`)].join(', ')}${r.files.length > 4 ? ', ...' : ''}`)].join('\n');
+    ...need.map((r) => `- ${r.id} (${r.independent.length ? `independent: ${r.independent.slice(0, 3).join(', ')}` : 'walk it yourself'}): ${r.why}; ${[...r.files.slice(0, 4), ...r.content.map((c) => `adds /${c}/`)].join(', ')}${r.files.length > 4 ? ', ...' : ''}`), ...bench].join('\n');
 }
 
 function git(args) {
@@ -109,15 +113,17 @@ function main(argv) {
     console.log(`review logged: ${r.lens} ${r.verdict}${r.raised.length ? ` raised ${r.raised.join(',')}` : ''}`);
     return;
   }
+  const base = typeof f.base === 'string' ? f.base : 'origin/main';
   const { files, added, created } = f.files
     ? { files: String(f.files).split(','), added: [], created: typeof f.created === 'string' ? f.created.split(',') : [] }
-    : diffOf(typeof f.base === 'string' ? f.base : 'origin/main');
-  const routed = route(files, added, registry, created);
+    : diffOf(base);
+  const key = f.files ? null : firstOf(base);
+  const routed = sit(route(files, added, registry, created), { files, lines: f.files ? [] : ownLines(files, base), key, lenses: registry.lenses });
   if (f.json) return console.log(JSON.stringify({ files, reviewers: routed }, null, 2));
-  console.log(text(routed));
+  console.log([text(routed), ...spotCheck(files, key)].join('\n'));
   if (f.show) {
     const md = readFileSync(new URL('lenses.md', DIR), 'utf8');
-    for (const r of routed) console.log(`\n${section(md, r.id)}`);
+    for (const r of routed.filter((x) => !x.bench)) console.log(`\n${section(md, r.id)}`);
   }
 }
 

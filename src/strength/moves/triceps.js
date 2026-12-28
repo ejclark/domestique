@@ -72,7 +72,7 @@ export default {
   depth: 'only as far as feels easy; forearms about level is the deepest, less is fine',
   up: 'only the forearms move; elbows stay pointing up. Stop while you could still do 2-3 more good reps.',
   finish: 'Bend your elbows and bring it down in front to your chest, then onto your thigh.',
-  tooHeavy: 'elbows flare or your back arches: use the fixed 5 lb dumbbell.', // the start is the 8 lb fixed one
+  tooHeavy: 'elbows flare or your back arches: do the kickback instead, at 5 lb.', // the 8 lb one is the lightest fixed one
   mistake: { fault: 'Elbows flare out wide', fix: 'elbows point up, shoulder-width', parts: [] },
   supports: [SEAT],
   sources: [],

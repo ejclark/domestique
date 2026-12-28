@@ -30,11 +30,10 @@ test('every arm lift starts at the bottom: Start is the low pose, Top the high o
   }
 });
 
-test('arm moves light the working muscle on the rep cards, never on the set-up, a finish or the Don\'t', () => {
+test('lime on an arm move is the height to reach, on the rep cards only, never on the set-up, a finish or the Don\'t', () => {
   assert.ok(drawn.length >= 3);
   for (const id of drawn) {
     const m = MOVES[id];
-    for (const c of repCards(m)) assert.ok(scene(m, c).some((p) => p.c === 'work'), `${id} ${c}`);
     for (const c of [...setupCards(m), 'mistake', ...(m.cards.finish ? ['finish'] : [])]) assert.ok(!scene(m, c).some((p) => ['work', 'lime'].includes(p.c)), `${id} ${c}`);
   }
 });
@@ -58,7 +57,7 @@ test('lateral raises: drawn from the front, arms level with the shoulders at the
     assert.ok(Math.abs(t.near.wrist[1] - sh[1]) < 16, `${id}: hand at shoulder height (${(t.near.wrist[1] - sh[1]).toFixed(0)})`);
     const w = jointsOf(m, 'mistake');
     assert.ok(w.near.wrist[1] < (w.near.shoulder ?? w.shoulder)[1] - 4, `${id}: the Don't card goes above the shoulder`);
-    if (id !== 'band-lateral-raise') assert.match(`${m.setup} ${(m.cards.setup.frames ?? []).map((f) => f.say).join(' ')}`, /light fixed dumbbell|the fixed \d lb dumbbells/i, `${id}: names the light fixed dumbbells`);
+    if (id !== 'band-lateral-raise') assert.match(`${m.setup} ${(m.cards.setup.frames ?? []).map((f) => f.say).join(' ')}`, /light dumbbell/i, `${id}: names the light dumbbells`);
   }
   const lr = MOVES['lateral-raise'];
   for (const c of cardsOf(lr).filter((x) => x !== 'finish' && x !== 'setup-1')) assert.equal(cardOf(lr, c).view, 'front', `lateral-raise ${c} is a real front view (the side-on pick-up and set-down excepted)`);
@@ -271,7 +270,7 @@ test('r4 lateral raise: elbows at or above the hands at the top, knees soft, the
   assert.ok(Math.abs(t.near.elbow[1] - t.near.shoulder[1]) < 5, 'elbows at shoulder height');
   assert.match(`${m.setup} ${m.cards.setup.frames[1].say}`, /knees soft/i);
   // r8 (coach): where they sit comes first (the set-up words lead Get in 1), then pick up, then stand; no weight number
-  assert.match(m.setup, /^The light fixed dumbbells sit on the floor beside your feet\.$/);
+  assert.match(m.setup, /^The light dumbbells sit on the floor beside your feet\.$/);
   assert.doesNotMatch(m.cards.setup.frames.map((f) => f.say).join(' '), /\d+ lb/);
   // the plate face is nearer you than the fist: drawn after (over) the hands on the rep cards
   for (const c of ['start', 'top', 'down']) {
@@ -288,7 +287,7 @@ test('r4 lateral raise: elbows at or above the hands at the top, knees soft, the
 test('r5: each Too heavy line names the exact lighter load from this lift\'s first-session start; the Don\'t fix is a short body cue', () => {
   const step = {
     'ez-curl': /Swap the 5s for 2\.5s \(about 25 lb\), then the empty bar\.$/, // starts about 30 lb (bar + 5 each side)
-    'lateral-raise': /Use the fixed 3 lb dumbbells\.$/, // starts on the 5 lb fixed pair
+    'lateral-raise': /Raise one arm at a time\.$/, // starts on 5 lb, the lightest there is
     'hammer-curl': /Go 2\.5 lb lighter: back in their cradles, turn the dials\.$/,
     curl: /Go 2\.5 lb lighter: back in their cradles, turn the dials\.$/,
   };

@@ -36,6 +36,10 @@
  *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
+ *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
+ *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -60,11 +64,18 @@ import { pastScenario } from './past.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
-import { laptopScenario } from './laptop.mjs';
+import { laptopScenario, looksScenario } from './laptop.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
+import { liftFrameScenario } from './lift-frame.mjs';
+import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
+import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
+import { oneSkinScenario } from './one-skin.mjs';
+import { liftPlacesScenario } from './lift-places.mjs';
+import { liftVisitsScenario } from './lift-visits.mjs';
+import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
@@ -350,17 +361,23 @@ const stripProblem = (height) => `(async () => {
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
-  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  bar.dataset.strip = 'quiet';
-  await still();
-  const at = box(pause).top;
-  const away = look(false);
-  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
-  bar.dataset.strip = 'answers';
-  await still();
-  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
-  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
-  await still();
+  const canned = document.getElementById('talk-canned');
+  let away, up;
+  for (let go = 0; go < 5; go++) { // the ride goes on meanwhile: when the coach changes the strip itself in the middle of a look, that look says nothing, so look again
+    const was = [bar.dataset.strip, canned.innerHTML];
+    bar.dataset.strip = 'quiet';
+    await still();
+    const at = box(pause).top;
+    away = look(false);
+    let ours = bar.dataset.strip === 'quiet';
+    canned.innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+    bar.dataset.strip = 'answers';
+    await still();
+    up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+    ours = ours && bar.dataset.strip === 'answers';
+    if (ours) { [bar.dataset.strip, canned.innerHTML] = was; await still(); break; } // else the coach's own is on it now, and stays
+    if (go === 4) return 'the coach changed the strip during five looks in a row';
+  }
   return away || (up && 'with answers up: ' + up);
 })()`;
 
@@ -979,12 +996,22 @@ export const SCENARIOS = [
   todayScenario,
   appsScenario,
   laptopScenario,
+  looksScenario,
   liftsAcrossScenario,
   returnScenario,
   bigScreenScenario,
+  liftFrameScenario,
+  ...liftMicScenarios,
+  liftStopScenario,
+  liftEndScenario,
   liftMotionScenario,
+  oneSkinScenario,
+  lifterPhoneScenario,
+  lifterSwapScenario,
   liftHandsScenario,
   liftReloadScenario,
+  liftPlacesScenario,
+  liftVisitsScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
@@ -1030,6 +1057,17 @@ const AT_ONCE_LIVE = 1;
 const LIVE_REST_MS = 60000;
 
 /**
+ * Who goes when, as places in the list: the long ones first, so the run ends when the last short one does; and one that watches time
+ * (`alone`) by itself once the others are through. Beside four of the heaviest, the moving figures were held up for a quarter of a
+ * second at a time and a right step was called a jump (Dec 27).
+ * @param {{long?: boolean, alone?: boolean}[]} list
+ */
+export function turns(list) {
+  const all = [...list.keys()];
+  return { queue: all.filter((i) => !list[i].alone).sort((a, b) => (list[b].long ? 1 : 0) - (list[a].long ? 1 : 0)), alone: all.filter((i) => list[i].alone) };
+}
+
+/**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
@@ -1046,8 +1084,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const all = url ? asked.filter(liveToo) : asked;
     const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
-    // the long ones first, so the run ends when the last short one does; the report keeps the list's order
-    const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
+    const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
@@ -1074,6 +1111,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
     }));
+    for (const i of alone) results[i] = await runOne(runs[i]);
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
+import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
 import { alike, changed, closest, glances, modeFor, needed, readAnswer, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
@@ -33,7 +33,19 @@ const judged = { id: 'K-1', page: 'lift.html', kind: 'full', stops: [] };
 const reasons = (root) => check(root).map((r) => r.why);
 
 test('at the door (CI, the push tool) no judged page ships without a critic having looked at this very version', { skip: !atTheDoor() && 'only where something ships: CI, or tools/ci/push.mjs' }, () => {
-  assert.deepEqual(check(ROOT).map((r) => r.why), [], 'node tools/critic/critic.mjs says what to do');
+  assert.deepEqual(stops(check(ROOT)).map((r) => r.why), [], 'node tools/critic/critic.mjs says what to do');
+});
+
+test('a held draft may owe a reading and nothing else: only the pages the workflow names wait, and with none named all of it stops (ADR 0110)', () => {
+  const bad = [{ page: 'a.html', unread: true, why: 'unread' }, { page: 'b.html', unread: true, why: 'unread too' }, { page: 'a.html', why: 'a stop nobody answered' }, { page: 'new.html', why: 'a new page no critic knows' }];
+  assert.deepEqual(owed(bad), ['a.html', 'b.html']);
+  assert.deepEqual(stops(bad, {}), bad, 'not a draft, main, or by hand');
+  assert.deepEqual(stops(bad, { CRITIC_OWED: '' }), bad);
+  assert.deepEqual(stops(bad, { CRITIC_OWED: 'a.html b.html' }).map((r) => r.why), ['a stop nobody answered', 'a new page no critic knows']);
+  assert.deepEqual(stops(bad, { CRITIC_OWED: 'a.html' }).map((r) => r.why), ['unread too', 'a stop nobody answered', 'a new page no critic knows'], 'a page it did not name still stops');
+  const s = site();
+  assert.deepEqual([owed(check(s.root)), stops(check(s.root), { CRITIC_OWED: owed(check(s.root)).join(' ') })], [['lift.html'], []]);
+  s.done();
 });
 
 test('every page of the site has a row in the coverage list, and every row a page', () => {

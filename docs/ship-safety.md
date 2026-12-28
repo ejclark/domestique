@@ -38,9 +38,11 @@ starts; only the newest waiting push runs next, carrying every commit before it.
 
 ## From draft to live (ADR 0048)
 1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
-   pull request as a draft. Its check `test` runs on every push; a draft can't
-   merge. A page no critic has read yet goes up with `--draft`, held; its check
-   stays red until the reading is recorded (`docs/look.md`, ADR 0103).
+   pull request as a draft. The whole gate runs on every push; a draft can't
+   merge. A page no critic has read yet goes up with `--draft`. If that is all
+   it owes, its run passes and its last check is called "held, a reading is
+   owed", not `test`: no failure, no mail, and nothing can merge it (ADR 0110).
+   A red `test` on a draft means that something is broken.
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
 3. **Ready**: finish everything but the last commit (the close-out rows), then,
@@ -50,7 +52,8 @@ starts; only the newest waiting push runs next, carrying every commit before it.
    node tools/ci/push.mjs                    # the close-out commit, with main merged in
    gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
    ```
-   In that order, because GitHub takes auto-merge only while something is still
+   Marking it ready runs the whole gate on it again, now strictly: a reading
+   still owed is red, so record it before. In that order, because GitHub takes auto-merge only while something is still
    to pass. Already green with nothing left to push? Tell the owner, who
    presses Merge. A push after the merge never reaches main.
 4. GitHub merges once `test` is green, and the merge is the push that starts the

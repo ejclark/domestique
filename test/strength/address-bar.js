@@ -1,0 +1,88 @@
+/**
+ * An address bar with a history for the stand-in page (page-dom.js), and what a person does with it: Back, Forward, a refresh, a typed or a
+ * shared address, another tab. A page that loads again is the page script read afresh over the same saved values; its clocks and listeners are gone.
+ */
+import { registerHooks } from 'node:module';
+import { byId, html, El } from './page-dom.js';
+
+/** A page loaded again starts every one of its modules again, not only the first. */
+registerHooks({ resolve(spec, ctx, next) {
+  const r = next(spec, ctx);
+  const load = /\?load=\d+/.exec(ctx.parentURL ?? '')?.[0];
+  return load && r.url.includes('/src/') && !r.url.includes('?') ? { ...r, url: r.url + load } : r;
+} });
+
+const tabs = new Map();
+let steps = [];
+let at = 0;
+let listeners = {};
+const url = () => new URL(steps[at].url);
+const fire = (type) => { for (const fn of listeners[type] ?? []) fn({ type }); };
+const enter = (to, state) => { steps = [...steps.slice(0, at + 1), { url: String(new URL(to, steps[at].url)), state: structuredClone(state) }]; at += 1; };
+
+export const everySeen = new Set(); // every address there was
+const note = () => everySeen.add(steps[at].url);
+
+globalThis.location = {
+  get hash() { return url().hash; }, get search() { return url().search; }, get pathname() { return url().pathname; }, get href() { return url().href; }, get origin() { return url().origin; },
+};
+globalThis.history = {
+  get state() { return structuredClone(steps[at].state); },
+  pushState(state, _, to) { enter(to, state); note(); },
+  replaceState(state, _, to) { steps[at] = { url: String(new URL(to ?? '', steps[at].url)), state: structuredClone(state) }; note(); },
+  back() { queue.push(() => step(-1)); }, // later, as in a browser
+};
+const queue = [];
+export const settle = () => { while (queue.length) queue.shift()(); };
+function step(by) {
+  if (!steps[at + by]) return;
+  const was = location.hash;
+  at += by;
+  if (location.hash !== was) fire('hashchange');
+}
+globalThis.addEventListener = (t, fn) => (listeners[t] ??= []).push(fn);
+globalThis.sessionStorage = { getItem: (k) => tabs.get(k) ?? null, setItem: (k, v) => tabs.set(k, v), removeItem: (k) => tabs.delete(k) };
+
+/** The other tabs' line (one-tab.js), and what this page said on it. */
+export const line = { said: [], hear: null };
+globalThis.BroadcastChannel = class { constructor() { line.page = this; } postMessage(m) { line.said.push(m); } hear(data) { this.onmessage({ data }); } };
+
+let loads = 0;
+let type = 'navigate';
+Object.defineProperty(globalThis, 'performance', { value: { getEntriesByType: () => [{ type }], now: () => Date.now() }, configurable: true });
+
+async function load(mock) {
+  const now = Date.now();
+  mock.timers.reset();
+  mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now });
+  listeners = {};
+  queue.length = 0;
+  for (const m of html.matchAll(/<(\w+)([^>]*)\bid="([^"]+)"([^>]*)>/g)) { // each element as the page has it, itself the same one
+    const fresh = new El(m[1], { id: m[3], ...(/\shidden(?=[\s>]|$)/.test(`${m[2]}${m[4]} `) && { hidden: '' }) });
+    Object.assign(byId[m[3]], { children: [], _text: '', listeners: {}, dataset: fresh.dataset, hidden: fresh.hidden, value: '' });
+  }
+  document.body.dataset = {};
+  await import(`../../src/strength/main.js?load=${loads += 1}`);
+  await later(mock);
+}
+/** What was asked of the browser is answered, and another tab has had its time to speak. */
+export async function later(mock) {
+  for (let i = 0; i < 6; i += 1) { for (let k = 0; k < 30; k += 1) await Promise.resolve(); mock.timers.tick(50); }
+  settle();
+}
+
+/** A new tab at this address: nothing kept in it. */
+export async function open(mock, to = '') {
+  tabs.clear();
+  steps = [{ url: `http://localhost/strength.html${to}`, state: null }];
+  at = 0;
+  type = 'navigate';
+  await load(mock);
+}
+export async function refresh(mock) { type = 'reload'; await load(mock); }
+export const back = () => step(-1);
+export const forward = () => step(1);
+export function type_(hash) { enter(hash || '?', null); note(); fire('hashchange'); }
+export const depth = () => at;
+/** Which screen is seen: the ids of the page's screens that show. */
+export const seen = () => ['pick', 'live', 'summary', 'week-panel', 'settings-panel', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'position'].filter((id) => !byId[id].hidden);

@@ -13,6 +13,7 @@ import { liftName } from '../buddy-words.js';
 import { ON, askedFor, lessonFor } from './index.js';
 import { lessonFilm, lessonFor as filmFor } from './film.js';
 import { FeltAsk } from './felt.js';
+import { landMs } from '../land.js';
 import { lastFelt, letGoBy } from './felt-log.js';
 
 /** Our own numbers: the longest a picture waits for the voice, seconds; what is left of a rest after a lesson; the least rest a question needs; how long it waits for its turn. */
@@ -67,9 +68,10 @@ export class Lessons {
       return t + by;
     }
     if (!film?.says) return t + by;
-    if (this.question?.open || this.due || this.fixing() || (!rf.said && this.turn() > 0)) return t;
+    if (this.question?.open || this.fixing()) return t;
     const next = film.says[rf.said ?? 0];
-    if (!next || t + by < next.t) return t + by;
+    if (!next || t + by < next.t) return t + by; // up, over to the next place and its name: nothing to take in, so it goes on while they land
+    if (this.due || (!rf.said && this.turn() > 0)) return t;
     rf.waited = (rf.waited ?? 0) + by;
     if (!this.voice.free() && rf.waited < WAIT_SEC) return t;
     rf.waited = 0;
@@ -93,8 +95,8 @@ export class Lessons {
     return before && this.seen.has(ex) ? { text: (this.of(ex).lesson ?? askedFor(ex, this.sessions, this.now())).right, tone: 'right' } : null;
   }
 
-  /** Seconds the question about the last set still has, before a lesson begins. */
-  turn() { return this.session.phase === 'rest' && this.asking() ? Math.max(0, ASK_SEC - (this.now() - this.session.restAt) / 1000) : 0; }
+  /** Seconds before a lesson begins: they are still landing (land.js), or the question about the last set has its turn. */
+  turn() { return this.session.phase === 'rest' ? Math.max(0, Math.max(this.asking() ? ASK_SEC : 0, landMs(this.session.step) / 1000) - (this.now() - this.session.restAt) / 1000) : 0; }
 
   /** Has the screen, so a question about the last set waits: from its first moment to the last line. Not while they put that set right. */
   on(rf) { return Boolean(!this.fixing() && rf?.film?.says && rf.t < rf.film.sec + AFTER_SEC && (rf.said || !this.turn())); }
@@ -135,7 +137,9 @@ export class Lessons {
     if (!this.due) return false;
     const { phase, restEnd } = this.session;
     const room = phase === 'checkin' || (phase === 'rest' && restEnd - now > ROOM_SEC * 1000);
-    if (!room || now - this.due.at > TURN_MS) { this.due = null; return false; }
+    const land = phase === 'rest' ? landMs(this.session.step) : 0;
+    if (room && now - this.due.at < land) return false;
+    if (!room || now - this.due.at > land + TURN_MS) { this.due = null; return false; }
     if (!clear) return false;
     this.asks += 1;
     this.question = new FeltAsk({ ex: this.due.ex, storage: this.storage, at: this.at, kit: this.kit, sessions: this.sessions, now: this.now, left: () => this.left(), onPain: (o) => this.fit(o), say: (line) => { this.last = line; } });

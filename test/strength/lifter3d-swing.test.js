@@ -7,7 +7,7 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../src/lifter3d/lifts/where.js';
-import { sub, len } from '../../src/lifter3d/maths.js';
+import { sub, len, dot, unit, turn } from '../../src/lifter3d/maths.js';
 
 const rep = 4.3, spots = [{ when: 0, say: [{ line: 'one' }], seat: { at: [0, 1.2, 0], round: 60, up: 12, tall: 0.8 } }, { when: 2.2, say: [{ line: 'two' }, { line: 'three' }], seat: () => ({ at: [0, 0.6, 0], round: 80, up: 6, tall: 1.4 }) }], home = { at: [0, 0.9, 0], round: 10, up: 5, tall: 2 };
 const c = swingClock({ rep, spots, before: 1, after: 1 }), dt = 1 / 60, all = Array.from({ length: Math.floor(c.length / dt) }, (_, i) => { const m = c.at(i * dt); return { ...m, cam: swingAt(m, home, spots, {}) }; });
@@ -49,4 +49,11 @@ test('every lift has one or two spots, one short line for one thing, the main vi
     }
   }
   assert.ok(PACE.hold >= 2.5);
+});
+test('Q: "Where should I feel this?" a row is seen from where his working back shows, not only its edge', async () => {
+  const ids = ['row', 'ez-row', 'band-row'], lifts = await loadLifts(ids);
+  for (const id of ids) {
+    const s = perform(lifts[id], body).by(1), c = camera({ at: [0, 0.8, 0], tall: 2, ...SPOTS[id].main }), faces = dot(turn(s.bones[body.rig.at.spine01].q, [0, 0, -1]), unit(sub(c.from, c.to)));
+    assert.ok(faces > 0.4, `${id}: his back is turned ${faces.toFixed(2)} to the camera`);
+  }
 });

@@ -26,9 +26,10 @@ const already = (says) => () => ({ steps: [], says });
 export const SQUAT_LEADS = {
   'goblet-squat': before('Stand close to the dumbbell, on end, feet a bit wider than your shoulders', { 'setup-1': 'Squat down, back flat, both hands round its top end', start: 'Stand up, hugging it to your chest' }),
   'reverse-lunge': before('Stand between the dumbbells', { 'setup-1': TAKE, start: TALL }),
-  'split-squat': before('Stand behind the dumbbells', { 'setup-1': TAKE, 'setup-2': TALL, start: 'Take a long step forward with your right foot' }),
-  'rfe-split-squat': before('Stand with your back to the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall and step forward, one long stride from the bench', start: 'Put your left foot back on the bench, laces down' }),
-  'rfe-1half': before('Stand with your back to the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall and step forward, one long stride from the bench', start: 'Put your left foot back on the bench, laces down' }),
+  'db-squat': before('Stand with a dumbbell on each side of your feet', { 'setup-1': TAKE, start: TALL }),
+  'split-squat': before('Stand behind the dumbbells', { 'setup-1': TAKE, 'setup-2': TALL, start: 'Take a long step forward with your left foot' }),
+  'rfe-split-squat': before('Stand with your back to the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall and step forward, one long stride from the bench', start: 'Put your right foot back on the bench, laces down' }),
+  'rfe-1half': before('Stand with your back to the bench, dumbbells by your toes', { 'setup-1': TAKE, 'setup-3': 'Stand tall and step forward, one long stride from the bench', start: 'Put your right foot back on the bench, laces down' }),
   'ez-curl': before('Stand with the bar on the floor, close to your shins', { setup: 'Squat down, back flat, palms up under the bar', start: 'Stand tall, arms straight, the bar at your thighs' }, { round: true }),
   // the pair comes up the way it is picked up, palms in; the palms turn once you stand still
   curl: (move) => ({
@@ -43,10 +44,10 @@ export const SQUAT_LEADS = {
     const { near: hand } = first.pose.arms;
     return {
       then: ['start'],
-      says: { start: 'Stand tall, then set your left foot back on its toes' },
+      says: { start: 'Stand tall, then set your right foot back on its toes' },
       steps: [
-        { pose: first.pose, say: 'Stand with the dumbbell on the floor in front of your left foot', hold: none, kit: (j) => move.hold({ ...j, far: { ...j.far, wrist: pick.pose.arms.far.wrist } }).near },
-        { pose: { ...pick.pose, arms: { near: { ...hand, wrist: [112, 132] }, far: pick.pose.arms.far } }, say: 'Bend down, right hand on your right knee, take it in your left hand', hold: pick.hold },
+        { pose: first.pose, say: 'Stand with the dumbbell on the floor in front of your right foot', hold: none, kit: (j) => move.hold({ ...j, far: { ...j.far, wrist: pick.pose.arms.far.wrist } }).near },
+        { pose: { ...pick.pose, arms: { near: { ...hand, wrist: [112, 132] }, far: pick.pose.arms.far } }, say: 'Bend down, left hand on your left knee, take it in your right hand', hold: pick.hold },
       ],
     };
   },

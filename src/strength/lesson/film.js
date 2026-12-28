@@ -8,7 +8,7 @@
  *     pose(t)  { from, to, u }: what the body does at t, each end a card's name or how far through the rep, for whoever draws it
  *
  * Nothing is drawn here. The wrong moment is the lift's own Don't card (moves/), blended to and from the rep the way a way in is
- * (getin.js): no muscle lights up in it, and a small red spot marks the joint it puts at risk. Never a whole wrong rep.
+ * (getin.js): no muscle lights up in it, and a cross marks where. No color lands on the body. Never a whole wrong rep.
  */
 import { cardSvg, repBox, repPhase, jointsOf, poseOf, viewOf, toCard, toSvg, PIC } from '../card.js';
 import { partPoint, lerp2 } from '../figure.js';
@@ -71,9 +71,9 @@ function withMistake(move) {
 const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
 /** One mark over the picture. */
 const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
-/** Where it goes wrong with no joint at risk: a cross, since red is only for a joint. An edge of the page's own colour parts it from the body. */
+/** Where it goes wrong: a cross, in the body's own light (Eric, Dec 26: no color on him). An edge of the page's own colour parts it from the body. */
 const CROSS = 6;
-const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
+export const crossed = (svg, [x, y], o) => [['bg', 7], ['body', 3.2]].flatMap(([c, w]) => [1, -1].map((s) => ({ k: 'line', pts: [[x - CROSS, y - CROSS * s], [x + CROSS, y + CROSS * s]], w, c, o }))).reduce(marked, svg);
 /** The whole picture, fainter, but its card: the page hides that by its place, first in the picture. */
 const faint = (svg, o) => svg.replace(/^(<svg[^>]*>(?:<rect[^>]*\/>)?)([\s\S]*)(<\/svg>)$/, `$1<g opacity="${o.toFixed(2)}">$2</g>$3`);
 /** How far out from the middle of the trunk the low back's spot sits, in half trunks. */
@@ -145,7 +145,7 @@ export function lessonFilm(lesson, { lead = false, from = null, down = 0, cut = 
     if (o <= 0.02) return svg;
     const dim = faint(svg, 1 - (1 - FAINT) * o);
     const mark = spot(wayFrame(bad, x).j, risk ?? eye); // no ring here: it means "like this", and readers copied what wore it
-    return risk ? marked(dim, { ...mark, r: 5.5, c: 'risk', o }) : crossed(dim, mark.at, o);
+    return crossed(dim, mark.at, o);
   };
   return {
     ex, lesson, sec, says, at: rep, rep: repSec(ex), over: intro?.over,

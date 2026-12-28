@@ -17,7 +17,7 @@ import { EXERCISES, LIGHT_DB, RIR, atOrBelow } from './library.js';
  * dumbbells to the other lift's weight) and SETUP (dial the dumbbells, load the bar, move to the next pair) are our design
  * estimates for the minutes shown, not sourced numbers.
  */
-export const TIMING = { SET_SEC: 40, SIDE_SEC: 60, REST_STRAIGHT: 90, MOVE: 15, DIAL: 10, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
+export const TIMING = { SET_SEC: 40, SIDE_SEC: 60, REST_STRAIGHT: 90, REST_SMALL: 60, MOVE: 15, DIAL: 10, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
 
 /** The longest gap between the two lifts of a pair: up to here a rest is a move, and the next lift is named at once. */
 export const PAIR_MOVE = TIMING.MOVE + TIMING.DIAL;
@@ -102,8 +102,14 @@ export function groups(items, superset) {
 }
 
 /**
+ * The rest between two sets of one lift done alone. On a short day (program.js brisk) a small lift takes a minute, the low end
+ * of what helps growth (rest-interval); before another lift the whole rest stays, for the dials and the bench.
+ */
+const aloneRest = (it, workout) => (workout.brisk && EXERCISES[it.ex].kind === 'isolation' ? TIMING.REST_SMALL : TIMING.REST_STRAIGHT);
+
+/**
  * The ordered sets, each with restSec (rest after it) and pair (A or B in a superset).
- * @param {{items: object[]}} workout
+ * @param {{items: object[], straight?: boolean, brisk?: boolean}} workout
  * @param {{superset?: boolean, kit: object, warmup?: boolean}} o
  */
 export function buildSteps(workout, { superset = false, kit, warmup = true }) {
@@ -112,7 +118,7 @@ export function buildSteps(workout, { superset = false, kit, warmup = true }) {
   for (const g of groups(workout.items, superset)) {
     if (g.length === 1) {
       if (warmup) steps.push(...oneWarm(g[0], kit));
-      for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: workout.straight && EXERCISES[g[0].ex].load === 'body' && s < g[0].sets ? TIMING.WARM_REST : TIMING.REST_STRAIGHT }); // an easy day's bodyweight sets are there to warm up
+      for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: workout.straight && EXERCISES[g[0].ex].load === 'body' && s < g[0].sets ? TIMING.WARM_REST : s < g[0].sets ? aloneRest(g[0], workout) : TIMING.REST_STRAIGHT }); // an easy day's bodyweight sets are there to warm up
       continue;
     }
     const [a, b] = g;
@@ -153,9 +159,9 @@ export function leftSec(session, now) {
 }
 
 /** Rest words for one group of the plan, as the week list shows them. */
-export function restText(group, superset, kit) {
+export function restText(group, superset, kit, workout = {}) {
   if (group.length === 2 && superset) return `rest ${moveSec(...group, kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
-  return `rest ${TIMING.REST_STRAIGHT} s between sets`;
+  return `rest ${aloneRest(group[0], workout)} s between sets`;
 }
 
 /** Working sets in a list of steps (warm-ups don't count). */

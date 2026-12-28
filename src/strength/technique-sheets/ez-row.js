@@ -3,7 +3,7 @@ export default {
   id: 'ez-row',
   job: 'Load the back with both arms while the hips, legs and lower back hold a still hinge.',
   phases: {
-    in: 'Bar on the bench end. Bend the knees, back flat, take it with straight arms, stand tall, step back, then push the hips back.',
+    in: 'Load the bar on the floor, clips on, then lay it across the bench end. Bend the knees, back flat, take it with straight arms, stand tall, step back, then push the hips back.',
     start: 'Hips back over the heels, knees soft, back flat, chest well over the bar. Bar hangs on long arms close to the shins, over the laces.',
     up: 'Elbows go back close to the sides, the bar rises toward the belly.',
     top: 'Bar at the belly button, elbows just past the back, forearms still hanging straight down from the elbows.',

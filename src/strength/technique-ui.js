@@ -20,10 +20,11 @@
 import { moveFor, withFixed } from './technique.js';
 import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, cardSvg, caption, cropBox, esc, repBox, repPhase, safety, title, tempoLine } from './card.js';
 import { FigureClock } from './figure-clock.js';
-import { paint } from './in3d.js';
-import { loadSvg } from './load-ui.js';
-import { stillPic, flat } from './stills.js';
+import { paint, coming } from './in3d.js';
+import { liftTile } from './lift-tile.js';
+import { flat } from './stills.js';
 import { wayIn, wayCard, wayPhase, wayLead, waySvg } from './getin.js';
+import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -40,32 +41,9 @@ const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 const DRY_MS = 700;
 
-/**
- * A lift of today's list (render.js liftLine) as a tile: the lifter at the far end of the rep, with none of the words the
- * teaching cards carry, the name, sets x reps, and the weight as the thing it is (load-ui.js). Tap opens the sheet.
- */
-export function liftCard(l, kit) {
-  const move = moveFor(l.id);
-  const pic = move
-    ? el('span', { className: 'st-tile-pic', innerHTML: stillPic(move) })
-    : el('span', { className: 'st-tile-pic st-ph', textContent: 'Picture coming' });
-  const bare = l.load.load === 'body';
-  const dose = el('span', { className: 'st-tile-dose' }, el('b', { textContent: l.sets }), l.each ? el('span', { textContent: l.each }) : null);
-  const load = el('span', { className: 'st-tile-load', ...(bare ? { textContent: 'no weight' } : { innerHTML: loadSvg(l.load, kit, null, { each: true }) }) });
-  dose.setAttribute('aria-hidden', 'true');
-  load.setAttribute('aria-hidden', 'true');
-  const [name, , where] = l.name.match(/^(.*?)( \((.*)\))?$/).slice(1);
-  const card = el(move ? 'button' : 'div', { className: 'st-lift-card' }, pic,
-    el('span', { className: 'st-tile-words' },
-      el('span', { className: 'st-tile-name' }, l.tag ? el('span', { className: 'st-ptag', textContent: l.tag }) : null, el('b', { textContent: name }), where ? el('span', { className: 'st-off', textContent: ` (${where})` }) : null),
-      el('span', { className: 'st-off', textContent: `: ${l.line}${l.note ? `. ${l.note}` : ''}` }),
-      dose, load,
-      l.note ? el('span', { className: `st-note${l.up ? ' st-went-up' : ''}`, textContent: l.note.replace(/, from your .*/, '') }) : null)); // whose number it was guessed from: a line too many here
-  if (!move) return card;
-  card.type = 'button';
-  card.dataset.lift = l.id;
-  card.addEventListener('click', () => openSheet(l.id, { start: l.start }));
-  return card;
+/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens the sheet, which has the whole note. @param {{day: object[], aim: object|null}} o */
+export function liftCard(l, kit, { day, aim = null } = {}) {
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}`, ...(aim?.ask && { brief: aim.ask, up: false }) }, kit, { day, aim, onTap: () => openSheet(l.id, { start: l.start, note: l.note }) });
 }
 
 let playing = null; // { node, move, card, start, raf, t0 }
@@ -150,33 +128,16 @@ export function tapWay(node, move, card, dir, start = null) {
   play(node, move, card, start, wayLead(back ? 0 : keys.indexOf(card)), (sec) => waySvg(move, wayPhase(n, sec, { back })));
 }
 
-let clock = null;
-/** The workout goes on under the sheet: its rest stays in sight, and the set it leads to brings the workout back. */
-function watchRest() {
-  const { screen } = $('live').dataset;
-  const now = () => {
-    const rest = $('live').dataset.screen === 'rest';
-    $('tech-clock').hidden = !rest;
-    $('tech-left').textContent = rest ? $('clock').textContent : '';
-    $('tech-clock').dataset.held = $('live').dataset.held ?? 'false'; // words in the clock's place: it waits for them
-    $('tech-clock').dataset.soon = String($('clock').classList.contains('st-soon'));
-    if (screen === 'rest' && !rest) closeSheet();
-  };
-  clock = setInterval(now, 250);
-  now();
-}
-
-/** Open the technique sheet for a lift (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; say: the words that close it, while the microphone hears). */
-export function openSheet(id, { start = null, live = false, fixed = '', say = '' } = {}) {
+/** Open the technique sheet for a lift, from the day's plan (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; note: what the day's list has to say about it, which its tile only hints at). In a workout the rest's own list shows it (part-film.js). */
+export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
   const drawn = moveFor(id);
   const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
   if (!move) return;
-  if (live) document.body.dataset.sheet = 'live'; // over a workout under way: it goes on underneath (strength.css)
   stopCard();
   $('tech-title').textContent = move.name;
   $('tech-meta').textContent = `${tempoLine(move)}. Tap ▶ to see it move.`;
-  $('tech-say').textContent = live && say ? `Say “${say}”` : '';
-  $('tech-done').textContent = live ? 'Back to the workout' : 'Back to the program';
+  $('tech-note').textContent = note && `${note.charAt(0).toUpperCase()}${note.slice(1)}.`;
+  $('tech-done').textContent = 'Back to the program';
   const reps = repCards(move);
   const way = (move.cards.setup.title ?? 'set up').toLowerCase();
   $('tech-cards').replaceChildren(...cardsOf(move).map((card) => {
@@ -195,29 +156,45 @@ export function openSheet(id, { start = null, live = false, fixed = '', say = ''
   $('tech-cards').dataset.n = String(cardsOf(move).length);
   $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
   $('tech').hidden = false;
-  clearInterval(clock);
-  $('tech-clock').hidden = true;
-  if (live) watchRest();
-  if (!live) $('pick').hidden = true;
+  $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
+  openId = id;
+  go(howHash(id), { replace: placeOf(here()).name === 'how' });
+}
+/** The lift whose sheet is up, or null. */
+let openId = null;
+export const sheetOf = () => openId;
+
+/** The sheet gone, and nothing else: whoever asks shows what comes instead. */
+export function sheetOff() {
+  if (!openId) return;
+  openId = null;
+  stopCard();
+  $('tech').hidden = true;
 }
 
 /** Close the sheet, back to the program. */
 export function closeSheet() {
-  stopCard();
-  clearInterval(clock);
-  $('tech').hidden = true;
-  if (document.body.dataset.sheet) delete document.body.dataset.sheet;
-  else $('pick').hidden = false;
+  if (!openId) return;
+  sheetOff();
+  $('pick').hidden = false;
+  if (placeOf(here()).name === 'how') leave();
 }
 
 /** Wire the sheet's close buttons (call once). */
 export function wireTechnique() {
+  onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
   // a picture that doesn't come (no signal on a first visit) gives its place to the drawing
   document.addEventListener?.('error', (e) => { const n = e.target; if (n?.className === 'st-still') n.outerHTML = flat(moveFor(n.dataset.lift)); }, true);
 }
+
+/** While the 3D lifter is on his way: his light on the floor and a word, for no longer than this, ms; then the flat figure has this screen. */
+export const WAIT_MS = 12000;
+/** The sign ran out once: nobody waits for him a second time, he just comes on the next screen after he is there. */
+let waitedOut = false;
+export const COMING = '<div class="st-coming"><span>Your lifter is on the way</span><i></i></div>';
 
 let demo = null; // { id, raf }
 /** The moving figure's time (figure-clock.js). onLost: what is counted along with it hears how long the machine stood still. */
@@ -229,6 +206,8 @@ globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.aw
  * with reduced motion, or where frames can't run). id null hides it.
  * where(now, by): what the figure does right now, asked at every frame, by ms after the last one: { at: 0..1 through the rep,
  * ring: parts to circle }, or { svg } already drawn (film.js), and t, how far along it is in seconds; without it the rep loops at its own pace.
+ * after(in3d): asked for once the picture is drawn, for what is drawn over it (rest-wire.js).
+ * He never takes the flat figure's place while they look at it: what a screen began with it keeps, and the next lift or rest begins again.
  * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, the flat figure is drawn and nothing else changes.
  */
 export function showDemo(id, where = null, solid = {}) {
@@ -248,19 +227,34 @@ export function showDemo(id, where = null, solid = {}) {
   let last = 0;
   let was = '';
   let moved = 0;
+  let from = 0; // when this screen began, on the frames' clock
+  let isFlat = false;
   let every = FPS_MS;
   const tempo = { ...move.tempo, hold: 0.5 };
   const frame = (now) => {
     if (demo !== mine) return;
     if (now - last >= every) {
       last = now;
-      const by = figureClock.frame(Date.now());
+      const at = Date.now(), by = figureClock.frame(at);
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
-      host.filmed = { id, t: w.t ?? sec }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
-      const in3d = paint(host, { ex: id.split('|')[0], lb: mine.solid.lb, fixed: mine.solid.fixed, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+      const ex = id.split('|')[0], drawing = w.solid === null; // a drawing by itself, and not a figure that began flat
+      from ||= now;
+      const in3d = !isFlat && paint(host, drawing ? null : { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      w.after?.(in3d);
       every = in3d ? FPS_3D_MS : FPS_MS;
       if (in3d) { was = ''; mine.raf = raf(frame); return; }
+      const late = now - from >= WAIT_MS;
+      if (!drawing && !isFlat && !waitedOut && coming(ex) && !late) {
+        if (was !== COMING) host.innerHTML = was = COMING;
+        mine.raf = raf(frame);
+        return;
+      }
+      if (!drawing) {
+        waitedOut ||= late && !isFlat && coming(ex);
+        isFlat = true;
+      }
       const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
       if (key !== was) moved = now;
       // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves

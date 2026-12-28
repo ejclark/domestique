@@ -77,7 +77,7 @@ import { tidySummaryTiles } from './summary-grid.js';
 import { loadWeight } from './weight.js';
 import { freeRide, strapOnlyRide, vo2Workout } from './sample-rides.js';
 import { goesOn } from './form.js';
-import { History, shouldKeep } from './history.js';
+import { History, shouldKeep, unreadLine } from './history.js';
 import { setupPast } from './past-ui.js';
 import { ahead, discardPast, fileLeftovers, keepRide as fileRide, putBack, rideFromLog, spanOf, takeBack, throwAway } from './ride-keep.js';
 import { setupFinish } from './finish.js';
@@ -337,7 +337,7 @@ const homeKnown = () => ({ home: loadHome(phone), read: loadLast(phone).good });
 async function renderHistory() {
   if (!pastRides) return renderCurve([], loadBests(phone));
   try {
-    const { kept: rows, gone } = await pastRides.both();
+    const { kept: rows, gone, unread } = await pastRides.both();
     recentRides = rows.map((r) => ({ at: r.id, load: r.sum?.tss ?? r.sum?.hrLoad?.value ?? null, plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [], hrAt: r.sum?.hrAt ?? {}, purpose: r.sum?.purpose ?? null, bests: r.sum?.bests ?? [] }));
     renderCurve(rows.map((r) => ({ at: r.id, bests: r.sum?.bests ?? [] })), loadBests(phone));
     pastList.draw({ kept: rows, gone, missing: (id) => whereIs(id, homeKnown()) === 'missing' });
@@ -345,7 +345,9 @@ async function renderHistory() {
     $('home-note').hidden = !line;
     $('home-note').textContent = line?.text ?? '';
     $('home-note').onclick = () => (line.ids.length > 1 ? goPage('past') : openPast(line.ids[0]));
-    $('history-empty').hidden = rows.length > 0;
+    $('history-empty').hidden = rows.length + unread > 0;
+    $('history-unread').textContent = unreadLine(unread);
+    $('history-unread').hidden = !unread;
     // F-45: am I getting fitter, in one plain line above the list (trend.js)
     const trend = trendText(fitnessTrend(rows, Date.now()));
     const gap = gapText(rows, Date.now());
@@ -583,7 +585,8 @@ function showGear() {
 let effortPop = null;
 /** The ride so far, written to the phone with its place in the workout, its laps and its totals, so Resume can go back to it (ride-place.js). @returns {boolean} written */
 function saveLog() {
-  Object.assign(log.data, { place: placeOf(workout), laps: laps.keep(), totals: { ...coach.totals } });
+  // once it is stopped (workout.stop) the place it stood in stays: a page closed as he saves files the ride from here
+  Object.assign(log.data, { place: workout.coach ? placeOf(workout) : log.data.place ?? null, laps: laps.keep(), totals: { ...coach.totals }, speedEst: live.speedSource === 'power', aim: { mode: coach.mode, low: coach.low, high: coach.high } });
   const written = log.save();
   if (riding && log.storage) roomFor(written);
   return written;

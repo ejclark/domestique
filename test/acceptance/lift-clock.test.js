@@ -65,7 +65,7 @@ test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time
 
 test('Q: "Do I have to keep turning the dials?" Once: the light sets use the fixed pair, and the screen says so', () => {
   const dials = buildSteps(easy, { kit }).filter((s) => ['each', 'one'].includes(s.load) && !LIGHT_DB.includes(s.weight)).map((s) => s.weight);
-  assert.deepEqual([...new Set(dials)], [20, 15]);
+  assert.deepEqual([...new Set(dials)], [20]);
   const warm = buildSteps(easy, { kit }).filter((s) => s.kind === 'warmup');
   assert.deepEqual(warm.map((s) => [s.ex, s.weight, s.of]), [['db-bench', 8, 1]]);
   assert.equal(loadHow(warm[0], kit), 'fixed pair: no dial');
@@ -227,6 +227,16 @@ test('Q: "I tried two sets and stopped." The day is still there to do, and so is
   assert.equal(nextDay(3, [{ dayId: 'f3a', at: T, coached: false, setsDone: 0 }]), 'f3b', 'marked done by hand counts');
   assert.equal(nextDay(3, [{ dayId: EASY, at: T, setsDone: 13, setsPlanned: 13 }]), 'f3a', 'the easy day is outside the week');
   assert.ok(DAYS[EASY].straight);
+});
+
+test('Q: "I did two of the eight lifts last night." The day is still to do, but nobody asks if I am back after a break', () => {
+  const some = (setsDone) => [{ dayId: 'f3a', at: T - 86400000, setsDone, setsPlanned: 22 }];
+  assert.equal(nextDay(3, some(6)), 'f3a', 'under half: it comes round again whole');
+  assert.equal(longAway(some(6), T), false);
+  assert.equal(longAway(some(3), T), false, 'one lift is enough to have lifted');
+  assert.equal(longAway(some(2), T), true, 'barely touched is not');
+  assert.equal(longAway([{ ...some(6)[0], at: T - AWAY_DAYS * 86400000 }], T), true, 'two weeks on it is a break');
+  assert.equal(programView(at({ sessions: some(6) })).easy.offer, false);
 });
 
 test('Q: "I skipped it by mistake, and the page had closed." Undo still brings it back, and the sets done are safe', () => {

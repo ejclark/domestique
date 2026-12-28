@@ -22,11 +22,15 @@ import { rideOf, said } from './seed.mjs';
 import { trouble } from './trouble.js';
 import { drive } from './drive.js';
 import { finish } from './finish.js';
+import { PLANS } from '../../../src/plan.js';
 import { causes, report } from './shrink.mjs';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 /** Every ride starts at this made-up moment, so a seed plays the same on any day. */
 const BASE = Date.UTC(2030, 5, 3, 15, 0, 0);
+
+/** Trouble that leaves his legs, his pedals and the clock alone: what was ridden is then beyond doubt. */
+const CALM = ['reload', 'endload', 'pause', 'offline', 'claude', 'mishear', 'music', 'nomic', 'voice'];
 
 /** Lengths shortened, so a few minutes hold several step changes. Targets, rules and words stay the app's own. */
 const SHORTER = [
@@ -93,7 +97,7 @@ async function tab(cdp, ctx, ride, now) {
 }
 
 const call = (fn, o) => `(${fn.toString()})(${JSON.stringify(o)})`;
-const ROWS = `new Promise((ok) => { const q = indexedDB.open('domestique-history', 1); q.onupgradeneeded = () => q.result.createObjectStore('rides', { keyPath: 'id' }); q.onerror = () => ok([]); q.onsuccess = () => { const db = q.result; const all = db.transaction('rides').objectStore('rides').getAll(); all.onsuccess = () => { db.close(); ok(all.result.map((r) => ({ id: r.id, n: r.samples.length, gone: Boolean(r.discarded) }))); }; }; })`;
+const ROWS = `new Promise((ok) => { const q = indexedDB.open('domestique-history', 1); q.onupgradeneeded = () => q.result.createObjectStore('rides', { keyPath: 'id' }); q.onerror = () => ok([]); q.onsuccess = () => { const db = q.result; const all = db.transaction('rides').objectStore('rides').getAll(); all.onsuccess = () => { db.close(); ok(all.result.map((r) => ({ id: r.id, n: r.samples.length, gone: Boolean(r.discarded), plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [], movingMs: r.snap?.movingMs ?? null, laps: r.sum?.laps?.length ?? 0, onTarget: r.inBand ?? null }))); }; }; })`;
 const LOG = `(() => { try { const d = JSON.parse(localStorage.getItem('ride-coach:current-log')); return d && { n: d.samples.length, open: d.open, dropped: d.dropped, filed: d.filed }; } catch (e) { return { broken: String(e) }; } })()`;
 
 /**
@@ -126,8 +130,21 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
       if (r.end === 'reload' && !(await again(r.t))) return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) };
     }
     if (shot) await shot(p);
-    const r = await p.evaluate(call(finish, { truth }));
+    const load = ride.trouble.find((t) => t.kind === 'endload');
+    let r = await p.evaluate(call(finish, { truth, until: load?.of ?? null }));
     found.push(...r.found);
+    if (load && !truth.failed['stop-fails']) {
+      truth.on.push({ ...load, until: Infinity, ended: true });
+      log.push([truth.sec, 'trouble', `endload:${load.of}`]);
+      if (load.of === 'saving') { // he tapped it and the page was gone: it has to be filed all the same
+        await reopen(load);
+        await run(2000);
+        if (truth.wasFull) return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) }; // no room, and nobody left to tell him
+      } else if (await waits(load)) {
+        r = await p.evaluate(call(finish, { truth, back: true }));
+        found.push(...r.found);
+      } else return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) };
+    }
     log.push([truth.sec, 'at the end', r.said]);
     if (!truth.failed['stop-fails']) await kept(r.said);
   } finally {
@@ -136,23 +153,36 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
   }
   return { seed: ride.seed, found, sec: truth.sec, ...(keep && { log }) };
 
-  /** The page is loaded again: the ride has to be there, whole, and go on. */
-  async function again(t) {
+  /** The seconds the phone has to hold: it is written down every five, so each time the page went without a word up to five are gone. */
+  function least() { return truth.sec - 8 - 5 * Math.max(0, (truth.loads ?? 0) - 1) - (truth.lost ?? 0); }
+
+  /** The page is gone, and `t.sec` later it is loaded again. */
+  async function reopen(t) {
+    truth.loads = (truth.loads ?? 0) + 1;
     if (t.of === 'closed') await p.evaluate('chaos.hide(true)');
-    const blind = truth.wasFull;
-    const asleep = Math.max(1, t.sec);
-    await p.evaluate(`chaos.sleep(${asleep}); sessionStorage.setItem('rehearsal:clock', String(rehearsal.now()))`);
+    await p.evaluate(`chaos.sleep(${Math.max(1, t.sec)}); sessionStorage.setItem('rehearsal:clock', String(rehearsal.now()))`);
     await p.open(base);
     await run(1200);
+  }
+
+  /** The page is loaded again: the ride has to wait there, whole. @returns {Promise<boolean>} */
+  async function waits(t) {
+    const blind = truth.wasFull;
+    await reopen(t);
     const saved = await p.evaluate(LOG);
     const there = await p.evaluate(`Boolean(document.querySelector('[data-finish-act="resume"]')?.getClientRects().length)`);
     if (!there && truth.on.some((o) => o.kind === 'tab' && o.of === 'save') && (await p.evaluate(ROWS)).some((x) => !x.gone && x.n >= truth.sec - 30)) return false; // he saved it in the other tab: over, and kept
-    if (!there || !saved || saved.n < truth.sec - 8 - (truth.lost ?? 0)) {
+    if (!there || !saved || saved.n < least()) {
       if (!blind) fail('lost-ride', `after the page closed at ${truth.sec} s the phone holds ${saved?.n ?? 'no'} seconds${there ? '' : ', and no way back to the ride'}`); // no room: he was told to keep the page open (the rule unsaved)
       truth.lost = truth.sec - (saved?.n ?? 0);
       truth.slack = truth.stepSlack = Infinity; // what comes after is that same loss, not another
     }
-    if (!there) return false;
+    return there;
+  }
+
+  /** It is there: Resume, and it has to go on. */
+  async function again(t) {
+    if (!await waits(t)) return false;
     const from = await p.evaluate('rehearsal.now()');
     await p.evaluate(`document.querySelector('[data-finish-act="resume"]').click()`);
     await run(1500);
@@ -162,6 +192,7 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     if (!truth.done) truth.into += went;
     truth.slack += 9;
     truth.stepSlack += 9;
+    truth.follow = true;
     truth.paused = false;
     truth.legs = true;
     truth.had = { hr: false, power: false };
@@ -186,13 +217,32 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     }
   }
 
+  /** What is saved is what he rode, as far as no other trouble makes that a matter of opinion. @param {object} row */
+  function right(row) {
+    const kinds = ride.trouble.map((t) => t.kind);
+    if (truth.wasFull || kinds.some((k) => ['clock', 'tab', 'lock'].includes(k))) return;
+    const name = PLANS[truth.plan].steps.length ? PLANS[truth.plan].name : null;
+    if (row.plan !== name) return fail('wrong-record', `he rode ${name ?? 'a free ride'}, and it is saved as ${row.plan ?? 'a free ride'}`);
+    if (kinds.some((k) => !CALM.includes(k))) return; // the pedals or his legs had a say in it
+    const rode = truth.sec + truth.away - truth.held;
+    if (Math.abs(row.movingMs / 1000 - rode) > Math.min(truth.slack, 40) + 6) return fail('wrong-record', `${rode} s were ridden and ${Math.round(row.movingMs / 1000)} s are saved`);
+    if (!name) return;
+    const near = (i) => truth.into < 12 && i === truth.idx - 1; // ended as he did: either count is right
+    const reps = Object.entries(truth.reps ?? {}).filter(([i]) => truth.done || Number(i) < truth.idx).map(([i, s]) => ({ i: Number(i), watts: Math.round(s.w / s.n), give: 10 + (3 * s.w) / s.n / s.n })); // the app's power is a 3 s average: on 30 s from a standstill that is a tenth
+    const least = reps.filter((r) => !near(r.i)).length;
+    if (row.intervals.length < least || row.intervals.length > reps.length + 1) return fail('wrong-record', `${reps.length} intervals were finished and ${row.intervals.length} are saved`);
+    const off = reps.find((r, n) => n < row.intervals.length && Math.abs(row.intervals[n] - r.watts) > r.give);
+    if (off) return fail('wrong-record', `an interval ridden at ${off.watts} W is saved as ${row.intervals[reps.indexOf(off)]} W`);
+    if (least && row.onTarget === null) fail('wrong-record', 'its time on target is not saved');
+  }
+
   /** Saved: in Past rides, whole; or still on the phone, and the screen says it isn't saved yet. */
   async function kept(words) {
     let rows = [];
-    for (let i = 0; i < 20; i++) { rows = (await p.evaluate(ROWS)).filter((r) => !r.gone); if (rows.some((x) => x.n >= truth.sec - 8 - (truth.lost ?? 0))) break; await run(100); words = await p.evaluate(`document.getElementById('ride-note')?.textContent ?? null`) || words; }
+    for (let i = 0; i < 20; i++) { rows = (await p.evaluate(ROWS)).filter((r) => !r.gone); if (rows.some((x) => x.n >= least())) break; await run(100); words = await p.evaluate(`document.getElementById('ride-note')?.textContent ?? null`) || words; }
     const most = Math.max(0, ...rows.map((r) => r.n));
-    const want = truth.sec - 8 - (truth.lost ?? 0);
-    if (most >= want) return;
+    const want = least();
+    if (most >= want) return right(rows.find((x) => x.n === most));
     const left = await p.evaluate(LOG);
     if (/not saved/.test(words ?? '') && (left?.n ?? 0) >= want) { // it says so, and it is still there: once there is room it has to be filed
       await p.open(base);

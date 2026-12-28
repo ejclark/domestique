@@ -14,12 +14,15 @@ test('every lift has its picture, none left over, and each shows the pose and th
   assert.deepEqual(await stale(), []);
   assert.deepEqual(readdirSync(DIR).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
   assert.ok(Object.keys(EXERCISES).every(hasStill));
+  assert.deepEqual(readdirSync(new URL('big/', DIR)).sort(), MOVED.map((id) => `${id}-far.webp`).sort(), 'and once more with all its dots, for a large screen');
 });
 
 test('they stay light: 20 KB a picture at most, a page of eight lifts under 100 KB, and they come only as he scrolls to them', () => {
   const sizes = MOVED.map((id) => statSync(new URL(`${id}-far.webp`, DIR)).size).sort((a, b) => b - a);
   assert.ok(sizes[0] < 20_000);
   assert.ok(sizes.slice(0, 8).reduce((a, b) => a + b, 0) < 100_000, 'even the eight heaviest');
+  const big = MOVED.map((id) => statSync(new URL(`big/${id}-far.webp`, DIR)).size).sort((x, y) => y - x);
+  assert.ok(big.slice(0, 8).reduce((x, y) => x + y, 0) < 260_000, 'the large ones, which only the finish page on a large screen asks for');
   assert.match(stillPic(moveFor('rdl')), /loading="lazy"/);
   assert.match(stillPic(moveFor('rdl')), /width="480" height="480"/, 'its room is kept, so nothing jumps when it comes');
 });

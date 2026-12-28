@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+/**
+ * How long until the 3D lifter stands on a phone? The workout page on a slow phone and a slow network: from opening it, and from the tap that
+ * starts the workout, to the moment he can be drawn, and what each part took.
+ *   node tools/lifter3d/phone.mjs [slow|fast] [day] [--wait ms] [--cpu 4] [--json]     --wait: how long he looks at the start page
+ * The site is served as Pages does it: squeezed, many files at once over one connection. There is no graphics card here, so nothing is really
+ * drawn: a phone's own time to draw the first pictures comes on top.
+ */
+import { createSecureServer } from 'node:http2';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { open } from './film.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+/** down: bits a second, wait: ms before an answer. slow: a page tester's usual slow phone network. */
+export const NETS = { slow: { down: 1.6e6, wait: 150 }, fast: { down: 9e6, wait: 60 } };
+/**
+ * What the gate holds him to (tools/e2e/lifter-phone.mjs), on the slow phone and the slow network, after another day is picked: ms from opening
+ * the page until he stands, the longest the page may stand still meanwhile, and KB of his own that come over the network, squeezed. On Dec 27
+ * it was 14 s, 2 s and 670 KB; before that 40 s, 10 s and 690 KB. Finer skin has to fit in here too.
+ */
+export const SOON = { stands: 20000, still: 4000, kb: 800 };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain', '.bin': 'application/octet-stream' };
+/** The site over one connection, squeezed where that helps. line: { down, wait } makes the line itself slow, so that Chrome's own brake isn't needed. */
+export async function host(root = ROOT, line = null) {
+  let free = 0; // when the line has room again
+  /** One answer after the other goes down the line, in pieces, as a server does that knows which file was asked for first. */
+  const send = (res, body) => {
+    if (!line) return res.end(body);
+    const from = Math.max(performance.now(), free), PIECE = 8192; free = from + (body.length * 8000) / line.down;
+    for (let at = 0; at < body.length || !at; at += PIECE) setTimeout(() => { if (!res.destroyed) at + PIECE >= body.length ? res.end(body.subarray(at)) : res.write(body.subarray(at, at + PIECE)); }, from - performance.now() + (Math.min(at + PIECE, body.length) * 8000) / line.down);
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'phone-')), [key, cert] = ['key', 'cert'].map((n) => join(dir, n)), ready = new Map(), sent = new Map();
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
+  const server = createSecureServer({ key: readFileSync(key), cert: readFileSync(cert) }, async (req, res) => {
+    if (line) await new Promise((ok) => { setTimeout(ok, line.wait); });
+    const rel = normalize(decodeURIComponent(new URL(req.url, 'https://x').pathname)), file = join(root, rel);
+    if (rel === '/version.json') return res.writeHead(200, { 'content-type': 'application/json' }).end('{"version":"phone"}');
+    if (rel.includes('..') || !existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
+    const kind = extname(file), small = /html|js|css|json|svg|txt/.test(kind);
+    if (!ready.has(file)) ready.set(file, small ? gzipSync(readFileSync(file)) : readFileSync(file));
+    res.writeHead(200, { 'content-type': TYPES[kind] ?? 'application/octet-stream', 'cache-control': 'max-age=600', ...(small && { 'content-encoding': 'gzip' }) }); send(res, ready.get(file)); sent.set(rel, ready.get(file).length);
+  });
+  await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
+  return { url: `https://127.0.0.1:${server.address().port}/`, sent, close: () => server.close() };
+}
+/** Nothing is drawn, and the card says it is one: what is left is what the phone has to fetch and work out. */
+const CARD = `performance.setResourceTimingBufferSize(2000); window.stood = []; new PerformanceObserver((l) => stood.push(...l.getEntries().map((e) => [e.startTime, e.duration]))).observe({ type: 'longtask', buffered: true });
+  // Chrome slows down only the page's own thread: a picture painted on another one is held back until a phone would have it too
+  { const Real = Worker; window.Worker = class extends Real { postMessage(m) { this.asked = performance.now(); super.postMessage(m); } set onmessage(f) { super.onmessage = (e) => setTimeout(() => f(e), (performance.now() - this.asked) * (SLOWER - 1)); } }; }
+  { const p = WebGL2RenderingContext.prototype, was = p.getParameter; p.getParameter = function (x) { return x === 37446 ? 'A Fast Card' : was.call(this, x); };
+  for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'readPixels']) p[f] = () => {};
+  const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return g.call(this, k, o && { ...o, failIfMajorPerformanceCaveat: false }); }; }`;
+const STATE = `import('/src/strength/in3d.js').then((m) => JSON.stringify({ ...m.state(), has: m.has(IDEA) }))`;
+
+/**
+ * What a page has asked for and not been given, from Chrome's own network events. frozen(): Chrome's brake on the network hung. Once in some two
+ * hundred visits it does (Dec 27): from one moment on nothing at all comes in, from our server or from anybody else's, and only a reload helps. A page
+ * that waits for a file of its own is not that, nor one whose files were refused.
+ */
+export function traffic(clock = Date.now) {
+  const asked = new Map(), failed = [];
+  let last = clock();
+  const open = () => [...asked.values()];
+  return {
+    heard({ method, params: p }) {
+      if (method === 'Network.requestWillBeSent') asked.set(p.requestId, { url: p.request.url, headers: false });
+      else if (method === 'Network.responseReceived' && asked.has(p.requestId)) asked.get(p.requestId).headers = p.response.status;
+      else if (method === 'Network.loadingFinished') asked.delete(p.requestId);
+      else if (method === 'Network.loadingFailed') { failed.push({ url: asked.get(p.requestId)?.url, why: p.errorText }); asked.delete(p.requestId); } else if (method !== 'Network.dataReceived') return;
+      last = clock();
+    },
+    open, failed: () => failed, quiet: () => clock() - last,
+    frozen: () => clock() - last > 15000 && !failed.length && new Set(open().map((r) => new URL(r.url).host)).size > 1,
+  };
+}
+
+/** One visit. @param {{ net?: string, day?: string, cpu?: number, wait?: number, root?: string, ex?: string }} o wait: ms on the start page before the tap; change: he picks the easy day by hand first */
+export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, root = ROOT, change = false, ex = 'bodyweight-squat', froze = 0 } = {}) {
+  const site = await host(root), { down, wait: latency } = NETS[net], t = traffic();
+  const p = await open(`${site.url}strength.html${day ? `?day=${day}` : ''}`, 412, 915, {
+    heard: t.heard, before: CARD.replace('SLOWER', cpu), ready: `document.documentElement?.dataset.ready === 'strength'`, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],
+    first: async (send) => {
+      await send('Network.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
+      await send('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: down / 8, uploadThroughput: down / 16 });
+      await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }); await send('Emulation.setTouchEmulationEnabled', { enabled: true }); await send('Emulation.setCPUThrottlingRate', { rate: cpu });
+    },
+  }).catch((e) => { site.close(); if (froze || !t.frozen()) throw e; return null; });
+  if (!p) return visit({ net, day, cpu, wait, root, change, ex, froze: 1 });
+  try {
+    const now = () => p.run('performance.now()'), page = await p.run(`performance.now()`), state = async () => JSON.parse(await p.run(STATE.replace('IDEA', JSON.stringify(ex))));
+    await new Promise((ok) => setTimeout(ok, wait)); if (change) await p.run(`document.getElementById('easy-row').click()`); const tap = await now(); await p.run(`document.getElementById('start').click()`);
+    let s; for (const end = Date.now() + 120000; Date.now() < end; ) { s = await state(); if (s.has || s.why) break; await new Promise((ok) => setTimeout(ok, 100)); }
+    const there = await now(), files = JSON.parse(await p.run(`JSON.stringify(performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime, r.responseEnd]))`)), stood = JSON.parse(await p.run('JSON.stringify(stood)')).filter(([at]) => at > page).map(([, ms]) => ms);
+    const solid = files.filter(([f]) => f.includes('/lifter3d/')), kb = (is) => Math.round([...site.sent].reduce((a, [f, b]) => a + (is(f) ? b : 0), 0) / 1024), his = (f) => f.includes('/lifter3d/');
+    return { net, day, cpu, froze, page: Math.round(page), tap: Math.round(tap), there: s.has ? Math.round(there) : null, afterTap: s.has ? Math.max(0, Math.round(there - tap)) : null, why: s.why, loads: s.loads, loadMs: s.loadMs,
+      longest: Math.round(Math.max(0, ...stood)), kb: { page: kb((f) => !his(f)), solid: kb(his) }, files: { page: files.length - solid.length, solid: solid.length }, solidFrom: Math.round(Math.min(...solid.map((f) => f[1]))), solidIn: Math.round(Math.max(...solid.map((f) => f[2]))), ...(process.env.FILES && { list: solid }) };
+  } finally { await p.close(); site.close(); }
+}
+if (process.argv[1]?.endsWith('phone.mjs')) {
+  const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a === '--json' || a === '--change') o[a.slice(2)] = true; else if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
+  const r = await visit({ net: words[0], day: words[1] ?? 'easy', ...(o.cpu && { cpu: +o.cpu }), ...(o.wait && { wait: +o.wait }), ...(o.root && { root: o.root }), change: Boolean(o.change) });
+  console.log(o.json ? JSON.stringify(r) : `${r.net}, ${r.day || 'the next'} day: the page answers after ${(r.page / 1000).toFixed(1)} s; Start at ${(r.tap / 1000).toFixed(1)} s; he stands ${r.there ? `at ${(r.there / 1000).toFixed(1)} s, ${(r.afterTap / 1000).toFixed(1)} s after Start` : `never: ${r.why || 'two minutes gone'}`}. Page ${r.kb.page} KB in ${r.files.page} files; he is ${r.kb.solid} KB in ${r.files.solid} files, fetched from ${(r.solidFrom / 1000).toFixed(1)} to ${(r.solidIn / 1000).toFixed(1)} s; loaded ${r.loads} time(s), the last took ${(r.loadMs / 1000).toFixed(1)} s; the page stood still for ${(r.longest / 1000).toFixed(1)} s at the longest`);
+  process.exit(0);
+}

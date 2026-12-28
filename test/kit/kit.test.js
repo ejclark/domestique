@@ -7,6 +7,10 @@ import { join } from 'node:path';
 import { brief, setup } from '../../tools/kit/brief.mjs';
 import { close, fixedRows, logLine } from '../../tools/kit/close.mjs';
 
+// The briefs printed here must never land in the real log of what briefs carried (loop/briefs.jsonl).
+process.env.LOOP_PRIVATE_DIR = mkdtempSync(join(tmpdir(), 'kit-loop-'));
+process.on('exit', () => rmSync(process.env.LOOP_PRIVATE_DIR, { recursive: true, force: true }));
+
 const b = brief({ task: 'Make the summary say watts.', name: 'p999', findings: ['F-1', 'P-2'], files: 'tools/x/*', noSrc: true });
 
 test('the brief carries every rule an orchestrator used to type', () => {

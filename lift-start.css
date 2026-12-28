@@ -28,20 +28,31 @@
 .st-how-line b { color: var(--strong); font: 700 18px/1.3 var(--font-text); display: block; }
 .st-plan { list-style: none; padding: 0; margin: 0; }
 .st-plan > li { display: grid; border-top: 1px solid var(--rule); }
-.st-lift .st-lift-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 128px; padding: 8px 0; text-align: left; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; }
+.st-lift .st-lift-card { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 128px; padding: 8px 0; text-align: left; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; }
 .st-tile-pic { position: relative; align-self: stretch; }
 .st-tile-pic :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .st-still { object-fit: cover; border-radius: 10px; } /* the 3D lifter standing still (stills.js), in his own dark room */
 .st-tile-pic svg > rect:first-child { fill: none; stroke: none; }
 .st-tile-pic.st-ph { display: grid; place-items: center; color: var(--muted); font: 700 14px var(--font-text); text-align: center; }
 .st-tile-words { display: grid; gap: 3px; justify-items: start; min-width: 0; }
-.st-tile-name { color: var(--strong); font: 700 18px/1.15 var(--font-num); }
+.st-tile-name { color: var(--strong); font: 700 22px/1.12 var(--font-num); letter-spacing: -0.01em; text-wrap: balance; }
 .st-tile-name b { font: inherit; }
+.st-whole { white-space: nowrap; }
 .st-ptag { margin-right: 7px; color: var(--mark-cyan); }
 .st-tile-dose { white-space: nowrap; }
-.st-tile-dose b { color: var(--strong); font: 700 26px/1.1 var(--font-num); letter-spacing: -0.02em; }
-.st-tile-dose span { margin-left: 7px; color: var(--text); font: 600 15px var(--font-text); }
-.st-tile-load { --tall: 26px; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+.st-tile-dose { color: var(--muted); font: 600 15px/1.25 var(--font-num); }
+.st-tile-dose b { font: inherit; }
+.st-tile-dose span { margin-left: 5px; }
+.st-tile-load { --tall: 28px; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+/* The whole tile is one button, under what is drawn; its weight is another, over it: tap, then a step lighter or heavier (tile-weight.js) */
+.st-lift .st-lift-card > .st-tile-go { position: absolute; inset: 0; z-index: 1; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: none; }
+.st-lift .st-tile-words > .st-tile-set { position: relative; z-index: 2; min-height: 44px; margin: -4px 0 -4px -8px; padding: 0 8px; border: 0; border-radius: 10px; background: none; display: flex; align-items: center; }
+.st-tile-set > .st-tile-load { padding-bottom: 3px; border-bottom: 2px dotted var(--rule); }
+.st-tile-aim { position: relative; z-index: 2; display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 4px; }
+.st-lift .st-tile-aim button { min-height: 44px; padding: 0; border-radius: 12px; color: var(--strong); font: 700 24px/1 var(--font-num); }
+.st-lift .st-tile-aim .st-tile-lb { min-width: 74px; border: 0; background: none; font: 600 14px/1 var(--font-text); }
+.st-tile-lb b { font: 700 24px/1 var(--font-num); }
+.st-tile-words:has(> .st-tile-aim) > .st-tile-dose { display: none; }
 .st-tile-load svg { overflow: visible; }
 .st-lift-card .st-note { margin: 0; color: var(--warn); font: 600 14px/1.25 var(--font-text); }
 .st-lift-card .st-note.st-went-up { color: var(--ok); }
@@ -95,13 +106,17 @@
   .st-plan > li:has(> .st-lift-card ~ .st-lift-card) { grid-column: 1 / -1; grid-template-columns: subgrid; }
   .st-lift .st-lift-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; min-height: 80px; padding: var(--pad, 4px) 0; }
   .st-tile-words { gap: calc(var(--pad, 3px) - 1px); }
-  .st-tile-name { font-size: var(--name, 14.5px); }
-  .st-tile-dose b { font-size: var(--dose, 23px); }
-  .st-tile-dose span { margin-left: 5px; font-size: 12.5px; }
+  .st-tile-name { font-size: var(--name, 17px); }
+  .st-tile-dose { font-size: 13px; }
+  .st-lift .st-tile-words > .st-tile-set { min-height: 30px; margin-block: -2px; }
+  .st-tile-aim { grid-template-columns: 34px auto 34px; gap: 2px; }
+  .st-lift .st-tile-aim button { min-height: 34px; font-size: 19px; }
+  .st-lift .st-tile-aim .st-tile-lb { min-width: 58px; font-size: 12.5px; }
+  .st-tile-lb b { font-size: 19px; }
   .st-tile-load { --tall: var(--pic, 24px); font-size: 14px; line-height: 1.15; }
   .st-lift-card .st-note { font-size: 12.5px; line-height: 1.15; }
   /* Four pairs still stand on one screen */
-  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 13.5px; --dose: 20px; --pic: 22px; }
+  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 16px; --pic: 22px; }
 
   /* Side by side, three to five of them (progress.css may leave one out), a line between; the one with the little body gets the room its words need */
   .st-rows { display: flex; margin-top: 0; overflow: hidden; }

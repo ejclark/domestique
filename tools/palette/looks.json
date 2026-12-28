@@ -1,0 +1,80 @@
+{
+ "rule": "Every meaning has a shape, a place or a word of its own, and still reads in a gray copy. Color only helps. A paint is chosen for its brightness on the dark, and keeps a color for every common kind of color blindness.",
+ "roles": {
+  "finished": "you did it: a lift, a set, a workout. Nothing else",
+  "press": "the one button to press first",
+  "work": "what you are working on now, or what comes next: the chalk. On a ride: on target",
+  "warn": "it needs you: a lost sensor, a mistake in form, something thrown away"
+ },
+ "base": {
+  "press": "#2b6c9b",
+  "onPress": "#ffffff",
+  "work": "#ffffff",
+  "bg": "#060a12",
+  "panel": "#0f1724",
+  "strong": "#f3f0e9",
+  "text": "#c6ccd6",
+  "muted": "#8490a4",
+  "line": "150, 175, 215",
+  "room": {
+   "back": {
+    "mid": "0x3a2a1c",
+    "edge": "0x04070d",
+    "at": [
+     0.5,
+     0.36
+    ]
+   },
+   "floor": {
+    "color": "0x15181f",
+    "mat": "0x252830"
+   },
+   "rims": [
+    {
+     "color": "0xffdcb0",
+     "power": 2.7,
+     "at": [
+      2.4,
+      2.5,
+      -3
+     ]
+    },
+    {
+     "color": "0xc3d0e8",
+     "power": 1.4,
+     "at": [
+      -3,
+      1.5,
+      -2.2
+     ]
+    }
+   ],
+   "warm": 0.6,
+   "gear": {
+    "stand": "0x59626f",
+    "pad": "0x161a22",
+    "board": "0x0d1016",
+    "steel": "0x575d68",
+    "dark": "0x0e1117",
+    "plate": "0x858a94"
+   },
+   "body": {
+    "cloth": "0x2e3a4a",
+    "band": "0x7c8a9c"
+   }
+  },
+  "name": "Lights On"
+ },
+ "looks": {
+  "lights-on-green": {
+   "paint": "Green paint",
+   "finished": "#6bcb5e",
+   "warn": "#ff5a76"
+  },
+  "lights-on-red": {
+   "paint": "Red paint",
+   "finished": "#ff6e4a",
+   "warn": "#ffc61a"
+  }
+ }
+}

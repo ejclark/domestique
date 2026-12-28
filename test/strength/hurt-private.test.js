@@ -83,7 +83,7 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
   const store = new StrengthStore(storage, 1);
   const rows = records('lift', { rows: memoryRows() });
-  const lift = { dayId: 'u4a', name: 'Upper 1', at: 777, coached: true, setsDone: sum.setsDone, lifts: sessionLifts(sum) };
+  const lift = { dayId: 'u4a', name: 'Bench and rows', at: 777, coached: true, setsDone: sum.setsDone, lifts: sessionLifts(sum) };
   const detail = liftDetail(workout, next, session);
   store.addSession(lift, next, detail);
   await keepLift(store, rows, { ...lift, ...detail });
@@ -99,7 +99,7 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   for (const text of [kept, online]) assert.doesNotMatch(text, /elbow|hurt|pain|sore|"where"|"arms"/i);
   // a leak would be seen: the same answer put in a field that travels
   storage.removeItem(K.homeMark);
-  await rows.put({ ...(await rows.get(777)), name: 'Upper 1, arms hurt' }, { changed: 2_000_000 });
+  await rows.put({ ...(await rows.get(777)), name: 'Bench and rows, arms hurt' }, { changed: 2_000_000 });
   assert.match(await send(), /hurt/);
 });
 
@@ -134,6 +134,15 @@ test('nor by a mark that only a sore part leaves: a set cut short, a lift held l
   assert.deepEqual(forTheRoad('lift', { id: 1, items: [{ ex: 'curl', light: true }, { ex: 'row', light: true, asIs: 'light' }], log: [{ ex: 'curl', cut: 'stuck' }] }), { id: 1, items: [{ ex: 'curl', light: true }, { ex: 'row', light: true }], log: [{ ex: 'curl', toldReps: true, told: true }] }, 'a day that is light by plan looks the same sore or not, and a set cut short looks the same whatever cut it');
   const ride = forTheRoad('ride', { id: 1, events: [{ t: 1, type: 'talk-asked', intent: 'unwell' }, { t: 2, type: 'speech-start', text: 'Chest pain is a reason to stop.' }, { t: 3, type: 'coach-cue', text: 'Ease to 165 watts' }] });
   assert.deepEqual(ride.events, [{ t: 2, type: 'speech-start' }, { t: 3, type: 'coach-cue', text: 'Ease to 165 watts' }]);
+});
+
+test('nor by a question mark beside its reps: only a set nobody answered for keeps one', () => {
+  const log = [{ ex: 'row', kind: 'warmup', reps: 8 }, { ex: 'row', kind: 'work', reps: 10 }, { ex: 'row', kind: 'work', reps: 9, cut: 'pain', unsure: true }, { ex: 'row', kind: 'work', reps: 10, unsure: true }, { ex: 'curl', kind: 'work', reps: 10, unsure: true }];
+  const row = { id: 1, log, lifts: [{ ex: 'row', sets: '3 × 10, 9?, 10? at 20 lb' }, { ex: 'curl', sets: '1 × 10? at 12.5 lb each hand' }] };
+  const sent = forTheRoad('lift', row);
+  assert.deepEqual(sent.lifts.map((l) => l.sets), ['3 × 10, 9, 10? at 20 lb', '1 × 10? at 12.5 lb each hand']);
+  assert.deepEqual(sent.log.map((l) => Boolean(l.unsure)), [false, false, false, true, true]);
+  assert.equal(row.lifts[0].sets, '3 × 10, 9?, 10? at 20 lb', 'the device keeps its own');
 });
 
 test('a copy an older page sent with such a mark is replaced online, once; the device keeps its own', async () => {

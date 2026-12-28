@@ -28,7 +28,7 @@ export default {
   grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
   setup: 'Pick them up with palms facing your legs: knees bent, back flat. Stand up, then turn your palms forward.',
   depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',
-  up: 'curl both arms together until the dumbbells are near your shoulders. Elbows at your sides, body still.',
+  up: 'curl both arms until the dumbbells are near your shoulders. Elbows at your sides, wrists straight, body still.',
   down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
   finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it

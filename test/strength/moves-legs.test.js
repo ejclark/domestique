@@ -9,7 +9,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { cardsOf, cardOf, stepIndex, scene } from '../../src/strength/card.js';
+import { cardsOf, cardOf, cardSvg, stepIndex, scene } from '../../src/strength/card.js';
+import { gripOf } from '../../src/strength/grips.js';
+import { hand } from '../../src/strength/ink-hands.js';
+import { GEAR } from '../../src/strength/rig.js';
 import { FLOOR, THICK, joints } from '../../src/strength/figure.js';
 import { PLATE } from '../../src/strength/calf-plate.js';
 
@@ -151,7 +154,7 @@ test('split squat: back heel up and back foot fixed, back knee just above the fl
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
 });
 
-test('calf raises: start with the heels below the plate, up on the balls of the feet on top, knees straight, calves green on the rep cards', () => {
+test('calf raises: start with the heels below the plate, up on the balls of the feet on top, knees straight', () => {
   for (const id of ['calf-raise', 'calf-raise-bw'].filter(has)) {
     const m = MOVES[id];
     assert.equal(m.starts, 'bottom', `${id}: the rep starts low`);
@@ -163,7 +166,6 @@ test('calf raises: start with the heels below the plate, up on the balls of the 
     for (const c of ['start', 'top', 'down']) {
       const j = joints(m.cards[c].pose);
       assert.ok(angleAt(j.hip, j.near.knee, j.near.ankle) > 170, `${id} ${c}: knee straight`);
-      assert.ok(scene(m, c).some((p) => p.c === 'work'), `${id} ${c}: calf marked`);
     }
     const w = joints(m.cards.mistake.pose);
     assert.ok(angleAt(w.hip, w.near.knee, w.near.ankle) < 160, `${id}: the Don't card bends the knee`);
@@ -230,7 +232,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
   for (const id of ['rfe-split-squat', 'leg-extension', 'ez-hip-thrust', 'leg-curl'].filter(has)) assert.match([MOVES[id].setup, ...(MOVES[id].cards.setup.frames ?? []).map((f) => f.say)].join(' '), /\b(0|15|30|45|60|75|85)°/, `${id}: bench setting in words`);
   if (has('leg-extension')) {
     const m = MOVES['leg-extension'];
-    assert.match(m.setup, /^Back pad up a notch, seat down a notch: one 15° slope, high end at the pivot\./); // the attachment holds that end up: no backrest (technique-sheets/benches.js)
+    assert.match(m.setup, /^Back pad to 15°, seat down 15°: one slope, high end at the pivot\./); // the attachment holds that end up: no backrest (technique-sheets/benches.js)
     // getting in is drawn: a plate going onto a peg, then shins under the roller
     assert.ok(m.cards.setup.frames && /peg/.test(m.cards.setup.frames[0].say) && /roller/.test(m.cards.setup.frames[1].say));
     // the roller note's leader ends on the roller, not on the pivot
@@ -239,7 +241,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     assert.ok(roller && leader && Math.hypot(leader.pts[1][0] - roller.at[0], leader.pts[1][1] - roller.at[1]) < 9, 'roller note points at the roller');
   }
   if (has('leg-curl')) {
-    assert.match(MOVES['leg-curl'].setup, /one 15° slope, head low\..*just above your heels/);
+    assert.match(MOVES['leg-curl'].setup, /one slope, head low\..*just above your heels/);
     // r8: the direction in plain words, the knees placed by what a rider sees, no "toes to shins" puzzle
     assert.match(MOVES['leg-curl'].cards.start.say, /^Knees just past the high end of the bench pad/);
     assert.ok(!MOVES['leg-curl'].cards.start.cues.some((q) => q.word === 'Toes to\nshins'));
@@ -263,7 +265,7 @@ test('round 4 legs: every lift ends with a drawn way out, names its bench settin
     // round 7: out of the cradle (dial fully clicked in, drawn as a note), then picked up and shake-tested
     assert.match(m.cards.setup.frames[0].say, /^Out of the cradle/);
     assert.ok(scene(m, 'setup-1').some((p) => p.k === 'text' && /clicked in/.test(p.s)), 'dial fully clicked in, on the picture');
-    assert.match(m.cards.setup.frames[1].say, /^Squat down to pick it up by the handle/); // r8: the shake-test leads the set-up words
+    assert.match(m.cards.setup.frames[1].say, /^Squat down, both hands under its top plate/); // r8: the shake-test leads the set-up words
     assert.match(m.finish, /Never drop it: it breaks the dials/);
     // the pick-up: knees bent, the bell on the floor
     const f = m.cards.setup.frames[0].pose;
@@ -326,10 +328,11 @@ test('round 5 legs: exact lighter step, effort rule, getting on the leg attachme
   }
   if (has('goblet-squat')) {
     const m = MOVES['goblet-squat'];
-    // r8: held by the handle, palms under the top plate, after a shake-test (the triceps card says SelectTech ends can slide)
+    // held by its top plate, half of each palm under it, after a shake-test (the triceps card says SelectTech ends can slide)
     assert.match(m.setup, /^Shake-test the dial first: plates must not move\.$/);
-    assert.match(m.cards.setup.frames[1].say, /by the handle/);
-    assert.match(m.cards.start.say, /^Hug it to your chest: palms under the top plate\./);
+    assert.match(m.cards.setup.frames[1].say, /both hands under its top plate/);
+    assert.doesNotMatch(JSON.stringify(m.cards.setup.frames.map((f) => f.say)) + m.cards.start.say, /by the handle|around the handle/, 'one hand is all that fits there');
+    assert.match(m.cards.start.say, /^Hug it to your chest: palms half under the top plate\./);
     assert.doesNotMatch(m.cards.start.say, /Loose\?/, 'one grip, the one drawn');
     assert.match(m.cards.start.say, /Feet about shoulder width, toes out a little/);
     assert.match(m.depth, /stop before your back rounds/);
@@ -411,4 +414,15 @@ test('round 6 legs: the easier first lifts get the full treatment; the harder on
     const text = [m.setup, m.depth, m.up, m.down ?? '', m.finish, ...Object.values(m.cards).flatMap((c) => [c.say ?? '', ...(c.frames ?? []).map((x) => x.say)])].join(' ');
     assert.doesNotMatch(text, /\d+(\.\d+)?\s?lb|practice|brace\b/i, `${id}: the start line owns the weight; no practice line, no slang`);
   }
+});
+
+test('goblet squat: no picture has a hand on the handle, moving or still, and the how-to sheet shows the grip from in front', { skip: !MOVES['goblet-squat'] }, () => {
+  const j = joints(MOVES['goblet-squat'].cards.start.pose);
+  const { near } = MOVES['goblet-squat'].hold(j, 'start');
+  const { at } = near.find((p) => p[GEAR])[GEAR];
+  const told = { ...gripOf('goblet-squat'), load: near };
+  const ys = hand(j, 'near', { ...told, tone: 'body' }).flatMap((p) => p.pts ?? []).filter(([x]) => Math.abs(x - at[0]) < 8).map(([, y]) => y);
+  assert.ok(Math.max(...ys) < at[1] - 1, 'the palm stays under the plate, above the middle of the handle');
+  assert.deepEqual(hand(j, 'far', { ...told, load: [], tone: 'far' }), [], 'and no fist behind it');
+  assert.match(cardSvg(MOVES['goblet-squat'], 'setup-2', { mode: 'still' }), /half under it/);
 });

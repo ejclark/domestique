@@ -80,14 +80,16 @@ export function headline({ view, grown }) {
   if (pct >= 2) return [`Lifting about ${pct}% more`, view.points.at(-1).away ? 'than on day one. Good to see you back' : 'than on day one, all your lifts together'];
   return [`${view.points.length} workouts in`, grown.length ? `${grown[0].name} is up already` : pct > -2 ? 'about level with day one' : 'just under day one'];
 }
-/** Big, in the open room beside him: ahead of him, or behind him once the way ahead is short. Tall: across the top. */
+/** Letters are at most this wide, of their size: Space Grotesk 700 and Manrope 600, digits and all, measured. The page can't measure them before it draws. */
+const HEAD_EM = 0.53, WORD_EM = 0.5;
+const fit = (s, room, size, em) => Math.floor(Math.min(size, room / (s.length * em)));
+/** Big, in the open room beside him: ahead of him, or behind him once that is the longer side, and as large as that room allows. Tall: across the top. */
 function number(d, t, g) {
   const [big, under] = headline(d), o = d.view.first ? 1 : ease((t - 1.7) / 0.6);
-  if (g !== SHAPES.wide) return `<g opacity="${o}">${text(g.left, 74, big, 66, { head: true })}${text(g.left, 120, esc(under), 32, { fill: MUTE })}</g>`;
+  if (g !== SHAPES.wide) return `<g opacity="${o}">${text(g.left, 74, big, fit(big, g.right - g.left, 66, HEAD_EM), { head: true })}${text(g.left, 120, esc(under), fit(under, g.right - g.left, 32, WORD_EM), { fill: MUTE })}</g>`;
   if (d.view.first) return text(330, 196, big, 104, { head: true }) + text(334, 262, under, 42, { fill: MUTE });
-  // behind him with too little room, it begins at the page's edge
-  const { now } = layout(d.view, d.end, g), left = now < 980, edge = !left && now - 165 - big.length * 42 < g.left, x = edge ? g.left : left ? Math.max(now, g.x0 + 107) + 170 : now - 165, anchor = left || edge ? 'start' : 'end';
-  return `<g opacity="${o}">${text(x, 176, big, 88, { head: true, anchor })}${text(x, 236, esc(under), 38, { fill: MUTE, anchor })}</g>`;
+  const { now } = layout(d.view, d.end, g), from = Math.max(now, g.x0 + 107) + 170, to = now - 165, ahead = g.right - from > to - g.left, room = ahead ? g.right - from : to - g.left, x = ahead ? from : to, anchor = ahead ? 'start' : 'end';
+  return `<g opacity="${o}">${text(x, 176, big, fit(big, room, 88, HEAD_EM), { head: true, anchor })}${text(x, 236, esc(under), fit(under, room, 38, WORD_EM), { fill: MUTE, anchor })}</g>`;
 }
 
 /** A dumbbell as heavy as it is: a plate for every 5 lb, day one's in slate and what came on since in pink. */
@@ -103,15 +105,16 @@ function lifts(list, t, g) {
   if (!list.length) return '';
   const wide = g === SHAPES.wide, lb = list.filter((l) => l.unit === 'lb').map((l) => l.to ?? l.from), per = Math.min(2.4, 76 / Math.max(...lb, 1)), first = list[0].to === null;
   const num = (l, x, y, size, anchor = 'start') => text(x, y, `${l.from}${l.to === null ? '' : `<tspan fill="${MUTE}" dx="10">→</tspan><tspan dx="10">${l.to}</tspan>`}<tspan font-size="${size * 0.6}" fill="${MUTE}" font-family="Manrope" font-weight="600" dx="9">${l.unit}</tspan>`, size, { head: true, anchor });
+  const long = (l, size) => size * (`${l.from}${l.to ?? ''}`.length * 0.6 + (l.to === null ? 0 : 0.85) + l.unit.length * 0.36) + 29; // a lift's numbers, px at most
   const show = (l, i) => ease((t - 2.4 - i * 0.25) / 0.5).toFixed(2);
   if (wide) {
     const lead = (first ? ['Where', 'you start'] : ['Up the most', 'since day one']).map((s, i) => text(53, 862 + i * 36, s, 30, { fill: MUTE })).join('');
-    return lead + list.map((l, i) => { const x = 290 + i * 530, to = l.to ?? l.from, room = Math.max(l.unit === 'lb' ? 60 + 2 * Math.max(...lb) * per : Math.min(to * 11, 190), 130);
-      return `${text(x, 808, esc(l.name), 36)}${l.unit === 'lb' ? dumbbell(x + 30 + to * per, 868, l.from, to, show(l, i), per) : strokes(x, 868, l.from, to, show(l, i))}${num(l, x + room + 26, 888, 54)}`; }).join('');
+    return lead + list.map((l, i) => { const x = 290 + i * 530, to = l.to ?? l.from, room = Math.max(l.unit === 'lb' ? 60 + 2 * Math.max(...lb) * per : Math.min(to * 11, 190), 130), start = x + room + 26, space = (i < 2 ? x + 510 : g.right) - start;
+      return `${text(x, 808, esc(l.name), 36)}${l.unit === 'lb' ? dumbbell(x + 30 + to * per, 868, l.from, to, show(l, i), per) : strokes(x, 868, l.from, to, show(l, i))}${num(l, start, 888, Math.floor(Math.min(54, (54 * space) / long(l, 54))))}`; }).join('');
   }
-  const k = 0.8, short = (s) => s.replace('Single-leg', 'One-leg'), y0 = g.base + 100;
+  const k = 0.8, at = g.left + 192, short = (s) => s.replace('Single-leg', 'One-leg'), y0 = g.base + 100;
   return text(g.left, y0, first ? 'Where you start' : 'Up the most since day one', g.small, { fill: MUTE }) + list.map((l, i) => { const cy = y0 + 62 + i * 82, to = l.to ?? l.from;
-    return `${l.unit === 'lb' ? dumbbell(g.left + (30 + to * per) * k, cy, l.from, to, show(l, i), per, k) : strokes(g.left, cy, l.from, to, show(l, i), k)}${text(g.left + 192, cy + 11, esc(short(l.name)), short(l.name).length > 20 ? 26 : 31)}${num(l, g.right, cy + 15, 46, 'end')}`; }).join('');
+    return `${l.unit === 'lb' ? dumbbell(g.left + (30 + to * per) * k, cy, l.from, to, show(l, i), per, k) : strokes(g.left, cy, l.from, to, show(l, i), k)}${text(at, cy + 11, esc(short(l.name)), fit(short(l.name), g.right - long(l, 46) - 16 - at, 31, WORD_EM))}${num(l, g.right, cy + 15, 46, 'end')}`; }).join('');
 }
 
 /** @typedef {{view: object, end: number, name: string, grown: {name: string, unit: string, from: number, to: number|null}[], ahead?: number[], next: {day: string, focus: string}|null, body: {then: string, now: string}}} Finish */

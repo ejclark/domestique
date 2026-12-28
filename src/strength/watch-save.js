@@ -19,6 +19,50 @@ export function pendingFrom({ session, workout, sum, before, after }) {
   return { at: session.startedAt, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after) };
 }
 
+/** Put sets right in a finished workout: the reps, and what they changed for next time. A lift whose numbers changed since is left alone. */
+function redo(d, p, rows, extra) {
+  const log = p.log.map((r, i) => {
+    const row = rows.find((x) => x.i === i);
+    if (!row) return r;
+    const { unsure, ...rest } = r; // somebody has looked at it
+    return { ...rest, reps: row.reps };
+  });
+  const workout = { name: p.name, items: p.items };
+  const next = liftUpdates(workout, nextForWorkout(workout, log, d.kit));
+  const kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
+  for (const [ex, was] of Object.entries(p.before)) {
+    if (kept.includes(ex)) continue;
+    if (was) d.lifts[ex] = was;
+    else delete d.lifts[ex];
+  }
+  mergeLifts(d, Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
+  const old = d.sessions.find((s) => s.at === p.at);
+  const sum = summarize(workout, log, d.kit, { startedAt: p.at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
+  if (!old) return { sum, kept, lift: null, log };
+  Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), ...extra, changed: changeTime(old.changed ?? old.at) });
+  const detail = { ...liftDetail(workout, d.lifts), log };
+  forRow(d, p.at, detail);
+  return { sum, kept, lift: { ...old, ...detail }, log };
+}
+
+/**
+ * The reps of one set, said or tapped on the finish page. p is brought up to date, so the next set starts from this one; what waits for the watch too.
+ * @param {import('./store.js').StrengthStore} store @param {ReturnType<typeof pendingFrom>} p @param {number} i its place in the log @param {number} reps
+ * @returns {{sum: object, lift: object|null}|null} null: it couldn't be saved
+ */
+export function saveSet(store, p, i, reps) {
+  let done = null;
+  const ok = store.edit((d) => {
+    done = redo(d, p, [{ i, reps }]);
+    const after = Object.fromEntries(Object.keys(p.after).map((ex) => [ex, done.kept.includes(ex) ? p.after[ex] : copy(d.lifts[ex]) ?? null]));
+    if (d.watched?.at === p.at) Object.assign(d.watched, { log: copy(done.log), after });
+    done.after = after;
+  }, { again: false });
+  if (ok === false || !done) return null;
+  Object.assign(p, { log: done.log, after: done.after });
+  return done;
+}
+
 /**
  * @param {import('./store.js').StrengthStore} store @param {{i: number, reps: number}[]} rows matchSets rows, as checked
  * @param {number} [at] the workout the reps were matched to
@@ -31,24 +75,8 @@ export function saveReps(store, rows, at = store.data.watched?.at) {
   store.edit((d) => {
     const p = d.watched;
     if (!p || p.at !== at) return; // another page has finished a newer one, or saved this already
-    const log = p.log.map((r, i) => ({ ...r, reps: rows.find((x) => x.i === i)?.reps ?? r.reps }));
-    const workout = { name: p.name, items: p.items };
-    const next = liftUpdates(workout, nextForWorkout(workout, log, d.kit));
-    kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
-    for (const [ex, was] of Object.entries(p.before)) {
-      if (kept.includes(ex)) continue;
-      if (was) d.lifts[ex] = was;
-      else delete d.lifts[ex];
-    }
-    mergeLifts(d, Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
-    const old = d.sessions.find((s) => s.at === at);
-    sum = summarize(workout, log, d.kit, { startedAt: at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
+    ({ sum, kept, lift } = redo(d, p, rows, { counted: 'watch' }));
     d.watched = null;
-    if (!old) return;
-    Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), counted: 'watch', changed: changeTime(old.changed ?? old.at) });
-    const detail = { ...liftDetail(workout, d.lifts), log };
-    forRow(d, at, detail);
-    lift = { ...old, ...detail };
   });
   return sum && { sum, kept, lift };
 }

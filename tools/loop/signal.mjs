@@ -26,6 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PRIVATE_DIR } from './next.mjs';
 import { cameBack } from '../kit/done.mjs';
 import { CATCHES, load as loadMisses, onMiss } from './repeats.mjs';
+import { question } from './bench.mjs';
 
 export const KINDS = ['rating', 'ride', 'demo', 'reaction', 'idea', 'readiness'];
 export const VERDICTS = ['better', 'worse', 'neutral', 'mixed'];
@@ -81,6 +82,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     appendFileSync(file, JSON.stringify(r) + '\n');
     console.log(`${r.id} logged`);
     if (cameBack(r.change, r.verdict, r.note, `${dir}/done.jsonl`)) console.log('kept: he came back about a push we had asked about (tools/kit/done.mjs --trend)');
-    if (r.miss) { const { rows, reg } = loadMisses(dir); console.log(onMiss(r.miss, rows, reg)); }
+    if (r.miss) { const { rows, reg } = loadMisses(dir); console.log([onMiss(r.miss, rows, reg), question()].filter(Boolean).join('\n')); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }

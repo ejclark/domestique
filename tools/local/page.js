@@ -2,7 +2,8 @@
  * Added to the lifting page by the laptop's own server (serve.mjs, ADR 0075); the public site never has it. Two jobs, and
  * neither touches the workout: bring a change in when it can't get in the way, and copy the lifts to the laptop's disk.
  *
- * A real workout is done on the version it began with: a change waits for the start screen. In practice a change to the looks
+ * A real workout is done on the version it began with: a change waits for the start screen. Only its looks (style sheets, nothing
+ * that counts, times or saves) come in at a rest, and one press brings the old ones back (`newLook`). In practice a change to the looks
  * goes straight in; anything else needs the page loaded again, so it waits for a rest, for the workout to be written down
  * (open-lift.js, every 2 seconds), and then goes back into it by the page's own Resume.
  */
@@ -14,10 +15,13 @@ const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const ask = (path, body, signal) => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-coach-laptop': mark }, body: JSON.stringify(body), signal });
 
+/** On the start screen with no workout on: one that was left for it goes on behind it (src/strength/places.js), and is still a workout. */
+const atStart = () => !$('pick').hidden && $('pick').dataset.going !== 'true';
+
 /** The start screen, or a rest with nobody talking and nothing open over it. @param {boolean} [rests] a rest will do */
 function free(rests = true) {
-  if (document.body.dataset.sheet || document.querySelector('.st-sheet:not([hidden])')) return false;
-  if (!$('pick').hidden) return true;
+  if (document.querySelector('.st-sheet:not([hidden])')) return false;
+  if (!$('pick').hidden) return atStart();
   if (!rests) return false;
   if ($('live').hidden || $('live').dataset.screen !== 'rest' || !$('demo-tag').hidden) return false;
   return $('buddy-bar').hidden || !['hearing', 'thinking', 'talking', 'feedback'].includes($('buddy-bar').dataset.state);
@@ -48,10 +52,120 @@ function restyle(paths, version) {
   }
 }
 
-/** M: the microphone off and on. The buttons go on working. */
+/* ---------- new looks in a real workout: at a rest, tried before they stay, and one press to undo ---------- */
+
+/** What a screen can't do without. Shown before and gone after: the new look is wrong. */
+const NEEDED = { rest: ['clock', 'next', 'wait', 'skip', 'set-was', 'buddy-bar', 'ask', 'finish'], set: ['label', 'exercise', 'target', 'buddy-bar'] };
+const look = { began: new Map(), now: new Map(), refused: false, button: null };
+
+/** On the screen, whole, and, for a button, not under something else. */
+function there(id) {
+  const e = $(id);
+  if (!e?.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) return false;
+  const r = e.getBoundingClientRect();
+  if (!r.width || !r.height || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) return false;
+  if (e.tagName !== 'BUTTON') return true;
+  const on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return Boolean(on && (e.contains(on) || on.contains(e)));
+}
+const shown = () => (NEEDED[$('live').dataset.screen] ?? []).filter(there);
+
+/** The looks this workout began with. They never left the page, so nothing is asked of the server. */
+function oldLook(why = '') {
+  afterwards([...look.now.keys()]);
+  for (const link of look.now.values()) link.remove();
+  for (const link of look.began.values()) if (link.sheet) link.sheet.disabled = false;
+  look.now.clear();
+  look.began.clear();
+  look.button?.remove();
+  look.button = null;
+  look.refused = true;
+  if (why) { note(why); setTimeout(() => note(''), 8000); }
+}
+
+/** Turned down in this workout, it still comes in once that is over, as every change does. @param {string[]} paths */
+async function afterwards(paths) {
+  while (!atStart()) await pause(500);
+  look.refused = false;
+  restyle(paths, Date.now());
+}
+
+/** One sheet beside the old one, which is only switched off. @returns {Promise<boolean>} */
+function beside(path, version) {
+  const from = look.now.get(path) ?? [...document.querySelectorAll('link[rel="stylesheet"]')].find((l) => { const at = new URL(l.href); return at.origin === location.origin && at.pathname.slice(1) === path; });
+  if (!from) return Promise.resolve(true); // this page doesn't use it
+  const fresh = from.cloneNode();
+  fresh.href = `/${path}?v=${version}`;
+  return new Promise((ok) => {
+    fresh.onload = () => {
+      if (look.now.has(path)) from.remove(); else { look.began.set(path, from); from.sheet.disabled = true; }
+      look.now.set(path, fresh);
+      ok(true);
+    };
+    fresh.onerror = () => { fresh.remove(); ok(false); };
+    from.after(fresh);
+  });
+}
+
+let looks = null; // what waits for the next rest: { paths, version }
+/** Nothing but looks changed while a real workout is on: in at the next rest. More of them meanwhile come in together, once. @param {string[]} paths @param {number} version */
+async function newLook(paths, version) {
+  if (looks) return void Object.assign(looks, { paths: [...new Set([...looks.paths, ...paths])], version });
+  looks = { paths, version };
+  while (!free()) await pause(200);
+  const now = { ...looks };
+  try { await tryLook(now.paths, now.version); } finally {
+    const more = looks.version > now.version ? looks : null; // came while this one was being looked at
+    looks = null;
+    if (more) { await pause(1000); newLook(more.paths, more.version); }
+  }
+}
+
+/** It stays if what the screen needs is still there after it. */
+async function tryLook(paths, version) {
+  if (atStart()) return void restyle(paths, version);
+  if (owed) return; // code waits as well, and the two may need each other: both come in on the start screen
+  if (look.refused) return void (await afterwards(paths));
+  const before = shown();
+  const all = await Promise.all(paths.map((p) => beside(p, version)));
+  await pause(400); // what fades is done
+  if (!all.every(Boolean) || !before.every((id) => there(id) || $(id).hidden || $('live').dataset.screen !== 'rest')) return void oldLook('A new look hid something, so the old one is back.');
+  if (!look.now.size || look.button) return;
+  look.button = Object.assign(document.createElement('button'), { id: 'old-look', type: 'button', textContent: 'Old look back' });
+  look.button.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;min-height:44px;padding:6px 14px;border:1px solid;border-radius:8px;font-size:16px;background:var(--panel-solid);color:var(--text)';
+  look.button.addEventListener('click', () => oldLook());
+  document.body.append(look.button);
+  watchLook();
+}
+
+/** While a new look is on: its first set is looked at too, the button stays off the sets, and the start screen settles it. */
+async function watchLook() {
+  let sets = 0;
+  for (let was = 'rest'; look.now.size; await pause(250)) {
+    if (atStart()) {
+      for (const link of look.began.values()) link.remove();
+      look.began.clear();
+      look.now.clear();
+      look.button?.remove();
+      look.button = null;
+      return;
+    }
+    const is = $('live').dataset.screen;
+    if (look.button) look.button.hidden = is === 'set'; // O works there
+    if (is === 'set' && was !== 'set' && (sets += 1) === 1) {
+      await pause(700);
+      if ($('live').dataset.screen === 'set' && !['label', 'target'].every(there)) oldLook('A new look hid something, so the old one is back.');
+    }
+    was = is;
+  }
+}
+
+/** M: the microphone off and on. O: the old look back. The buttons go on working. */
 const deaf = () => !$('buddy-bar').hidden && $('buddy-mic').dataset.state === 'off';
 addEventListener('keydown', (e) => {
-  if (e.key.toLowerCase() !== 'm' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const key = e.key.toLowerCase();
+  if (!['m', 'o'].includes(key) || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (key === 'o') return void (look.now.size && oldLook());
   if (!$('buddy-bar').hidden && $('live').hidden === false) $('buddy-mic').click();
 });
 
@@ -65,7 +179,7 @@ async function reload({ now = false } = {}) {
   if (rests) note('A change is ready. It comes in at your next rest.');
   for (;;) {
     while (!free(rests)) await pause(200);
-    if (!$('pick').hidden) break;
+    if (atStart()) break;
     const from = Date.now(); // written down since now, so the last tap is in it
     while (Date.now() - from < 5000 && free() && !(open()?.savedAt >= from)) await pause(50);
     if (free() && open()?.savedAt >= from) {
@@ -101,7 +215,8 @@ async function follow() {
       const n = await res.json();
       n.changed = n.changed.filter((p) => !p.startsWith('docs/')); // the big screen's pictures (docs/picks/) are nothing to a workout
       const js = n.changed.filter((p) => !p.endsWith('.css'));
-      if (n.changed.length && !js.length && (practice || !$('pick').hidden)) restyle(n.changed, n.version);
+      if (n.changed.length && !js.length && (practice || atStart())) restyle(n.changed, n.version);
+      else if (n.changed.length && !js.length && !owed) newLook(n.changed, n.version);
       else if (n.changed.length) reload();
       version = n.version;
     } catch {
@@ -137,9 +252,14 @@ async function copy() {
 
 if (practice) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
-  tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:4px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
+  tag.style.cssText = 'position:fixed;left:50%;top:4px;translate:-50%;z-index:99;margin:0;padding:3px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
   document.body.append(tag);
-  document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(:is(#live, #summary):not([hidden])) > #practice { display: none } #sum-title::before { content: "Practice: nothing is saved"; display: block; font: 600 15px/1.6 var(--font-text); letter-spacing: 0; color: var(--muted) }' })); // it would sit on a button there, and on the coach's words at the end
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'body:has(:is(#live, #summary):not([hidden])) > #practice { display: none } #summary:not([data-scene="true"]) > #sum-title::before { content: "Practice: nothing is saved"; display: block; font: 600 15px/1.6 var(--font-text); letter-spacing: 0; color: var(--muted) } #summary[data-scene="true"] #sum-at::after { content: "Practice: nothing is saved"; display: block; margin-top: 3px; font: 600 14px/1.2 var(--font-text) }' })); // it would sit on a button there, and on the coach's words at the end
+}
+if (meta.dataset.behind !== undefined) { // on the start screen only: nobody can walk to the laptop in a workout
+  const n = Object.assign(document.createElement('p'), { id: 'local-behind', textContent: 'This update needs a fresh start: in the Terminal window, press Control and C, then start it again.' });
+  n.style.cssText = 'position:sticky;top:0;z-index:98;margin:0;padding:10px 16px;font-size:18px;background:var(--panel-solid);color:var(--text)';
+  $('pick').prepend(n);
 }
 follow();
 try {

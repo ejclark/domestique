@@ -7,12 +7,14 @@
  *   node tools/critic/walk.mjs --out <dir>                       this checkout, the lifting page
  *   node tools/critic/walk.mjs --out <dir> --root <checkout>     another checkout, old or new
  *   ... --as lift|ride   --size 1512x860   --laptop (the lifting page from the owner's own server, tools/local)   --minutes 14
+ *   --solid: with the 3D lifter, as his laptop draws him, not the flat figure that stands in where there is no graphics card
  *
  * Leaves walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
  * control.png is one screen spoilt on purpose, to check that a reader looks (critic.mjs).
  */
 import { createHash, randomInt } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
@@ -40,6 +42,15 @@ const DAY = Date.UTC(2035, 0, 1, 15);
 const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[randomInt(23)]).join('');
 export const codeHash = (picture, code) => createHash('sha256').update(`${picture}:${String(code).toUpperCase()}`).digest('hex').slice(0, 16);
 
+/** --solid: the 3D lifter, as his laptop draws him. No graphics card here, so the processor does it (as in rest.mjs) ... */
+function drawsSolid(chrome) {
+  const own = join(mkdtempSync(join(tmpdir(), 'walk-')), 'chrome');
+  writeFileSync(own, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${chrome}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
+  return own;
+}
+/** ... and only for the pictures that are kept: in between everything runs but the drawing. */
+const SKIP = `{ const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } }`;
+
 /** The lifting page as the owner's laptop serves it, with somebody made up to think for the coach. */
 export async function laptop(root, { practice = true } = {}) {
   const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mjs')).href);
@@ -51,14 +62,14 @@ export async function laptop(root, { practice = true } = {}) {
 }
 
 /** @param {{root?: string, out: string, as?: 'lift'|'ride', size?: string, onLaptop?: boolean, minutes?: number, chrome?: string|null}} o @returns {Promise<{moments: number, pictures: number, seconds: number}>} */
-export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, chrome = findChrome() }) {
+export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, solid = false, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const from = Date.now();
   const device = deviceFor(size ?? (as === 'lift' && onLaptop ? '1512x860' : `412x${PAGE_HEIGHT}`));
   if (existsSync(out)) rmSync(join(out, 'walk.jsonl'), { force: true });
   mkdirSync(out, { recursive: true });
   const site = onLaptop ? await laptop(root) : await serve(root);
-  const browser = await launch(chrome);
+  const browser = await launch(solid ? drawsSolid(chrome) : chrome);
   const cdp = await Cdp.open(browser.ws);
   const rows = [];
   let pics = 0;
@@ -66,11 +77,13 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     const p = await cdp.page(device);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${worldSource()}` });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})()` });
+    if (solid) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
     const add = (row) => { rows.push(row); return row; };
     const take = async (why, { spoilt = false } = {}) => {
       await p.evaluate('rehearsal.held = true');
       await p.evaluate('looker.loaded()');
+      if (solid) await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })');
       const drawn = await p.evaluate('looker.drawnAs()');
       const sizes = await p.evaluate('looker.sizes()');
       const code = newCode();
@@ -96,7 +109,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
     const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
-    await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop });
+    await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid });
     const errors = await p.evaluate('rehearsal.errors');
     if (errors.length || p.errors.length) add({ s: 0, who: 'PAGE ERROR', what: [...errors, ...p.errors][0] });
   } finally {
@@ -121,6 +134,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
-  walk({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), minutes: Number(opt('--minutes', 14)) })
+  walk({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), solid: a.includes('--solid'), minutes: Number(opt('--minutes', 14)) })
     .then((r) => { console.log(JSON.stringify(r)); process.exit(0); }, (e) => { console.error(e.message); process.exit(1); });
 }

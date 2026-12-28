@@ -16,7 +16,7 @@ it could be. Artifacts can't be downloaded from a cloud job, and the `pixel-shot
 - **Kept without a past**: one commit under `refs/looks/<key>`, on no branch, dropped after a week.
 - **The circle is opened at the push, not at the gate.** `push.mjs --draft` lets one point wait, "no critic has read this version", and
   only while the branch has no pull request or a draft one. When GitHub doesn't say, the answer is no. Every other check stays.
-- **The gate is unchanged.** GitHub's required check holds the reading, so an unread draft is red and can't merge, ready or not.
+- **The gate is as strict.** GitHub's required check holds the reading, so an unread draft can't merge, ready or not. (It was red; since ADR 0110 it is held, without failing.)
 - **A walk counts only for its version**: it carries the page's fingerprint, and `critic.mjs --walked` refuses any other.
 
 ## Options weighed

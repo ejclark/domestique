@@ -23,8 +23,8 @@ const TV = 'tonight at nine the detective returns to the harbor';
 const PAIN = 'ow my elbow hurts';
 
 /** A made-up workout, talked through: a chat, the television, an idea, pain, an answer that brings the elbow up again later, and a last word after it all. */
-async function workout({ named = false, at = 1_700_000_000_000 } = {}) {
-  const g = gym({ named, at, reply: (_, n) => says(n > 1 ? 'Mind the elbow on this one.' : 'Fair enough.') });
+async function workout({ room: named = false, at = 1_700_000_000_000 } = {}) {
+  const g = gym({ room: named, at, reply: (_, n) => says(n > 1 ? 'Mind the elbow on this one.' : 'Fair enough.') });
   const to = (line) => g.say(named ? `coach ${line}` : line);
   const set = async () => { await to('ready'); await g.wait(45); await to('done'); await g.wait(6); };
   await to('ready');
@@ -66,7 +66,7 @@ const ALLOWED = new Set([...SAFE_ACTS, ...MARK_KINDS, ...Object.keys(EXERCISES),
 for (const named of [false, true]) {
   const where = named ? 'on the laptop, called by name' : 'on the phone';
   test(`"What did I say?" ${where}: every word is kept with the workout, on this device`, async () => {
-    const { g, row } = await workout({ named });
+    const { g, row } = await workout({ room: named });
     const rows = await rowsWith(row);
     assert.equal(await fileSaid(rows, g.log), 1);
     assert.equal(await fileSaid(rows, g.log), 0, 'twice changes nothing');
@@ -82,7 +82,7 @@ for (const named of [false, true]) {
   });
 
   test(`"Where did my words go?" ${where}: online is no word anybody said, and nothing that tells pain from the television`, async () => {
-    const { g, row } = await workout({ named });
+    const { g, row } = await workout({ room: named });
     const rows = await rowsWith(row);
     await fileSaid(rows, g.log);
     const { said } = forTheRoad('lift', await rows.get(row.id));

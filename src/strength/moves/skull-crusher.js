@@ -50,7 +50,7 @@ export default {
   short: 'Skull crusher',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'After kickbacks feel easy. Back pad flat. Bar on the floor by the bench end; lift it with a flat back.',
+  setup: 'Keep it light: the bar passes your face. Back pad flat. Bar on the floor by the bench end; lift it with a flat back.',
   depth: 'the bar stops a hand\'s width above your head, never over your face; upper arms still',
   up: 'straighten your elbows only; the upper arms stay still. Stop while you could still do 2-3 more good reps.',
   finish: 'Push your elbows forward and lower the bar to your chest, like a close-grip press. Hold it, sit up, set it on the floor.',

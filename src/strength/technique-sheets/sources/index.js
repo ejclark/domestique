@@ -24,6 +24,7 @@ import csRow from './cs-row.js';
 import curl from './curl.js';
 import dbBench from './db-bench.js';
 import dbHipThrust from './db-hip-thrust.js';
+import dbSquat from './db-squat.js';
 import deadBug from './dead-bug.js';
 import ezCurl from './ez-curl.js';
 import ezHipThrust from './ez-hip-thrust.js';
@@ -88,7 +89,7 @@ const kindOf = Object.fromEntries(Object.entries(KINDS).flatMap(([kind, ids]) =>
 
 export const LISTS = [
   bandCurl, bandLateralRaise, bandPullApart, bandRow, bodyweightSquat, calfRaise, calfRaiseBw, closePress, csRow, curl,
-  dbBench, dbHipThrust, deadBug, ezCurl, ezHipThrust, ezRdl, ezReverseCurl, ezRow, facePull, gluteBridge, gobletSquat,
+  dbBench, dbHipThrust, dbSquat, deadBug, ezCurl, ezHipThrust, ezRdl, ezReverseCurl, ezRow, facePull, gluteBridge, gobletSquat,
   hammerCurl, inclineCurl, inclinePress, kickback, lateralRaise, leanLateralRaise, legCurl, legExtension, preacherCurl,
   rdl, rearDeltFly, reverseCrunch, reverseLunge, rfe1half, rfeSplitSquat, row, skullCrusher, slRdl, splitSquat, triceps,
 ];

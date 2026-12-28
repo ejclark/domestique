@@ -7,11 +7,22 @@ import { K } from '../saved.js';
 import { KEEP, StrengthStore, mergeLifts } from './store.js';
 
 /** What the list holds of a lift; the rest is the row's own (liftDetail in lift-rows.js). */
-const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'changed', 'counted'];
+const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'changed', 'counted', 'spent', 'partOf'];
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** Is this lift's next weight the one a workout left? If not, a later one or a hand changed it. */
 const leftBy = (now, set) => Boolean(now && set) && Object.entries(set).every(([k, v]) => same(now[k], v));
+/** Two weights, or two times none. */
+const equal = (a, b) => (!a && !b) || (leftBy(a, b) && leftBy(b, a));
+/**
+ * The weight a lift had as this workout ended, from its row (`was`, lift-rows.js): undefined where the row doesn't say, null for none. One that
+ * an earlier workout left which is itself left out now doesn't stand: then what that one began from.
+ */
+function weightBefore(row, rows, ex) {
+  let was = row.was?.[ex];
+  for (const r of rows.filter((x) => x.discarded && x.id < row.id && x.was && ex in x.was).sort((a, b) => b.id - a.id)) if (was && equal(was, r.weights?.[ex])) was = r.was[ex];
+  return was;
+}
 /** The kept workouts but this one, newest first. */
 const besides = (row, rows) => rows.filter((r) => !r.discarded && r.id !== row.id).sort((a, b) => b.id - a.id);
 
@@ -27,7 +38,8 @@ function putIn(d, row, rows, known) {
   for (const [ex, set] of known ? [] : Object.entries(row.weights ?? {})) {
     const later = kept.some((r) => r.id > row.id && r.weights?.[ex]) || others.some((s) => s.at > row.at && s.lifts?.some((l) => l.ex === ex));
     const before = kept.find((r) => r.weights?.[ex])?.weights[ex];
-    if (!later && !(d.hand?.[ex] > row.at) && (newest || !d.lifts[ex] || leftBy(d.lifts[ex], before) || leftBy(d.lifts[ex], row.before?.weights?.[ex]))) mergeLifts(d, { [ex]: set }); // else a hand changed it, maybe since
+    const was = weightBefore(row, rows, ex), byHand = was !== undefined && !equal(d.lifts[ex], was); // changed since this workout, so not by it
+    if (!later && !(d.hand?.[ex] > row.at) && ((newest && !byHand) || !d.lifts[ex] || leftBy(d.lifts[ex], before) || leftBy(d.lifts[ex], row.before?.weights?.[ex]))) mergeLifts(d, { [ex]: set }); // else a hand changed it, maybe since
   }
   return true;
 }
@@ -39,10 +51,11 @@ function takeOut(d, row, rows, known) {
   const kept = besides(row, rows);
   for (const [ex, set] of known ? [] : Object.entries(row.weights ?? {})) {
     if (!leftBy(d.lifts[ex], set)) continue;
-    const was = kept.find((r) => r.weights?.[ex])?.weights[ex];
+    const from = kept.some((r) => r.id > row.id && r.weights?.[ex]) ? undefined : weightBefore(row, rows, ex); // what it was, to the pound, also where a hand had set it
+    const was = from ?? (from === null ? null : kept.find((r) => r.weights?.[ex])?.weights[ex]);
     const began = row.items?.find((it) => it.ex === ex);
     if (was) d.lifts[ex] = was;
-    else if (began && !began.guess && began.weight) d.lifts[ex] = { weight: began.weight, reps: began.reps, guess: false };
+    else if (from !== null && began && !began.guess && began.weight) d.lifts[ex] = { weight: began.weight, reps: began.reps, guess: false };
     else delete d.lifts[ex];
   }
 }
@@ -69,7 +82,7 @@ export function unlisted(storage, rows) {
  */
 export function settleLifts(storage, rows, known = () => false) {
   if (storage.getItem(K.liftOpen)) return false; // a full phone keeps a finished lift open: finishing it again adds it
-  const listed = new Set(new StrengthStore(storage).sessions.map((s) => s.at));
+  const listed = new Set(new StrengthStore(storage).data.sessions.map((s) => s.at));
   const gone = rows.filter((r) => r.discarded && listed.has(r.id));
   const missing = unlisted(storage, rows);
   if (!gone.length && !missing.length) return false;

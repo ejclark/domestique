@@ -11,7 +11,7 @@ thought of. Nothing tried what we hadn't: a strap that drops while the voice fai
 - **Rules, not scripts.** `tools/chaos/ride/rules.mjs` lists what must hold on any ride (a ride is never lost, a quiet sensor
   never leaves its last number up, what he asks is answered or visibly missed), each with how bad a break is. Plain code
   checks them every second of the ride (`drive.js`), at the stop (`finish.js`) and in what was saved (`run.mjs`).
-- **Trouble from a number.** `seed.mjs` turns a seed into a ride: workout, words said, and up to five of 21 kinds of trouble, with
+- **Trouble from a number.** `seed.mjs` turns a seed into a ride: workout, words said, and up to five of 22 kinds of trouble, with
   overlaps. The same seed is the same ride, so a break found at night is played again with `--seed`.
 - **The real page, a made-up world.** Headless Chrome with a clock we wind (`tools/rehearse/world.js`), so a six-minute ride takes
   about five seconds. Sensors, Claude, microphone and voice are all stand-ins: nothing leaves the machine, nothing costs money.
@@ -32,3 +32,6 @@ thought of. Nothing tried what we hadn't: a strap that drops while the voice fai
 - Workouts are shortened by editing `src/plan.js` in the copy; the runner stops with a clear line when that text changes.
 - A rule that is wrong shows up as a break on a calm ride: `--clean` must stay silent.
 - Not covered: a real phone's Bluetooth, Android freezing the page, the browser being killed between disk writes.
+
+Dec 26, 2026: the page also closes in a pause, after Finish, and as Save is tapped (`endload`), and a new rule asks what was saved, not only
+that it was: the workout, its intervals and the time ridden (`wrong-record`, checked where no other trouble makes that a matter of opinion).

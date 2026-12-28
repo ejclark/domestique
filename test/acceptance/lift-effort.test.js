@@ -22,7 +22,7 @@ async function room(state = {}) {
   const s = S(state);
   const seen = { usual: null, easy: false };
   const lay = (session) => { const w = dayPlan('u4a', s); session.steps = buildSteps(seen.easy ? goEasy(w) : w, { kit }); };
-  const g = gym({ key: null, named: true, workout: dayPlan('u4a', s), check: (session) => ({
+  const g = gym({ key: null, room: true, workout: dayPlan('u4a', s), check: (session) => ({
     asks: !s.usual,
     onUsual: (weights) => { s.usual = { at: NOW, weights }; seen.usual = weights; lay(session); },
     onEasy: () => { seen.easy = true; lay(session); },
@@ -114,7 +114,7 @@ test('Q: "Do I have to say how many were left every time?" Not a word needed: it
   const sets = g.session.log.filter((r) => r.kind === 'work');
   assert.ok(sets.length >= 2);
   assert.ok(sets.every((r) => r.rir === null && r.aim.join() === '1,2'), 'kept as where they always stop, not as an answer');
-  assert.match(g.all(), /Stop with 1 or 2 left/);
+  assert.match(g.all(), /Leave 1 or 2 in the tank/);
 });
 
 test('Q: "That one was way off." A word about it is enough, either way', async () => {
@@ -190,7 +190,7 @@ test('Q: "It started me far too light on a lift I never told it about." The firs
     assert.match(g.since(0).join(' '), /This weight's a guess\. Go until 1 or 2 are left, then tell me your count\./);
     await g.wait(60);
     await g.say(how ?? 'coach done');
-    await g.wait(14);
+    await g.wait(26);
     if (!how) {
       assert.equal(g.session.next.weight, 20, 'nothing said, nothing known');
       assert.match(g.all(), /How many did you get\?/);
