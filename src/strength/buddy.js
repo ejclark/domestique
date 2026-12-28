@@ -146,6 +146,7 @@ export class Buddy {
     this.queue = []; // lines waiting for a gap
     this.saying = null; // the line being spoken
     this.saidUp = false; // to say ready standing
+    this.lapsed = null; // a question about pain that is over, and might still be answered
     this.saidStuck = false; // the way out from under a press
     this.history = [];
     this.aside = []; // said mid-set, still unanswered
@@ -731,7 +732,7 @@ export class Buddy {
       }
     }
     if (!this.room && this.mode !== 'wrap' && !this.hurt?.open && !this.paused) { // on the phone every line is theirs: words that only may be pain are asked about just the same
-      const settled = this.wonder?.cmd?.risk || this.aches() ? this.settledBy(mine, t) : null;
+      const settled = this.wonder?.cmd?.risk || this.aches() || this.lapsed ? this.settledBy(mine, t) : null;
       if (settled === 'no') return keep('not hurt');
       if (settled?.act) return keep(settled.act);
       theirs = settled?.risk ?? null;

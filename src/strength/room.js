@@ -61,7 +61,13 @@ const PLAIN_NO = /^(no|nope|nah)( coach)?$/;
 const STOP_IT = /\b(stop|stopping|quit|quitting|(im|i am|i think im) (done|finished|through|out)|cant (continue|go on|carry on|keep going|do (it|this|that|any ?more|another)))\b/;
 const DONT_STOP = /\b(dont|do not|never|cant|wont|no need to|not) (stop|stopping|quit|quitting)\b/;
 /** "Did something hurt?" "No, just tired." The whole of it is an all-clear: "no, it's not fine" and "no, only when I press" begin the same way. */
-const NO_HARM = /^nothing( hurts?)?$|^(no|nope|nah) (its |it is |it was |that was |thats |im |i am )?(just |only |all |totally )?(nothing( hurts?)?|not (hurt|really|me|bad)|fine|good|okay|ok|alright|tired|heavy|hard|warm|sweaty|(it|that) (didnt|doesnt)( hurt)?|(a |the )?(joke|tv|radio|television|burn))$/;
+const NO_HARM = /^((no|nope|nah) )?(nothing( hurts?)?|nothings? (is )?wrong|no pain|not at all|just kidding|everything(s| is) (fine|good|okay|ok)|(no )?thanks im (fine|good)|dont worry( im (fine|good|okay|ok))?|were (fine|good))$|^(no|nope|nah) (no|nope|nah|(its |it is |it was |that was |thats |im |i am )?(just |only |all |totally )?(nothing( hurts?)?|not (hurt|really|me|bad)|fine|good|okay|ok|alright|tired|heavy|hard|warm|sweaty|(it|that) (didnt|doesnt)( hurt)?|(a |the )?(joke|tv|radio|television|burn)))$/;
+/** Said to nobody as the count goes on again: no second thought about the pain. */
+const ON_WITH_IT = /^(okay|ok|right|good|great|cool|thanks|thank you|sure|alright|lets go|here we go|go|go go|back to it|(one|two|three) more|last one|almost( there)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)$/;
+/** An answer goes on for this long after the count went on: a microphone cuts a sentence in two, and some answer late. ms after an all-clear, and after nobody said anything. */
+const LATE = { clear: 5000, silence: 15000 };
+/** An all-clear this soon after a word of doubt is the other half of it: "I can't | carry on". ms. */
+const HALF_MS = 3000;
 /** What may be done all the same while it stands still and is asked: nothing here sets the count going. */
 const STILL_TAKES = ['done', 'log', 'skip', 'skiplift', 'swap', 'note'];
 const GO_ON_LINE = 'Take your time. Say carry on when you want to go on.';
@@ -354,8 +360,10 @@ export const room = {
     const loud = this.room && this.busy(t) && !named;
     const faint = confidence > 0 && confidence < MIN_CONFIDENCE;
     const no = PLAIN_NO.test(n) && !/\b(oh|ah|ow|god|argh)\b/i.test(text) && (!this.room || t - (w.saidAgain ?? w.said ?? w.t) < ASK_AGAIN_MS); // a lone "no" is an answer only right after the question: later it may be anybody's
-    if (!faint && (TAUGHT_ON.test(n) || (!loud && (no || ALL_FINE.test(n))))) {
+    const half = !loud && t - (w.doubt ?? -Infinity) < HALF_MS;
+    if (!faint && !half && (TAUGHT_ON.test(n) || (!loud && (no || ALL_FINE.test(n) || (w.cmd.risk === 'pain' && NO_HARM.test(n)))))) {
       this.wonder = null;
+      this.lapsed = { w, t, ms: LATE.clear };
       this.askedRisk = {};
       this.letGoOn(w, t);
       return { act: 'not hurt' };
@@ -364,6 +372,7 @@ export const room = {
     if (w.cmd.risk === 'pain' && !more && parseHeard(n)?.type === 'finish') return (this.wonder = null); // it stands still, and is asked whether to end
     if (w.cmd.risk === 'pain' && !more && !loud && STILL_TAKES.includes(parseHeard(n)?.type) && !/^(no|nope|nah)\b/.test(n)) return (this.wonder = null);
     if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n)) || parseHeard(n)?.type === 'finish') return (this.wonder = null), { risk: more ?? w.cmd.risk };
+    if (!loud) w.doubt = t;
     if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS && !(loud && w.cmd.risk === 'pain')) {
       w.saidAgain = t;
       this.urgent(w.line);
@@ -371,9 +380,28 @@ export const room = {
     return { act: 'waits for an answer' };
   },
 
+  /**
+   * The count has just gone on after a question about pain, and more comes: the other half of the answer, or a late one. No all-clear stops it again.
+   * @returns {'no'|{act: string}|{cmd: null, text: string, risk: string}|null}
+   */
+  lateAnswer(text, t, named) {
+    const { w, t: at, ms } = this.lapsed ?? {};
+    if (!w || t - at > ms || this.session.phase !== 'set' || w.when !== `set${this.session.i}` || this.session.stillFrom !== null || (this.room && !named && this.busy(t))) return null;
+    const n = normal(afterName(text) || text);
+    if (ON_WITH_IT.test(n)) return null;
+    if (PLAIN_NO.test(n) || ALL_FINE.test(n) || NO_HARM.test(n)) return (this.ache = null), 'no';
+    if (STILL_TAKES.includes(parseHeard(n)?.type) || parseHeard(n)?.type === 'finish') return null;
+    this.lapsed = this.ache = null;
+    const risk = mayBeDanger(text, { lifting: true }) ?? alarm(text, { lifting: true });
+    if (risk || HURT_YES.test(n) || (STOP_IT.test(n) && !DONT_STOP.test(n))) return { cmd: null, text: w.text, risk: risk ?? w.cmd.risk };
+    if (!this.stopCount(t)) return null;
+    this.wonder = { ...w, t, holds: true, when: `set${this.session.i}` };
+    return this.staysStill(this.wonder, t);
+  },
+
   /** Asked whether something hurt, and what came is no all-clear: from here only a clear answer or a tap sets the count going (onlyAnswer). @returns {{act: string}} */
   staysStill(w, t) {
-    Object.assign(w, { until: Infinity, saidAgain: t, line: GO_ON_LINE });
+    Object.assign(w, { until: Infinity, saidAgain: t, doubt: t, line: GO_ON_LINE });
     this.urgent(GO_ON_LINE);
     return { act: 'stays still' };
   },
@@ -499,6 +527,11 @@ export const room = {
 
   /** Asked whether it was for the coach, and is this the answer? @returns {{cmd: object|null, text: string}|'no'|null} */
   settledBy(text, t, named = false) {
+    if (this.ending && ['yes', 'no'].includes(parseHeard(text)?.type)) return null; // "End the workout here?" was asked since
+    if (!this.wondering()) {
+      const late = this.lateAnswer(text, t, named);
+      if (late) return late;
+    }
     const w = this.wondering();
     if (!w && this.aches() && !this.busy(t)) { // the count went on, and the question still stands on the button
       const n = normal(text);
@@ -510,7 +543,7 @@ export const room = {
       const n = normal(afterName(text) || text);
       const more = mayBeDanger(text, { lifting: this.session.phase === 'set' }) ?? alarm(text, { lifting: this.session.phase === 'set' });
       const short = n.split(' ').length <= 6;
-      if ((PLAIN_NO.test(n) || ALL_FINE.test(n) || NO_HARM.test(n) || (!w.holds && /^(no|nope|nah) (its |it is |that was |thats )?(just|only|not|nothing|fine|good|all good|im)\b(?!.*\b(worse|bad|good)$)/.test(n))) && !more) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
+      if ((PLAIN_NO.test(n) || ALL_FINE.test(n) || NO_HARM.test(n) || (!w.holds && /^(no|nope|nah) (its |it is |that was |thats )?(just|only|not|nothing|fine|good|all good|im)\b(?!.*\b(worse|bad|good)$)/.test(n))) && !more) return (this.wonder = null), (this.askedRisk = {}), (w.holds && (this.lapsed = { w, t, ms: LATE.clear })), this.letGoOn(w, t), 'no';
       if (w.holds && !more && parseHeard(n)?.type === 'finish') return (this.wonder = null); // it stands still, and is asked whether to end
       if (w.holds && !more && short && !DONT_STOP.test(n)) {
         if (STOP_IT.test(n)) return (this.wonder = null), { cmd: null, text: w.text, risk: w.cmd.risk };
@@ -631,7 +664,9 @@ export const room = {
   wonderEnds(t, speaking) {
     if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: this.wonder.until === Infinity ? Infinity : t + (this.wonder.holds ? HURT_WAIT_MS : YES_MS), said: this.wonder.said ?? t });
     if (this.wonder?.holds && this.session.stillFrom === null) this.wonder = null; // they carried on, by word or by tap
+    if (this.wonder?.holds && this.partial && t < this.wonder.until + (this.room ? 6000 : 20000)) return; // somebody is in the middle of saying it
     if (this.wonder && t > this.wonder.until) {
+      if (this.wonder.holds && this.wonder.cmd?.risk) this.lapsed = { w: this.wonder, t, ms: LATE.silence };
       if (this.wonder.cmd?.risk) Object.assign(this, { unanswered: t, ache: this.session.phase === 'set' ? this.session.i : null });
       this.letGoOn(this.wonder, t);
       this.wonder = null;

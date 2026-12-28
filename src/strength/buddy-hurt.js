@@ -68,6 +68,7 @@ export const hurt = {
   pausedAnswer(text, said = null) {
     const cmd = said ?? parseHeard(text)?.type;
     const { why, ex } = this.paused;
+    if (this.ending && ['yes', 'no'].includes(cmd)) return false; // "End the workout here?" was asked since
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
       this.dropForPain();
       return true;

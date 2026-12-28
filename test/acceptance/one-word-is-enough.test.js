@@ -297,3 +297,32 @@ test('Q: "My chest feels weird", flat on the bench with both dumbbells up. "Put 
   await g.say('chest feels weird'); await g.wait(1);
   assert.match(g.last(), /weights to your chest, knees up, sit up\. Chest pain, or can't breathe\? Call 911 now/);
 });
+for (const [room, name] of [[false, 'phone'], [true, 'laptop']]) {
+  const still = (g) => g.session.phase !== 'set' || g.session.stillFrom !== null;
+  test(`Q: I needed a breath before I could answer. Is it too late? On the ${name}: an answer at the timer, or just after "Carrying on.", stops the count`, async () => {
+    for (const wait of [13, 14, 16, 25]) for (const l of ['i need to sit down', 'wait', 'not sure', "it's my shoulder", "no it's bad", "i can't"]) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts'); await g.wait(wait); await g.say(l); await g.wait(2);
+      assert.ok(still(g), `"${l}" after ${wait} s`);
+    }
+  });
+  test(`Q: The microphone cut my answer in two. Does the first half decide? On the ${name}: no, the rest still counts`, async () => {
+    for (const [a, b] of [['no', 'wait'], ["it's fine", 'just a twinge'], ["i'm fine", 'it just stings'], ['no', 'my knee'], ["i'm okay", 'i think'], ["i can't", 'carry on'], ["i don't think", "i'm okay"]]) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts'); await g.wait(5); await g.say(a); await g.wait(1); await g.say(b); await g.wait(2);
+      assert.ok(still(g), `"${a} | ${b}"`);
+    }
+    for (const b of ['okay', 'one more', 'eight', "i'm fine"]) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts'); await g.wait(5); await g.say('no'); await g.wait(1); await g.say(b); await g.wait(2);
+      assert.ok(!still(g), `"no | ${b}" goes on`);
+    }
+  });
+  test(`Q: Asked whether something hurt, I say "end workout", then "yes". Is that yes for the end? On the ${name}: yes, once is enough`, async () => {
+    for (const wait of [5, 30]) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts'); await g.wait(wait); await g.say('end workout'); await g.wait(5); await g.say('yes'); await g.wait(2);
+      assert.equal(g.session.phase, 'done', `after ${wait} s`);
+    }
+  });
+}
