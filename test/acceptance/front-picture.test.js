@@ -28,10 +28,11 @@ test('is it slow? The words never wait: it comes last, is light, and leaves the 
 });
 
 test('by day the page is plain: nothing shows and nothing is fetched', () => {
-  assert.match(css, /^\s*\.ap-scene, \.ap-credit \{ display: none; \}/);
+  assert.match(css, /^\s*\.ap-scene \{ display: none; \}/);
   for (const [, sel] of css.matchAll(/([^{}]*)\{[^{}]*display: block/g)) if (!/img/.test(sel)) assert.match(sel, /:root:not\(\[data-theme="day"\]\)/);
 });
 
-test('whose sky is it? The photo inside the picture is credited wherever the picture shows', () => {
-  assert.match(html, /class="ap-credit">Milky Way photo: <a [^>]+>ESO\/S\. Brunier<\/a>, <a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/">CC BY 4\.0<\/a>, changed/);
+test('whose sky is it? One photo, one credit: the line for the shared night (night.test.js) names it, and that night stands aside', () => {
+  assert.equal(html.match(/S\. Brunier/g)?.length, 1);
+  assert.match(css, /:root:not\(\[data-theme="day"\]\) body\.ap::before \{ display: none; \}/);
 });
