@@ -1,0 +1,18 @@
+/* The 3D lifter on a lift's how-to page (src/strength/how-pics.js): a square picture a step, in his own dark room, and over it the rep as it moves. */
+.st-how, .st-tech-pic video { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.st-tech-pic video { position: absolute; inset: 0; }
+.st-lift #tech-cards > .st-tech-card:not(.st-tech-told) { grid-template-columns: 46% minmax(0, 1fr); }
+.st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template: "name" auto "words" auto / minmax(0, 1fr); }
+@media (orientation: landscape), (min-width: 600px) { .st-lift #tech-cards > .st-tech-card:not(.st-tech-told) { grid-template-columns: 30% minmax(0, 1fr); } }
+@media (min-width: 900px) and (min-height: 560px) {
+  .st-lift #tech-cards > .st-tech-card.st-tech-card { grid-template: subgrid / minmax(0, 1fr); grid-template-areas: "name" "pic" "words"; }
+  .st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template-areas: "name" "words" "words"; }
+  .st-tech-pic { container-type: size; display: grid; place-items: center; }
+  .st-how, .st-tech-pic video { width: min(100cqw, 100cqh); }
+  .st-tech-pic video { inset: auto; }
+}
+/* The same man wherever a lift stands as a small picture: the week, your usual weights, a question about a weight, the stopped screens. */
+:is(.st-ask-pic, .st-wk-pic, .st-us-pic, .st-stop-pic) > .st-still { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.st-ask-pic > .st-still { position: absolute; inset: 0; object-fit: contain; }
+/* A set or a rest where he can't be drawn live: his picture, round at the corners like the others. */
+.st-stand-in { clip-path: inset(0 round 12px); }

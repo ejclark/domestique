@@ -1,7 +1,7 @@
 /**
  * The 3D lifter as a still picture, where nothing moves: the start page's lift cards and the body page. The same man, from the same side as in a set, at the
  * far end of the rep, drawn beforehand (tools/lifter3d/stills.mjs), so a page of lifts costs a few kilobytes each and no 3D. No words and no arrow: a
- * card says which lift it is, and how it is done stands on the how-to sheet, which keeps its drawings until the working muscle reads as clearly on him.
+ * card says which lift it is, and how it is done stands on the how-to sheet, which has him at every step (how-pics.js).
  *
  *   stillPic(move)the picture, or the drawing for a lift that isn't in 3D
  *   nearPic(move)  the same picture where it stands large (the finish page): twice the dots for a screen that shows them, and looked at closer (still-focus.js)

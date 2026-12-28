@@ -75,8 +75,6 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
     const tick = () => { if (v !== this.film || v.paused) return; this.say(v.currentTime); requestAnimationFrame(tick); }; tick();
   }
-  /** Still at once while something else on the page moves, and free again after. */
-  hold(on) { if (!this.is_) return; this.asks.rested = on; if (on && this.dataset.state !== 'still') { this.film?.pause(); if (this.film) this.film.currentTime = 0; this.say(0); this.dataset.state = 'still'; } settle(); }
   rest() {
     if (this.dataset.state !== 'plays') return; const v = this.film;
     if (v && this.asks.seen && !v.paused) { v.loop = false; this.dataset.state = 'ends'; return; } // it finishes its round: 'ended' puts it back

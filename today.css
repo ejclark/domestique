@@ -84,6 +84,7 @@ body.td { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .td-hero.td-has-body > :is(p, .td-first) { max-width: 52%; }
 .td-hero .td-body { position: absolute; right: 0; top: 0; bottom: 6px; width: 45%; }
 .td-first { flex: 1; min-height: 0; max-height: 140px; margin: auto 0 0 -10px; --mark-lime: var(--mark-cyan); }
+.td-first .st-still { display: block; height: 100%; width: auto; aspect-ratio: 1; border-radius: 12px; }
 .td-first svg { display: block; height: 100%; width: auto; max-width: 100%; }
 /* No frame, and its small labels are for the full card */
 .td-first svg text { display: none; }
