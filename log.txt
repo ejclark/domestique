@@ -1,0 +1,12 @@
+the picture: {"state":"plain","why":"off","still":"<img class=\"st-pos-still\" src=\"http://127.0.0.1:41761/src/lifter3d/way-in/stills/split-squat-kneel.webp\" data-turned=\"false\" alt=\"\" width=\"860\" height=\"860\" decoding=\"async\">"}
+(node:2435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/position.mjs:23
+async function until(what, most = 90) { for (let i = 0; i < most * 4; i++) { if (await p.run(`!!(${what})`)) return; await wait(250); } throw new Error(`never came: ${what}, but ${await p.run(`JSON.stringify([location.hash, document.getElementById('position-fig').dataset, document.getElementById('position-say').textContent])`)}`); }
+                                                                                                                                              ^
+
+Error: never came: (() => { const i = document.querySelector('#position-fig img'); return i?.complete && i.naturalWidth && i.src.endsWith('-freeze.webp'); })(), but ["#position-split-squat",{"state":"plain","why":"off","still":"<img class=\"st-pos-still\" src=\"http://127.0.0.1:41761/src/lifter3d/way-in/stills/split-squat-stand.webp\" data-turned=\"false\" alt=\"\" width=\"860\" height=\"860\" decoding=\"async\">"},"Stand up, both feet stay put"]
+    at until (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/position.mjs:23:143)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/position.mjs:32:5
+
+Node.js v22.24.0
