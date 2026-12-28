@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "ez-row,band-row,band-pull-apart,face-pull,rear-delt-fly,curl,hammer-curl,incline-curl,preacher-curl,ez-curl,ez-reverse-curl,band-curl",
+  "--stills",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 110
+}

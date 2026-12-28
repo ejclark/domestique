@@ -1,0 +1,19 @@
+ez-row: 24 s
+band-row: 26 s
+face-pull: 14 s
+band-pull-apart: 19 s
+rear-delt-fly: 14 s
+curl: 23 s
+hammer-curl: 23 s
+incline-curl: 16 s
+preacher-curl: 15 s
+ez-curl: 17 s
+ez-reverse-curl: 13 s
+band-curl: 11 s
+12 lifts
+(node:2633) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2633) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2633) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2633) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2633) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
