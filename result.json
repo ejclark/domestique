@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "push-up,band-row,reverse-crunch,calf-raise-bw,lean-lateral-raise,bodyweight-squat,kickback",
+  "--out",
+  "{out}",
+  "--laptop"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 11
+}
