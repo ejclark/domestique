@@ -1,0 +1,5 @@
+floor-press: 33 s
+close-press: 41 s
+2 lifts
+(node:2655) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
