@@ -55,7 +55,10 @@ export const hurt = {
         this.urgent(painLine(W.liftName(step).toLowerCase(), lifting && putsDown(step?.ex)));
       }
     } else {
-      if (row && !lifting) s.fix(s.log.lastIndexOf(row), { rir: 0 });
+      if (row && !lifting) {
+        s.fix(s.log.lastIndexOf(row), { rir: 0 });
+        row.cut = 'stuck'; // said a moment late it is the same set: no reason to go heavier (progression.js)
+      }
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
       this.helped = /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { RepCount } from '../../src/strength/count.js';
 import { OUT_OF_SIGHT, countSay } from '../../src/strength/out-of-sight.js';
-import { STUCK_SAY, stuckLine } from '../../src/strength/put-down.js';
+import { STUCK_SAY, outLine } from '../../src/strength/put-down.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 
@@ -118,8 +118,19 @@ test('Q: I need longer to get under the 20s than it gives me. Does anybody tell 
   }
 });
 
-test('Q: It told me the way out from under the weights once, out loud. Can I read it? What to try first is first, and each stands long enough', () => {
-  assert.equal(STUCK_SAY, `${stuckLine(0)} ${stuckLine(12000)}`);
-  assert.deepEqual([stuckLine(0), stuckLine(9000)], [stuckLine(4000), stuckLine(4000)]);
-  assert.match(stuckLine(0), /^Stuck\?/);
+test('Q: It told me the way out from under the weights once, out loud. Can I read it? In step with the voice, what to try first ahead of letting go, and the look at the plates comes back', () => {
+  const at = (sec, plates) => outLine(sec * 1000, plates);
+  assert.equal(`${at(6, 'P')} ${at(11, 'P')}`, STUCK_SAY);
+  assert.deepEqual([at(0, 'P'), at(4, 'P'), at(15, 'P')], ['P', 'P', 'P']);
+  assert.deepEqual([at(0), at(9)], [at(5), at(5)], 'nothing was dialed: the first of it stands longer');
+});
+
+test('Q: I say "I failed the last rep" once I am sitting up, not under the weights. Does it still count as stuck? Yes: that set never sends the weight up', async () => {
+  const g = await onTheBench();
+  await g.wait(40);
+  await g.say('coach done');
+  await g.wait(3);
+  await g.say('I failed the last rep');
+  await g.wait(3);
+  assert.equal(g.session.log.at(-1).cut, 'stuck');
 });

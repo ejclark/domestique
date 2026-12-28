@@ -21,10 +21,13 @@ export const DOWN_FIRST = `When you stop: ${DOWN_SAY[0].toLowerCase()}${DOWN_SAY
 /** Alone, with nobody to take a weight: the way out, before the first heavy press. The last of it is the bench maker's own advice (sources.js let-go). */
 export const STUCK_LINES = ['Stuck? Weights to your chest, knees up, sit up.', 'Can\'t? Let go, one out to each side.'];
 export const STUCK_SAY = STUCK_LINES.join(' ');
-/** How long each of the two stands on the screen: the first until it has been heard, and what to try first is never read last. */
-const STUCK_MS = 10000;
-/** The one to read so many milliseconds after the coach began to say them, in the order they are said, until they say ready. @param {number} ms */
-export const stuckLine = (ms) => STUCK_LINES[Math.floor(Math.max(0, ms) / STUCK_MS) % STUCK_LINES.length];
+/** As long as each of the two takes to say, and the words before them: the screen keeps step with the voice. */
+const STUCK_MS = 4800;
+/**
+ * What to read so many milliseconds after the coach began that line, until they say ready: the look at the plates while the set is told,
+ * then the way out in the order it is said, and round again. plates: '' where nothing was dialed. @param {number} ms @param {string} [plates]
+ */
+export const outLine = (ms, plates = '') => [plates || STUCK_LINES[0], ...STUCK_LINES][Math.floor(Math.max(0, ms) / STUCK_MS) % 3];
 /** How long the rest's one line says it, ms. */
 export const DOWN_MS = 6000;
 /**
