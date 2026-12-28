@@ -8,14 +8,14 @@
   .st-lift #tech-cards > .st-tech-card.st-tech-card { grid-template: subgrid / minmax(0, 1fr); grid-template-areas: "name" "pic" "words"; }
   .st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template-areas: "name" "words" "words"; }
   /* The page is his: a low bar over it, and he is looked at closer. Each picture is cut to where he is in all of the lift's pictures (--bx --by: its middle, --bw --bh: its size; how-pics.js closer), so he keeps one size from step to step. */
-  #tech { container-type: inline-size; }
   .st-lift #tech > .st-sheet-bar h1 { margin: 0; }
   .st-lift #tech > .st-sheet-bar button { min-height: 34px; padding-block: 4px; }
   .st-tech-pic { container-type: size; overflow: hidden; }
   .st-how, .st-tech-pic video { --s: min(100cqw / var(--bw), 100cqh / var(--bh)); --l: clamp(min(0px, 100cqw - var(--s)), 50cqw - var(--s) * var(--bx), max(0px, 100cqw - var(--s))); --t: clamp(min(0px, 100cqh - var(--s)), 50cqh - var(--s) * var(--by), max(0px, 100cqh - var(--s))); position: absolute; inset: auto; left: var(--l); top: var(--t); width: var(--s); height: var(--s); max-width: none; aspect-ratio: auto; border-radius: 0; clip-path: inset(max(0px, 0px - var(--t)) max(0px, var(--l) + var(--s) - 100cqw) max(0px, var(--t) + var(--s) - 100cqh) max(0px, 0px - var(--l)) round 10px); }
   /* All steps abreast: a standing man gets the height of the page. The mistake has the most to say, so its words get more width. */
-  #tech-cards[data-rows="1"] { --rows: 1; --col: calc((100cqw - 10px * var(--m)) / (var(--m) + 1.35)); grid-template-columns: repeat(var(--m), minmax(0, 1fr)) minmax(0, 1.35fr); grid-template-rows: auto minmax(0, max-content) 1fr; column-gap: 10px; }
-  #tech-cards[data-rows="1"] .st-tech-pic { contain-intrinsic-height: calc(var(--col) * var(--bh) / var(--bw)); }
+  #tech-cards[data-rows="1"] { --rows: 1; grid-template-columns: repeat(var(--m), minmax(0, 1fr)) minmax(0, 1.35fr); grid-template-rows: auto minmax(0, max-content) 1fr; column-gap: 10px; }
+  #tech-cards[data-rows="1"] .st-tech-pic { width: 100%; height: auto; max-height: 100%; aspect-ratio: calc(var(--bw) * var(--wider, 1)) / var(--bh); }
+  #tech-cards[data-rows="1"]:not([data-turns="true"]) > .st-dont { --wider: 1.35; }
   #tech-cards[data-rows="1"]:is([data-n="6"], [data-n="7"]) .st-tech-words p { font-size: 12px; }
   #tech-cards[data-rows="1"]:not([data-turns="true"], [data-n="5"]) .st-tech-name { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 3px 6px; align-items: start; line-height: 20px; }
   #tech-cards[data-rows="1"]:not([data-turns="true"], [data-n="5"]) .st-tech-name > .st-play-tag { grid-column: 2; justify-self: start; margin: 0; line-height: 1.2; }
