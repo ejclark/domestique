@@ -10,10 +10,13 @@ else: X,T,g,at=K.make(S[0],f,J,aw); C=K.drop(X,T,g,S[0],f,[S[0]]*int(os.environ.
 raw=np.fromfile(W+'/fr-curl.f32','f4').reshape(26,-1,3)[0].astype(float); A_=np.fromfile(W+'/armw.f32','f4'); F=B.F; use=np.unique(F); P=raw
 # weld, so normals and evening run over the seams of the skin
 _,i,inv=np.unique(np.round(P,5),axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); V=P[i]; wf=inv[F]; wf=wf[(wf[:,0]!=wf[:,1])&(wf[:,1]!=wf[:,2])&(wf[:,2]!=wf[:,0])]; ok=np.zeros(len(V),bool); ok[wf]=True; a=A_[i]
-n=K.normals(V,wf); M=K.adj(len(V),wf); d,_=K.cutting(V,n,J,a); G_=wf[(d[wf]>0).all(1)]; E_=np.r_[G_[:,[0,1]],G_[:,[1,2]]]; lb=sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(E_)),(E_[:,0],E_[:,1])),(len(V),)*2))[1]; big=lb==np.bincount(lb[G_[:,0]]).argmax(); d=np.where((d>0)&~big,-.05,d)      # an elbow is no part of a tank
-Q,qf,_=K.clip(V,wf,d); R=(Q@V)[np.unique(K.rim(qf))]; R=R[(R[:,1]>at['hem']-.01)&(R[:,1]<1.5)]; e=cKDTree(R).query(V)[0]*np.sign(d)      # true distance to the sewn edge
-e[~ok]=-1; lab_=sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(qf)*2),(np.r_[qf[:,0],qf[:,1]],np.r_[qf[:,1],qf[:,2]])),(Q.shape[0],)*2))[1]
-for _ in range(4): e=np.where(ok,e+.5*(M@e-e),e)      # the edge runs smooth
+n=K.normals(V,wf); M=K.adj(len(V),wf); d,_=K.cutting(V,n,J,a); G_=wf[(d[wf]>0).all(1)]; E_=np.r_[G_[:,[0,1]],G_[:,[1,2]]]; lb=sp.csgraph.connected_components(sp.coo_matrix((np.ones(len(E_)),(E_[:,0],E_[:,1])),(len(V),)*2))[1]; big=lb==np.bincount(lb[G_[:,0]]).argmax(); d=np.where(out:=(d>0)&~big,-.05,d)      # an elbow is no part of a tank
+# the edge is cut on skin made four times finer, where its curve is a curve and not the skin's own triangles; the points then only say how far they are from it
+af=a.copy()
+for _ in range(6): af=np.where(ok,af+.5*(M@af-af),af)
+fine,ff=B.split(len(V),wf,2); VF=fine@V; mine=fine@np.where(out,0.,1.)>.5; df,_=K.cutting(VF,K.normals(VF,ff),J,fine@af); df=np.where((df>0)&~mine,-.05,df)
+Q,qf,_=K.clip(VF,ff,df); R=(Q@VF)[np.unique(K.rim(qf))]; R=R[(R[:,1]>at['hem']-.01)&(R[:,1]<1.5)]; e=cKDTree(R).query(V)[0]*np.sign(d)      # true distance to the sewn edge
+e[~ok]=-1
 sn=n.copy()
 for _ in range(25): sn=sn+.5*(M@sn-sn)
 sn/=np.linalg.norm(sn,axis=1,keepdims=True)+1e-9; t=BVHTree.FromPolygons(C.tolist(),g.tolist()); near=e>-.03; off=np.zeros(len(V))

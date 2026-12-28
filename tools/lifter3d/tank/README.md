@@ -24,5 +24,6 @@ cp $WORK/tank.bin ../../../src/lifter3d/body/ && node --test ../../../test/stren
 - Skin still crosses where it folds over itself: the armpit, and the top of the shoulder with the arm overhead. There almost no skin is kept under the cloth (`tank-file.js` under()).
 - A trunk's girth measured with the arms hanging counts the arms. Measure the cut piece.
 - Blender gives an open edge thickness and curls it; the edge here is the exact line where a number crosses zero, drawn soft over one dot of the screen.
+- The edge is cut on skin made finer first; cut on the points themselves it shows the triangles, like stairs.
 - An armhole that looks right with the arms hanging rides up like a sleeve when they go overhead, because the skin under the arm does. `arm_drop` 0.17 (17 cm under the shoulder joint) hangs right in both.
 - Points past the edge must keep their true distance to it: with one "far outside" value close by, the cut runs in steps and looks nibbled.

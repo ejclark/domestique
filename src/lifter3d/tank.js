@@ -28,7 +28,7 @@ export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own,
   const lay = () => { for (let i = 0; i < at.length; i++) at[i] = pos[i] + tank.off[i]; };
   lay(); g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('skinIndex', who); g.setAttribute('skinWeight', how); g.setIndex(new T.BufferAttribute(index, 1)); g.computeVertexNormals();
   g.setAttribute('atRest', new T.BufferAttribute(pos, 3)); g.setAttribute('skinN', skinNormal); g.setAttribute('inside', new T.BufferAttribute(tank.edge, 1));
-  const material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, alphaToCoverage: true });
+  const material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, alphaToCoverage: true, side: T.DoubleSide }); // where a strap stands off him you look in under it
   material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, cloth);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 atRest; attribute vec3 skinN; attribute float inside; varying float vInside; varying vec3 vRest; varying vec3 vRestN; ${vertex.declare}`)
@@ -39,11 +39,12 @@ float cut = clamp(vInside / max(fwidth(vInside), 0.0001) + 0.5, 0.0, 1.0); if (c
 vec3 tn = normalize(vRestN); float ax = abs(vRest.x), dotM = length(fwidth(vRest)), low = smoothstep(0.985, 0.96, vRest.y), front = step(0.0, tn.z);
 // ribs run up and down (a whole number of them, so they meet at the back; way is for clouds and folds, which must meet there too): round the trunk they are counted by the way round, over the shoulders straight across
 float round_ = atan(vRest.x, vRest.z - 0.005) * 0.165, way = abs(round_) + 0.35 * vRest.x + 1.0, wales = mix(round_, vRest.x * 1.1, smoothstep(1.32, 1.42, vRest.y)), see = 1.0 - smoothstep(0.0007, 0.0016, dotM), rib = (0.5 + 0.5 * sin(wales * 1963.636)) * see + 0.5 * (1.0 - see);
-float band = (1.0 - smoothstep(0.0098, 0.0104, vInside)) * (1.0 - low), wide = max(0.0009, 0.8 * fwidth(vInside)), line = (exp(-pow((vInside - 0.0112) / wide, 2.0)) * (1.0 - low) + low * exp(-pow((vInside - 0.0205) / wide, 2.0))) * min(1.0, 0.0016 / wide) * smoothstep(1.41, 1.385, vRest.y); // a strap is too narrow for two seams
+// nothing here is ever thinner than a dot of the screen, or it breaks up into dots; a strap is all band, too narrow for a seam at either side
+float strap = smoothstep(1.375, 1.395, vRest.y), wide = max(0.0010, 0.8 * dotM), band = max(1.0 - smoothstep(0.0100 - wide, 0.0100 + wide, vInside), strap) * (1.0 - low), line = (exp(-pow((vInside - 0.0118) / wide, 2.0)) * (1.0 - low) * (1.0 - strap) + low * exp(-pow((vInside - 0.0205) / wide, 2.0))) * min(1.0, 0.0016 / wide);
 rib = mix(rib, 0.62, band);
 // soft folds: up and down where it hangs loose round the waist, slanting from under the arm to the chest
 float hangs = smoothstep(1.24, 1.10, vRest.y) * smoothstep(0.945, 0.99, vRest.y), pulls = smoothstep(0.075, 0.14, ax) * smoothstep(1.16, 1.22, vRest.y) * smoothstep(1.36, 1.29, vRest.y), fold = hangs * tNoise(vec2(way * 34.0 + 2.0 * tNoise(vRest.xy * 9.0), vRest.y * 5.0 + 3.0)) + 0.55 * pulls * tNoise(vec2((vRest.y + 0.55 * ax) * 48.0, ax * 9.0 + 7.0 * front)); fold = fold * fold;
-tRise = 0.00045 * rib + 0.0009 * band - 0.0006 * line * see + 0.0085 * fold;
+tRise = 0.00045 * rib + 0.0009 * band - 0.0005 * line * see + 0.0085 * fold;
 float cloudy = tNoise(vec2(way * 9.0, vRest.y * 7.0)) * 0.6 + tNoise(vec2(way * 31.0, vRest.y * 23.0) + 5.0) * 0.4, thread = tNoise(vec2(wales * 900.0, vRest.y * 170.0)) * see;
 diffuseColor.rgb = yarn * (0.90 + 0.16 * rib) * (1.0 - 0.34 * line) * (0.90 + 0.16 * fold) * (0.95 + 0.12 * thread);
 // washed many times: paler where cloth is rubbed, on the shoulders, the chest and the sewn edges, and never evenly
