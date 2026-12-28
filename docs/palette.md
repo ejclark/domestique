@@ -44,5 +44,24 @@ Chalk and paint are that brush with something else on it. The idea of paint for 
 Tried on Dec 27, one round: the same four icons (weights, heart, sleep, kitchen) drawn with this list and without it. Two fresh readers (models) preferred two of each; the ones without it looked a little more like the family. The shared brush does most of
 the work, so this stays a list and is no skill. Try again when an icon comes back twice.
 
+## The household: a touch of the night in every app
+The front door's sky and water behind every app at night, so that they feel like one place. One sheet, `night.css`, tones included, linked right after `family.css`.
+
+| Token | Tone | Where |
+|---|---|---|
+| `--sky-night` | #050310 | the page itself |
+| in `icons/marks/night.webp` | purple, mostly #412e6c | the sky, the top right corner only |
+| `--sky-deep`, `--panel-solid` | #04242c, #052028 | the dark blue green: the foot of the page, the cards |
+| `--sky-teal` | #005a68 | the water's edge at the very foot |
+
+1. **Scenery only.** It means nothing. Never a mark, a chart, a button or a word in these tones: purple and teal lie close to the effort zones and the heart rate.
+2. **Gone on a ride and in a set**, panels too. By day there is none: the pages are white.
+3. **Quiet words are #a3b1cf here**, not the ride's #6f81a3, so that they read on the brightest cloud (4.7 to 1).
+4. **A thing painted `var(--bg)` to hide what scrolls under it shows as a strip.** Give it the sky instead: `background: var(--sky); background-attachment: fixed`.
+5. **A room asks for it**: link `night.css` and write `<html data-room="garage" data-sky>`; it gets a smaller, quieter piece in the corner. Lifting does not ask yet.
+6. The photo in it needs its credit: Milky Way, ESO/S. Brunier, CC BY 4.0, changed. It stands at the foot of the front door.
+
+Look at it, with the words measured where they stand: `tools/palette/sky.mjs` (its head says how).
+
 ## Where it goes next
-The pages that ask for the room get all of it: `<html data-room="garage">`, `marks.css`, `garage.css`. Rides and Today keep their own colors for now.
+The pages that ask for the room get all of it: `<html data-room="garage">`, `marks.css`, `garage.css`. The other pages keep the colors of a ride, under the night above.
