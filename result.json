@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "goblet-squat,bodyweight-squat,calf-raise-bw,sl-rdl,reverse-crunch,push-up,ez-ohp,lean-lateral-raise,band-lateral-raise,kickback,band-row,band-curl",
+  "--out",
+  "{out}",
+  "--stills",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 148
+}
