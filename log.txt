@@ -1,0 +1,6 @@
+band-pull-apart film: 99 s
+lateral-raise film: 100 s
+hammer-curl film: 57 s
+3 lifts
+(node:2864) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
