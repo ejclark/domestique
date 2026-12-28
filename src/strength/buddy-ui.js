@@ -66,7 +66,7 @@ export function micSwitch(v, mic, now = Date.now()) {
 }
 
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
-export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? 'Say “ready”' : 'Waiting');
+export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
 /** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{paused?: boolean, gate?: boolean}} v @param {string} [ex] the lift that comes */
 export const heldOver = (v, ex) => (v.gate && !v.paused && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
@@ -197,7 +197,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     if (micOff) {
       ear?.stop();
       mic = 'off';
-      buddy.mic('blocked'); // no gates while nobody can answer
+      buddy.mic('off'); // what waits for "ready" goes on waiting, for the button now: a tap here never starts a set
       buddy.queue = [];
     } else openEar();
     drawBar();
