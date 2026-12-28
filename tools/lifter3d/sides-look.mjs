@@ -36,8 +36,8 @@ try {
   if (only !== 'how') await Promise.all(['phone', 'laptop'].map(async (size) => {
     const { p, until, shot } = await page('#position-split-squat', size), fig = `document.getElementById('position-fig').dataset`;
     await until(`${fig}.state === 'on'`, 90); await p.run(`document.getElementById('position-part').click()`); await until(`${fig}.at?.endsWith('freeze.held')`); await shot('lesson-held');
-    if (await until(`${fig}.view === 'From the front' && ${fig}.seen === 'true'`)) for (const n of [1, 2, 3, 4]) { await shot(`lesson-front-${n}`); await wait(700); }
-    if (await until(`${fig}.view === 'From the side' && ${fig}.seen === 'true'`)) for (const n of [1, 2, 3]) { await wait(900); await shot(`lesson-side-${n}`); }
+    if (await until(`${fig}.view === 'From the front' && ${fig}.seen === 'true'`, 240)) for (const n of [1, 2, 3, 4]) { await shot(`lesson-front-${n}`); await wait(700); }
+    if (await until(`${fig}.view === 'From the side' && ${fig}.seen === 'true'`, 240)) for (const n of [1, 2, 3]) { await wait(900); await shot(`lesson-side-${n}`); }
     await p.close();
   }));
 } finally { site.close(); }
