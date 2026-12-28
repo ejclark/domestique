@@ -13,7 +13,7 @@ import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
 import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
-import { putsDown, downStep, STUCK_LINES } from './put-down.js';
+import { putsDown, downStep } from './put-down.js';
 import { goesOn } from './next-load.js';
 import { LEAD } from './count.js';
 import { underName } from './frame.js';
@@ -384,9 +384,9 @@ const TURN_MS = 6000;
 /** As much as is read in one look. */
 const ONE_LINE = 58;
 
-/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. dials: the dumbbells were turned to a new weight (words.js turned), so a look at the plates comes after it. out: the coach has just said the way out from under them (put-down.js), and what is said once stays to be read. @returns {string[]} */
-export function setupLines(from, next, dials = false, out = false) {
-  const last = [...(dials ? [LOCK_LINE] : []), ...(out ? STUCK_LINES : [])];
+/** How to set the next lift up, a line at a time: how to hold it. What to pick up and how the bench stands are drawn. dials: the dumbbells were turned to a new weight (words.js turned), so a look at the plates comes last. @returns {string[]} */
+export function setupLines(from, next, dials = false) {
+  const last = dials ? [LOCK_LINE] : [];
   if (liftChange(from, next) === 'Same lift') return last;
   const hold = holdLine(next.ex).replace(/^One dumbbell(?: in each hand)?\. /, '');
   return [...(hold.length <= ONE_LINE ? [hold].filter(Boolean) : hold.split(/(?<=\.)\s+/).filter(Boolean)), ...last];

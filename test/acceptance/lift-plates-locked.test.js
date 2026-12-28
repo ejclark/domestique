@@ -8,7 +8,6 @@ import { gym } from '../strength/buddy-gym.js';
 import { turned, LOCK_LINE } from '../../src/strength/words.js';
 import { withLock } from '../../src/strength/buddy-words.js';
 import { setupLines } from '../../src/strength/live-ui.js';
-import { STUCK_LINES } from '../../src/strength/put-down.js';
 
 const each = (weight) => ({ load: 'each', weight });
 const one = (weight) => ({ load: 'one', weight });
@@ -76,7 +75,6 @@ test('Q: No voice, or I missed it. Is it on the screen?', () => {
   assert.deepEqual(setupLines(s('db-bench', 20), s('db-bench', 25), true), [LOCK_LINE]);
   assert.equal(setupLines(s('curl', 15), s('db-bench', 25), true).at(-1), LOCK_LINE, 'after how to hold them');
   assert.deepEqual(setupLines(s('db-bench', 20), s('db-bench', 20)), []);
-  assert.deepEqual(setupLines(s('db-bench', 20), s('db-bench', 25), true, true), [LOCK_LINE, ...STUCK_LINES], 'the way out is there to be read, not only said once');
 });
 
 /** A warm-up with 8s, over after this many seconds; then 20s. @returns what is said as it ends */

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { RepCount } from '../../src/strength/count.js';
 import { OUT_OF_SIGHT, countSay } from '../../src/strength/out-of-sight.js';
+import { STUCK_SAY, stuckLine } from '../../src/strength/put-down.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 
@@ -115,4 +116,10 @@ test('Q: I need longer to get under the 20s than it gives me. Does anybody tell 
     assert.match(said, /I'll count you in\./);
     assert.equal(/count you in\. Say wait if you need longer\./.test(said), isNew);
   }
+});
+
+test('Q: It told me the way out from under the weights once, out loud. Can I read it? What to try first is first, and each stands long enough', () => {
+  assert.equal(STUCK_SAY, `${stuckLine(0)} ${stuckLine(12000)}`);
+  assert.deepEqual([stuckLine(0), stuckLine(9000)], [stuckLine(4000), stuckLine(4000)]);
+  assert.match(stuckLine(0), /^Stuck\?/);
 });
