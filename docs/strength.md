@@ -192,6 +192,8 @@ rest once there's breath. Talk over it any time.
 - **"Note"** (or "feedback ...") stops the clock and keeps every word until "done"; then the workout goes on (`note.js`). The summary (and later the start screen) has Copy report.
 - **"Back"** undoes the last thing, as often as wanted (`step-back.js`); **"wait"** gives more time; **"ready"** goes on. ADR 0108.
 - **The microphone shows what it heard** (`mic-look.js`): bars move with any voice, a tick for a line it took, an amber ? for one it left alone.
+- **The microphone turned off by a tap changes only who answers**: a rest that waits for "ready" goes on waiting, for the "I'm ready" button, also after it is on again and
+  after "help" or "I'm stuck". No set begins by itself for it. A microphone that breaks by itself lets the clock go on, with the buttons up (`mic-off-waits.test.js`).
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest and End workout (it asks once, over the whole screen) all
   still work by hand.
 
