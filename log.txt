@@ -1,0 +1,6 @@
+FAIL  swapped in the middle of a set, the easy day  258499 ms  not over after four minutes: {"live":true,"screen":"checkin","now":"","done":13,"sum":false,"ask":false,"before":true,"drawn":"","canvas":0,"wrong":[]}; 4 did not load, first 404 http://localhost:24299/version.json
+FAIL  swapped in the middle of a set, bench day  258768 ms  not over after four minutes: {"live":true,"screen":"checkin","now":"","done":22,"sum":false,"ask":false,"before":true,"drawn":"","canvas":0,"wrong":[]}; 4 did not load, first 404 http://localhost:23785/version.json
+FAIL  swapped right after Start, bench day  258575 ms  not over after four minutes: {"live":true,"screen":"checkin","now":"","done":22,"sum":false,"ask":false,"before":true,"drawn":"","canvas":0,"wrong":[]}; 4 did not load, first 404 http://localhost:26198/version.json
+FAIL  swapped, then the browser crashes, bench day  258732 ms  not over after four minutes: {"live":true,"screen":"checkin","now":"","done":22,"sum":false,"ask":false,"before":false,"drawn":"","canvas":0,"wrong":[]}; 6 did not load, first 404 http://localhost:22816/version.json
+(node:2643) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
