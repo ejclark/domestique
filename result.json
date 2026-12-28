@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/critic/walk.mjs",
+  "--help"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 0
+}
