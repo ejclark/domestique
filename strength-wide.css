@@ -134,6 +134,7 @@
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
+  #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { font-size: 17px; } /* as big with the buttons up: it grew when the microphone was turned off */
   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
   #live[data-screen="rest"] .st-next-set.st-warm { font-size: 13px; }
   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
