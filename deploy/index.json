@@ -1,5 +1,11 @@
 [
   {
+    "sha": "54c4255",
+    "at": "2026-12-28T13:59:32.774Z",
+    "run": "52309766394",
+    "note": "Give a raised weight the second go it was promised (#174). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "a456f40",
     "at": "2026-12-28T13:39:57.542Z",
     "run": "52306449231",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T00:19:23.032Z",
     "run": "52030325349",
     "note": "Bring the laptop's lifts to the phone; Give the list and the next weights one home, lift by lift; Hold a full list and the weights to their edges in tests; +9 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "cf5076d",
-    "at": "2026-12-26T21:19:39.537Z",
-    "run": "52010053847",
-    "note": "Stop calling a right step of the figure a jump; Share the browser run out over three machines; Share the paths out by what they take in parts; +1 more. Nothing to rate: docs/test/tooling only."
   }
 ]
