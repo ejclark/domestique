@@ -295,3 +295,6 @@
 {"at":"2026-12-27T20:09:17.784Z","sha":"71f3025b","lens":"data","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-27T20:09:17.784Z","sha":"71f3025b","lens":"dual-audience","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-27T20:09:17.784Z","sha":"71f3025b","lens":"security-privacy","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-27T21:35:36.258Z","sha":"bbccf985","lens":"accessibility","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-27T21:35:36.305Z","sha":"bbccf985","lens":"architect","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-27T21:35:36.347Z","sha":"bbccf985","lens":"information-architecture","verdict":"pass","raised":[],"independent":false}
