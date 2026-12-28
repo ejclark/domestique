@@ -1,0 +1,19 @@
+push-up: 25 s
+seated-ohp: 37 s
+ohp: 22 s
+ez-ohp: 17 s
+lateral-raise: 24 s
+lean-lateral-raise: 18 s
+band-lateral-raise: 18 s
+triceps: 28 s
+skull-crusher: 20 s
+kickback: 29 s
+row: 34 s
+cs-row: 21 s
+12 lifts
+(node:3111) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3111) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3111) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3111) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3111) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
