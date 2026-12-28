@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "rfe-split-squat,rfe-1half,ez-rdl,ez-hip-thrust,glute-bridge,floor-press,ez-floor-press",
+  "--out",
+  "{out}",
+  "--films",
+  "--outfit",
+  "tank"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 324
+}

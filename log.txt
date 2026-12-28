@@ -1,0 +1,10 @@
+rfe-1half film: 94 s
+rfe-split-squat film: 95 s
+ez-rdl film: 79 s
+ez-hip-thrust film: 92 s
+glute-bridge film: 84 s
+floor-press film: 118 s
+ez-floor-press film: 65 s
+7 lifts
+(node:2431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
