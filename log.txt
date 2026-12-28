@@ -1,0 +1,74 @@
+plain: 52.7 min (lift 24.6, rest 13.1, questions 0.8, setUp 6.1, countIn 5.0, putDown 2.5, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. gap 1
+beginner: 55.8 min (lift 24.6, rest 13.6, questions 1.4, setUp 8.1, countIn 5.0, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. clean
+talker: 52.2 min (lift 24.6, rest 13.1, questions 0.8, setUp 5.6, countIn 5.0, putDown 2.5, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. deaf 1, gap 1
+floor: 48.2 min (lift 19.3, rest 13.1, questions 0.8, setUp 6.5, countIn 5.6, putDown 2.3, end 0.4), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. clean
+slow: 75 min (lift 29.6, rest 12.8, questions 2.5, setUp 16.1, countIn 9.2, putDown 4.8, end 0.0), 22 sets, 6 kept, 0 walks to the laptop, ended at after 75 minutes it was still going. lost 16, kept 3, stuck 1, began 7, gap 2
+early: 20.9 min (lift 9.4, rest 4.7, questions 0.8, setUp 3.0, countIn 1.9, putDown 0.9, end 0.0), 9 sets, 9 kept, 0 walks to the laptop, ended at the summary. kept 3, warm 2
+more: 48.8 min (lift 21.7, rest 13.1, questions 0.8, setUp 6.6, countIn 3.2, putDown 2.6, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. warm 2
+silent: 64.9 min (lift 24.6, rest 13.9, questions 2.0, setUp 5.7, countIn 5.2, putDown 12.9, end 0.3), 24 sets, 24 kept, 26 walks to the laptop, ended at the summary. began 2, hand 26, deaf 50
+offline: 54 min (lift 24.6, rest 13.1, questions 0.8, setUp 6.2, countIn 5.0, putDown 3.6, end 0.7), 24 sets, 24 kept, 3 walks to the laptop, ended at the summary. hand 3, gap 6
+sleeper: 62 min (lift 32.7, rest 12.9, questions 0.8, setUp 7.6, countIn 5.0, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. clean
+notes: 53.7 min (lift 25.5, rest 13.1, questions 0.8, setUp 6.2, countIn 5.0, putDown 2.3, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. note 1
+pauser: 55.7 min (lift 25.6, rest 13.2, questions 0.8, setUp 6.9, countIn 6.0, putDown 2.5, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. gap 1
+misspeaks: 52.7 min (lift 24.6, rest 13.1, questions 0.8, setUp 6.1, countIn 5.0, putDown 2.5, end 0.7), 24 sets, 24 kept, 0 walks to the laptop, ended at the summary. kept 4, gap 2
+
+LOST   slow        2:31  Split squat, warm-up 1: 8 done, and nothing kept
+LOST   slow        5:39  Split squat, warm-up 2: 5 done, and nothing kept
+LOST   slow       33:20  Bench press, set 1: 10 done, and nothing kept
+LOST   slow       37:18  Romanian deadlift, set 1: 10 done, and nothing kept
+LOST   slow       40:01  Bench press, set 2: 10 done, and nothing kept
+LOST   slow       41:44  Romanian deadlift, set 2: 10 done, and nothing kept
+LOST   slow       44:26  Bench press, set 3: 10 done, and nothing kept
+LOST   slow       46:09  Romanian deadlift, set 3: 10 done, and nothing kept
+LOST   slow       50:08  Leg extension, set 1: 14 done, and nothing kept
+LOST   slow       54:26  EZ curl, set 1: 11 done, and nothing kept
+LOST   slow       57:14  Leg extension, set 2: 14 done, and nothing kept
+LOST   slow       59:17  EZ curl, set 2: 11 done, and nothing kept
+LOST   slow       62:04  Leg extension, set 3: 14 done, and nothing kept
+LOST   slow       64:07  EZ curl, set 3: 11 done, and nothing kept
+LOST   slow       68:20  Lateral raise, set 1: 16 done, and nothing kept
+LOST   slow       72:48  Pull-apart, set 1: 18 done, and nothing kept
+KEPT   slow       13:31  Row, set 1: 25 lb in the hands, 20 kept
+KEPT   slow       20:54  Row, set 2: 25 lb in the hands, 20 kept
+KEPT   slow       28:06  Row, set 3: 25 lb in the hands, 20 kept
+KEPT   early       7:04  Row, set 1: 3 reps done, 10 kept
+KEPT   early       9:35  Split squat, set 2: 8 reps done, 10 kept
+KEPT   early      14:46  Split squat, set 3: 3 reps done, 10 kept
+KEPT   misspeaks  15:32  Split squat, set 3: 15 lb in the hands, 10 kept
+KEPT   misspeaks  15:32  the set says 10 lb, and I have 15 in my hands: that is what it told me in the rest
+KEPT   misspeaks  17:50  Row, set 3: 15 lb in the hands, 25 kept
+KEPT   misspeaks  17:50  the set says 25 lb, and I have 15 in my hands: that is what it told me in the rest
+NOTE   notes      29:25  “I have an idea it could dim the lights” (rest) isn't in his notes
+STUCK  slow       74:56  the workout never ended
+BEGAN  slow       20:54  a set began and I was not ready
+BEGAN  slow       24:51  a set began and I was not ready
+BEGAN  slow       28:06  a set began and I was not ready
+BEGAN  slow       41:44  a set began and I was not ready
+BEGAN  slow       46:09  a set began and I was not ready
+BEGAN  slow       59:17  a set began and I was not ready
+BEGAN  slow       64:07  a set began and I was not ready
+BEGAN  silent     42:45  a set began and I was not ready
+BEGAN  silent     56:57  a set began and I was not ready
+HAND   silent      0:40  it does not hear me: I walked over and pressed No
+HAND   silent      1:57  it did not take “ready” three times: I walked over and pressed I'm ready
+HAND   silent      3:53  it did not take “done” three times: I walked over and pressed Through? Set done (24 times)
+HAND   offline     6:41  it did not take “done” three times: I walked over and pressed Through? Set done (3 times)
+DEAF   talker      0:15  said again: “no”
+DEAF   silent      1:39  said again: “ready” (2 times)
+DEAF   silent      3:35  said again: “done” (48 times)
+GAP    plain      11:58  said again: “done”
+GAP    talker     37:15  said again: “done”
+GAP    slow       20:20  said again: “done”
+GAP    slow       68:19  said again: “ready”
+GAP    offline     6:23  said again: “done” (6 times)
+GAP    pauser     14:22  said again: “done”
+GAP    misspeaks  11:58  said again: “done”
+GAP    misspeaks  23:14  said again: “ready”
+WARM   early       0:46  Split squat, warm-up 1: 3 reps done, 8 kept
+WARM   early       2:29  Split squat, warm-up 2: 3 reps done, 5 kept
+WARM   more        0:46  Split squat, warm-up 1: 11 reps done, 8 kept
+WARM   more        2:48  Split squat, warm-up 2: 6 reps done, 5 kept
+
+439 s
+(node:2574) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
