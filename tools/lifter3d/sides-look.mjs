@@ -2,7 +2,7 @@
 /**
  * A rep from two sides where it is taught (../../src/lift-loop.js on the how-to, ../../src/lifter3d/way-in/two-sides.js in the lesson), in a browser on GitHub: pictures at a
  * phone's, a laptop's and a television's size, and what can be measured: only one thing moves, nothing is cut off, and nothing is left when the page closes.
- *   node tools/look/ask.mjs run tools/lifter3d/sides-look.mjs --out "{out}" [--only how|lesson] [--calm]   (--calm: a device that asks for less motion)
+ *   node tools/look/ask.mjs run tools/lifter3d/sides-look.mjs --out "{out}" [--only how|lesson] [--calm] [--bare]   (--calm: a device that asks for less motion; --bare: he was chosen bare)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ mkdirSync(out, { recursive: true });
 const site = await serve(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), SIZES = { phone: [412, 780], laptop: [1512, 860], tv: [1920, 1080] };
 const LESS = `{ const real = window.matchMedia.bind(window); window.matchMedia = (q) => (/prefers-reduced-motion: reduce/.test(q) ? { matches: true, addEventListener() {}, addListener() {} } : real(q)); }`;
 const page = async (hash, size) => {
-  const p = await open(`${site.url}strength.html?lifter=3d-any${hash}`, ...SIZES[size], { before: calm ? LESS : '', ready: `document.documentElement?.dataset.ready === 'strength'` }), json = (js) => p.run(`JSON.stringify(${js})`).then(JSON.parse);
+  const p = await open(`${site.url}strength.html?lifter=3d-any${hash}`, ...SIZES[size], { before: `${calm ? LESS : ''}${argv.includes('--bare') ? `;localStorage.setItem('domestique:strength:v2', '{"top":"bare"}');` : ''}`, ready: `document.documentElement?.dataset.ready === 'strength'` }), json = (js) => p.run(`JSON.stringify(${js})`).then(JSON.parse);
   const until = async (what, most = 60) => { for (let i = 0; i < most * 5; i++) { if (await p.run(`!!(${what})`)) return true; await wait(200); } bad.push(`${hash} ${size}: never came: ${what}`); return false; };
   return { p, json, until, shot: async (name) => writeFileSync(join(out, `${name}-${size}${calm ? '-calm' : ''}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')) };
 };
