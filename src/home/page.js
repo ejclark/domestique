@@ -37,13 +37,19 @@ export function roundLine({ did, sent = 0, got = 0, sets }) {
 export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
-const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you. For a lift also when each set began, and short asks like “more rest”.</p>'
-  + '<p><b>Copied too:</b> FTP, heart rate limits, body weight, equipment, working weights and your lifting plan.</p>'
-  + '<p><b>Stays here:</b> your coach and intervals.icu keys, every word you or the coach said, anything about pain or energy, and a ride or lift still open.</p>'
-  + WHO
-  + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
-
-const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you, when each set began, and short asks like “more rest”.</p><p><b>Stays here:</b> every word you or the coach said, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
+/** Read straight from the lifting page's value: this page has no store of its own. */
+const savesPain = (storage) => { try { return JSON.parse(storage.getItem(K.strength))?.pain > 0; } catch { return false; } };
+const SAID = (pain) => (pain
+  ? '<b>What was said in a lift</b> is stored, pain notes too, and your coach can use them next time. It tries to leave out other people in the room, but it can miss some.'
+  : '<b>What was said in a lift</b> is stored, but not what Claude finds about pain, health or energy. It can miss some, and other people in the room may be in it.');
+const HERE = (pain) => `${pain ? 'what was said to somebody else in the room, as far as the app can tell,' : 'what Claude found to be about pain, health or energy,'} and what it hasn’t read yet`;
+/** @param {boolean} pain do they save pain notes (strength/pain-notes.js)? */
+const goes = (pain) => `<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>
+    <p>${SAID(pain)}</p>
+    <p><b>Copied too:</b> FTP, heart rate limits, body weight, equipment, working weights and your lifting plan.</p>
+    <p><b>Stays here:</b> your coach and intervals.icu keys, every word of a ride, and a ride or lift still open. Of a lift, ${HERE(pain)}, and the words of lifts from before this.${pain ? ' Your answers about pain before the first set stay here too.' : ''}</p>${WHO}${WHERE.notes ? '<p><b>Feedback you send</b> goes on a public list on GitHub, without your name, and stays there. For an idea from a workout, the words you ticked are kept here too, for you alone.</p>' : ''}`;
+const laptopGoes = (pain) => `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p><p>${SAID(pain)}</p><p><b>Stays here:</b> ${HERE(pain)}, the words of lifts from before this, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
+const wordsHtml = (off) => `<label class="dv-auto"><input type="checkbox" role="switch" data-do="words"${off ? '' : ' checked'}><span><b>Copy what was said in a lift</b><small>From your next lift on. What is online already stays until you delete it under Past workouts.</small></span></label>`;
 
 const LEFT = {
   deleted: ['Your account is deleted', 'Everything copied online is gone, your numbers too, and you’re signed out on all your devices. The backups behind it run out within 7 days. Whoever signs in here next gets a new copy of what is on this phone: rides, lifts and these numbers.'],
@@ -75,11 +81,11 @@ function liftsHtml(lifts, timeZone) {
 }
 
 /** The page on the owner's laptop (ADR 0104): lifts only, one sign-in through a window of the public site, and no way to delete the account. */
-function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, where, lifts, counts }) {
+function laptopHtml({ me, mark, said, at, round, copied, off, wordsOff, pain, only, was, now, where, lifts, counts }) {
   const say = (text) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   if (!me) {
     return `<h1 tabindex="-1">${was ? 'Lifting is signed out here' : 'See your lifts on your phone'}</h1><p>${was ? 'New lifts stay on this laptop until you sign in again.' : 'Sign in once, with the account your phone uses. Then every lift you finish here shows there, and lifts from your phone show here.'}</p>
-      <button class="dv-go" data-do="window" type="button">Sign in with Google</button>${say(said)}${was ? '' : liftsHtml(lifts)}<details class="dv-what"><summary>What is copied, and who can see it</summary>${LAPTOP_GOES}</details>`;
+      <button class="dv-go" data-do="window" type="button">Sign in with Google</button>${say(said)}${was ? '' : liftsHtml(lifts)}<details class="dv-what"><summary>What is copied, and who can see it</summary>${laptopGoes(pain)}</details>`;
   }
   const to = me.email ? `<b>${esc(me.email)}</b>` : 'the account you picked';
   if (at === 'other') {
@@ -93,23 +99,24 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
   return `<h1 tabindex="-1">Your lifts reach your phone</h1><p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p><p>Your lifts go to ${to}.</p>${say(copied && state === 'copied' && !only.length ? roundLine(copied) : said)}
     ${why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
     ${why && round.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : `<a class="dv-go" href="strength.html">Back to Lifting</a><p>After a workout, keep the page and Terminal open until the start screen says “Synced”, a few seconds.${counts.lift ? '' : ' There are no lifts here yet.'}</p>`}
-    <details class="dv-what"><summary>What is copied, and who can see it</summary>${LAPTOP_GOES}</details>
+    ${off ? '' : wordsHtml(wordsOff)}
+    <details class="dv-what"><summary>What is copied, and who can see it</summary>${laptopGoes(pain)}</details>
     <div class="dv-ends"><button data-do="other" type="button">Use another account…</button><button data-do="out" type="button">Sign out on this laptop</button></div>`;
 }
 
 /**
  * The page's words and buttons.
  * @param {{where: object, me: object|null, mark: object, counts: {ride: number, lift: number}, said: string, at: ''|'sure'|'deleted'|'out'|'elsewhere'|'other', round?: {did: string, at: number}|null, copied?: object|null, off?: boolean, only?: object[], was?: boolean, now?: number}} s
- *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); copied: how the round tapped for here ended, when it ended well; off: copying is switched off;
+ *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.js); copied: how the round tapped for here ended, when it ended well; off: copying is switched off; wordsOff: but for what was said in a lift; pain: they save pain notes;
  *   only: what is on this device alone (onlyHere); was: someone was signed in here before, so some may be online; lifts: the lifts' rows, for the laptop's list; sets: setsPage()
  */
-export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, lifts = [], sets = null, now = Date.now() }) {
+export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, wordsOff = false, pain = false, only = [], was = false, lifts = [], sets = null, now = Date.now() }) {
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
   const say = (text = said) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
   if (where.startAgain) return `${title('Start Lifting again to sign in')}<p>In Terminal, press Control and C, then start it again. Sign in is on the first screen.</p><p>${SAFE}</p>`;
   if (!where.home) return `${title('Not open yet')}<p>Your rides and lifts are saved on this device only.</p>`;
-  if (where.door) return laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, where, lifts, counts });
+  if (where.door) return laptopHtml({ me, mark, said, at, round, copied, off, wordsOff, pain, only, was, now, where, lifts, counts });
   if (!me && LEFT[at]) {
     const [head, line] = LEFT[at];
     return `${standing('out', head, `<p>${line}</p>`)}<p><b>Still on this phone:</b> ${has}.</p>${say()}<button data-do="again" type="button">Sign in again</button>`;
@@ -119,7 +126,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
     return `${standing('out', 'You’re not signed in', `<p><b>Nothing is being copied.</b> ${!some ? `This device has ${has}.` : was ? `This device has ${has}, and new ones stay only here.` : `${has} ${some === 1 ? 'is' : 'are'} only on this device: lose it, or clear the browser, and ${some === 1 ? 'it is' : 'they are'} gone.`}</p>`)}
       <h2>Sign in to copy them online</h2>
       <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
-      <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${GOES}</div>`;
+      <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${goes(pain)}</div>`;
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}
@@ -136,8 +143,8 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   return `${standing('in', 'You’re signed in', `<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>`)}${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
     ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}${sets ? setsHtml(sets) : ''}
     ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
-    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save, your numbers and your lifting plan. A ride you discard is taken off.</small></span></label>
-    <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
+    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save, your numbers and your lifting plan. A ride you discard is taken off.</small></span></label>${off ? '' : wordsHtml(wordsOff)}
+    <details class="dv-what"><summary>What is copied, and who can see it</summary>${goes(pain)}</details>
     <h2>Leaving</h2>
     <div class="dv-ends"><button data-do="out" type="button">Sign out on this device</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
 }
@@ -248,7 +255,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);
     const mark = { ...markOf(phone, me?.person), ...(unsure && { unsure }) };
-    const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)), lifts, sets: me && hasSets() ? setsPage(phone, me.person) : null });
+    const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)), wordsOff: Boolean(phone.getItem(K.wordsOff)), pain: savesPain(phone), lifts, sets: me && hasSets() ? setsPage(phone, me.person) : null });
     if (next === html) return;
     const [open, held] = [root.querySelector('details')?.open, root.contains(document.activeElement) ? document.activeElement.dataset.do : null];
     root.innerHTML = html = next;
@@ -332,6 +339,10 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
       const act = e.target.checked ? putBack : leaveOut;
       ticks = ticks.then(() => act(phone, records('lift'), Number(lift))).catch(() => { s.said = 'That couldn’t be saved. Try once more.'; }).then(() => { html = ''; return draw(); });
       return;
+    }
+    if (e.target.dataset.do === 'words') {
+      if (e.target.checked) phone.removeItem(K.wordsOff); else phone.setItem(K.wordsOff, '1');
+      return void draw();
     }
     if (e.target.dataset.do !== 'auto') return;
     [s.said, s.copied] = ['', null];

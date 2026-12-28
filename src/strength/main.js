@@ -54,9 +54,12 @@ import { HurtAsk, soreNow, fitLift } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
-import { dropSaid, fileSaid, keepLift, liftDetail, takeIn } from './lift-rows.js';
+import { dropSaid, fileSaid, keepLift, liftDetail, markFiled, sortSaid, takeIn } from './lift-rows.js';
+import { fileIdea, ideaDoor, readIdea } from '../home/idea.js';
 import { isOf } from './said.js';
 import { wirePast } from './past-ui.js';
+import { wirePain } from './pain-ui.js';
+import { lately, spoke } from './pain-notes.js';
 import { leaveOut } from './leave-out.js';
 import { WORDS, finishLeaving, setNotCounted } from './not-counted.js';
 import { dayLabel } from '../format.js';
@@ -101,7 +104,7 @@ import { setCheckHtml } from '../part-adapt.js'; // the logged set against its r
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
 import { setupUpdateNote } from '../update-note.js';
-import { phone, records } from '../saved.js';
+import { K, phone, records } from '../saved.js';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
 const asker = new Asker();
@@ -119,13 +122,16 @@ const speaker = createSpeaker({ onHealth: (h) => voiceNote(h) });
 let run = null; // { session, workout, kit, demo, driver, timer, dayId, limits, hurt }
 let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
-const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy, onEnd: () => fileSaid(liftRows, buddy.log) });
+const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy, onEnd: () => fileSaid(liftRows, buddy.log).then(sortWords) });
+/** The words of a workout are read once before any of them is copied, and only where they would be. */
+const sortWords = async () => { if (ideaDoor(phone) && !run) await sortSaid(liftRows, buddy.sort); };
 
 const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r?.lift) keepLift(store, liftRows, r.lift); } });
 
 
 const canOpen = () => !run;
 onPlace(showPlace); // before the screens under it, which show and hide themselves
+const pain = wirePain({ store, rows: liftRows, copies: () => Boolean(ideaDoor(phone)) && !phone.getItem(K.wordsOff), onAsk: () => buddy.askPain(), onYes: (at) => { buddy.log.chose(at); tookIn.then(() => fileSaid(liftRows, buddy.log)).then(sortWords); } });
 const body = wireBody({ store, canOpen, onStart: (workout) => begin(false, workout) });
 
 const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen, notCounted: async (id, on) => {
@@ -139,8 +145,17 @@ const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen, 
 
 const usual = setupUsual({ store, canOpen, onChange: () => drawPick() });
 const settings = wireSettings({ store, onChange: () => drawPick() });
-wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen, onChange: () => { settings.opened(); drawPick(); } });
-const past = wirePast({ rows: liftRows, any: () => store.sessions.length > 0, forget: (row) => { buddy.log.forget((w) => isOf(w, row)); buddy.drawReport(); return dropSaid(liftRows, row.id); } });
+wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen, onChange: () => { settings.opened(); pain.draw(); drawPick(); } });
+const ideas = {
+  door: () => Boolean(ideaDoor(phone)), plain: buddy.plain, read: (ref) => { const ask = ideaDoor(phone); return ask ? readIdea(ask, ref) : Promise.resolve(null); },
+  async file(row, mark, line, half) {
+    const ask = ideaDoor(phone);
+    const r = ask ? await fileIdea(ask, { workout: row.id, mark: mark.id, line, build: mark.build, half }) : { why: 'You are signed out.' };
+    if (!r.why) await markFiled(liftRows, row.id, mark.id, { issue: r.n, ref: r.ref });
+    return r;
+  },
+};
+const past = wirePast({ rows: liftRows, ideas, any: () => store.sessions.length > 0, forget: (row) => { buddy.log.forget((w) => isOf(w, row)); buddy.drawReport(); return dropSaid(liftRows, row.id); } });
 wireSheet({ id: 'past-panel', hash: '#past', from: ['past-row'], canOpen, onChange: () => { if ($('past-panel').hidden) { past.close(); drawPick(); } else past.draw(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen, onChange: () => drawPick() });
 
@@ -474,6 +489,7 @@ function showPlace() {
   if (name !== 'how') {
     if (run && !['workout', 'demo'].includes(name) && runIs() !== 'on') { stopRun(); drawPick(); }
     if (name !== 'done' && !$('summary').hidden) sumOff();
+    if (name !== 'done') $('pain-ask').hidden = true; // left by Back: asked again at the next mention
   }
   if (name === 'how') return showHow(at.lift);
   if (name === 'workout') return toLive();
@@ -868,7 +884,7 @@ function begin(demo, picked = null, open = null, rest = null) {
     run = { demo: false, session, workout: open.workout, kit: store.kit, dayId: open.dayId, watch: open.watch, swapped: open.swapped ?? {}, partOf: open.partOf ?? null, backAt: now, pace: Pace.back(open.pace, session, now, { brief: Boolean(briefly(open, now)) }) };
     run.limits = limitsFor(session, open.workout, soreNow(phone, now));
     run.lessons = lessonsFor(session, now);
-    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, ...hooks });
+    run.buddy = buddy.start({ session, name: open.workout.name, kit: run.kit, limits: run.limits, play: (evs) => { play(evs); draw(); }, onStart: () => {}, again: { paused: open.paused ?? null, calm: open.calm, brief: briefly(open, now) }, pain: store.data.pain, ...hooks });
     run.limits.ears = Boolean(run.buddy);
     run.back = backLine(open, now);
     if (run.buddy) voice.unlock(run.back);
@@ -885,7 +901,7 @@ function begin(demo, picked = null, open = null, rest = null) {
     clocks(session);
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (tried(session, () => play(session.start(Date.now()))), draw());
     run.go = go;
-    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), pain: store.data.pain, ...hooks });
     run.limits.ears = Boolean(run.buddy);
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
@@ -1021,6 +1037,8 @@ const hooks = {
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
   guide: (step, setUp) => (setUp ? null : sayFor(step)),
   lastTime: lastOf,
+  /** Pain notes from the last lifts, only where they chose to save them. */
+  before: () => (store.data.pain > 0 ? lately(run?.past ?? [], Date.now()) : []),
   handsUp: () => Boolean(run?.down),
   /** Once on this device, before their first lift. */
   tellHurt: () => { if (store.data.stopTold) return ''; store.setPrefs({ stopTold: true }); return HURT_TELL; },
@@ -1682,8 +1700,8 @@ function wireLive() {
     });
   }
   $('sum-under').addEventListener('click', () => { $('sum-more').open = true; $('sum-more').scrollIntoView?.({ behavior: 'smooth' }); });
-  $('again').addEventListener('click', () => { sumOff(); $('pick').hidden = false; leave(); });
-  $('sum-next').addEventListener('click', () => { sumOff(); if (stillLeft()) { later = false; drawPick(); return void go('', { replace: true }); } go('#plan', { replace: true }); look(); $('plan-how').scrollIntoView?.(); }); // the next day's lifts, in the same pictures
+  $('again').addEventListener('click', () => pain.before(() => { sumOff(); $('pick').hidden = false; leave(); }));
+  $('sum-next').addEventListener('click', () => pain.before(() => { sumOff(); if (stillLeft()) { later = false; drawPick(); return void go('', { replace: true }); } go('#plan', { replace: true }); look(); $('plan-how').scrollIntoView?.(); })); // the next day's lifts, in the same pictures
   $('sum-progress').addEventListener('click', () => { sumOff(); progress.open(); }); // Close there comes back here
   $('sum-past').addEventListener('click', () => { sumOff(); $('pick').hidden = false; $('past-row').click(); });
 }
@@ -1733,7 +1751,7 @@ function end({ not = false } = {}) {
     goes = [row, ...goes.filter((r) => r.at !== row.at)];
     saved = keepLift(store, liftRows, row); // also when the value had no room: the rows have room of their own
     buddy.log.isOf(sum.at);
-    saved.then(() => fileSaid(liftRows, buddy.log));
+    saved.then(() => fileSaid(liftRows, buddy.log)).then(sortWords);
   }
   isHere(false);
   if (!demo && kept) dropOpen(phone); // only now: it reads back, or there was nothing in it. On a full phone it stays open, to finish again
@@ -1743,7 +1761,8 @@ function end({ not = false } = {}) {
   const bye = () => { const o = left(); return o ? restWords(o, Date.now()).say : goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())); }, upNext = !demo && sum.setsDone ? bye() : '';
   const first = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext ? '' : finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so it is said only when nothing is next
   const rates = !demo && kept && sum.setsDone > 0;
-  if (run.buddy) buddy.finished(first, rates ? { not: finish.not, rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet } : null, upNext ? bye : null); // how hard it was, then the goodbye; it stays on a little for what should change next time
+  pain.ended(!demo && spoke(buddy.log.open ?? null));
+  if (run.buddy) buddy.finished(first, rates ? { not: finish.not, rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet } : null, upNext ? bye : null, { open: pain.open, answer: pain.choose }); // how hard it was, then the goodbye; it stays on a little for what should change next time
   else speaker.say([first, upNext].filter(Boolean).join(' '), PRIORITY.step);
   buddy.drawReport();
   run = null;
@@ -1813,7 +1832,7 @@ function voiceNote(h) {
 
 const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
-  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel', 'past-panel', 'position'].some((id) => !$(id).hidden), // reps still to save, or a card being read
+  isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel', 'past-panel', 'pain-ask', 'position'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); else awaySince ||= Date.now(); });
@@ -1846,7 +1865,7 @@ goOn();
 watch.check();
 globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { drawAgain(); if (!$('past-panel').hidden) past.draw(); } }); // a lift from another device (home/follow.js)
 tookIn = takeIn(store, liftRows);
-tookIn.then(() => fileSaid(liftRows, buddy.log)).then(() => { if (!$('past-panel').hidden) past.draw(); });
+tookIn.then(() => fileSaid(liftRows, buddy.log)).then(() => { if (!$('past-panel').hidden) past.draw(); }).then(sortWords);
 // The list knows that one may be open before its sets are read: nothing is shown in between, or the first screen would change under their finger
 if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.setsDone < s.setsPlanned && Date.now() < closesAt(rootOf(s)))) {
   $('pick').dataset.wait = 'true';

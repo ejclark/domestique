@@ -272,7 +272,10 @@
         <h2>During a workout</h2>
         <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
-        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>Stays here:</b> the full record of what was said, and your answers about pain before the first set.</p>
+        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>To your account, once you sign in:</b> what was said. Pain notes only with the switch below.<br><b>Stays here:</b> your answers about pain before the first set.</p>
+        <label class="st-switch"><input type="checkbox" id="pain"><span id="pain-line"></span></label>
+        <button id="pain-wipe" class="st-ghost" type="button" hidden></button>
+        <p id="pain-said" class="st-sub" role="status"></p>
         <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
       </div>
       <details id="kit"><summary><b>Equipment</b><span id="kit-line"></span></summary>
@@ -363,6 +366,13 @@
     </section>
 
     <!-- What they lifted in pictures (lift-recap.css), one question, what is next, the way out, then their climb (strength-finish.css). Each lift today is folded at the foot (lift-finish.css) -->
+    <!-- Asked once, on the way out of the finish screen, after the first workout in which they spoke of pain (pain-ui.js) -->
+    <section id="pain-ask" class="st-sheet st-pain" role="dialog" aria-modal="true" aria-labelledby="pain-title" aria-describedby="pain-why" hidden>
+      <h1 id="pain-title" tabindex="-1"></h1>
+      <p id="pain-why"></p>
+      <p id="pain-later" class="st-sub"></p>
+      <div class="st-sheet-foot"><button id="pain-no" type="button"></button><button id="pain-yes" class="st-primary" type="button"></button></div>
+    </section>
     <section id="summary" hidden>
       <!-- Laptop and TV (lift-frame.css): the first screen is the workout's own frame, words left, the lifter's side for the recap (finish/scene-end.js) -->
       <div class="st-end-bar"><p id="sum-at"></p><div id="sum-track" class="st-track" aria-hidden="true"></div></div>

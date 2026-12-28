@@ -1,6 +1,7 @@
 /**
  * A workout read back like a meeting, in a real browser (ADR 0109): the coach's log of a made-up workout is filed as the page opens, read under Past
  * workouts found from the start screen, copied without a word of it, read on a second device, deleted there, and gone from both and from the server.
+ * On the way its idea becomes an issue (ADR 0110): a clean line for a made-up GitHub, the words behind it for this person alone.
  */
 import { writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -84,6 +85,33 @@ export const pastScenario = {
       await wide(q, 'past workouts on the other device');
       await shot(q, 'past-there');
 
+      p.doing = 'its idea made an issue, both halves in view';
+      await lifting(p, '?file#past');
+      const OFFER = `document.querySelector('.st-papers-offer')`;
+      await p.waitFor(`${OFFER}?.querySelector('button')`, 'the button on the idea');
+      await p.evaluate(`${OFFER}.querySelector('button').click()`);
+      await p.waitFor(`/Everybody can read this/.test(${OFFER}.innerText) && /Only you can read this/.test(${OFFER}.innerText) && !/is writing/.test(${OFFER}.innerText)`, 'both halves');
+      const ticks = await p.evaluate(`[...${OFFER}.querySelectorAll('li')].map((l) => [l.innerText, l.querySelector('input').checked])`);
+      check(ticks.some(([t, on]) => /start button is hard/.test(t) && on), `the idea’s own words are not ticked: ${JSON.stringify(ticks)}`);
+      await p.evaluate(`${OFFER}.scrollIntoView({ block: 'start' })`);
+      await wide(p, 'the two halves');
+      await p.evaluate(`${OFFER}.querySelector('textarea').value = 'Make the start control larger'`);
+      await shot(p, 'idea-two-halves');
+      await p.evaluate(`${OFFER}.querySelector('.st-primary').click()`);
+      await p.waitFor(`/issue 41/.test(${PANEL})`, 'the link in its place');
+      const [issue] = h.github.calls;
+      check(h.github.calls.length === 1 && /Make the start control larger/.test(JSON.stringify(issue.body)), 'the issue isn’t the one that was agreed to');
+      check(!/hard to hit|kettle|elbow|bench/i.test(JSON.stringify(issue.body)), `everybody reads more than the line: ${JSON.stringify(issue.body)}`);
+      await shot(p, 'idea-filed');
+      await lifting(q, '?read#past');
+      await q.waitFor(`/issue 41/.test(${PANEL})`, 'the link on the other device');
+      await q.evaluate(`document.querySelector('.st-papers-talk details').open = true`);
+      await q.waitFor(`/start button is hard to hit/.test(${PANEL})`, 'the words behind it, fetched with this person’s own sign-in');
+      check(!/elbow/.test(await q.evaluate(PANEL)), 'more came than the idea');
+      await shot(q, 'idea-there');
+      const [{ ref }] = h.db.prepare('SELECT ref FROM notes').all();
+      check((await h.fetch(`${h.url}/note/${ref}`)).status >= 400, 'its words open without a sign-in');
+
       p.doing = 'deleted on the other device, gone everywhere';
       const DROP = `[...document.querySelectorAll('.st-papers > button')].at(0)`;
       await q.evaluate(`${DROP}.click()`);
@@ -99,6 +127,7 @@ export const pastScenario = {
       await p.waitFor(`/You deleted what was said/.test(${PANEL})`, 'it to stay deleted when the page opens again');
       check(/20 lb each hand, 10 and 9 reps/.test(await p.evaluate(PANEL)), 'the notes went with it');
       check(!(await p.evaluate(`import('./src/saved.js').then(({ phone, K }) => phone.getItem(K.buddyLog))`)), 'the report for the chat still has them');
+      check(h.db.prepare('SELECT body FROM notes').all().every((n) => !n.body), 'the words behind the issue are still online');
       cdp.ws.close();
       return { online: online()[0].length };
     } finally {

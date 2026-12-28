@@ -9,6 +9,7 @@ import { createMind } from './mind.js';
 import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Echo } from './buddy-echo.js';
+import { K } from '../saved.js';
 import { mountReport } from './buddy-report.js';
 import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
@@ -206,6 +207,10 @@ export function setupBuddy({ storage, voice, wanted, onEnd = () => {} }) {
 
   return {
     log,
+    /** An idea as one clean line, by whoever thinks for the coach (idea.js). @param {string} said */
+    plain: async (said) => (mind.key() ? mind.plain(mind.key(), said) : {}),
+    /** Which lines of a transcript stay on the device (sort-talk.js). @param {string} lines */
+    sort: async (lines) => (mind.key() ? mind.sort(mind.key(), lines) : {}),
     /** Can it run here at all? */
     ears: Boolean(Recognition),
     key: () => Boolean(mind.key()),
@@ -219,11 +224,11 @@ export function setupBuddy({ storage, voice, wanted, onEnd = () => {} }) {
     notes: () => log.workouts.at(-1)?.feedback.length ?? 0,
     log,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
+    start({ session, name, kit, play, onStart, preflight = '', again = null, pain = 0, ...hooks }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
-      log.begin({ name, build }, { again: Boolean(again) });
+      log.begin({ name, build, ...(!storage.getItem(K.wordsOff) && { words: 1 }), ...(pain > 0 && { pain }) }, { again: Boolean(again) });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.paused, again.calm, again.brief);
       else buddy.intro();
@@ -272,7 +277,8 @@ export function setupBuddy({ storage, voice, wanted, onEnd = () => {} }) {
     /** The workout is about to be saved. */
     closing: () => buddy?.closing(),
     /** The workout is over and its summary is showing. @param {string} line */
-    finished: (line, how, bye) => { buddy?.finished(line, how, bye); drawBar(); },
+    askPain: () => { buddy?.askPain(); drawBar(); },
+    finished: (line, how, bye, pain) => { buddy?.finished(line, how, bye, pain); drawBar(); },
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),

@@ -384,7 +384,7 @@ test('the lines say what happened, when, and that nothing is lost', () => {
   assert.match(roundLine({ did: 'later' }), /on this device stays here/);
   const out = pageHtml({ where, me: null, at: '', mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
   assert.match(out, /1 ride and 2 lifts/);
-  assert.match(out, /every word you or the coach said/);
+  assert.match(out, /what Claude found to be about pain, health or energy/);
   assert.match(out, /could technically read it/);
 });
 

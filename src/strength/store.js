@@ -133,7 +133,7 @@ export class StrengthStore {
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
       if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'stopTold', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'stopTold', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'pain']) if (p[k] !== undefined) d[k] = p[k];
       if (p.pick !== undefined) d.pickAt = now;
       if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
     });

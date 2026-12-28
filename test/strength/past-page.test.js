@@ -1,4 +1,4 @@
-/** Past workouts on the page itself: found from the start screen, the newest open, two taps to delete. */
+/** Past workouts on the page itself: found from the start screen, the newest open, an idea on its way out with both halves in view, two taps to delete. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,6 +11,8 @@ const later = (result) => { const r = { result }; queueMicrotask(() => r.onsucce
 const store = { put: (v) => { kept.set(v.id, structuredClone(v)); return {}; }, get: (id) => ({ result: kept.get(id) }), getAll: () => ({ result: [...kept.values()] }), getAllKeys: () => ({ result: [...kept.keys()] }) };
 globalThis.indexedDB = { open: () => later({ transaction: () => { const tx = { objectStore: () => store }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) };
 globalThis.fetch = async () => ({ ok: false });
+const opened = [];
+globalThis.open = (...a) => opened.push(a);
 const AT = Date.parse('2026-12-26T18:00:00Z');
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: AT + 3600_000 });
 const row = (at, name) => ({ id: at, at, name, dayId: 'f3a', minutes: 10, setsDone: 1, setsPlanned: 1, items: [], weights: {}, log: [{ kind: 'work', ex: 'row', set: 1, of: 1, weight: 25, reps: 10 }] });
@@ -35,6 +37,25 @@ test('the start screen has the way in, and it opens the newest with its notes an
   assert.match(text, /25 lb dumbbell, 10 reps/);
   assert.match(text, /Every word, on this device only/);
   assert.match(text, /my knee hurts/);
+});
+
+test('an idea shows both halves before anything goes; what touches the body starts unticked; signed out only the clean line goes', async () => {
+  named(/Make it an issue/).click();
+  await settle();
+  const send = $('past-list').all().find((e) => e.className === 'st-papers-send');
+  assert.match(send.textContent, /Everybody can read this[^]*This stays on the device[^]*Got it\./);
+  const box = send.all().find((e) => e.tagName === 'TEXTAREA');
+  const go = send.all().find((e) => /Open it in GitHub/.test(e.textContent) && e.tagName === 'BUTTON');
+  go.click();
+  await settle();
+  assert.match(send.textContent, /Say in a line what should change/);
+  box.value = 'Make the button larger, my knee hurts'; go.click(); await settle();
+  assert.match(send.textContent, /everybody can read it/);
+  assert.equal(opened.length, 0, 'one question first');
+  box.value = 'Make the button larger'; go.click(); await settle();
+  assert.equal(opened.length, 1);
+  assert.match(decodeURIComponent(opened[0][0]), /Make\+the\+button\+larger/);
+  assert.doesNotMatch(opened[0][0], /small|knee/);
 });
 
 test('two taps delete what was said; the notes stay, and the report for the chat lets go of it', async () => {

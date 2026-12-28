@@ -58,6 +58,7 @@ const LIST = {
   homeSets: ['domestique:home-sets', 'device', 'numbers and lifting setup as last agreed with the home online, and what they were before'],
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
+  wordsOff: ['domestique:words-off', 'device', 'what was said in a workout is not copied'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
   // keys
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
