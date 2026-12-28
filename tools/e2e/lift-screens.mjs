@@ -198,6 +198,7 @@ export const liftHandsScenario = {
         await run(7000);
         must(!(await look()).buttons.length, `${screen}: they stay after the touch`);
         // a line it leaves alone: the microphone says so, also in a set (mic-look.js)
+        for (let k = 0; k < 40 && await p.evaluate(`document.getElementById('buddy-bar').dataset.state === 'talking'`); k += 1) await run(500); // not over the coach's own words: how long its rest line is depends on the lift
         await p.evaluate(`rehearsal.ear.say('did you see where the keys went')`);
         await run(3400); // seven words, then quiet
         must(await p.evaluate(`document.getElementById('buddy-mic').dataset.sign === 'missed' || getComputedStyle(document.getElementById('buddy-state')).visibility === 'visible'`), `${screen}: a line was left alone, and nothing says so`);

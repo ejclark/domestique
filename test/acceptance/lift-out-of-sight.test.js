@@ -101,3 +101,18 @@ test('Q: It guesses 20 pounds and I am new. What do I say when that is too much?
   await g.wait(4);
   assert.match(g.all(), /Too heavy\? Say lighter/);
 });
+
+test('Q: I need longer to get under the 20s than it gives me. Does anybody tell me how to get it? While the lift is new; not for good', async () => {
+  for (const isNew of [true, false]) {
+    const g = await onTheBench({ fresh: () => isNew });
+    await g.wait(40);
+    await g.say('coach done');
+    await g.wait(1);
+    const n = g.spoken.length;
+    for (let i = 0; i < 200 && g.session.phase !== 'set'; i += 1) await g.wait(1);
+    await g.wait(3);
+    const said = g.spoken.slice(n).map((x) => x.text).join(' ');
+    assert.match(said, /I'll count you in\./);
+    assert.equal(/count you in\. Say wait if you need longer\./.test(said), isNew);
+  }
+});

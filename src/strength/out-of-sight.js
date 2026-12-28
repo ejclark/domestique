@@ -19,6 +19,8 @@ export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 export const FOLLOW_LINE = 'Follow my count.';
 /** Said before each later set of them: up to sixteen seconds go by while they lie down and get the weights up, and the screen that shows it is behind them. */
 export const COUNT_IN_LINE = "I'll count you in.";
+/** While the lift is still taught: the time to get under the weights is ours, not theirs, and one word gives ten seconds more (count.js WAIT_SEC). */
+export const LONGER_LINE = 'Say wait if you need longer.';
 /** The set is counted through and nobody has said done for this long: asked once (six seconds put the weight down). */
 export const DONE_SEC = 20;
 

@@ -13,7 +13,7 @@
 import { PAIR_MOVE, checksGuess } from './planner.js';
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
-import { OUT_OF_SIGHT, GOES_UNDER, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE } from './out-of-sight.js';
+import { OUT_OF_SIGHT, GOES_UNDER, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, isNote, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { danger, mayBeDanger } from './buddy-safety.js';
@@ -457,7 +457,7 @@ export class Buddy {
   /** A lift whose count is spoken, because the screen is out of sight: the first time what the count is for, then only what the quiet before it is for (two readers of three, Dec 25). */
   follows(step) {
     if (!this.counting() || !OUT_OF_SIGHT.has(step.ex)) return '';
-    if (this.saidFollow) return ` ${COUNT_IN_LINE}`;
+    if (this.saidFollow) return ` ${COUNT_IN_LINE}${GOES_UNDER.has(step.ex) && this.fresh(step.ex) ? ` ${LONGER_LINE}` : ''}`;
     this.saidFollow = true;
     return ` ${FOLLOW_LINE}`;
   }
