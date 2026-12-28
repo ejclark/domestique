@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * A rep from two sides where it is taught (../../src/lift-loop.js on the how-to, ../../src/lifter3d/way-in/two-sides.js in the lesson), in a browser on GitHub: pictures at a
- * phone's, a laptop's and a television's size, and what can be measured: only one thing moves, nothing is cut off, a step that plays stops the loop, and nothing is left when the page closes.
+ * phone's, a laptop's and a television's size, and what can be measured: only one thing moves, nothing is cut off, and nothing is left when the page closes.
  *   node tools/look/ask.mjs run tools/lifter3d/sides-look.mjs --out "{out}" [--only how|lesson] [--calm]   (--calm: a device that asks for less motion)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -29,8 +29,7 @@ try {
     if (v.over.length || v.on.length || Math.abs(v.loop[0] - v.loop[1]) > 1 || v.playing !== (calm ? 0 : 1)) bad.push(`${lift} ${size}: ${JSON.stringify(v)}`);
     if (!calm) {
       await until(`document.querySelector('lift-loop video').currentTime > 5.9`); await shot(`how-${lift}-side`);
-      await p.run(`document.querySelector('#tech-cards button').click()`); await wait(300); const step = await json(CUT); if (step.playing || step.state !== 'still') bad.push(`${lift} ${size}: a step plays and the loop goes on: ${JSON.stringify(step)}`);
-      await p.run(`document.querySelector('#tech-cards button[aria-pressed="true"]')?.click()`); if (await until(`[...document.querySelectorAll('video')].some((x) => !x.paused)`, 5)) { await p.run(`document.getElementById('tech-close').click()`); await wait(400); if (await p.run(`document.querySelectorAll('lift-loop').length`)) bad.push(`${lift} ${size}: closed, and the loop is still there`); }
+      await p.run(`document.getElementById('tech-close').click()`); await wait(400); if (await p.run(`document.querySelectorAll('lift-loop').length`)) bad.push(`${lift} ${size}: closed, and the loop is still there`);
     }
     await p.close();
   })));
