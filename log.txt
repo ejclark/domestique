@@ -1,0 +1,15 @@
+{"cpu":"AMD EPYC 9V74 80-Core Processor","cores":4}
+{"cpu":4,"work":311,"page":10020,"there":19322,"afterTap":6136,"longest":1722,"loadMs":9875,"kb":{"page":1170,"solid":728},"files":{"page":370,"solid":93},"froze":0}
+{"cpu":4,"work":311,"page":8113,"there":17803,"afterTap":6624,"longest":1521,"loadMs":9604,"kb":{"page":1170,"solid":728},"files":{"page":370,"solid":93},"froze":0}
+{"cpu":4,"work":311,"page":8038,"there":17828,"afterTap":6710,"longest":1577,"loadMs":9702,"kb":{"page":1170,"solid":728},"files":{"page":370,"solid":93},"froze":0}
+{"cpu":4,"work":311,"page":8183,"there":17752,"afterTap":6485,"longest":1611,"loadMs":9466,"kb":{"page":1170,"solid":728},"files":{"page":370,"solid":93},"froze":0}
+{"cpu":1,"work":311,"page":7737,"there":14407,"afterTap":3651,"longest":514,"loadMs":6516,"kb":{"page":1170,"solid":728},"files":{"page":370,"solid":93},"froze":0}
+{"cpu":1,"work":311,"page":7776,"there":14622,"afterTap":3827,"longest":456,"loadMs":6690,"kb":{"page":1170,"solid":728},"files":{"page":370,"solid":93},"froze":0}
+(node:2920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
