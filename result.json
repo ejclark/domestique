@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "row",
+  "--places",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 29
+}
