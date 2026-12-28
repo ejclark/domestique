@@ -1,0 +1,8 @@
+reverse-crunch film: 73 s
+curl film: 89 s
+bodyweight-squat film: 53 s
+dead-bug film: 55 s
+calf-raise-bw film: 37 s
+5 lifts
+(node:2627) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
