@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "rfe-split-squat,rfe-1half,goblet-squat,db-squat,bodyweight-squat,reverse-lunge,leg-extension,leg-curl,calf-raise,calf-raise-bw,rdl,ez-rdl,sl-rdl,db-hip-thrust,ez-hip-thrust,glute-bridge,reverse-crunch,dead-bug,db-bench,incline-press,close-press,floor-press,ez-floor-press,push-up,seated-ohp,ohp,ez-ohp,lateral-raise,lean-lateral-raise,band-lateral-raise,triceps,skull-crusher,kickback,cs-row,ez-row,band-row,band-pull-apart,face-pull,rear-delt-fly,curl,hammer-curl,incline-curl,preacher-curl,ez-curl,ez-reverse-curl,band-curl",
+  "--out",
+  "{out}",
+  "--laptop"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 99
+}

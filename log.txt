@@ -1,0 +1,53 @@
+rfe-split-squat laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":5,"playing":0}
+rfe-1half laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":5,"playing":0}
+goblet-squat laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-squat laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+bodyweight-squat laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+reverse-lunge laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-extension laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+leg-curl laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+calf-raise-bw laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+rdl laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+ez-rdl laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+sl-rdl laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-hip-thrust laptop {"cut":[],"pics":10,"broken":[],"drawn":0,"bare":0,"playing":0}
+ez-hip-thrust laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":4,"playing":0}
+glute-bridge laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+reverse-crunch laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+dead-bug laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":0,"playing":0}
+db-bench laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+incline-press laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+close-press laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+floor-press laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":3,"playing":0}
+ez-floor-press laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":3,"playing":0}
+push-up laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+seated-ohp laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+ohp laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":1,"playing":0}
+ez-ohp laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+lateral-raise laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+lean-lateral-raise laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+band-lateral-raise laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+triceps laptop {"cut":[],"pics":8,"broken":[],"drawn":0,"bare":0,"playing":0}
+skull-crusher laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":3,"playing":0}
+kickback laptop {"cut":[],"pics":6,"broken":[],"drawn":0,"bare":0,"playing":0}
+cs-row laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":1,"playing":0}
+ez-row laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+band-row laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+band-pull-apart laptop {"cut":[],"pics":6,"broken":[],"drawn":0,"bare":0,"playing":0}
+face-pull laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+rear-delt-fly laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+curl laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+hammer-curl laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+incline-curl laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":3,"playing":0}
+preacher-curl laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+ez-curl laptop {"cut":[],"pics":7,"broken":[],"drawn":0,"bare":0,"playing":0}
+ez-reverse-curl laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":2,"playing":0}
+band-curl laptop {"cut":[],"pics":4,"broken":[],"drawn":0,"bare":1,"playing":0}
+all as it should be
+(node:2665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2665) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2665) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2665) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2665) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
