@@ -179,3 +179,8 @@ test('Q: "I took the 50s for once, not my 40s." The wait at 40 says nothing abou
   assert.deepEqual([next(50, [1, 0, 0]).action, next(50, [1, 0, 0]).weight], ['hold', 50]);
   assert.doesNotMatch(nextText(next(40, [2, 2, 1], { ...it, last: 'hold' }), EXERCISES['db-bench']), /nothing left/);
 });
+
+test('Q: I waited at 17.5 and took 20 by myself today. Does the wait at 17.5 send me up from 20? No: a big step is waited for at its own weight', () => {
+  const at = (last) => nextTime({ ex: 'curl', sets: 2, low: 8, high: 12, reps: 12, weight: 17.5, last }, [[17.5, 12], [20, 13]].map(([weight, reps]) => ({ kind: 'work', ex: 'curl', reps, weight, rir: 2 })), kit);
+  assert.deepEqual([at('held').weight, at('held').weight], [at('hold').weight, 20]);
+});

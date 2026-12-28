@@ -20,7 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange, turned, LOCK_LINE } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
-import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS } from './put-down.js';
+import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
 import { HURT_TELL } from './buddy-safety.js';
 import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
@@ -1503,7 +1503,7 @@ function footNow(v, { b, ask, said, now, step, list, more }) {
     ms: now - shown.at, voice, soon: v.toGoSec <= SOON_SEC, first: run.session.log.length <= 3, step, more, gate: Boolean(b?.gate),
     wait: b ? waitLine(b) : '', back: now - (run.backAt ?? -Infinity) < BACK_MS ? run.back : '',
     asked, askedMs: now - run.asked.at, reps: v.asking?.reps ?? lastSet()?.reps, fixing: run.open === run.session.i && Boolean(ask),
-    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', list, setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))), down: comingDown(now) ? DOWN_SAY : '',
+    answer: said, answerMs: now - run.said.at, question: b?.all ? '' : ask?.question ?? '', list, setup: setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit)), Boolean(b?.gate && b.said?.includes(STUCK_SAY))), down: comingDown(now) ? DOWN_SAY : '',
   });
 }
 /** How long the question about a guessed weight has a rest to itself, ms. */

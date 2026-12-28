@@ -103,7 +103,8 @@ export function nextTime(item, sets, kit) {
   if (sets.some((s) => s.unsure)) return { ...hold, reps: Math.min(hold.reps, Math.max(item.low, item.reps ?? item.low)), why: 'unsure' }; // it may have been less: nothing goes up on a set nobody spoke for
   if (cut) return hold; // nothing goes up on a set they were stuck under, or that hurt
   /** The top was reached: a step up, or first once more. */
-  const raise = () => (bigStep(ex, from, up) && !['again', 'held'].includes(item.last) ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
+  const waited = item.last === 'again' || (item.last === 'held' && item.weight === from); // a wait at one weight says nothing about another
+  const raise = () => (bigStep(ex, from, up) && !waited ? { ...hold, reps: item.high, why: 'again' } : { action: 'up', weight: up, reps: item.low, from });
   if (up != null && !tooClose && !item.light && past) return raise();
   // 4 or more in the tank on every set was too light, whether or not the weight is still a guess
   // (asked once a lift, so a set nobody spoke about is no answer against it; at the weight it is about)
