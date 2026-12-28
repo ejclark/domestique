@@ -933,3 +933,7 @@ same weight, in week three. Rule: a page that judges is run forward to its last 
 Three times the words for pain were widened with what the last reader had said, and the next reader's 50 or 110 lines lost a quarter to a half again. The rule now is that one word is enough, and only what is known to be harmless is let go.
 The answers had the same hole: asked whether something hurt, 41 of the same 110 lines counted as silence and the count went on.
 Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither. The same goes for the answer to that question.
+
+## 222. The new picture made everything on it look old (Dec 27, the owner, an hour after release)
+The front door got a film-quality night while its tiles kept a flat dial, a line drawing and a checked cloth. Every check passed, since each asked about the picture or the tiles, never both.
+Rule: when one part of a screen gets much better, look at the whole screen and list what now looks left behind, before release; say it with the release if it waits.
