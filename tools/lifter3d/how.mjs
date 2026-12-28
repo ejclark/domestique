@@ -58,7 +58,7 @@ async function shoot(ids, out, { films = true, stills = true, outfit }) {
  * Where he and his weights are in all of a lift's pictures together: the middle across and down, how wide and how high, shares of the picture. One box a lift, so he has one size
  * from step to step where a page looks at him closer (how-pics.css). Out of the pictures themselves: the room behind him is dark, and he, his gear and his white soles are not.
  */
-const ACROSS = { 'seated-ohp': [0.23, 0.79], triceps: [0.22, 0.73], 'leg-extension': [0.26, 0.97], 'incline-curl': [0.15, 0.82] }; // by eye: what he sits on may go out of the picture, he and what he holds may not
+const ACROSS = { 'db-bench': [0.1, 0.9], 'seated-ohp': [0.23, 0.79], triceps: [0.22, 0.73], 'leg-extension': [0.26, 0.97], 'incline-curl': [0.15, 0.82] }; // by eye: what he sits on may go out of the picture, he and what he holds may not
 function boxOf(id, dir, files) {
   let [l, t, r, b] = run('python3', '-c', `import sys\nfrom PIL import Image\nu=[1,1,0,0]\nfor f in sys.argv[1:]:\n    i=Image.open(f).convert('RGB').resize((160,160),Image.BOX); p=i.load()\n    on=[(x,y) for y in range(1,160) for x in range(160) if max(p[x,y])>95]\n    u=[min([u[0]]+[x/160 for x,_ in on]),min([u[1]]+[y/160 for _,y in on]),max([u[2]]+[(x+1)/160 for x,_ in on]),max([u[3]]+[(y+1)/160 for _,y in on])]\nprint(*u)`, ...files.map((f) => join(dir, `${f}.webp`))).trim().split(' ').map(Number); if (ACROSS[id]) [l, r] = ACROSS[id];
   const [x0, y0, x1, y1] = [Math.max(0, l - 0.03), Math.max(0, t - 0.045), Math.min(1, r + 0.03), Math.min(1, b + 0.03)], two = (v) => Math.round(v * 1000) / 1000; // over his head a little more: his hair is dark

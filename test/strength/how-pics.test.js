@@ -62,6 +62,6 @@ test('a laptop looks at him closer, and all of him stays in the picture: one box
   for (const [id, { box: [x, y, w, h] }] of Object.entries(HOW)) { // the box lies in the picture, and it is no guess: a lifter fills a fair part of it
     assert.ok(x - w / 2 > -0.002 && x + w / 2 < 1.002 && y - h / 2 > -0.002 && y + h / 2 < 1.002, id); assert.ok(w > 0.3 && h > 0.5, id);
   }
-  assert.equal(closer('db-squat', 7).rows, 1, 'a standing lift: all steps abreast, so he has the height of the page'); assert.equal(closer('leg-curl', 8).rows, 2, 'a lying one: two rows, so he has the width');
+  assert.equal(closer('db-squat', 7).rows, 1, 'a standing lift: all steps abreast, so he has the height of the page'); assert.equal(closer('push-up', 6).rows, 2, 'a lying one: two rows, so he has the width');
   assert.match(closer('nobody', 7).style, /--bw: 1; --bh: 1/, 'a lift with no box is seen whole');
 });
