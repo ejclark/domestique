@@ -1,0 +1,10 @@
+ok    the start screen fetches none of it []
+ok    laptop: it plays by itself 
+ok    laptop: nothing runs over []
+ok    over its end at least twice, without a stop 50,67 ms; elsewhere 50 ms, at most 67
+ok    phone: it plays by itself 
+ok    phone: nothing runs over []
+ok    tv: it plays by itself 
+ok    tv: nothing runs over []
+(node:2750) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
