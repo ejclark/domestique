@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/done-probe.mjs",
+  "--nudge",
+  "124",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 308
+}
