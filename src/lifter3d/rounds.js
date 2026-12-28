@@ -98,6 +98,24 @@ const twisted = ({ s, good }) => ({ guide: square({ good }).line, line: [[j(s, '
 /** Where the upper arm hangs, and where it has gone. */
 const swinging = ({ s, good }) => { const [a, b] = ['shoulder', 'elbow'].map((n) => j(good, 'R', n)); return { guide: [[a, add(b, mul(sub(b, a), 0.4))]], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'elbow')]] }; };
 const wide = (up) => ({ say: 'Elbows too wide', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.2, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: tooWide, grow: 'hold' });
+/** Straight through the wrists, elbow to knuckles. */
+const stacked = (sides) => ({ good }) => ({ guide: [], line: sides.map((d) => [j(good, d, 'elbow'), good.grip[d].at]) });
+/** His trunk, from the hips to the neck: the guide stays, whatever the arms do. */
+const upright = ({ s, good }) => ({ guide: [[good.joints.hips, good.joints.neck]], line: [[s.joints.hips, s.joints.neck]] });
+/** Under both shoes, heel to toes, on the floor. */
+const soles = ({ good }) => { const { ahead } = facingOf(good); return { guide: [], line: SIDES.map((d) => [-0.09, 0.2].map((u) => { const p = add(j(good, d, 'ankle'), mul(ahead, u)); return [p[0], 0.004, p[2]]; })) }; };
+/**
+ * Steps that are not on the list of three: each is the one cue of a later set (../strength/set-cues.js), and the rest right before that set shows it, alone. So no set ever
+ * reminds him of a thing nobody has shown him. They stand after the mistake, so the places of the three and of AVOID stay what they are.
+ */
+export const LATER = {
+  'db-bench': [{ say: 'Feet flat', view: { round: 180, up: 6 }, at: 0, move: 0, hold: 4.4, spot: (s) => j(s, 'L', 'ankle'), mark: soles, grow: 'hold' }],
+  'incline-press': [{ say: 'Wrist over elbow', view: HEAD_UP(16), near: fromKnees, at: 1, move: 2.4, hold: 3, spot: (s) => j(s, 'R', 'elbow'), mark: stacked(SIDES), grow: 'hold' }],
+  curl: [
+    { say: 'Wrists straight', view: CURL, at: 1, move: 2.6, hold: 2.8, spot: (s) => j(s, 'R', 'wrist'), mark: stacked(['R']), grow: 'hold' },
+    { say: 'Body still', view: CURL, at: 1, move: 2.6, hold: 2.8, spot: (s) => mid(s.joints.hips, s.joints.neck), mark: upright, grow: 'hold' },
+  ],
+};
 /** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
 export const AVOID = {
   'db-bench': wide(68),
@@ -106,8 +124,8 @@ export const AVOID = {
   row: { say: 'Chest twisting open', view: ROW, at: 1, move: 2.1, hold: 5.2, spot: (s) => j(s, 'R', 'shoulder'), mark: twisted, grow: 'hold' },
   curl: { say: 'Elbows swinging', view: CURL, at: 1, move: 2.4, hold: 5.2, spot: (s) => j(s, 'R', 'elbow'), mark: swinging, grow: 'hold' },
 };
-/** Every part of the walk by its number: the steps, then the mistake. */
-export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex]];
+/** Every part of the walk by its number: the steps, then the mistake, then what only a later set's rest shows. */
+export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex], ...(LATER[ex] ?? [])];
 /** Seconds: him right, on his way to wrong or back, and wrong, once he is where the mistake shows. */
 export const DRIFT = { right: 0.9, way: 0.8, wrong: 2.4 };
 const driftAt = (s) => Math.min(ease((s - DRIFT.right) / DRIFT.way), 1 - ease((s - DRIFT.right - DRIFT.way - DRIFT.wrong) / DRIFT.way));
@@ -141,10 +159,11 @@ function beatsOf(ex, list, only, at = 0) {
   return { beats, sec: t, first: seatOfStep(ex, list[0]) };
 }
 
-/** Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean}} o one: only that step */
-export function roundsOf(ex, { room = Infinity, one = false } = {}) {
+/** Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean, say?: string}} o one: only that step; say: the step it is, when not the one that matters most */
+export function roundsOf(ex, { room = Infinity, one = false, say = '' } = {}) {
   if (!ROUNDS[ex]) return null;
-  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [MOST[ex]] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return clockOf(ex, b, { rounds, only }); }
+  const named = partsOf(ex).findIndex((s) => s.say === say), which = named < 0 ? MOST[ex] : named;
+  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [which] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return { ...clockOf(ex, b, { rounds, only }), ...(only && named >= 0 && { says: partsOf(ex).map((s) => s.say), which }) }; }
   return null;
 }
 

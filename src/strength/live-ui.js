@@ -301,13 +301,13 @@ export function drawTank(host, step) {
 export const drawRest = (host, v, part = 0) => host.setAttribute('style', `--left: ${(100 * restShare(v)).toFixed(1)}%; --part: ${(100 * Math.min(1, part / (v.restSec || 1))).toFixed(1)}%`);
 
 /** The lift's three short points, while it is still being learnt: the ones the coach says, in order. [] hides them. on: the one the figure is showing; -1 none. avoid: the lift's one mistake, last on the list; under: a few more words for the one that is on. list: all of them up at once, in the rest before a lift; else only the lit one is seen (strength.css). @param {string[]} says @param {number} [on] @param {boolean} [list] @param {number} [done] how many of them this round has behind it */
-export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid = '', under = '' } = {}) {
+export function drawSteps(host, says, on = -1, list = false, done = 0, { avoid = '', under = '', part = 0 } = {}) {
   host.hidden = !says.length;
   host.dataset.list = String(list);
   host.dataset.wait = 'false';
   show(host, `${list}|${[...says, avoid].join('|')}`, () => [...says, ...(avoid ? [avoid] : [])].map((s, k) => {
     const li = k < says.length ? el('li', '', s) : el('li', 'st-avoid', `Avoid: ${s[0].toLowerCase()}${s.slice(1)}`);
-    if (list) Object.assign(li, { tabIndex: 0, role: 'button' }).dataset.part = k; // each is its own button: he goes there (part-film.js)
+    if (list && part !== null) Object.assign(li, { tabIndex: 0, role: 'button' }).dataset.part = part + k; // each is its own button: he goes there (part-film.js)
     return li;
   }));
   [...host.children].forEach((li, k) => { li.dataset.on = String(k === on); li.dataset.done = String(k < Math.min(done, says.length)); li.dataset.under = k === on ? under : ''; });
