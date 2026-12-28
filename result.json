@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/lost-files.mjs",
+  "--part",
+  "3/4"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 90
+}
