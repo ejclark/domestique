@@ -12,7 +12,7 @@ import { filesOf } from '../../tools/lifter3d/how/scenes.js';
 import { stale } from '../../tools/lifter3d/how.mjs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { setWears, wears, wearsSaved } from '../../src/strength/wears.js';
-import { file as loopFile } from '../../src/lift-loop.js';
+import { file as loopFile, hasLoop } from '../../src/lift-loop.js';
 
 /** Which sets are drawn. */
 const MADE = ['tank', 'bare'];
@@ -36,6 +36,10 @@ test('each picture shows what he does today, in the tank and bare, and none is l
   for (const top of MADE) assert.deepEqual(await stale(top), [], top);
   const body = await readBody(); for (const id of Object.keys(HOW)) assert.deepEqual(HOW[id].steps, await filesOf(id, body), id);
   for (const dir of SETS) assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.values(HOW).flatMap((l) => Object.values(l.steps)))].map((f) => `${f}.webp`).sort());
+});
+test('every lift moves on its how-to page: a rep on a tap, or the loop from two sides, in the tank and bare', () => {
+  assert.deepEqual(MOVED.filter((id) => !hasLoop(id, { view: 'angles' }) && !howFilm(id)), []);
+  for (const dir of SETS) for (const id of Object.keys(HOW)) if (HOW[id].film) assert.ok(statSync(new URL(`${id}.mp4`, dir)).size > 10_000, id);
 });
 test('light on a phone: a page of pictures under 250 KB, a film under 400 KB and only on a tap', () => {
   for (const dir of SETS) { const size = (f) => statSync(new URL(f, dir)).size;
