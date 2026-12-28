@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "band-row,ez-ohp",
+  "--out",
+  "{out}",
+  "--laptop"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 14
+}
