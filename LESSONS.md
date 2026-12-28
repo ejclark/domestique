@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 222]
+- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 223]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -48,7 +48,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
-- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222]
 - Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
@@ -934,7 +934,11 @@ Three times the words for pain were widened with what the last reader had said, 
 The answers had the same hole: asked whether something hurt, 41 of the same 110 lines counted as silence and the count went on.
 Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither. The same goes for the answer to that question.
 
-## 222. A promised second go never came, because two rules met (Dec 27, the season replayed)
+## 222. The new picture made everything on it look old (Dec 27, the owner, an hour after release)
+The front door got a film-quality night while its tiles kept a flat dial, a line drawing and a checked cloth. Every check passed, since each asked about the picture or the tiles, never both.
+Rule: when one part of a screen gets much better, look at the whole screen and list what now looks left behind, before release; say it with the release if it waits.
+
+## 223. A promised second go never came, because two rules met (Dec 27, the season replayed)
 A new weight that fell a rep or two short was to get a second go. Another rule lowers the weight by itself after a short set, so the next workout only saw the lighter one and took the raise back: over half of the raises lost. Each rule had a passing test; no test had both.
 Rule: when a rule reads what a set or a day ended on, test it with every other rule that can change that ending.
 And a limit in a check needs its source: "about 35 minutes" was our own comment, and it called fine workouts a fault for three days.
