@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a456f40",
+    "at": "2026-12-28T13:39:57.542Z",
+    "run": "52306449231",
+    "note": "Show the 3D lifter in his tank on every how-to page, and a rep from two sides (#172). Look at screens: strength, lift-today, lift-body, lift-set, lift-rest, lift-feedback, lift-next, lift-bar, lift-done, lift-taps, lift-taps-rest."
+  },
+  {
     "sha": "a141075",
     "at": "2026-12-28T04:47:54.082Z",
     "run": "52226162042",
@@ -112,11 +118,5 @@
     "at": "2026-12-26T21:19:39.537Z",
     "run": "52010053847",
     "note": "Stop calling a right step of the figure a jump; Share the browser run out over three machines; Share the paths out by what they take in parts; +1 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "8d4ba54",
-    "at": "2026-12-26T21:10:51.949Z",
-    "run": "52008901691",
-    "note": "Hear a pop, numbness, sudden weakness or a bruise, and say today; Hear a kicked calf, a knee that buckles and a muscle that grabs; Record the critics' reading of the pain words; +4 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
