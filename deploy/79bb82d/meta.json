@@ -1,27 +1,27 @@
 {
-  "before": "6f433e10d7c17d260fc6ca715b7826e7f926e27a",
-  "after": "3e2ec207c67019768d436a6b51cbd6c47f1f83a6",
-  "paths": 9,
+  "before": "318326e90d49a033725a27f68ef8ab9ac6a69eec",
+  "after": "79bb82d2bbfd626f3f3b27df58fd46d85e8f382f",
+  "paths": 14,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
-      "docs/adr/0036-talk-to-the-coach.md",
+      "docs/adr/0114-a-lift-in-a-loop-is-a-film.md",
       "metrics/critic.jsonl",
-      "metrics/findings.jsonl",
-      "test/acceptance/clusters.test.js",
-      "test/acceptance/strap-check.test.js",
-      "tools/layout/check.mjs"
+      "metrics/critic/K-141.json",
+      "metrics/critic/K-141.txt",
+      "metrics/reviews.jsonl",
+      "test/strength/close-up.test.js",
+      "tools/lifter3d/close-look.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 85897,
-    "total": 86654
+    "screens": 93565,
+    "total": 95271
   },
   "skipped": [],
   "screens": [
@@ -92,15 +92,10 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 9180,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 43,
-        "y0": 172,
-        "x1": 996,
-        "y1": 2103
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",

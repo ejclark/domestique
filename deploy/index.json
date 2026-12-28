@@ -1,5 +1,11 @@
 [
   {
+    "sha": "79bb82d",
+    "at": "2026-12-28T22:06:03.993Z",
+    "run": "52395117415",
+    "note": "Show the curl from close by on its how-to page (#190). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "318326e",
     "at": "2026-12-28T21:48:11.980Z",
     "run": "52392451377",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T09:52:29.892Z",
     "run": "52090742738",
     "note": "Hold a draft that owes a reading instead of failing it; Call a check test only when a reading is known to be done; Trial: a draft that owes a reading, with one browser part broken once; +8 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "3e2ec20",
-    "at": "2026-12-27T02:53:32.021Z",
-    "run": "52046841699",
-    "note": "Leave sensor readings out of notes; Record that the ride page reads the same. Nothing to rate: no screen or spoken line differs."
   }
 ]
