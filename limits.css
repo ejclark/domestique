@@ -43,8 +43,8 @@
   .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box[data-kind="coach"] { grid-area: 6 / 1 / -1 / 3; }
   .st-lift #live[data-screen="rest"][data-felt="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > .st-stage { visibility: visible; grid-row: 2 / 6; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] { padding-right: 24px; }
-  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, calc(3.4 * var(--vw)), 58px); }
-  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(18px, calc(2.4 * var(--vw)), 40px); }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, min(3.4 * var(--vw), 6 * var(--dvh)), 58px); } /* by the height too: on a very wide window the question grew a third and pushed its answers off the foot */
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(18px, min(2.4 * var(--vw), 4.3 * var(--dvh)), 40px); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 72px; font-size: 28px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { min-height: 48px; font-size: 20px; }
 }
