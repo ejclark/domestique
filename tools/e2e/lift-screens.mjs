@@ -198,7 +198,7 @@ export const liftHandsScenario = {
         must(await place() === before, `${screen}: the picture moved when the buttons came back`);
         if (screen === 'set' && !covered) { // laptop, TV and phone, once each
           covered = [];
-          for (const s of [...SIZES, desk(1920, 1080), desk(3840, 2160)]) { await p.send('Emulation.setDeviceMetricsOverride', s); await p.send('Emulation.setTouchEmulationEnabled', { enabled: s.mobile }); await run(100); const over = await p.evaluate(OVER_DONE); if (over) covered.push(`${s.width}x${s.height}: ${over}`); }
+          for (const s of [...SIZES, desk(1920, 1080), desk(3840, 2160)]) { await p.send('Emulation.setDeviceMetricsOverride', s); await p.send('Emulation.setTouchEmulationEnabled', { enabled: s.mobile }); await p.evaluate(`dispatchEvent(new PointerEvent('pointermove'))`); /* the buttons go after seven seconds, and a slow machine needs longer for nine sizes */ await run(100); const over = await p.evaluate(OVER_DONE); if (over) covered.push(`${s.width}x${s.height}: ${over}`); }
           must(!covered.length, `"Set done" is covered while the replay is up: ${covered.join('; ')}`);
           await p.send('Emulation.setDeviceMetricsOverride', SIZES[2]); const low = (px) => p.evaluate(`document.getElementById('peek').style.marginBottom = '${px}'`);
           await low('4px'); must(await p.evaluate(OVER_DONE), 'the replay down where it touched the button on Dec 27, and this check says nothing'); await low('');
