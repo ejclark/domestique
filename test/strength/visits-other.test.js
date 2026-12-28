@@ -42,7 +42,7 @@ test('Q: "I put the rest of my easy day off. What does this page start?" The eas
   assert.equal(text('start'), 'Carry on Easy day', 'Plan and settings is about the same workout');
   assert.match(text('today-title'), /Easy day/);
   assert.equal(text('week-sub'), '0 of 3 done · Easy day today, then Day A');
-  assert.match(text('plan-how'), /^Next, Day A: /, 'the pictures there are the next workout, and say so');
+  assert.match(text('plan-how'), /^Next, Day A, about \d+ min: 8 lifts.* Get out: .+\./, 'the pictures there are the next workout: its name, its time and what it needs');
   assert.deepEqual([text('start-day'), $('start-day').hidden], ['Start Day A instead', false]);
   $('left-row').click(); await settle();
   assert.doesNotMatch(text('today-title'), /Easy day/, 'without Later it is the plan’s own again');

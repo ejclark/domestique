@@ -259,7 +259,7 @@ function drawToday(open) {
   $('today-next').textContent = rest?.next ?? '';
   $('today-meta').textContent = on ? `${on.items.length} lift${on.items.length === 1 ? '' : 's'}, ${about}` : vm.today.meta;
   $('today-gear').textContent = on ? '' : vm.today.gear;
-  $('plan-how').replaceChildren(el('b', { textContent: on ? `Next, ${vm.workout.name}: ${vm.today.how}` : vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
+  $('plan-how').replaceChildren(el('b', { textContent: on ? `Next, ${vm.workout.name}, about ${vm.today.minutes} min: ${vm.today.how}` : vm.today.how }), ` ${[on && vm.today.gear, vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('week-sub').textContent = on ? `${vm.weekSub.split(' · ')[0]} · ${on.name} today, then ${vm.workout.name}` : vm.weekSub;
   drawDay(on ?? vm.workout);
 }
