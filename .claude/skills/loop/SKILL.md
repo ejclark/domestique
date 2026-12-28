@@ -15,7 +15,7 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
    unanswered owner reactions are not skippable; each candidate gets a second
    look in this lap's round (confirm, lower or drop). Grow lane: at least one item every lap,
    even while fixes are open (severity blocks shipping, not exploring). One
-   slice per stream by files (`stream-pickup`); an open design question goes
+   slice per stream by files (agent `builder`); an open design question goes
    to `fan-out-reconcile` at the card's width.
 3. Add at least one opening from a no-friction source (`docs/loop.md`: bright
    spots, rider wishes, unused data, the owner's habits, the field) as an
@@ -41,7 +41,7 @@ ledgers current, and the bar where the evidence puts it. Map: `docs/loop.md`.
    spell (under 0.3 sparks per commit over 7 days).
 7. `node tools/loop/loops.mjs --record` (a snapshot per loop), and
    `npm run loop -- --promote` if the card says earned. Past the top rung,
-   hand `retro` the job of writing a harder rung.
+   write a harder rung in the retro (`docs/agent-kit.md`).
 
 ## Owner reaction (rating tap or a remark on the app)
 `node tools/loop/signal.mjs --kind rating|reaction --change <sha or feature> --verdict better|worse|neutral|mixed --basis tried|shots|none --note "<his words, short>"`.

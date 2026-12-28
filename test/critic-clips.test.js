@@ -77,6 +77,7 @@ test('every question has a layer, and the prompt carries the real numbers but no
   assert.match(t, /the bar moves 13 cm/);
   for (const part of BODY) assert.ok(t.includes(part));
   assert.doesNotMatch(clipPrompt({ dir: '/x', ask: 'q', pictures: [], out: 'o', plan: true, numbers: false }), /First the body/);
+  assert.ok(t.indexOf('what could it be mistaken for') < t.indexOf('First the body'), 'what a stranger takes it for comes first');
 });
 
 test('frames as unlike as can be are picked in time order, and an empty corner is left out', () => {

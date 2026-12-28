@@ -4,7 +4,7 @@ Reference: TrainerRoad's Progression Levels, Workout Levels and difficulty
 labels (part of Adaptive Training). Chosen as the absorb skill's first
 wargame because it is well documented and our research backlog already ranks
 "zone levels" 6th (`docs/research-backlog.md`). Phase: **explore**. Dec 19,
-2026. Status: design only, not slotted; `idea-intake` scores it.
+2026. Status: design only, not slotted; to be scored in `docs/ideas.md`.
 
 ## 1. Outcome: what it does for its rider
 Jobs:

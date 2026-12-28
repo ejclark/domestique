@@ -58,8 +58,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge views by picture: fresh reader, plain ask; text draws what a page does [88, 107, 144, 151, 211, 214, 224, 225]
-- A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
+- Judge pictures: fresh reader, plain ask, likeness first; text draws what a page does [88, 107, 144, 151, 211, 214, 224, 225, 227]
+- A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
@@ -955,3 +955,7 @@ Rule: a number two sets share is measured in one named set, and after new pictur
 A new weight that fell a rep or two short was to get a second go. Another rule lowers the weight by itself after a short set, so the next workout only saw the lighter one and took the raise back: over half of the raises lost. Each rule had a passing test; no test had both.
 Rule: when a rule reads what a set or a day ended on, test it with every other rule that can change that ending.
 And a limit in a check needs its source: "about 35 minutes" was our own comment, and it called fine workouts a fault for three days.
+
+## 227. The right answer to the only question asked (Dec 26, a before and after of the lifter)
+A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
+Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.

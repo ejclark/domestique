@@ -161,7 +161,7 @@ first; recency (share of activity in 2025-26) and engagement move a theme up
 at most two places. Votes are Zwift's official board only; likes are
 Discourse likes summed over a thread. **AI**: yes = only practical with
 current AI, partly = helps, no = irrelevant. **We do it**: yes / partly /
-no, with the file. **Score** per idea-intake = expected movement (points on
+no, with the file. **Score** (`docs/ideas.md`) = expected movement (points on
 named tasks) x confidence / cost (S=1, M=3, L=8).
 
 | # | Theme (merged) | Sources | Votes / likes | Recency | AI | We do it | Goes to |
