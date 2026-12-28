@@ -931,4 +931,5 @@ same weight, in week three. Rule: a page that judges is run forward to its last 
 
 ## 221. The list of sentences lost each time somebody new talked (Dec 27, four readers)
 Three times the words for pain were widened with what the last reader had said, and the next reader's 50 or 110 lines lost a quarter to a half again. The rule now is that one word is enough, and only what is known to be harmless is let go.
-Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither.
+The answers had the same hole: asked whether something hurt, 41 of the same 110 lines counted as silence and the count went on.
+Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither. The same goes for the answer to that question.

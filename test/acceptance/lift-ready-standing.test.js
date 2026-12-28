@@ -46,3 +46,11 @@ test('Q: I have pressed for weeks. Do I still hear how to get out from under it?
   await through(g);
   assert.doesNotMatch(g.all(), /Stuck\?/);
 });
+
+test('Q: My day has hip thrusts before the incline press. Do I still hear the way out before the press?', async () => {
+  const g = gym({ workout: { name: 'S', items: [lift('db-hip-thrust', 40), lift('incline-press', 35)] }, key: null, warmup: true, fresh: () => true });
+  await through(g);
+  const stuck = told(g).filter((x) => /Stuck\?/.test(x));
+  assert.equal(stuck.length, 1, told(g).join(' | '));
+  assert.match(stuck[0], /Incline|First real set/i);
+});

@@ -146,6 +146,7 @@ export class Buddy {
     this.queue = []; // lines waiting for a gap
     this.saying = null; // the line being spoken
     this.saidUp = false; // to say ready standing
+    this.saidStuck = false; // the way out from under a press
     this.history = [];
     this.aside = []; // said mid-set, still unanswered
     this.raised = session.raised;
@@ -236,10 +237,12 @@ export class Buddy {
   upFirst(text) {
     const s = this.session;
     const about = s.phase === 'rest' ? s.next : s.phase === 'ready' ? s.step : null;
-    const heavy = about?.kind === 'work';
-    if (this.saidUp === 'heavy' || (this.saidUp && !heavy) || !text.endsWith(W.READY) || !GOES_UNDER.has(about?.ex)) return text;
+    if (!text.endsWith(W.READY) || !GOES_UNDER.has(about?.ex)) return text;
+    const heavy = about.kind === 'work', stuck = heavy && !this.saidStuck && putsDown(about.ex) && this.fresh(about.ex);
+    if (this.saidUp === 'heavy' && !stuck || this.saidUp && !heavy) return text;
     this.saidUp = heavy ? 'heavy' : 'light';
-    return `${text.slice(0, -W.READY.length)}${heavy && putsDown(about.ex) && this.fresh(about.ex) ? `${STUCK_SAY} ` : ''}${UP_LINE} ${W.READY}`;
+    if (stuck) this.saidStuck = true;
+    return `${text.slice(0, -W.READY.length)}${stuck ? `${STUCK_SAY} ` : ''}${UP_LINE} ${W.READY}`;
   }
 
   /** Which number the bench goes on for the set that comes, when that is not how it stands. */

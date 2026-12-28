@@ -265,3 +265,35 @@ test('Q: I had pressed Pause, then felt faint. Is my pause still mine?', async (
     assert.notEqual(h.session.phase, 'set', '"done" is heard again after the button');
   }
 });
+
+/** Asked whether something hurt; then this answer, and most of a minute. @returns {Promise<'goes on'|'ends'|'stands'>} */
+async function after(room, answer) {
+  const g = await inSet(room);
+  await g.say('my tummy hurts');
+  await g.wait(5);
+  await g.say(answer);
+  for (let i = 0; i < 40; i++) { if (g.session.phase === 'set' && g.session.stillFrom === null) return 'goes on'; await g.wait(1); }
+  return g.session.phase === 'set' ? 'stands' : 'ends';
+}
+for (const [room, name] of [[false, 'phone'], [true, 'laptop']]) {
+  test(`Q: "Did something hurt?" I say what is wrong in my own words. Does the count start again over me? On the ${name}: it never does`, async () => {
+    const on = [];
+    for (const l of [...LINES.hurt, "no it's not fine", 'no only when i press', 'no just wait', "no i'm under it", 'back', 'okay', 'shoulder just went', 'knee buckled', 'not sure', 'coach my knee buckled']) if (await after(room, l) === 'goes on') on.push(l);
+    assert.deepEqual(on, []);
+    for (const l of ["no i'm done", "no i'm stopping", "i can't continue"]) assert.equal(await after(room, l), 'ends', l);
+  });
+  test(`Q: Nothing hurt. Do I get my set back at once? On the ${name}: at a plain word, and after "wait" at "I'm fine"`, async () => {
+    for (const l of ['no', "i'm fine", "it's fine", "i'm totally fine", 'no just tired', 'nothing', 'no nothing', 'carry on', 'coach no', 'no it was the tv']) assert.equal(await after(room, l), 'goes on', l);
+    const g = await inSet(room);
+    await g.say('my tummy hurts'); await g.wait(5); await g.say('wait'); await g.wait(30);
+    assert.ok(g.session.stillFrom !== null);
+    await g.say("i'm fine"); await g.wait(1);
+    assert.equal(g.session.stillFrom, null);
+  });
+}
+test('Q: "My chest feels weird", flat on the bench with both dumbbells up. "Put it down and sit" is no way out: what do I hear?', async () => {
+  const g = gym({ key: null, workout: { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 40 }] } });
+  await g.wait(24); await g.say('ready'); await g.wait(24);
+  await g.say('chest feels weird'); await g.wait(1);
+  assert.match(g.last(), /weights to your chest, knees up, sit up\. Chest pain, or can't breathe\? Call 911 now/);
+});

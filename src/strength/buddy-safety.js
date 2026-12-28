@@ -9,7 +9,7 @@ import { normal } from '../talk.js';
 import { BAIL } from './card.js';
 import { moveFor } from './technique.js';
 import { ASKED, torn } from './torn.js';
-import { DOWN_SAY } from './put-down.js';
+import { DOWN_SAY, putsDown } from './put-down.js';
 
 const JOINT = '(knees?|shoulders?|(lower |upper )?back|elbows?|wrists?|hips?|neck|spine|ankles?|hamstrings?|hammys?|hammies|kneecaps?|tailbone|groin|pec|ribs?|hands?|fingers?|foot|achilles|rotator cuff)';
 /** Muscles too: they burn and tire as they should, but they don't snap. */
@@ -205,6 +205,8 @@ function inSoManyWords(text, { lifting, alone }) {
 export const UNWELL_LINE = "Put the weight down and sit. If it's chest pain, or you can't breathe or feel faint, call 911 now. The workout's paused.";
 /** The same where it may have been somebody else. */
 export const UNWELL_ASK = "If that was you, put the weight down and sit. Chest pain, or can't breathe? Call 911 now. Was that you?";
+/** The same for somebody on their back with a dumbbell in each hand: "put it down and sit" is no way out from under them. @param {string} line @param {string|false} [ex] the lift under way */
+export const overYou = (line, ex) => (ex && putsDown(ex) ? line.replace(/put (?:the weight down and sit|it down)/i, (x) => (x[0] === 'P' ? 'Weights' : 'weights') + ' to your chest, knees up, sit up') : line);
 /** A numb face, or a numb arm beside a heavy chest (torn.js). */
 export const NOW_LINE = "Put the weight down and sit. If your face or one side went numb, or your chest feels wrong, call 911 now. The workout's paused.";
 /** A pop, tingling, weak all at once, a bruise: no question and no waiting for tomorrow. It names no injury. Numb or weak can be more than an arm: that is said too. @param {'pop'|'numb'} sign */
