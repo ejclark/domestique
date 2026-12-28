@@ -25,6 +25,7 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .ap-tile::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent) 12%, transparent 48%); }
 .ap-tile b { font-size: 18px; overflow-wrap: anywhere; }
 .ap-pic { position: absolute; inset: 0; z-index: -2; }
+.ap .ap-tile[data-app] .ap-pic { background: none; } /* family.css still lays Dinner's cloth here; that sheet is the lifting page's too, so it is left alone until it next changes */
 .ap-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ap-tile[data-app="today"] .ap-pic > * { object-position: 62% 50%; }
 @media (max-width: 390px) { .ap-tile { padding: 9px 10px; } .ap-tile b { font-size: 17px; } }

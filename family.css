@@ -15,7 +15,7 @@
 .fam-mark polygon:nth-child(4) { opacity: 0.45; }
 
 /* The cloth. A thing on it that sets --weave gets a cloth of its own colour. */
-.cloth, .cloth.both::before {
+.cloth, .cloth.both::before, .ap-tile[data-app="dinner"] .ap-pic {
   --check: color-mix(in srgb, var(--weave) var(--weave-soft), transparent);
   --thread: color-mix(in srgb, var(--weave) var(--weave-line), transparent);
   --weft: transparent 0 var(--w, 14px), var(--thread) var(--w, 14px) calc(var(--w, 14px) + 1.5px), var(--check) calc(var(--w, 14px) + 1.5px) calc(2 * var(--w, 14px) - 1.5px), var(--thread) calc(2 * var(--w, 14px) - 1.5px) calc(2 * var(--w, 14px));
