@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/in-app-look.mjs",
+  "{out}",
+  "row,db-bench",
+  "1512x860"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 23
+}
