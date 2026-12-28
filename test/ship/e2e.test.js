@@ -122,7 +122,7 @@ test('a long one is timed, so it is shared out as what it is; one that watches t
   const { seconds } = JSON.parse(readFileSync(new URL('../../tools/e2e/times.json', import.meta.url), 'utf8'));
   assert.deepEqual(SCENARIOS.filter((x) => x.long && !seconds[x.name]).map((x) => x.name), [], 'its seconds go in tools/e2e/times.json');
   assert.deepEqual(turns([{ alone: true, long: true }, {}, { long: true }, {}]), { queue: [2, 1, 3], alone: [0] });
-  assert.deepEqual(SCENARIOS.filter((x) => x.alone).map((x) => x.name), ['every moving figure: never back, never a jump, on a slow computer', 'the 3D lifter stands soon on a slow phone, whatever day is picked']);
+  assert.deepEqual(SCENARIOS.filter((x) => x.alone).map((x) => x.name), ['every moving figure: never back, never a jump, on a slow computer', 'the 3D lifter stands soon on a slow phone, whatever day is picked', 'any file of the lifting page lost once: it comes up, and Start starts']);
 });
 
 test('the live site is asked what it can answer, and never what a stand-in on this machine would', () => {

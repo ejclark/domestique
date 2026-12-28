@@ -8,7 +8,7 @@
 import { launch, Cdp, findChrome } from './run.mjs';
 import { pickDevices } from './devices.mjs';
 
-const AT_ONCE = 4; // eight, each asking for 280 files twice, took a gate's machine past the 15 seconds a page is given, with nothing wrong
+const AT_ONCE = 4;
 const READY = `document.documentElement?.dataset.ready === 'strength'`;
 const START = `(() => { const s = document.getElementById('start'), l = document.getElementById('boot-failed'); return { word: s?.textContent, off: s?.disabled, line: Boolean(l && !l.hidden && l.getClientRects().length), pick: !document.getElementById('pick').hidden }; })()`;
 /** A tap on Start leads somewhere: the start screen goes, for the workout or for the one question before the first. */
@@ -41,6 +41,7 @@ async function losing(cdp, device, url, times) {
 export const lostFileScenario = {
   name: 'any file of the lifting page lost once: it comes up, and Start starts',
   here: true, // it breaks files on purpose, for a page served here
+  alone: true, // a page gets 15 s to come up, and here each asks for 350 files twice: beside the heaviest checks 3 of 12 took longer, twice, with nothing wrong (Dec 28; by itself none of all 351 did)
   async run(first, base, _device, part = null) {
     const page = `${base}strength.html`, [device] = pickDevices();
     await first.send('Network.setBypassServiceWorker', { bypass: true });
