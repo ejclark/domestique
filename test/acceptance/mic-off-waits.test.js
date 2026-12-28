@@ -119,6 +119,22 @@ test('Q: I called for help, and then the microphone breaks or goes on and off. D
   }
 });
 
+test('Q: I called for help in a lift with no weight to change. Does the next set of it wait for me too, microphone or not?', async () => {
+  const workout = { name: 'W', items: [{ ex: 'bodyweight-squat', sets: 3, low: 8, high: 15, reps: 13 }] };
+  for (const room of [false, true]) for (const state of ['', 'off', 'no-mic']) {
+    const g = await called('help', { workout, room });
+    if (state) g.b.mic(state);
+    await g.wait(240);
+    assert.equal(`${g.session.phase}${g.session.i}`, 'rest0', `${room ? 'room' : 'phone'} ${state}`);
+    assert.ok(waits(g));
+  }
+  const g = await called('help', { workout });
+  await g.say('ten'); await g.wait(6); await g.say("i'm fine"); await g.wait(4);
+  assert.equal(g.session.phase, 'rest', '"I\'m fine" is no "ready"');
+  await g.say('ready'); await g.wait(5); await g.say('ready'); await g.wait(5); // the rest still runs, so it is said again to go now
+  assert.equal(g.session.phase, 'set');
+});
+
 test('Q: I turn it off in a rest that waits, and it does not come back on. Does the set start?', async () => {
   for (const back of ['no-mic', 'blocked']) {
     const g = await newLift();

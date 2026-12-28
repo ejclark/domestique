@@ -46,7 +46,8 @@
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, min(3.4 * var(--vw), 6 * var(--dvh)), 58px); } /* by the height too: on a very wide window the question grew a third and pushed its answers off the foot */
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(18px, min(2.4 * var(--vw), 4.3 * var(--dvh)), 40px); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 72px; font-size: 28px; }
-  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { min-height: 48px; font-size: 20px; }
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); } /* one row: "Other" lay over the buttons at the foot */
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; min-height: 72px; font-size: 18px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: 22px; }
@@ -56,4 +57,9 @@
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; font-size: 16px; min-height: 48px; }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="2"] { grid-template-columns: 1fr 1fr; }
+}
+/* On its side a phone has the question where the buttons are: a rest that waits keeps the way on, in the free corner */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-lift #live[data-screen="rest"][data-wait="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl { grid-area: 6 / 3 / -1 / -1; align-self: end; grid-template-columns: minmax(0, 1fr); }
+  .st-lift #live[data-screen="rest"][data-wait="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl > :is(#options, #more) { display: none; }
 }

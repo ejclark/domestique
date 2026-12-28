@@ -563,6 +563,7 @@ export class Buddy {
   setUp() {
     const left = this.session.view(this.now()).toGoSec;
     if (this.session.phase !== 'rest' || !this.rest?.gate || left <= HOLD_SEC) return false;
+    this.helped = false;
     Object.assign(this.rest, { gate: false, land: 0 }); // up and about: whatever still waited for them to land can come now
     this.session.times.ready = this.now(); // kept with the set to come, as when "ready" starts it
     this.reply(`${Math.round(left / 5) * 5} seconds left. Say ready again to go now.`, { passing: true });
@@ -1228,6 +1229,7 @@ export class Buddy {
       r.dial = dial;
       r.gate = Boolean(dial) || (this.waits && !this.seen.has(next.ex));
     }
+    if (this.helped) r.gate = true; // they called for help: the next set waits for them, also one of the same lift at the same weight
     const theirs = this.room && (this.busy(t) || this.wonder) ? Boolean(this.turn) : this.talking(t); // with others talking, words coming in hold nothing until they are known to be the lifter's
     const busy = theirs || this.asking || this.owes(t) || (speaking && this.saying?.kind !== 'cue' && !this.saying?.whose) || this.queue.some((q) => q.kind !== 'cue' && !q.whose); // "Was that for me?" is no talk with them: likely it was somebody else
     const waiting = r.gate; // for as long as it takes: a set that starts to an empty room is a wrong set
