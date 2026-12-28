@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "split-squat",
+  "--places",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 27
+}

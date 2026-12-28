@@ -1,0 +1,6 @@
+split-squat phone {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":3,"playing":1}
+split-squat laptop {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":3,"playing":0}
+WRONG:
+split-squat phone: {"cut":[],"pics":5,"broken":[],"drawn":0,"bare":3,"playing":1}
+(node:2661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
