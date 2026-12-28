@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "nothing on the lifting page moves",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 46
+}
