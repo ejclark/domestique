@@ -46,7 +46,7 @@ const go = (name, when, day) => ({ name, long: true, async run(p) {
     if (when === 'start') swap();
     let used = 0, held = 0, reloaded = 0, slips = 0, drawn = new Set(), t0 = Date.now(), was = '';
     for (;;) {
-      must(Date.now() - t0 < 420000, `not over after seven minutes: ${JSON.stringify(await p.evaluate(at))}`);
+      must(Date.now() - t0 < 255000, `not over after four minutes: ${JSON.stringify(await p.evaluate(at))}`);
       if (await p.evaluate(`!document.getElementById('usual').hidden`)) { await p.evaluate(`document.getElementById('usual-light').click()`); await pause(400); continue; }
       const s = await p.evaluate(at);
       if (s.sum) break;
