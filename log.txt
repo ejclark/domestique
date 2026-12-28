@@ -1,0 +1,15 @@
+split-squat phone {"over":[],"on":[],"loop":[179,179,162],"playing":0,"state":"still"}
+row laptop {"over":[],"on":[],"loop":[196,196,144],"playing":0,"state":"still"}
+row phone {"over":[],"on":[],"loop":[179,179,103],"playing":0,"state":"still"}
+split-squat tv {"over":[],"on":[],"loop":[261,261,182],"playing":0,"state":"still"}
+split-squat laptop {"over":[],"on":[],"loop":[209,209,144],"playing":0,"state":"still"}
+row tv {"over":[],"on":[],"loop":[246,246,182],"playing":0,"state":"still"}
+all as it should be
+(node:2424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
