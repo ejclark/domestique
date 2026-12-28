@@ -1,0 +1,5 @@
+pass  put down on Saturday and left open, four days picked on Sunday, then Monday  104920 ms  {"sunday":"6 left","next":"Bench and rows, tomorrow, about 27 min, 12 sets","four":{"left":false,"row":true,"open":false,"easy":false,"start":"Carry on Day A","title":"6 left","moved":"","today":"Today, Sunday · Day A · about 19 min left","next":"Next: Bench and rows tomorrow, about 27 min."},"sets":12,"minutes":21,"row":20}
+pass  put down on Saturday, finished on Sunday, four days picked after it, then Monday  121502 ms  {"shown":40,"goes":[6,16],"sets":12,"minutes":21,"row":20}
+pass  put down on Saturday, four days picked on Monday morning  102618 ms  {"three":"Today, Monday · Day A · about 50 min","sets":12,"minutes":21,"row":20}
+(node:2639) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

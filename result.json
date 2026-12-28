@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/new-week.mjs",
+  "--only",
+  "put down",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 126
+}
