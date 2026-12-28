@@ -1,0 +1,393 @@
+{
+ "rows": [
+  {
+   "state": "paused",
+   "size": "laptop",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "laptop/paused.png",
+   "words": [
+    "Paused",
+    "Nothing moved, so the clock stopped.",
+    "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb",
+    "[Carry on This set again]",
+    "[I did this set All 10 reps each side]",
+    "[End workout Your 7 sets are kept]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb 10 r",
+      "share": 9.8,
+      "letters": 28,
+      "box": [
+       739,
+       328,
+       1459,
+       505
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on This set again",
+      "share": 6.6,
+      "letters": 46,
+      "box": [
+       739,
+       578,
+       1459,
+       697
+      ],
+      "cut": false
+     },
+     {
+      "what": "Paused",
+      "share": 6,
+      "letters": 85,
+      "box": [
+       739,
+       94,
+       1459,
+       202
+      ],
+      "cut": false
+     },
+     {
+      "what": "​",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb dumbbell 10 reps each side",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row",
+      "share": 3,
+      "letters": 49,
+      "box": [
+       739,
+       364,
+       1459,
+       418
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I did this set All 10 reps each side",
+      "share": 2.8,
+      "letters": 33,
+      "box": [
+       739,
+       715,
+       1090,
+       818
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout Your 7 sets are kept",
+      "share": 2.8,
+      "letters": 33,
+      "box": [
+       1108,
+       715,
+       1459,
+       818
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.6,
+      "letters": 39,
+      "box": [
+       371,
+       750,
+       739,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Nothing moved, so the clock stopped.",
+      "share": 2.4,
+      "letters": 32,
+      "box": [
+       739,
+       212,
+       1459,
+       255
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.9,
+      "letters": 0,
+      "box": [
+       1083,
+       420,
+       1332,
+       521
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 · that's 10",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35 7 of 13 sets · 18:48",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 49
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Paused."
+   ]
+  },
+  {
+   "state": "paused",
+   "size": "phone",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "phone/paused.png",
+   "words": [
+    "Paused",
+    "Nothing moved, so the clock stopped.",
+    "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb",
+    "[Carry on This set again]",
+    "[I did this set All 10 reps each side]",
+    "[End workout Your 7 sets are kept]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.1,
+      "letters": 0,
+      "box": [
+       16,
+       247,
+       396,
+       627
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb 10 r",
+      "share": 11.9,
+      "letters": 16,
+      "box": [
+       16,
+       160,
+       396,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on This set again",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       639,
+       396,
+       719
+      ],
+      "cut": false
+     },
+     {
+      "what": "Paused",
+      "share": 6.7,
+      "letters": 46,
+      "box": [
+       16,
+       20,
+       396,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 5.5,
+      "letters": 28,
+      "box": [
+       116,
+       737,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I did this set All 10 reps each side",
+      "share": 3.8,
+      "letters": 19,
+      "box": [
+       16,
+       729,
+       201,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout Your 7 sets are kept",
+      "share": 3.8,
+      "letters": 19,
+      "box": [
+       211,
+       729,
+       396,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 / 10 reps left arm × 15 lb dumbbell",
+      "share": 3.7,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       168,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row",
+      "share": 3.5,
+      "letters": 28,
+      "box": [
+       16,
+       180,
+       396,
+       211
+      ],
+      "cut": false
+     },
+     {
+      "what": "Nothing moved, so the clock stopped.",
+      "share": 2.8,
+      "letters": 18,
+      "box": [
+       16,
+       89,
+       396,
+       114
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       118,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       17,
+       147,
+       119,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       213,
+       217,
+       355,
+       274
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 · that's 10",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 20
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Paused."
+   ]
+  }
+ ],
+ "trouble": [
+  "asked at laptop: did you get all never came up",
+  "uncounted at laptop: pressing the last set did not ask again",
+  "uncounted at phone: pressing the last set did not ask again"
+ ]
+}
