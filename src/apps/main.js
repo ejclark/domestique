@@ -6,6 +6,7 @@ import { gaugeSvg, MOMENTS } from './gauge.js';
 import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { wearsSaved } from '../strength/wears.js';
+import { framed } from '../strength/stills.js';
 
 const BEAT = 2800;
 
@@ -27,7 +28,7 @@ else if (globalThis.document?.getElementById?.('apps')) {
   const open = () => { document.getElementById('open').innerHTML = drawOpen(leftOpen(phone)); };
   open();
   addEventListener('pageshow', open); // back from the ride page, which may have finished it
-  wearsSaved(phone); document.getElementById('apps').innerHTML = drawApps(APPS);
+  wearsSaved(phone); framed(document); document.getElementById('apps').innerHTML = drawApps(APPS);
   const svg = document.querySelector('.ap-gauge');
   let i = 0;
   if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => document.hidden || swing(svg, i = (i + 1) % MOMENTS.length), BEAT);

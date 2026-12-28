@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../strength/page-dom.js';
-import { RepCount, getInSec, repSec, LEAD } from '../../src/strength/count.js';
+import { RepCount, getInSec, repSec } from '../../src/strength/count.js';
 import { aboutToCount, captionFor, countCell, countInWords, moreThanLast, stripWord, countWords, gettingIn, isWaiting, lineShare, setMarks } from '../../src/strength/live-ui.js';
 import { filmOf } from '../../src/strength/film.js';
 import { moveFor } from '../../src/strength/technique.js';
@@ -42,7 +42,7 @@ test('Q: "Did I beat last time?" Its mark stands until it is passed, then the sa
   assert.equal(moreThanLast(at(STEP, IN + 9 * REP), null), '');
 });
 
-test('Q: "Why is it already lifting?" It isn’t: while they get in the figure gets in too, and stands at the start for the last seconds, on every lift', () => {
+test('Q: "Why is it already lifting?" It isn’t: while they get in he stands still at the start of the rep, on every lift', () => {
   for (const ex of Object.keys(EXERCISES).filter(moveFor)) {
     const film = filmOf(ex, { lead: true });
     const sec = getInSec(ex);
@@ -52,8 +52,7 @@ test('Q: "Why is it already lifting?" It isn’t: while they get in the figure g
       assert.ok(isWaiting(v));
       const f = gettingIn(film, v, sec - s);
       assert.ok(f.t >= last && f.t <= 0, `${ex}: its time never runs back`);
-      if (!f.svg) assert.equal(f.at, 0, `${ex}: the start of the rep`);
-      if (sec - s <= LEAD + 1) assert.equal(f.svg, undefined, `${ex}: standing still by the 3, 2, 1`);
+      assert.equal(f.at, 0, `${ex}: the start of the rep`);
       last = f.t;
     }
   }

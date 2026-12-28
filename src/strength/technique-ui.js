@@ -14,12 +14,12 @@
  * The words are card.js's; lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor, withFixed } from './technique.js';
-import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, cardSvg, caption, esc, repBox, repPhase, safety, title, tempoLine } from './card.js';
+import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, caption, esc, repPhase, safety, title, tempoLine } from './card.js';
 import { FigureClock } from './figure-clock.js';
 import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
-import { flat } from './stills.js';
-import { howPic, howFilm, filmPic, standIn } from './how-pics.js';
+import { frame as emptyFrame, framed } from './stills.js';
+import { howPic, howFilm, filmPic, standIn, wrongIn } from './how-pics.js';
 import { hasLoop, file as loopFile } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
@@ -36,7 +36,6 @@ export const standsStill = () => still() || !globalThis.requestAnimationFrame;
 const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
-const DRY_MS = 700;
 
 /** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens the sheet, which has the whole note. @param {{day: object[], aim: object|null}} o */
 export function liftCard(l, kit, { day, aim = null } = {}) {
@@ -152,11 +151,11 @@ export function wireTechnique() {
   onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
-  // a picture that doesn't come (no signal on a first visit) gives its place to the drawing
-  document.addEventListener?.('error', (e) => { const n = e.target; if (n?.className === 'st-still') n.outerHTML = flat(moveFor(n.dataset.lift)); if (n?.className === 'st-how') told(n); if (n?.tagName === 'VIDEO' && playing) stopCard(); }, true);
+  framed(document); // a picture that doesn't come (no signal on a first visit): his name in its place, or the words alone
+  document.addEventListener?.('error', (e) => { const n = e.target; if (n?.className === 'st-how') told(n); if (n?.tagName === 'VIDEO' && playing) stopCard(); }, true);
 }
 
-/** While the 3D lifter is on his way: his light on the floor and a word, for no longer than this, ms; then the flat figure has this screen. */
+/** While the 3D lifter is on his way: his light on the floor and a word, for no longer than this, ms; then his pictures have this screen. */
 export const WAIT_MS = 12000;
 /** The sign ran out once: nobody waits for him a second time, he just comes on the next screen after he is there. */
 let waitedOut = false;
@@ -171,10 +170,11 @@ globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.aw
  * The set screen's demo: loops the lift's rep above Done (a still Bottom
  * with reduced motion, or where frames can't run). id null hides it.
  * where(now, by): what the figure does right now, asked at every frame, by ms after the last one: { at: 0..1 through the rep,
- * ring: parts to circle }, or { svg } already drawn (film.js), and t, how far along it is in seconds; without it the rep loops at its own pace.
+ * ring }, and t, how far along it is in seconds; without it the rep loops at its own pace. card: a
+ * step to show as his picture instead (part-film.js), if it has one; asks: the same for a device where nothing moves.
  * after(in3d): asked for once the picture is drawn, for what is drawn over it (rest-wire.js).
- * He never takes the flat figure's place while they look at it: what a screen began with it keeps, and the next lift or rest begins again.
- * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, the flat figure is drawn and nothing else changes.
+ * He never takes the pictures' place while they look at it: what a screen began with it keeps, and the next lift or rest begins again.
+ * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, his two pictures stand in (how-pics.js standIn) and nothing else changes. No drawing of a lift can get on a page: this and stills.js are the only doors.
  */
 export function showDemo(id, where = null, solid = {}) {
   const host = $('demo-fig');
@@ -187,12 +187,11 @@ export function showDemo(id, where = null, solid = {}) {
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
   host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
-  if (standsStill()) { host.innerHTML = standIn(move, 1) || cardSvg(move, farCard(move), { mode: 'demo', clean: true, box: repBox(move) }); return; }
+  if (standsStill()) { host.innerHTML = (where?.(Date.now(), 0)?.asks === 'mistake' && wrongIn(move)) || standIn(move, 1) || emptyFrame(move); return; }
   const mine = demo;
   let sec = 0;
   let last = 0;
   let was = '';
-  let moved = 0;
   let from = 0; // when this screen began, on the frames' clock
   let isFlat = false;
   let every = FPS_MS;
@@ -205,30 +204,24 @@ export function showDemo(id, where = null, solid = {}) {
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
       host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
-      const ex = id.split('|')[0], drawing = w.solid === null; // a drawing by itself, and not a figure that began flat
+      const ex = id.split('|')[0], wrong = w.card === 'mistake' ? wrongIn(move) : null;
       from ||= now;
-      const in3d = !isFlat && paint(host, drawing ? null : { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
+      const in3d = !isFlat && paint(host, wrong ? null : { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);
       w.after?.(in3d);
       every = in3d ? FPS_3D_MS : FPS_MS;
       if (in3d) { was = ''; mine.raf = raf(frame); return; }
+      if (wrong) { if (wrong !== was) host.innerHTML = was = wrong; mine.raf = raf(frame); return; }
       const late = now - from >= WAIT_MS;
-      if (!drawing && !isFlat && !waitedOut && coming(ex) && !late) {
+      if (!isFlat && !waitedOut && coming(ex) && !late) {
         if (was !== COMING) host.innerHTML = was = COMING;
         mine.raf = raf(frame);
         return;
       }
-      if (!drawing) {
-        waitedOut ||= late && !isFlat && coming(ex);
-        isFlat = true;
-      }
-      // he can't be drawn live here: a real picture of him, changing at the turn. Only what has no 3D of its own (drawing) is still drawn
-      const s = w.solid, k = s ? s.k ?? repPhase(move.tempo, s.sec, move.starts) : w.at ?? repPhase(move.tempo, w.sec ?? 0, move.starts), real = drawing ? '' : standIn(move, k);
-      if (real) { if (real !== was) host.innerHTML = was = real; mine.raf = raf(frame); return; }
-      const key = w.svg ?? `${w.at.toFixed(3)}|${w.ring}`;
-      if (key !== was) moved = now;
-      // a look's brush stroke dries for a moment after the weight stops, so it is drawn a little longer than the figure moves
-      if (w.svg) { if (key !== was) host.innerHTML = w.svg; } else if (now - moved < DRY_MS) host.innerHTML = cardSvg(move, w.at, { mode: 'demo', clean: true, ring: w.ring, sec: w.sec ?? null, phase: w.phase ?? null, box: repBox(move) });
-      was = key;
+      waitedOut ||= late && !isFlat && coming(ex);
+      isFlat = true;
+      // he can't be drawn live here: a real picture of him, changing at the turn
+      const { solid: at3 } = w, k = at3 ? at3.k ?? repPhase(move.tempo, at3.sec, move.starts) : w.at ?? repPhase(move.tempo, w.sec ?? 0, move.starts), real = standIn(move, k) || emptyFrame(move);
+      if (real !== was) host.innerHTML = was = real;
     }
     mine.raf = raf(frame);
   };

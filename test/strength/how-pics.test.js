@@ -47,5 +47,5 @@ test('wherever else a lift is shown he is the same man: the week, the usual weig
 test('a set or a rest where he can\'t be drawn live shows his picture, and it changes at the turn', () => {
   for (const id of MOVED) { const up = standIn(moveFor(id), 0.2), far = standIn(moveFor(id), 0.8); assert.match(up, /^<svg [^>]*>.*<image /, id); assert.doesNotMatch(up, /<path|<circle/); if (HOW[id]) { assert.notEqual(up, far, id); assert.match(far, new RegExp(`how/(bare/)?${id}-start\\.webp"[^>]*opacity="0"`)); } }
   const page = readFileSync(new URL('../../src/strength/technique-ui.js', import.meta.url), 'utf8'), demo = page.slice(page.indexOf('export function showDemo'));
-  assert.match(demo, /standsStill\(\)\) \{ host\.innerHTML = standIn\(/); assert.match(demo, /drawing \? '' : standIn\(move, k\)/);
+  assert.match(demo, /standsStill\(\)\) \{ host\.innerHTML = [^;]*standIn\(move, 1\)/); assert.match(demo, /real = standIn\(move, k\)/);
 });

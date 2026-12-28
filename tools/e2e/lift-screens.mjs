@@ -54,7 +54,7 @@ export const LOOK = `(() => {
   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
   /** The way to end it stays, and Back (strength-places.css, lift-mic.css). A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
   const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #finish, #leave, #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
-  return { avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
+  return { old: [...document.querySelectorAll('[data-drawn]')].filter(seen).length, avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
 const desk = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
@@ -75,6 +75,7 @@ export const faults = (v) => [
   ...((v.foot ?? '').split(' ').length > FOOT_WORDS ? [`a long line: ${v.foot}`] : []),
   ...(v.twice?.length ? [`on top of each other: ${v.twice.slice(0, 3).join('; ')}`] : []),
   ...(v.under.length ? [`covered: ${v.under.slice(0, 4).join(', ')}`] : []),
+  ...(v.old ? ['the old drawing of a lift is on the screen'] : []),
   ...(v.cut.length ? [`cut off: ${v.cut.join(', ')}`] : []),
   ...(Math.abs(v.left - v.right) > EVEN ? [`${v.left} px from the left edge, ${v.right} from the right`] : []),
 ];

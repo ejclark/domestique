@@ -151,11 +151,11 @@ export const lineShare = (v) => (!v || ['off', 'own'].includes(v.state) ? null :
  * The figure while the first rep is still to come: it does what they are doing. It gets into place in the last seconds
  * before the 3, 2, 1 (film.js, the way in from standing), then stands still at the start of the rep, so it never lifts
  * before they do. @param {object|null} film @param {ReturnType<import('./count.js').RepCount['view']>} v @param {number} toGo seconds to the first rep, not rounded
- * @returns {{svg?: string, at?: number, ring?: string[], t: number}} t: seconds, up to 0, so its time never runs back
+ * @returns {{at: number, ring?: string[], t: number}} t: seconds, up to 0, so its time never runs back
  */
 export function gettingIn(film, v, toGo) {
   const left = v.state === 'watch' && film ? Math.min(film.sec, toGo - LEAD - 1) : 0; // still a second early: the count may wait for the coach's last words
-  return left > 0 ? { svg: film.svg(film.sec - left), t: -left } : { at: 0, ring: [], t: 0 };
+  return { at: 0, ring: [], t: left > 0 ? -left : 0 };
 }
 
 /** What stands big under the floor, away from where the reps are counted: the seconds to the first rep, then the word; '' once they count. A number up there was read as reps. */

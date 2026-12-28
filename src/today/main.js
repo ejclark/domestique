@@ -15,6 +15,7 @@ import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
 import { StrengthStore } from '../strength/store.js';
 import { setWears } from '../strength/wears.js';
+import { framed } from '../strength/stills.js';
 import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
 import { parseWellness } from '../readiness.js';
 import { localDay as isoOf } from '../day.js';
@@ -182,7 +183,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
 }
 
 if (globalThis.document?.getElementById?.('today')) {
-  applyTheme();
+  applyTheme(); framed(document);
   const root = document.getElementById('today');
   if (readFrom(location.search).from === 'tour') {
     // the front door's example day: a made-up person's phone, never this one's (src/apps/example.js)
