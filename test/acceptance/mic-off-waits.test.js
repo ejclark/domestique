@@ -119,6 +119,13 @@ test('Q: I called for help, and then the microphone breaks or goes on and off. D
   }
 });
 
+test('Q: I said "help", and then "I failed that one". Is the first still in its mind?', async () => {
+  const g = await called('help');
+  await g.say('i failed that one'); await g.wait(3); g.b.mic('no-mic');
+  await g.wait(240);
+  assert.equal(g.session.phase, 'rest');
+});
+
 test('Q: I called for help in a lift with no weight to change. Does the next set of it wait for me too, microphone or not?', async () => {
   const workout = { name: 'W', items: [{ ex: 'bodyweight-squat', sets: 3, low: 8, high: 15, reps: 13 }] };
   for (const room of [false, true]) for (const state of ['', 'off', 'no-mic']) {
@@ -136,11 +143,11 @@ test('Q: I called for help in a lift with no weight to change. Does the next set
 });
 
 test('Q: I turn it off in a rest that waits, and it does not come back on. Does the set start?', async () => {
-  for (const back of ['no-mic', 'blocked']) {
-    const g = await newLift();
-    off(g); await g.wait(20); g.b.mic(back); await g.wait(1); g.b.mic(back);
+  for (const make of [newLift, newWeight]) for (const back of [['no-mic', 'no-mic'], ['blocked'], ['listening', 'blocked']]) {
+    const g = await make();
+    off(g); await g.wait(20); for (const s of back) { g.b.mic(s); await g.wait(1); }
     await g.wait(120);
-    assert.ok(waits(g), back);
+    assert.ok(waits(g), back.join(', '));
     assert.equal(heldWord(g.b.view()), 'Tap “ready”');
   }
   const g = gym({}); // off in the set before, so the rest began to wait with it off

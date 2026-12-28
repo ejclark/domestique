@@ -575,7 +575,7 @@ export class Buddy {
    * told to press. But after "help" or "I'm stuck" always: no set begins over somebody who called for help.
    */
   get waits() {
-    return this.canHear || this.ear === 'off' || Boolean(this.helped);
+    return this.canHear || this.ear === 'off' || Boolean(this.helped || this.rest?.tapped);
   }
 
   /** The microphone broke, or hears nothing: a rest that waited for a word goes on by its clock. Not after "help", and not one they turned the microphone off in. */
