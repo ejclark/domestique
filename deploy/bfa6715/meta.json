@@ -1,44 +1,31 @@
 {
-  "before": "3dbf6cae2490a8a78180afdb541e89b6d1eac474",
-  "after": "4e21a85371457185e7b7701dd8716a2c14e749da",
-  "paths": 19,
+  "before": "957784c25fccf14689a1454d4f35028451abd8db",
+  "after": "bfa6715dd744b0f98c2aee3d309d3a0f3c5fbe74",
+  "paths": 16,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
+      "docs/strength.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-54.json",
-      "metrics/critic/K-54.txt",
-      "metrics/critic/K-56.json",
-      "metrics/critic/K-56.txt",
-      "test/acceptance/auto-resume.test.js",
-      "test/acceptance/heard.test.js",
-      "test/acceptance/lost-words.test.js",
-      "tools/chaos/ride/drive.js",
-      "tools/chaos/ride/fixed.mjs",
-      "tools/e2e/home.mjs",
-      "tools/e2e/run.mjs"
+      "metrics/critic/K-140.json",
+      "metrics/critic/K-140.txt",
+      "metrics/findings.jsonl",
+      "metrics/reviews.jsonl",
+      "test/acceptance/mic-off-waits.test.js",
+      "tools/e2e/lift-mic.mjs",
+      "tools/e2e/lift-screens.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 1715,
-    "screens": 107810,
-    "total": 108505
+    "screens": 99895,
+    "total": 101454
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
@@ -53,15 +40,10 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 4574,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 78,
-        "y0": 141,
-        "x1": 1037,
-        "y1": 2242
-      }
+      "box": null
     },
     {
       "screen": "focus",
@@ -103,15 +85,10 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 7635,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 32,
-        "y0": 69,
-        "x1": 972,
-        "y1": 4468
-      }
+      "box": null
     },
     {
       "screen": "strength",
@@ -126,43 +103,28 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 5234,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 79,
-        "y0": 93,
-        "x1": 1024,
-        "y1": 2323
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 5724,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 79,
-        "y0": 93,
-        "x1": 1019,
-        "y1": 2323
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 4143,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 79,
-        "y0": 93,
-        "x1": 1019,
-        "y1": 2323
-      }
+      "box": null
     },
     {
       "screen": "workout",
@@ -177,15 +139,10 @@
       "screen": "lab",
       "theme": "day",
       "kept": false,
-      "changed": 5641,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 32,
-        "y0": 48,
-        "x1": 961,
-        "y1": 2284
-      }
+      "box": null
     },
     {
       "screen": "lab-list",
@@ -227,29 +184,19 @@
       "screen": "free",
       "theme": "day",
       "kept": false,
-      "changed": 4347,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 76,
-        "y0": 93,
-        "x1": 1024,
-        "y1": 2324
-      }
+      "box": null
     },
     {
       "screen": "reopened",
       "theme": "day",
       "kept": false,
-      "changed": 2617,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 80,
-        "y0": 88,
-        "x1": 913,
-        "y1": 2239
-      }
+      "box": null
     },
     {
       "screen": "track",

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bfa6715",
+    "at": "2026-12-28T21:02:30.294Z",
+    "run": "52384440587",
+    "note": "Keep a rest waiting when the microphone is turned off (#183); Let the coach finish before the screens check says it again (#186). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "957784c",
     "at": "2026-12-28T14:10:19.383Z",
     "run": "52311598652",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T02:28:02.312Z",
     "run": "52044130137",
     "note": "Use made-up numbers in notes and tests; Record the critics' reading of both pages. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "4e21a85",
-    "at": "2026-12-27T00:32:35.925Z",
-    "run": "52031700822",
-    "note": "Say so when a ride isn't being written down; Show the answer when the phone's voice can't say it; Break rides on purpose, in the tests and every night; +45 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
