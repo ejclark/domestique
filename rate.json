@@ -1,0 +1,70 @@
+{
+ "phone": {
+  "bare": [
+   {
+    "frameMs": 4.80000000000291,
+    "thinkMs": 3.000000000007276,
+    "slowestThinkMs": 12.700000000004366,
+    "pieces": 106,
+    "triangles": 192000
+   },
+   {
+    "frameMs": 3.900000000008731,
+    "thinkMs": 2.6000000000058208,
+    "slowestThinkMs": 7.7999999999883585,
+    "pieces": 106,
+    "triangles": 192000
+   }
+  ],
+  "tank": [
+   {
+    "frameMs": 4.700000000004366,
+    "thinkMs": 3,
+    "slowestThinkMs": 7.600000000005821,
+    "pieces": 108,
+    "triangles": 193998
+   },
+   {
+    "frameMs": 3.900000000008731,
+    "thinkMs": 2.7999999999883585,
+    "slowestThinkMs": 11.099999999991269,
+    "pieces": 108,
+    "triangles": 193998
+   }
+  ]
+ },
+ "laptop": {
+  "bare": [
+   {
+    "frameMs": 3.5,
+    "thinkMs": 2.599999999991269,
+    "slowestThinkMs": 5.499999999985448,
+    "pieces": 106,
+    "triangles": 192000
+   },
+   {
+    "frameMs": 3.6999999999970896,
+    "thinkMs": 2.6999999999970896,
+    "slowestThinkMs": 14.800000000017462,
+    "pieces": 106,
+    "triangles": 192000
+   }
+  ],
+  "tank": [
+   {
+    "frameMs": 3.6999999999970896,
+    "thinkMs": 2.6999999999825377,
+    "slowestThinkMs": 9,
+    "pieces": 108,
+    "triangles": 193998
+   },
+   {
+    "frameMs": 3.3000000000029104,
+    "thinkMs": 2.3000000000029104,
+    "slowestThinkMs": 5.600000000005821,
+    "pieces": 108,
+    "triangles": 193998
+   }
+  ]
+ }
+}
