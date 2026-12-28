@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--device",
+  "all",
+  "--only",
+  "a workout read back",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 33
+}
