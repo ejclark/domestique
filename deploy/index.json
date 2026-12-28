@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0491f98",
+    "at": "2026-12-28T03:58:39.455Z",
+    "run": "52220271691",
+    "note": "Hear one word for pain, and let Start mean what it says (#176). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "73cab31",
     "at": "2026-12-28T02:07:15.030Z",
     "run": "52206459036",
@@ -112,11 +118,5 @@
     "at": "2026-12-26T20:46:40.406Z",
     "run": "52006272148",
     "note": "Check that a lit muscle sits where a real one does; Keep the muscle reader's bad answer from blocking a file; Renumber sparks that clashed with main: P-459 → P-463; +1 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "84fc587",
-    "at": "2026-12-26T20:19:54.589Z",
-    "run": "52002923509",
-    "note": "Say how the weights come down, and that hurting stops the set; Take the release's workout pictures before the release too; Record that the ride page reads the same as before; +2 more. Look at screens: lift-set, lift-rest, lift-feedback, lift-next, lift-bar."
   }
 ]
