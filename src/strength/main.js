@@ -94,14 +94,12 @@ import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay 
 import { readBody, shutRest } from './body-log.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
-import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
-import { load as loadPicks } from '../part-picks.js';
-import { CATALOG } from '../part-catalog.js';
+import { SetGauge } from './set-gauge.js';
 import { setupUpdateNote } from '../update-note.js';
 import { phone, records } from '../saved.js';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
-const asker = new Asker();
+const asker = new Asker(), gauge = new SetGauge();
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
   const n = Object.assign(document.createElement(tag), props);
@@ -282,7 +280,7 @@ function drawPick() {
   drawStrip(vm.strip);
   drawNote();
   asker.prepare(vm.workout.items.map((it) => it.ex));
-  prepare3d(vm.workout.items.map((it) => it.ex)); // the 3D lifter, when he is switched on: ready before the workout, or not at all
+  prepare3d(vm.workout.items.map((it) => it.ex)).then(() => gauge.bring()); // the 3D lifter, when he is switched on: ready before the workout, or not at all. What only a rest needs comes behind him
   drawWeek(vm.weekScreen, (id) => { store.setPrefs({ pick: id }); drawPick(); weekSheet.close({ up: true }); });
   $('gear-row').hidden = !vm.gear.first;
   $('gear-row-title').textContent = `${vm.gear.row} ›`;
@@ -914,7 +912,7 @@ function begin(demo, picked = null, open = null, rest = null) {
     }
   }
   asker.prepare(run.session.steps.map((x) => x.ex));
-  prepare3d(run.session.steps.map((x) => x.ex));
+  prepare3d(run.session.steps.map((x) => x.ex)).then(() => gauge.bring());
   isHere(!demo);
   readPast(run);
   $('pick').hidden = true;
@@ -1451,7 +1449,7 @@ function draw() {
     $('log-weight').textContent = load.word ?? load.n;
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
-    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
+    if ($('set-check')) $('set-check').innerHTML = gauge.html(v, phone);
     if (!$('rir-row').childElementCount) {
       $('rir-row').replaceChildren(...ask.options.map((o, n) => {
         const b = el('button', { type: 'button', textContent: o, ariaLabel: `${o} reps left` });
