@@ -11,15 +11,19 @@ import { howPic, standIn } from '../../src/strength/how-pics.js';
 import { filesOf } from '../../tools/lifter3d/how/scenes.js';
 import { stale } from '../../tools/lifter3d/how.mjs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
+import { setWears, wears, wearsSaved } from '../../src/strength/wears.js';
+import { file as loopFile } from '../../src/lift-loop.js';
+import { howFilm } from '../../src/strength/how-pics.js';
 
 /** Which sets are drawn. */
-const MADE = ['bare'];
+const MADE = ['tank', 'bare'];
 const DIR = new URL('../../src/lifter3d/how/', import.meta.url), SETS = MADE.map((top) => (top === 'tank' ? DIR : new URL(`${top}/`, DIR)));
 /** Steps that have their words alone, on purpose: nothing true to show yet. */
 /** The days whose lifts have all their pictures. The others follow; until then they have the one from the list. */
 const DONE = ['f3a', 'u4a', 'l4a'], his = [...new Set(DONE.flatMap((d) => DAYS[d].items.map((i) => i.ex)))];
 const WORDS = { 'cs-row': ['finish'], 'face-pull': ['finish', 'mistake'], 'calf-raise-bw': ['mistake'] };
 
+setWears(MADE[0]);
 test('every lift has the 3D lifter on its how-to page, and the days that are done every step of it', () => {
   for (const id of MOVED) assert.match(howPic(id, farCard(moveFor(id))), /lifter3d\/(how|stills)\//, id);
   for (const id of his) assert.deepEqual(cardsOf(moveFor(id)).filter((c) => !howPic(id, c)), WORDS[id] ?? [], id);
@@ -38,6 +42,12 @@ test('light on a phone: a page of pictures under 250 KB, a film under 400 KB and
   for (const dir of SETS) { const size = (f) => statSync(new URL(f, dir)).size;
   for (const id of Object.keys(HOW)) { assert.ok([...new Set(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); } }
   assert.match(howPic('rdl', 'start'), /loading="lazy"/);
+});
+test('bare is followed on the how-to too: pictures, the moving rep and the loop, and only that set is asked for', () => {
+  const all = () => [howPic('rdl', 'start'), howFilm('rdl'), standIn(moveFor('rdl'), 0.2), loopFile('row-angles', 'mp4'), loopFile('row-side', 'webp')];
+  setWears('bare'); for (const x of all()) assert.match(x, /\/bare\//); setWears(null); for (const x of all()) assert.doesNotMatch(x, /\/bare\//);
+  const kept = (v) => ({ getItem: () => v }); assert.equal(wearsSaved(kept('{"top":"bare"}')), 'bare', 'the front page reads what the lifting settings kept'); assert.equal(wearsSaved(kept('{oops')), 'tank'); assert.equal(wearsSaved(kept(null)), 'tank'); assert.equal(wears(), 'tank');
+  for (const f of ['today/main.js', 'apps/main.js']) assert.match(readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'), /setWears\(store\.data\.top\)|wearsSaved\(phone\)/, f);
 });
 test('wherever else a lift is shown he is the same man: the week, the usual weights, a weight question, the stopped screens, Today and the front page', () => {
   const src = (f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');

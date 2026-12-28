@@ -16,12 +16,13 @@
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';
+import { wears } from './strength/wears.js';
 
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(LOOPS[loopKey({ lift, ...o })]);
-/** Where a film or its still lies: the bare set, until the tank's is drawn. */
-export const file = (key, end) => new URL(`./lifter3d/loops/${'bare/'}${key}.${end}`, import.meta.url).href;
+/** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
+export const file = (key, end) => new URL(`./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
 
 /**
  * Which one plays. @param {{seen: boolean, lead: boolean, touched: number, rested: boolean}[]} all in the page's own order; touched: when he last asked for it, 0 never

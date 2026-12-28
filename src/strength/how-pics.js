@@ -11,9 +11,10 @@ import { HOW } from '../lifter3d/how/index.js';
 import { esc, farCard, title } from './card.js';
 import { moveFor } from './technique.js';
 import { hasStill, bigUrl } from './stills.js';
+import { wears } from './wears.js';
 
-/** The bare set, until the tank's is drawn. */
-const at = (file) => new URL(`../lifter3d/how/${'bare/'}${file}`, import.meta.url).href;
+/** Of him in the tank, or bare if that was chosen (wears.js): only that one is ever fetched. */
+const at = (file) => new URL(`../lifter3d/how/${wears() === 'bare' ? 'bare/' : ''}${file}`, import.meta.url).href;
 export const howUrl = (id, card) => (HOW[id] ? HOW[id].steps[card] && at(`${HOW[id].steps[card]}.webp`) : hasStill(id) && card === farCard(moveFor(id)) && bigUrl(id)) || null;
 export const howPic = (id, card) => (howUrl(id, card) ? `<img class="st-how" src="${esc(howUrl(id, card))}" alt="" width="640" height="640" loading="lazy" decoding="async">` : '');
 export const howFilm = (id) => (HOW[id]?.film ? at(`${id}.mp4`) : null);
