@@ -37,6 +37,13 @@
         var ours = t && (t.tagName === 'SCRIPT' ? t.src : t.tagName === 'LINK' && t.rel === 'stylesheet' ? t.href : '');
         if (ours && ours.indexOf(location.origin + '/') === 0) lost();
       }, true);
+      // the page is new and its scripts are the kept, older ones (sw.js, on a weak signal): those never let Start go, and it works
+      new MutationObserver(function (_, me) {
+        var start = document.getElementById('start');
+        if (!page.dataset.ready) return;
+        me.disconnect();
+        if (start) start.disabled = false;
+      }).observe(page, { attributes: true, attributeFilter: ['data-ready'] });
       var long = setTimeout(function () { if (!over && !page.dataset.ready) say(); }, 20000);
       window.addEventListener('domestique:booted', function () {
         clearTimeout(long);

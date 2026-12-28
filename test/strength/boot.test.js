@@ -22,6 +22,7 @@ function open({ tried = 0, storage = true } = {}) {
     sessionStorage: storage ? { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) } : { getItem: no, setItem: no, removeItem: no },
     setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout: (id) => { timers[id - 1].fn = () => {}; },
     addEventListener: (type, fn) => { (on[type] ??= []).push(fn); },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe() { env.marked = () => this.fn([], this); } disconnect() { env.marked = () => {}; } },
     location: { origin: 'https://home.test', reload: () => { env.reloads += 1; } },
   };
   env.document = { documentElement: { dataset: env.dataset }, getElementById: (id) => ({ start, 'boot-failed': line })[id], addEventListener: env.addEventListener };
@@ -43,6 +44,16 @@ test('Q: A file got lost as I opened it. Does Start still work?', () => {
     p.lose(script());
     assert.equal(p.reloads, 1, 'once, however many are lost');
   }
+});
+
+test('Q: On a weak signal I get the new page with the kept, older scripts. Can I press Start?', () => {
+  const p = open();
+  p.marked();
+  assert.equal(p.start.disabled, true, 'not before the scripts say they are ready');
+  p.start.textContent = 'Start';
+  p.dataset.ready = 'strength'; // an older main.js says only this, and never lets Start go
+  p.marked();
+  assert.deepEqual([p.start.textContent, p.start.disabled, p.line.hidden], ['Start', false, true]);
 });
 
 test('Q: It got lost again. What does it tell me?', () => {

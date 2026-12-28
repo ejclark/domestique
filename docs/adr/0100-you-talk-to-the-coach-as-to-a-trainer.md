@@ -34,6 +34,8 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
 - **A number has to fit.** "About two" is what was left; "two more" is him talking to himself; fewer than half the reps, or "that's ten" on the first arm, never ends a set by itself.
 - **Said again is a yes** (Dec 26, a made-up lifter said "done, got 1" twenty times and was asked each time). With nobody else about, the same thing said again within 45 s of the question ends it, the question over or not. A class that
   repeats itself doesn't: its other lines make it company. "Stop the set" pauses, as "stop" does.
+- **In a set one word is enough, and the count stands still while it asks** (Dec 27): `anySign` lists what is harmless and lets any other word for pain, a faint or help count. "Stop" is a yes, "wait"
+  keeps it still, no answer to a pain goes on by itself after ten seconds. A faint or a stuck weight waits for a clear answer, however long, and nothing but that moves the workout.
 - **The end of the workout is always asked**, and only a yes after that question was heard counts. Paused and alone, the one word "finish" does it, as the screen says.
 - **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a question or a word about the lifting while nobody else
   talks. So a stray question to himself is answered too, about one in five of such lines, and goes to Claude. Money, home, work and family are left out by their words. In company it needs a yes first, or is dropped. Not perfect: see the tables.

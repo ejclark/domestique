@@ -57,6 +57,10 @@ const SERIOUS = ['unwell', 'stuck'];
 /** The whole of a line that says nothing is wrong. A "no" with anything else in it ("no air", "no, it's getting worse") is no answer, nor is "don't carry on". */
 const ALL_FINE = /^((no|nope|nah|yes|yeah|yep) )?(all good|carry on|keep going|go on|continue|resume|(im|i am|im all|i feel) (fine|good|ok|okay|alright|all right)|false alarm|never ?mind|not me|(that|it) wasnt me|(that|it) was (just )?the (tv|radio|television))( (carry on|keep going|go on|continue|im (fine|good|ok|okay)|thanks|please|coach))*$/;
 const PLAIN_NO = /^(no|nope|nah)( coach)?$/;
+/** Asked whether something hurt: "stop" is a yes to the set being over, and "wait" keeps it standing still until they say so. */
+const STOP_IT = /\bstop\b/;
+const DONT_STOP = /\b(dont|do not|never|cant|wont|no need to) stop\b/;
+const HOLD_STILL = /\b(wait|pause|hold on|hold it|hang on|minute|moment|second|sec)\b/;
 /** The word the coach and the screen offer: it counts beside a TV too. */
 const TAUGHT_ON = /^((no|nope|nah|yes|yeah|yep) )?carry on( please| coach)?$/;
 /** Alone, the same thing said again is the yes for this long after it was asked about, the question over or not. */
@@ -317,8 +321,9 @@ export const room = {
       this.urgent(line.replace(/ (Was that you|Did something hurt)\?$/, ''));
       return { act: `told, ${risk}` };
     }
-    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
-    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, until: SERIOUS.includes(risk) && known ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
+    const own = this.session.stillFrom !== null && (!this.wonder?.holds || this.wonder.own); // they had paused it themselves: no answer here ends that
+    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && (this.session.stillFrom !== null || this.stopCount(t)); // a film that nobody answered for asks again, but no longer stops the set each time
+    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, own, until: SERIOUS.includes(risk) && known ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
     this.urgent(line);
     return { act: `asked, ${risk}` };
   },
@@ -350,7 +355,7 @@ export const room = {
       return { act: 'not hurt' };
     }
     const more = alarm(n, { lifting: this.session.phase === 'set' });
-    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n))) return (this.wonder = null), { risk: more ?? w.cmd.risk };
+    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n)) || parseHeard(n)?.type === 'finish') return (this.wonder = null), { risk: more ?? w.cmd.risk };
     if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS) {
       w.saidAgain = t;
       this.urgent(w.line);
@@ -379,7 +384,7 @@ export const room = {
 
   /** Nothing hurt, or nobody said so: the set goes on where it was. @param {object|null} w the question that is over */
   letGoOn(w, t) {
-    if (w?.holds && this.session.stillFrom !== null && this.session.asked) this.play(this.session.carryOn(t));
+    if (w?.holds && !w.own && this.session.stillFrom !== null && this.session.asked) this.play(this.session.carryOn(t));
   },
 
   /** "Yes, stop", by tap. @returns {boolean} false: that question is gone */
@@ -491,6 +496,15 @@ export const room = {
       const more = mayBeDanger(text, { lifting: this.session.phase === 'set' }) ?? alarm(text, { lifting: this.session.phase === 'set' });
       const short = n.split(' ').length <= 6;
       if ((PLAIN_NO.test(n) || ALL_FINE.test(n) || /^(no|nope|nah) (its |it is |that was |thats )?(just|only|not|nothing|fine|good|all good|im)\b(?!.*\b(worse|bad|good)$)/.test(n)) && !more) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
+      if (w.holds && !more && parseHeard(n)?.type === 'finish') return (this.wonder = null); // it stands still, and is asked whether to end
+      if (w.holds && !more && short && !DONT_STOP.test(n)) {
+        if (STOP_IT.test(n)) return (this.wonder = null), { cmd: null, text: w.text, risk: w.cmd.risk };
+        if (HOLD_STILL.test(n)) {
+          this.wonder = null;
+          this.reply('Take your time. Say carry on when you want to go on.');
+          return { act: 'stays still' };
+        }
+      }
       if (t > w.until) return this.letGoOn(w, t), (this.wonder = null); // only for pain: a faint, or a weight they are under, waits for an answer however long
       if ((!this.room || t - (w.said ?? Infinity) > 1500) && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
       return null;

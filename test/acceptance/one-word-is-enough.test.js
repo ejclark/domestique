@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gym } from '../strength/buddy-gym.js';
+import { mayBeDanger } from '../../src/strength/buddy-safety.js';
 import { stillWords } from '../../src/strength/still-ui.js';
 
 const LINES = JSON.parse(readFileSync(new URL('../fixtures/hurt-in-a-set.json', import.meta.url), 'utf8'));
@@ -165,5 +166,102 @@ test('"I saw stars yesterday", "help me with the bench" and "seeing double digit
     await g.say(line);
     await g.wait(2);
     assert.deepEqual([g.session.stillFrom, g.buddy.paused], [null, null], line);
+  }
+});
+
+test('Q: Did something hurt? "Stop." Does the count stay where it is?', async () => {
+  const wrong = [];
+  for (const room of [false, true]) {
+    for (const line of ['stop', 'stop please', 'stop it', 'stop the set']) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts');
+      await g.wait(8);
+      await g.say(line);
+      await g.wait(3);
+      if (g.buddy.paused?.why !== 'pain') wrong.push(`${room ? 'laptop' : 'phone'}: "${line}" does not end the set`);
+    }
+    for (const line of ['pause', 'wait', 'wait a second', 'hold on', 'give me a minute']) {
+      const g = await inSet(room);
+      await g.say('my tummy hurts');
+      await g.wait(8);
+      await g.say(line);
+      await g.wait(40);
+      if (g.session.phase !== 'set' || g.session.stillFrom === null) wrong.push(`${room ? 'laptop' : 'phone'}: "${line}" and the count runs again`);
+      await g.say('carry on');
+      await g.wait(3);
+      if (g.session.phase !== 'set' || g.session.stillFrom !== null) wrong.push(`${room ? 'laptop' : 'phone'}: "${line}", then "carry on" does nothing`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('Q: I feel faint and I want to end it. Do "end workout" and "yes" end the workout?', async () => {
+  const wrong = [];
+  for (const room of [false, true]) for (const hurt of ['i feel dizzy', 'my chest hurts']) for (const yes of ['yes', 'yeah', 'yep', 'yes please']) {
+    const g = await inSet(room);
+    await g.say(hurt);
+    await g.wait(12);
+    if (!g.buddy.paused) { await g.say('yes'); await g.wait(8); }
+    await g.say('end workout');
+    await g.wait(5);
+    await g.say(yes);
+    await g.wait(3);
+    if (!['done', 'over', 'finished'].includes(g.session.phase)) wrong.push(`${room ? 'laptop' : 'phone'}: "${hurt}", "${yes}": ${g.session.phase}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('"End workout" while it asks whether they are hurt is no silence: a faint stops for good, a pain is asked whether to end', async () => {
+  const wrong = [];
+  for (const room of [false, true]) for (const line of ['end workout', "i'm done for today"]) {
+    const g = await inSet(room);
+    await g.say('kind of faint');
+    await g.wait(10);
+    await g.say(line);
+    await g.wait(3);
+    if (g.buddy.paused?.why !== 'unwell') wrong.push(`${room ? 'laptop' : 'phone'}: faint, "${line}" is not heard`);
+    const p = await inSet(room);
+    await p.say('my tummy hurts');
+    await p.wait(8);
+    await p.say(line);
+    await p.wait(5);
+    if (!p.buddy.view().ending) wrong.push(`${room ? 'laptop' : 'phone'}: pain, "${line}" is not asked about`);
+    await p.wait(30);
+    if (p.session.phase === 'set' && p.session.stillFrom === null) wrong.push(`${room ? 'laptop' : 'phone'}: pain, "${line}" and the count runs again`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('a joint that feels funny is pain, not a faint: nobody is told to call 911 for a knee', () => {
+  for (const alone of [false, true]) {
+    for (const line of ['my knee feels funny', 'my shoulder feels weird', 'my back feels really strange', 'my wrist is feeling off']) assert.equal(mayBeDanger(line, { lifting: true, alone }), 'pain', line);
+    for (const line of ['i feel funny', 'my chest feels weird', 'my head feels strange', 'my left arm feels weird', 'my knee feels funny and i feel dizzy']) assert.equal(mayBeDanger(line, { lifting: true, alone }), 'unwell', line);
+  }
+});
+
+test('Q: I had pressed Pause, then felt faint. Is my pause still mine?', async () => {
+  for (const room of [false, true]) {
+    const g = await inSet(room);
+    g.buddy.play(g.session.pause(g.buddy.now()));
+    await g.wait(4);
+    await g.say('kind of faint');
+    await g.wait(8);
+    assert.equal(g.buddy.view().hurt, 'unwell', 'the screen says so');
+    await g.say("i'm fine");
+    await g.wait(20);
+    assert.notEqual(g.session.stillFrom, null, 'their own pause goes on until they end it');
+    await g.say('carry on');
+    await g.wait(3);
+    assert.equal(g.session.stillFrom, null);
+    const h = await inSet(room);
+    h.buddy.play(h.session.pause(h.buddy.now()));
+    await h.wait(4);
+    await h.say('kind of faint');
+    await h.wait(8);
+    h.buddy.play(h.session.carryOn(h.buddy.now())); // the button
+    await h.wait(12);
+    await h.say('done');
+    await h.wait(2);
+    assert.notEqual(h.session.phase, 'set', '"done" is heard again after the button');
   }
 });

@@ -726,6 +726,7 @@ export class Buddy {
     if (!this.room && this.mode !== 'wrap' && !this.hurt?.open && !this.paused) { // on the phone every line is theirs: words that only may be pain are asked about just the same
       const settled = this.wonder?.cmd?.risk || this.aches() ? this.settledBy(mine, t) : null;
       if (settled === 'no') return keep('not hurt');
+      if (settled?.act) return keep(settled.act);
       theirs = settled?.risk ?? null;
       const maybe = theirs || danger(mine, { lifting, alone: true }) ? null : lifting ? this.mayBeHurt(mine, { alone: true }) : mayBeDanger(mine, { lifting, alone: true });
       if (maybe) return keep(this.askIfHurt(maybe, mine, t, true).act);

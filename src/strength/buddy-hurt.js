@@ -72,7 +72,7 @@ export const hurt = {
       this.dropForPain();
       return true;
     }
-    if (why === 'unwell' && cmd && !['resume', 'ready', 'finish', 'feedback', 'note', 'again', 'repeat'].includes(cmd)) { // "skip" would begin the next set at once
+    if (why === 'unwell' && cmd && !(this.ending && ['yes', 'no'].includes(cmd)) && !['resume', 'ready', 'finish', 'feedback', 'note', 'again', 'repeat'].includes(cmd)) { // "skip" would begin the next set at once
       this.reply('Take your time. Say carry on when you feel right.');
       return true;
     }
