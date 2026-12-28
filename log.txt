@@ -1,0 +1,9 @@
+band-row film: 72 s
+rear-delt-fly film: 76 s
+preacher-curl film: 58 s
+incline-curl film: 71 s
+ez-reverse-curl film: 50 s
+band-curl film: 46 s
+6 lifts
+(node:2909) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

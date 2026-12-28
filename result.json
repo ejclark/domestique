@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "band-row,rear-delt-fly,incline-curl,preacher-curl,ez-reverse-curl,band-curl",
+  "--out",
+  "{out}",
+  "--films",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 188
+}
