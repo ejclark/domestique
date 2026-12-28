@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/done-probe.mjs",
+  "--only",
+  "no buttons while",
+  "--times",
+  "38",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 137
+}
