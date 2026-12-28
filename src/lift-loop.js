@@ -16,9 +16,10 @@
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';
-import { CLOSE } from './lifter3d/close/index.js';
+import { CLOSE, CREDIT } from './lifter3d/close/index.js';
 import { wears } from './strength/wears.js';
 
+export { CREDIT };
 const ALL = { ...LOOPS, ...CLOSE };
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');

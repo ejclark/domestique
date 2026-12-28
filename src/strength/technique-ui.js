@@ -20,8 +20,7 @@ import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
 import { howPic, howFilm, filmPic, standIn, wrongIn, closer } from './how-pics.js';
-import { hasLoop, file as loopFile } from '../lift-loop.js';
-import { CREDIT } from '../lifter3d/close/index.js';
+import { CREDIT, hasLoop, file as loopFile } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
