@@ -46,7 +46,7 @@
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-line { font-size: clamp(24px, min(3.4 * var(--vw), 6 * var(--dvh)), 58px); } /* by the height too: on a very wide window the question grew a third and pushed its answers off the foot */
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { font-size: clamp(18px, min(2.4 * var(--vw), 4.3 * var(--dvh)), 40px); }
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 72px; font-size: 28px; }
-  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); } /* one row: "Other" lay over the buttons at the foot */
+  .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.8fr); } /* one row: "Other" lay over the buttons at the foot */
   .st-lift #live[data-felt="true"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; min-height: 72px; font-size: 18px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
