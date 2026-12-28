@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "ez-rdl,sl-rdl,db-hip-thrust,ez-hip-thrust,glute-bridge,reverse-crunch,dead-bug,db-bench,incline-press,close-press,floor-press,ez-floor-press",
+  "--stills",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 168
+}
