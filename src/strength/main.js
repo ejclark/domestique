@@ -187,13 +187,29 @@ function stillLeft(now, rows) {
   const open = openNow(now, rows);
   return open?.left.length ? open : null;
 }
+/** Minutes for what is left, at their own pace. */
+const leftMinutes = (open) => Math.max(1, Math.round(planSec(stepsFor(restOf(open), store.kit), ownPace(store.sessions)) / 60));
 function drawLeftOver() {
   const now = Date.now(), open = loadOpen(phone) || run ? null : stillLeft(now), up = Boolean(open && $('pick').dataset.more !== 'true' && !later);
-  const steps = open && stepsFor(restOf(open), store.kit);
-  drawLeft(open, up, open && leftWords(open, { now, minutes: Math.max(1, Math.round(planSec(steps, ownPace(store.sessions)) / 60)) }), store.kit);
+  drawLeft(open, up, open && leftWords(open, { now, minutes: leftMinutes(open) }), store.kit);
   if (up) $('pick').dataset.open = 'true';
+  drawStart(startsLeft(open) ? open : null);
   return open;
 }
+/** Does Start go on with what is left? Once they said later, unless they picked another workout. On Plan and settings too: one page about another workout than the one before it reads as a mistake (critics, K-113 to K-118). */
+const startsLeft = (open) => Boolean(open && later && !store.data.pick);
+/** The big button and what it starts, in words: a workout stopped half way was one line above a Start that meant another. @param {object|null} open */
+function drawStart(open) {
+  const [word, name] = open ? leftWords(open, { now: Date.now(), minutes: 0 }).start : ['Start', vm.start.replace(/^Start/, '')];
+  $('start').replaceChildren(word, el('span', { textContent: name }));
+  $('start').classList.toggle('st-goes-on', Boolean(open));
+  $('start').classList.toggle('st-early', Boolean(!open && vm.today.rest)); // the next workout before its day is the quiet one, what is left of this one isn't
+  $('start-day').hidden = !open;
+  $('start-day').textContent = `${vm.start} instead`;
+  $('done-by').hidden = Boolean(open); // it says when the plan's own workout would be over
+}
+const startDay = () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); }));
+const startIt = () => { const open = stillLeft(); if (startsLeft(open)) begin(false, restOf(open), null, open); else startDay(); };
 function wireLeft() {
   $('left-go').addEventListener('click', () => { const open = stillLeft(); if (open) begin(false, restOf(open), null, open); else drawPick(); });
   $('left-later').addEventListener('click', () => { later = true; drawPick(); globalThis.scrollTo?.(0, 0); });
@@ -232,22 +248,29 @@ function drawAgain() {
   progress.refresh();
 }
 
+/** The heading, the time and the lifts of the workout Start begins: the plan's own, or what is left of the last one. @param {object|null} open what is left */
+function drawToday(open) {
+  const { rest } = vm.today, on = startsLeft(open) ? restOf(open) : null;
+  const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
+  const about = on && `about ${leftMinutes(open)} min left`, own = rest?.title ?? vm.today.header;
+  dotted($('today-title'), on ? `${own.split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : own);
+  $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
+  $('today-did').textContent = rest?.did ?? vm.today.part;
+  $('today-next').textContent = rest?.next ?? '';
+  $('today-meta').textContent = on ? `${on.items.length} lift${on.items.length === 1 ? '' : 's'}, ${about}` : vm.today.meta;
+  $('today-gear').textContent = on ? '' : vm.today.gear;
+  $('plan-how').replaceChildren(el('b', { textContent: on ? `Next, ${vm.workout.name}, about ${vm.today.minutes} min: ${vm.today.how}` : vm.today.how }), ` ${[on && vm.today.gear, vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
+  $('week-sub').textContent = on ? `${vm.weekSub.split(' · ')[0]} · ${on.name} today, then ${vm.workout.name}` : vm.weekSub;
+  drawDay(on ?? vm.workout);
+}
+
 function drawPick() {
   drawnOn = dayAt(Date.now());
   vm = view();
   drawOpen();
   const open = drawLeftOver();
-  const { rest } = vm.today;
-  const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
-  dotted($('today-title'), half ? rest.title.replace(rest.word, open.name) : rest?.title ?? vm.today.header);
-  $('pick').dataset.rest = half ? 'open' : rest ? rest.word.toLowerCase() : '';
-  $('today-did').textContent = rest?.did ?? vm.today.part;
-  $('today-next').textContent = rest?.next ?? '';
-  $('today-meta').textContent = vm.today.meta;
-  $('today-gear').textContent = vm.today.gear;
-  $('start').classList.toggle('st-early', Boolean(rest));
+  drawToday(open);
   $('dropped').textContent = vm.today.dropped;
-  $('week-sub').textContent = vm.weekSub;
   $('settings-sub').textContent = vm.settingsSub;
   settings.draw(vm);
   $('easy-row').hidden = !vm.easy.offer;
@@ -256,7 +279,6 @@ function drawPick() {
   $('bonus-row').hidden = !vm.bonus.offer || Boolean(open); // what is left goes before anything extra
   $('bonus-title').textContent = `${vm.bonus.title} ›`;
   $('bonus-sub').textContent = vm.bonus.sub;
-  drawDay();
   drawStrip(vm.strip);
   drawNote();
   asker.prepare(vm.workout.items.map((it) => it.ex));
@@ -271,7 +293,6 @@ function drawPick() {
   $('show-row-sub').textContent = vm.showSub;
   $('show').hidden = vm.fresh; // the same button, up by Start
   $('show').textContent = vm.show;
-  $('plan-how').replaceChildren(el('b', { textContent: vm.today.how }), ` ${[vm.today.hint, 'Tap a lift to see how.'].filter(Boolean).join(' ')}`);
   $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
     el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
     ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aimOf(l.id) })))));
@@ -281,7 +302,6 @@ function drawPick() {
   labeled($('load'), vm.load);
   $('guide').open = !store.sessions.length;
   $('build-up').textContent = vm.buildUp;
-  $('start').replaceChildren('Start', el('span', { textContent: vm.start.replace(/^Start/, '') }));
   $('mark').textContent = vm.markDone;
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
@@ -295,26 +315,30 @@ function drawPick() {
   drawKit();
 }
 
-/** What today works, on one screen (day-map.js). */
-function drawDay() {
-  $('day-body').innerHTML = dayBodyHtml(vm.workout);
-  $('today-title').dataset.long = String(vm.workout.name.length > 10);
-  const rows = liftRowsOf(vm.workout);
+let bodyIs = '';
+/** What today works, on one screen (day-map.js). @param {object} workout the plan's own, or what is left of the last one */
+function drawDay(workout) {
+  const html = dayBodyHtml(workout);
+  if (html !== bodyIs) $('day-body').innerHTML = bodyIs = html; // the same two pictures aren't put up again
+  $('today-title').dataset.long = String(workout.name.length > 10);
+  const rows = liftRowsOf(workout);
   $('day-lifts').replaceChildren(...rows.map((l) => {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
-    const lb = el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of), aim = aimOf(l.id);
+    const lb = el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of), aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
     const ways = aim && weightWays({ name: l.name, weight: Number(l.weight.n), aim }, lb);
     if (aim?.open) return el('li', { className: 'st-day-aim' }, aim.ask ? say('ask', aim.ask) : el('span', {}, el('b', { textContent: l.name })), ways); // the row is the weight's until it is set
     return el('li', {}, el('span', {}, name, ways ?? lb), el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
   }));
   const many = rows.length > 5;
+  const left = workout === vm.workout ? null : workout;
   const doneToday = vm.today.rest ? store.sessions.find((x) => dayAt(x.at) === dayAt(Date.now()))?.dayId ?? null : null; // what is on the screen then is the next one, not today's
   $('day-lifts').dataset.many = String(many);
   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
-  $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, vm.today.rest ? doneToday : vm.today.id).map((d, k) => {
-    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, d.name || 'off', ...(d.name && !k && doneToday ? [mark('done')] : [])));
-    n.dataset.on = String(Boolean(d.id));
+  $('day-week').replaceChildren(...sevenDays({ ...store.data, planAt: store.data.planAt ?? store.data.startAt, sessions: store.sessions, now: Date.now() }, left?.id ?? (vm.today.rest ? doneToday : vm.today.id)).map((d, k) => {
+    const name = left && !k ? left.name : d.name; // today is what Start goes on with, and it isn't done
+    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, name || 'off', ...(name && !k && doneToday && !left ? [mark('done')] : [])));
+    n.dataset.on = String(Boolean(name));
     return n;
   }));
 }
@@ -491,7 +515,7 @@ function toStart(more) {
   drawDoneBy(); // it isn't kept while another screen covers it: the day may be another one by now
   if (run) drawStill(null);
   drawOpen();
-  if (vm) drawLeftOver(); // on Plan and settings it steps back to a row
+  if (vm) drawToday(drawLeftOver()); // on Plan and settings it steps back to a row, and the page is the plan's own again
 }
 
 /** The workout, as it stands now. */
@@ -605,7 +629,8 @@ function wirePick() {
   $('day-more').addEventListener('click', () => {
     if ($('pick').dataset.more === 'true') leave(); else go('#plan');
   });
-  $('start').addEventListener('click', () => (store.data.buddy && buddy.ears ? begin(false) : usual.first(vm.workout, () => { vm = view(); begin(false); })));
+  $('start').addEventListener('click', startIt);
+  $('start-day').addEventListener('click', startDay);
   $('mark').addEventListener('click', () => markDone());
   for (const id of ['show', 'show-row']) $(id).addEventListener('click', () => begin(true));
   $('why-list').replaceChildren(...Object.entries(STRENGTH_SOURCES).map(([id, s]) => {
@@ -1014,7 +1039,7 @@ const hooks = {
   /** "Back" with nothing to undo: out to today's page, and the workout goes on. */
   leave: () => { leave(); return true; },
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
-  guide: (step, setUp) => (setUp ? null : sayFor(step)),
+  guide: (step, setUp) => (setUp ? null : sayFor(step)), fresh: (ex) => teach(ex).level < 3,
   lastTime: lastOf,
   handsUp: () => Boolean(run?.down),
   /** Once on this device, before their first lift. */
@@ -1847,4 +1872,6 @@ if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.s
   setTimeout(show, WAIT_MS);
 } else readGoes();
 tookIn.then(() => liftRows && finishLeaving(phone, liftRows, store)).then((late) => { if (late && !run && $('summary').hidden) drawPick(); progress.look(); }); // nothing on the page waits for it but the progress screen, if the address opens it
+$('start').disabled = false; // only now is everything behind it
 document.documentElement.dataset.ready = 'strength';
+globalThis.dispatchEvent?.(new Event('domestique:booted')); // the boot guard in strength.html stands down

@@ -9,7 +9,7 @@ import { normal } from '../talk.js';
 import { BAIL } from './card.js';
 import { moveFor } from './technique.js';
 import { ASKED, torn } from './torn.js';
-import { DOWN_SAY } from './put-down.js';
+import { DOWN_SAY, putsDown } from './put-down.js';
 
 const JOINT = '(knees?|shoulders?|(lower |upper )?back|elbows?|wrists?|hips?|neck|spine|ankles?|hamstrings?|hammys?|hammies|kneecaps?|tailbone|groin|pec|ribs?|hands?|fingers?|foot|achilles|rotator cuff)';
 /** Muscles too: they burn and tire as they should, but they don't snap. */
@@ -137,6 +137,11 @@ const HARMLESS = new RegExp([
   'feel(s|ing)? (good|great|strong|fine|easy|okay|ok|light|solid|better)', 'popp(ed|ing) (in|by|over|up|into|corn)', 'blood (pressure|sugar|flow|pumping|orange)', '(jelly|toast|toasted|fried|cooked|smoked|noodles?|spaghetti|pumped|huge|bigger|stronger)', '(good|nice|great|killer|sick) (\\w+ )?(pump|burn|ache|sore)', '(good|nice) (kind of )?(sore|pain|hurt|burn)', '(youre|you are|its|this is|thats) (\\w+ )?(killing me|sick|brutal)', 'gonna be (so |really |very )?sore', '(be|feel) (this|it|sore) tomorrow', 'sore (tomorrow|loser)',
 ].map((s) => `\\b${s}\\b`).join('|'), 'g');
 
+const ODD = /\bfeel(s|ing)? (\w+ )?(funny|weird|strange|off|bad)\b/;
+const JOINT_OR_SO = /\b(knees?|shoulders?|elbows?|wrists?|hips?|ankles?|back|foot|fingers?|thumbs?|hamstrings?|groin|biceps?|triceps?)\b/;
+/** "My knee feels funny": the words of a faint, said of a joint. Not an arm or a leg, where it can be more. @param {string} t */
+const jointOdd = (t) => ODD.test(t) && JOINT_OR_SO.test(t) && !FAINTING.test(t.replace(ODD, ' '));
+
 /**
  * One word for it, said in a set. @param {string} text @param {{alone?: boolean}} [o] alone: every line is the lifter's (the phone). With others in the room it takes a word for themselves too, or a line as short as a cry
  * @returns {'unwell'|'stuck'|'pain'|null}
@@ -149,6 +154,7 @@ export function anySign(text, { alone = false } = {}) {
   if (NOT_NOW.test(said) || (TELLS.test(said.replace(SENT, ' ').replace(MY_PART, ' '))) || (APP.test(said) && !BODILY.test(said)) || /\bwhen i saw\b/.test(said)) return null;
   if (!alone && (theirs(said) || (!MINE.test(said) && said.split(' ').length > 4))) return null;
   const t = said.replace(HARMLESS, ' ').replace(FINE, ' ');
+  if (jointOdd(t)) return 'pain';
   if (FAINTING.test(t)) return 'unwell';
   if (HURTING.test(t) || NOT_RIGHT.test(said)) return 'pain';
   if (HELPLESS.test(t)) return 'stuck';
@@ -190,6 +196,7 @@ function inSoManyWords(text, { lifting, alone }) {
   if (mine) return mine;
   if (theirs(said) || HARD.test(said)) return null;
   const now = !BEFORE.test(said);
+  if (jointOdd(t)) return now ? 'pain' : null;
   if (UNWELL_WIDE.test(t) && (now || /\b(chest|breathe|faint|dizzy)\b/.test(t))) return 'unwell';
   if (lifting && STUCK_WIDE.test(t) && !/\b(on|to) my (toe|foot|hand|finger)s?\b/.test(t)) return 'stuck';
   return PAIN_WIDE.test(t) && now ? 'pain' : null;
@@ -198,6 +205,8 @@ function inSoManyWords(text, { lifting, alone }) {
 export const UNWELL_LINE = "Put the weight down and sit. If it's chest pain, or you can't breathe or feel faint, call 911 now. The workout's paused.";
 /** The same where it may have been somebody else. */
 export const UNWELL_ASK = "If that was you, put the weight down and sit. Chest pain, or can't breathe? Call 911 now. Was that you?";
+/** The same for somebody on their back with a dumbbell in each hand: "put it down and sit" is no way out from under them. @param {string} line @param {string|false} [ex] the lift under way */
+export const overYou = (line, ex) => (ex && putsDown(ex) ? line.replace(/put (?:the weight down and sit|it down)/i, (x) => (x[0] === 'P' ? 'Weights' : 'weights') + ' to your chest, knees up, sit up') : line);
 /** A numb face, or a numb arm beside a heavy chest (torn.js). */
 export const NOW_LINE = "Put the weight down and sit. If your face or one side went numb, or your chest feels wrong, call 911 now. The workout's paused.";
 /** A pop, tingling, weak all at once, a bruise: no question and no waiting for tomorrow. It names no injury. Numb or weak can be more than an arm: that is said too. @param {'pop'|'numb'} sign */

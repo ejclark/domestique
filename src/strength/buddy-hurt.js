@@ -4,7 +4,7 @@
  */
 import { normal } from '../talk.js';
 import { parseHeard } from './heard.js';
-import { isJustTired, stuckLine, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
+import { isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
 import { torn } from './torn.js';
 import { putsDown } from './put-down.js';
 import * as W from './buddy-words.js';
@@ -43,7 +43,7 @@ export const hurt = {
     this.log.add('safety', { kind, text, lift: step?.name });
     if (kind === 'unwell') {
       this.paused = { why: 'unwell', ex: step?.ex };
-      this.urgent(sit);
+      this.urgent(overYou(sit, lifting && step?.ex));
     } else if (today) {
       this.paused = { why: 'torn', ex: step?.ex };
       this.urgent(tornLine(sign));
@@ -68,12 +68,13 @@ export const hurt = {
   pausedAnswer(text, said = null) {
     const cmd = said ?? parseHeard(text)?.type;
     const { why, ex } = this.paused;
+    if (this.ending && ['yes', 'no'].includes(cmd)) return false; // "End the workout here?" was asked since
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
       this.dropForPain();
       return true;
     }
-    if (why === 'unwell' && cmd && !['resume', 'ready', 'finish', 'feedback', 'note', 'again', 'repeat'].includes(cmd)) { // "skip" would begin the next set at once
-      this.reply('Take your time. Say carry on when you feel right.');
+    if (why === 'unwell' && cmd && !(this.ending && ['yes', 'no'].includes(cmd)) && !['resume', 'ready', 'finish', 'feedback', 'note', 'again', 'repeat'].includes(cmd)) { // "skip" would begin the next set at once
+      this.reply(cmd === 'done' ? 'Then stop here: say end workout. Or say carry on when you feel right.' : 'Take your time. Say carry on when you feel right.');
       return true;
     }
     if (why === 'torn') {

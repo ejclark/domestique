@@ -7,17 +7,22 @@ import { makeLive } from '/src/lifter3d/live.js';
 import { SPOTS } from '/src/lifter3d/spots.js';
 import { STANCE } from '/src/lifter3d/lifts/split-squat.js';
 import { MARKS } from '/src/lifter3d/drawn.js';
+import { anglesOf } from '/tools/lifter3d/angles.js';
 import { moveFor } from '/src/strength/technique.js';
 const q = new URLSearchParams(location.search), id = q.get('lift') ?? 'row', lb = q.has('lb') ? +q.get('lb') : 25, $ = (s) => document.querySelector(s), tempo = { ...moveFor(id).tempo, hold: 0.5 };
 if (q.has('main')) { const [round, up] = q.get('main').split(',').map(Number); SPOTS[id].main = { round, up }; } // to try another view of its own, before it is written down
 if (q.has('within')) for (const m of MARKS[id].side) if (m.trail?.drop) m.trail.drop.within = +q.get('within'); // to judge how the plumb line looks before the pose allows it
 if (q.has('front')) STANCE.front = +q.get('front'); // to try a stance before it is written down
 const live = await makeLive($('#c'), [id], { marks: $('#m'), font: 'system-ui, sans-serif', quality: q.get('quality') ?? 'laptop' });
+if (q.has('loop')) live.stage.floor.children[0].scale.set(4, 4, 1); // a loop's picture is whole: the edge of the mat drew a line across the bottom of it
 const wide = innerWidth > innerHeight * 1.2, side = wide ? Math.min(0.2, 230 / innerWidth) : 0.03, room = q.has('room') ? q.get('room').split(',').map(Number) : [side, side, 0.05, 0.05], asks = (q.get('views') ?? '').split(',').filter(Boolean).map((v) => { const [name, at = 0] = v.split('@'); return { name, at: +at }; });
+const angles = q.has('angles') ? anglesOf(tempo, q.get('angles').split(',')) : null; if (angles) asks.push(...angles.turns(120)); // &cut: with a cut in the middle of the stand in place of the camera's way round
 let now = null; const STEP = 1 / 30;
-const one = (t, by) => { live.draw({ ex: id, lb: lb || null, sec: t, tempo, draws: q.has('draws') }, { width: innerWidth, height: innerHeight, room, by: by * 1000, mirrored: q.has('mirrored') }); for (const a of asks) if (!a.done && t >= a.at) { a.done = true; for (const n of a.name.split('+')) live.turn(n); } };
+const one = (t, by) => { live.draw({ ex: id, lb: lb || null, sec: angles ? angles.repAt(t) : t, tempo, draws: q.has('draws') && (!angles || angles.chalk(t)), loop: q.has('loop') }, { width: innerWidth, height: innerHeight, room, by: by * 1000, mirrored: q.has('mirrored') }); for (const a of asks) if (!a.done && t >= a.at + (q.has('cut') && a.at ? 0.45 : 0)) { a.done = true; for (const n of a.name.split('+')) live.turn(n); if (q.has('cut')) one(t, 3); } };
 window.shot = (T) => { if (now === null || T < now) { now = -STEP; for (const a of asks) a.done = false; live.away(); } window.noDrawing = true; while (now + STEP < T - 1e-6) { now += STEP; one(now, STEP); } window.noDrawing = false; one(T, T - now); now = T; return true; };
 const flat = document.createElement('canvas'); window.picture = (T) => { shot(T); const x = flat.getContext('2d'); flat.width = innerWidth; flat.height = innerHeight; for (const c of [$('#c'), $('#m')]) if (c.width && c.style.visibility !== 'hidden') x.drawImage(c, 0, 0, innerWidth, innerHeight); return flat.toDataURL('image/jpeg', 0.93); };
+// A loop's picture: him and the chalk, sharp, without the words: those stand on the page (src/lift-loop.js), and this says which, where and how much of them.
+window.loopPicture = (T) => { shot(T); const x = flat.getContext('2d'), c = $('#c'), said = live.at().said; flat.width = c.width; flat.height = c.height; x.drawImage(c, 0, 0); return JSON.stringify({ said: said?.show > 0.01 ? said : null, jpg: flat.toDataURL('image/jpeg', 0.96) }); };
 window.live = live; window.rep = tempo.down + tempo.up + 1; shot(0); window.ready = true;
 if (q.has('play')) { let was = performance.now(), t = 0; const go = (at) => { const by = (at - was) / 1000; was = at; t += by; one(t, by); requestAnimationFrame(go); }; requestAnimationFrame(go); }
 </script>

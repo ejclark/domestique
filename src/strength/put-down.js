@@ -18,6 +18,8 @@ export const DOWN_STEPS = ['Weights to your chest', 'Knees up, sit up'];
 export const DOWN_SAY = 'Weights to your chest, then knees up, sit up.';
 /** Before a set that goes on until they stop: nobody can see when that is. */
 export const DOWN_FIRST = `When you stop: ${DOWN_SAY[0].toLowerCase()}${DOWN_SAY.slice(1)}`;
+/** Alone, with nobody to take a weight: the way out, before the first heavy press. The last of it is the bench maker's own advice (sources.js let-go). */
+export const STUCK_SAY = 'Stuck? Weights to your chest, knees up, sit up. Can\'t? Let go, one out to each side.';
 /** How long the rest's one line says it, ms. */
 export const DOWN_MS = 6000;
 /**

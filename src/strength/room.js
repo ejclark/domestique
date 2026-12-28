@@ -12,7 +12,7 @@
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
-import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, ruledOut, stuckWay } from './buddy-safety.js';
+import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, overYou, ruledOut, stuckWay } from './buddy-safety.js';
 import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
@@ -55,8 +55,31 @@ export const HURT_WAIT_MS = 10000;
 /** Where silence may be the sign itself: the count stays where it is until they answer. */
 const SERIOUS = ['unwell', 'stuck'];
 /** The whole of a line that says nothing is wrong. A "no" with anything else in it ("no air", "no, it's getting worse") is no answer, nor is "don't carry on". */
-const ALL_FINE = /^((no|nope|nah|yes|yeah|yep) )?(all good|carry on|keep going|go on|continue|resume|(im|i am|im all|i feel) (fine|good|ok|okay|alright|all right)|false alarm|never ?mind|not me|(that|it) wasnt me|(that|it) was (just )?the (tv|radio|television))( (carry on|keep going|go on|continue|im (fine|good|ok|okay)|thanks|please|coach))*$/;
+const ALL_FINE = /^((no|nope|nah|yes|yeah|yep) )?(all good|carry on|keep going|go on|continue|resume|(im|i am|im all|i feel|its|it is|its all)( totally| all| completely| really| just)? (fine|good|ok|okay|alright|all right)|false alarm|never ?mind|not me|(that|it) wasnt me|(that|it) was (just )?the (tv|radio|television))( (carry on|keep going|go on|continue|im (fine|good|ok|okay)|thanks|please|coach))*$/;
 const PLAIN_NO = /^(no|nope|nah)( coach)?$/;
+/** "Oh no." "Ugh, no." That is no answer to "did something hurt?" */
+const CRY = /\b(oh+|ah+|ow+|ouch|ugh|uh|um|god|argh|aw+)\b/i;
+/** Asked whether something hurt: "stop" is a yes to the set being over, and "wait" keeps it standing still until they say so. */
+const STOP_IT = /\b(stop|stopping|quit|quitting|(im|i am|i think im) (done|finished|through|out)|cant (continue|go on|carry on|keep going|do (it|this|that|any ?more|another)))\b/;
+const DONT_STOP = /\b(dont|do not|never|cant|wont|no need to|not) (stop|stopping|quit|quitting)\b/;
+/** "Did something hurt?" "No, just tired." The whole of it is an all-clear: "no, it's not fine" and "no, only when I press" begin the same way. */
+const NO_HARM = /^((no|nope|nah) )?(nothing( hurts?)?|nothings? (is )?wrong|no pain|not at all|just kidding|everything(s| is) (fine|good|okay|ok)|(no )?thanks im (fine|good)|dont worry( im (fine|good|okay|ok))?|were (fine|good))$|^(no|nope|nah) (?!(good|okay|ok|alright|bad)$)(no|nope|nah|(its |it is |it was |that was |thats |im |i am )?(just |only |all |totally )?(nothing( hurts?)?|not (hurt|really|me|bad)|fine|good|okay|ok|alright|tired|heavy|hard|warm|sweaty|(it|that) (didnt|doesnt)( hurt)?|(a |the )?(joke|tv|radio|television|burn)))$/;
+/** Said to nobody as the count goes on again: no second thought about the pain. */
+const ON_WITH_IT = /^(okay|ok|right|good|great|cool|thanks|thank you|sure|alright|lets go|here we go|go|go go|come on|push|back to it|(one|two|three) more|last one|almost( there)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)$/;
+/** An answer goes on for this long after the count went on: a microphone cuts a sentence in two, and some answer late. ms after an all-clear, and after nobody said anything. */
+const LATE = { clear: 10000, silence: 15000 };
+/** With other talk about, what may answer "did something hurt?": a short line about oneself, a shorter one of doubt or a stop, or little more than a part of the body. @param {string} n */
+const mayAnswer = (n) => [
+  [6, /\b(i|im|ive|my|me|cant)\b/],
+  [4, /\b(dont|not|no|nope|nah|actually|yes|yeah|yep|yup|uh|um|ow|ouch|argh|god|jeez|shit|damn|crap|maybe|kinda|kind of|sort of|sorta|a (bit|little)|think|guess|dunno|stop|enough|quit|wait|hold|hang|pause|break|rest|down|minute|moment|second|sec|bad|worse|wrong|off|weird|funny|still|hurts?|hurting|ah|oh|ugh|mhm|mm|hmm|it (does|did))\b/],
+  [3, /\b(sharp|sore|dizzy|sick|pop|popped|pulled|pinch\w*|twinge\w*|tweak\w*|sting\w*|burn\w*|numb|tight|cramp\w*|slip\w*|gone|went|shoulders?|back|spine|knees?|elbows?|wrists?|necks?|chest|hips?|arms?|legs?|ankles?|heads?|hands?|ribs?|side|heart|breath\w*)\b/],
+].some(([most, words]) => n.split(' ').length <= most && words.test(n));
+/** An all-clear this soon after a word of doubt is the other half of it: "I can't | carry on". ms. */
+const HALF_MS = 3000;
+/** What may be done all the same while it stands still and is asked: nothing here sets the count going. */
+const STILL_TAKES = ['done', 'log', 'skip', 'skiplift', 'swap', 'note'];
+const GO_ON_LINE = 'Take your time. Say carry on when you want to go on.';
+const HOLD_STILL = /\b(wait|pause|hold on|hold it|hang on|minute|moment|second|sec)\b/;
 /** The word the coach and the screen offer: it counts beside a TV too. */
 const TAUGHT_ON = /^((no|nope|nah|yes|yeah|yep) )?carry on( please| coach)?$/;
 /** Alone, the same thing said again is the yes for this long after it was asked about, the question over or not. */
@@ -309,7 +332,8 @@ export const room = {
 
   /** Says the way out, and asks. @returns {{act: string}} */
   askIfHurt(risk, text, t, known) {
-    const line = risk === 'unwell' ? UNWELL_ASK : risk === 'stuck' ? `${stuckWay(this.session.step?.ex)} Was that you?` : 'If that was you, put it down. Did something hurt?';
+    const lifting = this.session.phase === 'set';
+    const line = risk === 'unwell' ? overYou(UNWELL_ASK, lifting && this.session.step?.ex) : risk === 'stuck' ? `${stuckWay(this.session.step?.ex)} Was that you?` : overYou('If that was you, put it down. Did something hurt?', lifting && this.session.step?.ex);
     const wait = known ? YES_MS : this.session.phase === 'set' ? ASK_AGAIN_MS : 5 * ASK_AGAIN_MS; // known: words for pain, not only a likeness
     if (t - (this.askedRisk?.[risk] ?? -Infinity) < wait) return { act: 'let go' };
     this.askedRisk = { ...this.askedRisk, [risk]: t };
@@ -317,8 +341,9 @@ export const room = {
       this.urgent(line.replace(/ (Was that you|Did something hurt)\?$/, ''));
       return { act: `told, ${risk}` };
     }
-    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && this.stopCount(t); // a film that nobody answered for asks again, but no longer stops the set each time
-    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, until: SERIOUS.includes(risk) && known ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
+    const own = this.session.stillFrom !== null && (!this.wonder?.holds || this.wonder.own); // they had paused it themselves: no answer here ends that
+    const holds = known && (SERIOUS.includes(risk) ? ['set', 'rest', 'checkin'] : ['set']).includes(this.session.phase) && !(risk === 'pain' && this.room && this.busy(t) && t - (this.unanswered ?? -Infinity) < 5 * ASK_AGAIN_MS) && (this.session.stillFrom !== null || this.stopCount(t)); // a film that nobody answered for asks again, but no longer stops the set each time
+    this.wonder = { cmd: { type: 'danger', risk }, text, t, line, holds, own, until: SERIOUS.includes(risk) && known ? Infinity : t + UNSAID_MS, when: `${this.session.phase}${this.session.i}` };
     this.urgent(line);
     return { act: `asked, ${risk}` };
   },
@@ -342,20 +367,52 @@ export const room = {
     const n = normal(named || text);
     const loud = this.room && this.busy(t) && !named;
     const faint = confidence > 0 && confidence < MIN_CONFIDENCE;
-    const no = PLAIN_NO.test(n) && !/\b(oh|ah|ow|god|argh)\b/i.test(text) && (!this.room || t - (w.saidAgain ?? w.said ?? w.t) < ASK_AGAIN_MS); // a lone "no" is an answer only right after the question: later it may be anybody's
-    if (!faint && (TAUGHT_ON.test(n) || (!loud && (no || ALL_FINE.test(n))))) {
+    const no = PLAIN_NO.test(n) && !CRY.test(text) && (!this.room || t - (w.saidAgain ?? w.said ?? w.t) < ASK_AGAIN_MS); // a lone "no" is an answer only right after the question: later it may be anybody's
+    const half = !loud && t - (w.doubt ?? -Infinity) < HALF_MS;
+    if (!faint && !half && (TAUGHT_ON.test(n) || (!loud && (no || ALL_FINE.test(n) || (w.cmd.risk === 'pain' && NO_HARM.test(n)))))) {
       this.wonder = null;
+      this.lapsed = { w, t, ms: LATE.clear };
       this.askedRisk = {};
       this.letGoOn(w, t);
       return { act: 'not hurt' };
     }
     const more = alarm(n, { lifting: this.session.phase === 'set' });
-    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n))) return (this.wonder = null), { risk: more ?? w.cmd.risk };
-    if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS) {
+    if (w.cmd.risk === 'pain' && !more && parseHeard(n)?.type === 'finish') return (this.wonder = null); // it stands still, and is asked whether to end
+    if (w.cmd.risk === 'pain' && !more && !loud && STILL_TAKES.includes(parseHeard(n)?.type) && !/^(no|nope|nah)\b/.test(n)) return (this.wonder = null);
+    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n)) || parseHeard(n)?.type === 'finish') return (this.wonder = null), { risk: more ?? w.cmd.risk };
+    if (!loud) w.doubt = t;
+    if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS && !(loud && w.cmd.risk === 'pain')) {
       w.saidAgain = t;
       this.urgent(w.line);
     }
     return { act: 'waits for an answer' };
+  },
+
+  /**
+   * The count has just gone on after a question about pain, and more comes: the other half of the answer, or a late one. No all-clear stops it again.
+   * @returns {'no'|{act: string}|{cmd: null, text: string, risk: string}|null}
+   */
+  lateAnswer(text, t, named) {
+    const { w, t: at, ms } = this.lapsed ?? {};
+    if (!w || t - at > ms || this.session.phase !== 'set' || w.when !== `set${this.session.i}` || this.session.stillFrom !== null) return null;
+    const n = normal(afterName(text) || text);
+    if (this.room && !named && this.busy(t) && !mayAnswer(n) && !mayAnswer(text.toLowerCase())) return null; // the TV's
+    if (ON_WITH_IT.test(n)) return null;
+    if (!CRY.test(text) && (PLAIN_NO.test(n) || ALL_FINE.test(n) || NO_HARM.test(n))) return (this.ache = null), 'no';
+    if (STILL_TAKES.includes(parseHeard(n)?.type) || parseHeard(n)?.type === 'finish') return null;
+    this.lapsed = this.ache = null;
+    const risk = mayBeDanger(text, { lifting: true }) ?? alarm(text, { lifting: true });
+    if (risk || HURT_YES.test(n) || (STOP_IT.test(n) && !DONT_STOP.test(n))) return { cmd: null, text: w.text, risk: risk ?? w.cmd.risk };
+    if (!this.stopCount(t)) return null;
+    this.wonder = { ...w, t, holds: true, when: `set${this.session.i}` };
+    return this.staysStill(this.wonder, t);
+  },
+
+  /** Asked whether something hurt, and what came is no all-clear: from here only a clear answer or a tap sets the count going (onlyAnswer). @returns {{act: string}} */
+  staysStill(w, t) {
+    Object.assign(w, { until: Infinity, saidAgain: t, doubt: t, line: GO_ON_LINE });
+    this.urgent(GO_ON_LINE);
+    return { act: 'stays still' };
   },
 
   /** They called for help, and the set is over: somebody's "ready" is not enough for the next one. @returns {{act: string}|null} */
@@ -379,7 +436,7 @@ export const room = {
 
   /** Nothing hurt, or nobody said so: the set goes on where it was. @param {object|null} w the question that is over */
   letGoOn(w, t) {
-    if (w?.holds && this.session.stillFrom !== null && this.session.asked) this.play(this.session.carryOn(t));
+    if (w?.holds && !w.own && this.session.stillFrom !== null && this.session.asked) this.play(this.session.carryOn(t));
   },
 
   /** "Yes, stop", by tap. @returns {boolean} false: that question is gone */
@@ -478,7 +535,12 @@ export const room = {
   },
 
   /** Asked whether it was for the coach, and is this the answer? @returns {{cmd: object|null, text: string}|'no'|null} */
-  settledBy(text, t) {
+  settledBy(text, t, named = false) {
+    if (this.ending && ['yes', 'no'].includes(parseHeard(text)?.type)) return null; // "End the workout here?" was asked since
+    if (!this.wondering()) {
+      const late = this.lateAnswer(text, t, named);
+      if (late) return late;
+    }
     const w = this.wondering();
     if (!w && this.aches() && !this.busy(t)) { // the count went on, and the question still stands on the button
       const n = normal(text);
@@ -487,12 +549,22 @@ export const room = {
     }
     if (!w) return null;
     if (w.cmd?.risk) {
-      const n = normal(text);
+      const n = normal(afterName(text) || text);
       const more = mayBeDanger(text, { lifting: this.session.phase === 'set' }) ?? alarm(text, { lifting: this.session.phase === 'set' });
       const short = n.split(' ').length <= 6;
-      if ((PLAIN_NO.test(n) || ALL_FINE.test(n) || /^(no|nope|nah) (its |it is |that was |thats )?(just|only|not|nothing|fine|good|all good|im)\b(?!.*\b(worse|bad|good)$)/.test(n)) && !more) return (this.wonder = null), (this.askedRisk = {}), this.letGoOn(w, t), 'no';
+      const cry = CRY.test(text) && /\bno\b/.test(n) && !ALL_FINE.test(n);
+      if (!cry && (PLAIN_NO.test(n) || ALL_FINE.test(n) || NO_HARM.test(n) || (!w.holds && /^(no|nope|nah) (its |it is |that was |thats )?(just|only|not|nothing|fine|good|all good|im)\b(?!.*\b(worse|bad|good)$)/.test(n))) && !more) return (this.wonder = null), (this.askedRisk = {}), (w.holds && (this.lapsed = { w, t, ms: LATE.clear })), this.letGoOn(w, t), 'no';
+      if (w.holds && !more && parseHeard(n)?.type === 'finish') return (this.wonder = null); // it stands still, and is asked whether to end
+      if (w.holds && !more && short && !DONT_STOP.test(n)) {
+        if (STOP_IT.test(n)) return (this.wonder = null), { cmd: null, text: w.text, risk: w.cmd.risk };
+        if (HOLD_STILL.test(n)) return this.staysStill(w, t);
+      }
+      const asked = !this.room || t - (w.said ?? Infinity) > 1500;
+      if (asked && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
+      const about = w.holds && asked && !(this.room && !named && this.busy(t) && !mayAnswer(n) && !mayAnswer(text.toLowerCase()));
+      if (about && more && !this.voice.active()) return (this.wonder = null), { cmd: null, text: w.text, risk: more }; // a whole sentence about it
+      if (about && !STILL_TAKES.includes(parseHeard(n)?.type)) return this.staysStill(w, t); // words, and no all-clear: "shoulder just went"
       if (t > w.until) return this.letGoOn(w, t), (this.wonder = null); // only for pain: a faint, or a weight they are under, waits for an answer however long
-      if ((!this.room || t - (w.said ?? Infinity) > 1500) && short && !(more && this.voice.active()) && (more || HURT_YES.test(n) || /\bstill\b/.test(n))) return (this.wonder = null), { cmd: null, text: w.text, risk: more ?? w.cmd.risk }; // the newest thing wrong is the one to answer
       return null;
     }
     const told = /^(?:(yes|yeah|yep|yup|no|nope|nah|it was) )?(\d+)(?: reps?)?$/.exec(/^Set done/.test(w.line) || (w.cmd?.reps && w.cmd.type === 'done') ? asDigits(text).join(' ') : ''); // "Set done, 8?" "No, nine."
@@ -553,6 +625,8 @@ export const room = {
       this.calledAt = called === '' ? t : -Infinity;
       if (called === '') return { act: 'name' };
       const line = called ?? text;
+      const settled = this.wonder?.cmd?.risk ? this.settledBy(line, t, true) : null; // "coach, my knee buckled", asked whether something hurt
+      if (settled) return settled === 'no' ? { act: 'not theirs' } : settled;
       const cmd = this.readsAs(line) ?? parseHeard(line);
       const n = only(normal(line));
       if (cmd?.type === 'done' && cmd.reps == null && n >= this.session.step.reps / 2 && n <= this.session.step.reps + FAR_OVER) cmd.reps = n; // "coach, twelve and they're racked"
@@ -600,7 +674,9 @@ export const room = {
   wonderEnds(t, speaking) {
     if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: this.wonder.until === Infinity ? Infinity : t + (this.wonder.holds ? HURT_WAIT_MS : YES_MS), said: this.wonder.said ?? t });
     if (this.wonder?.holds && this.session.stillFrom === null) this.wonder = null; // they carried on, by word or by tap
+    if (this.wonder?.holds && this.partial && t < this.wonder.until + (this.room ? 6000 : 20000)) return; // somebody is in the middle of saying it
     if (this.wonder && t > this.wonder.until) {
+      if (this.wonder.holds && this.wonder.cmd?.risk) this.lapsed = { w: this.wonder, t, ms: LATE.silence };
       if (this.wonder.cmd?.risk) Object.assign(this, { unanswered: t, ache: this.session.phase === 'set' ? this.session.i : null });
       this.letGoOn(this.wonder, t);
       this.wonder = null;
