@@ -1,0 +1,4 @@
+{"net":"slow","day":"easy","cpu":4,"froze":0,"page":8680,"tap":11749,"there":16511,"afterTap":4762,"why":"","loads":1,"loadMs":8094,"longest":1524,"kb":{"page":1149,"solid":683},"files":{"page":356,"solid":86},"solidFrom":2829,"solidIn":12980}
+(node:2428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
