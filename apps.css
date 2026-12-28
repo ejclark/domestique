@@ -60,3 +60,19 @@ body.ap { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 /* each tile wears its app's own texture, so the page it opens is no surprise (ADR 0063) */
 .ap-tile[data-app="dinner"] .ap-pic { margin: -14px -14px 10px; padding: 12px 0 8px; }
 .ap-tile[data-app="lift"] b::after { content: ''; display: block; width: 74px; height: 6px; margin-top: 1px; background: var(--app); -webkit-mask: var(--chalk) 0 0 / 100% 100% no-repeat; mask: var(--chalk) 0 0 / 100% 100% no-repeat; }
+/* a phone by night, under the front door's picture (front.css): the first three doors whole on the first screen, even a short one,
+   and Ride still the biggest thing to press. By day there is no picture, so the cards keep their size. */
+@media (max-width: 699px) {
+  :root:not([data-theme="day"]) .ap .ap-big > a:first-child { display: grid; grid-template-columns: minmax(0, 1fr) 68px; column-gap: 8px; }
+  :root:not([data-theme="day"]) .ap .ap-big > a:first-child .ap-pic { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  :root:not([data-theme="day"]) .ap .ap-big .ap-gauge text { display: none; } /* too small to read here: the ride page has it large */
+  :root:not([data-theme="day"]) .ap .ap-big .ap-go { grid-column: 1 / -1; min-height: 58px; margin-top: 10px; }
+  :root:not([data-theme="day"]) .ap .ap-demo { min-height: 48px; margin: 4px 0 -8px; }
+  :root:not([data-theme="day"]) .ap .ap-big .ap-line { text-wrap: pretty; }
+  :root:not([data-theme="day"]) .ap .ap-list { gap: 10px; margin-top: 14px; }
+  :root:not([data-theme="day"]) .ap .ap-tile { padding: 12px 14px; }
+  :root:not([data-theme="day"]) .ap a.ap-tile .ap-pic { flex: none; height: 74px; }
+  :root:not([data-theme="day"]) .ap .ap-pic > svg:not(.ap-gauge, .ap-plate) { width: 110px; margin: -25px 0 -11px; }
+  :root:not([data-theme="day"]) .ap .ap-pic > svg.ap-plate { width: 64px; margin: 0; }
+  :root:not([data-theme="day"]) .ap-tile[data-app="dinner"] .ap-pic { margin: -12px -14px 8px; padding: 0; height: 78px; }
+}

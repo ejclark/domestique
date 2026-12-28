@@ -6,7 +6,7 @@
  *   node tools/look/ask.mjs critic [--page ride.html]                         the walk, then the critics' prompts (or a free receipt)
  *   node tools/look/ask.mjs e2e [--device all] [--only "a whole lift"]        the browser run, or part of it
  *   node tools/look/ask.mjs states --size phone,laptop,tv [--walk weeks-in] [--only progress]      lifting screens, with a made-up lifter
- *   node tools/look/ask.mjs shots --at today.html --size phone,1512x860 [--seed tools/x/seed.json]  any page
+ *   node tools/look/ask.mjs shots --at today.html --size phone,1512x860 [--seed tools/look/night.json]  any page (that seed: by night)
  *   node tools/look/ask.mjs run tools/rehearse/laptop.mjs --out "{out}"        any tool of ours that needs a browser
  *   node tools/look/ask.mjs fetch <key>                                       a look asked for before
  *   ... --camera                                                              the tool of --from's branch looks at --ref's page: before and after with one camera
