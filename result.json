@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/rehearse/wide-rest.mjs",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 24
+}
