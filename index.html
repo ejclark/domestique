@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app="front">
+<html lang="en" data-app="front" data-theme="night"><!-- always night: this page is a place, and its light is its own (front.css) -->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,12 +24,16 @@
   <link rel="stylesheet" href="night.css">
   <link rel="stylesheet" href="cluster.css">
   <link rel="stylesheet" href="apps.css">
+  <link rel="stylesheet" href="front.css">
   <link rel="stylesheet" href="update.css">
-  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
   <script type="module" src="src/apps/main.js"></script>
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
 </head>
 <body class="ap">
+  <picture class="ap-scene" aria-hidden="true"><!-- scenery: the page is whole without it (front.css) -->
+    <source media="(min-width: 700px)" srcset="icons/front-door-wide.webp">
+    <img src="icons/front-door-tall.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+  </picture>
   <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
   <main>
     <div class="ap-top">
