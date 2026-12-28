@@ -1,0 +1,14 @@
+(node:2435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41
+  const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+                                                                                                                                                                              ^
+
+Error: TypeError: Cannot convert undefined or null to object
+    at Object.keys (<anonymous>)
+    at <anonymous>:1:160
+    at Object.run (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41:175)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/in-app-look.mjs:30:1
+
+Node.js v22.24.0
