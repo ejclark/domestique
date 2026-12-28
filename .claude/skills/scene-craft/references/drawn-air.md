@@ -10,6 +10,14 @@ Scripts: `kit/voxels.py` (figures to a grid), `kit/air.py` (air through it), `ki
   - It isn't a beam. It is the line where hundreds of strokes bend, thicken and brighten, then thin out.
   - It ends by turning into something else: here the strokes roll up into the night sky.
 
+## A front that shelters a line of riders (`kit/wind_bubble.py`, later; it won over the cone and over a shell laid on the rider)
+- One unbroken curve stands off the leader: about two head widths of dark air ahead of hands, face and wheel, over the helmet, under the wheel. Air
+  drawn closer than that reads as light coming off the helmet.
+- The curve's nose sits halfway between road and helmet, so the gap is even all round. Brightest there, nowhere on the rider.
+- Every other line comes in straight, turns on its own copy of the curve and keeps its gap. Curves alone read as wifi or sonar.
+- The curve levels off over the riders behind. One that keeps climbing shelters nobody and reads as a waterfall.
+- Slide the camera until the nose stands on dark, quiet ground: over lit windows both lose.
+
 ## Strokes
 - Evenly spaced: start one only where the paper is empty, stop it at half that gap from a neighbor. Gaps 9 px near the shock, 16 in the sky, 26 in quiet
   parts (1920 wide). About 550 strokes; 825 was too many.

@@ -69,6 +69,8 @@ this page for the drawn layer, the order and the test.
 | "brown plastic" | low light raking a road from below the horizon: link that lamp to people and plants only |
 | "needles", "broken spokes" | strokes drawn across the leader's own body and wheel: let nearly all pass behind |
 | "headless", "beheaded", "masked robbers" | figures built from balls with a cloth tube over the neck |
+| "cramped" | drawn air touching the helmet: leave two head widths of dark air |
+| the motion feels wrong | wind slower than the road, in short dashes on stiff lines |
 | "confetti trees" | leaves larger than about 1.5 pixels at their distance |
 
 ## House rules
