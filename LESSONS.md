@@ -48,7 +48,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
-- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222]
 - Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
