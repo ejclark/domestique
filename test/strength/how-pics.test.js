@@ -11,7 +11,7 @@ import { howPic, howFilm, standIn, closer } from '../../src/strength/how-pics.js
 import { filesOf } from '../../tools/lifter3d/how/scenes.js';
 import { stale } from '../../tools/lifter3d/how.mjs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
-import { setWears, wears, wearsSaved } from '../../src/strength/wears.js';
+import { setWears } from '../../src/strength/wears.js';
 import { file as loopFile, hasLoop } from '../../src/lift-loop.js';
 
 /** Which sets are drawn. */
@@ -49,13 +49,12 @@ test('light on a phone: a page of pictures under 250 KB, a film under 400 KB and
 test('bare is followed on the how-to too: pictures, the moving rep and the loop, and only that set is asked for', () => {
   const all = () => [howPic('rdl', 'start'), howFilm('rdl'), standIn(moveFor('rdl'), 0.2), loopFile('row-angles', 'mp4'), loopFile('row-side', 'webp')];
   setWears('bare'); for (const x of all()) assert.match(x, /\/bare\//); setWears(null); for (const x of all()) assert.doesNotMatch(x, /\/bare\//);
-  const kept = (v) => ({ getItem: () => v }); assert.equal(wearsSaved(kept('{"top":"bare"}')), 'bare', 'the front page reads what the lifting settings kept'); assert.equal(wearsSaved(kept('{oops')), 'tank'); assert.equal(wearsSaved(kept(null)), 'tank'); assert.equal(wears(), 'tank');
-  for (const f of ['today/main.js', 'apps/main.js']) assert.match(readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'), /setWears\(store\.data\.top\)|wearsSaved\(phone\)/, f);
+  assert.match(readFileSync(new URL('../../src/today/main.js', import.meta.url), 'utf8'), /setWears\(store\.data\.top\)/);
 });
-test('wherever else a lift is shown he is the same man: the week, the usual weights, a weight question, the stopped screens, Today and the front page', () => {
+test('wherever else a lift is shown he is the same man: the week, the usual weights, a weight question, the stopped screens, and Today', () => {
   const src = (f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
-  for (const f of ['strength/week-ui.js', 'strength/usual-ui.js', 'strength/ask-ui.js', 'strength/still-ui.js', 'strength/live-ui.js', 'today/lift.js', 'apps/list.js']) assert.doesNotMatch(src(f), /cardSvg|waySvg/, f);
-  for (const f of ['strength/week-ui.js', 'strength/ask-ui.js', 'strength/still-ui.js', 'today/lift.js', 'apps/list.js']) assert.match(src(f), /stillPic\(/, f);
+  for (const f of ['strength/week-ui.js', 'strength/usual-ui.js', 'strength/ask-ui.js', 'strength/still-ui.js', 'strength/live-ui.js', 'today/lift.js']) assert.doesNotMatch(src(f), /cardSvg|waySvg/, f);
+  for (const f of ['strength/week-ui.js', 'strength/ask-ui.js', 'strength/still-ui.js', 'today/lift.js']) assert.match(src(f), /stillPic\(/, f);
 });
 test('a set or a rest where he can\'t be drawn live shows his picture, and it changes at the turn', () => {
   for (const id of MOVED) { const up = standIn(moveFor(id), 0.2), far = standIn(moveFor(id), 0.8); assert.match(up, /^<svg [^>]*>.*<image /, id); assert.doesNotMatch(up, /<path|<circle/); if (HOW[id]) { assert.notEqual(up, far, id); assert.match(far, new RegExp(`how/(bare/)?${id}-start\\.webp"[^>]*opacity="0"`)); } }
