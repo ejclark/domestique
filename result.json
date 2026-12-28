@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "row,db-bench,close-press,leg-extension,leg-curl",
+  "--stills",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 87
+}
