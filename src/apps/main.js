@@ -27,6 +27,11 @@ else if (globalThis.document?.getElementById?.('apps')) {
   open();
   addEventListener('pageshow', open); // back from the ride page, which may have finished it
   document.getElementById('apps').innerHTML = drawApps(APPS);
+  const take = new URLSearchParams(location.search).get('tiles'); // two draft looks, never linked to (takes.js)
+  if (take === 'a' || take === 'b') {
+    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="takes.css">');
+    import('./takes.js').then(({ drawTake, DISH }) => { document.getElementById('apps').innerHTML = drawTake(APPS, take); document.querySelector('.ap-sky').insertAdjacentHTML('beforeend', DISH); });
+  }
   const svg = document.querySelector('.ap-gauge');
   let i = 0;
   if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => document.hidden || swing(svg, i = (i + 1) % MOMENTS.length), BEAT);
