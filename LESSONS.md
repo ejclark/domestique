@@ -918,4 +918,4 @@ Rule: a count that people feed says how old its newest row is, and warns when th
 
 ## 218. "Not on track" was waiting for week three (Dec 27, before it reached anyone)
 The progress page looked fair on the day it was looked at: "Too soon to tell". Run forward day by day with made-up lifters, it told somebody with every workout done "Not on track" at a lift's fourth
-same weight, about two weeks away for the owner. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.
+same weight, in week three. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.

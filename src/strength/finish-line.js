@@ -233,7 +233,7 @@ export function setsView(rows, now) {
 /** With more missed than their share: what can still be reached from here, and never a grade. */
 function fromHere(w, up) {
   if (w.spare < 0) return { tone: 'no', title: `${w.most} workouts still possible`, text: `${w.missed} missed, so ${w.goal} is out of reach. ${up}.` };
-  return { tone: 'early', title: `You can still reach ${w.goal}`, text: `${w.missed} missed, ${w.spare || 'none'} to spare. ${up}.` };
+  return { tone: 'early', title: `You can still reach ${w.goal}`, text: `${w.missed} missed, and ${w.spare ? `you can miss ${w.spare} more` : 'every one left counts'}. ${up}.` };
 }
 
 /** The one line, from workouts and lifts. */

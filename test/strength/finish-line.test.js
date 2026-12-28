@@ -140,8 +140,8 @@ test('the one line: too soon, on track, what is still in reach, and how it ended
   assert.equal(said('2027-01-04', { before: false }), 'yes: On track so far. On workouts. Too soon to tell on the lifts.');
   assert.match(said('2027-01-17', { miss: [5] }), /^yes: On track\. 1 workout missed, \d+ of \d+ lifts up\.$/);
   assert.equal(said('2027-02-07', { miss: [2, 5, 8, 9, 13, 15, 18], stall: ['db-bench'] }), 'no: 29 workouts still possible. 7 missed, so 30 is out of reach. 9 of 10 lifts up.');
-  assert.equal(said('2027-01-18', { miss: [3, 7, 11] }), 'early: You can still reach 30. 3 missed, 3 to spare. 7 of 10 lifts up.', 'one a week');
-  assert.match(said('2027-01-18', { miss: [3, 4, 5, 6, 7, 11] }), /^early: You can still reach 30\. 6 missed, none to spare\. /);
+  assert.equal(said('2027-01-18', { miss: [3, 7, 11] }), 'early: You can still reach 30. 3 missed, and you can miss 3 more. 7 of 10 lifts up.', 'one a week');
+  assert.match(said('2027-01-18', { miss: [3, 4, 5, 6, 7, 11] }), /^early: You can still reach 30\. 6 missed, and every one left counts\. /);
   assert.match(said('2027-03-05', { miss: [1] }), /^yes: You reached it\. 35 workouts, the goal was 30/);
   assert.match(said('2027-03-05', { stall: ['db-bench'] }), /^no: Not all the way\./);
   assert.match(said('2027-03-05', { miss: [0, 1, 2, 3, 4, 5, 6] }), /^no: Not all the way\. 29 workouts, the goal was 30/);
