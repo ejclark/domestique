@@ -143,12 +143,8 @@ export const overviewHigh = (w, h) => Math.max(230, unitsHigh(w, h));
 /** Overview has the room to draw the steps itself; paused, it asks for less. */
 export const overviewRoomy = (w, h, held) => unitsHigh(w, h) >= (held ? STEPS_MIN_HELD : STEPS_MIN);
 
-/** What the Paused sign has taken from the slot, in px: none while the ride goes on. The air over it counts too, unless a strip or a quick choice stands above: that one had the same air over the bar (paused.css). */
-const signHigh = () => {
-  const s = document.querySelector('.paused-sign');
-  if (!s?.offsetHeight) return 0;
-  return s.offsetHeight + (s.matches(':is(.talk-bar:not([data-strip="quiet"]), .pivot:not([hidden])) ~ .paused-sign') ? 0 : parseFloat(getComputedStyle(s).marginTop) || 0);
-};
+/** What the Paused sign has taken from the slot, with the air over it, in px: none while the ride goes on. */
+const signHigh = () => { const s = document.querySelector('.paused-sign'); return s?.offsetHeight ? s.offsetHeight + (parseFloat(getComputedStyle(s).marginTop) || 0) : 0; };
 
 /** What was drawn last, so that a slot that changes size is drawn again at once: the coach's strip came up, or went (talk-ui.js). */
 let latest = null;

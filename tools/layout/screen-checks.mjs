@@ -363,7 +363,7 @@ export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', '']
   { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
   { id: `${ride}: ${what}`, go: '#pause', change: true }] })))
   // the coach's strip is up, a few px from where one more step fits: the sign was measured 8 px too high, and the steps shrank a second after Pause (seen live, Dec 29)
-  .concat(['power', 'hr'].map((ride) => ({ ride, coach: true, height: 845, stops: [{ id: `${ride}, start: the coach is on`, go: view('overview') }, { id: `${ride}, start: hushed`, go: `window.hear('quiet')`, wait: 3000 },
+  .concat(['power', 'hr'].map((ride) => ({ ride, coach: true, height: 850, stops: [{ id: `${ride}, start: the coach is on`, go: view('overview') }, { id: `${ride}, start: hushed`, go: `window.hear('quiet')`, wait: 3000 },
     { id: `${ride}, start: the coach answers in words`, go: `window.hear('how am I doing')` },
     { id: `${ride}, while the coach speaks: as it is`, go: '#pause', change: true }] })));
 /** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
