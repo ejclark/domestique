@@ -35,9 +35,14 @@ export function runFacts(run, jobs) {
   const docsOnly = Boolean(find(/^Docs only/)); // tested, deploy skipped (docs/adr/0009)
   const started = jobs.filter((j) => j.conclusion !== 'skipped').map((j) => j.started_at).filter(Boolean).sort()[0];
   const step_s = {};
-  for (const s of steps) {
-    const name = s.name.replace(/^Run /, '');
-    step_s[name] = (step_s[name] ?? 0) + (secs(s.started_at, s.completed_at) ?? 0);
+  for (const j of jobs) {
+    const own = {};
+    for (const s of (j.steps ?? []).filter((x) => steps.includes(x))) {
+      const name = s.name.replace(/^Run /, '');
+      own[name] = (own[name] ?? 0) + (secs(s.started_at, s.completed_at) ?? 0);
+    }
+    // the parts of the gate run side by side (ADR 0105): what a release waits for is the longer one, not both added up
+    for (const [name, s] of Object.entries(own)) step_s[name] = Math.max(step_s[name] ?? 0, s);
   }
   const title = run.display_title ?? '';
   const kind = run.event === 'push' ? 'push' : /^rollback to/.test(title) ? 'rollback' : /drill/.test(title) ? 'drill' : 'manual';

@@ -21,6 +21,10 @@ test('runFacts reads the one-job ship: live, smoke, revert, step seconds', () =>
   assert.deepEqual(Object.keys(f.step_s), ['Gate', 'Deploy', 'Smoke', 'Revert']);
 });
 
+test('parts of the gate that ran side by side count as the longer one; a step done twice in one job adds up (ADR 0105)', () => {
+  const jobs = [[step('Gate', '10', '15'), step('Look', '15', '16'), step('Look', '16', '18')], [step('Gate', '10', '19')]].map((steps) => ({ started_at: '2026-12-19T10:00:05Z', steps }));
+  assert.deepEqual(runFacts({ event: 'push', head_sha: 'abcdef0123', created_at: '2026-12-19T10:00:00Z', display_title: 'x' }, jobs).step_s, { Gate: 9, Look: 3 });
+});
 test('runFacts names a rollback by its run title', () => {
   const f = runFacts({ event: 'workflow_dispatch', head_sha: 'aaaaaaa', created_at: '2026-12-19T10:00:00Z', display_title: 'rollback to 1234567abc' }, []);
   assert.equal(f.kind, 'rollback');

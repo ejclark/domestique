@@ -13,8 +13,8 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
   by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
 - `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
 - From Dec 29 the tests too, in two parts: `tools/ci/unit.mjs --part 1/2` names a machine's files out of the ones `npm test` runs, shared the
-  same way by the seconds in `tools/ci/unit-times.json`. Each part is held to its share of the floor in `test/floor.json`, now 4,000 of the
-  4,500 tests there are (it was 1,750). By hand and in the push tool nothing changes: all of them. A part over 200 s of its 300 says so while still green.
+  same way by the seconds in `tools/ci/unit-times.json`. Each part is held to its share of the floor in `test/floor.json`, now 3,800 of the
+  4,500 tests there are (it was 1,750), so that sharing them out anew never trips it. By hand and in the push tool nothing changes: all of them. A part over 200 s of its 300 says so while still green.
 - The times are only for sharing out. A path nobody has timed counts as 20 s; a stale number makes the gate slower, never weaker.
 
 ## Options weighed
@@ -31,3 +31,5 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Harder: three logs instead of one. GitHub names the part that failed, and the other parts still finish and say what they found.
 - Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
   155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waited for next was the tests, 147 to 240 s.
+- The tests in two, on GitHub, Dec 29: the longer part took 109, 110, 112, 118, 140, 153, 158, 159 and 162 s in nine runs, all 4,512 tests run between the
+  parts. One machine took 181 to 311 s the day before. The spread is GitHub's: on a slow machine every test takes about 1.6 times as long.
