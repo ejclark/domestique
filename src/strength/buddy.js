@@ -1285,7 +1285,7 @@ export class Buddy {
 
   /**
    * The summary is on screen. How hard it was is asked first and the goodbye is the last thing they hear: a question after it takes it back (Dec 26).
-   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
+   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, copy?: () => Promise<boolean>, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
    * @param {(() => string)|null} [bye] the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
   finished(line, how = null, bye = null) {
@@ -1311,6 +1311,10 @@ export class Buddy {
       this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
       return true;
     }
+    if (this.how?.copy && /^(please |can you |could you )*(copy|share|send)( me)? (the |my )?(report|notes)( please)?$/.test(normal(text))) {
+      this.how.copy().then((ok) => this.reply(ok ? 'Copied. Paste it into the chat.' : "It won't copy by voice here. Tap Copy report."));
+      return true;
+    }
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? 'Got it.' : 'It isn\'t saved, there is no room.');
@@ -1323,7 +1327,7 @@ export class Buddy {
       return true;
     }
     const n = normal(text);
-    if (!/^(no|nope|nah|nothing|im good|im done|were done|all good|thats (it|all)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
+    if (!/^(no|nope|nah|nothing( else)?|im good|(im |all |were )?done|close|all good|thats (it|all|everything)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
     this.reply(this.bye ? this.goodbye() : 'Later.');
     this.leaving = true;
     this.wrapAt = -Infinity;

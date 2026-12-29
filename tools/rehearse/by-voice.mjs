@@ -42,7 +42,7 @@ export async function at(moment) {
   if (moment === 'still') { await g.say('stop'); await g.wait(5); return { g, did }; }
   if (moment === 'wrap') {
     await g.say('end workout'); await g.wait(4); await g.say('yes'); await g.wait(2);
-    const how = { said: [], not: async (on) => { did.push(`not:${on}`); return true; }, rate: (n) => { did.push(`rate:${n}`); return { kept: true }; }, rated: () => false, open: () => null };
+    const how = { said: [], not: async (on) => { did.push(`not:${on}`); return true; }, rate: (n) => { did.push(`rate:${n}`); return { kept: true }; }, rated: () => false, copy: async () => { did.push('copy'); return true; }, open: () => null };
     g.b.finished('', how, () => 'Good work.');
     await g.wait(6);
   }

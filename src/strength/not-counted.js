@@ -21,7 +21,8 @@ export const WORDS = {
 const said = (text) => String(text).toLowerCase().replace(/[’']/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const AROUND = ['(?:(?:um|uh|oh|well|okay|ok|hey|no|coach|actually|please|so) )*', '(?: (?:please|coach|thanks|thank you|today|then|again|actually))*'];
 const whole = (words) => new RegExp(`^${AROUND[0]}${words}${AROUND[1]}$`);
-const NOT = whole('(?:dont|do not) count (?:this|that|it)(?: (?:one|workout|session))?');
+const THIS = '(?:this|that|it)(?: (?:one|workout|session))?';
+const NOT = whole(`(?:(?:dont|do not) (?:count|save|keep) ${THIS}|(?:discard|throw away|throw out) ${THIS}|throw (?:it|this|that) (?:away|out)|${THIS} (?:doesnt|does not|shouldnt) count|(?:this|that|it) was (?:just |only )?(?:a )?test(?: workout| run)?)`);
 const COUNT = whole('count (?:this|that|it)(?: (?:one|workout|session))?(?: as a workout)?');
 /** The same, out loud, as the whole of what was said: a longer line is a comment, and kept as one. @returns {boolean|null} true: not counted; false: counted after all; null: neither */
 export const notCountedIn = (text) => (NOT.test(said(text)) ? true : COUNT.test(said(text)) ? false : null);
