@@ -1,6 +1,6 @@
-# 0118 A lesson is a small judge that goes over the whole app
+# 0119 A lesson is a small judge that goes over the whole app
 
-- Status: proposed, tried once end to end
+- Status: accepted
 - Date: 2026-12-29
 
 ## Context

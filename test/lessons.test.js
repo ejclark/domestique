@@ -1,5 +1,5 @@
 /**
- * Lessons that heal (ADR 0118). A lesson is a small judge in test/lessons/: look(code) finds a fault the owner once named. Here every
+ * Lessons that heal (ADR 0119). A lesson is a small judge in test/lessons/: look(code) finds a fault the owner once named. Here every
  * lesson proves itself both ways, then goes over the whole app, not the place he pointed at. So a new lesson fails work that used
  * to pass, in the same change that brings it, and that change can't land until each place is mended.
  */
