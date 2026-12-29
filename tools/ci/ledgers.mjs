@@ -3,8 +3,7 @@
  * Union-merge safety for the append-only ledgers (ADR 0024). `.gitattributes`
  * merges metrics/*.jsonl with `merge=union`, so a rebase keeps both sides'
  * rows instead of stopping. That hides two clashes a conflict used to show:
- * two builders' rows claiming the same new id (P-n from spark.mjs, F-n from a
- * round draft), and one round logged twice. This check, run by
+ * two builders' rows claiming the same new id (F-n from a round draft), and one round logged twice. This check, run by
  * tools/ci/push.mjs after each rebase and by test/ship/metrics.test.js:
  *
  * - every metrics/*.jsonl line parses and each non-empty file ends with a newline;
@@ -16,11 +15,7 @@
  *   and `metric|from` in budget-ratchets.jsonl: two ratchets from one budget
  *   are two parallel runs union-merged (review ab0f8b9; readers keep the tightest).
  *
- * On a P-n first-row clash the push renumbers the builder's own rows (lines
- * its commits add that main lacks) to the next free id (spark.mjs nextId)
- * and commits that; any other clash (an F-n, or one with no first row of the
- * builder's) is refused with the ids, since an F-n is cited by name in
- * reports and commits and must be renamed by hand.
+ * A clash is refused with the ids: they are renamed by hand.
  *
  *   node tools/ci/ledgers.mjs           check the checked-out metrics/, exit 1 on a problem
  *   node tools/ci/ledgers.mjs --json    the same, as JSON
@@ -29,7 +24,6 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { nextId } from '../loop/spark.mjs';
 
 /** Ids with several first rows before the check existed (Dec 20, 8104a0e review): listed, never rewritten. */
 export const GRANDFATHERED = ['F-1', 'F-2', 'F-3', 'F-4', 'F-6', 'F-15', 'F-16', 'F-17', 'F-18', 'F-19', 'F-20', 'F-21', 'F-22', 'F-23', 'F-24', 'F-25', 'F-27', 'F-29', 'F-33', 'P-33', 'F-35', 'F-36', 'F-37', 'F-38', 'F-39', 'F-40', 'F-41', 'F-42', 'F-44', 'F-45', 'F-46', 'F-47', 'F-48', 'F-49', 'P-91'];
@@ -95,31 +89,6 @@ export function readLedgers(root) {
   const dir = join(root, 'metrics');
   if (!existsSync(dir)) return {};
   return Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.jsonl')).map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
-}
-
-/**
- * Renumber the builder's own rows for clashing P-n ids. `mine` holds the
- * exact lines the builder's commits add (absent upstream). Each clashing P-n
- * with a first row among them moves, with every row of the builder's for
- * that id, to the next free P-n (spark.mjs nextId); the rest are refused.
- * @param {string} text findings.jsonl after the rebase
- * @param {Set<string>} mine lines the builder added
- * @param {Array<{id: string}>} clashes
- * @returns {{text: string, renamed: Array<{from: string, to: string}>, refused: string[]}}
- */
-export function renumber(text, mine, clashes) {
-  const lines = text.split('\n');
-  const rows = parse(text).rows.map((x) => x.row);
-  const renamed = [], refused = [];
-  for (const { id } of clashes) {
-    const own = lines.map((l, i) => (mine.has(l) ? i : -1)).filter((i) => i >= 0 && (() => { try { return JSON.parse(lines[i]).id === id; } catch { return false; } })());
-    if (!/^P-\d+$/.test(id) || !own.some((i) => isFirst(JSON.parse(lines[i])))) { refused.push(id); continue; }
-    const to = nextId(rows);
-    for (const i of own) { const r = JSON.parse(lines[i]); r.id = to; lines[i] = JSON.stringify(r); }
-    rows.push({ id: to });
-    renamed.push({ from: id, to });
-  }
-  return { text: lines.join('\n'), renamed, refused };
 }
 
 function main(argv) {

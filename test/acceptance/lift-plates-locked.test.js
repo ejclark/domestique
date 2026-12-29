@@ -89,7 +89,3 @@ async function warm(sec) {
   await g.wait(8);
   return g.spoken.slice(n).map((s) => s.text).join(' ');
 }
-test('Q: I gave the warm-up up halfway, and 20s come next, over my chest. Does anybody ask? It says when to speak up; after a whole warm-up nothing', async () => {
-  assert.match(await warm(18), /down\. Rest 60\. That was quick\. If something hurt, say so before you go heavier\./);
-  assert.doesNotMatch(await warm(60), /That was quick/);
-});

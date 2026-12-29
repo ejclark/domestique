@@ -10,7 +10,6 @@ import { ASKED, resolveDay } from '../../src/strength/program.js';
 import { usualRows } from '../../src/strength/usual-ui.js';
 import { usualIn } from '../../src/strength/heard.js';
 import { commands } from '../../src/strength/buddy-commands.js';
-import { hurt as hurtMethods } from '../../src/strength/buddy-hurt.js';
 import { memoryStorage } from '../../src/strength/store.js';
 
 /** A first workout, asked what they usually lift; what the screen asks, from what the coach shows. */
@@ -135,10 +134,10 @@ test('what hurts: the body and the buttons light what was said, and an answered 
   assert.deepEqual([q().sore, q().on, q().hearing], [['arms'], null, '']);
 });
 
-test('the coach is put together from three files: no two of them name a method the same, or one would silently take the other\'s place', () => {
+test('the coach is put together from two files: no two of them name a method the same, or one would silently take the other\'s place', () => {
   const own = [...readFileSync(new URL('../../src/strength/buddy.js', import.meta.url), 'utf8').matchAll(/^ {2}(?:async |get )?(\w+)\(.*\{$/gm)].map((m) => m[1]);
   assert.ok(own.length > 30);
-  const all = [...own, ...Object.keys(commands), ...Object.keys(hurtMethods)];
+  const all = [...own, ...Object.keys(commands)];
   assert.deepEqual(all.filter((name, i) => all.indexOf(name) !== i), []);
 });
 

@@ -100,7 +100,6 @@ test('Q: An idea in the middle of a rest: does the clock stop, is every word kep
   assert.equal(g.session.stillFrom !== null, true, 'the clock stands');
   await g.say('the arm change is a pain and it takes forever'); await g.wait(9);
   assert.match(stillWords(g.session.view(g.now()), '', g.buddy.view().note).sub, /arm change is a pain/, 'my words are on the screen as I say them');
-  assert.equal(g.buddy.paused, null, '"a pain" is about the app');
   await g.say('two seconds is enough'); await g.wait(3);
   await g.say('done'); await g.wait(2);
   assert.equal(g.last(), 'Noted. Carrying on.');
@@ -124,8 +123,6 @@ test('Q: I say "stop", in a note or over the coach. Does it always win?', async 
   await s.wait(24); await s.say('ready'); await s.wait(5.5); // the coach is still telling the set
   await s.say('stop'); await s.wait(1);
   assert.notEqual(s.session.stillFrom, null);
-  for (const word of ['wait', 'back', 'note']) { const x = await at('set'); await x.say(word); await x.wait(1); assert.equal(x.buddy.paused, null, `${word} is no alarm`); assert.doesNotMatch(x.all(), /put it down/i); }
-  for (const pain of ['I feel dizzy', "I'm going to faint"]) { const x = await at('rest'); await x.say('note'); await x.wait(2); await x.say(pain); await x.wait(1); assert.equal(x.buddy.paused?.why, 'unwell', `${pain}, in a note`); }
 });
 
 test('Q: I forget to say done. Is my note lost, or my workout gone?', async () => {

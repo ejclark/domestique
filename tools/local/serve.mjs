@@ -32,8 +32,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const MAX_BODY = 2_000_000; // a page's lifts, all of them
 /** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0104). Google knows no other address of ours. */
 export const DOOR = 'https://ejclark.github.io/domestique/devices.html#laptop';
-/** What goes on to the home online, by method: the list, one lift, and signing out here. Never a ride, a new sign-in, feedback or the account. */
-const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/ };
+/** What goes on to the home online, by method: the list, one lift, signing out here, and a note about the app (ADR 0116). Never a ride, a new sign-in or the account. */
+const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/, POST: /^\/note$/ };
 const HOLD_MS = 25_000;
 
 /** What the page may load: the app's own files and nothing hidden. @returns {string|null} the path from the root */
@@ -126,10 +126,15 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       if ((n += c.length) <= MAX_BODY) sent.push(c); // read to its end either way, so that the answer arrives
     }
     if (n > MAX_BODY) return json(res, 413, { error: 'too big' });
+    if (req.method === 'POST') { // a private note and nothing else: no page here has anything for the public list
+      let op;
+      try { ({ op } = JSON.parse(Buffer.concat(sent).toString('utf8'))); } catch { /* not a note */ }
+      if (op !== 'keep') return json(res, 403, { error: 'request' });
+    }
     const headers = Object.fromEntries(['x-changed', 'x-gone'].filter((k) => req.headers[k]).map((k) => [k, req.headers[k]]));
     let back, bytes;
     try {
-      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(req.method === 'PUT' && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
+      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(['PUT', 'POST'].includes(req.method) && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
       bytes = Buffer.from(await back.arrayBuffer());
     } catch {
       return json(res, 502, { error: 'no answer' }); // no internet: the lift stays here, and the page tries again

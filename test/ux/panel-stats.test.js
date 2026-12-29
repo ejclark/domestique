@@ -16,7 +16,6 @@ import { execFileSync } from 'node:child_process';
 import { PANEL_METHOD, isBlind, scopeOf, methodFor, effectiveSample } from '../../tools/ux-eval/method.mjs';
 import { binomTail, pooledMean } from '../../tools/ux-eval/stats.mjs';
 import { roundsFromCsv } from '../../tools/metrics/rounds.mjs';
-import { roundsOf, measures } from '../../tools/loop/next.mjs';
 import { latestBlind } from '../../tools/eyes-off/score.mjs';
 import { agreement, pairedGaps, pooledGaps, independence, ALPHA, POOL_MIN } from '../../tools/ux-eval/round-report.mjs';
 import { checkRider, agentsFor, riderPrompt, logRound, report, PANEL_STYLES } from '../../tools/ux-eval/round.mjs';
@@ -66,20 +65,6 @@ test('rounds.mjs: blind-panel rows join their round as blind, with the interval 
   assert.equal(r.pass_rate, 0.7, 'the point estimate stays per answer');
   const naive = roundsFromCsv(csv.replace(/blind-panel/g, 'blind'))[0];
   assert.ok(r.pass_ci95[1] - r.pass_ci95[0] > naive.pass_ci95[1] - naive.pass_ci95[0], 'wider than ten independent riders');
-});
-
-test('next.mjs: the bar reads blind-panel as blind, one round, with the effective n', () => {
-  const rows = [
-    ...['r1', 'r2', 'r3'].flatMap(() => [{ date: 'd', commit: 'c', task: 't1', persona: 'new', pass: '1', ease: '6', method: 'blind-panel' }, { date: 'd', commit: 'c', task: 't2', persona: 'owner', pass: '1', ease: '6', method: 'blind-panel' }]),
-    { date: 'd', commit: 'c', task: 't1', persona: 'new', pass: '0', ease: '4', method: 'blind' },
-  ];
-  const rs = roundsOf(rows, (r) => isBlind(r.method));
-  assert.equal(rs.length, 1);
-  assert.deepEqual([rs[0].key, rs[0].n, rs[0].ci.n], ['d|c|blind', 7, 3]);
-  const m = measures({ scores: rows, eyesOff: [], strength: [], findings: [], signals: [], rounds: [], bankSizes: new Map([['tuned', 2]]) });
-  assert.equal(m.rounds.tuned, 1);
-  assert.equal(m.ci['tuned.pass'].n, 3);
-  assert.ok(Math.abs(m.now['tuned.pass'] - 6 / 7) < 1e-9);
 });
 
 test('eyes-off latestBlind reads blind-panel rows too', () => {

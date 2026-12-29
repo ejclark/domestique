@@ -24,7 +24,7 @@ test('a new top-level folder or page is structural; a new top-level sheet is not
 
 test('a Structural trailer decides either way', () => {
   assert.ok(isStructural(c(['src/hero.js'], 'Move clock\n\nStructural: yes\n')));
-  assert.ok(!isStructural(c(['.github/workflows/nightly-ux.yml'], 'Fix typo\n\nStructural: no\n')));
+  assert.ok(!isStructural(c(['.github/workflows/deploy.yml'], 'Fix typo\n\nStructural: no\n')));
 });
 
 test('an ADR file in the commit or an ADR trailer satisfies the rule', () => {

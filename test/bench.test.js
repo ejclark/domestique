@@ -50,7 +50,7 @@ test('Q: lines that save, send or warn in other words', () => {
 });
 
 test('Q: pain and safety: is anything switched off? Nothing, and a fresh reader comes on top', () => {
-  for (const f of ['hurt.js', 'torn.js', 'limits.js', 'buddy-safety.js', 'put-down.js']) {
+  for (const f of ['hurt.js', 'torn.js', 'limits.js', 'put-down.js']) {
     const r = go([`src/strength/${f}`, 'strength-set.css']);
     assert.ok(r.every((x) => !x.bench), f); assert.ok(r.some((x) => x.independent.length), f);
   }

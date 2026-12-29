@@ -39,7 +39,7 @@ Ask in this order; the first yes wins.
 Too vague to act on? It is an idea. Not about the app at all? For the owner.
 
 Label it, then one comment: what you took it to mean, in your own words, and what happens next. Then:
-- Idea or for the owner: stop there. The loop's intake (`docs/loop.md`) picks ideas up; the owner sees the others.
+- Idea or for the owner: stop there. The issue itself is the list of ideas; the owner sees the others.
 - Fix: go on, only when the words came back `checked` or the owner asked you here to build it.
 
 ## 4. Build the fix

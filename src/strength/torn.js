@@ -1,9 +1,9 @@
 /**
  * The signs that aren't an ache: a pop, a snap or a tear, tingling or going numb, weak all at once, a bruise. They get another answer
- * than pain does: the set is over and somebody looks at it today, not "if it's still there tomorrow". It names no injury.
+ * than soreness does to "Anything hurting?" before the first lift (hurt-ask.js): that part rests, and somebody looks at it today. It names no injury.
  *
  * Read in two steps: is one of the signs there, and is it in the lifter's own body? Then what makes it harmless is taken out: a cue,
- * a song, gear, a "no", somebody else, long ago, a hard set. It leans to hearing too much, because "I'm fine" takes it back (buddy-hurt.js).
+ * a song, gear, a "no", somebody else, long ago, a hard set. It leans to hearing too much.
  * Which words count is our own list; that these need seeing soon is in SOURCES.
  */
 import { normal } from '../talk.js';
@@ -46,7 +46,7 @@ const TORE = any(
 );
 /**
  * Not surely one of these, and more than an ache: a limb that gives way under a weight, a muscle that grabs, a pain with its place told.
- * That is asked, as pain is (buddy-safety.js, hurt.js). Both arms at once are only tired, and a cramp is a cramp.
+ * That is asked, as pain is (hurt.js). Both arms at once are only tired, and a cramp is a cramp.
  */
 export const ASKED = any(
   'my ((left|right|front|back) )?(arm|leg|elbow|knee|shoulder|wrist|ankle|hip) ((just|really|kind of) )*(gave (out|way)|buckled|went out)',

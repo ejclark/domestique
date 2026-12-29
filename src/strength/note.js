@@ -63,7 +63,7 @@ export const note = {
   /** What is in it so far, written down: a page that closes in the middle of a note loses none of it. */
   keepNote() {
     const { turn } = this;
-    if (turn.texts.length) turn.id = this.log.feedback(joined(turn.texts), { where: turn.where, id: turn.id ?? null });
+    if (turn.texts.length) turn.id = this.log.feedback(joined(turn.texts), { where: turn.where, id: turn.id ?? null, by: 'note' });
   },
 
   /** One more line while a note is open. @returns {string} what the log calls it */
@@ -117,7 +117,7 @@ export const note = {
   asksWhy(t) {
     if (t - this.whyAt > WHY_AGAIN_MS || this.hush) return (this.whyDue = false);
     const landed = !this.rest || t - this.rest.at > (this.rest.land ?? 0) + 3000;
-    if (this.session.phase === 'set' || !landed || this.paused || this.session.stillFrom !== null || this.queue.length || !this.idle(t) || t - this.wordsAt < 1500) return false;
+    if (this.session.phase === 'set' || !landed || this.session.stillFrom !== null || this.queue.length || !this.idle(t) || t - this.wordsAt < 1500) return false;
     this.whyDue = false;
     this.askedWhy = t + 1200; // said by then
     if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, t + WHY_MS); // one question at a time

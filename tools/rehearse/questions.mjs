@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const ITEMS = [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 30 }, { ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 35 }];
 const CHAT = ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister about it'];
-const ASKS = /^(Was that for me|End the workout here|Pause|Set done|Ready to go|Skip the rest|Drop that lift)\b.*\?$|(Was that you|Did something hurt)\?$/;
+const ASKS = /^(Was that for me|End the workout here|Pause|Set done|Ready to go|Skip the rest|Drop that lift)\b.*\?$/;
 const PLACES = ['ready', 'set', 'rest'];
 
 /** What a line comes to, said in that moment. @returns {Promise<'answered'|'asked'|'nothing'|'moved'>} */
@@ -25,7 +25,7 @@ async function comesTo(gym, line, { at, loud }) {
   if (at !== 'ready') { await g.say('ready'); if (g.session.phase !== 'set') throw new Error('the set never began: nothing here would be measured'); await g.wait(at === 'set' ? 14 : 38); }
   if (at === 'rest') { await g.say('done'); await g.wait(9); }
   if (loud) for (const l of CHAT) { await g.say(l); await g.wait(1); }
-  const state = () => JSON.stringify([g.session.phase, g.session.i, g.session.stillFrom, Boolean(g.b.paused), g.session.log.length, g.session.steps.map((s) => [s.weight, s.reps])]);
+  const state = () => JSON.stringify([g.session.phase, g.session.i, g.session.stillFrom, g.session.log.length, g.session.steps.map((s) => [s.weight, s.reps])]);
   const was = { state: state(), spoken: g.spoken.length, calls: g.calls.length };
   await g.say(line);
   await g.wait(1);

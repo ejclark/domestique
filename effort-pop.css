@@ -20,6 +20,10 @@ body[data-lens="workout"] .effort-tap { right: 106px; } /* beside the target it 
 body[data-lens="data"] .effort-tap { top: -6px; }
 /* Overview draws its own beside the number it changes: there the button is for a keyboard or a screen reader only */
 body:has(#cluster-view [data-effort]) .effort-tap:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
+/* and it stands on the drawn one all the while (cluster-views.js finds the spot and its size): there a keyboard's ring shows, and Pause,
+   which gives it the taps, moves nothing */
+body:has(#cluster-view .ov-pm) .effort-tap { top: var(--y); left: var(--x); right: auto; margin: -24px 0 0 -24px; }
+body:has(#cluster-view .ov-pm) .effort-tap::before { box-sizing: border-box; width: calc(30px * var(--k, 1)); height: calc(21px * var(--k, 1)); border-radius: 7px; font-size: calc(15px * var(--k, 1)); line-height: calc(17px * var(--k, 1)); }
 /* The coach's button (talk-ui.js): the other small button that belongs to the workout, a speech bubble over what it asks, in the
    fill of the mic and the megaphone because it is the coach's too. It says what it asks because "Coach" read as a
    feature of its own on a real ride, and the bubble alone read as help (two simulated riders). Beside the \00b1 on most views; Overview draws its place inside the step it asks about (cluster-views.js). */

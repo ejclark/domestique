@@ -14,8 +14,7 @@
  * the bank's own persona (new, owner, fader), as rounds before Dec 19 did.
  * Without --batch or --personas, tasks ride as the bank's persona.
  * --ask adds the open question (ASK) and an "idea" field: what would make
- * this more useful right now. Log good ideas with tools/loop/spark.mjs
- * --source rider|expert.
+ * this more useful right now. Good ones go in the round's report.
  *
  * --mode expert: the rider also names each friction point with its Nielsen
  * heuristic and severity 0-4 (a short primer comes with the prompt);

@@ -25,7 +25,7 @@
  * one rule line, every cite names an entry, and the index stays under
  * INDEX_MAX bytes (merge lines rather than grow it).
  * A "## Performance" section banks what cut cost or time: each entry carries
- * "delta: <before> → <after>" with numbers (the performance loop, docs/loop.md).
+ * "delta: <before> → <after>" with numbers (a performance lesson).
  * Pure parts (parse, entryDate, check, archive) take text; main() reads files.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';

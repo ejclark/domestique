@@ -8,6 +8,7 @@ import { loadClaude } from '../talk-claude.js';
 import { createMind } from './mind.js';
 import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
+import { Remarks } from './send-remarks.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { figures } from './in3d.js';
@@ -66,17 +67,16 @@ export function micSwitch(v, mic, now = Date.now()) {
 }
 
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
-export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
+export const heldWord = (v) => (!v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
-/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{paused?: boolean, gate?: boolean}} v @param {string} [ex] the lift that comes */
-export const heldOver = (v, ex) => (v.gate && !v.paused && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
+/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{gate?: boolean}} v @param {string} [ex] the lift that comes */
+export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
 
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
-  if (v.paused) return 'Paused. Say “carry on” when you are ready.';
   if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
@@ -90,9 +90,10 @@ export function setupBuddy({ storage, voice, wanted }) {
   const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
   let build = 'dev';
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
+  const remarks = new Remarks({ log, storage, build: () => build }); // what they say about the app, on its way (ADR 0116)
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
-  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
+  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => remarks.line(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
   let counted = 0; // pieces of feedback on screen
   const drawReport = () => {
     counted = log.workouts.at(-1)?.feedback.length ?? 0;
@@ -154,6 +155,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     ear = null;
     mic = 'off';
     buddy = null;
+    remarks.tick({ all: true }).then(() => drawReport());
     drawBar();
     drawReport();
   };
@@ -179,7 +181,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
   let hiddenAt = null;
   globalThis.document?.addEventListener?.('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return void (hiddenAt = Date.now());
+    if (document.visibilityState !== 'visible') { remarks.tick({ all: true }); return void (hiddenAt = Date.now()); }
     const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
     hiddenAt = null;
     if (!buddy || micOff || (mic === 'listening' && away < 2000)) return;
@@ -187,6 +189,9 @@ export function setupBuddy({ storage, voice, wanted }) {
     openEar();
     drawBar();
   });
+
+  remarks.tick({ all: true }).then((n) => n && drawReport()); // said before the page closed, or with no signal then
+  globalThis.addEventListener?.('online', () => remarks.tick({ all: true }).then((n) => n && drawReport()));
 
   $('coach-said')?.addEventListener('click', () => buddy?.repeat());
   $('buddy-note')?.addEventListener('click', () => { if (buddy && !buddy.endNote()) buddy.startNote(); drawBar(); }); // the word "note", by tap
@@ -213,22 +218,24 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** Is the microphone open and turning speech into words? */
     hears: () => Boolean(buddy) && mic === 'listening' && !buddy.deaf.why,
     drawReport,
+    remarks,
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
     notes: () => log.workouts.at(-1)?.feedback.length ?? 0,
     log,
-    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
+    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {brief: object|null}|null}} o again: carry on a workout the page closed on @returns {boolean} false: off, or nothing to listen with */
     start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
-      if (again) buddy.again(again.paused, again.calm, again.brief);
+      if (again) buddy.again(again.brief);
       else buddy.intro();
       openEar();
       clearInterval(timer);
       timer = setInterval(() => {
         buddy?.tick();
+        remarks.tick();
         drawBar();
         if ((log.workouts.at(-1)?.feedback.length ?? 0) !== counted) drawReport();
       }, TICK_MS);
@@ -246,8 +253,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     back: () => { if (buddy && voice.active()) buddy.cutOff(); return Boolean(buddy?.back()); },
     /** "Done", by tap, to an open note. @returns {boolean} there was one */
     noteDone: () => buddy?.endNote() ?? false,
-    /** "Yes, stop the set", under "Did something hurt?" @returns {boolean} false: nobody asked */
-    yesHurt: () => buddy?.yesHurt() ?? false,
     askAgain: () => buddy?.askAgain() ?? false,
     /** "End here?" is up by tap: a spoken yes or no counts for it too. */
     askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },
@@ -280,8 +285,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** "Not sure", by tap, to what they usually lift. */
     unsure: () => buddy?.checked('not sure'),
     view: () => buddy?.view() ?? null,
-    /** Paused because something hurt, and which lift; kept with an open workout. */
-    paused: () => buddy?.paused ?? null,
     /** Leaving the summary: stop listening, keep what was said. */
     stop: () => buddy?.stop(),
   };

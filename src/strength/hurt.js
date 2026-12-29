@@ -43,6 +43,9 @@ export const plainHurt = (text) => { const t = normal(text); return t.split(' ')
 /** In great shape, and says so. @param {string} t */
 export const sayGreat = (t) => !PAIN.test(t.replace(/\b(no|not any|without|zero) (pains?|aches?|soreness)\b/g, '').replace(/\b(nothing|dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad)\b/g, '')) && /\b(no|nope|nah|nothing|great|good|awesome|amazing|fantastic|perfect|fresh|strong|unstoppable|never better|fine|ready|lets go|lets do (it|this)|(dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad))\b/.test(t) && !/\bnot (ready|yet|sure)\b|\b(dont|not) (really )?(know|sure)\b/.test(t);
 
+/** "It's only tired muscle", "I'm fine": the question answered with a no. */
+export const isJustTired = (text) => /\b(just|only) (the )?(tired|sore|muscle|muscles|burn|burning|fatigue|a burn|a cramp)\b|\b(its|im|i am|its all|that was) (fine|ok|okay|good|alright|nothing)\b|^(no|nope|nah)\b|\bnot (sharp|a joint|in (a|the) joint)\b/.test(normal(text));
+
 const uses = (ex, a) => EXERCISES[ex].muscles.some((m) => AREAS[a].muscles.includes(m)) || Boolean(LEANS[a]?.includes(ex));
 const helps = (ex, a) => EXERCISES[ex].also.some((m) => AREAS[a].muscles.includes(m));
 

@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
-import { aboutApp, overThem } from '../../src/strength/buddy-safety.js';
 
 /** What a line does, said a few seconds after "ready", nobody else about. */
 async function says(line, ex) {
@@ -23,12 +22,3 @@ test('Q: "It can’t hear me!" In my first warm-up, and it tells me to put the w
   }
 });
 
-test('Q: And when I really am stuck, or hurt? As before, whatever I say about the app with it', async () => {
-  for (const line of ["I'm stuck", 'help', "I can't get it up", 'help me I need a spot', "I can't lift it", "it's on my chest", 'my shoulder just popped', "I can't breathe"]) assert.match((await says(line, 'db-bench')).act, ALARM, line);
-  for (const line of ["I'm stuck", 'my knee hurts', 'something popped', 'I feel dizzy']) assert.match((await says(line, 'split-squat')).act, ALARM, line);
-  for (const line of ["the screen says ten but my shoulder hurts", "it can't hear me help", 'I dropped it the screen is frozen']) assert.equal(aboutApp(line), false, line);
-});
-
-test('Only a weight over them pins them: there a likeness is enough to ask', () => {
-  assert.deepEqual(['db-bench', 'incline-press', 'seated-ohp', 'skull-crusher', 'split-squat', 'row', 'curl', 'rdl'].map(overThem), [true, true, true, true, false, false, false, false]);
-});

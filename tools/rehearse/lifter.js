@@ -8,12 +8,13 @@
 export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again = false, setSec = [3.5, 4] } = {}) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
-  const seen = (id) => $(id).getClientRects().length > 0;
+  const seen = (id) => ($(id)?.getClientRects().length ?? 0) > 0;
   const log = [];
   const end = r.now() + maxMin * 60000;
   let key = '';
   let since = r.now();
   let said = {};
+  let paused = null;
   let saysAt = r.says.length;
   let sets = Number(window.lifterSets ?? 0);
   const say = (text) => { log.push([r.sec(), 'I say', text]); r.ear.say(text); };
@@ -58,6 +59,13 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again 
       say('ready');
     };
     const talking = speechSynthesis.speaking;
+    if (seen('still')) { // paused, for as long as they like
+      paused ??= r.now();
+      if (r.now() - paused > 20000 && !talking) { say('carry on'); paused = r.now(); }
+      continue;
+    }
+    if (paused) since += r.now() - paused; // the clock stood still, and so did they
+    paused = null;
     if (screen === 'ready') { // "ready" is no answer to what hurts
       if (talking) continue;
       if (/Anything hurting/.test($('ask-box')?.textContent ?? '') && !$('ask-box').hidden) once('hurts', 30, 'no'); else ready(45, t);
@@ -66,17 +74,13 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again 
     if (screen === 'set') {
       if (sets >= stopAt) return { log, sets, over: false };
       const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10);
-      if (other(`${sets + 1}:set`, reps * 2, t)) continue;
+      if (!said.done && other(`${sets + 1}:set`, reps * 2, t)) continue;
       if (once('done', reps * setSec[0] + setSec[1], 'done')) { if (!/Warm-up/i.test($('label').textContent)) sets += 1; window.lifterSets = sets; }
       else if (said.done && t > said.again) say('done');
       if (said.done && !said.again) said.again = reps * setSec[0] + setSec[1] + 10;
       continue;
     }
     if (screen === 'rest' || screen === 'checkin') {
-      if (/Paused/.test($('wait').textContent)) { // something hurt: say what it is, breathe, then go on
-        if (!talking && !once('sharp', 4, "it's sharp")) once('on', 60, 'carry on');
-        continue;
-      }
       if (sets >= stopAt) return { log, sets, over: false };
       if (other(`${sets}:rest`, 8, t)) continue;
       const asked = r.says.slice(-3).find((s) => /left|tank|many more/.test(s.text) && r.now() - s.at < 9000 && s.end);

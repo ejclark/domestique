@@ -1,55 +1,9 @@
-/** CI and UX-round rows for metrics/: settling, red minutes, rollbacks, rounds. */
+/** UX-round rows for metrics/, and the union-merge check on every ledger there. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runFacts, toRows } from '../../tools/metrics/pull.mjs';
 import { roundsFromCsv } from '../../tools/metrics/rounds.mjs';
 import { costRow, partOf, totals, PARTS } from '../../tools/metrics/round-cost.mjs';
-
-const step = (name, a, b, conclusion = 'success') => ({ name, started_at: `2026-12-19T10:00:${a}Z`, completed_at: `2026-12-19T10:00:${b}Z`, conclusion });
-const run = (id, t, conclusion, facts, over = {}) => ({ id, head_sha: `${id}abcdef0`, event: 'push', status: 'completed', conclusion, created_at: `2026-12-19T10:${t}:00Z`, updated_at: `2026-12-19T10:${t}:40Z`, facts, ...over });
-const live = (t) => ({ kind: 'push', deployed_sha: 'x', live_at: `2026-12-19T10:${t}:30Z`, verified_at: null, smoke: 'pass', reverted: false, queue_s: 2, step_s: {} });
-const dead = { kind: 'push', deployed_sha: 'x', live_at: null, verified_at: null, smoke: 'none', reverted: false, queue_s: 2, step_s: {} };
-
-test('runFacts reads the one-job ship: live, smoke, revert, step seconds', () => {
-  const jobs = [{ started_at: '2026-12-19T10:00:05Z', steps: [step('Gate', '10', '15'), step('Deploy', '15', '21'), step('Smoke', '21', '24', 'failure'), step('Revert', '30', '36'), step('Find last green', '24', '25', 'skipped')] }];
-  const f = runFacts({ event: 'push', head_sha: 'abcdef0123', created_at: '2026-12-19T10:00:00Z', display_title: 'x' }, jobs);
-  assert.equal(f.live_at, '2026-12-19T10:00:21Z');
-  assert.equal(f.smoke, 'fail');
-  assert.equal(f.reverted, true);
-  assert.equal(f.queue_s, 5);
-  assert.deepEqual(Object.keys(f.step_s), ['Gate', 'Deploy', 'Smoke', 'Revert']);
-});
-
-test('runFacts names a rollback by its run title', () => {
-  const f = runFacts({ event: 'workflow_dispatch', head_sha: 'aaaaaaa', created_at: '2026-12-19T10:00:00Z', display_title: 'rollback to 1234567abc' }, []);
-  assert.equal(f.kind, 'rollback');
-  assert.equal(f.deployed_sha, '1234567');
-});
-
-test('a cancelled push goes live with the next green run; it waits until there is one', () => {
-  const rows = toRows([run(1, '10', 'cancelled', dead), run(2, '11', 'success', live('11'))]);
-  assert.equal(rows[0].batched, true);
-  assert.equal(rows[0].push_to_live_s, 90);
-  assert.equal(toRows([run(1, '10', 'cancelled', dead)]).length, 0);
-});
-
-test('the run that turns main red owns the red minutes until green', () => {
-  const rows = toRows([run(1, '10', 'success', live('10')), run(2, '12', 'failure', dead), run(3, '13', 'failure', dead), run(4, '15', 'success', live('15'))]);
-  assert.equal(rows[1].red_minutes, 3);
-  assert.equal(rows[2].red_minutes, 0);
-  assert.equal(toRows([run(1, '10', 'success', live('10')), run(2, '12', 'failure', dead)]).length, 1);
-});
-
-test('a docs-only push is a settled row with no push-to-live, not a batched one', () => {
-  const f = runFacts({ event: 'push', head_sha: 'abcdef0123', created_at: '2026-12-19T10:00:00Z', display_title: 'x' }, [{ started_at: '2026-12-19T10:00:05Z', steps: [step('Docs only, skip deploy', '10', '11'), step('Gate', '11', '15'), step('Deploy', '15', '15', 'skipped')] }]);
-  assert.equal(f.docs_only, true);
-  assert.equal(f.live_at, null);
-  const rows = toRows([run(1, '10', 'success', f)]);
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].batched, false);
-  assert.equal(rows[0].push_to_live_s, null);
-});
 
 test('roundsFromCsv folds score rows into one round with pass rate per persona', () => {
   const r = roundsFromCsv('date,commit,task,persona,pass,ease,method\nd,c,a,new,1,6,blind\nd,c,b,new,0,4,blind\nd,c,c,owner,1,,blind\n');
@@ -118,8 +72,7 @@ test('every metrics line is one JSON object with its key fields', () => {
 });
 
 // Union-merged ledgers (ADR 0024, independent review at 8104a0e): the push checks them after each rebase.
-import { check, readLedgers, firstRowClashes, renumber, GRANDFATHERED } from '../../tools/ci/ledgers.mjs';
-import { addedLines } from '../../tools/ci/push.mjs';
+import { check, readLedgers, firstRowClashes, GRANDFATHERED } from '../../tools/ci/ledgers.mjs';
 import { fileURLToPath } from 'node:url';
 
 test('the repo ledgers pass the union-merge check: rows parse, files end with a newline, one first row per id, unique round keys', () => {
@@ -154,22 +107,6 @@ test('ledger check: history with several first rows is grandfathered, not rewrit
   assert.deepEqual(firstRowClashes(rows, ['F-1']), []);
   assert.deepEqual(firstRowClashes(rows, []), [{ id: 'F-1', count: 2 }]);
   assert.ok(GRANDFATHERED.includes('F-1') && GRANDFATHERED.length === 35);
-});
-
-test('renumber: the builder\'s own clashing spark moves to the next free id; an F-n clash or theirs alone is refused', () => {
-  const theirs = JSON.stringify({ id: 'P-7', kind: 'opportunity', where: 'theirs' });
-  const ours = JSON.stringify({ id: 'P-7', kind: 'opportunity', where: 'ours' });
-  const ourUpdate = JSON.stringify({ id: 'P-7', status: 'queued' });
-  const f1 = JSON.stringify({ id: 'F-9', where: 'a' }), f2 = JSON.stringify({ id: 'F-9', where: 'b' });
-  const text = [theirs, ours, ourUpdate, f1, f2, ''].join('\n');
-  const r = renumber(text, new Set([ours, ourUpdate, f2]), [{ id: 'P-7' }, { id: 'F-9' }]);
-  assert.deepEqual(r.renamed, [{ from: 'P-7', to: 'P-8' }]);
-  assert.deepEqual(r.refused, ['F-9']);
-  const rows = r.text.trim().split('\n').map((l) => JSON.parse(l));
-  assert.deepEqual(rows.map((x) => x.id), ['P-7', 'P-8', 'P-8', 'F-9', 'F-9'], 'our status row follows our spark; theirs keeps its id');
-  assert.ok(r.text.endsWith('\n'));
-  assert.deepEqual(renumber(text, new Set(), [{ id: 'P-7' }]).refused, ['P-7'], 'no row of ours: refuse');
-  assert.deepEqual(addedLines('+++ b/x\n@@ -1 +1 @@\n+{"id":"P-1"}\n-{"id":"P-0"}'), ['{"id":"P-1"}']);
 });
 
 // Recorded bank sizes (review 8104a0e): a new bank's first-round slice is never read as the full set.
