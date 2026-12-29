@@ -22,6 +22,12 @@ export function pick(files, html, part = null) {
   return [sheets[0], sheets.at(-1), ...named, ...Array.from({ length: 7 }, (_, i) => rest[Math.round((i * (rest.length - 1)) / 6)])];
 }
 
+/** Has the page asked for the file yet? A lift's answers load behind the ready page, a moment after it, so the look waits a little: it still has to be asked for. @param {() => number} hits */
+export async function asked(hits, ms = 5000) {
+  for (const end = Date.now() + ms; !hits() && Date.now() < end;) await new Promise((ok) => { setTimeout(ok, 50); });
+  return hits() > 0;
+}
+
 /** A page that loses `url`: the first `times` it is asked for. */
 async function losing(cdp, device, url, times) {
   const p = await cdp.page(device);
@@ -59,8 +65,8 @@ export const lostFileScenario = {
           try {
             await p.go(page);
             await p.waitFor(READY, 'the page');
+            must(await asked(p.hits), 'it was never asked for');
             const s = await p.evaluate(START);
-            must(p.hits() > 0, 'it was never asked for');
             must(p.reloads() <= 1, `loaded again ${p.reloads()} times`);
             must(!s.off && /^Start/.test(s.word) && !s.line, `Start says ${JSON.stringify(s)}`);
             await p.tap('#start');
