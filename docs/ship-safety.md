@@ -6,7 +6,7 @@ breaks. Confidence in the process, not a frozen demo build.
 
 ## The path of a push (`.github/workflows/deploy.yml`)
 1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
-   job `e2e`) run side by side on a machine each (ADR 0049); the job `ship`
+   job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
    starts only when both pass. A pull request runs the same two.
 2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
    with the commit; then GitHub Pages.

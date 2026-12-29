@@ -1,4 +1,4 @@
-# 0105 The browser run in the gate goes out in parts, a machine each
+# 0105 The gate goes out in parts, a machine each: the browser run in three, the tests in three
 
 - Status: accepted
 - Date: 2026-12-26
@@ -12,16 +12,24 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Every part works out the same shares from the same list (`tools/e2e/parts.mjs`): longest first, each to the part with the least to do,
   by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
 - `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
+- From Dec 29 the tests too, in three parts by node's own `--test-shard`: `TEST_PART=1/3 npm test`, every third file. Each part is held to
+  its share of the floor in `test/floor.json`, now 3,800 of the 4,500 tests there are (it was 1,750). By hand and in the push tool: all of them.
 - The times are only for sharing out. A path nobody has timed counts as 20 s; a stale number makes the gate slower, never weaker.
 
 ## Options weighed
 - A longer limit: hides the next slowdown, and every release still waits.
 - Fewer paths in the gate, the rest at night: a red night nobody saw is why they are in the gate.
 - One machine a path: 47 starts of 20 s each, and more machines than the account gets at once.
+- The tests in two parts by turns (#135): with the files of Dec 29 the five slowest land on one machine, 429 s of tests against 153. In three
+  they fall 201, 189 and 192.
+- The tests in two parts, shared by a list of the seconds each file takes: built and run ten times (109 to 162 s), then taken out. Somebody has
+  to keep the list, and what waits to be remembered here dies (Eric, Dec 29). A third machine costs nothing to keep.
+- Cheaper tests instead: the time is spread over 460 files; nothing single to cut.
 - More than three parts: the tests in `unit` (147 to 240 s) are then what a release waits for; the longest two paths need a part each anyway.
 
 ## Consequences
 - Easier: a release waits for the longer of the tests and one part; a new long path no longer eats everyone's limit.
 - Harder: three logs instead of one. GitHub names the part that failed, and the other parts still finish and say what they found.
 - Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
-  155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waits for next is the tests, 147 to 240 s.
+  155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waited for next was the tests, 147 to 240 s.
+- New files move the turns, so the parts won't stay this even. The worst they can do is what two parts did badly: about 215 s on a slow machine.

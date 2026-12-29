@@ -46,11 +46,18 @@ jobs:
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
+  # The tests go out in three parts by node's own --test-shard: on one machine they took 181 to 311 s and were cut off at 300 with
+  # nothing wrong (docs/adr/0105). `needs.unit` is a success only when every part was.
   unit:
     if: ${{ !inputs.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:
+      # every part works it out from the same commit, so it doesn't matter whose word GitHub keeps.
       # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
       cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
     steps:
@@ -70,6 +77,7 @@ jobs:
       - name: Gate
         env:
           CRITIC_OWED: ${{ steps.reading.outputs.owed }}
+          TEST_PART: ${{ matrix.part }}
         # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
         # never wrote a failure down and the gate waited out its full time.
         run: |
@@ -92,9 +100,9 @@ jobs:
           else echo "Tests did not finish in 6 min"; exit 124; fi
           [ "$rc" = 0 ] || { echo "Tests failed, or ran out of their 5 min (exit $rc): nothing goes live"; exit "$rc"; }
           # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
-          # the run must count at least the floor in test/floor.json (P-319).
+          # the run must count at least its share of the floor in test/floor.json (P-319).
           ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
-          floor=$(node -p "require('./test/floor.json').tests")
+          floor=$(node -p "Math.ceil(require('./test/floor.json').tests / ${TEST_PART#*/})")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
 
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
