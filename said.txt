@@ -1,0 +1,5 @@
+full second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.140000000000002,"step":-1}
+WRONG full first: never sits
+WRONG full ready: never on his way
+WRONG full ready: "ready" did not begin the set
+WRONG full second: "ready" in the rest did not begin the set
