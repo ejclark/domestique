@@ -298,3 +298,14 @@ test('music that starts halfway through a note marks the whole of it, and music 
   assert.equal(p.remarks.tick(), 0);
   assert.equal(p.remarks.held().length, 1);
 });
+
+test('"feedback on the line" may be a song or a talk with somebody, with no mark from the guard: it waits for a yes too', () => {
+  const p = phone();
+  p.remarks.set(true);
+  say(p, 'feedback on the line and the light turns low');
+  say(p, 'feedback the text on the screen is small');
+  p.on(20);
+  p.remarks.tick();
+  assert.deepEqual(p.outbox.notes.map((n) => n.line), ['Lifting, during Goblet squat: the text on the screen is small']);
+  assert.equal(p.remarks.held().length, 1);
+});

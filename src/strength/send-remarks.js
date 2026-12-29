@@ -10,7 +10,7 @@
  */
 import { doorOf, linesOf } from '../send-note.js';
 import { K } from '../saved.js';
-import { afterWord, mayRead } from './stays.js';
+import { afterWord, mayRead, runsOn } from './stays.js';
 
 /** Going on within this long after "Got it" adds to the same piece (buddy.js FEEDBACK_MORE_MS), so it is left alone until then. */
 export const SETTLES_MS = 13_000;
@@ -26,7 +26,7 @@ const LINES = 40;
 const PLAIN = new Set(['note', 'feedback', 'why']);
 
 /** Unsure, not yet answered, and something in it that would go. */
-const asks = (f) => Boolean(f.unsure) && !f.yes && PLAIN.has(f.by) && mayRead(f.text) !== null;
+const asks = (f) => (Boolean(f.unsure) || runsOn(f.text)) && !f.yes && PLAIN.has(f.by) && mayRead(f.text) !== null;
 
 export const NO_DOOR = 'Sign in on the front page first. Until then notes stay on this device.';
 

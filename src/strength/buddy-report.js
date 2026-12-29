@@ -7,7 +7,7 @@ import { reportText, tally } from './buddy-log.js';
 import { notesWord } from './still-ui.js';
 
 export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it.";
-export const UNSURE = 'This may be out of a song. Should it go on the public list?';
+export const UNSURE = 'Was this yours? Should it go on the public list?';
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

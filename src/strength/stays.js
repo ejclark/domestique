@@ -49,6 +49,8 @@ const whole = (run) => { const n = run.filter((w) => !HOLDS.has(w)).length; retu
 const HEAD = /^((ok|okay|hey|so|and|coach|quick|heres|here is|a|an|another|one more|some|new|my|more) )*(feedback|note)( (this|that|it|down|is|for (you|later)))*\b ?/;
 /** Did they begin with it? "The feedback on the merger" doesn't. @param {string} text */
 export const saysSo = (text) => HEAD.test(normal(text));
+/** "Feedback on the line", "feedback from the interview": the word is part of a sentence there, sung or said to somebody else, as often as it is for the builders. @param {string} text */
+export const runsOn = (text) => /^(\w+ ){0,3}feedback (on|in|of|off|from|and|through|with|at|like)\b/.test(normal(text));
 /** What was said after it. @param {string} text normal words */
 export const afterWord = (text) => normal(text).replace(HEAD, '').trim();
 
