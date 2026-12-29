@@ -41,15 +41,15 @@ function light({ of, off, lands = [], say }, { at: place }) {
     },
   };
 }
-const FLOOR = 0.012, lane = (z) => [[-0.42, FLOOR, z], [1, FLOOR, z]];
+const FLOOR = 0.012, lane = (z) => [[-1, FLOOR, z], [0.9, FLOOR, z]]; // well out in front of his toes: under his feet nobody sees it
 export const LIGHTS = {
   row: {
-    side: [{ light: { of: 'weight', off: [0, 0, -0.14], say: { text: 'elbow level with your back', at: [0.35, -0.03, 0.3], from: 0.9 } } }],
+    side: [{ light: { of: 'weight', off: [0, 0, -0.14], say: { text: 'elbow level with your back', at: [0.15, -0.03, 0.3], from: 0.9 } } }],
     front: [{ light: { of: 'R.elbow', off: [-0.03, 0, 0.09], say: { text: 'elbow close to your ribs', at: [0.85, -0.03, 0.17], from: 0.55 } } }], // along the outside of his arm: out wide the work leaves the side of the back
   },
   'split-squat': {
     side: [{ light: { of: 'R.knee', off: [0, 0, -0.12], lands: [[[0.19, FLOOR, -0.11], [0.47, FLOOR, -0.11]]], say: { text: 'knee under hip', at: [0.33, 0, 0.12], from: 0.85 } } }],
-    front: [{ light: { of: 'R.knee', off: [0.1, 0, 0], lands: [lane(-0.09), lane(0.09)], say: { text: 'feet under hips', at: [-0.42, -0.04, 0], from: 0.12 } } }],
+    front: [{ light: { of: 'R.knee', off: [0.1, 0, -0.12], lands: [lane(-0.09), lane(0.09)], say: { text: 'feet under hips', at: [-1, -0.05, 0], from: 0.12 } } }],
   },
 };
 
