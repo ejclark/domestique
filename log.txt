@@ -1,0 +1,90 @@
+weeks line 1, 5 s
+weeks line 7, 5 s
+weeks line 13, 6 s
+weeks line 19, 7 s
+== weeks
+      SCREEN pick: Lifting | TODAY, THURSDAY | · | Incline and curls | · | Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:26. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start Incline and curls | Gym buddy off | Buttons only. Tap to turn on. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest | 6 lifts, in pairs: do A, then B, t  [mic:  | Note]
+      Start is pressed
+      COACH "Incline and curls. Anything hurting, not just tired?"
+--- Quiet room
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 1  HE    "no"  (11 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 2  HE    "ready"  (18 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 3  HE    "done"  (49 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 4  HE    "I got eight"  (56 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 5  HE    "go back"  (67 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 6  HE    "done"  (84 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 7  HE    "I got eight"  (91 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 8  HE    "lighter"  (103 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+ 9  HE    "go back"  (113 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+10  HE    "more time"  (122 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+11  HE    "what's next"  (131 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+12  HE    "stop"  (143 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+13  HE    "carry on"  (154 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+14  HE    "ready"  (164 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+--- Music from the speaker
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+15  HE    "done"  (195 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+16  HE    "I got nine"  (202 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+17  HE    "lighter"  (213 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+18  HE    "what's next"  (223 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+19  HE    "more time"  (235 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+20  HE    "stop"  (244 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+21  HE    "carry on"  (255 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+--- The end
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+22  HE    "end workout"  (267 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+23  HE    "yes"  (275 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+24  HE    "don't count this workout"  (286 s)
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic:  | Note]
+      SCREEN after, page opened again: pick: Lifting | TODAY, THURSDAY | · | Incline and curls | · | Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:31. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start Incline and curls | Gym buddy off | Buttons only. Tap to turn on. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest | 6 lifts, in pairs: do A, then B, t  [mic:  | Note]
+COPY []
+MOVED
+.ride-coach:closes: undefined -> [{"what":"voice.p3","reason":"finished","at":1800557305510,"ms":3330}]
+(node:2645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
