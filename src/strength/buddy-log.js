@@ -82,8 +82,9 @@ export class BuddyLog {
     if (!w) return 0;
     const old = w.feedback.find((f) => f.id === id);
     const last = this.now() - w.at;
-    if (old) Object.assign(old, { text, last, open: open || undefined });
-    else w.feedback.push({ id: w.feedback.length + 1, ms: last, last, where, text, by: by ?? 'unsure', open: open || undefined });
+    const it = old ?? { id: w.feedback.length + 1, ms: last, where, by: by ?? 'unsure' };
+    Object.assign(it, { text, last, open: open || undefined, ...(this.unsure?.() && { unsure: true }) }); // unsure: it may be out of a song, and goes nowhere before they have seen it (send-remarks.js); once so, always so
+    if (!old) w.feedback.push(it);
     this.save();
     return old?.id ?? w.feedback.length;
   }

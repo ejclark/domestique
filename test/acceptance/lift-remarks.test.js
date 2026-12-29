@@ -285,3 +285,16 @@ test('one about health is not even asked about, and with the switch off nothing 
   p.remarks.set(false);
   assert.deepEqual(p.remarks.held(), []);
 });
+
+test('music that starts halfway through a note marks the whole of it, and music that stops does not clear it', () => {
+  const p = phone();
+  p.remarks.set(true);
+  const id = say(p, 'the rest is too long', 'note');
+  p.log.unsure = () => true;
+  p.log.feedback('the rest is too long. turn the light down', { id, where: '' });
+  p.log.unsure = () => false;
+  p.log.feedback('the rest is too long. turn the light down. move', { id, where: '' });
+  p.on(20);
+  assert.equal(p.remarks.tick(), 0);
+  assert.equal(p.remarks.held().length, 1);
+});
