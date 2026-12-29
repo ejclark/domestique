@@ -1,0 +1,4 @@
+FAIL  the hearing test, start to verdict  15191 ms  timed out waiting for the page; 1 did not load, first 404 http://127.0.0.1:37491/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":31038,"results":[{"name":"the hearing test, start to verdict","device":"pixel6","ok":false,"ms":15191,"why":"timed out waiting for the page; 1 did not load, first 404 http://127.0.0.1:37491/favicon.ico","errors":["TypeError: Cannot read properties of null (reading 'replaceChildren')","TypeError: Cannot read properties of null (reading 'replaceChildren')"]}]}
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
