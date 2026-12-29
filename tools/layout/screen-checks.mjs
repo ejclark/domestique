@@ -332,7 +332,7 @@ export const WALKS = [
   { page: 'ride.html', seed: 'none', stops: [{ id: 'first visit' }] },
   { page: 'index.html', seed: 'none', stops: [{ id: 'front door' }] },
   { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting page' }, { id: 'lifting, body map', go: '#body-row', change: true }, { id: 'lifting, an area', go: '#body-back', change: true }] },
-  { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting, anything hurting', go: '#start', change: true }, { id: 'lifting, get ready', go: '#ask-box button', wait: 1000, change: true }, { id: 'lifting, first set', go: '#done', change: true }, { id: 'lifting, set done', go: '#done', change: true }] },
+  { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting, anything hurting', go: '#start', change: true }, { id: 'lifting, what you usually lift', go: '#ask-box button', change: true }, { id: 'lifting, get ready', go: '#usual-light', wait: 1000, change: true }, { id: 'lifting, first set', go: '#done', change: true }, { id: 'lifting, set done', go: '#done', change: true }] },
   { page: 'today.html', seed: 'none', stops: [{ id: 'today' }] },
   { page: 'dinner.html', seed: 'none', stops: [{ id: 'dinner' }] },
 ];
