@@ -1,0 +1,12 @@
+nobody line 1, 2 s
+nobody line 7, 3 s
+nobody line 13, 4 s
+nobody line 19, 4 s
+== nobody
+      SCREEN after, page opened again: pick: Lifting | TODAY, TUESDAY | · | Day A | · | Split squat, bench, row · 22 sets | About 49 min. Start now, done by 1:57. | Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, fixed dumbbells (15 lb), band. | Start Day A | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | First lift in a while? Start easy › | Easy day: full body, light, about 34 min | New to this gear?  [mic:  | Note]
+COPY [{"id":"","said":"Copy report","y":2707}]
+MOVED
+.domestique:strength:v2.stopTold: false -> true
+.domestique:strength:body: undefined -> {"hard":[],"energy":[],"tape":[],"hurt":[{"at":1798506200370,"where":{}}]}
+(node:2643) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,32 @@
+domestique-gym-report v1
+build: local 79bb82d
+made: 2026-12-29T01:08:20.140Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+key saved: no
+feedback: whole, in their words, with the moment it was about
+lines: seconds since the workout began, type, details
+
+## 1 Day A at 2026-12-29T01:03:20.370Z build local 79bb82d: feedback 0, heard 5, calls 0, usd 0
+### feedback
+none
+### sets
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.3 mic {"state":"listening"}
+1.3 spoke {"kind":"reply","text":"(what hurts: kept out of the report)"}
+9.7 heard {"text":"(what hurts: kept out of the report)","phase":"ready","act":"asked"}
+9.8 spoke {"kind":"reply","text":"If anything hurts, say so and we stop. What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure."}
+26.7 heard {"text":"ready","conf":0.9,"phase":"ready","act":"check"}
+27.5 spoke {"kind":"reply","text":"Split squat starts at 10 pounds each hand, a guess. Too heavy? Say lighter. First up, split squat, 5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready."}
+45.0 spoke {"kind":"cue","text":"No Claude key, so I run the sets and write down what you say."}
+50.8 spoke {"kind":"cue","text":"Not this: chest folds over your thigh."}
+54.0 spoke {"kind":"cue","text":"Like this: chest up, drop straight down."}
+57.5 spoke {"kind":"cue","text":"That is easier on your lower back."}
+59.1 cut {"text":"That is easier on your lower back."}
+59.7 heard {"text":"done","conf":0.9,"over":true,"phase":"ready","act":"talk"}
+60.8 spoke {"kind":"reply","text":"Got it."}
+62.0 spoke {"kind":"cue","text":"That is easier on your lower back."}
+68.4 heard {"text":"I got eight","conf":0.9,"phase":"ready","act":"talk"}
+69.3 spoke {"kind":"reply","text":"Got it."}
+77.8 heard {"text":"go back","conf":0.9,"phase":"ready","act":"back"}
