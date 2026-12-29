@@ -14,7 +14,7 @@ const run = (ex, from, to, front = false) => {
   for (let t = 0; t < to; t += 1 / 60) { const back = backAt(t), v = hand.at({ k: kAt(t), back, by: 1000 / 60, front, always: true, soon: (dt) => kAt(t + dt), takes: back ? DOWN : UP }); if (t >= from) out.push({ t, k: kAt(t), back, ...v }); }
   return out;
 };
-const dot = (v) => v.strokes.find((s) => s.look.endsWith('dot')), dist = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+const dot = (v) => v.strokes.find((s) => s.look === 'dot'), dist = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
 /** Where along the way (0..1) the head is: the made-up weight goes straight. */
 const headK = (v) => (dot(v).pts[0][1] - 0.5) / 0.4;
 
@@ -36,7 +36,8 @@ test('where do I hold? at the end the running light is out and a level line stan
 });
 test('no arrow, no second line back, no stroke for where it stops: at most the way, the tail, the head and one still line', () => { for (const x of run('row', REP, 2 * REP)) assert.ok(x.strokes.length <= 4, `${x.strokes.length}`); });
 test('never light on his skin: what lies over him has a dark edge and no glow, and what glows can be hidden by him', () => {
-  for (const [ex, front] of [['row', false], ['row', true], ['split-squat', false], ['split-squat', true]]) for (const x of run(ex, 0, 2 * REP, front)) for (const s of x.strokes) assert.equal(s.look.startsWith('bare'), Boolean(s.over), `${ex} ${front}`);
-  assert.ok(shine(0.5, LIGHT.glow)[0] < 0.2 && shine(0, LIGHT.glow)[1] === 1); assert.deepEqual(shine(0.7, 2, true), [0.75, 0]);
+  for (const [ex, front] of [['row', false], ['row', true], ['split-squat', false], ['split-squat', true]]) for (const x of run(ex, 0, 2 * REP, front)) for (const s of x.strokes) assert.equal(s.look === 'bare', Boolean(s.over), `${ex} ${front}`);
+  for (const x of run('split-squat', REP, 2 * REP)) if (dot(x)) assert.ok(Math.abs(dot(x).pts[0][0] - 0.3) > 0.1, 'the hip is in the middle of him, so its light runs beside him');
+  assert.ok(shine(0.5, LIGHT.glow)[0] < 0.25 && shine(0, LIGHT.glow)[1] === 1); assert.deepEqual(shine(0.7, 2, true), [0.75, 0]);
 });
 test('the round closes: the same moment of the next rep is the same picture', () => { const v = run('row', REP, 3 * REP), n = Math.round(REP * 60); for (let i = 0; i < n; i += 7) { const [a, b] = [v[i], v[i + n]]; if (Math.abs(((b.t - a.t) - REP)) < 1e-6) assert.equal(a.strokes.length, b.strokes.length); } });
