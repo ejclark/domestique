@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/way-in.mjs",
+  "--query",
+  "lift=db-bench&view=three&lb=40&words=0&plain&room=0.05,0.05,0.1,0.06&outfit=tank",
+  "--size",
+  "1080x1080",
+  "--fps",
+  "30",
+  "--tabs",
+  "4",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 337
+}
