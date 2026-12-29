@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="family.css">
   <link rel="stylesheet" href="night.css">
+  <link rel="stylesheet" href="night-ride.css">
   <link rel="stylesheet" href="distill.css">
   <link rel="stylesheet" href="flair.css">
   <link rel="stylesheet" href="start.css">
@@ -93,6 +94,7 @@
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/start-pages.js"></script>
+  <script type="module" src="src/night-ride.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/show.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
@@ -147,6 +149,12 @@
 
   <!-- One open ride (src/finish.js): what Stop opens, and what the app opens on while a ride waits -->
   <section id="finish" class="finish" aria-label="Your ride" hidden></section>
+
+  <!-- Scenery before a ride, by night only: the page is whole without it (night-ride.css). src/night-ride.js lets it move for a moment -->
+  <div class="night-ride" aria-hidden="true"><picture>
+    <source media="(min-width: 700px)" srcset="icons/night-ride/wide.webp">
+    <img src="icons/night-ride/phone.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+  </picture></div>
 
   <!-- Brand: the name with the Echelon inline, four riders as slanted bars,
        the lead lit. They rotate like a paceline, faster once every sensor is live. -->
@@ -650,7 +658,7 @@
       <ol id="events" class="events" reversed></ol>
     </details>
 
-    <footer data-in="menu build"><span data-build>Build dev</span><span id="version" hidden>dev</span></footer>
+    <footer data-in="menu build"><span data-build>Build dev</span><span id="version" hidden>dev</span> · <a href="https://github.com/ejclark/domestique/blob/main/docs/night-riders.md">Picture credits</a></footer>
   </div>
 </body>
 </html>
