@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/way-in-app.mjs",
+  "--out",
+  "{out}",
+  "--on",
+  "full"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 70
+}
