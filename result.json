@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "goblet-squat,bodyweight-squat,leg-curl,rdl,ez-rdl,sl-rdl,dead-bug,db-bench,incline-press,close-press,floor-press,ez-floor-press,push-up,seated-ohp,ohp,ez-ohp,triceps,skull-crusher,kickback,row,cs-row,ez-row,band-row,band-pull-apart,face-pull,rear-delt-fly,preacher-curl,lateral-raise,lean-lateral-raise,band-lateral-raise",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 190
+}
