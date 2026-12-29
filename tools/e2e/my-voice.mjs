@@ -80,10 +80,13 @@ export const myVoiceScenario = {
       await p.waitFor(`window.shared === true`, 'one microphone for the words and the sound');
       await p.evaluate('new Promise((ok) => setTimeout(ok, 6000))'); // a set of a second or two isn't believed
       await p.evaluate(`window.voice = 1; window.hear('done')`);
-      await p.evaluate('new Promise((ok) => setTimeout(ok, 3000))');
+      await p.evaluate('new Promise((ok) => setTimeout(ok, 5000))'); // the same word within 2.5 s is the phone's own repeat (talk-listen.js)
       must(await p.evaluate(screen('set')), 'another voice ended the set');
       await p.evaluate(`window.voice = 0; window.hear('done')`);
-      await p.waitFor(`!(${screen('set')})`, 'their own "done" to end it');
+      await p.waitFor(`!(${screen('set')})`, 'their own "done" to end it').catch(async (e) => {
+        await shot(p, 'stuck');
+        throw new Error(`${e.message}; told: ${await p.evaluate(`JSON.stringify(globalThis.domestiqueWhose()?.told)`)}`);
+      });
       await shot(p, '4-done');
       await p.evaluate(`document.getElementById('my-voice-forget').click()`);
       must(await p.evaluate(`localStorage.getItem('domestique:my-voice') === null && !globalThis.domestiqueWhose()`), 'the numbers are still there after Forget my voice');
