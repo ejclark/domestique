@@ -1,0 +1,9 @@
+goblet-squat: 29 s
+bodyweight-squat: 20 s
+goblet-squat film: 99 s
+leg-curl: 32 s
+bodyweight-squat film: 84 s
+leg-curl film: 59 s
+3 lifts
+(node:3134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
