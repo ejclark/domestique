@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "dead-bug,db-bench,incline-press",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 156
+}
