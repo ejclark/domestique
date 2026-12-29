@@ -1,6 +1,6 @@
 /**
  * The laptop's trial of knowing one voice (ADR 0119), as the lifter walks it: switched on in Plan and settings, the first Start asks for the sample, the workout
- * begins by itself, another voice says "done" and nothing happens, theirs does it; then Forget my voice. Real sound path and server;
+ * begins by itself, another voice says "pause" and nothing happens, theirs does it; then Forget my voice. Real sound path and server;
  * the microphone hums and the model is made up, so this says nothing about how often it is right (research/whose-voice does).
  */
 import { writeFileSync } from 'node:fs';
@@ -78,16 +78,17 @@ export const myVoiceScenario = {
         throw new Error(`${e.message}; on the screen: ${(await p.evaluate(`document.querySelector('main').innerText`)).replace(/\s+/g, ' ').slice(0, 300)}`);
       }
       await p.waitFor(`window.shared === true`, 'one microphone for the words and the sound');
-      await p.evaluate('new Promise((ok) => setTimeout(ok, 6000))'); // a set of a second or two isn't believed
-      await p.evaluate(`window.voice = 1; window.hear('done')`);
+      const paused = `!document.getElementById('still').hidden`; // not "done": so early in a set the coach believes it from nobody
+      await p.evaluate(`window.voice = 1; window.hear('pause')`);
+      await p.waitFor(`globalThis.domestiqueWhose().told.other === 1`, 'the other voice, told apart');
       await p.evaluate('new Promise((ok) => setTimeout(ok, 5000))'); // the same word within 2.5 s is the phone's own repeat (talk-listen.js)
-      must(await p.evaluate(screen('set')), 'another voice ended the set');
-      await p.evaluate(`window.voice = 0; window.hear('done')`);
-      await p.waitFor(`!(${screen('set')})`, 'their own "done" to end it').catch(async (e) => {
+      must(!(await p.evaluate(paused)), 'another voice paused the workout');
+      await p.evaluate(`window.voice = 0; window.hear('pause')`);
+      await p.waitFor(paused, 'their own "pause"').catch(async (e) => {
         await shot(p, 'stuck');
         throw new Error(`${e.message}; told: ${await p.evaluate(`JSON.stringify(globalThis.domestiqueWhose()?.told)`)}`);
       });
-      await shot(p, '4-done');
+      await shot(p, '4-paused');
       await p.evaluate(`document.getElementById('my-voice-forget').click()`);
       must(await p.evaluate(`localStorage.getItem('domestique:my-voice') === null && !globalThis.domestiqueWhose()`), 'the numbers are still there after Forget my voice');
       must(!p.errors.length, `errors: ${p.errors.join(' | ')}`);
