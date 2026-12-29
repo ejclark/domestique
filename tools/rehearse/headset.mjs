@@ -3,7 +3,7 @@
  * A list of lines, said one after another to the lifting page on the phone, with no touch after Start: what the screen showed, what the
  * coach said, and what the phone had kept before and after. For the ten-minute headset test (headset-test.json), before he is asked to do it.
  *
- *   node tools/rehearse/headset.mjs --out <dir> [--as weeks,nobody,open] [--root <checkout>] [--lines tools/rehearse/headset-test.json]     (needs a browser: node tools/look/ask.mjs run ...)
+ *   node tools/rehearse/headset.mjs --out <dir> [--as weeks,nobody,open] [--days 24: how long the lifter has been at it, so which day is next] [--root <checkout>] [--lines tools/rehearse/headset-test.json]     (needs a browser: node tools/look/ask.mjs run ...)
  *
  * Three made-up lifters: nobody yet, one three weeks in, and one with a workout left open since this morning. "first" is the seconds of quiet
  * before a line. walk.txt reads it, NN.png shows it, result.json has what was kept. It fails when anything of the plan or the weights moved.
@@ -38,7 +38,7 @@ const base = site.url, t0 = Date.now();
 try {
   for (const who of opt('--as', 'weeks').split(',')) {
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } }), walk = [];
-    if (who !== 'nobody') await finishOn(p, base, seedOf({ days: 24 }), { size: 'phone', open: true, left: who === 'open' });
+    if (who !== 'nobody') await finishOn(p, base, seedOf({ days: Number(opt('--days', 24)) }), { size: 'phone', open: true, left: who === 'open' });
     if (who === 'weeks') await p.evaluate(`(async () => { const { K } = await import('/src/saved.js'); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     await p.go('about:blank');
