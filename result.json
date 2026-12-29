@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/rehearse/light-start.mjs",
+  "--against",
+  "5da435f7b6e0d9c017851a18780ee68855dc74f8",
+  "--rounds",
+  "5",
+  "--files",
+  "--try",
+  "9"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 205
+}
