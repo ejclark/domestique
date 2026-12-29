@@ -5,7 +5,7 @@
  * weight, a rep and their mind. What was saved in the quiet room is what must be saved in each of the others. PRETEND: the odds are made up.
  *
  *   node tools/look/ask.mjs run tools/rehearse/practice.mjs --out "{out}"     (needs a browser)
- *   ... --as quiet,mic,music,both    --seeds 1,2,3    --days 28: how long the lifter has been at it    --root <checkout> | --url <the live site>
+ *   ... --as mic,music,both    --seeds 1,2,3    --days 28: how long the lifter has been at it    --root <checkout> | --url <the live site>
  *
  * <who>-walk.txt reads it, result.json has the sets. It fails when a workout didn't end by itself, or was saved with other sets than the quiet one.
  */
@@ -77,7 +77,8 @@ const site = await serve(a.includes('--root') ? resolve(opt('--root')) : undefin
 const base = opt('--url', site.url), t0 = Date.now(), all = {};
 let quiet = null;
 try {
-  for (const who of opt('--as', 'quiet,mic,music,both').split(',')) for (const seed of who === 'quiet' ? [0] : seeds) {
+  for (const who of ['quiet', ...opt('--as', 'mic,music,both').split(',').filter((w) => w !== 'quiet')]) // the quiet one is what the others are held against
+    for (const seed of who === 'quiet' ? [0] : seeds) {
     const name = who === 'quiet' ? who : `${who}-${seed}`;
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } });
     await finishOn(p, base, seedOf({ days: Number(opt('--days', 28)) }), { size: 'phone', open: true });
