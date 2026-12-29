@@ -35,21 +35,22 @@ globalThis.domestiqueWhose = () => (on() && ear.mine ? ear : null);
 /* ---------- the switch ---------- */
 const box = el('input', { type: 'checkbox', id: 'my-voice' }), line = el('span'), again = el('button', { type: 'button', className: 'st-ghost', id: 'my-voice-forget', textContent: 'Forget my voice' });
 const row = el('div', { id: 'my-voice-row' }, el('label', { className: 'st-switch' }, box, line), again);
-document.getElementById('listen')?.closest('label')?.after(row);
+const buddy = document.getElementById('listen').closest('label'), under = buddy.nextElementSibling;
+(under?.matches('.st-set-under') ? under : buddy).after(row); // what goes where stays with the gym buddy
 const draw = (words = '') => {
   box.checked = on();
   again.hidden = !ear.mine;
-  line.textContent = `Know my voice (trial): ${words || (!on() ? 'songs and other people can work the coach' : ear.mine ? 'the coach answers to you, and lets songs and other people pass' : 'your next Start asks you to read a few lines first')}`;
+  line.replaceChildren(el('b', { textContent: 'Know my voice (trial)' }), words || (!on() ? 'Off: songs and other people can work the coach.' : ear.mine ? 'The coach answers to you and lets songs and other people pass.' : 'Your next Start asks you to read three lines first.'));
 };
 box.addEventListener('change', async () => {
   if (!box.checked) { localStorage.removeItem(ON); return draw(); }
   box.disabled = true;
-  draw('getting two files, 55 MB, only this once');
+  draw('Getting two files, 55 MB, only this once.');
   box.checked = true;
   const got = await post('bring');
   box.disabled = false;
   if (got.here) localStorage.setItem(ON, 'yes');
-  draw(got.here ? '' : "it couldn't get its files. Check the internet, then switch it on again");
+  draw(got.here ? '' : "It couldn't get its files. Check the internet, then switch it on again.");
 });
 again.addEventListener('click', () => { forget(localStorage); ear.mine = null; localStorage.removeItem(ON); draw(); });
 

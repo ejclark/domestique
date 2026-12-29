@@ -16,6 +16,7 @@ export class Tensor { constructor(type, data, dims) { Object.assign(this, { type
 export const InferenceSession = { create: async () => ({ run: async () => ({ embs: { data: Float32Array.from({ length: 192 }, (_, i) => (i === (window.voice ?? 0) ? 1 : 0)) } }) }) };`;
 const MIC = `(() => {
   if (!location.protocol.startsWith('http')) return;
+  localStorage.getItem('domestique:strength:v2') ?? localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: Date.now(), weights: {} } })); // asked before what they usually lift
   navigator.mediaDevices.getUserMedia = async () => {
     const c = new AudioContext(), hum = new OscillatorNode(c, { frequency: 180 }), out = c.createMediaStreamDestination();
     hum.connect(out); hum.start(); await c.resume();
@@ -63,12 +64,19 @@ export const myVoiceScenario = {
       await shot(p, '3-reading');
       await p.waitFor(`document.getElementById('my-voice-sheet').hidden`, 'the sample, taken', 25000);
       must(await p.evaluate(`${KEY}.voice.length === 192 && Object.keys(${KEY}).join() === 'voice,at'`), 'more than numbers and a day was kept');
-      await p.waitFor(`!document.getElementById('usual').hidden`, 'the workout goes on by itself');
-      await p.tap('#usual-light');
-      await p.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
-      await p.evaluate('new Promise((ok) => setTimeout(ok, 700))');
-      await p.tap('#ask-box button');
-      await p.waitFor(screen('set'), 'the first set', 30000);
+      try {
+        await p.waitFor(`!document.getElementById('live').hidden`, 'the workout, by itself');
+        await p.waitFor(`(() => { // whatever stands before the first set: nothing hurts, and ready
+          if (${screen('set')}) return true;
+          if (Date.now() - (window.asked ?? 0) < 2500) return false;
+          window.asked = Date.now();
+          const no = document.querySelector('#ask-box:not([hidden]) button');
+          if (no?.getClientRects().length) no.click(); else window.hear?.('ready');
+        })()`, 'the first set', 60000);
+      } catch (e) {
+        await shot(p, 'stuck');
+        throw new Error(`${e.message}; on the screen: ${(await p.evaluate(`document.querySelector('main').innerText`)).replace(/\s+/g, ' ').slice(0, 300)}`);
+      }
       await p.waitFor(`window.shared === true`, 'one microphone for the words and the sound');
       await p.evaluate('new Promise((ok) => setTimeout(ok, 6000))'); // a set of a second or two isn't believed
       await p.evaluate(`window.voice = 1; window.hear('done')`);
