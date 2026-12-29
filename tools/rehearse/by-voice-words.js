@@ -7,7 +7,8 @@ const more = ({ before, after }) => after.reps === before.reps + 1;
 
 /** at: the moment it is there, and how to tell that it was done. */
 export const CONTROLS = [
-  { id: 'start skip', what: 'Ready (starts the set)', say: ['ready', "I'm ready", "let's go", 'start', 'start the set', 'okay go', 'go ahead', 'begin', 'next set'], at: { ready: ({ after }) => after.phase === 'set', rest: ({ after }) => after.phase === 'set' } },
+  { id: 'start skip', what: 'Ready (starts the set)', say: ['ready', "I'm ready", "let's go", 'start', 'start the set', 'okay go', 'begin', 'next set'], at: { ready: ({ after }) => after.phase === 'set', rest: ({ after }) => after.phase === 'set' } },
+  { id: 'start', what: 'Ready, before the first set', say: ['go ahead', 'okay go ahead'], at: { ready: ({ after }) => after.phase === 'set' } }, // in a rest it may be said to someone else, until the last seconds
   { id: 'done', what: 'Set done', say: ['done', "I'm done", 'finished', "that's it", 'set done', 'set complete', 'okay done', 'done with that set', 'got ten', 'done, nine reps', "that's ten"], at: { set: ({ after }) => after.phase === 'rest' && after.sets === 1 } },
   { id: 'more', what: 'Wait 30 s', say: ['wait', 'more time', 'more rest', 'I need more time', 'give me a minute', 'thirty more seconds', 'hold on', 'not ready yet', 'add thirty seconds', 'a little more rest', 'add a minute', 'one more minute'], at: { rest: ({ before, after }) => after.phase === 'rest' && after.restEnd > before.restEnd } },
   { id: 'leave', what: 'Back (undoes the last thing)', say: ['back', 'go back', 'undo', 'undo that', 'take that back', 'go back one', 'previous', 'last screen', 'go back to the last set', 'I pressed the wrong thing', 'go back a set', 'oops go back'], at: { rest: ({ after }) => after.phase === 'set' } },
@@ -27,7 +28,7 @@ export const CONTROLS = [
   { id: 'adj-reps', what: 'The last set: one rep fewer', say: ['one less', 'one rep less', 'one fewer', 'one fewer rep', 'take one off', 'take off a rep', 'minus one', 'I did one less', 'take a rep off', 'one less rep', 'I got one less'], at: { rest: fewer } },
   // "One more", bare, stays what was left in the tank: the coach has just asked that
   { id: 'adj-reps', what: 'The last set: one rep more', say: ['one rep more', 'I did one more', 'add one', 'add a rep', 'plus one', 'I did one extra'], at: { rest: more } },
-  { id: 'adj-reps', what: 'The last set: its reps by number (8)', say: ['eight reps', 'I got eight', 'I did eight', 'only got eight', 'make it eight reps', 'change it to eight reps', 'change the reps to eight', 'set the reps to eight', 'it was eight', 'that was eight reps', 'I only did eight'], at: { rest: ({ after }) => after.reps === 8 } },
+  { id: 'adj-reps', what: 'The last set: its reps by number (8)', say: ['eight reps', 'I got eight', 'I did eight', 'only got eight', 'make it eight reps', 'change it to eight reps', 'change the reps to eight', 'it was eight', 'that was eight reps', 'I only did eight'], at: { rest: ({ after }) => after.reps === 8 } },
   { id: 'adj-done', what: 'The last set: the weight it was done with (20)', say: ['I used twenty', 'that was twenty pounds', 'I used twenty pounds', 'I did it with twenty', 'that set was twenty pounds', 'the last set was twenty pounds'], at: { rest: ({ after }) => after.weight === 20 } },
   { id: 'set-was', what: 'Fix last set', say: ['fix last set', 'fix the last set', 'fix that set', 'that set was wrong', 'change the last set', "that's wrong", 'edit the last set'], at: { rest: pressed('teach:fixset') } },
   { id: 'rir', what: 'How many were left (2)', say: ['two', 'two left', 'two more', 'two in the tank', 'I had two left', 'maybe two more', 'could have done two more', 'about two'], at: { rest: ({ said, acts, after }) => acts.some((a) => ['number', 'log', 'left'].includes(a)) && after.reps !== 2 && !/pounds or reps/i.test(said) } },
@@ -39,9 +40,8 @@ export const CONTROLS = [
   { id: 'buddy-note', what: 'Note (stops the clock)', say: ['note', 'take a note', 'make a note', 'feedback', 'I have feedback', 'note this down'], at: { rest: ({ after }) => after.note, set: ({ after }) => after.note } },
   { id: 'view', what: 'See him from another side', say: ['side view', 'front view', 'from the side', 'show me the side', 'zoom in', 'closer', 'from the back', 'turn him around', 'from the front'], at: { rest: ({ did }) => did.some((d) => d.startsWith('teach:view')) } },
   { id: 'hard', what: 'How hard was it (7)', say: ['seven', 'a seven', 'seven out of ten', 'it was a seven', 'about a seven', "I'd say seven"], at: { wrap: pressed('rate:7') } },
-  { id: 'sum-not', what: "Don't count this workout", say: ["don't count this workout", "don't count it", "don't save it", "don't save this workout", 'discard this workout', "this one doesn't count", 'this was just a test', 'throw it away'], at: { wrap: pressed('not:true') } },
+  { id: 'sum-not', what: "Don't count this workout", say: ["don't count this workout", "don't count it", "don't save it", "don't save this workout", 'discard this workout', "this workout doesn't count", 'this workout was just a test', 'throw this workout away'], at: { wrap: pressed('not:true') } },
   { id: 'again', what: 'Done, on the finish page', say: ['no', "that's all", "I'm done", 'thanks', 'done', 'bye', 'close', "we're done", 'nothing else'], at: { wrap: ({ after, said }) => after.mode === 'off' || /good work|later/i.test(said) } },
-  { id: 'sum-copy', what: 'Copy the report', say: ['copy the report', 'copy report', 'copy my notes', 'send the report'], at: { wrap: pressed('copy') } },
 ];
 
 /** Before Start or after the finish, or only a way to reach the page by hand: seen once a workout, with the phone in the hand. */
@@ -50,5 +50,6 @@ export const NOT_IN_A_WORKOUT = [
   'settings-close', 'position-part', 'week-close', 'usual-row', 'usual-close', 'usual-light', 'usual-go', 'body-close', 'body-shoulders', 'body-arms', 'body-core', 'body-chest', 'body-back', 'body-legs', 'body-turn', 'progress-close', 'tape-open', 'tape-save', 'tech-position', 'tech-close', 'tech-done', 'position-close', 'position-next', 'position-again', 'position-mic', 'gear-close', 'gear-done', // sheets over the start screen
   'buddy-mic', // off by a word, it could not be turned on by one
   'still-done', 'sure-out', // "ready" and "done" after "stop", "no" to the question: said another way
+  'sum-copy', // the report holds other people's words too: only a finger lets it out
   'sum-next', 'sum-under', 'sum-progress', // reading, after the last set
 ];

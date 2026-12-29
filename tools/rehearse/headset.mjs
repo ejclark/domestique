@@ -3,10 +3,10 @@
  * A list of lines, said one after another to the lifting page on the phone, with no touch after Start: what the screen showed, what the
  * coach said, and what the phone had kept before and after. For the ten-minute headset test (headset-test.json), before he is asked to do it.
  *
- *   node tools/rehearse/headset.mjs --out <dir> [--as weeks,nobody,open] [--days 24: how long the lifter has been at it, so which day is next] [--root <checkout>] [--lines tools/rehearse/headset-test.json]     (needs a browser: node tools/look/ask.mjs run ...)
+ *   node tools/rehearse/headset.mjs --out <dir> [--as weeks,nobody,open] [--days 24: how long the lifter has been at it, so which day is next] [--root <checkout> | --url https://...the live site/] [--lines tools/rehearse/headset-test.json]     (needs a browser: node tools/look/ask.mjs run ...)
  *
  * Three made-up lifters: nobody yet, one three weeks in, and one with a workout left open since this morning. "first" is the seconds of quiet
- * before a line. walk.txt reads it, NN.png shows it, result.json has what was kept. It fails when anything of the plan or the weights moved.
+ * before a line, "reload" loads the page again before it. walk.txt reads it, NN.png shows it, result.json has what was kept. It fails when anything of the plan or the weights moved.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -34,7 +34,7 @@ function moved(a0, b0, at = '') {
 const parsed = (local) => Object.fromEntries(Object.entries(local).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } }));
 
 const site = await serve(a.includes('--root') ? resolve(opt('--root')) : undefined), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), all = {};
-const base = site.url, t0 = Date.now();
+const base = opt('--url', site.url), t0 = Date.now();
 try {
   for (const who of opt('--as', 'weeks').split(',')) {
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } }), walk = [];
@@ -60,6 +60,17 @@ try {
       await p.evaluate(`rehearsal.run(${l.first * 1000})`);
       for (const s of await lately()) walk.push(`      COACH "${s}"`);
       if (l.part) walk.push(`--- ${l.part}`);
+      if (l.reload) { // the page is loaded again under a workout: an update, or a phone that let go of it
+        await p.go('about:blank');
+        await p.go(`${base}strength.html`);
+        await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again');
+        await p.evaluate('rehearsal.run(1500)');
+        walk.push(`      LOADED AGAIN ${await p.evaluate(SEEN)}`);
+        await p.tap('#open-go');
+        said = 0;
+        await p.evaluate('rehearsal.run(8000)');
+        for (const x of await lately()) walk.push(`      COACH "${x}"`);
+      }
       walk.push(`      SCREEN ${await p.evaluate(SEEN)}`);
       walk.push(`${String(k + 1).padStart(2)}  HE    "${l.say}"  (${await p.evaluate('rehearsal.sec()')} s)`);
       await p.evaluate(`rehearsal.ear.say(${JSON.stringify(l.say)})`);

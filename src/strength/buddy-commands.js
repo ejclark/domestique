@@ -26,9 +26,21 @@ const UNSAID_ENDING_MS = 3000;
 const MORE_MS = 5000;
 
 /** Methods of Buddy; `this` is the buddy. */
+/** The recogniser may write one line twice: a step taken back within this long of the same words isn't a second step. Our own numbers, ms. */
+const TWICE_MS = 2000;
+/** "End the workout" again counts as a yes after this long, when the question has been heard. */
+const AGAIN_MS = 3000;
+/** "Go ahead" begins a set only this near its time; earlier it may be said to someone else. */
+const SOON_MS = 15000;
+
 export const commands = {
   /** What they said or tapped, done, with a way back from it (step-back.js). @returns {boolean} false: it isn't a command at this moment, so it is talk */
   command(cmd, text) {
+    if (['poundsby', 'repsby'].includes(cmd.type) || /\bwrong\b/.test(normal(text ?? ''))) {
+      const said = normal(text ?? ''), again = this.stepped?.said === said && this.now() - this.stepped.at < TWICE_MS;
+      this.stepped = { said, at: this.now() };
+      if (again) return true;
+    }
     if (cmd.type === 'back' || cmd.type === 'undo') return this.back(cmd.type);
     return tried(this.session, () => this.does(cmd, text));
   },
@@ -66,8 +78,12 @@ export const commands = {
     }
     const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
     if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
-    if (this.ending && (cmd.type === 'more' || (cmd.type === 'finish' && text))) cmd = { type: cmd.type === 'more' ? 'no' : 'yes' }; // "not yet", "hold on"; "end the workout", said again
+    if (this.ending && cmd.type === 'more') cmd = { type: 'no' }; // "not yet", "hold on"
     if (this.confirm && this.ending && cmd.type === 'yes' && text && !this.saidEnding(t)) return true; // the same yes written twice, or one meant for the line before
+    if (this.confirm && this.ending && cmd.type === 'finish' && text) { // said again: a yes, but not the recogniser's second copy of the same words
+      if (t - this.ending < AGAIN_MS || !this.saidEnding(t)) return true;
+      cmd = { type: 'yes' };
+    }
     const yes = this.confirm ?? this.lateYes();
     if (yes && (cmd.type === 'yes' || cmd.type === 'no')) {
       const { ending } = this;
@@ -86,7 +102,7 @@ export const commands = {
       else this.reply('Okay.');
       return true;
     }
-    if (cmd.type === 'yes' && !this.room && s.phase !== 'set' && /\bgo ahead\b/.test(normal(text))) cmd = { type: 'ready' }; // nothing was asked
+    if (cmd.type === 'yes' && !this.room && (s.phase === 'ready' || (s.phase === 'rest' && (this.rest?.gate || s.restEnd - t < SOON_MS))) && /\bgo ahead\b/.test(normal(text))) cmd = { type: 'ready' }; // nothing was asked
     if (cmd.type === 'nextset') cmd = { type: s.phase === 'set' ? 'done' : 'ready' };
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
     this.wantUnit = null;

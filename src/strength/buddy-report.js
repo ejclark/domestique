@@ -25,7 +25,7 @@ export function reportLine(workouts) {
 
 /**
  * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, onChange?: () => void, quick?: HTMLElement|null}} o quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
- * @returns {(() => void) & {copy?: () => Promise<boolean>}} redraw after the log changes; copy: what the button does
+ * @returns {() => void} redraw after the log changes
  */
 export function mountReport(host, { log, env, onChange = () => {}, quick = null }) {
   if (!host) return () => {};
@@ -84,5 +84,5 @@ export function mountReport(host, { log, env, onChange = () => {}, quick = null 
     about.textContent = reportLine(log.workouts);
   }
   draw();
-  return Object.assign(draw, { copy: toClipboard }); // "copy the report", said
+  return draw;
 }

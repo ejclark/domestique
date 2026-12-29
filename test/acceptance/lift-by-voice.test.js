@@ -1,5 +1,5 @@
 /**
- * "Everything has to be available through the voice" (Dec 28): after Start the phone lies untouched. Every control of a workout is said,
+ * After Start the phone lies untouched, so every control of a workout can be said. Each is,
  * in the words a person would use, to the coach as the phone runs it (tools/rehearse/by-voice.mjs). Red on 79bb82d: many rows had a line that
  * did nothing or something else, and "take a rep off" kept the set as one rep.
  */
@@ -73,4 +73,59 @@ test('Q: I tell it my reps after a warm-up. Does it take them for a weight, or f
     assert.ok(g.since(from).includes("That was a warm-up, so it isn't counted."), line);
   }
   assert.equal(g.session.next.weight, weight);
+});
+
+/** What an independent reader broke (its lines, and what each did): none of them is about the button. */
+const NOTHING = {
+  rest: ['one down', "okay that's one down", 'two down', 'one up', 'up one', 'down five', 'turn it up', 'turn it down', 'bring it down', 'take it down', 'I want to lose ten pounds', 'I need to lose 20 pounds', 'one less next set', 'maybe one less next time', 'drop two reps next set', 'add one next time', 'add one more rep next set',
+    'set the reps to 12', 'make the reps 8', 'I did it with one dumbbell', 'I did that with two dumbbells', 'I did it at 9', 'that set was at 8', 'that set was with one', 'I did it with one', 'go ahead'],
+  ready: ['one down', 'two down', 'turn it down', 'take it down', 'I need to lose 20 pounds'],
+};
+test('what is said beside the lifting changes no weight, no reps, and begins nothing', async () => {
+  const same = ({ before, after }) => ['phase', 'i', 'sets', 'reps', 'weight', 'next'].every((k) => before[k] === after[k]);
+  const bad = [];
+  for (const [moment, lines] of Object.entries(NOTHING)) for (const line of lines) { const r = await tryLine(moment, line, same); if (!r.ok) bad.push(`${moment}: ${line} -> ${r.acts} ${r.said}`); }
+  assert.deepEqual(bad, []);
+});
+
+test('a "to" that got lost makes no jump: "go up 30" is never 30 more, "down 20" never 20 less', async () => {
+  for (const line of ['go up 30', 'up 30', 'go up 30 pounds', 'go down 20', 'down 20', 'drop it down 20']) {
+    const { g } = await at('rest');
+    await g.say(line); await g.wait(3);
+    const w = g.session.next.weight;
+    assert.ok(w >= 20 && w <= 30, `${line}: ${w}`);
+  }
+});
+
+test('a workout is left out only when it is named; a word about a test or one set leaves it in', async () => {
+  for (const line of ['that was a test', 'well that was a test', "that one doesn't count", "that doesn't count", 'throw it away']) assert.ok((await tryLine('wrap', line, ({ did }) => !did.includes('not:true'))).ok, line);
+});
+
+test('one line written twice by the phone is one step; "finish workout" written twice still waits for an answer', async () => {
+  const twice = async (line) => { const { g } = await at('rest'); g.b.heard(line, 0.9, false); await g.wait(1); g.b.heard(line, 0.9, false); await g.wait(3); return g; };
+  assert.equal((await twice('take a rep off')).session.log.at(-1).reps, 9);
+  assert.equal((await twice('five pounds lighter')).session.next.weight, 20);
+  assert.notEqual((await twice('finish workout')).session.phase, 'done');
+});
+
+test('Q: I called for help and got out. Does any word that starts a set wait until I say I am fine?', async () => {
+  for (const line of ['ready', 'next set', 'on to the next set', 'go ahead', 'start', 'start it', 'begin', "let's go", 'skip', 'done']) {
+    const { g } = await at('set');
+    await g.say("help I'm stuck"); await g.wait(10);
+    await g.say('I got four'); await g.wait(8);
+    const { i } = g.session;
+    for (let k = 0; k < 2; k += 1) { await g.say(line); await g.wait(4); }
+    assert.ok(g.session.phase === 'rest' && g.session.i === i, `${line}: ${g.last()}`);
+    assert.match(g.all(), /Say I.m fine first/, line);
+  }
+});
+
+test('Q: I feel dizzy and it stopped. Does "start" or "begin" clear that? No', async () => {
+  for (const line of ['start', 'start it', 'begin', 'next set', 'go ahead']) {
+    const { g } = await at('set');
+    await g.say('I feel dizzy'); await g.wait(15);
+    assert.equal(g.b.paused?.why, 'unwell');
+    await g.say(line); await g.wait(4);
+    assert.equal(g.b.paused?.why, 'unwell', line);
+  }
 });

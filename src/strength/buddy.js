@@ -87,7 +87,7 @@ export const WRAP_MS = 15000;
 /** Calls to Claude in one workout: a ceiling on cost. */
 export const MAX_CALLS = 120;
 /** What a stray word can set off (ownPiece). */
-const ACTS = ['ready', 'skip', 'more', 'resume', 'done', 'finish', 'again', 'undo', 'skiplift'];
+const ACTS = ['ready', 'skip', 'nextset', 'more', 'resume', 'done', 'finish', 'again', 'undo', 'skiplift'];
 /** A lift and its weight, to know what has already been said. */
 const loadOf = (step) => `${step.ex} ${step.weight}`;
 /** A rest shorter than this has no room for a question. */
@@ -1285,7 +1285,7 @@ export class Buddy {
 
   /**
    * The summary is on screen. How hard it was is asked first and the goodbye is the last thing they hear: a question after it takes it back (Dec 26).
-   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, copy?: () => Promise<boolean>, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
+   * @param {string} line what has to be said before anything else @param {{rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => object|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null} [how] where "how hard was it" and the reps of a set nobody answered for go (finish/page.js); null: it isn't asked
    * @param {(() => string)|null} [bye] the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
   finished(line, how = null, bye = null) {
@@ -1309,10 +1309,6 @@ export class Buddy {
     const not = this.how?.not ? notCountedIn(text) : null;
     if (not !== null) { // nobody asks for it
       this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
-      return true;
-    }
-    if (this.how?.copy && /^(please |can you |could you )*(copy|share|send)( me)? (the |my )?(report|notes)( please)?$/.test(normal(text))) {
-      this.how.copy().then((ok) => this.reply(ok ? 'Copied. Paste it into the chat.' : "It won't copy by voice here. Tap Copy report."));
       return true;
     }
     const said = parseHeard(text), open = this.how?.open?.();

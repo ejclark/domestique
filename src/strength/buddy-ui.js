@@ -213,8 +213,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** Is the microphone open and turning speech into words? */
     hears: () => Boolean(buddy) && mic === 'listening' && !buddy.deaf.why,
     drawReport,
-    /** The report on the clipboard, asked for out loud. @returns {Promise<boolean>} */
-    copy: async () => Boolean(await draws[0].copy?.()),
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
     notes: () => log.workouts.at(-1)?.feedback.length ?? 0,
     log,

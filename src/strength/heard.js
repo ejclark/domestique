@@ -81,7 +81,7 @@ const HANDS = /\b(each|a|per|both|either) hands?\b/;
 const EACH = /\b(each|apiece|(a|per|both) (sides?|arm))\b/;
 const FORTIES = /\b\d{1,3}( 5)?s\b/;
 /** The weight a set was really done with. */
-const USED = new RegExp(`${LEAD}(?:that was|(?:that|this|the|my)(?: last)? set was(?: with| at)?|i did (?:it|that|that one|them|those) (?:with|at)|i used|used|i was (?:at|using|lifting)|i lifted|i did|i had|went with|i went with|i started at) ${LB}${TAIL}`);
+const USED = new RegExp(`${LEAD}(?:that was|(?:that|this|the|my)(?: last)? set was(?: with)?|i did (?:it|that|that one|them|those) with|i used|used|i was (?:at|using|lifting)|i lifted|i did|i had|went with|i went with|i started at) ${LB}${TAIL}`);
 /** No set in the program is longer than this, so a bigger number is not taken for reps unless it says reps. */
 export const MOST_REPS = 20;
 
@@ -112,7 +112,7 @@ function weightIn(t) {
   let m = d.match(DOING);
   if (m) return m[2] || m[3] || lb(m) > MOST_REPS ? { type: 'weight', weight: lb(m) } : { type: 'unclear', n: lb(m) };
   m = d.match(USED);
-  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|(it|that|one|them|those) (with|at)|set was (with|at)|started at)\b/.test(d))) return { type: 'used', weight: lb(m) };
+  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d) || (lb(m) >= 10 && /\b(it|that|one|them|those|set was) with\b/.test(d)))) return { type: 'used', weight: lb(m) };
   m = d.match(BARE);
   if (!m) return null;
   if (HANDS.test(d)) return { type: 'weight', weight: lb(m), bare: true, each: true };
@@ -128,7 +128,7 @@ const REPS_DONE = [
   new RegExp(`${LEAD}(?:${DID} )?(\\d{1,2}) (?:out )?of (?:the )?\\d{1,2}${THERE}`),
   new RegExp(`${LEAD}${DID} (?:all )?(\\d{1,2})${THERE}`),
   new RegExp(`${LEAD}all (\\d{1,2})${THERE}`),
-  new RegExp(`${LEAD}(?:change|set|make|put|fix) (?:the |my )?(?:reps?|count)(?: to| at)? (\\d{1,2})$`),
+  new RegExp(`${LEAD}(?:change|fix|correct) (?:the |my )?(?:reps?|count)(?: to| at)? (\\d{1,2})$`),
   /^(?:ok |okay |alright |yeah |yep |and )*that(?:s| is| was| makes)(?: only| just| about)? ([5-9]|[1-9]\d)(?: reps?)?(?: done)?$/, // "that's 12"; under 5 it may be what was left
 ];
 /** What may come before the count: "done, ...", "I was shooting for 10 and ...". */
@@ -142,6 +142,8 @@ const EMPTY = /^(that was |it was |that )?(a )?zero$|\bcouldnt (do|get|have done
 const PLENTY = /\b(plenty|loads|lots|a lot|tons|a bunch) (more|left|in)\b|^(plenty|loads|a lot|lots|a bunch|tons)$/;
 const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stopped|failed|ended|out) (?:with|at)) (?:only |just |about )?#(?: reps?)?(?: (?:with|and) .*)?$'), re('\\b# reps?\\b')];
 
+/** "I did it with one": how many dumbbells, no reps and no weight. */
+export const HOW_MANY_BELLS = /^(i )?did (it|that|them|those) with (a|one|two)( dumbbells?| of them)?$/;
 /** Reps done in a line, 1 to 50, or null. "got two left" is about the tank, not the set. */
 function repsIn(t) {
   if (PLAN.test(t.replace(BEFORE, ''))) return null;
@@ -202,12 +204,12 @@ const SHORT = [
   ['repeat', /^((can|could) you )?(say (that|it) again|repeat( that| it)?|come again)( please)?$|^what (did you (just )?say|was that)$|^i (didnt|did not|couldnt) (catch|hear|get|read) (that|it|you)$/],
   ['again', /^(how (do|should|am) i (supposed to |meant to )?hold (it|them|this|these|the (dumbbells?|weights?|bar))( again)?|whats (next|the next (set|lift|one)|the weight|my weight|up next)|what is next|what (weight|lift)( is it| now| next)?|how (many reps|much weight|heavy)( is it| again| now)?|what am i (doing|lifting)( next| now)?)$/],
   ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
-  ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower|reduce|decrease) (it|the weight)( down)?|(turn|bring|take) (it|the weight) down|take (some|a little|a bit of)( of the)? weight off|take some off|less weight)$/],
+  ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?|(reduce|decrease) the weight|(turn|bring|take) the weight down|take (some|a little|a bit of)( of the)? weight off|take some off|less weight)$/],
   ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],
   ['closer', /^((go|push|take) (me |it )?)?closer to failure$|^push me (harder|closer)$/],
   ['further', /^((stop|stay) )?(further|farther) from failure$|^(leave|keep) more in the tank$/],
   ['same', /^((the |my )?(same|usual)( (weight|one|ones|thing|again))?( (as|like) (last time|before|always|usual|ever))?|(like|as) last time|(what|whatever) i (did|used|had) last time)( please| again)?$/],
-  ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move|turn|bring) (it|the weight) up|(raise|increase) (it|the weight))$/],
+  ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up|(turn|bring) the weight up|(raise|increase) the weight)$/],
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
   ['chat', /^(talk to me|you can talk( again)?|unmute)$/],
@@ -246,6 +248,7 @@ function parseLine(text) {
   if (by) return { type: 'repsby', by };
   const lb = words <= 11 ? poundsBy(digits(t)) : null;
   if (lb) return { type: 'poundsby', by: lb };
+  if (HOW_MANY_BELLS.test(t)) return null;
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
