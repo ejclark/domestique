@@ -23,7 +23,7 @@ mkdirSync(out, { recursive: true });
 /** Page code: all the phone keeps. */
 const KEPT = `(async () => { const { records } = await import('/src/saved.js'); return { local: Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])), rows: (await records('lift').all()).map((r) => ({ id: r.id, name: r.name, notCounted: Boolean(r.notCounted), discarded: Boolean(r.discarded) })) }; })()`;
 /** Page code: the words in sight. */
-const SEEN = `(() => { const top = ['sure', 'still', 'live', 'summary', 'pick'].map((i) => document.getElementById(i)).find((e) => e && !e.hidden); const bar = document.getElementById('buddy-bar'); const t = (e) => (e?.innerText ?? '').replace(/\\s*\\n\\s*/g, ' | '); return top.id + ': ' + t(top).slice(0, 420) + '  [mic: ' + t(bar) + ']'; })()`;
+const SEEN = `(() => {  const top = ['sure', 'still', 'live', 'summary', 'pick'].map((i) => document.getElementById(i)).find((e) => e && !e.hidden); const bar = document.getElementById('buddy-bar'); const t = (e) => (e?.innerText ?? '').replace(/\\s*\\n\\s*/g, ' | '); return top.id + ': ' + t(top).slice(0, 420) + '  [mic: ' + t(bar) + ']'; })()`;
 
 /** What differs between two things kept, by its place. */
 function moved(a0, b0, at = '') {
@@ -47,6 +47,7 @@ try {
     await p.evaluate('rehearsal.run(1500)');
     let n = 0;
     const shot = async () => { n += 1; writeFileSync(join(out, `${who}-${String(n).padStart(2, '0')}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
+    if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) { await p.tap('#buddy-row'); walk.push(`      The gym buddy was off, and is turned on: "${await p.evaluate(`document.getElementById('buddy-row').innerText`)}"`); }
     const before = await p.evaluate(KEPT);
     walk.push(`      SCREEN ${await p.evaluate(SEEN)}`);
     await shot();
@@ -62,7 +63,7 @@ try {
       walk.push(`      SCREEN ${await p.evaluate(SEEN)}`);
       walk.push(`${String(k + 1).padStart(2)}  HE    "${l.say}"  (${await p.evaluate('rehearsal.sec()')} s)`);
       await p.evaluate(`rehearsal.ear.say(${JSON.stringify(l.say)})`);
-      await p.evaluate(`rehearsal.run(${l.say.split(' ').length * 330 + 2600})`);
+      await p.evaluate(`rehearsal.run(${l.say.split(' ').length * 330 + (l.after ?? 2600)})`);
       for (const s of await lately()) walk.push(`      COACH "${s}"`);
       walk.push(`      SCREEN ${await p.evaluate(SEEN)}`);
       await shot();
@@ -86,7 +87,7 @@ try {
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page once more');
     const start2 = `      SCREEN after, page opened again: ${await p.evaluate(SEEN)}`;
     all[who] = { errors: p.errors, copy, again: start2, seconds: null, rows: { before: before.rows.length, after: after.rows }, moved: moved(parsed(before.local), parsed(after.local)).filter((m) => !/^\.domestique:strength:buddy/.test(m)) };
-    console.log(`== ${who}\n${walk.join('\n')}\n${start2}\nCOPY ${JSON.stringify(copy)}\nMOVED\n${all[who].moved.join('\n')}`);
+    console.log(`== ${who}\n${start2}\nCOPY ${JSON.stringify(copy)}\nMOVED\n${all[who].moved.join('\n')}`);
   }
 } finally {
   await browser.stop();
