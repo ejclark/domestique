@@ -1,0 +1,12 @@
+(node:2426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:228
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+                                    ^
+
+Error: page: TypeError: Failed to fetch dynamically imported module: https://ejclark.github.io/src/saved.js
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:228:37)
+    at async finishOn (file:///home/runner/work/domestique/domestique/job/tools/finish/open.mjs:14:3)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/headset.mjs:41:27
+
+Node.js v22.24.0
