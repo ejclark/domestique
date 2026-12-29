@@ -21,7 +21,7 @@ const out = resolve(opt('--out', 'headset')), lines = JSON.parse(readFileSync(re
 mkdirSync(out, { recursive: true });
 
 /** Page code: all the phone keeps. */
-const KEPT = `(async () => { const { records } = await import('/src/saved.js'); return { local: Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])), rows: (await records('lift').all()).map((r) => ({ id: r.id, name: r.name, notCounted: Boolean(r.notCounted), discarded: Boolean(r.discarded) })) }; })()`;
+const KEPT = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href); return { local: Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])), rows: (await records('lift').all()).map((r) => ({ id: r.id, name: r.name, notCounted: Boolean(r.notCounted), discarded: Boolean(r.discarded) })) }; })()`;
 /** Page code: the words in sight. */
 const SEEN = `(() => {  const top = ['sure', 'still', 'live', 'summary', 'pick'].map((i) => document.getElementById(i)).find((e) => e && !e.hidden); const bar = document.getElementById('buddy-bar'); const t = (e) => (e?.innerText ?? '').replace(/\\s*\\n\\s*/g, ' | '); return top.id + ': ' + t(top).slice(0, 420) + '  [mic: ' + t(bar) + ']'; })()`;
 
@@ -39,7 +39,7 @@ try {
   for (const who of opt('--as', 'weeks').split(',')) {
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } }), walk = [];
     if (who !== 'nobody') await finishOn(p, base, seedOf({ days: Number(opt('--days', 24)) }), { size: 'phone', open: true, left: who === 'open' });
-    if (who === 'weeks') await p.evaluate(`(async () => { const { K } = await import('/src/saved.js'); localStorage.removeItem(K.liftOpen); })()`);
+    if (who === 'weeks') await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})}` }); // "Leave site?" is Chrome's own question, and nobody here can answer it: the walk stood still for 25 minutes
 
     await p.go('about:blank');
