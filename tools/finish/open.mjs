@@ -11,7 +11,7 @@ export async function finishOn(p, base, seed, { size = 'laptop', theme = 'night'
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const Real = Date, off = ${seed.now} - Real.now(); globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + off])); } static now() { return Real.now() + off; } }; })();` });
   await p.go(`${base}strength.html`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
-  await p.evaluate(`(async () => { const { records } = await import('/src/saved.js'); const lifts = records('lift'), mine = new Set(${JSON.stringify(seed.rows.map((r) => r.id))}); for (const r of await lifts.all()) if (!mine.has(r.id)) await lifts.remove(r.id); // another made-up lifter's, from the round before
+  await p.evaluate(`(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href); const lifts = records('lift'), mine = new Set(${JSON.stringify(seed.rows.map((r) => r.id))}); for (const r of await lifts.all()) if (!mine.has(r.id)) await lifts.remove(r.id); // another made-up lifter's, from the round before
     localStorage.clear(); sessionStorage.clear(); for (const r of ${JSON.stringify(seed.rows)}) await lifts.put(r);
     localStorage.setItem(${JSON.stringify(K.strength)}, ${JSON.stringify(JSON.stringify(seed.value))}); localStorage.setItem(${JSON.stringify(K.liftBody)}, ${JSON.stringify(JSON.stringify(seed.body))}); localStorage.setItem(${JSON.stringify(K.liftOpen)}, ${JSON.stringify(JSON.stringify(seed.open))}); localStorage.setItem(${JSON.stringify(K.theme)}, ${JSON.stringify(theme)}); })()`);
   await p.go(`${base}strength.html?v=2`);

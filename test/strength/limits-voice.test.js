@@ -36,6 +36,17 @@ test('"40 anyway" counts whenever it is said, over the coach or right after it',
   }
 });
 
+test('Q: It asks whether my raise is too much, and I say go back. Is the question gone, and my last set left alone?', async () => {
+  for (const line of ['go back', 'back', 'undo', 'undo that', 'forget it', 'no', 'please go back', 'okay go back', 'take it back', 'scratch that', 'coach go back']) {
+    const g = await resting();
+    const was = [weightOf(g, 'row'), g.session.log.length];
+    await g.say('make it 40'); await g.wait(6);
+    assert.ok(g.limits.open);
+    await g.say(line); await g.wait(4);
+    assert.deepEqual([g.session.phase, g.limits.open?.to != null, weightOf(g, 'row'), g.session.log.length], ['rest', false, ...was], `${line}: ${g.last()}`);
+  }
+});
+
 test('the coach hearing its own line back answers nothing', async () => {
   for (const echo of ['40 is a big jump from 20', 'or say 40 anyway', 'say 40 anyway', 'take 22 5 or say 40 anyway']) {
     const g = await resting({ left: 3 });
