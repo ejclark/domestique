@@ -60,6 +60,7 @@ import { WORDS, finishLeaving, setNotCounted } from './not-counted.js';
 import { dayLabel } from '../format.js';
 import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.js';
 import { createBuddyVoice } from './buddy-voice.js';
+import { NO_DOOR } from './send-remarks.js';
 import { setupBuddy, pickLine, waitLine, heldWord, heldOver } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom, saveSet } from './watch-save.js';
@@ -548,6 +549,10 @@ function drawBuddyRow() {
   $('buddy-row').dataset.tone = l.tone;
   $('buddy-row').disabled = !buddy.ears;
   $('listen').checked = store.data.buddy;
+  $('sends').checked = buddy.remarks.on();
+  $('sends').disabled = !buddy.remarks.on() && !buddy.remarks.door();
+  $('sends-off').hidden = !$('sends').disabled;
+  $('sends-off').textContent = NO_DOOR;
   $('watch').checked = watch.on();
 }
 
@@ -623,6 +628,7 @@ function wirePick() {
     });
   }
   $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
+  $('sends').addEventListener('change', (e) => buddy.remarks.set(e.target.checked));
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });

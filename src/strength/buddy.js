@@ -16,7 +16,7 @@ import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, isNote, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
-import { danger, mayBeDanger } from './buddy-safety.js';
+import { aboutApp, danger, mayBeDanger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
 import { HALF, room, roomLine } from './room.js';
 import { STOP, wholeLine, yesNo } from './plain-talk.js';
@@ -30,6 +30,7 @@ import { asks } from './buddy-asks.js';
 import { note } from './note.js';
 import { tried } from './step-back.js';
 import { torn } from './torn.js';
+import { aboutScreen } from './stays.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { turned } from './words.js';
@@ -802,6 +803,7 @@ export class Buddy {
     if (this.turn?.kind === 'feedback') {
       keep('feedback');
       this.turn.texts.push(mine);
+      this.keepSaid();
       if (isFeedbackEnd(mine)) this.endTurn();
       return;
     }
@@ -812,10 +814,11 @@ export class Buddy {
       return this.startNote(mine);
     }
     if (isFeedback(mine) || this.mode === 'wrap' || (this.toldWhy(t) && !hint && !parseHeard(mine))) {
+      const by = isFeedback(mine) ? 'feedback' : this.mode === 'wrap' ? 'unsure' : 'why'; // what is said after a workout may be to anybody
       this.askedWhy = null;
       keep('feedback');
       if (this.askWhy(mine, t)) return;
-      return this.startFeedback(mine);
+      return this.startFeedback(mine, false, by);
     }
     const left = this.tankOf().length === 1 ? moreLeft(mine) : null; // 0 to 4 are commands by themselves
     if (left && left.n > 4 && (left.named || !this.tank.quiet)) {
@@ -853,6 +856,7 @@ export class Buddy {
     }
     if (this.session.phase === 'set' && !this.turn && wordsIn(mine) < TALK_WORDS && !DIRECT.test(normal(mine))) {
       this.aside = [...this.aside, mine].slice(-6);
+      if (aboutApp(mine) || aboutScreen(mine)) this.log.feedback(mine, { where: this.where() }); // said to it without "note" or "feedback": kept as one, and never sent unseen
       return keep('aside');
     }
     keep('talk');
@@ -936,14 +940,21 @@ export class Buddy {
     this.wordsAt = this.now();
   }
 
-  startFeedback(text, more = false) {
+  startFeedback(text, more = false, by = 'unsure') {
     const old = more ? this.lastFeedback : null;
     this.voice.cut();
     this.saying = null;
     this.queue = this.queue.filter((q) => q.kind === 'cue');
-    this.turn = { kind: 'feedback', texts: [...(this.turn?.texts ?? []), text], notes: [], id: old?.id, before: old?.text, where: old?.where ?? this.where() };
+    this.turn = { kind: 'feedback', texts: [...(this.turn?.texts ?? []), text], notes: [], id: old?.id, before: old?.text, where: old?.where ?? this.where(), by };
     this.lastFeedback = null;
     this.wordsAt = this.now();
+    this.keepSaid();
+  }
+
+  /** What they have said of it so far, written down: a page that loads again before "Got it" loses none of it. */
+  keepSaid() {
+    const { turn } = this;
+    turn.id = this.log.feedback([turn.before, ...turn.texts].filter(Boolean).join(' '), { where: turn.where, id: turn.id ?? null, by: turn.by, open: true });
   }
 
   /** The moment, in words, for a piece of feedback. */
@@ -964,7 +975,7 @@ export class Buddy {
     let said = texts.join(' ');
     if (turn.kind === 'feedback') {
       const text = [turn.before, said].filter(Boolean).join(' ');
-      const id = this.log.feedback(text, { where: turn.where, id: turn.id ?? null });
+      const id = this.log.feedback(text, { where: turn.where, id: turn.id ?? null, by: turn.by });
       const bare = wordsIn(text) <= 2; // only the word itself: they're about to say it
       this.lastFeedback = { id, text, where: turn.where, at: this.now(), bare };
       this.remember(said, 'Got it.');
@@ -1037,7 +1048,7 @@ export class Buddy {
     const limit = reply.sets.some((s) => s.left !== null) ? this.limits.follow(this.lastWork()) : null;
     if (reply.sets.length) this.log.sets(this.session.log);
     let words = reply.say;
-    if (reply.feedback) this.log.feedback(said, { where: this.where() });
+    if (reply.feedback) this.log.feedback(said, { where: this.where(), by: 'coach' });
     if (limit) words = limit;
     else if (reply.weight !== 'same') words = this.changeWeight(reply.weight, words) ?? words;
     if (reply.act === 'more') this.session.addRest(30, this.now());

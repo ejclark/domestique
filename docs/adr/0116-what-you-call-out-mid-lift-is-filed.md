@@ -1,0 +1,34 @@
+# 0116 What you call out in the middle of a lift is filed by itself
+
+- Status: proposed (a held draft; the owner asked on Dec 28, 2026, that what he calls out in a workout is captured, filed, and worked on with nothing for him to do)
+- Date: 2026-12-29
+- Structural: the lifting page sends something out by itself for the first time, and the laptop's own server passes one more thing on
+- Extends: 0053 (feedback to a public list), 0067 (a home online), 0038 (the lifting coach). Changes 0104's "never feedback"
+
+## Context
+On a ride, feedback already reaches the chat: outbox, home online, a public issue, one comment on a standing pull request. Lifting had none of it: what was said stayed in the
+page's log until a tap on Copy. `tools/rehearse/remarks.mjs` followed 13 made-up remarks: none left the device, and two were gone from it (one said as the page loaded again, one after a few reloads).
+
+## Decision
+- **The same way out as a ride's** (`send-note.js`, `home/notes.js`, `ride-note.yml`), untouched. No new server, key or account.
+- **The log first, then the way out** (`src/strength/send-remarks.js`). A remark is written down as it is said, and handed on 13 s after "Got it", because going on within 12 s adds
+  to it. It carries an id made from itself, so a lost answer or a closed page files it once. No signal: it waits and goes when there is some.
+- **One issue for what is said within five minutes**; the first goes at once, the rest at the end at the latest. Each issue wakes a chat, which costs tokens, and the server takes 20 a day.
+- **Off until switched on**, in Lifting's settings, by a device that is signed in: the list is public. Nothing said before the switch goes.
+- **Plain code says what may go** (`src/strength/stays.js`), and it fails closed. Pain, health, a body, people, cards and addresses stay on the device. A name, a link, grumbling, and what is said after a
+  workout wait for a look. The line is the lift's name, the words and the app's version: no set, weight or time.
+- **He hears "Got it" and no more.** The finish page says how many went and how many stayed.
+- **The words "note" or "feedback" come first.** Without them a line that sounds like the app is kept as feedback on the device and never sent unseen: other people are in the room.
+
+## Options weighed
+- Send his words privately and only a signal in public: better for privacy, but the server has to keep and hand out words, a change to it and a new way to read it. The first thing to do if public is ever too much.
+- The model tells what may go: it can be talked round and costs a call; a word list can't, and is wrong in the safe direction.
+- One issue a remark: the most wakes for the least.
+
+## Consequences
+- **A public issue shows when it was filed**, so also about when somebody lifted. The same is true of rides.
+- The issue can't say who of the people invited to the home sent it. With one person that is the owner. Before a second is invited, the server has to mark whose it is, or theirs would start work too.
+- Nothing starts a build or goes live by itself. The remark reaches the chat; what may ship without asking is the owner's to settle.
+- What the microphone never turned into words is lost, and Chrome turns speech into words online: with no signal at all it hears nothing.
+- The laptop has to load its program again once for the new way through.
+- Not tried: a real phone, a real microphone, the real list from the lifting page.

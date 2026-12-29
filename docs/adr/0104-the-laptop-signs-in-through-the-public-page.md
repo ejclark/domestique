@@ -14,7 +14,7 @@ people in at the public address only, and the home online answers browsers from 
   `postMessage` to `http://localhost:8765` and to no other address, and keeps nothing. No answer from there within 5 s: the sign-in is given back.
   The laptop has a sign-in of its own, so signing out there leaves the phone alone.
 - **Then the copying we have, unchanged** (`sync.js`), by way of the laptop's own server: `/local/home/` passes on the list, one lift and signing out. Never a ride, a new
-  sign-in, feedback or deleting the account. Only for the page it served (`sec-fetch-site: same-origin`) and only with a sign-in.
+  sign-in or deleting the account; a note for the feedback list since ADR 0116. Only for the page it served (`sec-fetch-site: same-origin`) and only with a sign-in.
 - **It asks which account before it copies.** The window reads the address off Google's card and asks "Is that the account on your phone?". Until he says yes the home is asked nothing,
   and another can be picked right there. The laptop's page keeps saying where its lifts go.
 - **A wrong pick can be taken back** (`src/home/another.js`): lifts done on the laptop are marked gone in that account and stay on the laptop; lifts that came from it leave the laptop and stay there

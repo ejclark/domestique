@@ -14,7 +14,15 @@ export const BUDDY_LOG = K.buddyLog;
 export const KEEP_WORKOUTS = 3;
 /** A workout they didn't count (not-counted.js) is kept beside them, this many, so a week of training doesn't push the comments out before they are sent. */
 export const KEEP_NOT_COUNTED = 5;
-const lasting = (list) => { const outs = list.filter((w) => w.not).slice(-KEEP_NOT_COUNTED), own = list.filter((w) => !w.not).slice(-KEEP_WORKOUTS); return list.filter((w) => outs.includes(w) || own.includes(w)); };
+/** A page that loads again under a workout begins a new part of it here. Parts are one workout, or a fourth reload would push out what was said before the first (Dec 29). */
+const PART_MS = 3 * 3600_000;
+const KEEP_PARTS = 12;
+/** The parts of the last `n` workouts. */
+const lastOf = (list, n) => {
+  const from = list.map((w, i) => i === 0 || w.name !== list[i - 1].name || w.at - list[i - 1].at > PART_MS).flatMap((starts, i) => (starts ? [i] : []));
+  return from.length ? list.slice(from.at(-n) ?? 0).slice(-Math.max(n, KEEP_PARTS)) : [];
+};
+const lasting = (list) => { const outs = lastOf(list.filter((w) => w.not), KEEP_NOT_COUNTED), own = lastOf(list.filter((w) => !w.not), KEEP_WORKOUTS); return list.filter((w) => outs.includes(w) || own.includes(w)); };
 export const KEEP_LINES = 1200;
 const THEIRS = new Set(['heard', 'feedback', 'safety']);
 
@@ -64,14 +72,16 @@ export class BuddyLog {
 
   /**
    * One piece of feedback, whole. The same id again replaces it, for a thought that went on after "Got it".
-   * @param {string} text @param {{where: string, id?: number}} o where: the moment it was about @returns {number} its id
+   * @param {string} text @param {{where: string, id?: number, by?: string, open?: boolean}} o where: the moment it was about; by: how it came to be
+   *   feedback ('note', 'feedback', 'why': an answer to "What went wrong?", 'coach': Claude took it for that, else nobody can say); open: they are still talking @returns {number} its id
    */
-  feedback(text, { where, id = null }) {
+  feedback(text, { where, id = null, by, open = false }) {
     const w = this.ensure();
     if (!w) return 0;
     const old = w.feedback.find((f) => f.id === id);
-    if (old) old.text = text;
-    else w.feedback.push({ id: w.feedback.length + 1, ms: this.now() - w.at, where, text });
+    const last = this.now() - w.at;
+    if (old) Object.assign(old, { text, last, open: open || undefined });
+    else w.feedback.push({ id: w.feedback.length + 1, ms: last, last, where, text, by: by ?? 'unsure', open: open || undefined });
     this.save();
     return old?.id ?? w.feedback.length;
   }

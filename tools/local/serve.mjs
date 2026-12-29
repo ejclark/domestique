@@ -32,8 +32,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const MAX_BODY = 2_000_000; // a page's lifts, all of them
 /** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0104). Google knows no other address of ours. */
 export const DOOR = 'https://ejclark.github.io/domestique/devices.html#laptop';
-/** What goes on to the home online, by method: the list, one lift, and signing out here. Never a ride, a new sign-in, feedback or the account. */
-const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/ };
+/** What goes on to the home online, by method: the list, one lift, and signing out here, and a note for the feedback list (ADR 0116). Never a ride, a new sign-in or the account. */
+const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/, POST: /^\/note$/ };
 const HOLD_MS = 25_000;
 
 /** What the page may load: the app's own files and nothing hidden. @returns {string|null} the path from the root */
@@ -129,7 +129,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     const headers = Object.fromEntries(['x-changed', 'x-gone'].filter((k) => req.headers[k]).map((k) => [k, req.headers[k]]));
     let back, bytes;
     try {
-      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(req.method === 'PUT' && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
+      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(['PUT', 'POST'].includes(req.method) && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
       bytes = Buffer.from(await back.arrayBuffer());
     } catch {
       return json(res, 502, { error: 'no answer' }); // no internet: the lift stays here, and the page tries again
@@ -152,7 +152,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     if (!data) { res.writeHead(404, { 'content-type': TYPES['.txt'] }); return res.end('Not here'); }
     loaded.add(path);
     // every page, for all of them share one saved sign-in: Google signs people in on the public site only, so here there is no home or one by way of this server
-    const where = path.endsWith('.html') ? `<script>globalThis.domestiqueHome = ${JSON.stringify(online ? { home: `http://localhost:${port}/local/home`, door: online.door, kinds: ['lift'], place: 'laptop' } : { home: null })};</script>` : '';
+    const where = path.endsWith('.html') ? `<script>globalThis.domestiqueHome = ${JSON.stringify(online ? { home: `http://localhost:${port}/local/home`, door: online.door, notes: true, kinds: ['lift'], place: 'laptop' } : { home: null })};</script>` : '';
     if (where && path !== 'strength.html') data = data.toString('utf8').replace('</head>', () => `${where}</head>`);
     if (path === 'strength.html') {
       // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
