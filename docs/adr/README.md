@@ -143,3 +143,4 @@ What gets easier, what gets harder, what to watch.
 | [0117](0117-no-process-somebody-has-to-keep-alive.md) | No process that somebody has to keep alive: a check blocks the release or it goes; a finding ends the same day as a draft or an issue | accepted |
 | [0118](0118-a-pause-needs-no-reason.md) | The lifting coach moves the workout by voice and nothing else: pause works at any point and never asks why | accepted |
 | [0119](0119-a-hearing-test-for-the-phone.md) | A three-minute hearing test: can a phone turn lifting words into commands by itself, with music on? A trial page that goes once answered | accepted |
+| [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
