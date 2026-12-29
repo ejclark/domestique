@@ -1197,7 +1197,7 @@ function filmNow(lift, before, v, now) {
     const from = before && !oneLayout() ? leaving(v) : null; // in the one layout what is next is there from the first second
     const down = v.phase === 'rest' ? run.sat ?? 0 : 0; // sitting up after a press (put-down.js): it goes on from there
     // where he is drawn in 3D the camera goes round to the technique, right and wrong on one picture; any other lift has its lesson on the flat figure
-    const solid = standsStill() ? null : (run.look ? null : filmRounds(lift.ex, { level, hidden, room: v.phase === 'rest' ? room : undefined, same: !before, cue: setCueOf(lift)?.from })) ?? film3d(lift.ex, run.look ? {} : { level, hidden, room, from, same: !before });
+    const solid = standsStill() ? null : (run.look ? null : filmRounds(lift.ex, { level, hidden, room: v.phase === 'rest' ? room : undefined, same: !before, first: lift.set === 1, cue: setCueOf(lift)?.from })) ?? film3d(lift.ex, run.look ? {} : { level, hidden, room, from, same: !before });
     run.film = { key, t: 0, hidden, film: solid ?? run.lessons.film({ ex: lift.ex, look: Boolean(run.look), before: Boolean(before), hidden, room, from, down }) ?? (run.look ? filmOf(lift.ex, { teach: 'all' }) : filmFor(lift.ex, { level: before ? level : 3, hidden, room, from, down })) };
   }
   const { film, t } = run.film;
