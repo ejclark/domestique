@@ -1,0 +1,76 @@
+domestique-gym-report v1
+build: local 79bb82d
+made: 2027-01-22T18:53:24.340Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+key saved: no
+feedback: whole, in their words, with the moment it was about
+lines: seconds since the workout began, type, details
+
+## 1 Hips and core at 2027-01-22T18:48:22.100Z build local 79bb82d: feedback 1, heard 21, calls 0, usd 0
+### feedback
+{"id":"1.1","s":284,"where":"after the workout","text":"don't count this workout"}
+### sets
+{"lift":"Dumbbell hip thrust (back on the bench)","set":"warm-up","reps":8,"weight":12.5,"load":"one","left":null,"told":false}
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.3 mic {"state":"listening"}
+1.5 spoke {"kind":"reply","text":"(what hurts: kept out of the report)"}
+9.7 heard {"text":"(what hurts: kept out of the report)","phase":"ready","act":"asked"}
+9.8 spoke {"kind":"cue","text":"If anything hurts, say so and we stop. First up, hip thrust, one dumbbell, 12.5 pounds. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Stay standing. Say ready."}
+26.7 set {"lift":"Dumbbell hip thrust (back on the bench)","set":1,"of":2,"kind":"warmup","reps":8,"weight":12.5}
+26.7 cut {"text":"If anything hurts, say so and we stop. First up, hip thrust, one dumbbell, 12.5 pounds. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Stay standing. Say ready."}
+26.7 heard {"text":"ready","conf":0.9,"over":true,"phase":"ready","act":"ready"}
+26.8 spoke {"kind":"cue","text":"Warm-up 1 of 2, 8 reps. Say done. Sit down, weight on your hips. Follow my count."}
+38.8 spoke {"kind":"count","text":"Go."}
+42.3 spoke {"kind":"count","text":"1."}
+46.3 spoke {"kind":"count","text":"2."}
+50.3 spoke {"kind":"count","text":"3."}
+54.3 spoke {"kind":"count","text":"4."}
+58.3 spoke {"kind":"count","text":"5."}
+59.8 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+60.0 spoke {"kind":"cue","text":"Rest 45."}
+69.8 weight {"lift":"Dumbbell hip thrust (back on the bench)","asked":15,"from":25,"to":15}
+69.8 heard {"text":"make it fifteen pounds","conf":0.9,"phase":"rest","act":"weight"}
+70.0 spoke {"kind":"reply","text":"Hip thrust, one dumbbell, 15 pounds. Warm up with one dumbbell, 10 pounds."}
+75.3 spoke {"kind":"cue","text":"Dial one to 10. Dial both ends in the cradle. Shake it: no plate moves."}
+80.2 cut {"text":"Dial one to 10. Dial both ends in the cradle. Shake it: no plate moves."}
+81.2 back {"to":"put-back","sets":1}
+81.2 heard {"text":"go back","conf":0.9,"over":true,"phase":"rest","act":"back"}
+81.3 spoke {"kind":"reply","text":"Undone. Dial both ends in the cradle. Shake it: no plate moves."}
+90.6 heard {"text":"what's next","conf":0.9,"phase":"rest","act":"again"}
+90.8 spoke {"kind":"reply","text":"Hip thrust, one dumbbell, 17.5 pounds. Dumbbell on a towel across your hips. A palm on each end. Warm-up 2 of 2, 5 reps."}
+101.5 spoke {"kind":"cue","text":"Warm-up. 5 reps. Say ready."}
+108.0 heard {"text":"what's next","conf":0.9,"phase":"rest","act":"again"}
+108.3 spoke {"kind":"reply","text":"Hip thrust, one dumbbell, 17.5 pounds. Dumbbell on a towel across your hips. A palm on each end. Warm-up 2 of 2, 5 reps."}
+123.4 heard {"text":"more time","conf":0.9,"phase":"rest","act":"more"}
+123.5 spoke {"kind":"reply","text":"30 more seconds."}
+124.8 cut {"text":"30 more seconds."}
+126.6 heard {"text":"more time","conf":0,"over":true,"phase":"rest","act":"more"}
+126.8 spoke {"kind":"reply","text":"30 more seconds."}
+134.5 heard {"text":"stop","conf":0.9,"phase":"rest","act":"pause"}
+134.8 spoke {"kind":"reply","text":"Paused. Say carry on."}
+143.9 heard {"text":"carry on","conf":0.9,"phase":"rest","act":"resume"}
+144.8 spoke {"kind":"reply","text":"Carrying on."}
+160.9 heard {"text":"ready","conf":0.9,"phase":"rest","act":"ready"}
+161.0 spoke {"kind":"reply","text":"40 seconds left. Say ready again to go now."}
+192.0 spoke {"kind":"cue","text":"10 seconds."}
+194.0 heard {"text":"done","conf":0.9,"phase":"rest","act":"done"}
+196.3 spoke {"kind":"cue","text":"10 seconds."}
+204.1 weight {"lift":"Dumbbell hip thrust (back on the bench)","asked":20,"from":25,"to":20}
+204.1 heard {"text":"make it twenty pounds","conf":0.9,"phase":"rest","act":"weight"}
+204.3 spoke {"kind":"reply","text":"Hip thrust, one dumbbell, 20 pounds. Warm up with one dumbbell, 15 pounds."}
+215.5 heard {"text":"what's next","conf":0.9,"phase":"rest","act":"again"}
+215.8 spoke {"kind":"reply","text":"Hip thrust, one dumbbell, 15 pounds. Dumbbell on a towel across your hips. A palm on each end. Warm-up 2 of 2, 5 reps."}
+230.9 heard {"text":"more time","conf":0.9,"phase":"rest","act":"more"}
+231.0 spoke {"kind":"reply","text":"30 more seconds."}
+239.9 heard {"text":"stop","conf":0.9,"phase":"rest","act":"pause"}
+240.0 spoke {"kind":"reply","text":"Paused. Say carry on."}
+249.3 heard {"text":"carry on","conf":0.9,"phase":"rest","act":"resume"}
+250.3 spoke {"kind":"reply","text":"Carrying on."}
+258.7 heard {"text":"end workout","conf":0.9,"phase":"rest","act":"finish"}
+258.8 spoke {"kind":"reply","text":"End the workout here?"}
+266.7 heard {"text":"yes","conf":0.9,"phase":"rest","act":"yes"}
+266.8 spoke {"kind":"reply","text":"0 sets in 4 minutes. Same weights next time, a rep more. Anything to change next time?"}
+279.7 heard {"text":"don't count this workout","conf":0.9,"phase":"done","act":"feedback"}
+283.8 spoke {"kind":"reply","text":"Got it."}
