@@ -1,7 +1,7 @@
 # 0116 What you call out in the middle of a lift is kept by itself, in private
 
-- Status: proposed (a held draft; the owner asked on Dec 28, 2026, that what he calls out in a workout is captured, filed, and worked on with nothing for him to do, and on Dec 29 that
-  these notes stay private, in our own database)
+- Status: accepted, going live in two steps: the server and its column first, then the page and the laptop's program (the owner asked on Dec 28, 2026, that what he calls out in a workout is captured, filed, and worked on with nothing for him to do, and on Dec 29 that
+  these notes stay private, in our own database, and said yes to going live)
 - Date: 2026-12-29
 - Structural: the lifting page sends words out by itself for the first time, the home online keeps them, and the laptop's own server passes one more thing on
 - Extends: 0067 (a home online), 0038 (the lifting coach). Changes 0104's "never feedback". Leaves 0053 (a ride's feedback, on a public list) as it is

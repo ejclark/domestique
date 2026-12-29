@@ -548,9 +548,6 @@ function drawBuddyRow() {
   $('buddy-row').dataset.tone = l.tone;
   $('buddy-row').disabled = !buddy.ears;
   $('listen').checked = store.data.buddy;
-  $('sends').checked = buddy.remarks.on();
-  $('sends').disabled = buddy.remarks.stopped();
-  $('notes-out').hidden = !store.data.buddy || !buddy.remarks.shut();
   $('watch').checked = watch.on();
 }
 
@@ -626,7 +623,6 @@ function wirePick() {
     });
   }
   $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
-  $('sends').addEventListener('change', (e) => { buddy.remarks.set(e.target.checked); drawBuddyRow(); });
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
