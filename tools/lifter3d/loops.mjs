@@ -38,10 +38,10 @@ const KEPT = { ...FILMS, ...STILLS }, filmOf = (key) => KEPT[key] ?? TRIALS[key]
 export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: angles ? -BEFORE : (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
 /** What a view is called on the picture. */
 const CALLED = { front: 'From the front', side: 'From the side' };
-/** What a film shows, as a short name: another name, another film. What only the light asks (lights) isn't in it while the films are in chalk. */
+/** What a film shows, as a short name: another name, another film. */
 export async function nameOf(keys, outfit = 'tank') {
   const poses = await names([...new Set(keys.map((k) => KEPT[k].lift))], outfit);
-  return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], f.angles ? MARKS[f.lift] : MARKS[f.lift]?.[f.view ?? 'side']], SIZE, FPS, 'the floor runs on'], (word, v) => (word === 'lights' ? undefined : v))).digest('hex').slice(0, 12)]; }));
+  return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], f.angles ? MARKS[f.lift] : MARKS[f.lift]?.[f.view ?? 'side']], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
 }
 export async function stale(outfit = 'tank') { const { LOOPS, SIDES } = await import('../../src/lifter3d/loops/index.js'), then = { ...LOOPS, ...SIDES }, now = await nameOf(Object.keys(KEPT), outfit); return Object.keys(KEPT).filter((k) => then[k]?.shows[outfit] !== now[k] || (STILLS[k] ? ['webp'] : ['mp4', 'webp']).some((e) => !existsSync(join(dirOf(outfit), `${k}.${e}`)))); }
 

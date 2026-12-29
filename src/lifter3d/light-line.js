@@ -1,16 +1,18 @@
 /**
- * Light in the room beside him: the other way to draw what drawn.js tells (MARKS), in place of chalk. The same marks at the same places; a lift gets nothing extra written for it.
- * It says two things, and the shape says which, never a color:
- *   it moves          go this way, at this pace: a bright head with a tail behind it, a moment ahead of the weight, on a thin line that is bright to the end he goes to and gone where he came from
- *   it holds still    be here: a level or a plumb line, there only while he should be at it
- * So there is no arrow, no second line for the way back and no stroke for where it stops. What moves is never on him: it lies behind him, hidden by his arm and the weight, and where
- * a trail lies in the middle of him it runs the way of the joint the words are about (drawn.js trail `lights`), never beside him in empty space: there it was taken for a gauge. A still line that has to lie over him has a dark edge and no glow (bare), so no light ever falls on his skin. Calm: at each end of the rep the head goes out, and nothing blinks.
+ * Light in the room beside him, in place of chalk (drawn.js, chalk.js). It says two things, and the shape says which, never a color:
+ *   go      it moves: go this way, at this pace. A bright head with a tail, a moment ahead of the weight or the joint, on a thin line that is there on the way out and gone on the way home
+ *   lands   it holds still, on the floor: be here. Where a knee comes down, how wide the feet stand
+ * So there is no arrow, no second line for the way back, no stroke for where it stops, no frame round him; and while he holds, no light runs. It lies behind him or beside him, hidden by his body and
+ * the weight, never over him: no light falls on his skin. A mark that says no more than its words is left out.
  *
- *   makeLive(canvas, ids, { hand: LIGHT_HAND })     (live.js) draws in light; left out, in chalk
+ *   LIGHTS[id] = { side: [mark], front: [mark] }, as MARKS: front only when he is seen from the front
+ *     { light: { of, off, lands: [[from, to], ..], say: { text, at, from } } }
+ *       of, off   what it runs ahead of ('weight' or a joint) and metres from there to where it lies: farther from the camera than what it goes with, or beside it
+ *       lands     lines on the floor, metres in the room; say: the words, under a place, while the rep is past `from`
+ *   makeLive(canvas, ids, { hand: LIGHT_HAND })     draws in light; left out, in chalk
  */
 import * as T from './vendor/three.js';
 import { sub, add, mul, cross, unit, len, clamp, mix, smooth } from './maths.js';
-import { KINDS } from './drawn.js';
 
 /** Metres: how thick the line, a still line and the head are. glow: how far the light reaches round them, times that. lead: seconds it goes before the weight, in a quick move and in a slow one. */
 export const LIGHT = { line: 0.007, still: 0.011, head: 0.03, glow: 5, tail: 0.44, lead: [0.3, 0.5], slow: 1.2, near: '#fffaf0', far: '#ffe2bc' };
@@ -18,45 +20,54 @@ export const LIGHT = { line: 0.007, still: 0.011, head: 0.03, glow: 5, tail: 0.4
 /** How long before the weight the light is: longer in a slow move, or it would sit behind the weight all the way; it grows as he goes, so it never jumps where he turns round. p: how far this move is, 0..1 */
 export const leadAt = (p, takes) => mix(LIGHT.lead[0], takes > LIGHT.slow ? LIGHT.lead[1] : LIGHT.lead[0], smooth(0, 0.25, p) * (1 - smooth(0.97, 1, p)));
 
-/** Behind him its ends go soft, or the glow would stop as if cut with a knife. */
-const still = (s) => (s.over ? { ...s, look: 'bare', wide: () => LIGHT.still } : { ...s, look: 'line', wide: () => LIGHT.still, ink: (u) => s.ink(u) * smooth(0, 0.1, u) * smooth(0, 0.1, 1 - u) });
-const lit = (kind) => (m, o) => { const mark = KINDS[kind](m, o); return { ...mark, draw(now, ink) { const d = mark.draw(now, ink); return { ...d, strokes: d.strokes.map(still) }; } }; };
-
-/** The way something goes, and the light that runs along it. Where he should stop comes from the chalk's own trail: its first stroke, the way itself, is the only one that is drawn anew. */
-function trail(m, o) {
-  const { of, off } = m.lights ?? m, stops = KINDS.trail({ ...m, head: false, back: false, pace: false, ticks: null }, o), pts = Array.from({ length: 61 }, (_, i) => add(o.at(of, i / 60), off)); let ahead = 1;
+const some = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)), fade = (x, on, by) => clamp(x + (on ? by : -by) / 220);
+function light({ of, off, lands = [], say }, { at: place }) {
+  const pts = some(60, (k) => add(place(of, k), off)); let line = 1, said = 0;
   const at = (k) => { const n = clamp(k) * 60, i = Math.min(59, Math.floor(n)); return pts[i].map((v, a) => mix(v, pts[i + 1][a], n - i)); };
+  const floor = lands.map(([a, b]) => some(10, (u) => a.map((v, i) => mix(v, b[i], u)))), soft = (u) => smooth(0, 0.15, u) * smooth(0, 0.15, 1 - u); // soft ends, or the glow would stop as if cut with a knife
   return {
-    ...stops,
-    clear() { stops.clear(); ahead = 1; },
-    draw(now, ink) {
-      const { k, back, by, soon, takes = 1 } = now, { strokes: [, ...rest], say } = stops.draw(now, ink);
-      const go = soon ? clamp(soon(leadAt(back ? 1 - k : k, takes))) : k, way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k)), to = (ahead = clamp(ahead + (way * run * by) / 200)), list = [{ pts, wide: () => LIGHT.line, ink: (u) => ink * 0.85 * smooth(0, 0.7, mix(1 - u, u, to)), look: 'line' }];
+    keep: () => [...lands.flat(), ...(say ? [[say.at[0], say.at[1] - 0.1, say.at[2]]] : [])],
+    clear() { line = 1; said = 0; },
+    draw({ k, back, by, soon, takes = 1 }, ink) {
+      const go = clamp(soon ? soon(leadAt(back ? 1 - k : k, takes)) : k + (back ? -0.25 : 0.25)), way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k));
+      line = clamp(line + (back ? -by : by) / 400); const much = 0.85 * line * ink, list = floor.map((p) => ({ pts: p, wide: () => LIGHT.still, ink: (u) => ink * soft(u), look: 'line' }));
+      if (much > 0.02) list.push({ pts, wide: () => LIGHT.line, ink: (u) => much * smooth(0.15, 0.75, u), look: 'line' });
       if (run > 0.02) {
         const from = clamp(go - way * LIGHT.tail * run);
-        list.push({ pts: Array.from({ length: 31 }, (_, i) => at(mix(from, go, i / 30))), wide: (u) => LIGHT.head * mix(0.15, 0.8, u), ink: (u) => ink * run * u ** 1.3, look: 'line' }, { pts: [at(go)], wide: () => LIGHT.head, ink: () => ink * run, look: 'dot' });
+        list.push({ pts: some(30, (u) => at(mix(from, go, u))), wide: (u) => LIGHT.head * mix(0.15, 0.8, u), ink: (u) => ink * run * u ** 1.3, look: 'line' }, { pts: [at(go)], wide: () => LIGHT.head, ink: () => ink * run, look: 'dot' });
       }
-      return { strokes: [...list, ...rest.map(still)], say };
+      if (say) said = fade(said, k > say.from, by);
+      return { strokes: list, say: said > 0.02 ? { at: say.at, text: say.text, show: ink * said, under: true } : null };
     },
   };
 }
-export const LIT = { trail, gap: lit('gap'), drops: lit('drops'), fence: lit('fence') };
+const FLOOR = 0.012, lane = (z) => [[-0.42, FLOOR, z], [1, FLOOR, z]];
+export const LIGHTS = {
+  row: {
+    side: [{ light: { of: 'weight', off: [0, 0, -0.14], say: { text: 'elbow level with your back', at: [0.35, -0.03, 0.3], from: 0.9 } } }],
+    front: [{ light: { of: 'R.elbow', off: [-0.03, 0, 0.09], say: { text: 'elbow close to your ribs', at: [0.85, -0.03, 0.17], from: 0.55 } } }], // along the outside of his arm: out wide the work leaves the side of the back
+  },
+  'split-squat': {
+    side: [{ light: { of: 'R.knee', off: [0, 0, -0.12], lands: [[[0.19, FLOOR, -0.11], [0.47, FLOOR, -0.11]]], say: { text: 'knee under hip', at: [0.33, 0, 0.12], from: 0.85 } } }],
+    front: [{ light: { of: 'R.knee', off: [0.1, 0, 0], lands: [lane(-0.09), lane(0.09)], say: { text: 'feet under hips', at: [-0.42, -0.04, 0], from: 0.12 } } }],
+  },
+};
 
-/** How much of a light is at d from its middle, 0..1: [how much, how near its middle]. reach: how far it goes, times half its own thickness; bare: a dark edge in place of the glow */
-export function shine(d, reach, bare = false) {
-  const core = 1 - smooth(0.75, 1.15, d * reach); return bare ? [Math.max(core, 0.75 * (1 - smooth(0.8, 1, d))), core] : [Math.max(core, 0.7 * (1 - d) ** 2.4), core];
+/** How much of a light is at d from its middle, 0..1: [how much, how near its middle]. reach: how far it goes, times half its own thickness */
+export function shine(d, reach) {
+  const core = 1 - smooth(0.75, 1.15, d * reach); return [Math.max(core, 0.7 * (1 - d) ** 2.4), core];
 }
-const REACH = { line: LIGHT.glow, dot: LIGHT.glow * 0.62, bare: 2 };
-const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), NEAR = hex(LIGHT.near), FAR = hex(LIGHT.far), EDGE = [4, 7, 14];
+const REACH = { line: LIGHT.glow, dot: LIGHT.glow * 0.62 };
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), NEAR = hex(LIGHT.near), FAR = hex(LIGHT.far);
 /** One look as a picture: a line's is the same all along it, a dot's goes round. */
 function picture(look) {
-  const dot = look === 'dot', bare = look === 'bare', h = 96, w = dot ? h : 2, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h);
-  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const v = ((y + 0.5) / h) * 2 - 1, u = dot ? ((i + 0.5) / w) * 2 - 1 : 0, [much, core] = shine(Math.min(1, Math.hypot(u, v)), REACH[look], bare), n = (y * w + i) * 4; for (let a = 0; a < 3; a++) d.data[n + a] = mix((bare ? EDGE : FAR)[a], NEAR[a], core); d.data[n + 3] = 255 * much; }
+  const dot = look === 'dot', h = 96, w = dot ? h : 2, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), d = x.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const v = ((y + 0.5) / h) * 2 - 1, u = dot ? ((i + 0.5) / w) * 2 - 1 : 0, [much, core] = shine(Math.min(1, Math.hypot(u, v)), REACH[look]), n = (y * w + i) * 4; for (let a = 0; a < 3; a++) d.data[n + a] = mix(FAR[a], NEAR[a], core); d.data[n + 3] = 255 * much; }
   x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; return t;
 }
 
 const MOST = 80;
-/** As makeChalk (chalk.js): bands and dots turned to the camera, out of a pool. draw([{ pts, wide, ink, look, over }], from) */
+/** As makeChalk (chalk.js): bands and dots turned to the camera, out of a pool. draw([{ pts, wide, ink, look }], from) */
 export function makeLight(scene) {
   const maps = {}, pool = {};
   const one = (look) => {
@@ -75,9 +86,9 @@ export function makeLight(scene) {
     m.geometry.setDrawRange(0, (n - 1) * 6); p.needsUpdate = uv.needsUpdate = color.needsUpdate = true;
   };
   return { draw(strokes, from) {
-    const used = {}; strokes.forEach((s, i) => { const list = (pool[s.look] ??= []), n = (used[s.look] = (used[s.look] ?? 0) + 1), m = (list[n - 1] ??= one(s.look)); m.visible = true; m.material.depthTest = !s.over; m.renderOrder = (s.over ? 40 : 4) + i / 100; lay(m, s, from); });
+    const used = {}; strokes.forEach((s, i) => { const list = (pool[s.look] ??= []), n = (used[s.look] = (used[s.look] ?? 0) + 1), m = (list[n - 1] ??= one(s.look)); m.visible = true; m.renderOrder = 4 + i / 100; lay(m, s, from); });
     for (const [look, list] of Object.entries(pool)) list.forEach((m, i) => { if (i >= (used[look] ?? 0)) m.visible = false; });
   } };
 }
 /** What makeLive is given to draw in light. */
-export const LIGHT_HAND = { kinds: LIT, pen: makeLight };
+export const LIGHT_HAND = { kinds: { light }, marks: LIGHTS, pen: makeLight };

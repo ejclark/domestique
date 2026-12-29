@@ -81,7 +81,7 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', hand: { kinds, pen: penFor = makeChalk } = {} } = {}) {
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', hand: { kinds, marks: MARKED = MARKS, pen: penFor = makeChalk } = {} } = {}) {
   const [body, pictures] = await Promise.all([theBody(), paintings()]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), chalk = penFor(stage.scene); // hand: LIGHT_HAND (light-line.js) draws in light; left out, in chalk
   stage.set({ bells: 'dial' }); await turn();
@@ -106,7 +106,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /** Where they have turned him to (around.js): all of him, or nearer to what the lift is about. Worked out again only when it moves. */
   const ownSeat = (id, l, { round, up, near }, at, keep = l) => {
     const key = [round.toFixed(1), up.toFixed(1), near.toFixed(3), at.width, at.height, ...at.room].join(); if (keep.own_?.key === key) return keep.own_.seat;
-    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l), Boolean(MARKS[id]?.front)) }, all = frameOf(view, inPicture(keptOf(id, l, isFront(l, round)), at.room[4]), at);
+    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l), Boolean(MARKS[id]?.front)) }, from = (front) => frameOf(view, inPicture(keptOf(id, l, front), at.room[4]), at);
+    const toFront = MARKS[id]?.front ? 1 - smooth(15, 75, Math.abs(short(round, frontOf(l)))) : 0, all = toFront <= 0 ? from(false) : toFront >= 1 ? from(true) : between(from(false), from(true), toFront); // what is drawn from the front needs other room: on the way round it comes bit by bit, or the picture jumped (loops.mjs, the row)
     let seat_ = all; if (near > 0) { seat_ = between(all, frameOf(view, l.parts, at), Math.min(near, 1)); seat_.tall *= 0.72 ** Math.max(0, near - 1); }
     keep.own_ = { key, seat: seat_ }; return seat_;
   };
@@ -155,7 +156,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const handOf = (l, id) => makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: (k) => speedOf(l, k) }, undefined, kinds), hand = (l, id) => (l.hand === undefined ? (l.hand = handOf(l, id)) : l.hand);
+  const handOf = (l, id) => makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: (k) => speedOf(l, k) }, MARKED[id], kinds), hand = (l, id) => (l.hand === undefined ? (l.hand = handOf(l, id)) : l.hand);
   /**
    * The lift that is on once more, small and beside the big picture (../strength/peek.js): its own moment, camera and chalk, on the same lifter. Drawn on a corner of the canvas and
    * copied out before the big picture goes over it, so there is one lifter and one graphics card's worth of him. want: { ex, k, back }; into: the small canvas; width, height: on the glass, px.
