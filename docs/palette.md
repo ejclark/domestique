@@ -31,6 +31,7 @@ Chalk and paint are that brush with something else on it. The idea of paint for 
 - **Icons**: `tools/palette/marks.mjs` draws them all into `marks.css`; `garage.css` says where they stand. How to add one: below.
 - **Paint**: `tools/palette/paint.mjs`, two passes. One per lift, small, off the lifter, because eight can stand on one page.
 - **Chalk line to the body**: `src/chalk-line.js`, `src/strength/rest-wire.js`. Under the words, one bend, a ring on the joint; dark edge under it; white, never green or red.
+- **Light beside the lifter** (picked over chalk on Dec 29, being built): `src/lifter3d/light-line.js`, warm white (#fffaf0, glow #ffe2bc), never the button's blue. A light that moves says go this way, at this pace; a line that holds still says be here. What moves runs behind him; a still line over him has a dark edge and no glow. Chalk stays in the app until the clips in light are approved.
 - The world is real, and what you can't see in it is drawn by hand. Keep the two apart: don't draw the lifter, don't light the line like a lamp in his room.
 
 ## A new icon

@@ -1,7 +1,7 @@
 /**
  * Light in the room beside him: the other way to draw what drawn.js tells (MARKS), in place of chalk. The same marks at the same places; a lift gets nothing extra written for it.
  * It says two things, and the shape says which, never a color:
- *   it moves          go this way, at this pace: a bright head with a tail behind it, a moment ahead of the weight, on a thin line that is there all the time and is brighter to the end he goes to
+ *   it moves          go this way, at this pace: a bright head with a tail behind it, a moment ahead of the weight, on a thin line that is bright to the end he goes to and gone where he came from
  *   it holds still    be here: a level or a plumb line, there only while he should be at it
  * So there is no arrow, no second line for the way back and no stroke for where it stops. What moves is never on him: it lies behind him, hidden by his arm and the weight, and where
  * a trail lies in the middle of him it runs the way of the joint the words are about (drawn.js trail `lights`), never beside him in empty space: there it was taken for a gauge. A still line that has to lie over him has a dark edge and no glow (bare), so no light ever falls on his skin. Calm: at each end of the rep the head goes out, and nothing blinks.
@@ -31,7 +31,7 @@ function trail(m, o) {
     clear() { stops.clear(); ahead = 1; },
     draw(now, ink) {
       const { k, back, by, soon, takes = 1 } = now, { strokes: [, ...rest], say } = stops.draw(now, ink); ahead = clamp(ahead + (back ? -by : by) / 400);
-      const go = soon ? clamp(soon(leadAt(back ? 1 - k : k, takes))) : k, way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k)), list = [{ pts, wide: () => LIGHT.line, ink: (u) => ink * (0.4 + 0.45 * mix(1 - u, u, ahead)), look: 'line' }];
+      const to = ahead, go = soon ? clamp(soon(leadAt(back ? 1 - k : k, takes))) : k, way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k)), list = [{ pts, wide: () => LIGHT.line, ink: (u) => ink * 0.85 * smooth(0, 0.7, mix(1 - u, u, to)), look: 'line' }];
       if (run > 0.02) {
         const from = clamp(go - way * LIGHT.tail * run);
         list.push({ pts: Array.from({ length: 31 }, (_, i) => at(mix(from, go, i / 30))), wide: (u) => LIGHT.head * mix(0.15, 0.8, u), ink: (u) => ink * run * u ** 1.3, look: 'line' }, { pts: [at(go)], wide: () => LIGHT.head, ink: () => ink * run, look: 'dot' });
