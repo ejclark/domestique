@@ -122,6 +122,7 @@ export const commands = {
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
         if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && (!s.step.side || this.setIsDue(t)) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
         if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
+        if (s.phase === 'rest' && s.log.at(-1)?.kind === 'warmup' && (cmd.type === 'log' || cmd.n <= MOST_REPS)) return this.reply("That was a warm-up, so it isn't counted."), true; // never the set before it, and never a weight
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
         if (s.phase === 'ready') this.onStart();

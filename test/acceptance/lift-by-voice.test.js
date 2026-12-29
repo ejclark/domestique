@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { all, at, tryLine, unlisted } from '../../tools/rehearse/by-voice.mjs';
+import { gym } from '../strength/buddy-gym.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { poundsBy, repsBy } from '../../src/strength/by-steps.js';
 
@@ -54,4 +55,22 @@ test('what could be pounds or reps, or is somebody muttering in a set, changes n
 test('Q: "End the workout here?" I say not yet, or never mind. Is it still on? And "end it" ends it', async () => {
   for (const line of ['not yet', 'never mind', 'hold on']) assert.ok((await tryLine('ending', line, ({ after }) => !after.ending && after.phase === 'set')).ok, line);
   assert.ok((await tryLine('ending', 'end it', ({ after }) => after.phase === 'done')).ok);
+});
+
+test('Q: I tell it my reps after a warm-up. Does it take them for a weight, or for the set before?', async () => {
+  const g = gym({ key: null, warmup: true, workout: { name: 'W', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 50 }] } });
+  await g.wait(20);
+  await g.say('ready');
+  await g.wait(45);
+  await g.say('done');
+  await g.wait(6);
+  assert.equal(g.session.log.at(-1).kind, 'warmup');
+  const weight = g.session.next.weight;
+  for (const line of ['I got eight', 'eight reps', 'I did 9']) {
+    const from = g.now();
+    await g.say(line);
+    await g.wait(4);
+    assert.ok(g.since(from).includes("That was a warm-up, so it isn't counted."), line);
+  }
+  assert.equal(g.session.next.weight, weight);
 });
