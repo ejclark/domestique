@@ -1,0 +1,32 @@
+only the demo
+   #demo: away 94, there 194, alive 2, ready true 3266
+how, at once the demo
+   #how-goblet-squat: away 141, there 129, alive 2, ready true 3271
+   #demo: away 149, there 29, alive 2, ready true 2433 lost 404 http://127.0.0.1:38981/favicon.ico
+how, at once the start
+   #how-goblet-squat: away 126, there 37, alive 2, ready true 3250
+   start: away 149, there 43, alive 2, ready true 2434 lost 404 http://127.0.0.1:38981/favicon.ico
+the four and the demo
+   #nonsense: away 25, there 85, alive 2, ready true 3189
+   #workout: away 146, there 84, alive 2, ready true 5546 lost 404 http://127.0.0.1:38981/favicon.ico
+   #done: away 51, there 86, alive 2, ready true 872
+   #how-nothing: away 25, there 56, alive 2, ready true 922
+   #demo: away 16, there 63, alive 2, ready true 817
+the five and the demo
+   #nonsense: away 125, there 56, alive 2, ready true 3246
+   #workout: away 137, there 19, alive 2, ready true 2430 lost 404 http://127.0.0.1:38981/favicon.ico
+   #done: away 13, there 3169, alive 2, ready true 863
+   #how-nothing: away 41, there 50, alive 2, ready true 704
+   #how-goblet-squat: away 40, there 47, alive 2, ready true 671
+   #demo: away 37, there 64, alive 2, ready true 3723
+start, how, start, how, demo
+   start: away 125, there 55, alive 2, ready true 3257
+   #how-goblet-squat: away 133, there 11, alive 2, ready true 2440 lost 404 http://127.0.0.1:38981/favicon.ico
+   start: away 13, there STUCK, alive 2, ready no: timed out waiting for ready 11033
+   state "complete about:blank 0"
+how, 4 s, the demo
+   #how-goblet-squat: away 19, there 80, alive 2, ready true 3191
+   #demo: away 27, there STUCK, alive 2, ready no: timed out waiting for ready 11146 lost 404 http://127.0.0.1:38981/favicon.ico
+   state "complete about:blank 0"
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
