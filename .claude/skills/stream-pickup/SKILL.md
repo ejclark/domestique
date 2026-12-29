@@ -6,20 +6,19 @@ description: Start or resume a Domestique workstream from its GitHub issue. Use 
 # Stream pickup
 
 Outcome: one round shipped on your stream that moves its target on the task
-bank, with no collisions and a log line someone else can learn from.
+bank, with no collisions.
 
 ## Orient (read, don't skim; ~5 min)
 1. The issue: `gh api repos/ejclark/domestique/issues/<n>` and its comments.
    It gives owned files, target and flow label. Your files are the only ones
    you edit. Phase: explore if the capability is new to the app, else exploit.
 2. The Rules index at the top of `LESSONS.md` (open an entry when its rule
-   applies) and the last 5 lines of every stream log, so you don't repeat a
+   applies), and the open pull requests that touch your files, so you don't repeat a
    miss or collide with a push in flight.
 3. The latest per-task scores for your screens: `docs/ux-scores.csv`, and the
    split in `/mnt/project-files/domestique/task-split.md` if present. Aim at
    the misses, worst severity first.
-4. `metrics/README.md` and your stream's recent rows in `metrics/rounds.jsonl`.
-5. Owner ideas slotted to you: `docs/ideas.md` rows with your stream, status
+4. Owner ideas slotted to you: `docs/ideas.md` rows with your stream, status
    `queued`.
 
 ## Plan one round
@@ -42,8 +41,6 @@ Set the issue's label to `flow: building` if it isn't.
   `Phase:` trailer.
 - Measure with `scored-loop` (quick check after a change, full round every 3
   features). Keep the change only if scores hold or rise.
-- Log one line per push to your stream log (format in `docs/agent-kit.md`),
-  and one row per round to `metrics/rounds.jsonl` per its README.
 - Add a numbered `LESSONS.md` entry for every miss, then cite its id under
   the matching Rules theme (merge into a line that says it). Comment a short round summary on the
   issue; move the label to `flow: testing` or `flow: live` when it is.

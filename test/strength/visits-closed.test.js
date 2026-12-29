@@ -37,16 +37,3 @@ test('Q: "The page closed in my second go and I ended it from the first screen."
   assert.match(byId['sum-still'].textContent, /^2 lifts left, open today\.$/);
 });
 
-test('Q: "It hurt, the page closed, and I ended it there." Nothing more of it is offered', async () => {
-  byId['again'].click(); await settle();
-  assert.equal(byId['left-over'].hidden, false, 'before: two lifts are');
-  storage.set(KEY, JSON.stringify({ ...value(), sessions: [first] })); kept.delete(began);
-  open({ calm: true });
-  mock.timers.tick(20000); await settle();
-  globalThis.dispatchEvent?.(new Event('pageshow'));
-  byId['open-done'].click(); await settle();
-  assert.doesNotMatch(byId['sum-still'].textContent, /open until/);
-  byId['again'].click(); await settle();
-  assert.equal(byId['left-over'].hidden, true);
-  assert.equal(byId['left-row'].hidden, true);
-});

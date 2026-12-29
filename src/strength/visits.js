@@ -41,8 +41,7 @@ const sameMuscle = (ex, items) => items.some((it) => EXERCISES[it.ex].muscles.so
 /**
  * What is still open of the last workout, or null. `left` can be empty: then all that is left of it moved to the next workout (back), and nothing is offered.
  * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order
- * @param {{now: number, shut?: number|null, letGo?: number|null, next?: {id: string, at: number, items: object[]}|null}} o shut: the workout
- *   in which something hurt, on this device: nothing more of it is offered; letGo: the one they ended for good;
+ * @param {{now: number, letGo?: number|null, next?: {id: string, at: number, items: object[]}|null}} o letGo: the one they ended for good;
  *   next: the next workout of a plan with a calendar. One due today or tomorrow has first call on its muscles: a lift for the same ones comes back with it.
  * @returns {{at: number, dayId: string|null, name: string, until: number, goes: object[], left: ReturnType<typeof toGo>, back: string[], nextAt: number|null}|null}
  *   back: the lifts that moved to nextAt
@@ -53,12 +52,12 @@ export function stillOpen(rows, o) {
   return (planned && openOf(kept, planned, o)) || (kept[0] && kept[0] !== planned ? openOf(kept, kept[0], o) : null); // an extra set in between closes nothing
 }
 /** The same for the workout that `last` is a go of. */
-function openOf(kept, last, { now, shut = null, letGo = null, next = null }) {
+function openOf(kept, last, { now, letGo = null, next = null }) {
   const lifted = kept.filter((r) => r.log?.some((l) => l.kind === 'work') && r.items?.every((it) => EXERCISES[it.ex]));
   if (!lifted.includes(last)) return null; // nothing yet, or a day marked done by hand since: that closes the one before
   const at = rootOf(last), until = closesAt(at);
   const goes = lifted.filter((r) => rootOf(r) === at).toSorted((a, b) => a.at - b.at);
-  if (now >= until || at === shut || at === letGo || goes[0].at !== at) return null; // the first go is gone, or isn't counted: nothing says what the day was
+  if (now >= until || at === letGo || goes[0].at !== at) return null; // the first go is gone, or isn't counted: nothing says what the day was
   const other = next && next.id !== last.dayId && next.at <= dayAt(now, 1) ? next : null;
   const all = toGo(goes);
   const back = other ? all.filter((x) => sameMuscle(x.item.ex, other.items)).map((x) => x.item.ex) : [];

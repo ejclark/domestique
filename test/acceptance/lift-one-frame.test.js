@@ -106,7 +106,7 @@ test('Q: I want to stop now and send my notes. Is the way out in sight while I l
 test('Q: "Do I lie down already?" Before a lift that goes over him the screen says it too, over "Say ready": the figure is lying there by then', async () => {
   const { heldOver, heldWord } = await import('../../src/strength/buddy-ui.js'), v = { waiting: true, gate: true };
   assert.equal(heldWord(v), 'Say “ready”'); assert.equal(heldOver(v, 'db-bench'), 'Stay standing'); assert.equal(heldOver(v, 'curl'), '');
-  assert.equal(heldOver({ ...v, gate: false }, 'db-bench'), ''); assert.equal(heldOver({ ...v, paused: true }, 'db-bench'), '', 'a pause says nothing of that');
+  assert.equal(heldOver({ ...v, gate: false }, 'db-bench'), '');
 });
 
 test('Q: "10? reps. What does it want?" How to answer stands beside it, in the words\' own cyan; a number that was said has no such line', () => {

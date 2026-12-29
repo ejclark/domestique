@@ -3,8 +3,8 @@
  * only ever forward". A tap and a word both come through tried(), which keeps how things stood just before; back() puts them back there.
  *
  * It is about what they did, never about time: a rest that is gone back to has room to get ready again, and a set begins its own clock
- * anew. A set taken off the list is kept aside (Session.undone), so nothing that was logged is ever lost. "Back" is no word for danger:
- * a set, a clock and a voice all go on, and "stop" always comes first (buddy-safety.js).
+ * anew. A set taken off the list is kept aside (Session.undone), so nothing that was logged is ever lost. "Back" is no pause:
+ * a set, a clock and a voice all go on, and "stop" always comes first.
  */
 
 /** This many steps back; a workout has some fifty (our own number). */

@@ -283,7 +283,7 @@ test('"Who else could get in through my laptop?" Only its own page, only with a 
   for (const [why, path, o] of [
     ['another site', '/since/0', { headers: { 'sec-fetch-site': 'cross-site' } }], ['another port here', '/since/0', { headers: { 'sec-fetch-site': 'same-site' } }], ['typed in', '/since/0', { headers: { 'sec-fetch-site': 'none' } }],
     ['no sign-in', '/since/0', { headers: { authorization: '' } }], ['the account', '/me', { method: 'DELETE' }], ['a ride', '/row/ride/7', {}], ['a new sign-in', '/signin', { method: 'POST', body: '{}' }],
-    ['feedback', '/note', { method: 'POST', body: '{}' }], ['elsewhere', '/row/lift/..%2f..', {}], ['a method', '/row/lift/7', { method: 'DELETE' }],
+    ['feedback from another site', '/note', { method: 'POST', body: '{}', headers: { 'sec-fetch-site': 'cross-site' } }], ['elsewhere', '/row/lift/..%2f..', {}], ['a method', '/row/lift/7', { method: 'DELETE' }],
   ]) assert.ok([403, 404, 405].includes(await status(path, o)), why);
   assert.deepEqual(l.net.asked, [], 'none of it was passed on');
   assert.equal(await status('/row/lift/7', { method: 'PUT', body: 'x'.repeat(2_000_001), headers: { 'x-changed': '5' } }), 413);
@@ -535,4 +535,21 @@ test('One I did since and never copied, and one I threw away here: the first goe
   await lap.go(); await mine.go(); await theirs.go();
   assert.deepEqual(mine.listed(), [T + DAY, T]);
   assert.deepEqual(theirs.listed(), [T - 5 * DAY]);
+});
+
+test('a note about the app goes through as it was said, and a ride or a new sign-in still does not (ADR 0116)', async () => {
+  const h = home({ invited: 'lifter@example.com' });
+  const l = await laptop(h);
+  const { token } = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card('lifter@example.com') }) })).json();
+  const headers = { authorization: `Bearer ${token}` };
+  const note = { op: 'keep', id: 'lift-1000-1', text: 'the rest is too long', last: 1000 };
+  const post = (path, more = {}) => l.get(`${l.at}${path}`, { method: 'POST', headers, body: JSON.stringify(note), ...more });
+  assert.deepEqual(await (await post('/note')).json(), { ok: true });
+  assert.deepEqual(await (await post('/note')).json(), { ok: true }); // asked again: the same one
+  assert.deepEqual(h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body).text), ['the rest is too long']);
+  assert.equal((await post('/note', { body: JSON.stringify({ op: 'add', id: 'ride-note-1', line: 'Bigger text' }) })).status, 403, 'nothing for the public list');
+  assert.equal((await post('/note', { body: 'null' })).status, 403);
+  assert.equal((await post('/signin')).status, 404);
+  assert.equal((await post('/note', { headers: {} })).status, 403);
+  assert.equal((await post('/note', { headers: { ...headers, 'sec-fetch-site': 'cross-site' } })).status, 403);
 });

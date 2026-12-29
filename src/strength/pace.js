@@ -185,11 +185,10 @@ export class Pace {
 
   /**
    * Well behind, in a rest: the ways out, once. Null when there is nothing to say.
-   * @param {{paused?: boolean}} [o] paused: something hurt, or they stopped it
    */
-  offer(session, now, { paused = false } = {}) {
+  offer(session, now) {
     if (this.up) return this.up;
-    if (paused || session.phase !== 'rest' || session.pending != null) return null;
+    if (session.phase !== 'rest' || session.pending != null) return null;
     const { behindMin } = this.view(session, now);
     if (behindMin < LATE_MIN || (this.told && behindMin < this.told + MORE_LATE_MIN)) return null;
     const choices = this.choices(session, now);

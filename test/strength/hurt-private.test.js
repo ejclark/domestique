@@ -104,29 +104,7 @@ test('not in the lift, its row, or the copy that goes online', async () => {
 });
 
 /** What an independent reader found on Dec 26: no word of it went online, but marks that only pain or feeling unwell leaves did. */
-test('nor by a mark that only a sore part leaves: a set cut short, a lift held light, a question asked on a ride, the coach’s answer', async () => {
-  for (const said of ['ow my shoulder hurts', 'I feel dizzy']) {
-    const workout = resolveDay('u4a', { kit });
-    const g = gym({ workout, superset: true, warmup: false });
-    await g.say('ready');
-    for (let n = 0; n < 20 && g.session.phase !== 'set'; n++) await g.wait(10);
-    await g.say(said);
-    assert.ok(g.session.log.some((r) => r.cut === 'pain' || r.cut === 'unwell'), `${said}: the device knows`);
-    const row = { id: 1, at: 1, ...liftDetail(workout, {}, g.session) };
-    const [set] = forTheRoad('lift', row).log;
-    assert.doesNotMatch(JSON.stringify(forTheRoad('lift', row)), /cut|pain|unwell/, said);
-    // beside a set where they only got fewer reps: the same fields, so not even a missing one tells
-    const other = gym({ workout: resolveDay('u4a', { kit }), superset: true, warmup: false });
-    await other.say('ready');
-    for (let n = 0; n < 20 && other.session.phase !== 'set'; n++) await other.wait(10);
-    await other.wait(20);
-    await other.say(`got ${set.reps}`);
-    await other.wait(8);
-    const [plain] = forTheRoad('lift', { id: 1, log: other.session.log }).log;
-    const { t, go, ...same } = set;
-    const { t: _t, go: _go, ...like } = plain;
-    assert.deepEqual(same, like, said);
-  }
+test('nor by a mark that only a sore part leaves: a lift held light, a question asked on a ride, the coach’s answer', async () => {
   const { workout, session } = (await told()).g;
   const row = { id: 1, at: 1, ...liftDetail(workout, {}, session) };
   assert.ok(row.items.some((it) => it.asIs), 'the device keeps the mark');

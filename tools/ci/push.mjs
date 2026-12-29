@@ -16,8 +16,7 @@
  * ignores that, so a pull request it calls conflicted often only needs this run
  * again. After each merge tools/ci/ledgers.mjs checks them: every row parses,
  * each file ends with a newline, one first row per finding id, unique round
- * keys. A P-n the builder's commits claim that main claimed meanwhile is
- * renumbered to the next free id and committed; any other clash refuses.
+ * keys; a clash refuses.
  *
  *   node tools/ci/push.mjs          merge main in, clean-test, push this branch
  *   node tools/ci/push.mjs --dry    everything but the push
@@ -29,7 +28,7 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { check, readLedgers, renumber } from './ledgers.mjs';
+import { check, readLedgers } from './ledgers.mjs';
 import { check as unjudged } from '../critic/gate.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
@@ -159,30 +158,8 @@ function hygiene(root) {
   return [...out, ...ledgerGuard(root)];
 }
 
-/** Lines a diff adds (`+` lines, not the `+++` header). */
-export const addedLines = (diff) => diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
-
-/**
- * The union-merge check after main comes in (ledgers.mjs, ADR 0024): renumber the
- * builder's own clashing P-n rows and commit that, then return what is
- * still wrong (unparseable rows, missing final newlines, refused id clashes,
- * round keys logged twice).
- */
-function ledgerGuard(root) {
-  const first = check(readLedgers(root));
-  if (!first.clashes.length) return first.problems;
-  const file = join(root, 'metrics', 'findings.jsonl');
-  const mine = new Set(addedLines(sh('git diff --unified=0 origin/main...HEAD -- metrics/findings.jsonl', { cwd: root })));
-  const r = renumber(readFileSync(file, 'utf8'), mine, first.clashes);
-  if (r.renamed.length) {
-    writeFileSync(file, r.text);
-    const what = r.renamed.map((x) => `${x.from} → ${x.to}`).join(', ');
-    sh('git add metrics/findings.jsonl', { cwd: root });
-    sh(`git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "Renumber sparks that clashed with main: ${what}" -m "Union merge kept main's rows and ours under the same ids (ADR 0024); ours move to the next free ids." -m "Phase: exploit"`, { cwd: root });
-    console.log(`renumbered your clashing spark ids: ${what} (cite the new ids from here on)`);
-  }
-  return check(readLedgers(root)).problems;
-}
+/** What is wrong with the ledgers after main came in by union merge (ledgers.mjs, ADR 0024). */
+const ledgerGuard = (root) => check(readLedgers(root)).problems;
 
 function main({ dry, draft }) {
   const root = sh('git rev-parse --show-toplevel').trim();

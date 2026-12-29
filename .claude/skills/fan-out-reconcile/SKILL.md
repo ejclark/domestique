@@ -6,7 +6,7 @@ description: For an open Domestique design problem, run 3-5 competing variants o
 # Fan out, then reconcile
 
 Outcome: the best design the team can find this round ships, only if it
-beats `main`, and we learn how many tries a win costs.
+beats `main`.
 
 ## Who does what
 Builder subagents have **no subagent tool**. So the orchestrator (the session
@@ -52,8 +52,5 @@ Ship only if the winner beats main on its tasks with no severity 3-4 and no
 other task down. Push per `CLAUDE.md` (it merges main in and runs the full tests).
 Delete the variant branches locally; never push them.
 
-## 6. Log (always, even when nothing ships)
-One row per variant in `metrics/variants.jsonl` (schema in `metrics/README.md`):
-problem, variant, phase, tasks, pass and ease per variant, shipped true/false,
-grafted-from, judge's reason. Tried vs shipped is the measure: if nearly every
-fan-out ships its first variant, the width is wasted or the judge is soft.
+## 6. Say what lost
+The pull request's text names each variant, its pass and ease, what was grafted and the judge's reason, even when nothing ships.

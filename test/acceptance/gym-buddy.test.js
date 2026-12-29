@@ -277,65 +277,6 @@ test('Q: It heard "done" but I was not. One word takes me back to the set', asyn
   assert.equal(g.session.log.length, 1);
 });
 
-test('Q: Something hurts mid-set. It stops me at once, over anything, and never starts the next set on me', async () => {
-  const g = gym();
-  await g.wait(14);
-  await g.say('ready');
-  await g.wait(1);
-  const at = g.now();
-  await g.say('ow my knee hurts');
-  assert.match(g.since(at).at(-1), /^Stop there\. Put it down\. Is it sharp, or in a joint\? If so, we drop the goblet squat\.$/);
-  assert.equal(g.calls.length, 0, 'no waiting on a network');
-  await g.wait(150);
-  assert.equal(g.session.phase, 'rest', 'the clock is held');
-  await g.say('yeah it is sharp');
-  await g.wait(1);
-  assert.match(g.last(), /^Then we're done with the goblet squat today\./);
-  assert.ok(!g.session.steps.slice(g.session.i + 1).some((s) => s.ex === 'goblet-squat'));
-  await g.wait(150);
-  assert.equal(g.session.phase, 'rest');
-  await g.say('carry on');
-  await g.wait(3);
-  await g.say('ready');
-  assert.equal(g.session.step.ex, 'row');
-});
-
-test('Q: It was only tired muscle. I say so and carry on', async () => {
-  const g = gym();
-  await toFirstRest(g);
-  await g.wait(5);
-  await g.say('my quads are burning'); // a burn is not pain
-  assert.equal(g.b.paused, null);
-  await g.wait(8);
-  await g.say('my shoulder hurts');
-  assert.equal(g.b.paused.why, 'pain');
-  await g.wait(6);
-  await g.say("no it's just tired");
-  assert.equal(g.b.paused, null);
-});
-
-test('Q: I feel faint. Stop, sit, and who to call, whatever else was going on', async () => {
-  const g = gym();
-  await toFirstRest(g);
-  await g.wait(12.5);
-  await g.say('I feel dizzy');
-  assert.match(g.last(), /^Put the weight down and sit\..*call 911 now\. The workout's paused\.$/);
-  await g.wait(200);
-  assert.equal(g.session.phase, 'rest');
-});
-
-test('Q: I am stuck under the dumbbells. The way out comes first, then a lighter next set', async () => {
-  const g = gym({ workout: { name: 'P', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 30, guess: true }] } });
-  await g.wait(14);
-  await g.say('ready');
-  await g.wait(20);
-  await g.say("I'm stuck");
-  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. Can't\? Let go, one out to each side\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
-  await g.wait(12);
-  await g.say('six');
-  assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir, g.session.next.weight], [6, 0, 25]);
-});
-
 test('Q: Chrome drops the end of my sentence. Are the words it had still kept, and not counted twice?', async () => {
   const g = gym();
   await toFirstRest(g);
