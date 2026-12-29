@@ -241,7 +241,7 @@ jobs:
         if: steps.plan.outputs.deploy != 'false'
         run: |
           echo "BUILT=$(git -C "$SRC" rev-parse HEAD)" >> "$GITHUB_ENV"
-          .github/workflows/build-site.sh "$SRC" _site "$(git -C "$SRC" rev-parse HEAD)"
+          HEAR_FILES=1 .github/workflows/build-site.sh "$SRC" _site "$(git -C "$SRC" rev-parse HEAD)"
       - uses: actions/upload-pages-artifact@v3
         if: steps.plan.outputs.deploy != 'false'
         with:
