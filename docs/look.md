@@ -11,6 +11,7 @@ node tools/look/ask.mjs e2e --device all --only "a whole lift"      # a rehearsa
 node tools/look/ask.mjs e2e --only "lifts from the laptop" --shots "{out}"   # and the pictures it takes on the way
 node tools/look/ask.mjs states --size phone,laptop,tv --only progress    # lifting screens with a made-up lifter
 node tools/look/ask.mjs shots --at today.html --size phone,1512x860 # any page, any size
+node tools/look/ask.mjs run tools/look/opens.mjs --out "{out}" --at ride.html --part night-ride --seed tools/look/night.json   # does a part make a page open slower, jump or flash? With and without it, one machine
 node tools/look/ask.mjs run tools/x/y.mjs --out "{out}"             # any tool of ours; {out} is the folder that is kept
 node tools/look/ask.mjs fetch <key>                                 # one asked for before
 ```
