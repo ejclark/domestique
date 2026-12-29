@@ -7,7 +7,7 @@
 import { reportText, tally } from './talk-log.js';
 
 /** What the report holds, said before the buttons. */
-export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. The report stays on this phone until you tap; what you say on a ride goes to your private account too, if you're signed in. A saved ride keeps its part until you discard the ride. Your key is never in it.";
+export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. The report stays on this phone and leaves only when you tap; what you say on a ride goes to your private account too, if you're signed in. A saved ride keeps its part until you discard the ride. Your key is never in it.";
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);

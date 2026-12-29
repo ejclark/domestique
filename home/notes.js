@@ -3,7 +3,7 @@
  */
 /** Rows kept in a day, for one person: more than a long day of talk, and a page gone wrong can't fill the database. Our own number. */
 const KEPT_A_DAY = 500;
-/** The day in Eric's zone. @param {number} now */
+/** The day in the owner's zone. @param {number} now */
 const dayOf = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 const short = (v, max) => (typeof v === 'string' ? v.slice(0, max) : undefined);
 
