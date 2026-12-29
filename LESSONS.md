@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge views by picture: new reader, plain ask; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 229]
+- Judge views by picture: new reader, plain ask; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228]
 - A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -960,6 +960,6 @@ And a limit in a check needs its source: "about 35 minutes" was our own comment,
 Every button of a workout got the words people use, and 300 lines did what they should. An independent reader said ordinary ones: "one down" took weight off, "one less next time" rewrote the set just done, and "next set" walked past the wait after a call for help.
 Rule: a new spoken word ships with the lines beside it that must do nothing, and every word that can begin a set goes through one list that the safety wait reads (room.js STARTS).
 
-## 229. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
+## 228. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
 With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.
 Rule: what stands in for something is walked through like the real thing, every step of it, and its words promise only what it can show.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import '../../tools/e2e/run.mjs'; // first: it lists the check, which needs it
-import { pick } from '../../tools/e2e/lost-file.mjs';
+import { asked, pick } from '../../tools/e2e/lost-file.mjs';
 
 const page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 const guard = page.match(/<script id="boot-guard">([\s\S]*?)<\/script>/)?.[1];
@@ -111,4 +111,11 @@ test('the check loses a file of every kind in the gate, and in parts every file'
   assert.equal(new Set(some).size, 12);
   for (const f of [...files.slice(0, 6), files.at(-1)]) assert.ok(some.includes(f), f);
   assert.deepEqual([1, 2, 3, 4].flatMap((n) => pick(files, page, { n, of: 4 })).sort(), [...files].sort());
+});
+
+test('a file that loads a moment behind the ready page is still counted as asked for; one never asked for is not', async () => {
+  let hits = 0;
+  setTimeout(() => { hits = 1; }, 60);
+  assert.equal(await asked(() => hits, 2000), true, 'asked for 60 ms after the look began');
+  assert.equal(await asked(() => 0, 120), false, 'never asked for: the check still fails');
 });
