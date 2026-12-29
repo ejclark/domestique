@@ -58,7 +58,7 @@ export const HURT_WAIT_MS = 10000;
 /** Where silence may be the sign itself: the count stays where it is until they answer. */
 const SERIOUS = ['unwell', 'stuck'];
 /** The whole of a line that says nothing is wrong. A "no" with anything else in it ("no air", "no, it's getting worse") is no answer, nor is "don't carry on". */
-const ALL_FINE = /^((no|nope|nah|yes|yeah|yep) )?(all good|carry on|keep going|go on|continue|resume|(im|i am|im all|i feel|its|it is|its all)( totally| all| completely| really| just)? (fine|good|ok|okay|alright|all right)|false alarm|never ?mind|not me|(that|it) wasnt me|(that|it) was (just )?the (tv|radio|television))( (carry on|keep going|go on|continue|im (fine|good|ok|okay)|thanks|please|coach))*$/;
+const ALL_FINE = /^((no|nope|nah|yes|yeah|yep) )?(all good|carry on|keep going|go on|continue|resume|(im|i am|im all|i feel|its|it is|its all)( totally| all| completely| really| just)? (fine|good|ok|okay|alright|all right)|false alarm|never ?mind|not me|(that|it) wasnt me|(that|it) was (just )?the (tv|radio|television))( (carry on|keep going|go on|continue|im (fine|good|ok|okay)|thanks|please|coach))*$|^((no|nope|nah|yes|yeah|yep|ok|okay|oh|sorry|but|coach) )*((im|i am|i feel)( (all|totally|completely|really|just))? (fine|good|ok|okay|alright|all right)|all good)( (now|again|to go|thanks|thank you|sorry|coach|lets go|carry on))*$|^((no|nope|nah|sorry|im|i am|i was|that was|only|just) )*(kidding|joking)( (around|coach|sorry))*$/;
 const PLAIN_NO = /^(no|nope|nah)( coach)?$/;
 /** "Oh no." "Ugh, no." That is no answer to "did something hurt?" */
 const CRY = /\b(oh+|ah+|ow+|ouch|ugh|uh|um|god|argh|aw+)\b/i;
@@ -361,7 +361,7 @@ export const room = {
   /**
    * A faint or a weight they are under, asked about and not answered: only a clear answer counts, and nothing else moves the workout. Not "done", not
    * "okay", not somebody else's "no". Whatever leans to yes stops for good.
-   * @returns {{act: string}|{risk: string}|null} null: no such question stands
+   * @returns {{act: string}|{risk: string, text: string|null}|null} null: no such question stands
    */
   onlyAnswer(text, t, confidence) {
     const w = this.wonder;
@@ -382,7 +382,7 @@ export const room = {
     const more = alarm(n, { lifting: this.session.phase === 'set' });
     if (w.cmd.risk === 'pain' && !more && parseHeard(n)?.type === 'finish') return (this.wonder = null); // it stands still, and is asked whether to end
     if (w.cmd.risk === 'pain' && !more && !loud && STILL_TAKES.includes(parseHeard(n)?.type) && !/^(no|nope|nah)\b/.test(n)) return (this.wonder = null);
-    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n)) || parseHeard(n)?.type === 'finish') return (this.wonder = null), { risk: more ?? w.cmd.risk };
+    if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n)) || parseHeard(n)?.type === 'finish') return (this.wonder = null), { risk: more ?? w.cmd.risk, text: more ? null : w.text }; // a yes is about what they said first
     if (!loud) w.doubt = t;
     if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS && !(loud && w.cmd.risk === 'pain')) {
       w.saidAgain = t;

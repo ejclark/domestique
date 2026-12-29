@@ -57,7 +57,7 @@ export function limitAnswer(text, o) {
   const t = normal(text);
   const put = parseHeard(text); // "no, make it fifteen": another weight, so not an answer to this one
   if (put?.fix && ['weight', 'used', 'log'].includes(put.type) && ![o.to, o.safe, o.now].includes(put.weight)) return null;
-  if (/^(go back|back|back up|undo( (it|that))?|cancel( (it|that))?|forget it)( please)?$/.test(t)) return o.to != null && wayOf(o) === 'back' && /^go back/.test(t) ? 'safe' : 'no'; // the question is the last thing, not the set before it
+  if (/^((please|ok|okay|coach|no|oh) )*(go back|back|back up|take (it|that) back|scratch that|undo( (it|that))?|cancel( (it|that))?|forget it)( please| coach)*$/.test(t)) return o.to != null && wayOf(o) === 'back' && /\bgo back\b/.test(t) ? 'safe' : 'no'; // the question is the last thing, not the set before it
   const no = /^(no|nah|nope|never ?mind|leave it|im good|skip it)\b/.test(t);
   if (/\b(what|why|how|which)\b/.test(t)) return null; // "core? what core?"
   if (o.extra && !no && /\b(calves|calfs?|calf raises|core|crunch(es)?|abs)\b/.test(t)) return 'safe';

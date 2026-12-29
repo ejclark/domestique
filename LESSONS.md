@@ -963,6 +963,7 @@ Rule: a new spoken word ships with the lines beside it that must do nothing, and
 ## 228. The way out of a wait was in the coach's own words, and it was deaf to them (Dec 28)
 After a call for help the coach says "Say I'm fine first". Said right back, that was taken for its own voice out of the speaker, so the next set could not be begun by voice. The test for that wait said ten wrong words to it and never the right one.
 Rule: a test of a wait says the words that end it as well, at once, exactly as the coach has just taught them.
+Then a new reader said it in other words: "that was me" held nothing, "yeah, I failed the last one" held everything. What an answer means comes from the question it answers, not from its first word.
 
 ## 229. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
 With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.

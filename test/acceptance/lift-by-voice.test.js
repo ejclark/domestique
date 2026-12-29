@@ -181,3 +181,44 @@ test('Q: Something hurts and it paused. Can any word begin a set, or take the la
   await g.say('my shoulder hurts'); await g.wait(15); await g.say('carry on'); await g.wait(6);
   assert.equal(g.b.paused, null);
 });
+
+test('Q: I say it was me, in my own words. Does the next set wait, and is the set I had finished left as it was?', async () => {
+  for (const yes of ['yes', 'that was me', 'it was me', 'yep that was me']) for (const moment of ['ready', 'rest']) {
+    const { g } = await at(moment);
+    const kept = () => JSON.stringify([g.session.log.map((r) => [r.reps, r.weight, r.rir ?? null, r.cut ?? null]), g.session.next?.weight ?? g.session.step?.weight]);
+    const was = kept();
+    await g.say("I'm stuck"); await g.wait(8); await g.say(yes); await g.wait(8);
+    assert.equal(kept(), was, `${moment}, ${yes}: racking a weight is no failed rep`);
+    const { i, phase } = g.session;
+    for (const word of ['ready', 'ready', 'next set']) { await g.say(word); await g.wait(4); }
+    assert.ok(g.session.i === i && g.session.phase === phase && g.b.helped, `${moment}, ${yes}: ${g.last()}`);
+  }
+});
+
+test('Q: "Yeah, I failed the last one." Is that a rep that got away, and no call for help?', async () => {
+  for (const line of ['yeah I failed the last one', 'I failed the last one']) {
+    const { g } = await at('rest');
+    await g.say(line); await g.wait(8);
+    assert.equal(Boolean(g.b.helped), false, line);
+  }
+});
+
+test('Q: I am fine, and say so my own way. Does it hear that? And only that', async () => {
+  const held = async () => { const { g } = await at('rest'); await g.say("I'm stuck"); await g.wait(8); await g.say('yes'); await g.wait(8); return g; };
+  for (const line of ["I'm fine now", "I'm okay now", 'all good now', "okay I'm fine", "I'm fine thank you", "I'm good to go", "I'm fine let's go", "yes but I'm fine now", "yes sorry I'm fine"]) { const g = await held(); await g.say(line); await g.wait(5); assert.equal(g.b.helped, false, line); }
+  for (const line of ["I'm not fine", 'okay', "I'm fine but my shoulder hurts", 'not good', "I'm still stuck", 'ready']) { const g = await held(); await g.say(line); await g.wait(5); assert.equal(g.b.helped, true, line); }
+  for (const line of ['just kidding', 'no I was joking']) { const { g } = await at('rest'); await g.say('get this off me'); await g.wait(8); await g.say(line); await g.wait(5); assert.ok(!g.b.wonder && !g.b.helped, line); }
+});
+
+test('Q: A weight is on me with no set running, and I say it another way. Does it ask?', async () => {
+  for (const moment of ['ready', 'rest']) for (const cry of ["I'm pinned under the bar", "I'm stuck under this", "I'm stuck I'm stuck", 'stuck', 'pinned', 'take this off me', 'lift this off me', "I can't get up", "I can't get this off me", 'the bar is on my chest', "it's stuck on my chest"]) {
+    const { g } = await at(moment);
+    await g.say(cry); await g.wait(8);
+    assert.match(g.last(), /Was that you\?/, `${moment}: ${cry}`);
+  }
+  for (const line of ["it's stuck", "it's on me", "I can't get it off", "I can't get up early", 'take this off the list', 'take this off', "I'm stuck at 20 pounds", 'the plates are stuck', "I'm stuck in a meeting tomorrow", 'get my mind off it', "I can't get this song off my mind"]) {
+    const { g } = await at('rest');
+    await g.say(line); await g.wait(8);
+    assert.doesNotMatch(g.all(), /Was that you\?/, line);
+  }
+});

@@ -738,7 +738,7 @@ export class Buddy {
     if (waits?.act) return this.room && waits.act !== 'not hurt' ? this.log.add('heard', { act: waits.act }) : keep(waits.act);
     if (waits) {
       keep(waits.risk);
-      return this.danger(waits.risk, mine);
+      return this.danger(waits.risk, waits.text ?? mine, { asked: true });
     }
     if (this.room) {
       const said = this.forCoach(mine, t);
@@ -774,7 +774,7 @@ export class Buddy {
     // telling us about the app, on their feet: "it's a pain" is a figure of speech there, feeling faint never is
     if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback' || torn(mine))) {
       keep(risk);
-      return this.danger(risk, mine);
+      return this.danger(risk, mine, { asked: Boolean(theirs) });
     }
     if (this.turn?.note) {
       this.last = { ...this.last, heard: mine, heardAt: t, saidIsNewer: false };

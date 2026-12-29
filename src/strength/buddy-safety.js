@@ -181,7 +181,16 @@ export const mayBeDanger = (text, { lifting = false, alone = false } = {}) => in
 /** A call for help, not "help me with the bench". */
 const HELP_NOW = /^((please|oh|god) )*help( me)?( (please|now|help( me)?))*$|\b(somebody|someone|anybody|please) (\w+ )?help( me)?( (please|now))?$|\bhelp me( up| please| now)*$|\bi need (some )?help( (now|please|here))*$|\b(call|get) (911|an ambulance|somebody|someone|help)\b/;
 /** Under a weight, or caught by one, with no set running: a whole line of it, never "stuck on what to eat" or "it's stuck". */
-const HELD_NOW = /^((oh|ah|god|argh|no|help|please) )*((im|i am) (\w+ )?(stuck|pinned|trapped)|get (it|this|that|this thing|the (bar|weights?|dumbbells?)) off( of)? me)( (please|now|help|here|me))*$/;
+const HELD_NOW = new RegExp(`^((oh|ah|god|argh|no|help|please|coach) )*(${[
+  String.raw`((im|i am) (\w+ )?)?(stuck|pinned|trapped)( (im|i am) (stuck|pinned|trapped))*( (under|below|beneath) (it|this|that|here|(the|this|a|my) (bar|weights?|dumbbells?|bench)))?`,
+  String.raw`((get|take|lift|pull) (it|this|that|this thing|the (bar|weights?|dumbbells?)) off ?)+( of)? me`,
+  String.raw`i (cant|cannot|can not) get (up|(it|this|that|the (bar|weights?|dumbbells?)) off( of)? (me|my chest))`,
+  String.raw`(its|it is) (stuck on|on top of) (me|my (chest|neck|throat|face))`,
+  String.raw`(its|it is|(the|this) (bar|weight|dumbbell) is|the (weights|dumbbells) are) (stuck )?on( top of)? my (chest|neck|throat|face)`,
+  String.raw`((the|this) (bar|weight|dumbbell) is|the (weights|dumbbells) are) (stuck )?on( top of)? me`,
+].join('|')})( (please|now|help|here|me))*$`);
+/** Is the whole line that, and so about the weight on them now, not about the set before? @param {string} text @returns {boolean} */
+export const heldNow = (text) => HELD_NOW.test(heard(text));
 /** In a rest one word is too little for the chest or the heart, which people talk about: there something has to be wrong with it. */
 function unwellNow(text, o) {
   const said = heard(text);

@@ -37,7 +37,7 @@ test('"40 anyway" counts whenever it is said, over the coach or right after it',
 });
 
 test('Q: It asks whether my raise is too much, and I say go back. Is the question gone, and my last set left alone?', async () => {
-  for (const line of ['go back', 'back', 'undo', 'undo that', 'forget it', 'no']) {
+  for (const line of ['go back', 'back', 'undo', 'undo that', 'forget it', 'no', 'please go back', 'okay go back', 'take it back', 'scratch that', 'coach go back']) {
     const g = await resting();
     const was = [weightOf(g, 'row'), g.session.log.length];
     await g.say('make it 40'); await g.wait(6);
