@@ -1,0 +1,102 @@
+  0:02  IT SAYS      Bench and rows.
+  0:02  SCREEN       ready|||
+  0:04  IT SAYS      Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:28  IT SAYS      I haven't heard you yet. Check which microphone the laptop uses, or press the buttons.
+  0:34  I SAY        no
+  0:34  SCREEN       ready||Bench press|Say “ready”
+  0:35  IT SAYS      If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready.
+  0:54  IT SAYS      No Claude key, so I run the sets and write down what you say.
+  1:19  I SAY        ready
+  1:20  SCREEN       set|0 of 19 sets|Dumbbell bench press|Warm-up 1 of 2
+  1:20  IT SAYS      Warm-up 1 of 2, 8 reps. Say done. Sit, kick, lie down, weights up. Follow my count.
+  1:35  IT SAYS      Go.
+  1:39  IT SAYS      1.
+  1:43  IT SAYS      2.
+  1:47  IT SAYS      3.
+  1:51  IT SAYS      4.
+  1:52  I SAY        done
+  1:53  SCREEN       rest|0 of 19 sets||Same lift: Bench press, Warm-up 2 of 2: 5 reps × 15 lb each hand15lbPut both back in their cradles. Get the fixed pair of 15s.
+  1:53  IT SAYS      Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45.
+  2:03  IT SAYS      Get the fixed pair of 15s.
+  2:28  IT SAYS      Warm-up. 5 reps. Say ready.
+  2:48  I SAY        ready
+  2:49  SCREEN       set|0 of 19 sets|Dumbbell bench press|Warm-up 2 of 2
+  2:49  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+  3:04  IT SAYS      Go.
+  3:07  IT SAYS      1.
+  3:10  I SAY        done
+  3:11  SCREEN       rest|0 of 19 sets||Same lift: Bench press, set 1 of 4: 10 reps × 20 lb each hand20lbPut the 15s down. Dial both dumbbells to 20 lb.
+  3:11  IT SAYS      Weights to your chest, then knees up, sit up. Put the 15s down. Rest 45. That was quick. If something hurt, say so before you go heavier.
+  3:22  IT SAYS      Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+  3:46  IT SAYS      First real set. 10 reps. Leave 2 or 3 in the tank. Stay standing. Say ready.
+  3:54  I SAY        two left
+  3:56  IT SAYS      That was a warm-up, so it isn't counted.
+  4:06  I SAY        ready
+  4:07  SCREEN       set|0 of 19 sets|Dumbbell bench press|Set 1 of 4
+  4:07  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+  4:22  IT SAYS      Go.
+  4:25  IT SAYS      1.
+  4:29  IT SAYS      2.
+  4:33  IT SAYS      3.
+  4:37  IT SAYS      4.
+  4:41  IT SAYS      5.
+  4:45  IT SAYS      6.
+  4:46  I SAY        done
+  4:46  SCREEN       rest|1 of 19 sets||New lift: Row, set 1 of 4: 10 reps each side × 20 lb dumbbell20lbPalm faces the bench.Put one down. You need just one now.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+  4:47  IT SAYS      Weights to your chest, then knees up, sit up. Put one down.
+  4:53  IT SAYS      Did you get them all?
+  4:55  I SAY        take a rep off
+  4:57  IT SAYS      9 reps.
+  5:07  IT SAYS      Now one-arm row. You need just one now. 10 right arm, then 10 left arm, then Done. Palm faces the bench. Say ready.
+  5:41  I SAY        ready
+  5:42  SCREEN       set|1 of 19 sets|One-arm dumbbell row|Set 1 of 4
+  5:42  IT SAYS      Set 1 of 4, 10 reps each side. Leave 2 or 3 in the tank. I'll count you in.
+  5:53  IT SAYS      Go.
+  5:57  IT SAYS      1.
+  6:01  IT SAYS      2.
+  6:05  IT SAYS      3.
+  6:09  IT SAYS      4.
+  6:13  IT SAYS      5.
+  6:17  IT SAYS      6.
+  6:21  IT SAYS      7.
+  6:21  I SAY        done
+  6:22  SCREEN       rest|2 of 19 sets||Switch lift: Bench press, set 2 of 4: 10 reps × 20 lb each hand20lbGet the second dumbbell and dial it to 20 lb too.One dumbbell in each hand. Palms face your feet.
+  6:22  IT SAYS      Rest 75.
+  6:23  IT SAYS      Did you get them all?
+  6:30  I SAY        five pounds lighter
+  6:32  IT SAYS      One-arm row, one dumbbell, 15 pounds.
+  6:42  IT SAYS      Then bench press.
+  7:27  IT SAYS      Bench press. 10 reps at 20.
+  7:37  SCREEN       set|2 of 19 sets|Dumbbell bench press|Set 2 of 4
+  7:37  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+  7:52  IT SAYS      Go.
+  7:56  IT SAYS      1.
+  8:00  IT SAYS      2.
+  8:04  IT SAYS      3.
+  8:08  IT SAYS      4.
+  8:12  IT SAYS      5.
+  8:16  IT SAYS      6.
+  8:16  I SAY        done
+  8:17  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 15 lb dumbbell15lbPut both back in their cradles. Get one fixed 15.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+  8:17  IT SAYS      Weights to your chest, then knees up, sit up. Put both back in their cradles.
+  8:23  IT SAYS      Did you get them all?
+  8:25  I SAY        five pounds heavier
+  8:27  IT SAYS      20 is a big jump from 15. Take 17.5, or say 20 anyway.
+  8:34  I SAY        go back
+  8:35  SCREEN       set|2 of 19 sets|Dumbbell bench press|Set 2 of 4
+  8:35  IT SAYS      Back to the set.
+  9:14  I SAY        done
+  9:14  I SAY        how many more
+  9:15  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 15 lb dumbbell15lbPut both back in their cradles. Get one fixed 15.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+  9:15  IT SAYS      Weights to your chest, then knees up, sit up. Put both back in their cradles.
+  9:16  IT SAYS      One-arm row, one dumbbell, 15 pounds. 10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench. Set 2 of 4, 10 reps each side.
+  9:27  I SAY        I'm stuck
+  9:28  IT SAYS      Lower them to your chest, hold them tight, knees up, rock up to sitting. Can't? Let go, one out to each side. Was that you?
+  9:38  I SAY        yes
+  9:39  IT SAYS      Okay, that one got you. Down to 17.5 pounds each hand for the next set. How many clean ones did you get?
+  9:47  I SAY        I'm fine
+  9:49  IT SAYS      Good. Say ready when you're set.
+ 10:10  I SAY        ready
+ 10:11  IT SAYS      Carrying on.
+ 10:18  IT SAYS      Say ready.
+ 16:12  IT SAYS      Paused. Say carry on, or finish.

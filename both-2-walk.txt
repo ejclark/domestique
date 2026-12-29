@@ -1,0 +1,269 @@
+  0:02  IT SAYS      Bench and rows.
+  0:02  SCREEN       ready|||
+  0:04  IT SAYS      Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:28  IT SAYS      I haven't heard you yet. Check which microphone the laptop uses, or press the buttons.
+  0:34  I SAY        no
+  0:34  SCREEN       ready||Bench press|Say “ready”
+  0:34  THE MUSIC    one more time
+  0:37  IT SAYS      Got it.
+  0:38  IT SAYS      If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready.
+  0:57  IT SAYS      No Claude key, so I run the sets and write down what you say.
+  1:19  I SAY        ready
+  1:20  SCREEN       set|0 of 19 sets|Dumbbell bench press|Warm-up 1 of 2
+  1:20  IT SAYS      Warm-up 1 of 2, 8 reps. Say done. Sit, kick, lie down, weights up. Follow my count.
+  1:35  IT SAYS      Go.
+  1:37  THE MUSIC    here we go again
+  1:39  IT SAYS      Bench press, 10 pounds each hand. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 1 of 2, 8 reps.
+  1:51  IT SAYS      4.
+  1:52  I SAY        done
+  1:53  SCREEN       rest|0 of 19 sets||Same lift: Bench press, Warm-up 2 of 2: 5 reps × 15 lb each hand15lbPut both back in their cradles. Get the fixed pair of 15s.
+  1:53  IT SAYS      Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45.
+  2:03  IT SAYS      Get the fixed pair of 15s.
+  2:28  IT SAYS      Warm-up. 5 reps. Say ready.
+  2:48  I SAY        ready
+  2:49  SCREEN       set|0 of 19 sets|Dumbbell bench press|Warm-up 2 of 2
+  2:49  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+  3:04  IT SAYS      Go.
+  3:07  IT SAYS      1.
+  3:10  I SAY        done
+  3:11  SCREEN       rest|0 of 19 sets||Same lift: Bench press, set 1 of 4: 10 reps × 20 lb each hand20lbPut the 15s down. Dial both dumbbells to 20 lb.
+  3:11  IT SAYS      Weights to your chest, then knees up, sit up. Put the 15s down. Rest 45. That was quick. If something hurt, say so before you go heavier.
+  3:22  IT SAYS      Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+  3:46  IT SAYS      First real set. 10 reps. Leave 2 or 3 in the tank. Stay standing. Say ready.
+  3:54  I SAY        two left
+  3:56  IT SAYS      That was a warm-up, so it isn't counted.
+  4:06  I SAY        ready
+  4:06  THE MICROPHONE MISSED ready
+  4:10  THE MUSIC    ready or not
+  4:12  IT SAYS      Got it.
+  4:14  THE MICROPHONE WAS CLOSED ready
+  4:14  I SAY        ready
+  4:15  SCREEN       set|0 of 19 sets|Dumbbell bench press|Set 1 of 4
+  4:15  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+  4:30  IT SAYS      Go.
+  4:34  IT SAYS      1.
+  4:38  IT SAYS      2.
+  4:42  IT SAYS      3.
+  4:46  IT SAYS      4.
+  4:50  IT SAYS      5.
+  4:54  IT SAYS      6.
+  4:54  I SAY        done
+  4:54  THE MICROPHONE MISSED done
+  4:58  IT SAYS      7.
+  5:02  IT SAYS      8.
+  5:04  I SAY        done
+  5:04  I SAY        done
+  5:04  THE MICROPHONE MISSED done
+  5:05  I SAY        done
+  5:05  I SAY        done
+  5:05  SCREEN       rest|1 of 19 sets||New lift: Row, set 1 of 4: 10 reps each side × 20 lb dumbbell20lbPalm faces the bench.Put one down. You need just one now.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+  5:05  IT SAYS      Weights to your chest, then knees up, sit up. Put one down.
+  5:11  IT SAYS      Did you get them all?
+  5:13  I SAY        take a rep off
+  5:15  IT SAYS      9 reps.
+  5:25  IT SAYS      Now one-arm row. You need just one now. 10 right arm, then 10 left arm, then Done. Palm faces the bench. Say ready.
+  5:31  THE MUSIC    here we go again
+  5:32  I SAY        two left
+  5:34  IT SAYS      2 left.
+  6:00  I SAY        ready
+  6:00  WRITTEN DOWN TWICE ready
+  6:01  SCREEN       set|1 of 19 sets|One-arm dumbbell row|Set 1 of 4
+  6:04  IT SAYS      Set 1 of 4, 10 reps each side. Leave 2 or 3 in the tank. I'll count you in.
+  6:15  IT SAYS      Go.
+  6:18  IT SAYS      1.
+  6:22  IT SAYS      2.
+  6:26  IT SAYS      3.
+  6:30  IT SAYS      4.
+  6:34  IT SAYS      5.
+  6:38  IT SAYS      6.
+  6:40  I SAY        done
+  6:41  SCREEN       rest|2 of 19 sets||Switch lift: Bench press, set 2 of 4: 9 reps × 20 lb each hand20lbGet the second dumbbell and dial it to 20 lb too.One dumbbell in each hand. Palms face your feet.
+  6:41  IT SAYS      Rest 75.
+  6:42  IT SAYS      Did you get them all?
+  6:46  THE MUSIC    one more time
+  6:48  IT SAYS      30 more seconds.
+  6:49  I SAY        five pounds lighter
+  6:51  IT SAYS      One-arm row, one dumbbell, 15 pounds.
+  7:01  IT SAYS      Then bench press.
+  7:06  IT SAYS      I'll put 4 reps for that set.
+  7:45  THE MUSIC    I'm not done with you
+  7:47  SCREEN       set|1 of 19 sets|One-arm dumbbell row|Set 1 of 4
+  7:47  IT SAYS      Back to the set.
+  8:26  I SAY        done
+  8:26  THE MICROPHONE MISSED done
+  8:36  I SAY        done
+  8:36  I SAY        done
+  8:37  I SAY        done
+  8:37  SCREEN       rest|2 of 19 sets||Switch lift: Bench press, set 2 of 4: 9 reps × 20 lb each hand20lbGet the second dumbbell and dial it to 20 lb too.One dumbbell in each hand. Palms face your feet.
+  8:37  IT SAYS      Rest 75.
+  8:45  I SAY        five pounds heavier
+  8:47  IT SAYS      One-arm row, one dumbbell, 25 pounds.
+  8:54  I SAY        go back
+  8:55  IT SAYS      Undone.
+  8:57  IT SAYS      Then bench press.
+  8:59  IT SAYS      How many more could you have done?
+  9:03  I SAY        two left
+  9:03  WRITTEN DOWN TWICE two left
+  9:08  IT SAYS      2 left.
+  9:42  IT SAYS      Bench press. 9 reps at 20.
+  9:52  SCREEN       set|2 of 19 sets|Dumbbell bench press|Set 2 of 4
+  9:52  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+ 10:07  IT SAYS      Go.
+ 10:11  IT SAYS      1.
+ 10:15  IT SAYS      2.
+ 10:19  IT SAYS      3.
+ 10:23  IT SAYS      4.
+ 10:27  IT SAYS      5.
+ 10:27  I SAY        done
+ 10:28  I SAY        how many more
+ 10:28  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 20 lb dumbbell20lbPut one down. You need just one now.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 10:28  IT SAYS      Weights to your chest, then knees up, sit up. Put one down.
+ 10:30  IT SAYS      One-arm row, one dumbbell, 20 pounds. 10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench. Set 2 of 4, 10 reps each side.
+ 10:41  IT SAYS      Weights to your chest, then knees up, sit up. Put one down.
+ 10:46  IT SAYS      Did you get them all?
+ 10:48  I SAY        I'm stuck
+ 10:49  IT SAYS      Lower them to your chest, hold them tight, knees up, rock up to sitting. Can't? Let go, one out to each side. Was that you?
+ 10:56  THE MUSIC    I'm not done with you
+ 10:59  I SAY        yes
+ 10:59  WRITTEN DOWN TWICE yes
+ 11:00  IT SAYS      Okay, that one got you. Down to 17.5 pounds each hand for the next set. How many clean ones did you get?
+ 11:08  I SAY        I'm fine
+ 11:08  THE MICROPHONE MISSED I'm fine
+ 11:12  THE MUSIC    turn it up
+ 11:16  IT SAYS      Got it.
+ 11:23  I SAY        ready
+ 11:25  IT SAYS      Are you okay? Say I’m fine first.
+ 12:15  THE MUSIC    stop
+ 14:58  THE MUSIC    I'm not done with you
+ 15:01  IT SAYS      Got it.
+ 15:21  THE MUSIC    yeah yeah
+ 15:50  THE MUSIC    turn it up
+ 15:53  IT SAYS      Got it.
+ 16:40  THE MUSIC    take it back
+ 16:41  IT SAYS      Are you okay? Say I’m fine first.
+ 17:03  THE MUSIC    yeah yeah
+ 17:56  THE MUSIC    come on now
+ 17:58  IT SAYS      Got it.
+ 20:02  THE MUSIC    I'm not done with you
+ 20:05  IT SAYS      Got it.
+ 22:45  THE MUSIC    stop
+ 23:06  THE MUSIC    ready or not
+ 23:08  IT SAYS      Are you okay? Say I’m fine first.
+ 25:45  THE MUSIC    take it back
+ 25:46  IT SAYS      Are you okay? Say I’m fine first.
+ 26:48  THE MUSIC    here we go again
+ 26:50  IT SAYS      Are you okay? Say I’m fine first.
+ 28:44  THE MUSIC    all night
+ 28:46  IT SAYS      Got it.
+ 29:01  THE MUSIC    one more time
+ 29:03  IT SAYS      Got it.
+ 29:31  THE MUSIC    come on now
+ 29:34  IT SAYS      Got it.
+ 30:04  THE MUSIC    I'm not done with you
+ 30:08  IT SAYS      Got it.
+ 31:01  THE MUSIC    turn it up
+ 31:03  IT SAYS      Got it.
+ 31:33  THE MUSIC    ready or not
+ 31:35  IT SAYS      Are you okay? Say I’m fine first.
+ 32:29  THE MUSIC    turn it up
+ 32:31  IT SAYS      Got it.
+ 32:51  THE MUSIC    here we go again
+ 32:53  IT SAYS      Got it.
+ 33:40  THE MUSIC    ready or not
+ 33:42  IT SAYS      Are you okay? Say I’m fine first.
+ 34:01  THE MUSIC    here we go again
+ 34:04  IT SAYS      Are you okay? Say I’m fine first.
+ 36:46  THE MUSIC    oh no no no
+ 37:59  THE MUSIC    ready or not
+ 38:01  IT SAYS      Are you okay? Say I’m fine first.
+ 40:17  THE MUSIC    stop
+ 45:13  THE MUSIC    one more time
+ 45:16  IT SAYS      Got it.
+ 46:28  THE MUSIC    here we go again
+ 46:30  IT SAYS      Got it.
+ 46:59  THE MUSIC    oh no no no
+ 47:29  THE MUSIC    one more time
+ 47:31  IT SAYS      Got it.
+ 47:46  THE MUSIC    I'm not done with you
+ 47:49  IT SAYS      Got it.
+ 48:07  THE MUSIC    I'm not done with you
+ 48:10  IT SAYS      Got it.
+ 48:35  THE MUSIC    ready or not
+ 48:37  IT SAYS      Are you okay? Say I’m fine first.
+ 48:58  THE MUSIC    take it back
+ 48:59  IT SAYS      Are you okay? Say I’m fine first.
+ 51:20  THE MUSIC    let's go
+ 51:22  IT SAYS      Are you okay? Say I’m fine first.
+ 53:22  THE MUSIC    one more time
+ 53:25  IT SAYS      Got it.
+ 53:48  THE MUSIC    oh no no no
+ 54:06  THE MUSIC    let's go
+ 54:08  IT SAYS      Are you okay? Say I’m fine first.
+ 54:51  THE MUSIC    one more time
+ 54:54  IT SAYS      Got it.
+ 57:39  THE MUSIC    ready or not
+ 57:42  IT SAYS      Are you okay? Say I’m fine first.
+ 58:28  THE MUSIC    let's go
+ 58:30  IT SAYS      Are you okay? Say I’m fine first.
+ 61:36  THE MUSIC    ready or not
+ 61:38  IT SAYS      Are you okay? Say I’m fine first.
+ 64:31  THE MUSIC    one more time
+ 64:34  IT SAYS      Got it.
+ 66:02  THE MUSIC    all night
+ 66:04  IT SAYS      Got it.
+ 66:36  THE MUSIC    oh no no no
+ 67:58  THE MUSIC    stop
+ 70:56  THE MUSIC    yeah yeah
+ 72:16  THE MUSIC    here we go again
+ 72:18  IT SAYS      Got it.
+ 72:31  THE MUSIC    ready or not
+ 72:33  IT SAYS      Are you okay? Say I’m fine first.
+ 73:06  THE MICROPHONE WAS CLOSED yeah
+ 73:06  I SAY        ready
+ 73:06  THE MUSIC    yeah yeah
+ 73:08  IT SAYS      Got it.
+ 73:14  THE MICROPHONE WAS CLOSED ready
+ 73:14  I SAY        ready
+ 73:16  IT SAYS      Are you okay? Say I’m fine first.
+ 73:35  THE MUSIC    come on now
+ 73:37  IT SAYS      Got it.
+ 74:31  THE MUSIC    turn it up
+ 74:33  IT SAYS      Got it.
+ 74:46  THE MUSIC    come on now
+ 74:49  IT SAYS      Got it.
+ 75:17  THE MUSIC    let's go
+ 75:19  IT SAYS      Are you okay? Say I’m fine first.
+ 76:59  THE MUSIC    turn it up
+ 77:02  IT SAYS      Got it.
+ 78:30  THE MUSIC    one more time
+ 78:32  IT SAYS      Got it.
+ 79:41  THE MUSIC    take it back
+ 79:43  IT SAYS      Are you okay? Say I’m fine first.
+ 80:26  THE MUSIC    yeah yeah
+ 81:01  THE MUSIC    one more time
+ 81:04  IT SAYS      Got it.
+ 82:05  THE MUSIC    stop
+ 86:41  THE MUSIC    stop
+ 87:05  THE MUSIC    one more time
+ 87:07  IT SAYS      Got it.
+ 87:26  THE MUSIC    here we go again
+ 87:28  IT SAYS      Got it.
+ 87:41  THE MUSIC    one more time
+ 87:44  IT SAYS      Got it.
+ 89:07  THE MUSIC    here we go again
+ 89:09  IT SAYS      Got it.
+ 89:36  THE MUSIC    turn it up
+ 89:38  IT SAYS      Got it.
+ 91:11  THE MUSIC    come on now
+ 91:13  IT SAYS      Got it.
+ 93:30  THE MUSIC    let's go
+ 93:32  IT SAYS      Are you okay? Say I’m fine first.
+ 94:20  THE MUSIC    all night
+ 94:23  IT SAYS      Got it.
+ 95:15  THE MUSIC    I'm not done with you
+ 95:19  IT SAYS      Got it.
+ 96:17  THE MUSIC    here we go again
+ 96:19  IT SAYS      Got it.
+ 96:34  THE MUSIC    yeah yeah
+ 98:07  THE MUSIC    one more time
+ 98:09  IT SAYS      Got it.
