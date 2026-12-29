@@ -1,0 +1,3 @@
+(node:2814) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+the walk could not end the workout (tools/critic/scripts.mjs). The microphone was closed for: . The coach's last lines: Easy day. / Anything hurting, not just tired? Say “coach, no” or “coach, my shoulder”. / What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say “coach, not sure”. / The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say “coach, ready”.
