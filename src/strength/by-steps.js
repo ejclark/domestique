@@ -20,7 +20,7 @@ const POUNDS = [
   [-1, line(`(?:(?:go|come|move|step|bring|knock|drop|bump|take|dial)${IT} down|(?:lower|reduce|decrease)${IT}) ${LB}`), false, true],
   [-1, line(`down ${LB}`), true, true],
   [-1, line(`(?:(?:take|knock|drop|cut)(?: off)?|minus|subtract) ${LB}(?: off)?`), true],
-  [-1, line(`(?:(?:go|make it|make that|thats|do) )?${LB} lighter`), false],
+  [-1, line(`(?:(?:go|make it|make that|do) )?${LB} lighter`), false],
   [-1, line(`(?:(?:go|make it|make that|do) )?${LB} down`), true],
   [-1, line(`(?:(?:go|make it|make that|do|with) )?${LB} less`), true],
   [1, line(`(?:(?:go|come|move|step|bring|bump|take|dial)${IT} up|(?:raise|increase|bump)${IT}) ${LB}`), false, true],
@@ -32,6 +32,7 @@ const POUNDS = [
 
 /** @param {string} t in lower case, no marks, numbers as digits (heard.js digits) @returns {number|null} pounds, up or down */
 export function poundsBy(t) {
+  if (/\bi (want|need) to (drop|cut|take|lose)\b/.test(t)) return null; // likelier off themselves
   for (const [way, r, needs, to] of POUNDS) {
     const m = t.match(r);
     if (!m) continue;

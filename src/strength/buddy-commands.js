@@ -33,9 +33,16 @@ const AGAIN_MS = 3000;
 /** "Go ahead" begins a set only this near its time; earlier it may be said to someone else. */
 const SOON_MS = 15000;
 
+/** Every command that begins a set, or goes back into one. */
+const BEGINS = ['ready', 'nextset', 'skip', 'recount', 'back', 'undo'];
+
 export const commands = {
   /** What they said or tapped, done, with a way back from it (step-back.js). @returns {boolean} false: it isn't a command at this moment, so it is talk */
   command(cmd, text) {
+    if (text && (this.paused || this.helped) && this.session.phase !== 'set' && (BEGINS.includes(cmd.type) || (cmd.type === 'yes' && /\bgo ahead\b/.test(normal(text))))) { // hurt, unwell or just freed: no word begins a set or opens one again, until they say they are well
+      this.reply(this.paused ? "We're paused because something was wrong. Say carry on when you're okay." : 'Are you okay? Say I\u2019m fine first.');
+      return true;
+    }
     if (['poundsby', 'repsby'].includes(cmd.type) || /\bwrong\b/.test(normal(text ?? ''))) {
       const said = normal(text ?? ''), again = this.stepped?.said === said && this.now() - this.stepped.at < TWICE_MS;
       this.stepped = { said, at: this.now() };

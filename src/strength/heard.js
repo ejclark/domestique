@@ -112,7 +112,8 @@ function weightIn(t) {
   let m = d.match(DOING);
   if (m) return m[2] || m[3] || lb(m) > MOST_REPS ? { type: 'weight', weight: lb(m) } : { type: 'unclear', n: lb(m) };
   m = d.match(USED);
-  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d) || (lb(m) >= 10 && /\b(it|that|one|them|those|set was) with\b/.test(d)))) return { type: 'used', weight: lb(m) };
+  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d) || (lb(m) > MOST_REPS && /\b(it|that|one|them|those|set was) with\b/.test(d)))) return { type: 'used', weight: lb(m) };
+  if (m && lb(m) >= 10 && /\b(it|that|one|them|those|set was) with\b/.test(d)) return { type: 'unclear', n: lb(m) }; // twelve of them, or the twelves
   m = d.match(BARE);
   if (!m) return null;
   if (HANDS.test(d)) return { type: 'weight', weight: lb(m), bare: true, each: true };

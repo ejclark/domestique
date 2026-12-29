@@ -78,7 +78,7 @@ test('Q: I tell it my reps after a warm-up. Does it take them for a weight, or f
 /** What an independent reader broke (its lines, and what each did): none of them is about the button. */
 const NOTHING = {
   rest: ['one down', "okay that's one down", 'two down', 'one up', 'up one', 'down five', 'turn it up', 'turn it down', 'bring it down', 'take it down', 'I want to lose ten pounds', 'I need to lose 20 pounds', 'one less next set', 'maybe one less next time', 'drop two reps next set', 'add one next time', 'add one more rep next set',
-    'set the reps to 12', 'make the reps 8', 'I did it with one dumbbell', 'I did that with two dumbbells', 'I did it at 9', 'that set was at 8', 'that set was with one', 'I did it with one', 'go ahead'],
+    'set the reps to 12', 'make the reps 8', 'I did it with one dumbbell', 'I did that with two dumbbells', 'I did it at 9', 'that set was at 8', 'that set was with one', 'I did it with one', 'I did it with 12', 'I did that one with ten', "that's five pounds lighter", 'I need to drop 10 pounds', 'I want to cut ten pounds', 'go ahead'],
   ready: ['one down', 'two down', 'turn it down', 'take it down', 'I need to lose 20 pounds'],
 };
 test('what is said beside the lifting changes no weight, no reps, and begins nothing', async () => {
@@ -128,4 +128,22 @@ test('Q: I feel dizzy and it stopped. Does "start" or "begin" clear that? No', a
     await g.say(line); await g.wait(4);
     assert.equal(g.b.paused?.why, 'unwell', line);
   }
+});
+
+test('Q: Something hurts and it paused. Can any word begin a set, or take the last one off the list, before I say carry on?', async () => {
+  const WORDS = ['start', 'begin', 'start the set', 'start my set', 'next set', 'the next set', 'on to the next set', 'go ahead', 'skip', 'I said the wrong thing', 'previous', 'previous set', 'back a set', 'go back to the last set', 'last screen', 'I hit the wrong button', 'go back', 'undo'];
+  const HURT = { ready: ['my shoulder hurts', 'my knee hurts a bit', 'I feel dizzy'], rest: ['my shoulder hurts', 'I feel dizzy', 'something popped in my shoulder'] };
+  const bad = [];
+  for (const [moment, hurts] of Object.entries(HURT)) for (const hurt of hurts) for (const word of WORDS) {
+    const { g } = await at(moment);
+    await g.say(hurt); await g.wait(15);
+    if (!g.b.paused) { bad.push(`${moment}: "${hurt}" didn't pause it`); break; }
+    const was = JSON.stringify([g.session.phase, g.session.i, g.session.log.map((r) => [r.reps, r.weight])]);
+    await g.say(word); await g.wait(5);
+    if (JSON.stringify([g.session.phase, g.session.i, g.session.log.map((r) => [r.reps, r.weight])]) !== was) bad.push(`${moment}: "${hurt}", then "${word}": ${g.session.phase} ${g.last()}`);
+  }
+  assert.deepEqual(bad, []);
+  const { g } = await at('rest'); // and the way on is still there
+  await g.say('my shoulder hurts'); await g.wait(15); await g.say('carry on'); await g.wait(6);
+  assert.equal(g.b.paused, null);
 });
