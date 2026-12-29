@@ -8,7 +8,8 @@ Contents: eyes, lids, skin, brows and lashes, beard, head hair, light. Millimetr
 - Iris about 12 wide, dark rim, radiating fibres, a warmer ring round the pupil. Whites are gray-pink, darker toward the corners, never white.
 - Aim: each eye turns by itself, to a point about 2 m or more away. Then turn each about 4.5 degrees outward: the pupil's axis isn't the line of
   sight (<https://eyewiki.aao.org/Optical_Axes_and_Angle_Kappa>). Four of five viewers said "cross-eyed" before this, none after.
-  A US patent held by Sony covers a method of doing this in CG (<https://patents.google.com/patent/US9336622>): raise it before it ships.
+  Sony's active US patent covers doing this with a target and a control handle (<https://patents.google.com/patent/US9336622>). Fine in a private
+  still. In anything that ships, set both eyes straight ahead, parallel and fixed: tried beside the other, he looks calm, not cross-eyed.
 - Turn the head at most 15 to 20 degrees from where he looks, or the far iris runs into the corner.
 - One clear reflection of the key lamp in each eye. Fill lamps make none.
 
@@ -40,6 +41,10 @@ Real: 20 to 40 hairs a square cm on the lower cheek, 30 to 80 upper cheek, 80 to
 5. Thin, short and sparse at every edge. A shaved outline comes from scissors at the end: cut each hair where it crosses the shape.
 6. Three or four tones in one beard: fair over the lip and chin, dark on the jaw, a few silver.
 7. Push hairs out of the skin. The mustache must reach the lip and join the beard at the corners.
+8. A grown beard (20 to 40 long) is arcs, not waves: 5 to 8 straight out of the skin, then a turn of about 9 radius, each hair in its own plane.
+   Make hairs longer than the shape, then cut: a level foot, straight sides, rising toward the jaw. Too short to reach the cut, the edge goes round and fuzzy.
+9. Color each hair root to tip by eye (dark root, fair tip). Melanin settings turn fair hair orange in a thick beard. Match one patch of cheek
+   at the photo's own angle and light before the whole beard.
 
 ## Head hair
 About 110,000 hairs. Fade by length (0.4 up to 12 mm over about 4 cm of height), not by fading the color. Bunch the top about 60 to a lock. Let the hairline be uneven and
