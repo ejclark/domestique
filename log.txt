@@ -1,0 +1,9 @@
+push-up: 30 s
+seated-ohp: 29 s
+push-up film: 101 s
+ohp: 18 s
+seated-ohp film: 98 s
+ohp film: 62 s
+3 lifts
+(node:2930) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
