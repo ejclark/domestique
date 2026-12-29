@@ -1,4 +1,4 @@
-/* The microphone's three looks (src/strength/mic-look.js), "note" and "back" by tap (note.js, step-back.js). Eric, Dec 27: "I was completely blind to that".
+/* The microphone's three looks (src/strength/mic-look.js), "note" and "back" by tap (note.js, step-back.js). Without them nobody saw that a line had been left alone.
    Still: five flat dots. A voice coming in: they stand up and move. Then a tick, or an amber ? for a line that was left alone. */
 .st-hears { display: flex; align-items: center; justify-content: center; gap: 3px; width: 30px; height: 26px; flex: none; }
 .st-hears[hidden] { display: none; }
@@ -44,8 +44,10 @@
   .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 460px; }
   .st-lift #live > .st-track { left: 338px; }
   .st-lift .st-buddy .st-note-key { min-height: 40px; font-size: 13.5px; }
-  /* the words by the microphone and the strip of sets share a place: a word that just came goes first */
-  .st-lift main:has(> .st-buddy:is([data-tell="heard"], [data-tell="learn"])) > #live > .st-track { visibility: hidden; }
+  /* the words by the microphone and the strip of sets share a place: a word that just came goes first, and so does how to get a lost microphone back */
+  .st-lift main:has(> .st-buddy:not([hidden]):is([data-tell="heard"], [data-tell="learn"], [data-state="trouble"])) > #live > .st-track { visibility: hidden; }
+  /* "Made-up workout" stands right beside the time and ends before the strip (strength-places.css has it begin at 390) */
+  .st-lift #live#live > .st-bar:has(> .st-tag:not([hidden])) > .st-time { max-width: 162px; margin-right: 0; }
   .st-lift main > .st-buddy[data-tell="heard"] .st-buddy-text b { font-size: 15px; }
 }
 

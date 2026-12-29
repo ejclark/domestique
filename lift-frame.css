@@ -1,6 +1,6 @@
 /* One frame for a whole workout on a laptop or a TV (docs/strength.md, "One frame"): get set, set, rest and the end keep one place for each
-   thing, so only what is lit changes and nobody has to find anything again. Eric, Dec 26: a screen that swaps its parts "forces me to focus
-   on the screen". Sizes are the 864 by 491 drawing's (strength-wide.css). Phones keep their own layout.
+   thing, so only what is lit changes and nobody has to find anything again. A screen that swaps its parts has to be watched,
+   and a lifter has no eyes to spare. Sizes are the 864 by 491 drawing's (strength-wide.css). Phones keep their own layout.
      the big number, top left      seconds left, or reps done; over it what it counts, under it one quiet line
      the bar beside it             the same number, drawn
      beside the bar                the lift that is next, or how many reps are to go; its weight and reps under it. In a set the name is small, over the number
@@ -57,7 +57,8 @@
   body.st-lift #live[data-screen="set"] > :is(.st-count-ctl, .st-lift-ctl) { grid-area: say; align-self: end; justify-self: start; width: 358px; margin: 0 0 20px; grid-template-columns: 1fr 1fr; }
   body.st-lift #live[data-screen="set"] > .st-count-ctl { margin-bottom: 72px; }
   body.st-lift #live[data-screen="set"][data-buttons="true"] > .st-set-say { font-size: 24px; line-height: 1.2; }
-  #live[data-screen="set"] > #voice-note { grid-area: say; justify-self: start; align-self: end; max-width: 360px; }
+  #live[data-screen="set"] > #voice-note { grid-area: say; justify-self: start; align-self: end; max-width: 360px; margin: 0 0 24px; } /* clear of "Set done", which is taller than its row */
+  #live[data-screen="set"][data-options="true"] > #voice-note { display: none; } /* a touch woke it, and its place is the options' */
 
   /* ---------- the rest and what stands before the first set have their own sheet (lift-rest.css); it reads --fr-him-* for his box ---------- */
   #live#live:is([data-screen="rest"], [data-screen="ready"]) > :is(.st-next, .st-label, .st-clock, .st-rest-line, .st-kept, .st-exercise, .st-target) { z-index: 1; } /* his room is drawn over the whole frame */
