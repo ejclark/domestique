@@ -64,3 +64,5 @@ in the workout; and the icons on top were too small to tap.
 - Bars, Loop, Dial and the rest keep their own step drawings; any of them can take the stack later.
 - The thresholds (10 s, 30 s, 40 W, 5 s, 93% of best) are design choices, untested on a real ride.
 - Speed can't be asked for by voice yet; it is on the Power, Heart rate and Data views.
+- Dec 29, 2026: on Pause the step you are in and the rows under it keep their place and size (`stackFit`, `riding`); the sign at the foot takes
+  the last rows, and the line under them counts what it covers. Before, everything shrank a little and moved, which a browser showed at once.

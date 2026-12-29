@@ -143,6 +143,9 @@ export const overviewHigh = (w, h) => Math.max(230, unitsHigh(w, h));
 /** Overview has the room to draw the steps itself; paused, it asks for less. */
 export const overviewRoomy = (w, h, held) => unitsHigh(w, h) >= (held ? STEPS_MIN_HELD : STEPS_MIN);
 
+/** What the Paused sign has taken from the slot, with the air over it, in px: none while the ride goes on. */
+const signHigh = () => { const s = document.querySelector('.paused-sign'); return s?.offsetHeight ? s.offsetHeight + (parseFloat(getComputedStyle(s).marginTop) || 0) : 0; };
+
 /** What was drawn last, so that a slot that changes size is drawn again at once: the coach's strip came up, or went (talk-ui.js). */
 let latest = null;
 let sizes = null;
@@ -227,7 +230,7 @@ export function renderClusters(o) {
     const steps = roomy ? stackModel({ plan, mode, anchor: mode === 'hr' ? anchors.hr : anchors.power, band, fallback }) : null;
     // speed waits for its moment; cadence, and on a strap-only ride power, take room only once a sensor has given them
     const mine = cells.filter((c) => c.key !== 'mph' && (c.key !== 'rpm' || r.turned) && (c.key !== 'power' || mode === 'power' || r.powered));
-    put(a, steps ? overviewStepsSvg({ steps, lead, other, cells: mine, h, held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast, lead: mode }));
+    put(a, steps ? overviewStepsSvg({ steps, lead, other, cells: mine, h, riding: overviewHigh(a.clientWidth, a.clientHeight + (held ? signHigh() : 0)), held, fast }) : overviewSvg({ power: pw, hr: hc, cells: mine.some((c) => c.key === 'power') ? mine : [cells[0], ...mine], h, fast, lead: mode }));
   } else if (view === 'pwr') {
     put(b, hrClusterSvg(hc, false, { extra: [['of max', hc.pctMax, '%'], ...core] }));
     put(a, powerClusterSvg(pw, true, { act: hc.ask, zones: a.clientHeight >= ZONES_FROM }));

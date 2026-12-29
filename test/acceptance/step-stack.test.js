@@ -47,6 +47,21 @@ test('Q: How many steps fit? Four on his phone, three while the coach has a ques
   }
 });
 
+test('Q: I paused: is everything I was reading still where it was?', () => {
+  for (let riding = STACK_MIN + 26; riding < 620; riding += 3) for (const sign of [64, 80]) for (const later of [0, 1, 4, 9, 30]) {
+    const h = riding - sign; if (h < STACK_MIN - 21) continue;
+    const [was, now] = [stackFit(riding, later), stackFit(h, later, riding)]; const say = `${riding} px less ${sign}, ${later} to come`;
+    if (h >= was.nowH + 26) assert.equal(now.nowH, was.nowH, `${say}: the step you are in changed size`);
+    if (now.rows) assert.equal(now.rowH, was.rowH, `${say}: a row changed size`);
+    assert.ok(now.rows <= was.rows && now.nowH + now.rows * (now.rowH + 5) + (now.all ? 0 : 26) <= h + 1, `${say}: it runs over`);
+  }
+  const [riding, paused] = [stackSvg(at('vo2', 1000), { h: 319 }), stackSvg(at('vo2', 1000), { h: 239, riding: 319 })];
+  assert.equal(sizeOf(paused, 'ss-t'), sizeOf(riding, 'ss-t'), 'the time left is as big as it was');
+  assert.deepEqual(rowsOf(paused), rowsOf(riding).slice(0, 1), 'the next step stays');
+  assert.match(paused, />then \d more steps, \d+ min</, 'and what the sign covers is counted');
+  assert.match(stackSvg(at('vo2', 2500), { h: 200, riding: 280 }), />then the finish</, 'on the last step too');
+});
+
 test('Q: Which interval is this, without reading a sentence?', () => {
   const ticks = (sec) => [...repTicks(at('vo2', sec), 392, 4).matchAll(/data-s="(\w+)"/g)].map((m) => m[1]).join(' ');
   assert.equal(ticks(100), 'left left left left left', 'the warm-up is none of them');

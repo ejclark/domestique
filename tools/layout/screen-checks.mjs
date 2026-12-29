@@ -186,7 +186,7 @@ const shift = (a, b, dy) => { const xs = [b.l - a.l, b.r - a.r, (b.l + b.r - a.l
 /**
  * The one move that Pause is meant to make: Overview's last group of numbers (the heart, or the watts on a ride coached by heart
  * rate) goes up by the sign's own height, all of it together. The group is every word from the lower of the two labels down to the
- * bar. One of them left behind, or any other distance, and none of it is excused. @returns {Set<number>} the parts it excuses
+ * bar. One of them left behind, gone, or at any other distance, and none of it is excused. @returns {Set<number>} the parts it excuses
  */
 export function raisedBySign(a, b) {
   const sign = (s) => s.texts.some((t) => t.on && !t.svg && t.say === 'Paused');
@@ -194,8 +194,8 @@ export function raisedBySign(a, b) {
   const bar = a.controls.find((c) => c.on && /^pause\b/i.test(c.name));
   if (sign(a) || !sign(b) || !label || !bar || a.y !== b.y) return new Set();
   const last = a.texts.filter((t) => t.on && t.svg && steady(t) && t.t >= label.t - 1 && t.b <= bar.t);
-  const now = new Map(b.texts.filter((t) => t.on).map((t) => [t.uid, t]));
-  const rose = (p) => { const q = now.get(p.uid); return !q || q.say !== p.say || Math.max(Math.abs(q.t - p.t + LIMITS.sign), Math.abs(q.b - p.b + LIMITS.sign), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
+  const now = new Map(pairs(a.texts.filter((t) => t.on), b.texts.filter((t) => t.on), (t) => plain(t.say)).map(([p, q]) => [p.uid, q])); // by its words where the drawing was made anew
+  const rose = (p) => { const q = now.get(p.uid); return q?.say === p.say && Math.max(Math.abs(q.t - p.t + LIMITS.sign), Math.abs(q.b - p.b + LIMITS.sign), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
   return new Set(last.every(rose) ? last.map((p) => p.uid) : []);
 }
 
@@ -216,6 +216,8 @@ export function judgeMoves(a, b, drift = a, limit = LIMITS.moved) {
   const meant = raisedBySign(a, b);
   const byFeel = /\b(pause|stop|resume|lap)\b/i;
   say('button', buttons.filter((x) => !unfolds(x) && (same || byFeel.test(x.name))));
+  const left = a.controls.find((c) => c.on && byFeel.test(c.name) && b.controls.some((d) => d.uid === c.uid && !d.on));
+  if (left && riding(a)) out.push({ check: 'moves', sure: 'high', what: `button ${quote(left.name)} moved out of sight`, where: at(left), value: 1 });
   if (!same) say('on another view, button', buttons.filter((x) => !byFeel.test(x.name)), 'low');
   const texts = pairs(a.texts.filter((t) => t.on && !t.ctl && (t.head || steady(t))), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p]) => !jumpy.has(p.uid) && same);
   const inside = pairs(a.texts.filter((t) => t.on && t.ctl && steady(t)), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p, q]) => p.uid === q.uid && p.say === q.say && !buttons.some((x) => x.p.uid === p.ctl));
@@ -342,7 +344,7 @@ export const KNOWN = [
 export const PLANTED = {
   'the sign 20 px taller': 'body[data-paused="true"] { --sign: 92px !important; }',
   "the last group's label left behind": 'body[data-paused="true"] #cluster-view svg > .ov-k { transform: translateY(80px); }',
-  'the first group raised as well': 'body[data-paused="true"] #cluster-view [data-effort] .ov-k { transform: translateY(-80px); }',
+  'the first group moved as well': 'body[data-paused="true"] #cluster-view [data-effort] .ov-k { transform: translateY(20px); }',
   'Pause raised as well': 'body[data-paused="true"] #pause { transform: translateY(-80px); }',
   'the button back in its old corner': 'body[data-paused="false"] #effort-tap { top: 0 !important; left: auto !important; right: 0 !important; margin: 0 !important; }',
 };
