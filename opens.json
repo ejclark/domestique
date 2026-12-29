@@ -1,0 +1,216 @@
+{
+ "at": "ride.html",
+ "part": "night-ride",
+ "runs": 3,
+ "middles": {
+  "phone with": {
+   "first": 632,
+   "largest": 3236,
+   "ready": 3196,
+   "loaded": 3233,
+   "busy": 89,
+   "shift": 0.1101,
+   "kb": 2036
+  },
+  "phone without": {
+   "first": 664,
+   "largest": 3164,
+   "ready": 3132,
+   "loaded": 3163,
+   "busy": 82,
+   "shift": 0.1111,
+   "kb": 1964
+  },
+  "laptop with": {
+   "first": 584,
+   "largest": 1940,
+   "ready": 3068,
+   "loaded": 3136,
+   "busy": 0,
+   "shift": 0.0181,
+   "kb": 2081
+  },
+  "laptop without": {
+   "first": 604,
+   "largest": 3120,
+   "ready": 3092,
+   "loaded": 3101,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974
+  }
+ },
+ "loads": [
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 632,
+   "largest": 3236,
+   "ready": 3200,
+   "loaded": 3237,
+   "busy": 89,
+   "shift": 0.1101,
+   "kb": 2036,
+   "moved": [
+    "0.1101 at 3218: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 676,
+   "largest": 3240,
+   "ready": 3201,
+   "loaded": 3233,
+   "busy": 92,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3220: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 664,
+   "largest": 3156,
+   "ready": 3124,
+   "loaded": 3153,
+   "busy": 79,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3138: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 636,
+   "largest": 3208,
+   "ready": 3171,
+   "loaded": 3208,
+   "busy": 84,
+   "shift": 0.1101,
+   "kb": 2036,
+   "moved": [
+    "0.1101 at 3189: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 624,
+   "largest": 3244,
+   "ready": 3196,
+   "loaded": 3233,
+   "busy": 89,
+   "shift": 0.1101,
+   "kb": 2036,
+   "moved": [
+    "0.1101 at 3217: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 660,
+   "largest": 3164,
+   "ready": 3132,
+   "loaded": 3163,
+   "busy": 82,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3149: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 580,
+   "largest": 1936,
+   "ready": 3068,
+   "loaded": 3134,
+   "busy": 0,
+   "shift": 0.0181,
+   "kb": 2081,
+   "moved": [
+    "0.0181 at 3074: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 608,
+   "largest": 3120,
+   "ready": 3092,
+   "loaded": 3101,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 754: brandbar setup-only path-only",
+    "0.0295 at 3099: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 604,
+   "largest": 3116,
+   "ready": 3088,
+   "loaded": 3094,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 749: brandbar setup-only path-only",
+    "0.0295 at 3091: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 592,
+   "largest": 3244,
+   "ready": 3098,
+   "loaded": 3168,
+   "busy": 0,
+   "shift": 0.0181,
+   "kb": 2081,
+   "moved": [
+    "0.0181 at 3106: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 584,
+   "largest": 1940,
+   "ready": 3063,
+   "loaded": 3136,
+   "busy": 0,
+   "shift": 0.0181,
+   "kb": 2081,
+   "moved": [
+    "0.0181 at 3068: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 600,
+   "largest": 3140,
+   "ready": 3105,
+   "loaded": 3113,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 747: brandbar setup-only path-only",
+    "0.0295 at 3111: fork, brandbar setup-only path-only, night-ride"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+┌────────────────┬───────┬─────────┬───────┬────────┬──────┬────────┬──────┐
+│ (index)        │ first │ largest │ ready │ loaded │ busy │ shift  │ kb   │
+├────────────────┼───────┼─────────┼───────┼────────┼──────┼────────┼──────┤
+│ phone with     │ 632   │ 3236    │ 3196  │ 3233   │ 89   │ 0.1101 │ 2036 │
+│ phone without  │ 664   │ 3164    │ 3132  │ 3163   │ 82   │ 0.1111 │ 1964 │
+│ laptop with    │ 584   │ 1940    │ 3068  │ 3136   │ 0    │ 0.0181 │ 2081 │
+│ laptop without │ 604   │ 3120    │ 3092  │ 3101   │ 0    │ 0.0296 │ 1974 │
+└────────────────┴───────┴─────────┴───────┴────────┴──────┴────────┴──────┘
+(node:2424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
