@@ -51,7 +51,7 @@ async function main(a) {
     const differs = [!alike(now.text, then.text, LIFT_LIKE) && 'words', !saidAlike(now.text, then.text) && 'speech', now.looks !== then.looks && 'pictures', now.unseen !== then.unseen && 'files no picture shows'].filter(Boolean);
     told.push({ what, change, free: !differs.length, differs, ok: change === Boolean(differs.length) });
   };
-  for (let i = 0; i < PLANTS.length; i += 3) await Promise.all(PLANTS.slice(i, i + 3).map((p, k) => one(p, i + k)));
+  for (const [i, p] of PLANTS.entries()) await one(p, i); // one at a time: side by side on one machine a walk loses its way
   for (const t of told) console.log(`${t.ok ? 'ok  ' : 'MISS'} ${t.what}: ${t.free ? 'free' : `a reader (${t.differs.join(', ')})`}`);
   writeFileSync(join(out, 'plants.json'), JSON.stringify(told, null, 1));
   return told.every((t) => t.ok) ? 0 : 1;
