@@ -344,7 +344,7 @@ test('Q: An advertisement asks about chest pain, or a film has somebody stuck. D
     await chat(g);
     await g.say(line);
     await g.wait(12);
-    assert.deepEqual([g.session.phase, Boolean(g.b.paused)], ['set', false], line);
+    assert.deepEqual([g.session.phase, g.session.stillFrom], ['set', null], line);
   }
 });
 

@@ -23,12 +23,12 @@ export const PLAN = {
   '1:rest': ['take a rep off'],
   '2:rest': ['five pounds lighter'],
   '3:rest': ['five pounds heavier', 'go back'],
-  '4:set': ['pause', 'carry on'],
+  '4:set': ['pause'],
   '5:set': ['how many more'],
   '6:rest': ["what's next"],
   '7:rest': ['I got eight'],
   '8:rest': ['more time'],
-  '9:rest': ['stop', 'carry on'],
+  '9:rest': ['stop'],
   '10:rest': ['how long is left in the workout'],
 };
 /** How likely each trouble is, a line. */

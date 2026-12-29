@@ -90,7 +90,6 @@ import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './
 import { oneTab } from './one-tab.js';
 import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } from './visits.js';
 import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay } from './visits-ui.js';
-import { readBody } from './body-log.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)

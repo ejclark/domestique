@@ -9,7 +9,7 @@
  *
  * Nothing that isn't for the coach is kept, sent or acted on. "Coach" before a line still settles it at once; no screen or line asks for it.
  */
-import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
+import { normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName } from './buddy-name.js';
 import { hardIn } from './finish/hard.js';

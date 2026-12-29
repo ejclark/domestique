@@ -26,7 +26,7 @@ import { commands } from './buddy-commands.js';
 import { asks } from './buddy-asks.js';
 import { note } from './note.js';
 import { tried } from './step-back.js';
-import { aboutApp, aboutScreen, saysSo } from './stays.js';
+import { aboutApp, aboutHealth, aboutScreen, saysSo } from './stays.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { turned } from './words.js';
@@ -940,6 +940,7 @@ export class Buddy {
     this.kept = null;
     if (this.rest) this.rest.askAt = null;
     const key = this.getKey();
+    if (aboutHealth(said)) return void (!notes.length && !this.hush && this.reply('Got it.')); // it stays on the device
     if (key && !this.hush && this.spend.calls < MAX_CALLS) return void this.claude(key, said, notes, unsure, parts);
     if (key && !this.hush) this.once('ceiling', "That's my limit on chat for today. I'll still run the sets.");
     else if (!notes.length && !this.hush) this.reply(this.unchanged(said) ?? 'Got it.');
@@ -951,7 +952,7 @@ export class Buddy {
     this.asking = { said, at: this.now() };
     this.spend.calls += 1;
     const row = this.lastWork();
-    const aside = this.aside.filter((x) => !isPrivate(x));
+    const aside = this.aside.filter((x) => !isPrivate(x) && !aboutHealth(x));
     const now = situation({ name: this.name, view: this.session.view(this.now()), log: this.session.log, kit: this.kit, weight: weightLine(this.session, row, this.kit, this.raised), aside, notes });
     this.log.add('ask', { text: said, notes: notes.join('; ') });
     const from = this.now();
@@ -1066,7 +1067,7 @@ export class Buddy {
     this.reply(`That's ${this.session.step.reps}. ${this.saidDone && !this.deaf.why ? 'Through?' : this.sayDone()}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
   }
 
-  speak(item, urgent = false) {
+  speak(item) {
     if (this.byTap) item = { ...item, text: item.text.replace(/\bSay ready\b/g, 'Press ready') }; // before the room's own words: "Tell me when you're set" is for one it hears
     if (this.room) item = { ...item, text: roomLine(item.text, this.toldWords) };
     this.saying = { ...item, at: this.now() };
@@ -1076,7 +1077,7 @@ export class Buddy {
     if (!item.own && item.kind === 'reply' && !item.passing) this.answer = { text: item.text, asked: this.last.heardAt > (this.answer?.at ?? 0) ? this.last.heard : '', at: this.now(), set: this.session.phase === 'set' ? this.session.i : null };
     this.echo.said(item.text);
     this.log.add('spoke', { kind: item.kind, text: item.own ? OWN : item.text });
-    this.voice.say(item.text, urgent);
+    this.voice.say(item.text);
   }
 
   /** Ask how it went, or open an easy subject, when it's time. */

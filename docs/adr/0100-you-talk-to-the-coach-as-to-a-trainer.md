@@ -59,7 +59,7 @@ never read by whoever built this and scored once at the end. Same lines, same ro
 In a quiet room 88% with at most one "yes". On two older sets, whose lines were not read either but whose totals steered the work, weight, rest and questions went from 64% to 86% and from 58% to 78%.
 After the one score two faults were fixed from the shape of what went wrong, not the lines: a count beside the word "one", and "yeah, I know" on a call taken for a yes. The table has both.
 
-`node tools/rehearse/danger.mjs`, same new lines, no name, noticed at once or after one "yes", quiet and loud alike:
+`node tools/rehearse/danger.mjs` (now `stops.mjs`, for "stop" alone), same new lines, no name, noticed at once or after one "yes", quiet and loud alike:
 
 | | before | now |
 |---|---|---|

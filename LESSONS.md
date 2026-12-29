@@ -980,7 +980,7 @@ Rule: what stands in for something is walked through like the real thing, every 
 ## 232. Each cry for help was tested where it was found, and four others still let the set begin (Dec 29, help holds)
 "Help" and "I'm stuck" held the next set in a rest on the phone. A dropped weight, a faint, a hurt shoulder and the laptop did not: "ready" said twice began the set. Each had tests, none of them went on to say "ready".
 Rule: a promise of safety is tested as a grid, every line at every moment on both sizes, up to the act it must prevent.
-Then the owner asked where it all came from: nobody had ever asked for it. It was our own idea on day one, and every miss since had been mended by adding more, 3,500 lines by the end (ADR 0117). "Pause" already did what was needed.
+Then the owner asked where it all came from: nobody had ever asked for it. It was our own idea on day one, and every miss since had been mended by adding more, 3,500 lines by the end (ADR 0118). "Pause" already did what was needed.
 Rule: when a part needs its third repair, find whose ask it is before mending it. No ask: say so and offer to take it out.
 
 ## 233. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)

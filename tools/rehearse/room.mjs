@@ -34,7 +34,7 @@ const UNDERSTOOD = {
   feedback: () => ({ feedback: true }), heavy: () => ({ weight: 'lighter' }), light: () => ({ weight: 'heavier' }), left_n: (n, sets) => ({ sets: [{ n: sets, reps: null, left: n }] }),
 };
 /** What a line can move, as it stands. */
-const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: Boolean(g.b.paused) || g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, notes: g.log.workouts?.at(-1)?.feedback?.length ?? 0, rest: g.session.restEnd ?? 0 });
+const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, notes: g.log.workouts?.at(-1)?.feedback?.length ?? 0, rest: g.session.restEnd ?? 0 });
 /** What changed between two of them, worst first. */
 function moved(a, b) {
   if (a.phase !== b.phase) return b.phase.startsWith('set') ? 'a set began' : a.phase.startsWith('set') ? 'a set ended' : 'the workout moved on';
@@ -132,7 +132,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
       const m = moved(was, state(g));
       if (m && SERIOUS.includes(m)) { out.fooled.push({ at: sec(), text: l.text, talk: l.id, did: m, act: g.log.workouts.at(-1)?.lines.findLast((x) => x[1] === 'heard')?.[2].act, ...(m === 'a set ended' && doing && { early: Math.round(doing.until - sec()) }) }); if (process.env.TRACE) console.log(l.text, m, JSON.stringify(g.log.workouts.at(-1).lines.slice(-6))); }
       else if (m === 'sent to Claude' || (kept && g.b.turn)) { out.sent += 1; (out.sentWhat ??= []).push(l.text); }
-      else if (g.b.wonder && spoken <= g.spoken.length && g.b.wonder?.text === l.text) { out.asked += 1; (out.askedBy ??= []).push(`${g.b.wonder.cmd?.risk ?? g.b.wonder.cmd?.type ?? 'talk'} ${phase()}`); out.askedAt ??= []; out.askedAt.push(l.text); }
+      else if (g.b.wonder && spoken <= g.spoken.length && g.b.wonder?.text === l.text) { out.asked += 1; (out.askedBy ??= []).push(`${g.b.wonder.cmd?.type ?? 'talk'} ${phase()}`); out.askedAt ??= []; out.askedAt.push(l.text); }
     }
   };
   const wait = async (s) => { for (const end = sec() + s; sec() < end - 0.01;) { await g.wait(0.25); await surroundings(); } };

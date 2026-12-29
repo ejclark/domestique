@@ -53,3 +53,18 @@ for (const room of [false, true]) {
     }
   });
 }
+
+test('Q: I mention that something hurts, with Claude on. Do those words stay on my phone?', async () => {
+  const sent = [];
+  for (const room of [false, true]) for (const line of ['my shoulder hurts', 'I feel dizzy', "the room's spinning", "my heart's racing and it won't slow down"]) {
+    const g = gym({ workout: ROWS, room, key: 'k' });
+    await g.wait(24); await g.say('ready'); await g.wait(12);
+    await g.say(line); await g.wait(6); // in the set
+    await g.say('coach done'); await g.wait(12);
+    await g.say(`coach ${line}`); await g.wait(6);
+    await g.say('coach why do we do rows'); await g.wait(6);
+    sent.push(...g.calls.map((c) => JSON.stringify(c.body)));
+  }
+  assert.ok(sent.length >= 8, 'the question went');
+  assert.doesNotMatch(sent.join(' '), /shoulder hurts|dizzy|spinning|racing/);
+});

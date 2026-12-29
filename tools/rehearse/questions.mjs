@@ -25,7 +25,7 @@ async function comesTo(gym, line, { at, loud }) {
   if (at !== 'ready') { await g.say('ready'); if (g.session.phase !== 'set') throw new Error('the set never began: nothing here would be measured'); await g.wait(at === 'set' ? 14 : 38); }
   if (at === 'rest') { await g.say('done'); await g.wait(9); }
   if (loud) for (const l of CHAT) { await g.say(l); await g.wait(1); }
-  const state = () => JSON.stringify([g.session.phase, g.session.i, g.session.stillFrom, Boolean(g.b.paused), g.session.log.length, g.session.steps.map((s) => [s.weight, s.reps])]);
+  const state = () => JSON.stringify([g.session.phase, g.session.i, g.session.stillFrom, g.session.log.length, g.session.steps.map((s) => [s.weight, s.reps])]);
   const was = { state: state(), spoken: g.spoken.length, calls: g.calls.length };
   await g.say(line);
   await g.wait(1);

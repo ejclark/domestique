@@ -11,14 +11,15 @@ the largest part of what the coach listened for, and it held sets back and asked
 
 ## Decision
 - **The coach moves the workout and nothing else**: ready, pause, carry on, back, weight, reps, and the rest of the short list.
-- **A set begins only when they say ready.** That is what keeps a set from starting on somebody who isn't.
+- **The first set of a lift, and any with new weights, waits for "ready".** The next set of the same lift at the same weight starts when its rest is over, unless they pause.
 - **Pause stops everything, at any point, for as long as they like.** "Stop" is the same word. "Carry on" or "ready" goes on from the same place, with the time the rest had.
 - **It never asks why, and never guesses.** It has no list of things that may have gone wrong, no state for them, no lines about them and no words it waits for afterwards.
 - **What stays**: the question at Start whose answer changes the day's lifts (0081), the way out of a press written on its technique card, and that what sounds like it is about somebody's body
-  never leaves the device (`stays.js`).
+  stays on the device (`stays.js`): not in a note, and not with a question to Claude.
 
 ## What that costs
-A lifter who says what is wrong instead of "pause" isn't paused. In a set nothing moves without them anyway; in a rest the next set waits for "ready".
+A lifter who says what is wrong instead of "pause" isn't paused. In a rest that waits for "ready" nothing moves either way; in the others the next set
+begins on time.
 With the microphone off or broken, the buttons do the same.
 
 ## Before anything of the kind is added
