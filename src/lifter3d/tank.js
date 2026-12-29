@@ -1,5 +1,5 @@
 /**
- * The tank: a layer of cloth that shares the skin's own points and bones, so the two can't cross when he moves. For every point of the
+ * The tank: a layer of cloth on the skin's own points, with bones of its own round the shoulders (tank-file.js shares()), so a strap stays on his trunk when the arm goes up. For every point of the
  * trunk the baked file says how far the settled cloth stands off the skin at rest and how far inside the sewn edge it is
  * (tools/lifter3d/tank/README.md: how it was cut and dropped, and how to do it again for another body).
  * Its color, knit, mark and wear are drawn in the shader from the place on the body; the room's light is never baked in.
@@ -7,6 +7,13 @@
 import * as T from './vendor/three.js';
 
 export { layers } from './tank-file.js';
+
+/**
+ * Cloth lies over skin, even where a joint folds the two into each other: the card counts it this much nearer to the eye than it stands, metres,
+ * so skin that rises over a strap doesn't tear it. Goes after the point is on the picture.
+ */
+export const OVER = (metres) => `
+{ vec4 over1 = projectionMatrix * vec4(mvPosition.xyz * (1.0 - (${metres}) / max(length(mvPosition.xyz), 0.1)), 1.0); gl_Position.z = over1.z / over1.w * gl_Position.w; }`;
 
 /** The slanted bars, as in the front page's mark (index.html, .ap-mark): each bar's near top corner on a picture 86 wide and 70 high. */
 const BARS = [[59, 17], [45, 34], [31, 51], [17, 68]].map(([x, y]) => [x - 6, y - 14]);
@@ -32,7 +39,8 @@ export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own,
   material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, cloth);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 atRest; attribute vec3 skinN; attribute float inside; varying float vInside; varying vec3 vRest; varying vec3 vRestN; ${vertex.declare}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = atRest; vRestN = skinN; vInside = inside; ${vertex.moved}`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = atRest; vRestN = skinN; vInside = inside; ${vertex.moved}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 + 0.032 * smoothstep(1.33, 1.40, vRest.y)')}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRest; varying vec3 vRestN; uniform vec3 sore; uniform float hurt; uniform vec3 red; ${KNIT}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float cut = clamp(vInside / max(fwidth(vInside), 0.0001) + 0.5, 0.0, 1.0); if (cut < 0.02) discard; diffuseColor.a = cut;
