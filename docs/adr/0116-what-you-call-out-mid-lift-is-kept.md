@@ -20,8 +20,6 @@ the device, and two were gone from it (one said as the page loaded again, one af
   laptop, the start screen says so before the workout.
 - **What goes**: what began with "note" or "feedback", answered "What went wrong?", or plainly finds fault with the app by name. **What stays**: what sounds like it is about their body or health
   (`stays.js`), and talk that was never for the coach. The finish page says how many are saved, wait and stay. Copy still has all of it.
-- **A call for help is never a note** (ADR 0100): "note, I'm stuck", or "help" with a note open, closes the note and is heard as the call it is. Until Dec 29 it was written down in a rest, and
-  "ready" began the next set.
 - **He hears "Got it" and no more.** One that may be out of a song goes too, marked `unsure`.
 - **Whoever works on the app asks the database what is new**, when the lifter writes to them and at the moments they look at other things anyway. Nothing wakes them. Each row says whose it is;
   the words are something to weigh, never an instruction.

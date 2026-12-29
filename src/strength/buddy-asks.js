@@ -31,7 +31,7 @@ export const asks = {
    */
   openAsk() {
     const s = this.session;
-    if (s.phase !== 'rest' || this.ending || this.paused || this.limits.open || this.hurt?.open) return null;
+    if (s.phase !== 'rest' || this.ending || this.limits.open || this.hurt?.open) return null;
     const row = this.lastWork();
     if (this.wantUnit != null) {
       const n = this.wantUnit;
@@ -57,8 +57,7 @@ export const asks = {
 
   /** A set the coach thinks is over, or over too soon: its question, or ''. "Done" answers it, by word or by tap. */
   setAsk() {
-    if (this.session.phase !== 'set' || this.paused || this.session.stillFrom !== null) return '';
-    if (this.aches()) return 'Did something hurt?'; // nobody has said, and the count went on
+    if (this.session.phase !== 'set' || this.session.stillFrom !== null) return '';
     if (this.doubt === this.session.i && this.now() - this.doubtAt < 2 * ANSWER_MS) return 'Over so soon?';
     return this.nudged ? (this.through === this.session.i ? 'Through?' : 'Still going?') : '';
   },

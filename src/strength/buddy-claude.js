@@ -27,13 +27,12 @@ The workout
 - The program sets the weights and reps. Never push them past it: no extra sets, no extra reps, no going to failure. If they want to stop or do less, that's fine.
 - They should finish each set with a rep or more left, as many as the plan below says. If they had none left, it was too heavy or too long.
 - "Weight" below says what the program allows. Set weight to "lighter" when they say it was too heavy or missed the low end of the range. Set it to "heavier" only if it is allowed and they want it. If it isn't allowed, give them the reason in a few words.
-- Any mention of pain, a joint, dizziness or a failed rep comes before everything else: tell them to stop, and never talk them into another set. A pop, numbness, sudden weakness or a bruise: get it looked at today, not tomorrow. You're not a doctor.
 
 Fill the fields
 - say: your words, or an empty string to say nothing.
 - sets: only for sets they told you about. n is the set's number below. reps is how many they did, left is how many more they could have done (0 to 4, 4 means 4 or more). Use null for what they didn't say. Leave sets empty if they gave no numbers and no clear hint. "Easy" is about 4 left, "couldn't do another" is 0.
 - weight: same, lighter or heavier, for the lift they mean, usually the last one.
-- act: none; more (they want more rest); skip (they want to drop the lift that's next or the one that hurt); resume (the workout is paused and they say they're fine to go on); done (the set is on and they have plainly finished it, though they never said done).
+- act: none; more (they want more rest); skip (they want to drop the lift that's next); done (the set is on and they have plainly finished it, though they never said done).
 - feedback: true when they're telling you what should change in this app, or how you talk or work, even if they never say the word feedback. All their words are kept whole for the people who build it. Then say only a few words, like "Got it, that's in the report." Don't argue or explain.`;
 
 const field = (type, extra = {}) => ({ type, ...extra });
@@ -44,7 +43,7 @@ export const SCHEMA = {
     say: field('string'),
     sets: field('array', { items: { type: 'object', additionalProperties: false, required: ['n', 'reps', 'left'], properties: { n: field('integer'), reps: field(['integer', 'null']), left: field(['integer', 'null']) } } }),
     weight: field('string', { enum: ['same', 'lighter', 'heavier'] }),
-    act: field('string', { enum: ['none', 'more', 'skip', 'resume', 'done'] }),
+    act: field('string', { enum: ['none', 'more', 'skip', 'done'] }),
     feedback: field('boolean'),
   },
 };
@@ -53,16 +52,15 @@ const setLine = (r, i) => `${i + 1}. ${r.name}, ${r.kind === 'warmup' ? 'warm-up
 
 /**
  * The workout as lines Claude can read.
- * @param {{name: string, view: object, log: object[], kit: object, weight?: string, state?: string, aside?: string[], notes?: string[]}} s
- *   weight: what the program allows for the last lift; state: 'paused after pain' and the like; aside: said mid-set
+ * @param {{name: string, view: object, log: object[], kit: object, weight?: string, aside?: string[], notes?: string[]}} s
+ *   weight: what the program allows for the last lift; aside: said mid-set
  */
-export function situation({ name, view, log, kit, weight = '', state = '', aside = [], notes = [] }) {
+export function situation({ name, view, log, kit, weight = '', aside = [], notes = [] }) {
   const { step, next, phase, restLeftSec, setsDone, setsTotal } = view;
   const upNext = phase === 'ready' ? step : next;
   return [
     `Workout: ${name}, ${setsDone} of ${setsTotal} sets done.`,
     phase === 'set' ? `Now: they may be lifting. ${nextSetText(step)}.` : phase === 'ready' ? 'Now: not started yet, setting up.' : phase === 'rest' ? `Now: resting, ${restLeftSec} seconds left. The clock waits while you two talk.` : 'Now: all sets done.',
-    state && `Important: ${state}.`,
     log.length ? `Sets so far:\n${log.map(setLine).slice(-8).join('\n')}` : '',
     upNext ? `Next: ${liftName(upNext)}, ${targetText(upNext)}. Load: ${loadSay(upNext, kit)}. ${gripSay(upNext) && `Hold: ${gripSay(upNext)} `}Form: ${formCue(upNext.ex, 1)} ${formCue(upNext.ex, 2)}` : '',
     weight && `Weight: ${weight}`,
@@ -113,7 +111,7 @@ export function readBuddy(text) {
     say: j.say.trim(),
     sets: (Array.isArray(j.sets) ? j.sets : []).map((s) => ({ n: int(s?.n, 1, 200), reps: int(s?.reps, 0, 50), left: int(s?.left, 0, 50) })).filter((s) => s.n && (s.reps !== null || s.left !== null)),
     weight: ['lighter', 'heavier'].includes(j.weight) ? j.weight : 'same',
-    act: ['more', 'skip', 'resume', 'done'].includes(j.act) ? j.act : 'none',
+    act: ['more', 'skip', 'done'].includes(j.act) ? j.act : 'none',
     feedback: j.feedback === true,
   };
 }

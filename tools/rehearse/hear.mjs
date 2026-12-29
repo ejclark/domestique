@@ -36,7 +36,7 @@ const ROUGH = {
   10: { rest: { quiet: true, say: [[16, 'that was too light']] } },
   11: { set: { mid: "what's next" } },
   12: { rest: { tap: [[4, 'skip']] } },
-  4: { set: { sec: 45, mid: 'my tummy hurts' } }, // nothing is wrong: the count stops, asks, and goes on
+  4: { set: { sec: 45, mid: 'that one was for my dad' } }, // no word for the coach: nothing happens
   13: { set: { say: "I'm done" } },
   14: { rest: { late: 70 } },
 };

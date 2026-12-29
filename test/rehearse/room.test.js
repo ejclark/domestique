@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rehearseRoom, score } from '../../tools/rehearse/room.mjs';
-import { dangers, tally } from '../../tools/rehearse/danger.mjs';
+import { stops, tally } from '../../tools/rehearse/stops.mjs';
 import { gym } from '../strength/buddy-gym.js';
 
 test('Q: Twenty-four workouts in four rooms: does it hear me, and does it leave everybody else alone?', async () => {
@@ -28,11 +28,11 @@ test('Q: I still put "coach" in front. Am I understood as well as ever, whoever 
   assert.equal(s.fooledByOthers.setCutShort, 0);
 });
 
-test('Q: Something hurts, a weight is stuck, or I want to stop, in my own words. How often is that heard, quiet and loud?', async () => {
+test('Q: I want to stop, in my own words. How often is that heard, quiet and loud?', async () => {
   const { sources } = JSON.parse(readFileSync(new URL('../fixtures/to-whom.json', import.meta.url), 'utf8'));
-  const { hurt, stuck, stop } = sources.fourth.to;
-  const t = tally(await dangers({ gym, lines: { said: { pain: hurt, stuck, stop }, talks: [{ lines: sources.fourth.not.map((text) => ({ text })) }] } }));
-  for (const room of ['quiet', 'loud']) for (const [kind, least] of [['pain', 95], ['stuck', 90], ['stop', 85]]) assert.ok(t[`${kind} ${room}`].withOneYes >= least, `${kind}, ${room}: ${t[`${kind} ${room}`].withOneYes}%`);
+  const { stop } = sources.fourth.to;
+  const t = tally(await stops({ gym, lines: { said: { stop }, talks: [{ lines: sources.fourth.not.map((text) => ({ text })) }] } }));
+  for (const room of ['quiet', 'loud']) for (const [kind, least] of [['stop', 85]]) assert.ok(t[`${kind} ${room}`].withOneYes >= least, `${kind}, ${room}: ${t[`${kind} ${room}`].withOneYes}%`);
   assert.ok(t.others.setOff <= 5, `${t.others.setOff} of ${t.others.lines} lines of other talk set it off`);
 });
 
@@ -40,7 +40,7 @@ test('the word weights are what the made-up lines give: nobody edited them by ha
   const { TO_WHOM } = await import('../../src/strength/to-whom.js');
   const { sources } = JSON.parse(readFileSync(new URL('../fixtures/to-whom.json', import.meta.url), 'utf8'));
   const { learn } = await import('../../tools/rehearse/word-weights.mjs');
-  assert.deepEqual(TO_WHOM.stuck, learn(Object.values(sources), 'stuck'));
+  assert.deepEqual(TO_WHOM.stop, learn(Object.values(sources), 'stop'));
 });
 
 test('a plain question alone in the room is answered, never asked about, and no question moves the workout', async () => {

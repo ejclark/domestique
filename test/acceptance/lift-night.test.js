@@ -254,7 +254,7 @@ test('Q: A new version came in two seconds before my rest was over, and the coac
   await g.wait(5);
   await g.say('two left');
   Object.assign(g.session, { restSec: 45, restEnd: g.now() + (g.session.leadSec + 2) * 1000, fired: new Set() }); // as open-lift.js brings a rest back
-  g.b.again(null, false, { gate: true });
+  g.b.again({ gate: true });
   const tick = g.b.tick.bind(g.b);
   g.b.tick = () => {}; // as on the page: the workout's clock first, then the coach
   for (let k = 0; k < 4 * 180; k += 1) { await g.wait(0.25); tick(); }

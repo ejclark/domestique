@@ -108,9 +108,8 @@ test('Ended for good, nothing of it is offered; until then a day with a workout 
   assert.equal(stillOpen(rows, { now: tue, letGo: MON + 19 * H }), null);
 });
 
-test('Something hurt, it wasn’t to count, or a newer workout began: nothing of it is offered', () => {
+test('It wasn’t to count, or a newer workout began: nothing of it is offered', () => {
   const row = go(at, 'u4a', two);
-  assert.equal(stillOpen([row], { now: at + H, shut: at }), null);
   assert.equal(stillOpen([{ ...row, discarded: 1 }], { now: at + H }), null);
   assert.equal(stillOpen([row, go(at + H, 'l4a', { 'db-squat': 3, 'leg-curl': 3, 'sl-rdl': 3, rdl: 3, 'leg-extension': 3, 'calf-raise': 3 })], { now: at + 2 * H })?.dayId ?? null, null);
   assert.equal(stillOpen([], { now: at }), null);

@@ -68,17 +68,16 @@ export function micSwitch(v, mic, now = Date.now()) {
 }
 
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
-export const heldWord = (v) => (v.paused ? 'Paused' : !v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
+export const heldWord = (v) => (!v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
-/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{paused?: boolean, gate?: boolean}} v @param {string} [ex] the lift that comes */
-export const heldOver = (v, ex) => (v.gate && !v.paused && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
+/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{gate?: boolean}} v @param {string} [ex] the lift that comes */
+export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
 
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
-  if (v.paused) return 'Paused. Say “carry on” when you are ready.';
   if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
   return v.waiting ? 'The clock waits while we talk.' : '';
 }
@@ -231,14 +230,14 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
     notes: () => log.workouts.at(-1)?.feedback.length ?? 0,
     log,
-    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {paused: object|null, calm?: boolean}|null}} o again: carry on a workout the page closed on, paused as it was @returns {boolean} false: off, or nothing to listen with */
+    /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {brief: object|null}|null}} o again: carry on a workout the page closed on @returns {boolean} false: off, or nothing to listen with */
     start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
       log.begin({ name, build });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
-      if (again) buddy.again(again.paused, again.calm, again.brief);
+      if (again) buddy.again(again.brief);
       else buddy.intro();
       openEar();
       clearInterval(timer);
@@ -262,8 +261,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     back: () => { if (buddy && voice.active()) buddy.cutOff(); return Boolean(buddy?.back()); },
     /** "Done", by tap, to an open note. @returns {boolean} there was one */
     noteDone: () => buddy?.endNote() ?? false,
-    /** "Yes, stop the set", under "Did something hurt?" @returns {boolean} false: nobody asked */
-    yesHurt: () => buddy?.yesHurt() ?? false,
     askAgain: () => buddy?.askAgain() ?? false,
     /** "End here?" is up by tap: a spoken yes or no counts for it too. */
     askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },
@@ -296,8 +293,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** "Not sure", by tap, to what they usually lift. */
     unsure: () => buddy?.checked('not sure'),
     view: () => buddy?.view() ?? null,
-    /** Paused because something hurt, and which lift; kept with an open workout. */
-    paused: () => buddy?.paused ?? null,
     /** Leaving the summary: stop listening, keep what was said. */
     stop: () => buddy?.stop(),
   };
