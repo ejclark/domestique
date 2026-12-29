@@ -1,0 +1,12 @@
+open line 1, 5 s
+open line 7, 6 s
+open line 13, 7 s
+open line 19, 8 s
+== open
+      SCREEN after, page opened again: pick: Lifting | TODAY, THURSDAY | · | Incline and curls | · | Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:31. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start Incline and curls | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest |   [mic:  | Note]
+COPY [{"id":"sum-copy","said":"Copy report","y":410},{"id":"","said":"Copy report","y":723}]
+MOVED
+.domestique:strength:open: {"savedAt":1800557280000,"dayId":"u4b","watch":false,"paused":null,"calm":false,"gate":false,"answer":"","pace":null,"workout":{"id":"u4b","name":"Incline and c -> undefined
+.domestique:strength:v2.forRows: undefined -> []
+(node:2668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

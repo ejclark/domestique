@@ -1,0 +1,106 @@
+      The gym buddy was off, and is turned on: "Gym buddy can't chatAdd the Claude key: ride page, Preflight, Coach's voice."
+      SCREEN pick: Incline and curls is still open | 18 of 20 sets done, left a minute ago. | Set 1 of undefined | band-pull-apart | 18 | reps | 1 | lb each | 18 reps × 1 lb each hand | Carry on | End workout | Your 18 sets are kept | Don’t count this workout | Delete it | Your 18 sets are lost  [mic:  | Note]
+      Start is pressed, though open-lift stands first
+      COACH "Back in Incline and curls, where you left it."
+      COACH "Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 1 of undefined, 18 reps. Say done."
+--- Quiet, the phone where it always is
+      SCREEN live: Back | End workout | Starts in | 4  [mic: Note]
+ 1  HE    "no"  (11 s)
+      COACH "Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 1 of undefined, 18 reps. Say done."
+      SCREEN live: Back | End workout | Starts in | 4  [mic: Got “no” | Note]
+      SCREEN live: Back | End workout  [mic: Note]
+ 2  HE    "ready"  (28 s)
+      SCREEN live: Back | End workout | Starts in | 1  [mic: Got “ready” | Note]
+      SCREEN live: Back | End workout  [mic: Note]
+ 3  HE    "done"  (61 s)
+      COACH "Rest 90."
+      COACH "Did you get them all?"
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:02 | End workout | REST | 1:28 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 18? | Say “yes” or “I got eight” | Yes, all 18 | No, fewer  [mic: Got “done” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:07 | End workout | REST | 1:23 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 18? | Say “yes” or “I got eight” | Yes, all 18 | No, fewer  [mic: Note]
+ 4  HE    "I got eight"  (69 s)
+      COACH "8 reps."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:11 | End workout | REST | 1:20 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 8? | Say “yes” or “I got eight” | Yes, all 8 | No, fewer  [mic: Got “I got eight” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:17 | End workout | REST | Rep 2 | 1:13 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 8? | Say “yes” or “I got eight” | Yes, all 8 | No, fewer  [mic: Note]
+ 5  HE    "go back"  (79 s)
+      COACH "Undone."
+      COACH "Next one's 1 pound each hand."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:20 | End workout | REST | Rep 2 | 1:10 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “I got eight”8 reps. | 8 reps. | LAST SET | 18? reps · 1 lb | Say “yes” or “I got 8”  [mic: Got “go back” | Note]
+      COACH "How many more could you have done?"
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:26 | End workout | REST | Rep 4 | 1:04 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Note]
+ 6  HE    "what's next"  (89 s)
+      COACH "Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 2 of undefined, 18 reps."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:30 | End workout | REST | Rep 5 | 1:01 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Got “what's next” | Note]
+      COACH "How many more could you have done?"
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:39 | End workout | REST | Rep 7 | 0:52 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Note]
+ 7  HE    "lighter"  (101 s)
+      COACH "Got it."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:42 | End workout | REST | Rep 8 | 0:49 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Got “lighter” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:51 | End workout | REST | Rep 10 | 0:39 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Note]
+ 8  HE    "go back"  (113 s)
+      COACH "Back to the set."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Got “go back” | Note]
+--- From the far end of the room, not facing the phone
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Note]
+ 9  HE    "what's next"  (125 s)
+      COACH "Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 1 of undefined, 18 reps."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Got “what's next” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Note]
+10  HE    "more time"  (138 s)
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Note]
+      COACH "Okay."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Got “more time” | Note]
+11  HE    "more time"  (140 s)
+      COACH "Okay."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Got “more time” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Note]
+12  HE    "stop"  (148 s)
+      COACH "Paused. Say carry on."
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Set 1 of undefined | band-pull-apart | 18 | reps | 1 | lb each | 18 reps × 1 lb each hand | Carry on | I did this set | All 18 reps | End workout | Your 18 sets are kept  [mic: Got “stop” | Note]
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Set 1 of undefined | band-pull-apart | 18 | reps | 1 | lb each | 18 reps × 1 lb each hand | Carry on | I did this set | All 18 reps | End workout | Your 18 sets are kept  [mic: Note]
+13  HE    "carry on"  (156 s)
+      COACH "Carrying on."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Got “carry on” | Note]
+--- Music from the speaker
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | At 18, say “done” | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Note]
+14  HE    "ready"  (169 s)
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | Starts in | 1 | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Got “ready” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 49:52 | End workout | Rest | 0:38 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “lighter”Got it.  [mic: Note]
+15  HE    "done"  (202 s)
+      COACH "Rest 90."
+      COACH "Did you get them all?"
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:14 | End workout | REST | 1:28 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 18? | Say “yes” or “I got eight” | Yes, all 18 | No, fewer  [mic: Got “done” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:19 | End workout | REST | 1:23 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 18? | Say “yes” or “I got eight” | Yes, all 18 | No, fewer  [mic: Note]
+16  HE    "I got nine"  (210 s)
+      COACH "9 reps."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:23 | End workout | REST | 1:20 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 9? | Say “yes” or “I got eight” | Yes, all 9 | No, fewer  [mic: Got “I got nine” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:30 | End workout | REST | 1:12 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | Last set: did you get all 9? | Say “yes” or “I got eight” | Yes, all 9 | No, fewer  [mic: Note]
+17  HE    "what's next"  (221 s)
+      COACH "Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 2 of undefined, 18 reps."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:33 | End workout | REST | 1:09 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “what's next”Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 2 of undefined, 18 reps. | Pull-apart, 1 pound each h  [mic: Got “what's next” | Note]
+      COACH "How many more could you have done?"
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:42 | End workout | REST | 1:00 | 1:30 is enough: under a minute costs you a little, past 90 s adds nothing clear. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Note]
+18  HE    "more time"  (233 s)
+      COACH "30 more seconds."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:46 | End workout | REST | 1:27 | Take it if you need it. Past about 90 s, studies see no clear extra gain. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Got “more time” | Note]
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:51 | End workout | REST | 1:22 | Take it if you need it. Past about 90 s, studies see no clear extra gain. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+  [mic: Note]
+19  HE    "stop"  (242 s)
+      COACH "Paused. Say carry on."
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Set 2 of undefined | band-pull-apart | 18 | reps | 1 | lb each | 18 reps × 1 lb each hand | Carry on | End workout | Your 19 sets are kept  [mic: Got “stop” | Note]
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Set 2 of undefined | band-pull-apart | 18 | reps | 1 | lb each | 18 reps × 1 lb each hand | Carry on | End workout | Your 19 sets are kept  [mic: Note]
+20  HE    "carry on"  (250 s)
+      COACH "Carrying on."
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 51:54 | End workout | REST | 1:19 | Take it if you need it. Past about 90 s, studies see no clear extra gain. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “stop”Paused. Say carry on. | Paused. Say carry on. | LAST SET | 9 reps · 1 lb | Fix: “I got 7”  [mic: Got “carry on” | Note]
+--- The end
+      SCREEN live: Back | Done by 6:53 | 19 of 20 sets · 52:00 | End workout | REST | 1:13 | Take it if you need it. Past about 90 s, studies see no clear extra gain. | SAME LIFT: | Pull-apart | , | set 2 of undefined | : | 18 | reps | × | 1 | lb | each hand | 1 | lb | “stop”Paused. Say carry on. | Paused. Say carry on. | LAST SET | 9 reps · 1 lb | Fix: “I got 7”  [mic: Note]
+21  HE    "end workout"  (259 s)
+      COACH "End the workout here?"
+      SCREEN sure: End here? | 19 of 20 sets done. The rest stays open through tomorrow. Say “yes” or “no”. | End workout | Your 19 sets are kept. Next, copy your report | Keep going | Step out | It waits for you on today’s page  [mic: Got “end workout” | Note]
+      SCREEN sure: End here? | 19 of 20 sets done. The rest stays open through tomorrow. Say “yes” or “no”. | End workout | Your 19 sets are kept. Next, copy your report | Keep going | Step out | It waits for you on today’s page  [mic: Note]
+22  HE    "yes"  (267 s)
+      COACH "How hard was it, 1 to 10?"
+      SCREEN summary: Done for now | 1 lift left, open through tomorrow. | Incline dumbbell press: 4 × 12, 12, 12, 12 at 17.5 lb each hand | Incline press | Dumbbell curl: 4 × 12, 12, 12, 12 at 15 lb each hand | Curl | Chest-supported row: 4 × 12, 12, 11, 10 at 25 lb each hand | Supported row | +2 reps | Lateral raise: 3 × 5, 4, 4 at 7.5 lb each hand | Lateral raise | 5, 4, 4 (aim 12) | Overhead dumbbell triceps extension: 3 × 15, 15, 15   [mic: How hard, 1 to 10? | Say a number, like “seven” | Nothing]
+      SCREEN summary: Done for now | 1 lift left, open through tomorrow. | Incline dumbbell press: 4 × 12, 12, 12, 12 at 17.5 lb each hand | Incline press | Dumbbell curl: 4 × 12, 12, 12, 12 at 15 lb each hand | Curl | Chest-supported row: 4 × 12, 12, 11, 10 at 25 lb each hand | Supported row | +2 reps | Lateral raise: 3 × 5, 4, 4 at 7.5 lb each hand | Lateral raise | 5, 4, 4 (aim 12) | Overhead dumbbell triceps extension: 3 × 15, 15, 15   [mic: How hard, 1 to 10? | Say a number, like “seven” | Nothing]
+23  HE    "don't count this workout"  (280 s)
+      SCREEN summary: Done for now | 1 lift left, open through tomorrow. | Incline dumbbell press: 4 × 12, 12, 12, 12 at 17.5 lb each hand | Incline press | Dumbbell curl: 4 × 12, 12, 12, 12 at 15 lb each hand | Curl | Chest-supported row: 4 × 12, 12, 11, 10 at 25 lb each hand | Supported row | +2 reps | Lateral raise: 3 × 5, 4, 4 at 7.5 lb each hand | Lateral raise | 5, 4, 4 (aim 12) | Overhead dumbbell triceps extension: 3 × 15, 15, 15   [mic: How hard, 1 to 10? | Say a number, like “seven” | Nothing]
+      COACH "Not counted. Your weights and progress stay as they were. Your notes are kept. Good work. Next up is incline press and curls."
+      SCREEN summary: Done for now | 1 lift left, open through tomorrow. | Incline dumbbell press: 4 × 12, 12, 12, 12 at 17.5 lb each hand | Incline press | Dumbbell curl: 4 × 12, 12, 12, 12 at 15 lb each hand | Curl | Chest-supported row: 4 × 12, 12, 11, 10 at 25 lb each hand | Supported row | +2 reps | Lateral raise: 3 × 5, 4, 4 at 7.5 lb each hand | Lateral raise | 5, 4, 4 (aim 12) | Overhead dumbbell triceps extension: 3 × 15, 15, 15   [mic: Anything to change next time? | Say it, like “the rests are too long” | Nothing]
