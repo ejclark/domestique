@@ -1,0 +1,4 @@
+pass  the hearing test, start to verdict  65625 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":66664,"results":[{"name":"the hearing test, start to verdict","device":"pixel6","ok":true,"ms":65625}]}
+(node:2678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
