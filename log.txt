@@ -1,0 +1,23 @@
+quiet: NOT ENDED , 10 min, 0 sets saved, 0 unlike the quiet one  (49 s)
+mic-1: ended by itself, 43 min, 19 sets saved, 19 unlike the quiet one  (74 s)
+   set 1: db-bench 9 20, not one at all
+   set 2: row 10 20, not one at all
+   set 3: db-bench 10 20, not one at all
+   set 4: row 10 15, not one at all
+   set 5: db-bench 10 20, not one at all
+   set 6: row 10 15, not one at all
+   set 7: db-bench 10 20, not one at all
+   set 8: row 10 15, not one at all
+   set 9: close-press 11 12.5, not one at all
+   set 10: hammer-curl 11 12.5, not one at all
+   set 11: close-press 11 12.5, not one at all
+   set 12: hammer-curl 11 12.5, not one at all
+   set 13: close-press 11 12.5, not one at all
+   set 14: hammer-curl 11 12.5, not one at all
+   set 15: close-press 11 12.5, not one at all
+   set 16: hammer-curl 11 12.5, not one at all
+   set 17: lateral-raise 16 5, not one at all
+   set 18: lateral-raise 16 5, not one at all
+   set 19: lateral-raise 16 5, not one at all
+(node:2923) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
