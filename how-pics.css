@@ -7,14 +7,14 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 #tech > .st-sheet-foot { padding: 0; }
 #tech #tech-close { display: none; } /* one way back, under the thumb */
 .st-show { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto auto / repeat(2, minmax(0, 1fr)); gap: 10px; }
-.st-show-big { grid-column: 1 / -1; display: flex; flex-direction: column; min-height: 0; margin: 0; border-radius: 14px; overflow: hidden; background: #04070e; /* his room's own dark, day and night: lift-loop.css */ }
-.st-show-pic { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.st-show-big { grid-column: 1 / -1; display: flex; flex-direction: column; justify-content: center; min-height: 0; margin: 0; border-radius: 14px; overflow: hidden; background: #04070e; /* his room's own dark, day and night: lift-loop.css */ }
+.st-show-pic { flex: 0 1 auto; width: 100%; aspect-ratio: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .st-show-pic > * { width: min(100cqw, 100cqh); aspect-ratio: 1; object-fit: cover; }
 .st-show-pic > [view="close"] { width: min(100cqw, 64cqh); aspect-ratio: 768 / 1200; }
 .st-show-say { margin: 0; padding: 8px 12px 14px; color: #f2f5fa; font: 700 24px/1.2 var(--font-num); text-align: center; text-wrap: balance; }
-.st-lift .st-show-small { display: grid; grid-template-rows: auto 1fr; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--strong); text-align: left; }
+.st-lift .st-show-small { display: grid; grid-template-rows: auto auto; align-content: start; justify-items: center; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--strong); text-align: center; }
 .st-show-small:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
-.st-show-small > img { width: 100%; height: clamp(72px, calc(15 * var(--dvh, 1dvh)), 200px); object-fit: cover; border-radius: 12px; background: #04070e; }
+.st-show-small > img { height: clamp(84px, calc(19 * var(--dvh, 1dvh)), 230px); max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #04070e; } /* whole: cut to a strip it lost the very thing it shows */
 .st-show-small > span { font: 700 16px/1.25 var(--font-text); }
 .st-show [data-kind="wrong"] :is(span, p)::before { content: '✕ '; color: var(--warn); font-weight: 900; }
 .st-show-small[data-kind="wrong"] > img { outline: 2px solid var(--warn); outline-offset: -2px; }
@@ -27,10 +27,10 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
   #tech > .st-sheet-foot { display: none; }
   .st-show-say { padding: 6px 12px 10px; }
   .st-show { grid-template: none / minmax(0, 1fr) clamp(150px, calc(26 * var(--vw, 1vw)), 230px); grid-auto-rows: minmax(0, 1fr); gap: 14px; }
-  .st-show-big { grid-column: 1; grid-row: 1 / span 3; }
+  .st-show-big { grid-column: 1; grid-row: 1 / span var(--n, 1); }
   .st-show-small, .st-show-small:last-of-type:nth-of-type(odd), .st-show-credits { grid-column: 2; }
-  .st-lift .st-show-small { grid-template-rows: minmax(0, 1fr) auto; }
-  .st-show-small > img { height: 100%; }
+  .st-lift .st-show-small { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
+  .st-show-small > img { height: 100%; min-height: 0; }
 }
 /* The same man wherever a lift stands as a small picture: the week, your usual weights, a question about a weight, the stopped screens. */
 :is(.st-ask-pic, .st-wk-pic, .st-us-pic, .st-stop-pic) > .st-still { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }

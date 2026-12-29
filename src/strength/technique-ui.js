@@ -63,6 +63,7 @@ function smallOne(id, show, i) {
   return node;
 }
 function lay(id) {
+  $('tech-cards').setAttribute('style', `--n: ${Math.max(1, shows.length - 1)}`);
   $('tech-cards').replaceChildren(bigOne(id, shows[0]), ...shows.slice(1).map((s, i) => smallOne(id, s, i + 1)), ...(shows.some((s) => s.kind === 'close') ? [credits()] : []));
 }
 /** Whose work is in the rep from close by. */
