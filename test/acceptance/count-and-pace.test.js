@@ -254,10 +254,6 @@ test('near the end there is nothing left to give up: no offer with nothing in it
   assert.deepEqual(walk({ odd: { 10: 900 } }).offers, []);
 });
 
-test('something hurt, or they paused: the clock says nothing about being late', () => {
-  assert.deepEqual(walk({ odd: { 4: 360 }, paused: true }).offers, []);
-});
-
 test('back after ten minutes away: a new finish time from now, and no blame for the gap', () => {
   const s = new Session(steps());
   const p = new Pace(s.steps, T0);

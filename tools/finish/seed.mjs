@@ -14,7 +14,7 @@ export function seedOf({ days = 60, away = [], hard = [] } = {}) {
     value: { days: 4, planAt: rows[0].at - 11 * HOUR, startAt: rows[0].at - 11 * HOUR, buddy: false, watch: false, gearSeen: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: before.map(sum).reverse() },
     rows: before.map((r) => ({ ...sum(r), ...r, id: r.at })),
     body: { hard: before.slice(-hard.length).map((r, i) => ({ at: r.at, n: hard[i] })) },
-    open: { savedAt: ended, dayId: last.dayId, watch: false, paused: null, calm: false, gate: false, answer: '', pace: null, workout: { id: last.dayId, name: last.name, items: last.items },
+    open: { savedAt: ended, dayId: last.dayId, watch: false, gate: false, answer: '', pace: null, workout: { id: last.dayId, name: last.name, items: last.items },
       session: { steps, phase: 'checkin', i: steps.length - 1, log: last.log, pending: null, startedAt: last.at, awayMs: 0, dropped: null, chosen: null, raised: [], limits: [], times: {}, stillFrom: null } },
   };
 }

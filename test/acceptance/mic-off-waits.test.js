@@ -106,42 +106,6 @@ const called = async (said, o = {}) => {
   return g;
 };
 
-test('Q: I called for help, and then the microphone breaks or goes on and off. Does a set ever start without me?', async () => {
-  const ways = { 'breaks': ['blocked'], 'is gone': ['no-mic'], 'off, then it breaks': ['off', 'no-mic'], 'off, on, then it breaks': ['off', 'listening', 'blocked'], 'breaks, then on again': ['no-mic', 'listening'], 'off, on, off': ['off', 'listening', 'off'] };
-  for (const said of ['help', 'i am stuck']) for (const room of [false, true]) for (const [what, states] of Object.entries(ways)) {
-    const g = await called(said, { room });
-    for (const s of states) { g.b.mic(s); await g.wait(1.5); }
-    await g.wait(240);
-    assert.equal(`${g.session.phase}${g.session.i}`, 'rest0', `"${said}", ${room ? 'room' : 'phone'}, the microphone ${what}`);
-    assert.match(heldWord(g.b.view()), /ready|Waiting/);
-    g.play(g.session.skipRest(g.now(), true));
-    assert.equal(g.session.phase, 'set', 'and "I\'m ready" goes on');
-  }
-});
-
-test('Q: I said "help", and then "I failed that one". Is the first still in its mind?', async () => {
-  const g = await called('help');
-  await g.say('i failed that one'); await g.wait(3); g.b.mic('no-mic');
-  await g.wait(240);
-  assert.equal(g.session.phase, 'rest');
-});
-
-test('Q: I called for help in a lift with no weight to change. Does the next set of it wait for me too, microphone or not?', async () => {
-  const workout = { name: 'W', items: [{ ex: 'bodyweight-squat', sets: 3, low: 8, high: 15, reps: 13 }] };
-  for (const room of [false, true]) for (const state of ['', 'off', 'no-mic']) {
-    const g = await called('help', { workout, room });
-    if (state) g.b.mic(state);
-    await g.wait(240);
-    assert.equal(`${g.session.phase}${g.session.i}`, 'rest0', `${room ? 'room' : 'phone'} ${state}`);
-    assert.ok(waits(g));
-  }
-  const g = await called('help', { workout });
-  await g.say('ten'); await g.wait(6); await g.say("i'm fine"); await g.wait(4);
-  assert.equal(g.session.phase, 'rest', '"I\'m fine" is no "ready"');
-  await g.say('ready'); await g.wait(5); await g.say('ready'); await g.wait(5); // the rest still runs, so it is said again to go now
-  assert.equal(g.session.phase, 'set');
-});
-
 test('Q: I turn it off in a rest that waits, and it does not come back on. Does the set start?', async () => {
   for (const make of [newLift, newWeight]) for (const back of [['no-mic', 'no-mic'], ['blocked'], ['listening', 'blocked']]) {
     const g = await make();

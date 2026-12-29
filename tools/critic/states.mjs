@@ -89,7 +89,7 @@ function lastSetIn(now, did) {
   const log = workout.items.flatMap((it) => reps(it).map((r, k) => ({ kind: 'work', ex: it.ex, set: k + 1, reps: r, weight: it.weight, rir: 2 })));
   return {
     [KEY]: { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: last },
-    [K.liftOpen]: { savedAt: now - 20000, dayId: 'f3a', watch: false, paused: null, calm: false, gate: false, answer: '', pace: null, workout, session: { steps, phase: 'checkin', i: steps.length - 1, log, pending: null, startedAt: did ? now - 18 * 60000 : at, awayMs: 0, dropped: null, chosen: null, raised: [], limits: [], times: {}, stillFrom: null } },
+    [K.liftOpen]: { savedAt: now - 20000, dayId: 'f3a', watch: false, gate: false, answer: '', pace: null, workout, session: { steps, phase: 'checkin', i: steps.length - 1, log, pending: null, startedAt: did ? now - 18 * 60000 : at, awayMs: 0, dropped: null, chosen: null, raised: [], limits: [], times: {}, stillFrom: null } },
   };
 }
 

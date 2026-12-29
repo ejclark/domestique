@@ -19,7 +19,7 @@ middle of a lift and wrote them on a chalkboard, cutting reps short. The app "fe
 - **Plainly unhappy words** get one question at the next rest: "What went wrong?"
 
 ## Never in the way of safety
-"Stop" pauses in all of it, also inside a note and over the coach's own line, which no longer has the word "stop" in it. None of the four is taken for an alarm. While the coach asks what hurts, "back" is a place on the body.
+"Stop" pauses in all of it, also inside a note and over the coach's own line, which no longer has the word "stop" in it. While the coach asks what hurts, "back" is a place on the body.
 
 ## Left open
 Lines the coach leaves alone are counted, their words are not kept: the microphone can catch others. Without them it can't learn which it should have taken. That is the owner's to decide.
