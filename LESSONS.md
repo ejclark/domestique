@@ -28,14 +28,14 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits say where [4, 10, 159, 162, 170, 189, 199, 203, 235]
+- Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
-- Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
+- Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233]
+- Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
+- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
-- Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
+- Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
 - Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -993,6 +993,11 @@ The test page passed start to verdict twice, once with the real reader, while it
 The same page counted a song the phone never heard as a song withstood.
 Rule: a stand-in that can't fail proves nothing about the part it stands in for. Check the timing too, and let a test say "not tried" where it learned nothing.
 
-## 235. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
+## 235. I looked at 48 lifts and called the shirt fixed; its strap was sinking into the shoulder (Dec 29, the tank)
+The owner saw it in the first picture he opened. I had made cloth draw over skin, which hid the tear and left the cause: the strap turned with the arm. The sheet showed each lift 2 cm high, and the
+test measured only skin under the middle of the cloth, so both agreed with me.
+Rule: a patch that hides a fault isn't the fix; ask what moves wrong. Then measure the thing he would point at, in every pose, and see the measure fail on the version he saw.
+
+## 236. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
 The walk through every lifting address went through about:blank between two loads. Once a clip had been fetched, the test's Chrome never came back from there, and the gate ran out of time without a word. Five ways a person has of leaving never did it.
 Rule: a walk moves between pages the way a person does, and each of its steps says its name, so a wait that never ends points at itself.

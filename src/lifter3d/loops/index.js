@@ -6,10 +6,17 @@ export const LOOPS = {
   "words": [
    {
     "text": "elbow close to your ribs",
-    "x": 0.553,
-    "y": 0.841,
+    "x": 0.544,
+    "y": 0.86,
     "from": 0.633,
     "to": 2.9
+   },
+   {
+    "text": "elbow level with your back",
+    "x": 0.5,
+    "y": 0.867,
+    "from": 5.9,
+    "to": 7.317
    }
   ],
   "views": [
@@ -25,8 +32,8 @@ export const LOOPS = {
    }
   ],
   "shows": {
-   "bare": "c2c3a8ea3d82",
-   "tank": "0b0fa3d8a421"
+   "bare": "393219d2cd9e",
+   "tank": "974870a93f0d"
   }
  },
  "split-squat-angles": {
@@ -35,17 +42,17 @@ export const LOOPS = {
   "words": [
    {
     "text": "feet under hips",
-    "x": 0.501,
-    "y": 0.873,
-    "from": 1,
-    "to": 3.183
+    "x": 0.513,
+    "y": 0.882,
+    "from": 0.583,
+    "to": 3.65
    },
    {
     "text": "knee under hip",
-    "x": 0.491,
-    "y": 0.875,
-    "from": 6.917,
-    "to": 8.133
+    "x": 0.489,
+    "y": 0.882,
+    "from": 6.633,
+    "to": 8.217
    }
   ],
   "views": [
@@ -61,8 +68,8 @@ export const LOOPS = {
    }
   ],
   "shows": {
-   "bare": "988dd19fdffc",
-   "tank": "8f564ab53a44"
+   "bare": "c0bbb61e5d9b",
+   "tank": "4ac2b56a89cf"
   }
  }
 };
@@ -70,14 +77,14 @@ export const LOOPS = {
 export const SIDES = {
  "row-side": {
   "shows": {
-   "bare": "8dd79bbea155",
-   "tank": "0b78912b90cc"
+   "bare": "b3b1608c35be",
+   "tank": "082eefdb9c21"
   }
  },
  "split-squat-side": {
   "shows": {
-   "bare": "b9f7a5d90542",
-   "tank": "1f21ce7b8517"
+   "bare": "217b8cde4ea1",
+   "tank": "0ddff2831eb8"
   }
  }
 };
