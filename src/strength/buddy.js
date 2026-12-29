@@ -87,7 +87,7 @@ export const WRAP_MS = 15000;
 /** Calls to Claude in one workout: a ceiling on cost. */
 export const MAX_CALLS = 120;
 /** What a stray word can set off (ownPiece). */
-const ACTS = ['ready', 'skip', 'more', 'resume', 'done', 'finish', 'again', 'undo', 'skiplift'];
+const ACTS = ['ready', 'skip', 'nextset', 'more', 'resume', 'done', 'finish', 'again', 'undo', 'skiplift'];
 /** A lift and its weight, to know what has already been said. */
 const loadOf = (step) => `${step.ex} ${step.weight}`;
 /** A rest shorter than this has no room for a question. */
@@ -697,7 +697,7 @@ export class Buddy {
   /** Did its last line teach these very words, whole ("say ready", "say not sure")? */
   offered(word) {
     const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase().replace(/['’]/g, ''); // as normal() writes "that's all"
-    return Boolean(word) && new RegExp(`\\bsay “?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)|“${word}”`).test(line);
+    return Boolean(word) && new RegExp(`\\bsay “?${word}(”|[.,!?]|$| (to|again|for|when|if|or|first)\\b)|“${word}”`).test(line);
   }
 
   /**
@@ -738,7 +738,7 @@ export class Buddy {
     if (waits?.act) return this.room && waits.act !== 'not hurt' ? this.log.add('heard', { act: waits.act }) : keep(waits.act);
     if (waits) {
       keep(waits.risk);
-      return this.danger(waits.risk, mine);
+      return this.danger(waits.risk, waits.text ?? mine, { asked: true });
     }
     if (this.room) {
       const said = this.forCoach(mine, t);
@@ -774,7 +774,7 @@ export class Buddy {
     // telling us about the app, on their feet: "it's a pain" is a figure of speech there, feeling faint never is
     if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback' || torn(mine))) {
       keep(risk);
-      return this.danger(risk, mine);
+      return this.danger(risk, mine, { asked: Boolean(theirs) });
     }
     if (this.turn?.note) {
       this.last = { ...this.last, heard: mine, heardAt: t, saidIsNewer: false };
@@ -791,7 +791,7 @@ export class Buddy {
     }
     if (still && this.backAgain(mine, hint?.type)) return keep('resume');
     if (!still) this.session.alive(t);
-    const answer = this.limits.open && this.turn?.kind !== 'feedback' && (!this.room || !hint || ['yes', 'no', 'weight', 'number', 'unclear', 'heavier', 'lighter', 'log'].includes(hint.type)) ? limitAnswer(mine, this.limits.open) : null;
+    const answer = this.limits.open && this.turn?.kind !== 'feedback' && (!this.room || !hint || ['yes', 'no', 'weight', 'number', 'unclear', 'heavier', 'lighter', 'log', 'back', 'undo'].includes(hint.type)) ? limitAnswer(mine, this.limits.open) : null;
     if (answer) {
       this.wordsAt = -Infinity;
       if (over) this.voice.cut();
@@ -1323,7 +1323,7 @@ export class Buddy {
       return true;
     }
     const n = normal(text);
-    if (!/^(no|nope|nah|nothing|im good|im done|were done|all good|thats (it|all)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
+    if (!/^(no|nope|nah|nothing( else)?|im good|(im |all |were )?done|close|all good|thats (it|all|everything)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
     this.reply(this.bye ? this.goodbye() : 'Later.');
     this.leaving = true;
     this.wrapAt = -Infinity;

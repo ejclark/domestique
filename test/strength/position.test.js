@@ -52,7 +52,7 @@ test('Q: how do I go on with my hands on the floor? Say it. A television saying 
   for (const said of ['', 'the next train leaves at nine', "we'll be right back", 'next week', 'are you done with that', 'stop the car', 'I need to get ready for work', 'constructor']) assert.equal(asksFor(said), null, said);
 });
 test('words he can read from the floor: short, and no dash or exclamation mark', () => {
-  for (const r of ROUNDS) for (const s of LESSONS[ID].steps(r)) { assert.ok(s.say.split(' ').length <= 6, s.say); assert.ok(s.more.length <= 74, `two lines beside him on a laptop: ${s.more}`); assert.doesNotMatch(s.say + s.more, /[—–!]/); assert.ok(partsOf(ID).includes(s.part)); }
+  for (const r of ROUNDS) for (const s of LESSONS[ID].steps(r)) { assert.ok(s.say.split(' ').length <= 6, s.say); assert.ok([s.more, s.live].filter(Boolean).join(" ").length <= 74, `two lines beside him on a laptop: ${s.more}`); assert.doesNotMatch(s.say + s.more, /[—–!]/); assert.ok(partsOf(ID).includes(s.part)); }
 });
 
 test('each move begins where the one before ended, with and without the dumbbells, and holds there breathing, inside what joints can do', () => {

@@ -4,14 +4,14 @@
  */
 import { normal } from '../talk.js';
 import { parseHeard } from './heard.js';
-import { isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
+import { heldNow, isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
 import { torn } from './torn.js';
 import { putsDown } from './put-down.js';
 import * as W from './buddy-words.js';
 
 /** Methods of Buddy; `this` is the buddy. */
 export const hurt = {
-  danger(kind, text) {
+  danger(kind, text, { asked = false } = {}) { // asked: they were asked whether it was them, and it was
     const s = this.session;
     this.calm = true;
     if (this.turn?.kind === 'feedback') this.endTurn(); // what they had said so far is kept
@@ -29,7 +29,7 @@ export const hurt = {
       return this.startFeedback(text);
     }
     const lifting = s.phase === 'set';
-    const row0 = this.lastWork();
+    const row0 = !lifting && kind === 'stuck' && heldNow(text) ? null : this.lastWork(); // caught while racking it: the set before was finished, and stays as it is
     if (lifting) {
       this.play(s.done(this.now()));
       const row = s.log.at(-1);
@@ -61,15 +61,15 @@ export const hurt = {
       }
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
-      this.helped ||= /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine
-      this.urgent(`${lifting ? stuckLine(step.ex) : 'Okay, that one got you.'} ${lighter ?? ''} How many clean ones did you get?`.replace(/\s+/g, ' '));
+      this.helped ||= asked || /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine; "yeah, I failed the last one" is no such call
+      this.urgent(`${lifting ? stuckLine(step.ex) : row ? 'Okay, that one got you.' : 'Okay.'} ${lighter ?? ''} ${row ? 'How many clean ones did you get?' : 'Say I\u2019m fine when you are.'}`.replace(/\s+/g, ' '));
     }
     this.log.sets(s.log);
   },
 
   /** Paused, and they answered. @returns {boolean} false: it goes to Claude, who knows it is paused */
   pausedAnswer(text, said = null) {
-    const cmd = said ?? parseHeard(text)?.type;
+    const heard = said ?? parseHeard(text)?.type, cmd = heard === 'ready' && /\b(start|begin)\b/.test(normal(text)) ? 'begin' : heard; // hurt or unwell, "start" is no word that they are well
     const { why, ex } = this.paused;
     if (this.ending && ['yes', 'no'].includes(cmd)) return false; // "End the workout here?" was asked since
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
