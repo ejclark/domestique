@@ -1,0 +1,69 @@
+trace 0 ["ready","true","true","false","false","db-bench",[0,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"If anything hurts, say so and we stop. W"]
+trace 1 ["ready","true","true","false","false","db-bench",[0.9,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 2 ["ready","true","true","false","false","db-bench",[2,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 3 ["ready","true","true","false","false","db-bench",[3.1,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 4 ["ready","true","true","false","false","db-bench",[4.2,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+laptop first sits: {"screen":"ready","count":"","ex":"db-bench","on":2.510000000000001,"step":-1}
+trace 5 ["ready","true","true","false","false","db-bench",[5.5,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 6 ["ready","true","true","false","false","db-bench",[6.8,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 7 ["ready","true","true","false","false","db-bench",[7.9,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 8 ["ready","true","true","false","false","db-bench",[9,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+"ready" said 1 times
+trace 9 ["ready","true","true","false","false","db-bench",[10.2,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 10 ["ready","true","true","false","false","db-bench",[null,-1,["on",0]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+"ready" to the set, the first lift: 0 s
+trace 11 ["ready","true","true","false","false","db-bench",[null,0,[0,0]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 16 ["ready","true","true","false","false","db-bench",[null,1,[0,0]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 21 ["ready","true","true","false","false","db-bench",[null,-1,[0,2]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+laptop first thighs: {"screen":"ready","count":"","ex":"db-bench","on":4.049999999999993,"step":-1}
+trace 22 ["ready","true","true","false","false","db-bench",[null,2,[2,2]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+laptop ready ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+trace 26 ["ready","true","true","false","false","db-bench",[null,2,[2,2]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 27 ["ready","true","true","false","false","db-bench",[null,-1,[2,0]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 28 ["ready","true","true","false","false","db-bench",[null,0,[0,0]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 32 ["ready","true","true","false","false","db-bench",[null,1,[0,0]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 37 ["ready","true","true","false","false","db-bench",[null,-1,[0,2]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 39 ["ready","true","true","false","false","db-bench",[null,2,[2,2]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+laptop first kicks: {"screen":"ready","count":"","ex":"db-bench","on":6.16999999999997,"step":-1}
+trace 43 ["ready","true","true","false","false","db-bench",[null,-1,[2,"set"]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 44 ["ready","true","true","false","false","db-bench",[null,-1,["set","set"]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 45 ["ready","false","true","false","false","db-bench",[null,-1,["set","set"]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+laptop first lies: {"screen":"ready","count":"","ex":"db-bench","on":7.589999999999954,"step":-1}
+laptop first presses: {"screen":"ready","count":"","ex":"db-bench","on":10.849999999999923,"step":-1}
+laptop first first-step: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":0}
+laptop trace trace-end: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":-1}
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.000000000000002,"step":-1}
+"ready" to the set, in a rest, said twice as the coach asks before a new lift: 0.6 s after the second
+laptop second rest-ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+trace 0 ["ready","true","true","false","false","db-bench",[0,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"If anything hurts, say so and we stop. W"]
+trace 1 ["ready","true","true","false","false","db-bench",[0.9,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 2 ["ready","true","true","false","false","db-bench",[1.9,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 3 ["ready","true","true","false","false","db-bench",[3,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 4 ["ready","true","true","false","false","db-bench",[4,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 5 ["ready","true","true","false","false","db-bench",[5.1,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 6 ["ready","true","true","false","false","db-bench",[6.1,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 7 ["ready","true","true","false","false","db-bench",[7.1,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 8 ["ready","true","true","false","false","db-bench",[8.2,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 9 ["ready","true","true","false","false","db-bench",[9.2,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 10 ["ready","true","true","false","false","db-bench",[10.3,-1,["on","on"]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 11 ["ready","true","true","false","false","db-bench",[null,-1,["on",0]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 13 ["ready","true","true","false","false","db-bench",[null,0,[0,0]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 17 ["ready","true","true","false","false","db-bench",[null,1,[0,0]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 23 ["ready","true","true","false","false","db-bench",[null,-1,[0,2]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 24 ["ready","true","true","false","false","db-bench",[null,2,[2,2]],"Shoulders back and downElbows halfway ou",2,"Bench press starts at 10 pounds each han"]
+trace 28 ["ready","true","true","false","false","db-bench",[null,2,[2,2]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 29 ["ready","true","true","false","false","db-bench",[null,-1,[2,0]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 31 ["ready","true","true","false","false","db-bench",[null,0,[0,0]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 35 ["ready","true","true","false","false","db-bench",[null,1,[0,0]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 40 ["ready","true","true","false","false","db-bench",[null,-1,[0,2]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 42 ["ready","true","true","false","false","db-bench",[null,2,[2,2]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 47 ["ready","true","true","false","false","db-bench",[null,-1,[2,"set"]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+trace 48 ["ready","false","true","false","false","db-bench",[null,-1,["set","set"]],"Shoulders back and downElbows halfway ou",2,"No Claude key, so I run the sets and wri"]
+tv first sits: {"screen":"ready","count":"","ex":"db-bench","on":2.4500000000000006,"step":-1}
+tv trace trace-end: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":-1}
+tv first thighs: {"screen":"ready","count":"","ex":"db-bench","on":4.349999999999996,"step":-1}
+tv first kicks: {"screen":"ready","count":"","ex":"db-bench","on":5.849999999999995,"step":-1}
+tv first lies: {"screen":"ready","count":"","ex":"db-bench","on":7.309999999999995,"step":-1}
+tv first presses: {"screen":"ready","count":"","ex":"db-bench","on":10.789999999999981,"step":-1}
+tv first first-step: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":0}
+all as it should be

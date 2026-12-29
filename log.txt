@@ -1,0 +1,25 @@
+laptop first sits: {"screen":"ready","count":"","ex":"db-bench","on":2.510000000000001,"step":-1}
+laptop first thighs: {"screen":"ready","count":"","ex":"db-bench","on":4.049999999999993,"step":-1}
+laptop ready ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+laptop first kicks: {"screen":"ready","count":"","ex":"db-bench","on":6.16999999999997,"step":-1}
+laptop first lies: {"screen":"ready","count":"","ex":"db-bench","on":7.589999999999954,"step":-1}
+laptop first presses: {"screen":"ready","count":"","ex":"db-bench","on":10.849999999999923,"step":-1}
+laptop first first-step: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":0}
+laptop trace trace-end: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":-1}
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.000000000000002,"step":-1}
+laptop second rest-ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+tv first sits: {"screen":"ready","count":"","ex":"db-bench","on":2.4500000000000006,"step":-1}
+tv trace trace-end: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":-1}
+tv first thighs: {"screen":"ready","count":"","ex":"db-bench","on":4.349999999999996,"step":-1}
+tv first kicks: {"screen":"ready","count":"","ex":"db-bench","on":5.849999999999995,"step":-1}
+tv first lies: {"screen":"ready","count":"","ex":"db-bench","on":7.309999999999995,"step":-1}
+tv first presses: {"screen":"ready","count":"","ex":"db-bench","on":10.789999999999981,"step":-1}
+tv first first-step: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":0}
+(node:2641) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
