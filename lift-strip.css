@@ -1,6 +1,6 @@
 /* A set and a rest on a phone held upright, with the gym buddy on: the buttons stand beside the microphone, in the strip that is there anyway. They come and go with
    it (hands-free.js), and nothing above them makes room: the lifter, the numbers and the line of words keep their places and their sizes whatever the microphone says.
-   Eric, Dec 26, on his phone: "Content shift happens when toggling the mic". Measured by tools/e2e/lift-mic.mjs. */
+   Turning the microphone on or off once moved half the screen. Measured by tools/e2e/lift-mic.mjs. */
 @media (orientation: portrait) and (max-width: 599px) {
   .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]):not([hidden]) { position: relative; overflow: visible; }
   .st-lift main:has(> .st-buddy:not([hidden]) ~ #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) { overflow: clip; }
