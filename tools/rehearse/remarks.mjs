@@ -1,5 +1,5 @@
 /**
- * A remark said in a workout, followed from the last word to the feedback list (ADR 0116). Made-up lifter, made-up remarks, the real
+ * A remark said in a workout, followed from the last word to the lifter's private account (ADR 0116). Made-up lifter, made-up remarks, the real
  * coach, the real way out and the real server's code over a made-up GitHub. Nothing leaves this computer. The clock is wound by hand, so
  * "s" is how long he would wait, not how long this takes.
  *
@@ -12,54 +12,53 @@ import { home, madeUpGitHub } from '../home/stand-in.mjs';
 const HERE = resolve(import.meta.dirname, '../..');
 const HOME = 'http://home.test';
 
-/** What is said, when, what goes wrong, and how many issues there should be in the end. `kept`: is it still whole on the device? */
+/** What is said, when, what goes wrong, and how many of it the account holds in the end. `onDevice`: is it still whole on the device? */
 export const CASES = [
-  { id: 'note in a rest', say: ['note', 'the clock is hard to read from the bench', 'done'], at: 'rest', issues: 1 },
-  { id: 'feedback in a rest', say: ['feedback the rest is too long'], at: 'rest', issues: 1 },
-  { id: 'feedback in a set', say: ['feedback the picture is upside down'], at: 'set', issues: 1 },
-  { id: 'the page loads again as he says it', say: ['feedback the picture is upside down'], at: 'rest', trouble: 'reload', issues: 1 },
-  { id: 'the page loads again before "done"', say: ['note', 'the clock is hard to read from the bench'], at: 'rest', trouble: 'reload', issues: 1 },
-  { id: 'no signal for ten minutes', say: ['feedback the rest is too long'], at: 'rest', trouble: 'no signal', issues: 1 },
-  { id: 'filed, but the answer is lost', say: ['feedback the rest is too long'], at: 'rest', trouble: 'answer lost', issues: 1 },
-  { id: 'five reloads later', say: ['feedback the rest is too long'], at: 'rest', trouble: 'five reloads', issues: 1 },
-  { id: 'signed out', say: ['feedback the rest is too long'], at: 'rest', trouble: 'signed out', issues: 0 },
-  { id: 'switched off', say: ['feedback the rest is too long'], at: 'rest', trouble: 'off', issues: 0 },
-  { id: 'a body in it', say: ['feedback the rest is too long and my back is sore'], at: 'rest', issues: 0 },
-  { id: 'a name in it', say: ['feedback the button is broken and sarah saw it in denver'], at: 'rest', issues: 1 },
-  { id: 'the word in somebody else\'s talk', say: ['did you see the feedback on the merger from the board'], at: 'rest', issues: 0 },
-  { id: 'no "note" or "feedback" first', say: ['the picture is upside down'], at: 'set', issues: 0 },
+  { id: 'note in a rest', say: ['note', 'the clock is hard to read from the bench', 'done'], at: 'rest', kept: 1 },
+  { id: 'feedback in a rest', say: ['feedback the rest is too long'], at: 'rest', kept: 1 },
+  { id: 'feedback in a set', say: ['feedback the picture is upside down'], at: 'set', kept: 1 },
+  { id: 'the page loads again as he says it', say: ['feedback the picture is upside down'], at: 'rest', trouble: 'reload', kept: 1 },
+  { id: 'the page loads again before "done"', say: ['note', 'the clock is hard to read from the bench'], at: 'rest', trouble: 'reload', kept: 1 },
+  { id: 'no signal for ten minutes', say: ['feedback the rest is too long'], at: 'rest', trouble: 'no signal', kept: 1 },
+  { id: 'kept, but the answer is lost', say: ['feedback the rest is too long'], at: 'rest', trouble: 'answer lost', kept: 1 },
+  { id: 'five reloads later', say: ['feedback the rest is too long'], at: 'rest', trouble: 'five reloads', kept: 1 },
+  { id: 'signed out', say: ['feedback the rest is too long'], at: 'rest', trouble: 'signed out', kept: 0 },
+  { id: 'switched off', say: ['feedback the rest is too long'], at: 'rest', trouble: 'off', kept: 0 },
+  { id: 'a body in it', say: ['feedback the rest is too long and my back is sore'], at: 'rest', kept: 0 },
+  { id: 'the word in somebody else\'s talk', say: ['did you see the feedback on the merger from the board'], at: 'rest', kept: 0 },
+  { id: 'no "note" or "feedback" first', say: ['the picture is upside down'], at: 'set', kept: 1 },
+  { id: 'six in one workout', say: ['feedback the rest is too long'], at: 'rest', then: ['feedback the clock is too small', 'feedback the voice is too quiet', 'feedback the colors are hard to tell apart', 'feedback the text runs off the screen', 'feedback the button is too small'], kept: 6 },
 ];
 
 /** @param {typeof CASES[number]} c @param {string} [src] the checkout to walk */
 export async function walk(c, src = HERE) {
   const from = (p) => import(pathToFileURL(join(src, p)).href);
-  const [{ gym }, { BuddyLog }, { Outbox }, { K }, sender] = await Promise.all([from('test/strength/buddy-gym.js'), from('src/strength/buddy-log.js'), from('src/send-note.js'), from('src/saved.js'), from('src/strength/send-remarks.js').catch(() => null)]);
+  const [{ gym }, { BuddyLog }, { K }, sender] = await Promise.all([from('test/strength/buddy-gym.js'), from('src/strength/buddy-log.js'), from('src/saved.js'), from('src/strength/send-remarks.js').catch(() => null)]);
   const github = madeUpGitHub();
   const server = home({ github, invited: 'lifter@example.com' });
   const g = gym({ key: '' });
   const { storage } = g;
   const card = await (await server.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: server.card('lifter@example.com') }) })).json();
   if (c.trouble !== 'signed out') storage.setItem(K.homeSignIn, JSON.stringify(card));
-  if (sender && c.trouble !== 'off') storage.setItem(K.liftSend, '1');
+  if (c.trouble === 'off') storage.setItem(K.liftSend ?? 'off', 'off');
   const net = { up: c.trouble !== 'no signal', lose: c.trouble === 'answer lost' ? 1 : 0 };
   const timers = [];
   let arrived = null;
   const fetchImpl = async (url, o) => {
     if (!net.up) throw new TypeError('Failed to fetch');
     const res = await server.fetch(url, o);
-    if (github.calls.length) arrived ??= g.now();
+    if (url.endsWith('/note') && res.ok) arrived ??= g.now();
     if (net.lose-- > 0) throw new TypeError('Failed to fetch');
     return res;
   };
-  const page = (log) => sender && new sender.Remarks({ log, storage, now: g.now, outbox: new Outbox({ storage, now: g.now, build: () => 'made-up', at: { home: HOME, notes: true }, fetchImpl, setTimer: (f, ms) => timers.push({ at: g.now() + ms, f }) }) });
+  const page = (log) => sender && new sender.Remarks({ log, storage, now: g.now, build: () => 'made-up', at: { home: HOME }, fetchImpl, setTimer: (f, ms) => timers.push({ at: g.now() + ms, f }) });
   let log = g.log;
   let out = page(log);
-  const settled = async () => { for (let i = 0; i < 3; i += 1) { await new Promise((ok) => setTimeout(ok, 1)); while (out?.outbox.busy) await new Promise((ok) => setTimeout(ok, 1)); } };
   const run = async (sec) => {
     for (let i = 0; i < sec; i += 1) {
       await g.wait(1);
-      if (out?.tick()) await settled();
-      for (const x of timers.splice(0)) if (x.at <= g.now()) { x.f(); await settled(); } else timers.push(x);
+      await out?.tick();
+      for (const x of timers.splice(0)) if (x.at <= g.now()) await x.f(); else timers.push(x);
     }
   };
   const again = async () => {
@@ -67,8 +66,7 @@ export async function walk(c, src = HERE) {
     log = new BuddyLog({ storage, now: g.now });
     log.begin({ name: g.buddy.name, build: 'made-up' });
     out = page(log);
-    out?.resume(true);
-    await settled();
+    await out?.tick({ all: true });
     log.add('mic', { state: 'listening' });
   };
 
@@ -86,10 +84,10 @@ export async function walk(c, src = HERE) {
   if (c.trouble === 'five reloads') for (let i = 0; i < 5; i += 1) { await again(); await run(5); }
   await run(c.then ? 330 : 120);
   const words = c.say.find((s) => s.split(' ').length > 2).replace(/^feedback /, '');
-  const kept = [log, new BuddyLog({ storage, now: g.now })].every((l) => l.workouts.some((w) => w.feedback.some((f) => f.text.includes(words))));
+  const onDevice = [log, new BuddyLog({ storage, now: g.now })].every((l) => l.workouts.some((w) => w.feedback.some((f) => f.text.includes(words))));
   return {
-    id: c.id, want: c.issues, issues: github.calls.length, seconds: arrived === null ? null : Math.round((arrived - spoken) / 1000), kept,
-    said: g.spoken.slice(heardAt - 1).map((s) => s.text).filter((t) => /^(Got it|Noted|Go ahead|Added)/.test(t)), body: github.calls[0]?.body ?? null, bodies: github.calls.map((x) => x.body),
+    id: c.id, want: c.kept, notes: server.db.prepare("SELECT * FROM notes WHERE issue IS NULL").all().map((r) => JSON.parse(r.body)), public: github.calls.length, seconds: arrived === null ? null : Math.round((arrived - spoken) / 1000), onDevice,
+    said: g.spoken.slice(heardAt - 1).map((s) => s.text).filter((t) => /^(Got it|Noted|Go ahead|Added)/.test(t)),
   };
 }
 
@@ -98,5 +96,5 @@ if (process.argv[1] === import.meta.filename) {
   const all = [];
   for (const c of CASES) all.push(await walk(c, i > 0 ? resolve(process.argv[i + 1]) : HERE));
   if (process.argv.includes('--json')) console.log(JSON.stringify(all));
-  else for (const r of all) console.log(`${r.issues === r.want ? 'ok ' : 'NO '} ${r.id.padEnd(38)} filed ${r.issues} of ${r.want}${r.seconds === null ? '' : `, after ${r.seconds} s`}; ${r.kept ? 'kept' : 'LOST'} on the device`);
+  else for (const r of all) console.log(`${r.notes.length === r.want ? 'ok ' : 'NO '} ${r.id.padEnd(38)} in the account ${r.notes.length} of ${r.want}${r.seconds === null ? '' : `, after ${r.seconds} s`}; ${r.onDevice ? 'kept' : 'LOST'} on the device`);
 }

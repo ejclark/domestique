@@ -856,7 +856,7 @@ export class Buddy {
     }
     if (this.session.phase === 'set' && !this.turn && wordsIn(mine) < TALK_WORDS && !DIRECT.test(normal(mine))) {
       this.aside = [...this.aside, mine].slice(-6);
-      if (aboutApp(mine) || aboutScreen(mine)) this.log.feedback(mine, { where: this.where() }); // said to it without "note" or "feedback": kept as one, and never sent unseen
+      if (aboutApp(mine) || aboutScreen(mine)) this.log.feedback(mine, { where: this.where() }); // said to it without "note" or "feedback": kept as one
       return keep('aside');
     }
     keep('talk');
@@ -954,7 +954,7 @@ export class Buddy {
   /** What they have said of it so far, written down: a page that loads again before "Got it" loses none of it. */
   keepSaid() {
     const { turn } = this;
-    turn.id = this.log.feedback([turn.before, ...turn.texts].filter(Boolean).join(' '), { where: turn.where, id: turn.id ?? null, by: turn.by, open: true });
+    turn.id = this.log.feedback([turn.before, ...turn.texts].filter(Boolean).join(' '), { where: turn.where, id: turn.id ?? null, by: turn.by });
   }
 
   /** The moment, in words, for a piece of feedback. */

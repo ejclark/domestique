@@ -7,7 +7,7 @@
  *   DELETE /signin            this device signs out
  *   GET    /since/41          what changed after number 41: [{kind, id, changed, seq, gone}]
  *   GET    /row/ride/<id>     one row; PUT keeps it (x-changed, x-gone: when)
- *   POST   /note              ride feedback, filed as a public issue (notes.js)
+ *   POST   /note              ride feedback, filed as a public issue; what is said about the app while lifting, kept here (notes.js)
  *   DELETE /me                everything of this person's, now
  */
 import { takeNote } from './notes.js';

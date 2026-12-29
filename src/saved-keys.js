@@ -69,7 +69,7 @@ const LIST = {
   liftHere: ['domestique:strength:here', 'scratch', 'the lift under way is on in this tab (this tab)'],
   liftDone: ['domestique:strength:done', 'scratch', 'the workout just finished, for its summary after a refresh (this tab)'],
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
-  liftSend: ['domestique:strength:send-notes', 'device', 'notes said while lifting go out by themselves, and since when'],
+  liftSend: ['domestique:strength:send-notes', 'device', '"off" when notes about the app, said while lifting, are not to go to the account'],
   liftBody: ['domestique:strength:body', 'device', 'energy after each workout, tape readings and what hurt before one, on this phone only'],
   dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],
   dinnerTest: ['domestique:dinner-test', 'scratch', 'a practice round of the dinner game'],

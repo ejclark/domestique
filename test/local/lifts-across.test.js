@@ -537,15 +537,16 @@ test('One I did since and never copied, and one I threw away here: the first goe
   assert.deepEqual(theirs.listed(), [T - 5 * DAY]);
 });
 
-test('a note for the feedback list goes through as it was said, and a ride or a new sign-in still does not (ADR 0116)', async () => {
+test('a note about the app goes through as it was said, and a ride or a new sign-in still does not (ADR 0116)', async () => {
   const h = home({ invited: 'lifter@example.com' });
   const l = await laptop(h);
   const { token } = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card('lifter@example.com') }) })).json();
   const headers = { authorization: `Bearer ${token}` };
-  const note = { op: 'add', id: 'lift-1000-1-0', line: 'Lifting, after Row: the rest is too long', build: 'made-up' };
+  const note = { op: 'keep', id: 'lift-1000-1', text: 'the rest is too long', last: 1000 };
   const post = (path, more = {}) => l.get(`${l.at}${path}`, { method: 'POST', headers, body: JSON.stringify(note), ...more });
-  assert.deepEqual(await (await post('/note')).json(), { ok: true, n: 41 });
-  assert.deepEqual(await (await post('/note')).json(), { ok: true, n: 41 }); // asked again: the same one
+  assert.deepEqual(await (await post('/note')).json(), { ok: true });
+  assert.deepEqual(await (await post('/note')).json(), { ok: true }); // asked again: the same one
+  assert.deepEqual(h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body).text), ['the rest is too long']);
   assert.equal((await post('/signin')).status, 404);
   assert.equal((await post('/note', { headers: {} })).status, 403);
   assert.equal((await post('/note', { headers: { ...headers, 'sec-fetch-site': 'cross-site' } })).status, 403);

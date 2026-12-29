@@ -1,139 +1,107 @@
 /**
- * What a lifter says about the app, on its way to whoever fixes it, while they go on lifting (ADR 0116). They say "note" or "feedback",
- * hear "Got it", and that is all: nothing to tap, nothing more said. The log (buddy-log.js) has every word first, on the device. This only
- * hands on the words about the app (stays.js), by the way ride feedback already goes (send-note.js): it waits for signal, and arrives once.
+ * What a lifter says about the app, on its way to whoever fixes it, while they go on lifting (ADR 0116). They hear "Got it", and that is all: nothing to tap,
+ * nothing more said. It goes to their private account online and on no list. The log (buddy-log.js) has every word first, on the device, and is what waits: a remark is
+ * marked gone only once the home says it has it. So no signal, a page that closes or an answer that gets lost costs a second try, and the home keeps one of each.
  *
- * Off until they switch it on, because the list is public. Only a device signed in to the home online sends by itself.
- *
- * One issue holds what was said within a few minutes. Each wakes the chat, and twenty wakes in a workout would cost more than the
- * fixes; the first goes at once, so work can start in the first rest.
+ * On wherever they are signed in, until they switch it off. What stays here: stays.js.
  */
-import { doorOf, linesOf } from '../send-note.js';
+import { redact } from '../shape.js';
 import { K } from '../saved.js';
-import { afterWord, mayRead, runsOn } from './stays.js';
+import { signedIn } from '../home/sync.js';
+import { WHERE } from '../home/where.js';
+import { aboutThem, afterWord, forTheApp } from './stays.js';
 
 /** Going on within this long after "Got it" adds to the same piece (buddy.js FEEDBACK_MORE_MS), so it is left alone until then. */
 export const SETTLES_MS = 13_000;
-/** Only the word itself so far: the coach has said "Go ahead". */
-const empty = (f) => !afterWord(f.text);
-/** Still being said when the page went: this long and nobody is saying it any more, here or in another tab. */
-export const OPEN_MS = 60_000;
-/** Between one issue and the next, while the workout is on. ms, our own number: a rest or two. */
-export const GAP_MS = 5 * 60_000;
-/** The most lines in one issue (home/notes.js). */
-const LINES = 40;
-/** They began with the word, or answered the coach's "What went wrong?". Anything else in a room isn't sent. */
-const PLAIN = new Set(['note', 'feedback', 'why']);
+/** After a try that failed, how long until the next. */
+export const RETRY_MS = 60_000;
 
-/** Unsure, not yet answered, and something in it that would go. */
-const asks = (f) => (Boolean(f.unsure) || runsOn(f.text)) && !f.yes && PLAIN.has(f.by) && mayRead(f.text) !== null;
-
-export const NO_DOOR = 'Sign in on the front page first. Until then notes stay on this device.';
-
-/** The time it was switched on, or 0. What was said before that was never meant to go. @param {Storage} storage */
-export const sendsSince = (storage) => Number(storage.getItem(K.liftSend)) || 0;
-
-/** "during Goblet squat, set 2 of 3" without the set: which lift is what a fix needs. */
-const moment = (where) => String(where ?? '').replace(/, (warm-up|set) \d+ of \d+$/, '');
-const ours = (n) => String(n.id).startsWith('lift-');
+export const NO_DOOR = 'You’re not signed in here. Notes you say stay on this device until you are.';
 
 export class Remarks {
-  /** @param {{log: import('./buddy-log.js').BuddyLog, outbox: import('../send-note.js').Outbox, storage: Storage, now?: () => number}} o */
-  constructor({ log, outbox, storage, now = () => Date.now() }) {
-    Object.assign(this, { log, outbox, storage, now, lastAt: -Infinity });
+  /** @param {{log: import('./buddy-log.js').BuddyLog, storage: Storage, at?: {home: string|null}, build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function}} o */
+  constructor({ log, storage, at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
+    Object.assign(this, { log, storage, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
+    this.going = new Set();
     log.holds = (w) => this.on() && this.undecided(w).length > 0; // signed out for a week: none of it is pushed out
   }
 
-  on() { return sendsSince(this.storage) > 0; }
+  /** With all copying off (devices.html) nothing goes, whatever this switch says. */
+  stopped() { return Boolean(this.storage.getItem(K.homeOff)); }
 
-  /** Can this device send by itself? */
-  door() { return Boolean(doorOf(this.storage, this.outbox.at)?.home); }
+  on() { return this.storage.getItem(K.liftSend) !== 'off' && !this.stopped(); }
 
-  /** Off: also what still waits for signal stays here. @param {boolean} on */
+  /** @param {boolean} on */
   set(on) {
-    if (on) return this.storage.setItem(K.liftSend, String(this.now()));
-    this.storage.removeItem(K.liftSend);
-    this.outbox.sync();
-    this.outbox.notes.filter((n) => ours(n) && n.state !== 'sent').forEach((n) => this.outbox.drop(n.id));
+    if (on) this.storage.removeItem(K.liftSend);
+    else this.storage.setItem(K.liftSend, 'off');
   }
 
-  /** @param {object} w a workout of the log */
-  undecided(w) {
-    const since = sendsSince(this.storage);
-    return w.feedback.filter((f) => f.by && !f.went && w.at + f.ms >= since && !empty(f));
+  /** Is there somewhere for them to go from here: a sign-in that the home still takes? @returns {object|null} */
+  door() {
+    const me = this.at.home ? signedIn(this.storage) : null;
+    return me && me.token !== this.turnedAway ? me : null;
   }
 
-  /**
-   * It may be out of a song: the log says `unsure` when music was on, or it opened in words a song can have (songs.js). It goes nowhere by itself.
-   * They see what anyone would read, and say yes or no. One with nothing to read in it is never asked about.
-   * @returns {{words: string, send: () => void, keep: () => void}[]}
-   */
-  held() {
-    if (!this.on() || !this.door()) return [];
-    return this.log.workouts.flatMap((w) => this.undecided(w).filter((f) => asks(f) && !f.open).map((f) => ({
-      words: mayRead(f.text),
-      send: () => { f.yes = true; this.tick({ all: true }); },
-      keep: () => { f.went = 'stays'; this.log.save(); },
-    })));
-  }
+  /** Worth saying before a workout: they were signed in here before, or it is the laptop, where the sign-in is a step of its own. A stranger isn't told. */
+  shut() { return Boolean(this.at.home) && this.on() && !this.door() && Boolean(this.at.door || this.storage.getItem(K.homeWas)); }
 
-  /** Said, finished and not yet decided on. @param {boolean} all the page is new or the workout is over: no more waiting */
+  /** Only the word itself so far is nothing yet; one from before the log said how it came to be was said when all of it stayed here. @param {object} w a workout of the log */
+  undecided(w) { return w.feedback.filter((f) => f.by && !f.went && afterWord(f.text)); }
+
+  /** @param {boolean} all the page is going or new, or the workout is over: no more waiting for the rest of a thought. One that goes on is sent again, whole */
   waiting(all) {
-    const t = this.now();
-    return this.log.workouts.flatMap((w) => this.undecided(w).filter((f) => {
-      if (asks(f)) return false;
-      const quiet = t - (w.at + (f.last ?? f.ms));
-      return f.open ? quiet >= OPEN_MS : all || w !== this.log.open || quiet >= SETTLES_MS;
-    }).map((f) => ({ w, f })));
+    return this.log.workouts.flatMap((w) => this.undecided(w)
+      .filter((f) => !this.going.has(f) && (all || w !== this.log.open || this.now() - (w.at + (f.last ?? f.ms)) >= SETTLES_MS)).map((f) => ({ w, f })));
   }
 
   /**
-   * Hand on what can go. Called every little while, so it does nothing in most calls.
-   * @param {{all?: boolean}} [o] @returns {number} how many remarks were decided on
+   * Hand on what can go. Called every little while, so it does nothing in most calls. All at once and not one by one: a page that is closing has no time for the second.
+   * @param {{all?: boolean}} [o] all: don't wait, also not after a failed try @returns {Promise<number>} how many the home has now
    */
-  tick({ all = false } = {}) {
-    if (!this.on() || !this.door()) return 0;
-    const over = all || !this.log.open;
-    if (!over && this.now() - this.lastAt < GAP_MS) return 0;
-    const due = this.waiting(over);
-    let n = 0, ride = null;
-    for (const { w, f } of due) {
-      const may = PLAIN.has(f.by) ? mayRead(f.text) : null;
-      const at = moment(f.where);
-      const id = `lift-${w.at}-${f.id}`; // made from the remark itself: handed on twice, it is still one
-      if (may) linesOf(`Lifting, ${at ? `${at}: ` : ''}${may}`).forEach((line, i) => {
-        if (n % LINES === 0) ride = `${id}-${i}`;
-        n += 1;
-        if (!this.outbox.find(`${id}-${i}`)) this.outbox.add(line, { id: `${id}-${i}`, state: 'ready', ride });
-      });
-      if (!this.outbox.unsaved) f.went = may ? 'sent' : 'stays'; // no room for it out there: it is still only here
+  async tick({ all = false } = {}) {
+    if (!this.on() || !this.door() || (!all && this.now() < this.after)) return 0;
+    const due = this.waiting(all || !this.log.open);
+    if (!due.length) return 0;
+    const stays = due.filter(({ f }) => !forTheApp(f) || aboutThem(f.text));
+    for (const { f } of stays) f.went = 'stays';
+    if (stays.length) this.log.save();
+    const did = await Promise.all(due.filter((d) => !stays.includes(d)).map((d) => this.send(d)));
+    if (did.includes(false)) {
+      this.after = this.now() + RETRY_MS;
+      this.setTimer(() => this.tick(), RETRY_MS);
     }
-    if (due.length) this.log.save();
-    if (n) {
-      this.lastAt = this.now();
-      this.outbox.flush();
-    }
-    return due.length;
+    return did.filter(Boolean).length;
   }
 
-  /** The page is new, or there is signal again: what waited goes, also what was turned away when this device was signed out. */
-  resume(all = false) {
-    if (!this.on() || !this.door()) return;
-    this.tick({ all });
-    this.outbox.notes.filter((n) => ours(n) && n.state === 'refused' && n.why === 'out').forEach((n) => this.outbox.set(n.id, { state: 'ready', why: undefined }));
-    this.outbox.flush();
+  /** @returns {Promise<boolean>} does the home have it? */
+  async send({ w, f }) {
+    const { text } = f, { token } = this.door();
+    const note = { op: 'keep', id: `lift-${w.at}-${f.id}`, text: redact(text), where: f.where, by: f.by, unsure: f.unsure || undefined, said: w.at + f.ms, last: w.at + (f.last ?? f.ms), workout: w.at, build: String(this.build()) };
+    this.going.add(f);
+    try {
+      const res = await this.fetchImpl(`${this.at.home}/note`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(note), keepalive: true, credentials: 'omit' }); // keepalive: it goes on when the page closes
+      if (res.status === 401) this.turnedAway = token;
+      const has = res.ok && (await res.json()).ok === true;
+      if (has && f.text === text) { // else they went on meanwhile, and the whole of it goes next
+        f.went = 'kept';
+        this.log.save();
+      }
+      return has;
+    } catch {
+      return false;
+    } finally {
+      this.going.delete(f);
+    }
   }
 
   /** What became of the last workout's, in words, for the screen after it. '' when it is off or nothing was said. */
   line() {
-    const w = this.log.workouts.at(-1);
-    const all = w?.feedback.filter((f) => f.by && w.at + f.ms >= sendsSince(this.storage) && !empty(f)) ?? [];
-    if (!this.on() || !all.length) return '';
-    if (!this.door()) return NO_DOOR;
-    this.outbox.sync();
-    const there = (f) => this.outbox.notes.filter((n) => n.id.startsWith(`lift-${w.at}-${f.id}-`)).every((n) => n.state === 'sent');
-    const out = all.filter((f) => f.went === 'sent'), filed = out.filter(there).length, ask = all.filter((f) => !f.went && asks(f)).length, waits = all.filter((f) => !f.went).length - ask + out.length - filed, stays = all.length - filed - waits - ask;
+    const all = this.log.workouts.at(-1)?.feedback.filter((f) => f.by && afterWord(f.text)) ?? [];
+    if (!this.on() || !this.at.home || !all.length) return '';
+    if (!this.door()) return this.shut() ? NO_DOOR : '';
+    const count = (went) => all.filter((f) => f.went === went).length;
     const are = (n, one, many) => n && `${n} ${n === 1 ? one : many}`;
-    return [are(filed, 'note is on the list.', 'notes are on the list.'), are(waits, 'waits to go. It goes by itself.', 'wait to go. They go by themselves.'), are(ask, 'waits for your yes.', 'wait for your yes.'), are(stays, 'stays on this device only.', 'stay on this device only.')].filter(Boolean).join(' ');
+    return [are(count('kept'), 'note is saved in your account.', 'notes are saved in your account.'), are(count(undefined), 'waits to go. It goes by itself.', 'wait to go. They go by themselves.'), are(count('stays'), 'stays on this device only.', 'stay on this device only.')].filter(Boolean).join(' ');
   }
 }

@@ -3,7 +3,7 @@
  * (Dec 21) the feedback was the point and most of it was lost, so here every line heard is kept with what was done
  * about it, and feedback is kept a second time by itself, joined up, with the moment it was about.
  *
- * It lives only in this phone's storage; nothing here sends it. It leaves by the lifter's own tap (buddy-report.js).
+ * It lives only in this phone's storage; nothing here sends it. It leaves by the lifter's own tap (buddy-report.js), but for remarks about the app (send-remarks.js).
  * The Claude key never goes in, and redact() goes over every string on the way out as a last guard.
  */
 import { redact } from '../shape.js';
@@ -74,16 +74,17 @@ export class BuddyLog {
 
   /**
    * One piece of feedback, whole. The same id again replaces it, for a thought that went on after "Got it".
-   * @param {string} text @param {{where: string, id?: number, by?: string, open?: boolean}} o where: the moment it was about; by: how it came to be
-   *   feedback ('note', 'feedback', 'why': an answer to "What went wrong?", 'coach': Claude took it for that, else nobody can say); open: they are still talking @returns {number} its id
+   * @param {string} text @param {{where: string, id?: number, by?: string}} o where: the moment it was about; by: how it came to be
+   *   feedback ('note', 'feedback', 'why': an answer to "What went wrong?", 'coach': Claude took it for that, else nobody can say) @returns {number} its id
    */
-  feedback(text, { where, id = null, by, open = false }) {
+  feedback(text, { where, id = null, by }) {
     const w = this.ensure();
     if (!w) return 0;
     const old = w.feedback.find((f) => f.id === id);
     const last = this.now() - w.at;
     const it = old ?? { id: w.feedback.length + 1, ms: last, where, by: by ?? 'unsure' };
-    Object.assign(it, { text, last, open: open || undefined, ...(this.unsure?.() && { unsure: true }) }); // unsure: it may be out of a song, and goes nowhere before they have seen it (send-remarks.js); once so, always so
+    if (it.text !== text) delete it.went; // more of it than has gone: it goes again, whole (send-remarks.js)
+    Object.assign(it, { text, last, ...(this.unsure?.() && { unsure: true }) }); // unsure: it may be out of a song; once so, always so
     if (!old) w.feedback.push(it);
     this.save();
     return old?.id ?? w.feedback.length;
