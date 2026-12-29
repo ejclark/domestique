@@ -20,6 +20,7 @@ import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange, turned, LOCK_LINE } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
+import { safeLines } from './safe-lines.js';
 import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.js';
 import { HURT_TELL } from './buddy-safety.js';
 import { Pace, ownPace, planSec } from './pace.js';
@@ -93,7 +94,7 @@ import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } fro
 import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay } from './visits-ui.js';
 import { readBody, shutRest } from './body-log.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
-import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
+import { restFoot, drawFoot, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawSafe, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
 import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
@@ -1291,6 +1292,8 @@ function draw() {
     if (lit >= 0) run.lit.k = lit; else lit = lesson ? run.lit.k : farStep(lift.ex, steps);
   }
   $('live').dataset.beside = String(beside);
+  const safe = !run.demo && (v.phase === 'rest' || setUp) ? safeLines(lift, store.kit) : []; // by the set that comes, from the first second of its rest
+  drawSafe($('safe'), safe);
   const slow = film?.rounds && !run.look ? film.moment(run.film.t) : null;
   $('live').dataset.idle = String(Boolean(slow && v.phase === 'rest' && run.film.t < 0 && !film.own));
   const up = film?.parts && !run.look ? (slow ? slow.to ?? slow.step : film.part(run.film.t)) : list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit; // which line of the list
@@ -1414,7 +1417,7 @@ function draw() {
     drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
     $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));
     $('why-rest').textContent = ask ? '' : vm.why;
-    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
+    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, !safe.length && Boolean(turned(run.session.log, v.next, store.kit))) : [] });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     const said = asker.short(b?.answer ?? '');
