@@ -1,0 +1,9 @@
+laptop ready stuck: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":-1}
+"ready" to the set, the first lift: null s
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.040000000000001,"step":-1}
+"ready" to the set, in a rest, said twice as the coach asks before a new lift: 0.6 s after the second
+laptop second rest-ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+WRONG laptop ready: never on his way
+WRONG laptop first: never sits
+WRONG tv first: never sits
+WRONG laptop ready: "ready" did not begin the set
