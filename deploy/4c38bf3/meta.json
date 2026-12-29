@@ -1,32 +1,28 @@
 {
-  "before": "4424431a9a76af9ed366335d23eb261c37489f3d",
-  "after": "a8bd928e1e07c1b0bff4bc9ac1e92ff9cd837bb2",
-  "paths": 14,
+  "before": "5dc98c43f4875b8bfa7214a3d93809fdf4138b36",
+  "after": "4c38bf3d13195657bbec46b2d6ee5f217d044ac4",
+  "paths": 15,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/adr/0067-a-home-online.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-65.json",
-      "metrics/critic/K-65.txt",
-      "metrics/critic/K-67.json",
-      "metrics/critic/K-67.txt",
-      "test/ship/e2e.test.js",
-      "test/strength/hurt-private.test.js",
-      "tools/e2e/lifter-phone.mjs",
-      "tools/lifter3d/film.mjs",
-      "tools/lifter3d/opens.mjs",
-      "tools/lifter3d/phone.mjs"
+      "metrics/critic/K-147.json",
+      "metrics/critic/K-147.txt",
+      "test/strength/lifter3d-lie-back.test.js",
+      "tools/lifter3d/way-in-app.mjs",
+      "tools/lifter3d/way-in-rest.js",
+      "tools/lifter3d/way-in-scene.js",
+      "tools/lifter3d/way-in.html"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 82549,
-    "total": 83362
+    "screens": 77667,
+    "total": 79097
   },
   "skipped": [],
   "screens": [
