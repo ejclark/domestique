@@ -328,3 +328,5 @@
 {"at":"2026-12-28T21:47:16.655Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"information-architecture","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-28T21:47:16.707Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"accessibility","verdict":"pass","raised":[],"independent":false}
 {"at":"2026-12-28T21:47:16.783Z","sha":"e9f209bcb5f1b558cecd2215adc70dd08acf2199","lens":"dual-audience","verdict":"pass","raised":[],"independent":false}
+{"at":"2026-12-29T03:55:50.323Z","sha":"7a7468a","lens":"data","verdict":"changes","raised":["plan for the next set rewrote the last one","counting sets moved a weight","a lost to made a jump","one dumbbell read as a weight","that was a test dropped a workout","a line written twice counted twice"],"independent":true}
+{"at":"2026-12-29T03:55:50.363Z","sha":"7a7468a","lens":"security-privacy","verdict":"changes","raised":["next set walked past the wait after help","start cleared a pause for feeling unwell","a spoken copy let the report out"],"independent":true}
