@@ -101,12 +101,12 @@ export function stepSvg(s) {
 export const CLOCK_H = 102;
 export const CARD_H = 72;
 
-/** The clock on top: the step's name, the time left as the biggest thing on screen, a bar that fills to the step's end. */
+/** The clock on top: what is counted, the time left as the biggest thing on screen, a bar that fills to the step's end. The digits stand alone (test/lessons). */
 export function clockBlock(s) {
   const t = clockText(s.leftMs);
   const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
-  return `<text class="st-n" x="${CX}" y="14" text-anchor="middle">${esc(s.name)}</text>`
-    + `<text class="st-t" x="${CX}" y="80" text-anchor="middle" style="font-size:${t.length > 5 ? 60 : 78}px">${t}<tspan class="cl-unit" dx="8">left</tspan></text>`
+  return `<text class="st-n" x="${CX}" y="14" text-anchor="middle">${esc(s.name)} \u00b7 time left</text>`
+    + `<text class="st-t" x="${CX}" y="80" text-anchor="middle" style="font-size:${t.length > 5 ? 60 : 78}px">${t}</text>`
     + `<rect class="st-bg" x="20" y="92" width="${W - 40}" height="8" rx="4"/><rect class="st-fill" x="20" y="92" height="8" rx="4" style="width:${f1((W - 40) * done)}px"/>`;
 }
 
