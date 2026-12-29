@@ -69,7 +69,7 @@ test('moves: the Paused sign may raise the last group of numbers by its own heig
   assert.match(moved(paused(a, 80, (s) => { s.texts[3].t -= 80; s.texts[3].b -= 80; }))[0], /"Next: rest" moved 80 px up$/, 'the step rose too, and only the step is a fault');
   assert.match(moved(paused(a, 80, (s) => { s.texts[1].t -= 80; s.texts[1].b -= 80; }))[0], /"Power" moved 80 px up$/);
   assert.match(moved(paused(a, 80, (s) => { s.texts.pop(); }))[0], /"Heart" moved 80 px up/, 'no sign, no excuse');
-  assert.match(moved(paused(a, 80, (s) => { for (const x of s.texts.slice(3, 5)) { x.t += 80; x.b += 80; } }))[0], /"142" moved 80 px up/, 'the number went without its label');
+  assert.match(moved(paused(a, 80, (s) => { for (const x of s.texts.slice(4, 6)) { x.t += 80; x.b += 80; } }))[0], /"142" moved 80 px up/, 'the number went without its label');
   // a drawing made anew has new elements: found by their words, never excused because they can't be found
   const anew = (s) => { for (const x of s.texts) x.uid += 1000; };
   assert.deepEqual(moved(paused(a, 80, anew)), []);
