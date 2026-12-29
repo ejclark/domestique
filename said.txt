@@ -1,0 +1,12 @@
+trace 0 ["ready","false",null,null,null,"bodyweight-squat",null,"",0,"Anything hurting, not just tired? Say “n"]
+trace 1 ["ready","false",null,null,null,"bodyweight-squat",null,"",0,"If anything hurts, say so and we stop. W"]
+laptop trace trace-end: {"screen":"ready","ex":"bodyweight-squat","on":null,"step":null}
+"ready" said 1 times
+"ready" said 2 times
+"ready" to the set, the first lift: 0 s
+laptop ready ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":3.5000000000000013,"step":-1}
+"ready" to the set, in a rest, said twice as the coach asks before a new lift: 0.8 s after the second
+laptop second rest-ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+WRONG laptop first: never sits
+WRONG laptop ready: never on his way
