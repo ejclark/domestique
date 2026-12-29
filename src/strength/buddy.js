@@ -87,7 +87,7 @@ export const WRAP_MS = 15000;
 /** Calls to Claude in one workout: a ceiling on cost. */
 export const MAX_CALLS = 120;
 /** What a stray word can set off (ownPiece). */
-const ACTS = ['ready', 'skip', 'more', 'resume', 'done', 'finish', 'again', 'undo', 'skiplift'];
+const ACTS = ['ready', 'skip', 'nextset', 'more', 'resume', 'done', 'finish', 'again', 'undo', 'skiplift'];
 /** A lift and its weight, to know what has already been said. */
 const loadOf = (step) => `${step.ex} ${step.weight}`;
 /** A rest shorter than this has no room for a question. */
@@ -1323,7 +1323,7 @@ export class Buddy {
       return true;
     }
     const n = normal(text);
-    if (!/^(no|nope|nah|nothing|im good|im done|were done|all good|thats (it|all)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
+    if (!/^(no|nope|nah|nothing( else)?|im good|(im |all |were )?done|close|all good|thats (it|all|everything)|thanks|thank you|bye|see you|no (thanks|im good|thats it))( (thanks|thank you|bye|buddy))*$/.test(n)) return false;
     this.reply(this.bye ? this.goodbye() : 'Later.');
     this.leaving = true;
     this.wrapAt = -Infinity;

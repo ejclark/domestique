@@ -57,7 +57,7 @@ test('the numbers in it: how many were done, how many were left, how heavy; each
     ['rest', 'no, six', { type: 'number', n: 6, fix: true, plain: false }], ['rest', 'no I got six', { type: 'log', reps: 6, fix: true, plain: false }],
     ['rest', 'done', { type: 'done', plain: false }], ['set', 'ready', { type: 'ready', plain: false }], ['rest', 'the oven is done now', null], ['set', 'the bus is ready now', null],
     ['rest', 'drop it', null], ['rest', 'drop the weight', { type: 'lighter', plain: true }],
-    ['rest', '5 more pounds', null], ['rest', 'add 15 pounds', null], ['rest', 'bump it to 15 pounds', { type: 'weight', weight: 15, plain: true }], ['rest', 'use the 25 pound ones', { type: 'weight', weight: 25, plain: true }], ['rest', '3 pounds', { type: 'weight', weight: 3, plain: true }], ['rest', 'I weigh 180 pounds', null],
+    ['rest', '5 more pounds', { type: 'poundsby', by: 5, plain: true }], ['rest', 'add 15 pounds', { type: 'poundsby', by: 15, plain: true }], ['rest', 'bump it to 15 pounds', { type: 'weight', weight: 15, plain: true }], ['rest', 'use the 25 pound ones', { type: 'weight', weight: 25, plain: true }], ['rest', '3 pounds', { type: 'weight', weight: 3, plain: true }], ['rest', 'I weigh 180 pounds', null],
     ['rest', 'what', { type: 'repeat', plain: false }], ['rest', 'stop workout', { type: 'finish', plain: true }], ['rest', 'thirty more seconds', { type: 'more', plain: true, loose: true }],
   ];
   for (const [at, line, want] of table) assert.deepEqual(meantFor(line, at), want, `${at}: "${line}"`);
