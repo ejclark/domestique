@@ -49,6 +49,8 @@ try {
   const note = async (m) => (await ask('/note', { method: 'POST', body: JSON.stringify(m) })).json();
   assert.deepEqual(await note({ op: 'add', id: 'x', line: 'Bigger text' }), { ok: false, why: 'bad' });
   assert.deepEqual(await note({ op: 'back', id: 'note-id-1' }), { ok: false, why: 'bad' });
+  // a private one is kept here (ADR 0116): the whole of it takes the place of its first half, and the other way round it doesn't
+  for (const [text, last] of [['the clock', 1], ['the clock is hard to read', 3], ['the clock is', 2]]) assert.deepEqual(await note({ op: 'keep', id: 'lift-1-1', text, last }), { ok: true });
   await ask('/me', { method: 'DELETE' });
   await assert.rejects(ask('/since/0'), /signed out/);
   console.log('ok: the server holds in Cloudflare’s own runtime');
