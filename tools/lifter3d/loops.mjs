@@ -4,6 +4,7 @@
  *   node tools/lifter3d/loops.mjs --only row,split-squat --out <dir>     the pictures, on GitHub's machine: node tools/look/ask.mjs run tools/lifter3d/loops.mjs --only row --out "{out}"
  *   node tools/lifter3d/loops.mjs --from <dir>                           here, with ffmpeg: films, stills and index.js out of the pictures in <dir>/<name>/
  *   ... --outfit bare      him with nothing on top, kept in loops/bare/; without it he wears the tank. A phone only fetches the one that was chosen
+ *   ... --hand light        the marks beside him in light (src/lifter3d/light-line.js) in place of chalk, to look at: no film in the app has it yet
  *   node tools/lifter3d/loops.mjs --check                                names the films that no longer show what he does (a test asks the same)
  * A film begins on the third rep, when the chalk of the round before lies there as it will every time, and one picture more than the round is taken: the first
  * of the next one. How far that one is from the first is the seam; --from refuses a film whose seam is bigger than the step between any two neighbors at rest.
@@ -46,12 +47,12 @@ export async function stale(outfit = 'tank') { const { LOOPS, SIDES } = await im
 
 /** Which pictures of a film: all, or --frames 0-119,240-300. A look keeps 60 MB, some 340 pictures, so a longer film is asked for in parts. */
 const some = (n, asked) => { const all = Array.from({ length: n + 1 }, (_, i) => i); if (!asked) return all; const parts = asked.split(',').map((x) => x.split('-').map(Number)); return all.filter((i) => parts.some(([a, b = a]) => i >= a && i <= b)); };
-async function shoot(keys, out, asked, outfit) {
+async function shoot(keys, out, asked, outfit, hand) {
   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
   try {
     for (const key of keys) {
       const f = filmOf(key), { sec, from } = roundOf(f.lift, f.angles), n = Math.round(sec * FPS), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
-      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
+      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${hand === 'light' ? '&light' : ''}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
       try { for (const i of some(n, asked)) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push([i, p.said]); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
       writeFileSync(join(dir, `words-${words[0][0]}.json`), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
     }
@@ -94,6 +95,6 @@ async function join_(from, outfit) {
 
 if (process.argv[1]?.endsWith('loops.mjs')) {
   const args = process.argv.slice(2), opt = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null), outfit = opt('--outfit') ?? 'tank';
-  if (opt('--from')) await join_(opt('--from'), outfit); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(KEPT).join()).split(','), opt('--out'), opt('--frames'), outfit);
+  if (opt('--from')) await join_(opt('--from'), outfit); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(KEPT).join()).split(','), opt('--out'), opt('--frames'), outfit, opt('--hand'));
   else { const old = (await Promise.all(Object.keys(TOPS).map(async (o) => (await stale(o)).map((k) => `${k} (${o})`)))).flat(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every film shows what he does'); process.exitCode = old.length ? 1 : 0; }
 }

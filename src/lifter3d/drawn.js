@@ -22,6 +22,7 @@
  *
  *   const hand = makeHand(ex, { at(name, k), good(k), speed(k) })   at: where that is at k of the rep; good: him solved there. All of it is asked once, here: later pictures move nothing
  *   hand.keep(front)         points that have to be in the picture for the mark and its words to be read
+ *   kinds: what each mark is drawn with, chalk if left out; light-line.js has the other. soon(sec): the k that many seconds from now, takes: seconds this way takes: only the light asks
  *   hand.at({ k, back, by, on, front }) -> { strokes: [..] for chalk.js, say: { at, text, show } or null }   by: ms since the last picture; on: may anything be drawn now; front: is he seen from the front
  */
 import { add, sub, mul, unit, clamp, mix, smooth, cross } from './maths.js';
@@ -130,7 +131,7 @@ function fence({ of, way, clear, reach, say, word }, { at }) {
     },
   };
 }
-const KINDS = { trail, gap, drops, fence };
+export const KINDS = { trail, gap, drops, fence };
 
 /** What there is to draw on each lift, in the words told at the top. */
 export const MARKS = {
@@ -143,16 +144,16 @@ export const MARKS = {
 };
 
 /** always: what is said only in the first reps of a set is said in every one, and the lift's first mark is the only one: a rep that goes round for ever (../lift-loop.js) has no first. */
-export function makeHand(ex, o, marks = MARKS[ex]) {
-  if (!marks) return null; const make = (list) => (list ?? []).map((m) => { const [kind] = Object.keys(m); return { ...KINDS[kind](m[kind], o), show: 0 }; });
+export function makeHand(ex, o, marks = MARKS[ex], kinds = KINDS) {
+  if (!marks) return null; const make = (list) => (list ?? []).map((m) => { const [kind] = Object.keys(m); return { ...kinds[kind](m[kind], o), show: 0 }; });
   const side = make(marks.side), front = make(marks.front), all = [...side, ...front]; let reps = 0, was = null, last = null;
   return {
-    at({ k, back, by = 0, on = true, front: seen = false, always = false }) {
+    at({ k, back, by = 0, on = true, front: seen = false, always = false, soon = null, takes = 1 }) {
       const begins = Boolean(was && was.back && !back); if (begins) reps += 1; was = { back }; const list = seen && front.length ? front : side, strokes = []; let say = null;
       const now = !on ? null : front.includes(last) && !begins && (seen || by < 1000) ? last : list[always ? 0 : reps % list.length]; last = now; // what he is shown from the front stays on while he is turned; with less motion (a second a picture) he is never turned
       for (const m of all) {
         m.show = clamp(m.show + (m === now ? by / 200 : -by / 1000 / WIPE)); if (m !== now && !m.show) { m.clear(); continue; }
-        const d = m.draw({ k, back, by, always }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;
+        const d = m.draw({ k, back, by, always, soon, takes }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;
       }
       if (!on && !strokes.length) { reps = 0; was = null; }
       return { strokes, say };
