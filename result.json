@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "ride.html,index.html",
+  "--size",
+  "phone,laptop,360x740",
+  "--seed",
+  "tools/look/night-known.json"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 19
+}
