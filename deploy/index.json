@@ -1,5 +1,11 @@
 [
   {
+    "sha": "adfc013",
+    "at": "2026-12-29T06:23:16.651Z",
+    "run": "52463398619",
+    "note": "Night riders behind the bike coach's opening page, and the scenes skill (#197). Look at screens: start (night), start-strap (night)."
+  },
+  {
     "sha": "7ec68bb",
     "at": "2026-12-29T05:20:18.548Z",
     "run": "52455481772",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T16:21:12.367Z",
     "run": "52136484720",
     "note": "Walk a lift that comes while the phone shows its finish; Read the saved lifts again as the start screen comes back; Keep the workout with a ride saved after the page closed; +22 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "d3800ea",
-    "at": "2026-12-27T16:04:35.784Z",
-    "run": "52134595628",
-    "note": "Add a skill for believable human models. Nothing to rate: docs/test/tooling only."
   }
 ]
