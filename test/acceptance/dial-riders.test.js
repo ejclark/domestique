@@ -45,8 +45,8 @@ test('Q: Coached by heart rate, does the gauge show my heart rate zones, and whe
 test('Q: What am I aiming for, how long is left, and what comes next?', () => {
   const svg = dialClusterSvg(powerCluster(ride(204, 170), -1, { lo: 212, hi: 240 }), { facts, other });
   const t = texts(svg);
-  for (const want of ['212', '240', 'Interval 1 of 5', 'Rest', '3 min under 110 W', '187 bpm', '96 rpm']) assert.ok(t.includes(want), `${want} in ${t.join('|')}`);
-  assert.ok(t.some((x) => /^1:27\s+left$/.test(x)));
+  for (const want of ['212', '240', 'Interval 1 of 5 · time left', 'Rest', '3 min under 110 W', '187 bpm', '96 rpm']) assert.ok(t.includes(want), `${want} in ${t.join('|')}`);
+  assert.ok(t.includes('1:27'), 'the digits stand alone, so they stand in the middle (test/lessons)');
   assert.ok(t.some((x) => /^Push \+8 W/.test(x)));
 });
 
