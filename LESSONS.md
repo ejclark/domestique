@@ -30,7 +30,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong; cap waits [4, 10, 159, 162, 170, 189, 199, 203]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
-- Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192, 236]
+- Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 236]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
