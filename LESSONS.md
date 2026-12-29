@@ -30,9 +30,9 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
-- Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
+- Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192, 234]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
+- Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
@@ -987,3 +987,8 @@ Rule: when a part needs its third repair, find whose ask it is before mending it
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
+
+## 234. The light under his skin was gone in the app, and every picture still looked fine (Dec 29, the film man)
+Our lines are put into three.js's own text by looking for a sentence in it. The app's three.js words one of them differently, so nothing was found, nothing was put in, and nothing was said.
+I had looked at 48 lifts and called the skin good. A test that asks "did each of our lines land?" found it on its first run.
+Rule: a replacement in someone else's text is checked for having happened; looking at the result only shows what is there.

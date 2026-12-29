@@ -35,6 +35,12 @@ import { DIAL } from './dial-stack.js';
 import { bellSize } from './gear.js';
 import { makeChalk } from './chalk.js';
 
+/** The film man (film-man.js) in place of the drawn one, for everybody. Off until he runs smoothly on a phone and his files are here; in the address, for one page: ?man=film or ?man=drawn. */
+export const FILMED = false;
+/** @param {string} [search] the address's own part */
+export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
+/** ms the workout waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */
+export const MAN_MS = 2500;
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
 export const FADE = { out: 220, back: 320 };
 /** The lifts he is shown getting into before the first set, each from the pose this workout draws it in; and where the camera stands for it. */
@@ -43,6 +49,9 @@ const WAY_IN = { 'db-bench': { make: (body) => lieBack(body, { id: 'db-bench', p
 export const cuts = (was, want) => { if (!was) return false; const [a, b] = [was.round, want.round].map((r) => r?.on ?? null); return a === null ? b !== null : b === null ? !was.round.landed : Math.abs(a - b) > 1; };
 /** ms the camera takes from the side a lift is learned from (spots.js OPENS) to the set's own view, and back: slower than a word's, since nobody asked. */
 export const ROUND_MS = 1700;
+
+/** How long a picture takes, ms. Too slow, and plainer() can make him plainer (it answers whether it did): then that is tried instead. */
+export async function tryBoth(once, most = Infinity, plainer = () => false) { const ms = await once(); return ms > most && plainer() ? once() : ms; }
 
 /** Seconds of one rep in four parts, in the order they come: away from the start, the stop there, back, the stop at home. */
 export const parts = (starts, { down, up, turn, top }) => (starts === 'bottom' ? [up, top, down, turn] : [down, turn, up, top]);
@@ -88,9 +97,11 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain' } = {}) {
-  const [body, pictures] = await Promise.all([theBody(), paintings()]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed() } = {}) {
+  const coming = man ? import('./film-man.js').then((m) => m.loadMan(quality)).catch(() => null) : null, [body, pictures] = await Promise.all([theBody(), paintings()]), files = await Promise.race([coming, new Promise((ok) => setTimeout(ok, coming ? MAN_MS : 0, null))]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), chalk = makeChalk(stage.scene);
+  if (files) stage.be(files);
+  let filmMan = Boolean(files);
   stage.set({ bells: 'dial' }); await turn();
   const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };
   for (const id of ids) { lifts[id] = await build(id); await turn(); }
@@ -238,8 +249,10 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /**
    * Draw every lift once, so that nothing is built or compiled during a set, and see how long a picture takes, ms (the middle one of `pictures`).
    * The page gets a turn after each lift. The first lift tells: slower than `most` by far, and the rest isn't tried.
+   * Where the film man is what makes it slow, the drawn one takes over and is tried instead.
    */
-  const tryOut = async ({ width, height, dots = null, pictures = 8, most = Infinity }) => {
+  const tryOut = (o) => tryBoth(() => tryOnce(o), o.most, () => { if (!filmMan) return false; stage.be(null); filmMan = false; return true; });
+  const tryOnce = async ({ width, height, dots = null, pictures = 8, most = Infinity }) => {
     if (dots) stage.renderer.setPixelRatio(dots);
     const gl = stage.renderer.getContext(), dot = new Uint8Array(4), at = { width, height }, one = (ex, k) => { const t = performance.now(); draw({ ex, lb: weight ?? 25, k, back: false }, at); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; };
     let ms = 0; turnTo(ids[0], weight ?? 25, false); await stage.warm();
@@ -254,5 +267,5 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
   /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
   const rounds = (ex, { getsOn = false, ...o } = {}) => (lifts[ex] ? roundsOf(ex, { ...o, way: (getsOn && wayOf(ex)?.total) || 0 }) : null);
-  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, filmed: () => filmMan, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }

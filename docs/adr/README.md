@@ -142,3 +142,4 @@ What gets easier, what gets harder, what to watch.
 | [0116](0116-what-you-call-out-mid-lift-is-kept.md) | What a lifter calls out in a workout goes by itself to their private account in the home online, on no list; what is about their body stays on the device | accepted; the server first, then the page |
 | [0117](0117-no-process-somebody-has-to-keep-alive.md) | No process that somebody has to keep alive: a check blocks the release or it goes; a finding ends the same day as a draft or an issue | accepted |
 | [0118](0118-a-pause-needs-no-reason.md) | The lifting coach moves the workout by voice and nothing else: pause works at any point and never asks why | accepted |
+| [0119](0119-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; off until his phone's speed is known | accepted to build |

@@ -1,0 +1,81 @@
+/**
+ * The film man on the app's own bones: does he wear what the app says, does he go away again, and does a workout still start without him?
+ * His real files aren't in the repo, so he is put together here out of the app's own body: same shape, same bones, packed the way his files are.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { body } from '../../tools/lifter3d/measure.mjs';
+import { column, points, ribbons } from '../../src/lifter3d/film-man-file.js';
+import { loadMan, makeMan } from '../../src/lifter3d/film-man.js';
+import { filmed, tryBoth, FILMED } from '../../src/lifter3d/live.js';
+import { makeBody } from '../../src/lifter3d/lifter.js';
+import { layers } from '../../src/lifter3d/tank-file.js';
+import { OVER } from '../../src/lifter3d/tank.js';
+import { ShaderChunk } from '../../src/lifter3d/vendor/three.js';
+import { perform } from '../../src/lifter3d/lifts/move.js';
+import { loadLifts } from '../../src/lifter3d/lifts/index.js';
+
+/** A file as the maker's script packs it: add(list, wide, bytes) answers where the column is. */
+function packer() {
+  const all = [];
+  return { bytes: () => Uint8Array.from(all), add(list, wide, bytes) {
+    const n = list.length / wide, at = all.length, low = [], high = [];
+    for (let c = 0; c < wide; c++) for (let i = 0, was = 0; i < n; i++) { const v = list[i * wide + c], d = v - was; was = v; if (bytes === 1) low.push(d & 255); else { const s = ((d & 65535) << 16) >> 16, z = ((s << 1) ^ (s >> 15)) & 65535; low.push(z & 255); high.push(z >> 8); } }
+    for (const v of [...low, ...high]) all.push(v); return [at, n, wide, bytes];
+  } };
+}
+const skinIndex = body.index.slice(0, body.info.parts.skin), many = skinIndex.reduce((a, b) => Math.max(a, b), 0) + 1;
+/** The app's own skin as the film man's, a scrap of shorts, eyes and three hairs. */
+function pretend() {
+  const f = packer(), pos = body.pos.slice(0, many * 3), lo = [0, 1, 2].map((a) => pos.reduce((m, v, i) => (i % 3 === a ? Math.min(m, v) : m), 9)), step = 2.2 / 65535;
+  const part = (from, to, index) => ({ lo, step, P: f.add(Array.from(pos.slice(from * 3, to * 3), (v, i) => Math.round((v - lo[i % 3]) / step)), 3, 2), N: f.add(Array.from({ length: (to - from) * 4 }, (_, i) => (i % 4 === 1 ? 255 : 128)), 4, 1), I: f.add(index, 1, 2), Q: f.add(body.who.slice(from * 4, to * 4), 4, 1), W: f.add(body.how.slice(from * 4, to * 4), 4, 1), U: f.add(new Array((to - from) * 2).fill(9), 2, 2) });
+  const scrap = () => part(0, 3, [0, 1, 2]), skin = { ...part(0, many, skinIndex), A: f.add(Array.from({ length: many }, (_, i) => i), 1, 2) };
+  const hair = { lo, step, wide: 0.0001, P: f.add([1, 2, 3, 40, 50, 60, 100, 100, 100, 5, 5, 5, 9, 5, 5, 9, 9, 9, 9, 12, 9], 3, 2), R: f.add([1, 2, 1, 1, 1, 1, 1], 1, 1), S: f.add(new Array(28).fill(200), 4, 1), L: f.add([3, 2, 2], 1, 1), C: f.add(new Array(21).fill(80), 3, 1), D: f.add([10, 60, 110], 1, 1) };
+  const parts = { skin, shorts: scrap(), white: scrap(), iris: scrap(), dome: scrap(), hair }, image = { width: 1, height: 1, data: new Uint8Array(4) };
+  return { meta: { head: body.info.bones.findIndex((b) => /head/i.test(b.name)), parts }, bin: f.bytes(), color: image, normal: image, shade: image, iris: image, pores: image, make: makeMan };
+}
+const LIFTS = await loadLifts(['ohp', 'curl', 'row']), drawn = (man) => man.parts.skin.geometry.index.array.length;
+
+test('his file reads back as it was packed: big steps, steps down, and three hairs as ribbons', () => {
+  const f = packer(), wide = [0, 65535, 3, 40000, 65535, 0, 12, 7], a = f.add(wide, 2, 2), b = f.add([250, 3, 255, 0], 1, 1), bin = f.bytes();
+  assert.deepEqual([...column(bin, a)], wide); assert.deepEqual([...column(bin, b)], [250, 3, 255, 0]);
+  const { meta, bin: his } = pretend(), p = points(his, meta.parts.skin); for (let i = 0; i < p.length; i += 97) assert.ok(Math.abs(p[i] - body.pos[i]) < 3e-5);
+  const all = ribbons(his, meta.parts.hair), fewer = ribbons(his, meta.parts.hair, 0.4); assert.equal(all.I.length, (7 - 3) * 6); assert.equal(fewer.I.length, 2 * 6, 'one strand of three'); assert.ok(all.P.every(Number.isFinite) && Math.max(...all.I) === 13);
+});
+test('in the tank the skin under it is gone, bare it is back, and the drawn man never shows beside him', () => {
+  const him = makeBody(body, { outfit: 'tank' }), man = makeMan(pretend(), him, body), solved = perform(LIFTS.ohp, body).by(1, 0.3); him.pose(solved); man.pose();
+  const { skin } = layers(skinIndex, body.tank.edge, body.pos); assert.equal(drawn(man), skin.length, 'the same skin as the app leaves on its own body'); assert.equal(him.meshes.skin.visible, false); assert.equal(him.meshes.tank.visible, true);
+  him.wear('bare'); man.pose(); assert.equal(drawn(man), skinIndex.length); him.wear('tank'); man.pose(); assert.equal(drawn(man), skin.length);
+});
+/** What a material's own words become once ours are put in. */
+const written = (material) => { const sh = { uniforms: {}, vertexShader: ShaderChunk.meshphysical_vert, fragmentShader: ShaderChunk.meshphysical_frag }; material.onBeforeCompile(sh); return sh; };
+test('the tank lies over skin in every lift: a shoulder that rises over a strap no longer tears it', () => {
+  const him = makeBody(body, { outfit: 'tank' }), { vertexShader } = written(him.meshes.tank.material), [, low, more] = vertexShader.match(/1\.0 - \(([\d.]+) \+ ([\d.]+) \* smoothstep/).map(Number);
+  assert.ok(low >= 0.01 && low + more >= 0.04, `${low} m on the trunk, ${low + more} m at the straps: at 4 mm the overhead press tore on both men`); assert.ok(low + more < 0.06, 'more, and it would show through a neck');
+  assert.match(OVER('0.01'), /gl_Position\.z = /); assert.doesNotMatch(OVER('0.01'), /gl_Position(\.[xyw]+)? = /, 'he keeps his place in the picture');
+});
+test('every line of his skin and shorts still finds its place in the three.js we ship: one that finds none would vanish without a word', () => {
+  const him = makeBody(body, { outfit: 'tank' }), man = makeMan(pretend(), him, body), skin = written(man.parts.skin.material), shorts = written(man.parts.shorts.material);
+  for (const words of ['vGrow = grow', 'vRest = position']) assert.ok(skin.vertexShader.includes(words), words);
+  for (const words of ['cloth, smoothstep', 'open1 = sr.r', 'broadN = normalize', 'reflectedLight.directDiffuse += deep', 'specularColor *= 0.75', 'vec3 ao3', 'totalEmissiveRadiance += red']) assert.ok(skin.fragmentShader.includes(words), words);
+  assert.ok(shorts.vertexShader.includes('over1') && shorts.fragmentShader.includes('float band'));
+});
+test('he grows as the body under him does, and goes away without a trace', () => {
+  const him = makeBody(body, { outfit: 'bare' }), man = makeMan(pretend(), him, body), at = man.parts.skin.geometry.attributes.position.array, was = at.slice();
+  him.grown({ chest: 1 }); man.grown(); let far = 0; for (let i = 0; i < at.length; i++) far = Math.max(far, Math.abs(at[i] - was[i] - (him.flesh.pos[i] - body.pos[i]))); assert.ok(far < 1e-6); assert.ok(at.some((v, i) => Math.abs(v - was[i]) > 0.001), 'his chest is bigger');
+  man.off(); assert.equal(man.group.parent, null); assert.equal(him.meshes.skin.visible, true);
+});
+test('"does my workout still start?" without his files, or with a broken one, there is no film man and nothing throws', async () => {
+  const real = globalThis.fetch; try {
+    globalThis.fetch = async () => new Response('', { status: 404 }); assert.equal(await loadMan('phone'), null);
+    globalThis.fetch = async () => { throw new Error('no network'); }; assert.equal(await loadMan('laptop'), null);
+    globalThis.fetch = async () => new Response('<html>'); assert.equal(await loadMan('phone'), null);
+  } finally { globalThis.fetch = real; }
+});
+test('too slow with him, the drawn man is tried before the flat figure; fast enough, nobody swaps', async () => {
+  const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };
+  assert.deepEqual(await run([60, 12], 34), [12, 1, 2]); assert.deepEqual(await run([20], 34), [20, 0, 1]); assert.deepEqual(await run([34], 34), [34, 0, 1], 'just fast enough'); assert.deepEqual(await run([60], 34, false), [60, 0, 1], 'already the drawn one'); assert.deepEqual(await run([900], undefined), [900, 0, 1], 'a check that asks for him however slow');
+});
+test('he is off for everybody, and the address turns him on for one page', () => {
+  assert.equal(FILMED, false); assert.equal(filmed(''), false); assert.equal(filmed('?man=film'), true); assert.equal(filmed('?man=drawn', true), false); assert.equal(filmed('?lifter=3d', true), true); assert.equal(filmed('?man=toString'), false);
+});

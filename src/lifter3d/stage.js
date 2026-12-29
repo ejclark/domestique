@@ -54,6 +54,9 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend, pictures, outfit }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
+  let man = null; const grownAsDrawn = lifter.grown; lifter.grown = (want) => { grownAsDrawn(want); man?.grown(); };
+  /** The film man takes the drawn one's place, on the same bones (film-man.js): files from loadMan(). null: the drawn one again. */
+  const be = (files) => { if (man) { man.off(); man = null; } if (files) { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } return man; };
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
   const set = (want = {}) => {
@@ -92,18 +95,18 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
   const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null } = {}) => {
     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
-    lifter.pose(solved);
+    lifter.pose(solved); man?.pose();
     for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; if (lens) cam.setViewOffset(lens.full, vh, lens.from, 0, vw, vh); else { cam.view = null; cam.aspect = vw / vh; } cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
     { const now = onSkin(L, sub(from, to)), even = usual.map((v, i) => v / now[i]); all.forEach((l, i) => { const [c, ground] = own[i]; l.color.setRGB(c.r * even[0], c.g * even[1], c.b * even[2]); if (ground) l.groundColor.setRGB(ground.r * even[0], ground.g * even[1], ground.b * even[2]); }); }
     cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high, turned);
-    r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
+    man?.look(cam, vh * ratio); r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */
   const spot = new T.Vector3(), project = (p) => { spot.set(...p).project(cam); return [(spot.x + 1) / 2, (1 - spot.y) / 2]; };
   /** Everything's programs made ready for the graphics card, off the page's own thread where the card can: the first picture would stand still for it. */
   const warm = () => Promise.race([r.compileAsync(scene, cam), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {});
-  return { renderer: r, warm, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
+  return { renderer: r, warm, be, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
 }
