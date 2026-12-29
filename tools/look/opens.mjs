@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Does a part make a page open slower, jump or flash? Opens the page with and without the part, turn about, on one machine, and times both.
- * "Without" blocks every file with the part's word in its name. Runs on GitHub's machine:
+ * "Without" hands back every file with the part's word in its name empty; a lost one would make the page load itself again. Runs on GitHub's machine:
  *
  *   node tools/look/ask.mjs run tools/look/opens.mjs --out "{out}" --at ride.html --part night-ride --size phone,laptop --seed tools/look/night.json
  *
- * opens.json: per size and side the middle of --runs loads (ms; shift is layout shift, a score). film-<size>-<side>/ holds the first seconds as drawn, named by ms.
+ * opens.json: per size and side the middle of --runs loads (ms; shift is layout shift, a score, and moved says what moved). film-<size>-<side>/ holds the first seconds as drawn, named by ms.
  * The line and the processor are made slower (10 Mbit/s, 60 ms, a phone's processor 4 times), so a time here compares two sides and isn't his phone's.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,15 +23,15 @@ export const middle = (xs) => [...xs].sort((a, b) => a - b)[Math.floor((xs.lengt
 /** One row per size and side: the middle of each number over its loads. @param {{size: string, side: string}[]} loads */
 export function table(loads) {
   const rows = new Map();
-  for (const { size, side, ...n } of loads) rows.set(`${size} ${side}`, [...(rows.get(`${size} ${side}`) ?? []), n]);
+  for (const { size, side, moved, ...n } of loads) rows.set(`${size} ${side}`, [...(rows.get(`${size} ${side}`) ?? []), n]);
   return Object.fromEntries([...rows].map(([k, all]) => [k, Object.fromEntries(Object.keys(all[0]).map((f) => [f, middle(all.map((x) => x[f]))]))]));
 }
 
-const WATCH = `window.__o = { lcp: 0, shift: 0, busy: 0 };
+const WATCH = `window.__o = { lcp: 0, shift: 0, busy: 0, moved: [] };
 new PerformanceObserver((l) => l.getEntries().forEach((e) => { __o.lcp = e.startTime; })).observe({ type: 'largest-contentful-paint', buffered: true });
-new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) __o.shift += e.value; })).observe({ type: 'layout-shift', buffered: true });
+new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.hadRecentInput) return; __o.shift += e.value; __o.moved.push(e.value.toFixed(4) + ' at ' + Math.round(e.startTime) + ': ' + e.sources.map((x) => x.node?.id || x.node?.className || x.node?.nodeName).join(', ')); })).observe({ type: 'layout-shift', buffered: true });
 new PerformanceObserver((l) => l.getEntries().forEach((e) => { __o.busy += e.duration; })).observe({ type: 'longtask', buffered: true });`;
-const READ = `(() => { const n = performance.getEntriesByType('navigation')[0], r = Math.round; return { first: r(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1), largest: r(__o.lcp), ready: r(n.domContentLoadedEventEnd), loaded: r(n.loadEventEnd), busy: r(__o.busy), shift: Number(__o.shift.toFixed(4)), kb: r(performance.getEntriesByType('resource').reduce((s, e) => s + e.transferSize, 0) / 1024) }; })()`;
+const READ = `(() => { const n = performance.getEntriesByType('navigation')[0], r = Math.round; return { first: r(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1), largest: r(__o.lcp), ready: r(n.domContentLoadedEventEnd), loaded: r(n.loadEventEnd), busy: r(__o.busy), shift: Number(__o.shift.toFixed(4)), kb: r(performance.getEntriesByType('resource').reduce((s, e) => s + e.transferSize, 0) / 1024), moved: __o.moved }; })()`;
 
 /** One load. With a folder it also keeps the picture each time the page draws. */
 async function open(cdp, url, { size, part, seed, film }) {
@@ -39,7 +39,9 @@ async function open(cdp, url, { size, part, seed, film }) {
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) for (const [k, v] of Object.entries(${JSON.stringify(seed)})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));${WATCH}` });
   await p.send('Network.emulateNetworkConditions', LINE);
   await p.send('Emulation.setCPUThrottlingRate', { rate: deviceOf(size).touch ? 4 : 1 });
-  if (part) await p.send('Network.setBlockedURLs', { urls: [`*${part}*`] });
+  const TYPE = { css: 'text/css', js: 'text/javascript' };
+  const hollow = (m) => { if (m.method === 'Fetch.requestPaused') cdp.send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: TYPE[m.params.request.url.split(/[?#]/)[0].split('.').at(-1)] ?? 'text/plain' }], body: '' }, m.sessionId).catch(() => {}); };
+  if (part) { cdp.listeners.push(hollow); await p.send('Fetch.enable', { patterns: [{ urlPattern: `*${part}*` }] }); }
   const t0 = Date.now();
   const drawn = (m) => {
     if (m.method !== 'Page.screencastFrame') return;
@@ -51,7 +53,7 @@ async function open(cdp, url, { size, part, seed, film }) {
   await p.waitFor("performance.getEntriesByType('navigation')[0]?.loadEventEnd > 0", url);
   await new Promise((ok) => { setTimeout(ok, film ? 7000 : 1200); });
   const got = await p.evaluate(READ);
-  if (film) cdp.listeners.splice(cdp.listeners.indexOf(drawn), 1);
+  cdp.listeners = cdp.listeners.filter((f) => f !== drawn && f !== hollow);
   await p.close();
   return got;
 }
