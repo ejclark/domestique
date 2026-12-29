@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "db-bench",
+  "--films",
+  "--side",
+  "1080",
+  "--outfit",
+  "bare",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 148
+}
