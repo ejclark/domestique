@@ -12,7 +12,7 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 - **Clothes are parts of their own**, worn by whoever stands there.
 - **He may never cost a workout**: without his files, or too slow, the drawn man stands there.
 - **His speed is timed with pictures one behind the other** (`each` in `live.js`), then checked for as long as he is up. A wait after every single picture made a phone look several times slower than it is.
-- **30 pictures a second on a phone** (`calmly`): enough for a lift, and half the work and heat.
+- **30 pictures a second on a phone, for either man** (`calmly`): enough for a lift, half the work and heat, and room for a browser that is slower at 3D than the next one on the same phone.
 - **Off** (`FILMED` in `live.js`) until he runs smoothly on a phone like the owner's, the 19 sets by voice still pass, and the owner says so. His files are not in the repo until the owner decides that too.
 
 ## Options weighed
@@ -23,6 +23,6 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 
 ## Consequences
 - Easier: a fix to his body, hair or skin reaches the films and the app in one build.
-- Harder: 1.9 MB to fetch on a phone in place of 0.3 MB, and more work for each picture. His phone's speed is not measured yet.
+- Harder: 1.9 MB to fetch on a phone in place of 0.3 MB, and more work for each picture. On the owner's phone (Mali-G710, Dec 29) both men came at 60 a second for four minutes in one run, and at 34 to 60 in another, where the card was reached another way (ANGLE); a picture took 15 to 23 ms.
 - The app leans on places inside three.js's own shader text. A new three.js could move them, so a test checks that each of our lines still lands.
 - Pictures made ahead (the list, the how-to pages) still show the drawn man; they are drawn again when he goes live.

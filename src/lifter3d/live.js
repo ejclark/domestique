@@ -105,10 +105,17 @@ const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1
 export function each(draw, wait, pictures, clock = () => performance.now()) {
   wait(); const from = clock(); for (let i = 0; i < pictures; i++) draw(i); wait(); return (clock() - from) / pictures;
 }
-/** A picture no sooner than this after the last, ms: 30 a second, as a film. A lift is slow enough for it, and the phone does half the work. */
-export const CALM_MS = 30;
-/** Which pictures to draw: due(ms since it was asked) answers the ms since the last one drawn, or 0: not yet. next(): the next one in any case. */
-export function calmly(least = CALM_MS) { let owed = 0, now = true; return { due(by) { owed += by; if (!now && owed < least) return 0; const ms = owed; owed = 0; now = false; return ms; }, next() { now = true; } }; }
+/** One picture in this many ms on a phone: 30 a second, as a film. A lift is slow enough for it, and the phone does half the work and stays cooler. */
+export const CALM_MS = 1000 / 30;
+/**
+ * Which pictures to draw, so that they come evenly whatever beat the page has (60, 90 or, on a busy phone, 47 a second): the page's turn nearest to when one is due.
+ * due(ms since it was asked) answers the ms since the last one drawn, or 0: not yet. next(): the next one in any case, for a finger that turns him or a new lift.
+ */
+export function calmly(beat = CALM_MS) {
+  let owed = 0, late = 0, now = true;
+  return { due(by) { owed += by; if (!now && owed < beat - late - by / 2) return 0; late = now ? 0 : Math.max(-beat, Math.min(beat, late + owed - beat)) * 0.9; // a little forgotten each time, or a page that is a hair off 60 slips now and then
+    const ms = owed; owed = 0; now = false; return ms; }, next() { now = true; } };
+}
 
 export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed() } = {}) {
   const coming = man ? import('./film-man.js').then((m) => m.loadMan(quality)).catch(() => null) : null, [body, pictures] = await Promise.all([theBody(), paintings()]), files = await Promise.race([coming, new Promise((ok) => setTimeout(ok, coming ? MAN_MS : 0, null))]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
@@ -227,7 +234,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   };
   const draw = (want, { width, height, room = [0.04, 0.04, 0.05, 0.04], by = 0, mirrored = false }) => {
     if (!lifts[want.ex]) throw new Error(`${want.ex} is not on the stage`);
-    if (by > 0 && calm && filmMan) { if (size !== `${width}x${height}` || on !== want.ex) beat.next(); by = beat.due(by); if (!by) return; } // the picture that is up stays up
+    if (by > 0 && calm) { if (size !== `${width}x${height}` || on !== want.ex) beat.next(); by = beat.due(by); if (!by) return; } // the picture that is up stays up
     const lb = want.lb || null, fixed = Boolean(lb && want.fixed), new_ = on !== null && (on !== want.ex || weight !== lb || small !== fixed), jumps = on === want.ex && cuts(was, want);
     if (size !== `${width}x${height}`) { size = `${width}x${height}`; stage.size(width, height); }
     if ((new_ || jumps) && by > 0) { fade = Math.max(0, fade - by / FADE.out); if (fade > 0) { shown(fade); if (was) show(was, { width, height, room }); return; } }
@@ -275,7 +282,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     return each((i) => put(ids.at(-1), i / pictures), wait, pictures);
   };
   const front = () => (on ? frontOf(lifts[on]) : 0);
-  const turn_ = (name) => on && around.turn(on, name, homeOf(on), front(), MARKS[on]?.front && 2), drag = (way) => on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)), zoom = (by) => on && around.zoom(on, by, homeOf(on));
+  const turn_ = (name) => on && around.turn(on, name, homeOf(on), front(), MARKS[on]?.front && 2), drag = (way) => { beat.next(); return on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)); }, zoom = (by) => on && around.zoom(on, by, homeOf(on));
   /** He leaves the stage. from: how much of him there is to begin with when he comes back: 1, or 0 to come up out of the dark. */
   const away = (from = 1) => { on = null; draws(1, 1, null); was = null; fade = from; for (const l of Object.values(lifts)) l.use(false); };
   /** The lesson for a lift, as a clock (tour.js). */

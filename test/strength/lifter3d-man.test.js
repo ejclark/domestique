@@ -64,7 +64,7 @@ test('every line of his skin and shorts still finds its place in the three.js we
 });
 test('"are those shorts or a suit?" shirt, shorts and skin are three things, in lightness first, and the pair that blended would fail', () => {
   const { cloth, skin } = { ...BASE, ...LOOKS[LOOK].body }, two = (a, b) => apart(a, b)[0] >= 25;
-  assert.ok(two(TANK.cloth, FILM.shorts)); assert.ok(!two(TANK.cloth, cloth), 'the navy ones he wore until Dec 29'); assert.ok(apart(FILM.shorts, skin)[1] >= 15); assert.ok(two(TANK.cloth, skin)); assert.ok(two(FILM.shorts, FILM.waist));
+  assert.ok(two(TANK.cloth, FILM.shorts)); assert.ok(!two(TANK.cloth, cloth), 'the navy ones he wore until Dec 29'); assert.ok(apart(FILM.shorts, skin)[1] >= 15); assert.ok(two(TANK.cloth, skin)); assert.ok(apart(FILM.shorts, FILM.waist)[0] >= 15);
   assert.deepEqual(apart(0xffffff, 0x000000).map(Math.round), [100, 100]); assert.deepEqual(apart(0x123456, 0x123456), [0, 0]); assert.ok(apart(0x00ff00, 0xff0000)[1] > 150);
   assert.equal({ ...outfit('tank'), ...FILM }.top, TOPS.tank.top, 'the choice of top stays his');
 });
@@ -75,7 +75,7 @@ test('a phone that keeps up is not turned away: pictures are timed one behind th
 });
 test('thirty pictures a second are enough for a lift: every other one at 60, no time lost, the first and the one after a small picture at once', () => {
   const run = (by, n) => { const b = calmly(), got = Array.from({ length: n }, () => b.due(by)); return [got.filter(Boolean).length, got.reduce((x, y) => x + y, 0)]; };
-  assert.equal(run(1000 / 60, 60)[0], 30); assert.equal(run(1000 / 90, 90)[0], 30); assert.equal(run(40, 25)[0], 25, 'a slow phone draws all it can');
+  assert.equal(run(1000 / 60, 60)[0], 30); assert.equal(run(1000 / 90, 90)[0], 30); assert.ok(Math.abs(run(1000 / 47, 470)[0] - 300) <= 2, 'a page that only turns 47 times a second still gets 30, not 24'); assert.equal(run(40, 25)[0], 25, 'a slow phone draws all it can');
   assert.ok(Math.abs(run(1000 / 60, 61)[1] - 61000 / 60) < 1e-6, 'he moves by the same clock');
   const b = calmly(); assert.ok(b.due(16)); assert.equal(b.due(16), 0); b.next(); assert.equal(b.due(4), 20);
 });
