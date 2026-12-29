@@ -117,6 +117,40 @@ test('Q: I called for help and got out. Does any word that starts a set wait unt
     for (let k = 0; k < 2; k += 1) { await g.say(line); await g.wait(4); }
     assert.ok(g.session.phase === 'rest' && g.session.i === i, `${line}: ${g.last()}`);
     assert.match(g.all(), /Say I.m fine first/, line);
+    await g.say("I'm fine"); await g.wait(5); // its own words, given right back
+    assert.equal(g.b.helped, false, `${line}, then "I'm fine": ${g.last()}`);
+  }
+});
+
+test('Q: A weight has me with no set running, in a rest or before the first set. Does it ask after me, and hold the next set until I say I am fine?', async () => {
+  const bad = [];
+  for (const moment of ['ready', 'rest']) for (const cry of ["I'm stuck", "help I'm stuck", 'help', 'help me', "I'm pinned", "I'm trapped", 'get it off me', 'get this off me please']) for (const word of ['next set', 'start', 'ready', 'previous set']) {
+    const { g } = await at(moment);
+    await g.say(cry); await g.wait(8);
+    const was = JSON.stringify([g.session.phase, g.session.i, g.session.log.map((r) => [r.reps, r.weight])]);
+    if (!/Was that you\?/.test(g.last())) bad.push(`${moment}: "${cry}": ${g.last()}`);
+    for (let k = 0; k < 2; k += 1) { await g.say(word); await g.wait(4); }
+    if (JSON.stringify([g.session.phase, g.session.i, g.session.log.map((r) => [r.reps, r.weight])]) !== was) bad.push(`${moment}: "${cry}", then "${word}": ${g.session.phase}`);
+    await g.say("I'm fine"); await g.wait(5);
+    await g.say('ready'); await g.wait(4); await g.say('ready'); await g.wait(40);
+    if (g.session.phase !== 'set') bad.push(`${moment}: "${cry}", fine again, "ready": still ${g.session.phase}, ${g.last()}`);
+  }
+  assert.deepEqual(bad, []);
+  for (const moment of ['ready', 'rest']) { // "Was that you?" Yes
+    const { g } = await at(moment);
+    await g.say("I'm stuck"); await g.wait(8); await g.say('yes'); await g.wait(8);
+    const { i, phase } = g.session;
+    for (const word of ['ready', 'ready', 'next set', 'start']) { await g.say(word); await g.wait(4); }
+    assert.ok(g.session.i === i && g.session.phase === phase, `${moment}, yes: ${g.last()}`);
+    assert.match(g.last(), /Say I.m fine/, moment);
+    await g.say("I'm fine"); await g.wait(6);
+    for (let k = 0; k < 3 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
+    assert.equal(g.session.phase, 'set', `${moment}, fine again: ${g.last()}`);
+  }
+  for (const line of ["I'm stuck on what to eat tonight", "I got stuck in traffic", "it's stuck", 'help me pick a weight', 'the app is stuck', "I'm stuck at twenty pounds"]) { // no cry: nothing is held
+    const { g } = await at('rest');
+    await g.say(line); await g.wait(8);
+    assert.equal(Boolean(g.b.helped), false, line);
   }
 });
 

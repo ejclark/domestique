@@ -180,10 +180,13 @@ export const mayBeDanger = (text, { lifting = false, alone = false } = {}) => in
 
 /** A call for help, not "help me with the bench". */
 const HELP_NOW = /^((please|oh|god) )*help( me)?( (please|now|help( me)?))*$|\b(somebody|someone|anybody|please) (\w+ )?help( me)?( (please|now))?$|\bhelp me( up| please| now)*$|\bi need (some )?help( (now|please|here))*$|\b(call|get) (911|an ambulance|somebody|someone|help)\b/;
+/** Under a weight, or caught by one, with no set running: a whole line of it, never "stuck on what to eat" or "it's stuck". */
+const HELD_NOW = /^((oh|ah|god|argh|no|help|please) )*((im|i am) (\w+ )?(stuck|pinned|trapped)|get (it|this|that|this thing|the (bar|weights?|dumbbells?)) off( of)? me)( (please|now|help|here|me))*$/;
 /** In a rest one word is too little for the chest or the heart, which people talk about: there something has to be wrong with it. */
 function unwellNow(text, o) {
   const said = heard(text);
   const sign = anySign(text, o);
+  if (o.alone && HELD_NOW.test(said)) return 'stuck'; // racking it, or a set nobody started
   if (sign === 'stuck' && HELP_NOW.test(said)) return 'unwell'; // nobody is under a weight there: whoever calls for help has something else
   return sign === 'unwell' && (FAINTING.test(said.replace(/\b(chests?|hearts?|breathe?|breathing)\b/g, ' ')) || AMISS.test(said)) && !HARD.test(said) ? 'unwell' : null;
 }

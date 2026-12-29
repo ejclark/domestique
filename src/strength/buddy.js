@@ -697,7 +697,7 @@ export class Buddy {
   /** Did its last line teach these very words, whole ("say ready", "say not sure")? */
   offered(word) {
     const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase().replace(/['’]/g, ''); // as normal() writes "that's all"
-    return Boolean(word) && new RegExp(`\\bsay “?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)|“${word}”`).test(line);
+    return Boolean(word) && new RegExp(`\\bsay “?${word}(”|[.,!?]|$| (to|again|for|when|if|or|first)\\b)|“${word}”`).test(line);
   }
 
   /**

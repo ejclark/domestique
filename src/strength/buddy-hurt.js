@@ -61,8 +61,8 @@ export const hurt = {
       }
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
-      this.helped ||= /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine
-      this.urgent(`${lifting ? stuckLine(step.ex) : 'Okay, that one got you.'} ${lighter ?? ''} How many clean ones did you get?`.replace(/\s+/g, ' '));
+      this.helped ||= /\b(help|stuck|pinned|trapped|off me)\b|^(yes|yeah|yep|yup|yea|mhm|uh huh)\b/.test(normal(text)); // or a yes to "Was that you?": the next set waits until they say they are fine
+      this.urgent(`${lifting ? stuckLine(step.ex) : row ? 'Okay, that one got you.' : 'Okay.'} ${lighter ?? ''} ${row ? 'How many clean ones did you get?' : 'Say I\u2019m fine when you are.'}`.replace(/\s+/g, ' '));
     }
     this.log.sets(s.log);
   },
