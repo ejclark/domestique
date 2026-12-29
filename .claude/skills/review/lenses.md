@@ -4,8 +4,7 @@ One section per lens; `node tools/loop/reviewers.mjs --show` prints only the
 sections your change needs. Each item is a question; a "no" is a finding
 (severity 0-4, the same scale as riders: 1 cosmetic, 2 slows someone, 3 they
 could get it wrong or a builder could break something, 4 harm, data loss or
-a leak). Log it in `metrics/findings.jsonl` with `source: "review"` and
-`reviewer: "<lens id>"`; then `reviewers.mjs --log` the review.
+a leak). What to do with one: skill `review`.
 
 **Narrow triggers** (Dec 20 process audit: across 57 reviews, dual-audience,
 performance, systems and product raised nothing on broad triggers such as
@@ -23,10 +22,9 @@ must not teach to the test; one rider's view is a lead, not a verdict.
 - Is the rating the standard one (SEQ wording, `tools/ux-eval/seq.mjs`), and
   does the report give n and a 95% interval, not a bare percentage?
 - Does the claim fit the sample (5 riders find problems; 30+ estimate a rate)?
-- Is a fix re-tested on the same task before it is called verified
-  (`tools/loop/research.mjs --verify`)?
+- Is a fix re-tested on the same task before it is called verified?
 - Do synthetic riders agree with the owner's reactions here, or is this an
-  area they have misjudged before (lap card: Panel vs owner)?
+  area they have misjudged before (`judge-his-eye/calls.py count`)?
 - Method or scale changed? Old rounds stay comparable or are marked.
 
 ## architect
@@ -50,7 +48,7 @@ Principles: every push is safe to ship; failures are loud and roll back;
 data flows one way with a named source of truth (Garmin wins).
 - Can this turn main red or break the live page? Which gate, smoke or
   rollback (ADR 0001) catches it, and how fast?
-- Does push-to-live time change (`metrics/ci.jsonl`)? Docs-only paths still
+- Does the release check take longer? Docs-only paths still
   skip deploy (ADR 0009)?
 - External data: through the live check that prints only pass/fail (ADR
   0002)? Timeouts, retries, offline and partial data handled?
@@ -75,9 +73,8 @@ Fires on: `docs/vision*`, any `roadmap` path, `PRODUCT*`, `metrics/bar.json`, a 
 Principles: the owner gives outcomes, we own the how; every lap serves both
 lanes; scope cut before quality cut; one roadmap picture, epics not stories.
 - Which outcome or epic does this move, and which number shows it?
-- Is it the top of its lane on the lap card, or is the skip said and why?
 - Sequencing: does it wait on, or block, another stream? Said on the issue?
-- Scope: what was cut to ship it, and is the cut logged as a spark?
+- Scope: what was cut to ship it, and does the pull request say so?
 - Does it need the owner (goal change, money, account, principle clash)?
   If not, decide; if so, one short question with canned replies.
 - Dual audience: does what the owner sees come with structured data an
@@ -117,12 +114,12 @@ anything acted on mid-effort is also spoken (S1-S5, `tools/ux-eval/sweaty.mjs`).
 Principles: the repo is public; nothing personal or secret enters it; keys
 stay on the phone or in repo secrets; least data leaves the device.
 - Any key, token, account id, name, health number or owner quote in the
-  diff, a fixture, a finding, a commit message or a spark? (ADR 0003)
+  diff, a fixture, a finding, a commit message or an issue? (ADR 0003)
 - Fixtures sanitized and synthetic; mock mode, never a real key (`?mock=icu`).
 - New network call: which host, what data, and does the user start it?
 - Copy-diagnostics and share outputs: no secrets, no raw ids?
 - Owner signals and held-out banks stay in the project folder
-  (`signal.mjs` refuses repo paths)?
+  (never in the repo)?
 - Workflow changes: secrets only where needed; output prints pass/fail.
 
 ## performance
@@ -137,7 +134,7 @@ never drop a sensor packet.
 - Measured, not guessed: a number before and after where it matters.
 
 ## dual-audience
-Fires on: `docs/adr/`, `metrics/README.md`, the CLI cards agents read first (`tools/info.mjs`, `tools/loop/next|loops|sparks.mjs`), `pulse.*`.
+Fires on: `docs/adr/`, `metrics/README.md`, the CLI cards agents read first (`tools/info.mjs`), `pulse.*`.
 Principles (ADR 0018): most of what we build outside the UI is read by
 agents first; people still traverse it. Serve both with one artifact.
 - Structured data behind every view: a `--json` (or JSONL, CSV) for any

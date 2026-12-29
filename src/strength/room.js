@@ -429,7 +429,7 @@ export const room = {
 
   /** They called for help, felt unwell or something hurt, and the set is over: somebody's "ready" is not enough for the next one. @returns {{act: string}|null} */
   fineFirst(text) {
-    if ((!this.helped && !['unwell', 'pain', 'dropped'].includes(this.paused?.why)) || this.session.phase === 'set') return null;
+    if ((!this.helped && !['unwell', 'pain', 'torn', 'dropped'].includes(this.paused?.why)) || this.session.phase === 'set') return null;
     const n = normal(afterName(text) || text);
     if (TAUGHT_ON.test(n) || ALL_FINE.test(n)) {
       this.helped = this.hit = false;

@@ -44,10 +44,9 @@ body[data-riding='true'][data-paused='true'] .ride > :is(#trace, #story, #sessio
 body[data-riding='true'][data-paused='true'] .ride > :is(#cluster-view, #glance) svg { filter: var(--still); }
 
 /* 3. What he can press keeps its colour and its place. Overview draws its ± inside the ride that goes grey, so there the
-   real button stands on that spot, which cluster-views.js finds */
+   real button, which stands on that spot all ride (effort-pop.css), shows and takes the taps */
 body[data-riding='true'][data-paused='true'] :is(.ov-pm, .ov-pmt) { opacity: 0; }
-body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap { clip-path: none; pointer-events: auto; top: var(--y); left: var(--x); right: auto; margin: -24px 0 0 -24px; }
-body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap::before { box-sizing: border-box; width: calc(30px * var(--k, 1)); height: calc(21px * var(--k, 1)); border-radius: 7px; font-size: calc(15px * var(--k, 1)); line-height: calc(17px * var(--k, 1)); }
+body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap { clip-path: none; pointer-events: auto; }
 /* Too short for that, Overview has the step row on top, and both small buttons stand under it, as on Power and Heart rate */
 body[data-riding='true'][data-paused='true'][data-lens='overview']:has(#cluster-view .cl-step) .ride > :is(.effort-tap, .coach-me) { top: 58px; }
 /* The target he just asked for lies over a newer version's offer and his waiting feedback for its few seconds: behind them the

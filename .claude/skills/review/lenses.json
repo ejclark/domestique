@@ -130,7 +130,6 @@
         "^src/(icu|diag|link|feedback|share)[^/]*\\.js$",
         "^\\.github/",
         "^test/fixtures/",
-        "^tools/loop/signal\\.mjs$",
         "^tools/icu-contract/",
         "^metrics/findings\\.",
         "\\.env"

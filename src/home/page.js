@@ -35,12 +35,15 @@ export function roundLine({ did, sent = 0, got = 0 }) {
 export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
+/** Said while lifting (strength/send-remarks.js). */
+const NOTES = '<p><b>Notes about the app</b> you say while lifting are stored in your account, never on a public list. Whoever builds the app reads them. You can switch this off in Lifting’s settings.</p>';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
-  + '<p><b>Stays here:</b> your coach and intervals.icu keys, what you say to the coach, and a ride or lift still open.</p>'
+  + NOTES
+  + '<p><b>Stays here:</b> your coach and intervals.icu keys, the rest of what you say to the coach, and a ride or lift still open.</p>'
   + WHO
   + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
 
-const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p><p><b>Stays here:</b> what you say to the coach, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
+const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p>${NOTES}<p><b>Stays here:</b> the rest of what you say to the coach, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
 
 const LEFT = {
   deleted: ['Your account is deleted', 'Everything copied online is gone, and you’re signed out on all your devices. The backups behind it run out within 7 days. Signing in again makes a new account and copies what is on this phone.'],

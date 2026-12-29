@@ -96,20 +96,18 @@ test('close refuses before it writes anything, says why in a dry run, and closes
     let big = null;
     for (const s of git('log', '-400', '--no-merges', '--format=%h', '--', 'src').split('\n').filter(Boolean)) { try { if (shownLines(git('diff', '--numstat', `${s}~1`, s, '--', 'src')) >= SHOWN_LINES) { big = s; break; } } catch { /* no parent here */ } }
     if (!big) return;
-    const done = join(dir, 'done.jsonl'), ledger = join(dir, 'f.jsonl');
-    writeFileSync(ledger, '');
-    const run = (...a) => execFileSync('node', ['tools/kit/close.mjs', '--sha', big, '--findings', 'F-9', '--ledger', ledger, '--reviews', join(dir, 'r.jsonl'), '--log-dir', dir, '--done', done, ...a], { stdio: 'pipe' }).toString();
+    const done = join(dir, 'done.jsonl');
+    const run = (...a) => execFileSync('node', ['tools/kit/close.mjs', '--sha', big, '--done', done, ...a], { stdio: 'pipe' }).toString();
     let said = '';
     try { run('--base', `${big}~1`); } catch (e) { said = e.stderr.toString(); }
     assert.match(said, /Not done yet/); assert.match(said, new RegExp(`--log ${big} --skip "urgent`));
-    assert.match(said, /Then: node tools\/kit\/close\.mjs .*--findings "F-9".*--base/, 'the whole command to close it later');
+    assert.match(said, /Then: node tools\/kit\/close\.mjs .*--base/, 'the whole command to close it later');
     assert.equal(readLedger(done).at(-1).says, 'held');
-    assert.equal(readFileSync(ledger, 'utf8'), ''); assert.ok(!existsSync(join(dir, 'kit.log')));
     assert.match(run('--dry'), /Not done yet/);
     const ask = execFileSync('node', ['tools/kit/done.mjs', '--ask', big]).toString();
     assert.match(ask, /## Case C1\nWhat the builder wrote:\n\S/); assert.match(ask, /Main files: \S+ \(\+\d+\)/);
     execFileSync('node', ['tools/kit/done.mjs', '--log', big, '--says', 'done', '--ledger', done]);
-    assert.match(run(), /appended 1 fixed row/);
+    assert.match(run(), /next: node tools\/ci\/push\.mjs/);
     assert.deepEqual(readLedger(done).map((r) => r.says), ['held', 'done', 'closed']);
     writeFileSync(done, `{broken\n`);
     assert.throws(() => run(), /Not done yet/, 'a broken line stops nobody and answers nothing');

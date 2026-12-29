@@ -20,4 +20,4 @@ lens id, the diff or commit range, and the lens section of
 Reply in JSON only:
 {"lens": "", "verdict": "pass|changes", "findings": [{"severity": 0-4,
 "where": "", "note": "what is wrong and what would fix it, one sentence"}],
-"openings": ["one-line sparks, optional"], "reason": "<2 sentences>"}
+"openings": ["one line each, optional"], "reason": "<2 sentences>"}

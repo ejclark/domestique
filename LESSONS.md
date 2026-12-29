@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold only that; phone bugs by phone; clips: count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226]
+- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -53,7 +53,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
+- Bank before/after; keep what a role loads short [83, 84, 137, 148]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -980,3 +980,8 @@ Rule: what stands in for something is walked through like the real thing, every 
 ## 232. Each cry for help was tested where it was found, and four others still let the set begin (Dec 29, help holds)
 "Help" and "I'm stuck" held the next set in a rest on the phone. A dropped weight, a faint, a hurt shoulder and the laptop did not: "ready" said twice began the set. Each had tests, none of them went on to say "ready".
 Rule: a promise of safety is tested as a grid, every line at every moment on both sizes, up to the act it must prevent.
+
+## 233. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
+The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
+Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
+Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.

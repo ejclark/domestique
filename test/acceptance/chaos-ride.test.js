@@ -1,6 +1,6 @@
 /**
  * Whatever goes wrong on a ride, a few plain things hold (ADR 0098). A small fixed set, each ride made of trouble that once
- * broke the page, is ridden here in a real Chrome where there is one; thousands of new ones ride at night (nightly-ux.yml).
+ * broke the page, is ridden here in a real Chrome where there is one; new ones are made up by hand (run.mjs --night).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

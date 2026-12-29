@@ -1,6 +1,6 @@
 # 0016 Watch for deploys that stall
 
-- Status: accepted
+- Status: superseded by 0117
 - Date: 2026-12-19
 
 ## Context

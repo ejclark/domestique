@@ -32,7 +32,7 @@ claims; it's these layers working together.
 | 4 | "Show me a ride" demo path with no sensors (docs/demo.md); gallery mock states; `?mock=icu` fixtures | No empty, loading, stale or sensor-lost kit per part (P-254); screens aren't yet assembled from parts | `npm run e2e` demo scenario; deploy shots |
 | 2b | Push tool tests a clean checkout; part health map (every part, variant and state); token and docs checks | No per-write repair pass naming the fix (P-266) | `npm run parts:health`, `tools/ci/push.mjs` |
 | 3b | Deploy smoke rides the demo after deploy; deploy shots compare screens | Not inside the build turn, and controls aren't pressed one by one (P-267) | `tools/smoke/check.mjs`, deploy shots |
-| 5 | Blind riders and a ratcheting bar (ADR 0005, 0010), deploy shots, LESSONS, absorb step 0 | Context evals for the kit itself (P-256) | `npm run loop`, `metrics/bar.json` |
+| 5 | Blind riders and a ratcheting bar (ADR 0005, 0010), deploy shots, LESSONS, absorb step 0 | Context evals for the kit itself (P-256) | `metrics/bar.json` |
 
 ## Using it on another build
 1. Start at layer 0: if agents can't read and change every line, fix that first.
