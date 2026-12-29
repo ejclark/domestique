@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--device",
+  "mac",
+  "--only",
+  "the laptop knows my voice",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 58
+}

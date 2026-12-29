@@ -1,0 +1,4 @@
+FAIL  the laptop knows my voice  47127 ms  timed out waiting for their own "done" to end it; told: {"theirs":2,"other":1,"short":0}; 5 did not load, first 404 http://localhost:25255/version.json
+{"ok":false,"base":"local","localOnly":[],"devices":["mac"],"ms":54770,"results":[{"name":"the laptop knows my voice","device":"mac","ok":false,"ms":47127,"why":"timed out waiting for their own \"done\" to end it; told: {\"theirs\":2,\"other\":1,\"short\":0}; 5 did not load, first 404 http://localhost:25255/version.json","errors":[]}]}
+(node:2650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
