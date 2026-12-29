@@ -1,0 +1,290 @@
+[
+ {
+  "kind": "lift",
+  "after": 0,
+  "died": 42,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 0,
+  "died": 62,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 0,
+  "died": 30,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 1,
+  "died": 1030,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 1,
+  "died": 1034,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 1,
+  "died": 1043,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 3,
+  "died": 3029,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 3,
+  "died": 3047,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 3,
+  "died": 3019,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 8,
+  "died": 8024,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 8,
+  "died": 8046,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 8,
+  "died": 8056,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 15,
+  "died": 15021,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 15,
+  "died": 15027,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 15,
+  "died": 15032,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 30,
+  "died": 30025,
+  "device": true,
+  "online": true,
+  "lost": false
+ },
+ {
+  "kind": "ride",
+  "after": 0,
+  "died": 24,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 0,
+  "died": 24,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "lift",
+  "after": 30,
+  "died": 30025,
+  "device": true,
+  "online": true,
+  "lost": false
+ },
+ {
+  "kind": "lift",
+  "after": 30,
+  "died": 30027,
+  "device": true,
+  "online": true,
+  "lost": false
+ },
+ {
+  "kind": "ride",
+  "after": 0,
+  "died": 26,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 1,
+  "died": 1029,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 1,
+  "died": 1021,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 1,
+  "died": 1025,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 3,
+  "died": 3026,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 3,
+  "died": 3022,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 3,
+  "died": 3022,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 8,
+  "died": 8035,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 8,
+  "died": 8020,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 8,
+  "died": 8024,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 15,
+  "died": 15024,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 15,
+  "died": 15032,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 15,
+  "died": 15034,
+  "device": false,
+  "online": false,
+  "lost": true
+ },
+ {
+  "kind": "ride",
+  "after": 30,
+  "died": 30028,
+  "device": true,
+  "online": true,
+  "lost": false
+ },
+ {
+  "kind": "ride",
+  "after": 30,
+  "died": 30032,
+  "device": true,
+  "online": true,
+  "lost": false
+ },
+ {
+  "kind": "ride",
+  "after": 30,
+  "died": 30031,
+  "device": true,
+  "online": true,
+  "lost": false
+ }
+]
