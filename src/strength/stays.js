@@ -3,12 +3,21 @@
  * account. What sounds like it is about their body or health doesn't: nobody has asked them about that yet. Nor does talk that was never for the coach.
  */
 import { normal } from '../talk.js';
-import { danger } from './buddy-safety.js';
+import { aboutApp, danger, mayBeDanger } from './buddy-safety.js';
 
 /** The word itself that says it is for the builders, at the head of a line. */
 const HEAD = /^((ok|okay|hey|so|and|coach|quick|heres|here is|a|an|another|one more|some|new|my|more) )*(feedback|note)( (this|that|it|down|is|for (you|later)))*\b ?/;
 /** Did they begin with it? "The feedback on the merger" doesn't. @param {string} text */
 export const saysSo = (text) => HEAD.test(normal(text));
+/**
+ * A call for help is never a note, whatever word comes before it and whether one is open: "note, I'm stuck", or "help" after "note" (Dec 29: it was written down,
+ * and "ready" began the next set). @param {string} text @returns {string|null} the call by itself
+ */
+export function callIn(text) {
+  const n = normal(text), head = HEAD.exec(n)?.[0] ?? '';
+  const call = head ? n.slice(head.length).trim() : text;
+  return call && !aboutApp(call) && (mayBeDanger(call, { alone: true }) || danger(call, { lifting: true, alone: true })) ? call : null;
+}
 /** What was said after it. @param {string} text normal words */
 export const afterWord = (text) => normal(text).replace(HEAD, '').trim();
 

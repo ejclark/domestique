@@ -93,6 +93,14 @@ export const note = {
     return true;
   },
 
+  /** A call for help came into it: closed without a word, and the clocks go on as they were, for what comes next to stop them. */
+  dropNote() {
+    const { stood } = this.turn;
+    this.turn = null;
+    this.onLine = null;
+    if (!stood) this.play(this.session.carryOn(this.now()));
+  },
+
   /** Nobody has said anything in a note for a while. */
   quietNote(t) {
     const quiet = t - this.wordsAt;

@@ -30,7 +30,7 @@ import { asks } from './buddy-asks.js';
 import { note } from './note.js';
 import { tried } from './step-back.js';
 import { torn } from './torn.js';
-import { aboutScreen, saysSo } from './stays.js';
+import { aboutScreen, callIn, saysSo } from './stays.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { turned } from './words.js';
@@ -731,6 +731,11 @@ export class Buddy {
     }
     if (!mine) return keep('echo');
     this.soundAt = t;
+    const call = callIn(mine);
+    if (call && (this.turn?.kind === 'feedback' || call !== mine)) {
+      mine = call;
+      if (this.turn?.note) this.dropNote(); else if (this.turn?.kind === 'feedback') this.endTurn(); // what was in it is kept: from here it is a line like any other
+    }
     const lifting = phase === 'set' && !this.turn?.note; // with a note open they stand beside the weight, and tell what was a pain about the app
     let hint = null; // what the line says, where the room had to be weighed
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
