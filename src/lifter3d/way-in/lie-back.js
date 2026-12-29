@@ -32,10 +32,10 @@ const RACK = [0.115, -0.07, 0.2];
 const SUNK = 0.012;
 
 export function lieBack(body, lift) {
-  const { rig } = body, seat = skinOf(body, /root|pelvis|spine|shoulder|clavicle|upperleg01/, { every: 2 }), over = (p) => Math.abs(p[2]) < BENCH.wide / 2 - 0.01 && p[0] > -0.35 && p[0] < 0.94;
+  const { rig } = body, seat = skinOf(body, /root|pelvis|spine|shoulder|clavicle|upperleg01/, { every: 5, keep: (x, y, z) => z < 0.03 }), over = (p) => Math.abs(p[2]) < BENCH.wide / 2 - 0.01 && p[0] > -0.35 && p[0] < 0.94;
   const low = lift.pose(1, { push: 0, breath: 1 }), top = lift.pose(0, { push: 0, breath: 1 });
   /** Let down until he touches the pad. */
-  const landed = (p) => { let q = p; for (let i = 0; i < 4; i++) { const d = gap(seat.at(solve(rig, q)), [0, BENCH.top, 0], [0, 1, 0], over) + SUNK; if (Math.abs(d) < 0.0004) break; q = { ...q, hips: add(q.hips, [0, -d, 0]) }; } return q; };
+  const landed = (p) => { let q = p; for (let i = 0; i < 2; i++) { const d = gap(seat.at(solve(rig, q)), [0, BENCH.top, 0], [0, 1, 0], over) + SUNK; if (Math.abs(d) < 0.0004) break; q = { ...q, hips: add(q.hips, [0, -d, 0]) }; } return q; };
   // the lift settles before its rep and holds that place (move.js once): the same here
   const LYING = landed(top).hips;
   const arm0 = Object.fromEntries(SIDES.map((s) => [s, { ...hangs(s, { wide: 13 }) }]));
@@ -94,7 +94,7 @@ export function lieBack(body, lift) {
   const racked = (p, solved, s) => { const q = p.chest, S = solved.joints[s].shoulder, o = sign(s); return { at: add(S, turn(q, [o * RACK[0], RACK[1], RACK[2]])), axis: unit(turn(q, [0, -1, -0.12])), pole: turn(q, [o * 0.45, -0.75, -0.55]), level: 0.93 }; };
   const inHand = (p, own) => { const solved = solve(rig, { ...p, arms: own }); return Object.fromEntries(SIDES.map((s) => { const j = solved.joints[s]; return [s, { ...bellOf(solved, s), pole: sub(j.elbow, mul(add(j.shoulder, j.wrist), 0.5)), level: 0.93 }]; })); };
 
-  const off = {}; // where each left its thigh
+  const off = {}; // where each left its thigh: it slows down with it and stays there, so the hand's own way begins without a jerk
   const armsAt = {
     stand: (p) => Object.fromEntries(SIDES.map((s) => [s, { own: arm0[s] }])),
     sit: () => Object.fromEntries(SIDES.map((s) => [s, { own: arm0[s] }])),
@@ -103,7 +103,7 @@ export function lieBack(body, lift) {
     back: (p, u) => {
       const bare = solve(rig, { ...p, arms: arm0 });
       // each rides up on its thigh, leaves it when the knee has it moving, and is at the shoulder as the knee gets there
-      return Object.fromEntries(SIDES.map((s) => { const [a, b] = s === 'R' ? [0.17, 0.56] : [0.5, 0.9], w = glide((u - a) / (b - a)), last = a + 0.1, thrown = u <= last ? onThigh(bare, s) : (off[s] ??= onThigh(solve(rig, landed({ ...bodyAt.back(last), blades: blades(0), arms: arm0 })), s)); return [s, between({ ...thrown, pole: POLE.thigh(s) }, racked(p, bare, s), w, [0, 0.03, sign(s) * 0.05])]; }));
+      return Object.fromEntries(SIDES.map((s) => { const [a, b] = s === 'R' ? [0.17, 0.56] : [0.5, 0.9], w = glide((u - a) / (b - a)), gone = (u - a) / 0.2, by = (x) => onThigh(solve(rig, landed({ ...bodyAt.back(x), blades: blades(roll(x)), arms: arm0 })), s), thrown = gone <= 0 ? onThigh(bare, s) : gone >= 1 ? (off[s] ??= by(a + 0.1)) : by(a + 0.1 * (1 - (1 - gone) ** 2)); return [s, between({ ...thrown, pole: POLE.thigh(s) }, racked(p, bare, s), w, [0, 0.03, sign(s) * 0.05])]; }));
     },
     feet: (p, u) => { const bare = solve(rig, { ...p, arms: arm0 }), end = inHand(p, low.arms); return Object.fromEntries(SIDES.map((s) => [s, between(racked(p, bare, s), end[s], glide((u - 0.1) / 0.9))])); },
   };

@@ -12,6 +12,7 @@ import { DIALED } from '../../src/lifter3d/lifts/where.js';
 import { BENCH } from '../../src/lifter3d/bench.js';
 import { lieBack } from '../../src/lifter3d/way-in/lie-back.js';
 import { roundsOf, withWay, WAITS, PACE } from '../../src/lifter3d/rounds.js';
+import { filmRounds, ENDS, FIRST } from '../../src/strength/rounds-film.js';
 import { cuts } from '../../src/lifter3d/live.js';
 
 const body = await readBody(), lift = (await loadLifts(['db-bench']))['db-bench'], way = lieBack(body, lift), off = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
@@ -83,4 +84,11 @@ test('a rest too short for all of it: one round after the way before two without
 });
 test('a step tapped while he is still sitting: he goes and comes, he never leaps down', () => {
   const r = withWay(roundsOf('db-bench'), way.total), mid = { round: r.at(4) }; assert.ok(cuts(mid, { round: r.at(30) })); assert.ok(cuts(mid, {})); assert.ok(cuts({ round: r.at(30) }, mid)); assert.ok(!cuts(null, mid)); assert.ok(!cuts({}, {}));
+});
+test('the page asks for it before a lift\'s first set of the day, and only while the lift is still being taught', () => {
+  const asked = [], ask = (ex, { getsOn, ...o }) => { asked.push(getsOn); return roundsOf(ex, { ...o, way: getsOn ? way.total : 0 }); };
+  const f = filmRounds('db-bench', { room: 90, first: true }, ask); assert.ok(f.clock.gets); assert.equal(f.step(5), -1, 'no line of the list is lit while he gets on'); assert.equal(f.solid(5).round.on, 5 - WAITS); assert.equal(f.at(5), 0);
+  assert.ok(f.tOf(ENDS) === f.sec, 'it is over when the rest is'); assert.ok(f.part <= 90 - FIRST, 'and fits in a rest of a minute and a half');
+  assert.equal(filmRounds('db-bench', { room: 90 }, ask).clock.gets, undefined); assert.equal(filmRounds('db-bench', { room: 90, same: true, first: true }, ask).clock.gets, undefined); assert.equal(filmRounds('db-bench', { level: 3, first: true }, ask), null);
+  assert.deepEqual(asked, [true, false, false]);
 });
