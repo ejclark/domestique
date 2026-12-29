@@ -1,0 +1,9 @@
+db-bench-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":0,"big":[341,341],"words":24}
+curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":0,"big":[308,308],"words":20}
+rdl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":0,"big":[361,361],"words":19}
+db-bench-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":0,"big":[587,587],"words":21}
+rdl-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":0,"big":[587,587],"words":16}
+curl-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":0,"big":[470,470],"words":17}
+all as it should be
+(node:2611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
