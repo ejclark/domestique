@@ -47,8 +47,9 @@
   #live[data-screen="rest"][data-buttons="true"] .st-demo-fig:not(:has(> .st-3d)) { clip-path: inset(-10px 0); }
   #live[data-screen="rest"] .st-foot { grid-column: 1 / -1; }
   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
-  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
-  #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
+  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* two lines fill the last row: the tails of the lower one ran out of the page */
+  #live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
+  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; } /* the words they asked for lie over its place */
   #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
   #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
   #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
@@ -100,7 +101,7 @@
   .st-lift .st-sheet-foot { position: static; }
   .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */
 }
-/* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him (Eric, Dec 26: at the foot "it took me a while to find"; "left to right").
+/* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him: at the foot they were found late.
    All rest long, so that he never moves aside for them. A phone on its side has no room: there the foot line says it */
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
   #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 151px minmax(0, 1fr) 200px;
@@ -111,7 +112,7 @@
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; line-height: inherit; margin: 0; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone]:not([data-tone=""], [data-list="true"]) li { font-size: 20px; text-align: left; }
   .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone="wrong"] li::before { color: var(--warn); }
-  #live[data-screen="rest"][data-beside="true"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2 / 4; }
+  #live[data-screen="rest"][data-beside="true"][data-buttons="true"] .st-foot { grid-column: 2 / 4; }
   .st-lift #live[data-screen="rest"][data-beside="true"][data-felt="true"] > .st-steps-3 { visibility: hidden; }
   .st-lift #live[data-screen="rest"][data-beside="true"][data-felt="true"] > .st-ask-box { grid-area: 7 / 1 / -1 / 4; }
 }
@@ -134,7 +135,7 @@
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
   #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
-  #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { font-size: 17px; } /* as big with the buttons up: it grew when the microphone was turned off */
+  #live[data-screen="rest"][data-buttons="true"] .st-foot { font-size: 17px; } /* as big with the buttons up: it grew when the microphone was turned off */
   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
   #live[data-screen="rest"] .st-next-set.st-warm { font-size: 13px; }
   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
