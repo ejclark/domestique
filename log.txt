@@ -1,0 +1,9 @@
+face-pull: 27 s
+rear-delt-fly: 14 s
+face-pull film: 75 s
+preacher-curl: 13 s
+rear-delt-fly film: 67 s
+preacher-curl film: 44 s
+3 lifts
+(node:2628) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

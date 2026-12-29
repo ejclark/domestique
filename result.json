@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "face-pull,rear-delt-fly,preacher-curl",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 133
+}
