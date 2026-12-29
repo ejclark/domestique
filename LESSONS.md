@@ -41,7 +41,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
-- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
+- One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, others; heard = to its end, shown; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227]
@@ -963,3 +963,7 @@ Rule: a new spoken word ships with the lines beside it that must do nothing, and
 ## 228. The right answer to the only question asked (Dec 26, a before and after of the lifter)
 A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
 Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.
+
+## 229. The picture that stood somewhere else for a second (Dec 29, night riders)
+A picture behind the page took its place from a word that a script writes later, so it stood 118 px too high for a second and dropped. Every still was taken after that and looked right; timing the page with and without it showed the jump. The first timing was wrong too: the side without the part lacked a script, and the page loaded itself again.
+Rule: a part placed by a state that a script sets stays away until the state is there; open the page with and without a new part and compare what moved, and check that the side without it is still the same page.
