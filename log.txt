@@ -1,0 +1,9 @@
+(node:2436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Error: the walk found no way to Your progress (tools/critic/scripts.mjs)
+    at LIFT (file:///home/runner/work/domestique/domestique/job/tools/critic/scripts.mjs:149:41)
+    at async walk (file:///home/runner/work/domestique/domestique/job/tools/critic/walk.mjs:112:5)
+    at async see (file:///home/runner/work/domestique/domestique/job/tools/critic/plants.mjs:39:5)
+    at async one (file:///home/runner/work/domestique/domestique/job/tools/critic/plants.mjs:50:18)
+    at async Promise.all (index 0)
+    at async main (file:///home/runner/work/domestique/domestique/job/tools/critic/plants.mjs:54:46)
