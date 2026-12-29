@@ -40,7 +40,7 @@ async function workout(device, first, name, todo) {
       DAYS.easy.items.splice(0, 99, ...${JSON.stringify(first)}.map((ex) => ({ ex, sets: 2, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].load === 'body' ? 0 : 10, guess: true, light: true })));
       window.dispatchEvent(new Event('domestique:came')); })`);
     for (let i = 0; i < 480 && !(await three(`${JSON.stringify(first)}.every(m.has)`)); i++) await wait(250);
-    await p.run(`window.noDrawing = true; document.getElementById('start').click()`); await run(300);
+    await p.run(`window.noDrawing = true; document.getElementById('start').click()`); await run(6000); await say('no'); await run(300); // nothing hurts
     await todo({ run, say, at, shot, expect, p });
     const errors = JSON.parse(await p.run('JSON.stringify(rehearsal.errors)')); expect(!errors.length, `errors ${JSON.stringify(errors)}`);
   } catch (e) { expect(false, String(e?.message ?? e)); } finally { await p.close(); }
@@ -65,7 +65,7 @@ const ready = async (o) => {
 /** Another lift first, so the bench comes in a rest: it is over when the rest is. */
 const rests = async (o) => {
   for (let i = 0; i < 600; i++) {
-    const v = await o.at(); if (v.ex === 'db-bench' && v.screen === 'rest' && v.on !== null && v.on > 3.5) { await o.shot('in-a-rest'); await o.say('ready'); const took = await seconds(o, (x) => x.screen === 'set'); o.expect(took !== null, '"ready" in the rest did not begin the set'); lines.push(`"ready" to the set, in a rest while he sits: ${took} s`); await o.run(1200); await o.shot('rest-ready-said'); return; }
+    const v = await o.at(); if (v.ex === 'db-bench' && v.screen === 'rest' && v.on !== null && v.on > 3.5) { await o.shot('in-a-rest'); await o.say('ready'); await o.run(6000); await o.say('ready'); const took = await seconds(o, (x) => x.screen === 'set'); o.expect(took !== null, '"ready" in the rest did not begin the set'); lines.push(`"ready" to the set, in a rest, said twice as the coach asks before a new lift: ${took} s after the second`); await o.run(1200); await o.shot('rest-ready-said'); return; }
     if (v.screen === 'ready' || (v.screen === 'rest' && v.ex !== 'db-bench')) { await o.say('ready'); await o.run(1500); } else if (v.screen === 'set' && ['finished', 'own'].includes(v.count)) { await o.say('done'); await o.run(1500); } else await o.run(700);
   }
   o.expect(false, 'never seen in a rest');
