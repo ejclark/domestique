@@ -1,0 +1,98 @@
+domestique-gym-report v1
+build: 5da435f 2026-12-29T04:40Z
+made: 2027-01-25T18:54:09.400Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+key saved: no
+feedback: whole, in their words, with the moment it was about
+lines: seconds since the workout began, type, details
+
+## 1 Bench and rows at 2027-01-25T18:48:22.060Z build 5da435f 2026-12-29T04:40Z: feedback 0, heard 11, calls 0, usd 0
+### feedback
+none
+### sets
+{"lift":"Dumbbell bench press","set":"warm-up","reps":8,"weight":10,"load":"each","left":null,"told":false}
+{"lift":"Dumbbell bench press","set":"warm-up","reps":5,"weight":15,"load":"each","left":null,"told":false}
+{"lift":"Dumbbell bench press","set":"1/4","reps":9,"weight":20,"load":"each","left":null,"told":true}
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.3 mic {"state":"listening"}
+1.5 spoke {"kind":"reply","text":"(what hurts: kept out of the report)"}
+9.7 heard {"text":"(what hurts: kept out of the report)","phase":"ready","act":"asked"}
+9.8 spoke {"kind":"cue","text":"If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready."}
+26.7 set {"lift":"Dumbbell bench press","set":1,"of":2,"kind":"warmup","reps":8,"weight":10}
+26.7 cut {"text":"If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready."}
+26.7 heard {"text":"ready","conf":0.9,"over":true,"phase":"ready","act":"ready"}
+26.8 spoke {"kind":"cue","text":"Warm-up 1 of 2, 8 reps. Say done. Sit, kick, lie down, weights up. Follow my count."}
+41.8 spoke {"kind":"count","text":"Go."}
+45.3 spoke {"kind":"count","text":"1."}
+49.3 spoke {"kind":"count","text":"2."}
+53.3 spoke {"kind":"count","text":"3."}
+57.3 spoke {"kind":"count","text":"4."}
+61.7 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+61.8 spoke {"kind":"cue","text":"Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45."}
+71.8 spoke {"kind":"cue","text":"Get the fixed pair of 15s."}
+76.8 heard {"text":"ready","conf":0.9,"phase":"rest","act":"ready"}
+77.0 spoke {"kind":"reply","text":"30 seconds left. Say ready again to go now."}
+86.8 set {"lift":"Dumbbell bench press","set":2,"of":2,"kind":"warmup","reps":5,"weight":15}
+86.8 heard {"text":"ready","conf":0.9,"phase":"rest","act":"ready"}
+87.0 spoke {"kind":"cue","text":"Warm-up 2 of 2, 5 reps. Sit, kick, lie down, weights up. I'll count you in."}
+102.0 spoke {"kind":"count","text":"Go."}
+105.5 spoke {"kind":"count","text":"1."}
+109.5 spoke {"kind":"count","text":"2."}
+113.8 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+114.0 spoke {"kind":"cue","text":"Weights to your chest, then knees up, sit up. Put the 15s down. Rest 45. That was quick. If something hurt, say so before you go heavier."}
+124.5 spoke {"kind":"cue","text":"Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves."}
+136.9 heard {"text":"ready","conf":0.9,"phase":"rest","act":"ready"}
+137.0 spoke {"kind":"reply","text":"20 seconds left. Say ready again to go now."}
+146.9 set {"lift":"Dumbbell bench press","set":1,"of":4,"kind":"work","reps":10,"weight":20}
+146.9 heard {"text":"ready","conf":0.9,"phase":"rest","act":"ready"}
+147.0 spoke {"kind":"cue","text":"Set 1 of 4, 10 reps. Leave 2 or 3 in the tank. Sit, kick, lie down, weights up. I'll count you in."}
+162.3 spoke {"kind":"count","text":"Go."}
+165.8 spoke {"kind":"count","text":"1."}
+169.8 spoke {"kind":"count","text":"2."}
+173.8 spoke {"kind":"count","text":"3."}
+177.8 spoke {"kind":"count","text":"4."}
+181.8 spoke {"kind":"count","text":"5."}
+185.8 spoke {"kind":"count","text":"6."}
+189.8 spoke {"kind":"count","text":"7."}
+193.8 spoke {"kind":"count","text":"8."}
+197.8 spoke {"kind":"count","text":"9."}
+201.8 spoke {"kind":"count","text":"10."}
+202.5 spoke {"kind":"reply","text":"Weights to your chest."}
+204.5 spoke {"kind":"reply","text":"Knees up, sit up."}
+209.9 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+210.0 spoke {"kind":"cue","text":"Put one down."}
+219.6 heard {"text":"I got ten","conf":0.9,"phase":"rest","act":"log"}
+219.8 spoke {"kind":"reply","text":"10 reps."}
+230.6 heard {"text":"take a rep off","conf":0.9,"phase":"rest","act":"repsby"}
+230.8 spoke {"kind":"reply","text":"9 reps."}
+232.0 spoke {"kind":"cue","text":"Now one-arm row. You need just one now. 10 right arm, then 10 left arm, then Done. Palm faces the bench. Say ready."}
+
+## 2 Bench and rows at 2027-01-25T18:52:26.040Z build 5da435f 2026-12-29T04:40Z: feedback 1, heard 7, calls 0, usd 0
+### feedback
+{"id":"2.1","s":85,"where":"after the workout","text":"don't count this workout"}
+### sets
+{"lift":"Dumbbell bench press","set":"warm-up","reps":8,"weight":10,"load":"each","left":null,"told":false}
+{"lift":"Dumbbell bench press","set":"warm-up","reps":5,"weight":15,"load":"each","left":null,"told":false}
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.3 mic {"state":"listening"}
+3.8 spoke {"kind":"cue","text":"Updated. Say ready."}
+9.3 weight {"lift":"One-arm dumbbell row","asked":15,"from":20,"to":15}
+9.3 heard {"text":"five pounds lighter","conf":0.9,"phase":"rest","act":"poundsby"}
+9.5 spoke {"kind":"reply","text":"One-arm row, one dumbbell, 15 pounds."}
+21.7 back {"to":"put-back","sets":3}
+21.7 heard {"text":"go back","conf":0.9,"phase":"rest","act":"back"}
+21.8 spoke {"kind":"reply","text":"Undone."}
+34.1 back {"to":"undone","sets":2}
+34.1 heard {"text":"go back","conf":0.9,"phase":"rest","act":"back"}
+34.3 spoke {"kind":"reply","text":"Back to the set."}
+46.5 heard {"text":"one down","conf":0.9,"phase":"set","act":"aside"}
+58.8 heard {"text":"end workout","conf":0.9,"phase":"set","act":"finish"}
+59.0 spoke {"kind":"reply","text":"End the workout here?"}
+67.8 heard {"text":"yes","conf":0.9,"phase":"set","act":"yes"}
+68.0 spoke {"kind":"reply","text":"0 sets in 5 minutes. Same weights next time, a rep more. Anything to change next time?"}
+80.8 heard {"text":"don't count this workout","conf":0.9,"phase":"done","act":"feedback"}
+85.0 spoke {"kind":"reply","text":"Got it."}
