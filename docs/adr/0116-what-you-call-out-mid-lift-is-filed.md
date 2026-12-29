@@ -22,15 +22,17 @@ page's log until a tap on Copy. `tools/rehearse/remarks.mjs` followed 13 made-up
 - **The line begins with "note" or "feedback"**, or answers "What went wrong?". Any other that sounds like the app is kept as feedback on the device and not sent: other people are in the room.
 
 ## Options weighed
-- Send his words privately and only a signal in public: better for privacy, but the server has to keep and hand out words, a change to it and a new way to read it. The first thing to do if public is ever too much.
+- **A private list**: the same issues in a private repository. No account, time or word is public, and the words can arrive whole, without the blanks. It needs that repository, a key that may write there,
+  one changed line on the server, and the wake-up moved along. The simplest way to keep the owner's account out of it; his to pick.
 - The model tells what may go: it can be talked round and costs a call.
 - One issue a remark: the most wakes for the least.
 
 ## Consequences
 - **Some remarks arrive with holes, some not at all**: of the reader's 55 fine ones 9 stayed. What is on the finish page says so, and Copy has every word.
-- **A public issue shows when it was filed**, so also about when somebody lifted. The same is true of rides.
+- **A public issue shows who filed it and when**: the account whose key the server holds, which is the repository owner's, and the time to the second, so about when somebody lifted. The words say
+  "sent by a rider", but with one person signed in that is the owner. The switch says so. A ride's feedback shows the same.
 - The issue can't say who of the people invited to the home sent it. With one person that is the owner. Before a second is invited, the server has to mark whose it is, or theirs would start work too.
 - Nothing starts a build or goes live by itself. The remark reaches the chat; what may ship without asking is the owner's to settle.
 - What the microphone never turned into words is lost, and Chrome turns speech into words online: with no signal at all it hears nothing.
 - The laptop has to load its program again once for the new way through.
-- Not tried: a real phone, a real microphone, the real list from the lifting page.
+- Not tried: a real phone, a real microphone, the real list from the lifting page. The server's own way to the list is live with its key set, and has filed nothing yet: the one ride sent so far went by GitHub's own page.

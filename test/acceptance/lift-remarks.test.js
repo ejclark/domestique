@@ -9,7 +9,8 @@ import { CASES, walk } from '../../tools/rehearse/remarks.mjs';
 import { mayRead } from '../../src/strength/stays.js';
 import { GAP_MS, NO_DOOR, OPEN_MS, Remarks } from '../../src/strength/send-remarks.js';
 import { BuddyLog, KEEP_WORKOUTS } from '../../src/strength/buddy-log.js';
-import { Outbox } from '../../src/send-note.js';
+import { Outbox, REPO } from '../../src/send-note.js';
+import { SWITCHES } from '../../src/strength/render.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { K, mayTravel } from '../../src/saved.js';
 
@@ -218,4 +219,11 @@ test('signed out for five workouts, and the first remark is still here', () => {
   say(p, 'the first thing on the screen is wrong');
   for (let i = 0; i < 5; i += 1) { p.on(86400); p.log.begin({ name: 'Day T', build: 'x' }); p.log.add('heard', { text: 'ok' }); }
   assert.equal(p.log.workouts[0].feedback.length, 1);
+});
+
+test('the switch says who anyone sees, and that it is public, before it is turned on', () => {
+  const [, line] = SWITCHES.sends;
+  assert.match(line, /public list on GitHub/);
+  assert.ok(line.includes(`(${REPO.split('/')[0]})`), 'the account a note is filed by');
+  assert.match(line, /the time/);
 });
