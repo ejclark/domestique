@@ -1,22 +1,22 @@
 /**
- * Nightly UX check (.github/workflows/nightly-ux.yml): replays every rider
+ * Simulated riders in the release check (test/ux/riders.test.js): replays every rider
  * persona through the quick VO2 and steady heart-rate rides and compares
  * each one's time in band with the baseline in test/ux/replay-baseline.json,
  * then checks every task's answer is still on screen (evidence.mjs).
- * Prints a markdown report; exits 1 when a persona's time in band drops more
- * than DROP points or an answer that was on screen is gone.
+ * Prints a report; exits 1 when a persona's time in band drops more
+ * than DROP points or an answer is not on screen.
  *
- *   node tools/ux-eval/nightly.mjs            report, exit 1 on a drop
- *   node tools/ux-eval/nightly.mjs --write    save today's numbers as the baseline
+ *   node tools/ux-eval/riders.mjs            report, exit 1 on a drop
+ *   node tools/ux-eval/riders.mjs --write    save today's numbers as the baseline
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { replay } from '../replay/replay.mjs';
 import { PERSONAS } from '../replay/riders.mjs';
 import { evidence } from './evidence.mjs';
 
-/** Points of time in band a persona may lose before the night fails. */
+/** Points of time in band a persona may lose before it fails. */
 export const DROP = 5;
-/** The rides replayed each night. */
+/** The rides replayed. */
 export const RIDES = [{ plan: 'vo2', mode: 'power', quick: true }, { plan: 'steady', mode: 'hr', seconds: 900 }];
 
 /** Time in band per ride and persona, e.g. { "vo2/power": { steady: 74, ... } }. */
@@ -58,12 +58,12 @@ function main(argv) {
   const bank = JSON.parse(readFileSync(new URL('test/ux/tasks.json', root), 'utf8'));
   const ev = evidence(bank);
   const fails = drops(now, base);
-  const lines = ['## Nightly UX check', '', '| ride | rider | in band | baseline |', '|---|---|---|---|'];
+  const lines = ['## Simulated riders', '', '| ride | rider | in band | baseline |', '|---|---|---|---|'];
   for (const [ride, riders] of Object.entries(now)) for (const [p, v] of Object.entries(riders)) lines.push(`| ${ride} | ${p} | ${v}% | ${base[ride]?.[p] ?? '-'}% |`);
   lines.push('', `Answer on screen: ${ev.filter((e) => e.shown).length}/${ev.length}`, ...ev.filter((e) => !e.shown).map((e) => `- ${e.id} missing`));
   if (fails.length) lines.push('', '**Drops:**', ...fails.map((f) => `- ${f}`));
   console.log(lines.join('\n'));
-  if (fails.length) process.exit(1);
+  if (fails.length || ev.some((e) => !e.shown)) process.exit(1);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));

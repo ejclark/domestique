@@ -1,6 +1,6 @@
 # 0023 Efficiency budgets that file their own breaches and ratchet tighter
 
-- Status: accepted
+- Status: superseded by 0117
 - Date: 2026-12-20
 
 ## Context

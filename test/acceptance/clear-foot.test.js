@@ -119,6 +119,7 @@ test('Q: How would I know it is there? A ± stands in sight on every view, with 
   assert.match(css, /\.effort-tap \{[^}]*width: 48px; height: 48px;/);
   assert.match(css, /\.effort-tap::before \{ content: '\\00b1'/);
   assert.match(read('src/cluster-draw.js'), /class="ov-pm"/, 'Overview draws it beside the number it changes');
+  assert.match(css, /\nbody:has\(#cluster-view \.ov-pm\) \.effort-tap \{ top: var\(--y\); left: var\(--x\);/, 'and the real one stands on it, riding or paused');
   assert.match(read('src/app.js'), /effortPop\.open\(\); \/\/ seen once as the ride starts/);
 });
 

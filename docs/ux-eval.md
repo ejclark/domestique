@@ -35,10 +35,10 @@ every round. Bar before a real ride: 90% task success, Single Ease Question
   another bank in the same format (default `test/ux/tasks.json`), so a bank
   kept outside the repo is measured with the same tools. Screen states a
   task can ask for are listed at the top of `tools/ux-eval/screens.mjs`.
-- **Nightly**, `.github/workflows/nightly-ux.yml`: suite, page audit
+- **Every push** (`test/ux/riders.test.js`): page audit
   (severity 3-4 fails), replay riders' time in band against
   `test/ux/replay-baseline.json` (more than 5 points down fails), on-screen
-  answers. Refresh the baseline with `node tools/ux-eval/nightly.mjs --write`
+  answers. Refresh the baseline with `node tools/ux-eval/riders.mjs --write`
   when a change is meant to move it, and say why in the commit.
 
 - **Picture rounds** (ADR 0044), for a drawn ride view: `view-shots.mjs` (pictures and the ride's facts, any checkout),
@@ -103,7 +103,7 @@ not width or spacing; controls drawn by script are not in the markup.
 sizes (`tools/audit/vision.mjs`), e2e, pixel riders and deploy shots. Expert
 and pixel riders imagine that phone in Chrome on Android, about 75 cm away
 on the bike. The MacBook Pro browser (1512 × 860) is the second viewport,
-for before and after a ride; e2e checks it nightly.
+for before and after a ride; `npm run e2e -- --device mac` checks it, by hand.
 
 ## Running a blind round
 Riders drive a round's cost: each blind rider agent carries ~155k tokens of
@@ -131,10 +131,8 @@ session spends two commands, not ~25 hand steps:
    is seen at least every 2 rounds through the full set (`--full` or `--slice` overrides). The honest
    number is the full held-out set: `report --log` records each bank's size
    and whether the round was a slice on its `rounds.jsonl` row (`bank_size`,
-   `slice`; `bank-size.mjs` is the one helper `rounds.mjs` and the lap card
-   read), prep refuses a slice of a bank never run in full (run `--full`
-   first), and the lap card's held-out
-   bar check skips slices, so a slice score is a drift check on its own
+   `slice`; `bank-size.mjs` is the one helper `rounds.mjs` reads), prep refuses a slice of a bank never run in full (run `--full`
+   first), and a slice score is a drift check on its own
    tasks, never compared with a full round.
    `--changed-since <sha>` (ADR 0028) narrows tuned and held-out to the
    tasks whose screen text or voice lines changed since that commit
@@ -168,9 +166,8 @@ session spends two commands, not ~25 hand steps:
    a flagged batch reruns with `--panel 0` before its scores are trusted.
 4. **Review the draft**: read the misses (the keys are lenient), merge rows
    that repeat an existing finding, fill `where`, `stream` and blind rows'
-   severity, drop `draft`. The tool never appends findings.
-5. **Append and log**: append the reviewed rows to `metrics/findings.jsonl`,
-   then `round.mjs report --out <dir> --commit <sha> --log --tokens T`
+   severity. The draft file is where they end.
+5. **Act and log**: fix what is severity 3 or 4 in a draft, or open a GitHub issue; let the rest go (ADR 0117). Then `round.mjs report --out <dir> --commit <sha> --log --tokens T`
    (T: the riders' total tokens, or `tuned=N,heldout=N,experts=N`) appends
    the blind rows to `docs/ux-scores.csv` (panel riders as method
    `blind-panel`, read as blind everywhere, their interval on the effective
@@ -179,11 +176,6 @@ session spends two commands, not ~25 hand steps:
    one with an open independence flag (`--accept-flags "<reason>"`, kept on
    the round's row) and a round already logged at that date and commit. Expert answers feed
    friction only, never scores. Then fix, and rerun the same tasks.
-
-A rider's start-load budget is bytes per task (`rider_bytes_per_task` in
-`metrics/budgets.json`, ADR 0029): the largest tuned batch's bytes over its
-tasks, plus `blind-rider.md` and the panel prompt once
-(`node tools/metrics/context.mjs`).
 
 Limits: prompts are text, so colour, size and motion aren't tested here
 (the page audit and live checks cover those); the regex keys are lenient by

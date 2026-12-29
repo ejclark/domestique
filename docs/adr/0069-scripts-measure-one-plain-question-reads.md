@@ -46,3 +46,6 @@ it is worth, facts that explain each other standing apart, basics missing.
 One run per reader, except the new questions: 17 against 18 is a tie; 10 against 18 is not likely to be luck. Our notes hint at 12
 of the 37; without those it is 16, 13, 9 and 2 of 25, the same order. The exam is spent: scoring another idea needs new
 catches, each noted with the commit it was seen on. A change that moves a part on purpose has to change the check's walk.
+
+Dec 26, 2026: Pause makes one move on purpose, and the check knows it by its measure (`raisedBySign`): Overview's last group of numbers may
+go up by the Paused sign's own 80 px, whole and only when the sign appears. `--planted` runs Pause as it is and with five faults put in.

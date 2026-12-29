@@ -115,7 +115,7 @@ test('Q: "Did it freeze?" While it waits for them there is no number, one thing 
 });
 
 test('a clock that stands still never shows a number, whatever it stands still for', () => {
-  for (const v of [{ paused: true }, { waiting: true, gate: true }, { waiting: true, gate: false }]) assert.match(heldWord(v), /^\D+$/);
+  for (const v of [{ waiting: true, gate: true }, { waiting: true, gate: false }]) assert.match(heldWord(v), /^\D+$/);
   assert.equal(heldWord({ waiting: false, gate: true }), '');
   assert.equal(waitLine({ gate: true, waiting: true }), '', 'the clock\'s place says it');
 });

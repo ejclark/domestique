@@ -1,7 +1,6 @@
 /**
  * UX research layer: small-sample stats (tools/ux-eval/stats.mjs), the
- * standard SEQ wording in rider prompts, the finding trace and reviewer
- * yield (tools/loop/research.mjs), and the expert-lens router
+ * standard SEQ wording in rider prompts, and the expert-lens router
  * (tools/loop/reviewers.mjs). ADR 0017, docs/ux-research-audit.md.
  */
 import { test } from 'node:test';
@@ -12,9 +11,7 @@ import { SEQ_STEM, SEQ_ENDS } from '../tools/ux-eval/seq.mjs';
 import { promptFor, batchHead, BATCH_HEAD, BATCH_HEAD_LEGACY } from '../tools/ux-eval/render.mjs';
 import { scoreRound, headline } from '../tools/ux-eval/score.mjs';
 import { roundsFromCsv } from '../tools/metrics/rounds.mjs';
-import { trace, reviewerStats, statusRow, text as researchText } from '../tools/loop/research.mjs';
-import { route, section, reviewRow, loadLenses, text as routeText } from '../tools/loop/reviewers.mjs';
-import { board } from '../tools/loop/loops.mjs';
+import { route, section, loadLenses, text as routeText } from '../tools/loop/reviewers.mjs';
 
 const close = (a, b, eps = 0.001) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
 
@@ -75,54 +72,6 @@ test('a round reports task success with its 95% interval', () => {
 
 const F = (o) => ({ at: '2026-12-19', where: 'x', stream: 'W2', source: 'blind', ...o });
 
-test('trace: a fix awaits a re-test until a verified row closes it', () => {
-  const rows = [
-    F({ id: 'F-1', task: 'live-01', severity: 3, status: 'open' }),
-    F({ id: 'F-1', status: 'fixed', sha: 'a' }),
-    F({ id: 'F-2', task: 'ho-03', severity: 2, status: 'fixed' }),
-    F({ id: 'F-3', task: null, severity: 2, status: 'fixed' }),
-    F({ id: 'F-4', task: 'sum-01', severity: 2, status: 'verified' }),
-    F({ id: 'F-5', task: 'sum-02', severity: 2, status: 'fixed' }),
-    F({ id: 'F-5', status: 'open' }),
-    { id: 'P-1', kind: 'opportunity', status: 'open', where: 'y' },
-  ];
-  const t = trace(rows);
-  assert.equal(t.found, 5);
-  assert.equal(t.fixed, 3);
-  assert.equal(t.verified, 1);
-  assert.equal(t.reopened, 1, 'a fix that did not hold');
-  assert.equal(t.closure, 1 / 4);
-  assert.deepEqual(t.retest.tuned, ['live-01']);
-  assert.deepEqual(t.retest.heldout, ['ho-03']);
-  assert.deepEqual(t.noTask, ['F-3']);
-  assert.equal(trace([]).closure, null);
-  assert.match(researchText(t, []), /re-test next round: node tools\/ux-eval\/render\.mjs --ids live-01/);
-  const v = statusRow(rows, 'verified', { id: 'F-2', by: 'round 9: 3 of 3' });
-  assert.equal(v.status, 'verified');
-  assert.throws(() => statusRow(rows, 'verified', { id: 'F-4', by: 'r' }), /only a fixed finding/);
-  assert.throws(() => statusRow(rows, 'verified', { id: 'F-2' }), /--by/);
-  assert.equal(trace([...rows, v]).verified, 2);
-});
-
-test('reviewer yield: real when later fixed or confirmed, noise when dropped', () => {
-  const findings = [
-    F({ id: 'F-10', reviewer: 'architect', source: 'review', severity: 2, status: 'open' }),
-    F({ id: 'F-10', status: 'fixed' }),
-    F({ id: 'F-11', reviewer: 'architect', source: 'review', severity: 2, status: 'wontfix' }),
-    F({ id: 'F-12', reviewer: 'security-privacy', source: 'review', severity: 3, status: 'candidate' }),
-    F({ id: 'F-13', reviewer: 'security-privacy', source: 'review', severity: 3, status: 'open', confirmed_by: 'second reviewer' }),
-  ];
-  const reviews = [{ lens: 'architect', verdict: 'changes', raised: ['F-10', 'F-11'] }, { lens: 'architect', verdict: 'pass', raised: [] }, { lens: 'systems', verdict: 'pass', raised: [] }];
-  const s = reviewerStats(findings, reviews);
-  const arch = s.find((x) => x.lens === 'architect');
-  assert.deepEqual([arch.reviews, arch.raised, arch.real, arch.noise, arch.passes], [2, 2, 1, 1, 1]);
-  assert.equal(arch.precision, 0.5);
-  assert.equal(arch.yield, 1);
-  const sec = s.find((x) => x.lens === 'security-privacy');
-  assert.deepEqual([sec.real, sec.pending], [1, 1]);
-  assert.equal(s.find((x) => x.lens === 'systems').yield, 0, 'a lens that never finds anything shows it');
-});
-
 const registry = loadLenses();
 
 test('every lens has a checklist, triggers that compile, and a name', () => {
@@ -171,7 +120,7 @@ test('router: the four quiet lenses fire only on their own files (Dec 20 audit)'
   const ids = (files, added = []) => route(files, added, registry).map((r) => r.id);
   const quiet = ['dual-audience', 'performance', 'systems', 'product'];
   const none = (files, added, why) => assert.deepEqual(ids(files, added).filter((id) => quiet.includes(id)), [], why);
-  none(['tools/loop/spark.mjs', 'docs/loop.md', 'docs/ideas.md', 'CLAUDE.md'], [], 'kit and docs edits');
+  none(['tools/loop/doors.mjs', 'docs/evals.md', 'docs/ideas.md', 'CLAUDE.md'], [], 'kit and docs edits');
   none(['index.html', 'src/spotlight.js', 'tools/ux-eval/screens.mjs'], ['setInterval(tick, 1000)'], 'a copy change on the page');
   none(['tools/metrics/round-cost.mjs', 'tools/deploy-shots/shots.mjs', 'src/link-ui.js'], [], 'tools and devices outside the deploy path');
   assert.ok(ids(['src/coach.js']).includes('performance'), 'ride hot path');
@@ -180,22 +129,6 @@ test('router: the four quiet lenses fire only on their own files (Dec 20 audit)'
   assert.ok(ids(['docs/vision.md']).includes('product'), 'vision');
   assert.ok(ids(['tools/info.mjs']).includes('dual-audience'), 'CLI card agents read first');
   assert.ok(ids(['metrics/README.md']).includes('dual-audience'), 'ledger schemas');
-});
-
-test('a review row names a known lens and a verdict', () => {
-  const r = reviewRow({ log: 'architect', verdict: 'changes', raised: 'F-60, F-61', sha: 'abc1234' }, registry);
-  assert.deepEqual(r.raised, ['F-60', 'F-61']);
-  assert.equal(r.independent, false);
-  assert.throws(() => reviewRow({ log: 'nobody', verdict: 'pass' }, registry), /unknown lens/);
-  assert.throws(() => reviewRow({ log: 'architect', verdict: 'maybe' }, registry), /verdict/);
-});
-
-test('UX research has a loop on the board, moved by the trace', () => {
-  const reg = JSON.parse(readFileSync(new URL('../metrics/loops.json', import.meta.url), 'utf8'));
-  const row = board(reg, { 'research.closed': 0.1, prev: {} }, []).find((r) => r.id === 'research');
-  assert.equal(row.measure, 'research.closed');
-  assert.equal(row.value, 0.1);
-  assert.equal(row.status, 'running');
 });
 
 test("router: an untracked new file's content reaches the lenses, not only its path (F-50)", async () => {

@@ -36,7 +36,7 @@ round, add a probe: expert mode, or one follow-up question to the owner.
 
 ## 3. Say how sure
 - Task success with its 95% adjusted Wald interval (`score.mjs`, `rounds.mjs`
-  and the lap card print it; `tools/ux-eval/stats.mjs`). A point estimate over
+  print it; `tools/ux-eval/stats.mjs`). A point estimate over
   the bar with a lower bound under it is "not yet"; the two-round rule exists
   for that.
 - Attempts by one rider are clustered: report attempts and riders.
@@ -49,18 +49,15 @@ round, add a probe: expert mode, or one follow-up question to the owner.
 - Panel blind spots: cross-screen consistency, voice vs screen, layout. Cover
   them with audit, replay, deploy shots and the review lenses.
 - Calibrate: compare the panel's verdict on a change with the owner's
-  (`signal.mjs` ledger, private; lap card "Panel vs owner"). Disagreement
+  (`judge-his-eye/calls.py count`, private). Disagreement
   twice in an area means re-brief that persona or add a held-out task.
 - No key leakage (paths, alt text, captions, `where`); keys written first.
 - Held-out sets wear out: rotate every two rounds; held-out counts for the bar.
 - The renderer is not the phone: check layout findings on the live page.
 
 ## 5. Close every finding
-Problem or opening in `metrics/findings.jsonl` (generic words). A fix appends
-`status: fixed` with the sha; it is only `verified` after a re-test on the same
-task: `node tools/loop/research.mjs` lists what to re-test next round, and
-`research.mjs --verify F-n --by "<round: result>"` (or `--reopen`) closes it.
-The `research` loop on `node tools/loop/loops.mjs` tracks the share verified.
+A problem ends as a draft that fixes it or a GitHub issue, in generic words, or it is let go (ADR 0117). A fix is only
+verified after a re-test on the same task: put its task id in the next round.
 
 ## 6. Report
 n (attempts, riders, personas), the interval, the misses as quoted answers,

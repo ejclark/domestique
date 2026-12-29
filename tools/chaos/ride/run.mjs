@@ -9,7 +9,7 @@
  *   ... --only drop,reload      only these kinds of trouble
  *   ... --min 10                stop after this many minutes, whatever --n says
  *   ... --causes [--most 24]    group what broke by cause: ride it again, take trouble away until it holds
- *   ... --night                 15 minutes of new rides, their causes, a report; red when a cause is new (nightly-ux.yml)
+ *   ... --night                 15 minutes of new rides, their causes, a report; red when a cause is new; by hand since Dec 29 (ADR 0117)
  *   ... --root /path            another checkout (to see whether an old build breaks)
  */
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';

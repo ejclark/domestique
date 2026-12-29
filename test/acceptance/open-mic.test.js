@@ -69,6 +69,14 @@ test('sessions that keep dying are retried ever more slowly, and a doubled end e
   assert.equal(l.starts, n + 1, 'quick again once it hears');
 });
 
+test('Q: I say "ready" over and over, and the phone closes the line each time. Is the microphone still called fine?', () => {
+  const { l, made, c, states, heard } = ear(); l.start();
+  for (let i = 0; i < 12; i++) { made.at(-1).say('ready'); c.wind(700); made.at(-1).abort(); c.wind(500); }
+  c.wind(SETTLE_MS + 1);
+  assert.ok(heard.length, 'it was heard');
+  assert.ok(!states.includes('no-mic'), 'a line that came in twice still came in');
+});
+
 test('off means off, and a refused microphone is not asked again', () => {
   const a = ear(); a.l.start(); a.l.stop(); a.c.wind(6e5); assert.equal(a.l.starts, 1); assert.equal(a.states.at(-1), 'off');
   const b = ear(); b.l.start(); b.made[0].onerror({ error: 'not-allowed' }); b.made[0].abort(); b.c.wind(6e5);

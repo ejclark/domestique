@@ -22,8 +22,7 @@ lost 18 of 34 lines, asked for repeats and shorter sentences, and was dropped af
   Claude answers in fields (words, sets told, lighter or heavier, more rest or skip, is this feedback) and
   `buddy-plan.js` decides what a field may do: down is always allowed, up only by the program's own rule, never past it. (Dec 24: while a weight is still a
   starting guess, a number the lifter states themself goes, up or down, on every set; Claude's own ask still follows the rule.)
-- **Pain, dizziness and a stuck rep are read on the phone first** (`buddy-safety.js`), from the first words, before the
-  sentence is finished, with no call. A false alarm costs one short question.
+- *(Taken out Dec 29: what it did about trouble in a set. ADR 0118.)*
 - **The lifter always wins the floor.** Their first words cut the buddy off, cues wait until they finish, and the rest
   clock holds near its end while they talk. Only the buddy's own words are taken out of what the mic hears
   (`buddy-echo.js`); whatever is left is kept, even over its voice. It never asks for a repeat or a shorter sentence.

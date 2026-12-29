@@ -17,14 +17,15 @@ test('the check is there by its name on every pull request: renamed or filtered,
 /** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
 const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
 /** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
-const named = ({ owed, unit = 'success', e2e = 'success', word = cleared(owed) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e } });
+const named = ({ owed, unit = 'success', e2e = 'success', faults = 'success', home = 'success', word = cleared(owed) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home } });
 /** Does it pass? Its one step, with the results filled in. */
-const passes = ({ unit = 'success', e2e = 'success' }) => {
+const passes = (o) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
-  assert.equal(step, '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]');
-  return unit === 'success' && e2e === 'success';
+  assert.equal(step, NEEDED.map((j) => `[ "\${{ needs.${j}.result }}" = success ]`).join(' && '));
+  return NEEDED.every((j) => (o[j] ?? 'success') === 'success');
 };
 const MERGE_ASKS_FOR = 'test';
+const NEEDED = ['unit', 'e2e', 'faults', 'home'];
 
 test('a held draft that only owes a reading passes under another name, so no merge can ever use its green (ADR 0110)', () => {
   const held = { owed: 'strength.html ride.html' };
@@ -35,7 +36,7 @@ test('a held draft that only owes a reading passes under another name, so no mer
 });
 
 test('a draft that is really broken is red as ever, and by the name everybody looks at, whether or not it owes a reading', () => {
-  for (const owed of ['', 'strength.html']) for (const bad of ['failure', 'cancelled', 'skipped']) for (const which of ['unit', 'e2e']) {
+  for (const owed of ['', 'strength.html']) for (const bad of ['failure', 'cancelled', 'skipped']) for (const which of NEEDED) {
     assert.deepEqual([passes({ owed, [which]: bad }), named({ owed, [which]: bad })], [false, MERGE_ASKS_FOR], `${which} ${bad}, owes "${owed}"`);
   }
 });

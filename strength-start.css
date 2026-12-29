@@ -15,13 +15,13 @@
   .st-lift main:has(> #pick:not([hidden], [data-more="true"], [data-open="true"])) { box-sizing: border-box; height: calc(100 * var(--dvh)); padding-bottom: 12px; overflow: hidden; }
   .st-lift #pick:not([hidden], [data-more="true"], [data-open="true"]) { height: 100%; grid-template-columns: 204px 340px minmax(0, 320px); grid-template-rows: repeat(10, auto) minmax(0, 1fr) auto; justify-content: space-between; column-gap: 24px;
     & > .st-now { display: contents; }
-    & > :not(.fr-bar, .st-now, .st-day-map, .st-day-side, .st-day-week), & > .st-now > :not(#today-title, #today-did, #today-next, #dropped, #start, #buddy-row:not([data-tone="on"]), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #day-more) { display: none; }
+    & > :not(.fr-bar, .st-now, .st-day-map, .st-day-side, .st-day-week), & > .st-now > :not(#today-title, #today-did, #today-next, #dropped, #start, #buddy-row:not([data-tone="on"]), #notes-out:not([hidden]), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #day-more) { display: none; }
 
     /* Left */
     & > .st-now > * { grid-column: 1; }
     #today-title { margin: 74px 0 0; }
     /* with more to say on the left, the day moves up to make room */
-    &:has(:is(#today-did:not(:empty), #today-next:not(:empty), #dropped:not(:empty), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #buddy-row:not([data-tone="on"]))) #today-title { margin-top: 14px; }
+    &:has(:is(#today-did:not(:empty), #today-next:not(:empty), #dropped:not(:empty), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #buddy-row:not([data-tone="on"]), #notes-out:not([hidden]))) #today-title { margin-top: 14px; }
     & .st-today .st-part:first-child { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
     & .st-today .st-part:not(:first-child, :last-of-type) { font-size: 49px; white-space: nowrap; margin-bottom: 9px; }
     & .st-today .st-part:nth-child(5) { display: block; font: 600 19px/1.3 var(--font-text); letter-spacing: 0; color: var(--text); }
@@ -34,6 +34,7 @@
     & #buddy-row { border: 0; }
     & :is(#buddy-row, #left-row, #easy-row, #bonus-row) b { font-size: 15px; line-height: 1.25; }
     & #buddy-row span { font-size: 12.5px; line-height: 1.3; }
+    & #notes-out { margin: 3px 0 0; font-size: 12.5px; line-height: 1.3; }
     & :is(#easy-row, #bonus-row) span { display: none; }
     & #day-more { grid-area: 12 / 1; align-self: center; justify-self: start; width: auto; min-height: 32px; margin: 0; padding: 0 12px; border-radius: 10px; color: var(--text); font-size: 13.5px; }
 

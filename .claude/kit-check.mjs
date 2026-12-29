@@ -2,16 +2,13 @@
 /**
  * Measures the agent kit itself and flags waste, for the retro skill.
  *
- *   node .claude/kit-check.mjs [--days 7] [--logs <dir>] [--json]
+ *   node .claude/kit-check.mjs [--days 7] [--json]
  *
- * Reports, from the repo alone (metrics/ and stream logs only if present):
+ * Reports, from the repo alone:
  * - brief sizes: lines and words of CLAUDE.md, each skill and agent, against
  *   budgets, and growth over the file's last 5 versions in git;
- * - skill use: skills named in stream log lines (`skills=a,b`); any never named
- *   is flagged once at least 10 lines name skills (too early otherwise);
  * - rework: reverts and "Fix" commits in the window, as a share of commits;
  * - phase tags: commits with a `Phase:` trailer, and untagged ones;
- * - metrics/*.jsonl row counts, and tried vs shipped from variants.jsonl;
  * - structural commits with no ADR, since docs/adr/ began (isStructural);
  * - days since the Anthropic docs we rely on were checked (docs/anthropic-docs.json).
  * Prints findings for people, or one JSON line with --json.
@@ -50,7 +47,6 @@ function main() {
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
 const days = Number(opt('--days', 7));
-const logDir = opt('--logs', '/mnt/project-files/domestique/streams');
 const asJson = args.includes('--json');
 
 const BUDGET = { 'CLAUDE.md': 120, skill: 90, agent: 40 };
@@ -77,21 +73,6 @@ for (const s of skills) add(join(skillsDir, s, 'SKILL.md'), 'skill');
 const agentsDir = '.claude/agents';
 for (const a of existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => f.endsWith('.md')) : []) add(join(agentsDir, a), 'agent');
 
-// Skill use from stream logs: lines like "... skills=stream-pickup,scored-loop ..."
-const use = Object.fromEntries(skills.map((s) => [s, 0]));
-let logLines = 0, logLinesWithSkills = 0;
-if (existsSync(logDir)) {
-  for (const f of readdirSync(logDir).filter((f) => f.endsWith('.log'))) {
-    for (const line of read(join(logDir, f)).split('\n').filter(Boolean)) {
-      logLines++;
-      const m = line.match(/skills=([\w,-]+)/);
-      if (!m) continue;
-      logLinesWithSkills++;
-      for (const s of m[1].split(',')) if (s in use) use[s]++;
-    }
-  }
-}
-
 // Rework and phase tags from git in the window.
 const since = `${days} days ago`;
 const subjects = git('log', '--no-merges', `--since=${since}`, '--format=%s').split('\n').filter(Boolean);
@@ -114,27 +95,14 @@ if (adrStart) {
   }
 }
 
-// metrics/*.jsonl (owned by the metrics stream; schema in metrics/README.md).
-const metrics = {};
-let tried = 0, shipped = 0;
-if (existsSync('metrics')) {
-  for (const f of readdirSync('metrics').filter((f) => f.endsWith('.jsonl'))) {
-    const rows = read(join('metrics', f)).split('\n').filter(Boolean);
-    metrics[f] = rows.length;
-    if (f === 'variants.jsonl') for (const r of rows) {
-      try { const o = JSON.parse(r); tried++; if (o.shipped === true || o.kept === true || o.outcome === 'shipped') shipped++; } catch {}
-    }
-  }
-}
-
 const docsChecked = existsSync('docs/anthropic-docs.json') ? JSON.parse(read('docs/anthropic-docs.json')).checked : null;
 const docsAgeDays = docsChecked ? Math.floor((Date.now() - Date.parse(docsChecked)) / 864e5) : null;
 
 const report = {
   date: new Date().toISOString(), commit: git('rev-parse', '--short', 'HEAD').trim(), days,
-  briefs, skillUse: use, logLines, logLinesWithSkills,
+  briefs,
   commits: subjects.length, reverts, fixes, reworkPct: subjects.length ? Math.round(((reverts + fixes) / subjects.length) * 100) : 0,
-  phase, metrics, variants: { tried, shipped }, structuralNoAdr: noAdr, docsAgeDays,
+  phase, structuralNoAdr: noAdr, docsAgeDays,
 };
 
 if (asJson) { console.log(JSON.stringify(report)); process.exit(0); }
@@ -144,16 +112,13 @@ for (const b of briefs) {
   if (b.over) flags.push(`${b.path}: ${b.lines} lines, budget ${b.budget}. Cut or move detail to a skill or doc.`);
   if (b.growthPct >= 25) flags.push(`${b.path}: grew ${b.growthPct}% over its last 5 versions. Check it isn't accreting procedure.`);
 }
-if (logLinesWithSkills >= 10) for (const [s, n] of Object.entries(use)) if (!n) flags.push(`skill ${s}: never named in stream logs. Merge, sharpen its description, or delete.`);
-if (logLines && !logLinesWithSkills) flags.push('stream logs name no skills: log lines should carry skills=... so skill use can be measured.');
 if (report.reworkPct >= 15) flags.push(`rework ${report.reworkPct}% of ${subjects.length} commits (${reverts} reverts, ${fixes} fixes). Read them: what check would have caught each?`);
 if (phase.untagged > (phase.explore + phase.exploit)) flags.push(`${phase.untagged} of ${subjects.length} commits have no Phase: trailer; efficiency can't be judged.`);
 if (noAdr.length) flags.push(`${noAdr.length} structural commit(s) with no ADR (write or update one in docs/adr/, or add an ADR: NNNN trailer next time): ${noAdr.slice(0, 5).join('; ')}`);
 if (docsAgeDays > 14) flags.push(`Anthropic's docs last checked ${docsAgeDays} days ago: run node tools/kit/docs.mjs --changed, act on what moved, then --mark.`);
-if (tried && shipped / tried > 0.8) flags.push(`variants: ${shipped}/${tried} shipped. Fan-outs may be too narrow or the judge too lenient.`);
 
 console.log(`Kit check, last ${days} days at ${report.commit}`);
 for (const b of briefs) console.log(`  ${b.path.padEnd(42)} ${String(b.lines).padStart(4)} lines ${String(b.words).padStart(5)} words${b.growthPct ? `  ${b.growthPct > 0 ? '+' : ''}${b.growthPct}%` : ''}`);
-console.log(`  commits ${subjects.length}, rework ${report.reworkPct}%, phase ${JSON.stringify(phase)}, variants ${tried} tried / ${shipped} shipped`);
+console.log(`  commits ${subjects.length}, rework ${report.reworkPct}%, phase ${JSON.stringify(phase)}`);
 console.log(flags.length ? `Findings:\n- ${flags.join('\n- ')}` : 'Findings: none by rule. Still walk the retro checklist.');
 }

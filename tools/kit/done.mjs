@@ -12,6 +12,7 @@
  *   node tools/kit/done.mjs --log <sha> --says "not yet: he taps X and sees Y"
  *   node tools/kit/done.mjs --log <sha> --says done --settled "a real long press on the emulator" [--fix <sha>]
  *   node tools/kit/done.mjs --log <sha> --skip "urgent: the ride page did not start"
+ *   node tools/kit/done.mjs --back <sha> --why "what he said"      he had to come back about it: does the question hold too little back?
  *   node tools/kit/done.mjs --trend [--json]             week by week: asked, held, led to a fix, and what he still came back about
  *
  * close.mjs refuses to close a push that adds or removes SHOWN_LINES or more
@@ -20,7 +21,7 @@
  * goes out first and closes at once with --skip. Off switch: ON below.
  *
  * Each asking leaves a line in the private folder (loop/done.jsonl), written
- * by code: close.mjs adds held and closed, signal.mjs adds back when he had to
+ * by code: close.mjs adds held and closed, `--back` adds one when he had to
  * come back about that push. No folder, no refusal. A reader costs about 90k
  * tokens, nearly all start-up, so ask once a job, not once a push.
  */
@@ -202,6 +203,7 @@ function main(argv) {
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   const file = typeof f.ledger === 'string' ? f.ledger : LEDGER;
   if (f.trend) { const t = trend(readLedger(file)); return console.log(f.json ? JSON.stringify(t) : trendText(t)); }
+  if (typeof f.back === 'string') return console.log(cameBack(f.back, 'mixed', String(f.why ?? ''), file) ? `${f.back}: he came back` : `${f.back}: no lines kept on it`);
   if (typeof f.ask === 'string') {
     if (!ON) return console.log('Switched off (ON in tools/kit/done.mjs): nothing to ask.');
     const shas = f.ask.split(',').map((s) => s.trim()).filter(Boolean).flatMap((s) => commitsOf(s, typeof f.base === 'string' ? f.base : baseOf(s)));
