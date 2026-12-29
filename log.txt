@@ -1,0 +1,9 @@
+quiet: ended by itself, 42 min, 19 sets saved, 0 unlike the quiet one  (27 s)
+music-1: ended by itself, 50 min, 19 sets saved, 5 unlike the quiet one  (57 s)
+   set 1: db-bench 10 20, not db-bench 9 20
+   set 4: row 10 20, not row 10 15
+   set 6: row 8 20, not row 10 15
+   set 7: db-bench 10 20, not db-bench 8 20
+   set 8: row 10 20, not row 10 15
+(node:2614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
