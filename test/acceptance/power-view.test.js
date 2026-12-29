@@ -37,7 +37,8 @@ test('Stamina is a one-screen trial view in the switcher, right after the Power 
 test('the drawing names the estimate and its FTP, shows the zone you are in and time in zones', () => {
   const svg = powerSvg(powerModel({ watts: 240, ftp: 200, reserve: new Reserve(200), zonesMs: [60000, 0, 0, 120000, 30000, 0, 0] }));
   assert.match(svg, /estimate from FTP 200 W/);
-  assert.match(svg, />8<tspan[^>]*>min</);
+  assert.match(svg, />minutes you could hold this</);
+  assert.match(svg, />8<\/text>/, 'the digits stand alone, so they stand in the middle (test/lessons)');
   assert.match(svg, /data-on="true"/);
   assert.match(svg, /Z4 2:00/);
 });
