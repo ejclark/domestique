@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/layout/screen-checks.mjs",
+  "--planted",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 48
+}
