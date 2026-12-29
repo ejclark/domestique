@@ -28,7 +28,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203]
+- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203, 235]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
-- Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
+- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -988,6 +988,11 @@ The made-up page that "loaded again" kept its old self running, which wrote the 
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
 
-## 234. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
+## 234. The made-up reader heard whatever the screen said, so it couldn't notice a word nobody had listened to (Dec 29, hearing test)
+The test page passed start to verdict twice, once with the real reader, while its first word was judged on the seconds before it: the microphone had been saving them up. A fresh reader found it in the code.
+The same page counted a song the phone never heard as a song withstood.
+Rule: a stand-in that can't fail proves nothing about the part it stands in for. Check the timing too, and let a test say "not tried" where it learned nothing.
+
+## 235. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
 The walk through every lifting address went through about:blank between two loads. Once a clip had been fetched, the test's Chrome never came back from there, and the gate ran out of time without a word. Five ways a person has of leaving never did it.
 Rule: a walk moves between pages the way a person does, and each of its steps says its name, so a wait that never ends points at itself.
