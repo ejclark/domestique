@@ -1,0 +1,26 @@
+as it is
+   round 0: STUCK (did 0); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did 0); server 200; another tab opens; version.json there opens
+   round 1: STUCK (did 0); server 200; another tab opens; version.json there opens
+loop taken out
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+film paused
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+film let go
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+let go at pagehide
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did answered); server 200; another tab opens; version.json there opens
+no worker
+   round 0: STUCK (did 1); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did 1); server 200; another tab opens; version.json there opens
+   round 0: STUCK (did 1); server 200; another tab opens; version.json there opens
+(node:2639) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
