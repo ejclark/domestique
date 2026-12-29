@@ -1,0 +1,80 @@
+      SCREEN pick: Incline and curls is still open | 18 of 20 sets done, left a minute ago. | Set 1 of undefined | band-pull-apart | 18 | reps | 1 | lb each | 18 reps × 1 lb each hand | Carry on | End workout | Your 18 sets are kept | Don’t count this workout | Delete it | Your 18 sets are lost  [mic:  | Note]
+      Start is pressed, though open-lift stands first
+      COACH "Back in Incline and curls, where you left it."
+--- Quiet room
+      SCREEN live: Back | End workout | Starts in | 1 | Set done  [mic:  | Note]
+ 1  HE    "no"  (11 s)
+      SCREEN live: Back | End workout | Go | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+ 2  HE    "ready"  (18 s)
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+ 3  HE    "done"  (49 s)
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+ 4  HE    "I got eight"  (56 s)
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+ 5  HE    "go back"  (67 s)
+      SCREEN live: Back | End workout | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+ 6  HE    "done"  (84 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+ 7  HE    "I got eight"  (91 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+ 8  HE    "lighter"  (103 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+ 9  HE    "go back"  (113 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      COACH "Still going? Tap Done."
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+10  HE    "more time"  (122 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+11  HE    "what's next"  (130 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+12  HE    "stop"  (143 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+13  HE    "carry on"  (154 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+14  HE    "ready"  (163 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+--- Music from the speaker
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+15  HE    "done"  (194 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+16  HE    "I got nine"  (201 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+17  HE    "lighter"  (213 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+18  HE    "what's next"  (223 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+19  HE    "more time"  (234 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+20  HE    "stop"  (244 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+21  HE    "carry on"  (255 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+--- The end
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+22  HE    "end workout"  (266 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+23  HE    "yes"  (274 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+24  HE    "don't count this workout"  (285 s)
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]
+      SCREEN live: Back | End workout | That’s it | Set done  [mic:  | Note]

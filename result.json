@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/headset.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "open",
+  "--root",
+  "{root}"
+ ],
+ "code": 124,
+ "ran": false,
+ "seconds": 1200
+}
