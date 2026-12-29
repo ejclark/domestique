@@ -1,0 +1,8 @@
+full ready stuck: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":-1}
+"ready" to the set, the first lift: null s
+full second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":3.8200000000000016,"step":-1}
+"ready" to the set, in a rest, said twice as the coach asks before a new lift: 0.8 s after the second
+full second rest-ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+WRONG full first: never sits
+WRONG full ready: never on his way
+WRONG full ready: "ready" did not begin the set
