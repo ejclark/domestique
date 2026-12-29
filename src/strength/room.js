@@ -427,14 +427,15 @@ export const room = {
     return { act: 'stays still' };
   },
 
-  /** They called for help, and the set is over: somebody's "ready" is not enough for the next one. @returns {{act: string}|null} */
+  /** They called for help or felt unwell, and the set is over: somebody's "ready" is not enough for the next one. @returns {{act: string}|null} */
   fineFirst(text) {
-    if (!this.helped || this.session.phase === 'set') return null;
+    if ((!this.helped && this.paused?.why !== 'unwell') || this.session.phase === 'set') return null;
     const n = normal(afterName(text) || text);
     if (TAUGHT_ON.test(n) || ALL_FINE.test(n)) {
       this.helped = this.hit = false;
       if (this.wonder?.cmd?.risk === 'pain') this.wonder = null;
       if (this.session.stillFrom !== null) this.play(this.session.carryOn(this.now())); // the pause was for them: "ready" is the next word it needs, not a second "carry on"
+      if (this.paused && this.pausedAnswer(n, parseHeard(n)?.type ?? 'resume')) return { act: 'fine again' }; // something hurt as well, or they felt unwell: one "I'm fine" ends both, and the next "ready" is not used up on it
       this.reply("Good. Say ready when you're set.");
       return { act: 'fine again' };
     }

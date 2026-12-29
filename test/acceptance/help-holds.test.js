@@ -1,5 +1,5 @@
 /**
- * Two gaps an outside reader left open in the calls for help (Dec 29): "I dropped it on my foot" was asked about, and "ready" right after it began the
+ * Gaps in the calls for help, found by reading (Dec 29): "I dropped it on my foot" was asked about, and "ready" right after it began the
  * next set all the same; and an answer to "Was that you?" that is neither yes nor no got silence, for good if nothing more was said.
  */
 import { test } from 'node:test';
@@ -102,3 +102,40 @@ test('Q: I answer in two breaths, "I can\'t", "carry on". Is the second half tak
 });
 
 test('Q: Do its own words hold an answer of mine that would be lost as its echo?', () => assert.doesNotMatch(HOLDING_LINE, /\b(yes|no|fine|okay|help|stop)\b/i));
+
+test('Q: I called for help, it was me, and somebody says "ready" twice. Does the next set begin?', async () => {
+  for (const room of [false, true]) for (const moment of ['ready', 'rest']) for (const call of [['Help!', 'yes'], ['I feel dizzy']]) {
+    const g = await at(moment, { room });
+    for (const l of call) { await g.say(l); await g.wait(6); }
+    assert.equal(g.b.paused?.why, 'unwell', `${moment}: ${call}`);
+    for (let k = 0; k < 4; k += 1) { await g.say('ready'); await g.wait(6); }
+    assert.notEqual(g.session.phase, 'set', `${room ? 'laptop' : 'phone'}, ${moment}: ${call}`);
+    assert.match(g.last(), /Say I\u2019m fine first\.$/);
+    await g.say("I'm fine");
+    await g.wait(6); // on the laptop a "ready" into its own "say ready" passes for the echo
+    assert.equal(g.b.paused, null);
+    for (let k = 0; k < 2 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
+    assert.equal(g.session.phase, 'set', 'one "I\'m fine" is enough');
+  }
+});
+
+test('Q: The page loads again while I am paused, unwell. Does "ready" start me now?', async () => {
+  const g = await at('rest');
+  g.b.again({ why: 'unwell', ex: 'db-bench' });
+  await g.wait(6);
+  for (let k = 0; k < 3; k += 1) { await g.say('ready'); await g.wait(6); }
+  assert.notEqual(g.session.phase, 'set');
+});
+
+test('Q: I was stuck, then my shoulder hurts, and I say "No, I\'m fine". Is the pause over when it says to say ready?', async () => {
+  for (const room of [false, true]) for (const moment of ['set', 'rest', 'ready']) for (const all of ["No, I'm fine", "I'm fine", 'carry on']) {
+    const g = await at(moment, { room });
+    for (const l of ["I'm stuck", 'yes', 'my shoulder hurts']) { await g.say(l); await g.wait(6); }
+    assert.equal(g.b.paused?.why, 'pain', `${moment}`);
+    await g.say(all);
+    await g.wait(6);
+    assert.equal(g.b.paused, null, `${room ? 'laptop' : 'phone'}, ${moment}: ${all}`);
+    assert.equal(Boolean(g.b.helped), false);
+    assert.equal(g.session.stillFrom, null);
+  }
+});
