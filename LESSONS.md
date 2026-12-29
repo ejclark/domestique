@@ -28,7 +28,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203, 235]
+- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits say where [4, 10, 159, 162, 170, 189, 199, 203, 235]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
