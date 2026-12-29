@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "close-press,floor-press,ez-floor-press",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 251
+}

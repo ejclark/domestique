@@ -1,0 +1,9 @@
+close-press: 51 s
+floor-press: 26 s
+close-press film: 158 s
+ez-floor-press: 22 s
+floor-press film: 142 s
+ez-floor-press film: 71 s
+3 lifts
+(node:2670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
