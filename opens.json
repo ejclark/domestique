@@ -1,0 +1,265 @@
+{
+ "at": "ride.html",
+ "part": "night-ride",
+ "runs": 5,
+ "middles": {
+  "phone with": {
+   "first": 612,
+   "largest": 3216,
+   "ready": 3183,
+   "loaded": 3211,
+   "busy": 78,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  "phone without": {
+   "first": 624,
+   "largest": 3156,
+   "ready": 3113,
+   "loaded": 3134,
+   "busy": 75,
+   "shift": 0.1409,
+   "kb": 1962
+  },
+  "laptop with": {
+   "first": 588,
+   "largest": 3196,
+   "ready": 3054,
+   "loaded": 3122,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  "laptop without": {
+   "first": 588,
+   "largest": 1880,
+   "ready": 3001,
+   "loaded": 3008,
+   "busy": 0,
+   "shift": 0.0389,
+   "kb": 1971
+  }
+ },
+ "loads": [
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 612,
+   "largest": 3216,
+   "ready": 3176,
+   "loaded": 3200,
+   "busy": 74,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 620,
+   "largest": 3156,
+   "ready": 3113,
+   "loaded": 3134,
+   "busy": 75,
+   "shift": 0.1409,
+   "kb": 1962
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 624,
+   "largest": 3160,
+   "ready": 3120,
+   "loaded": 3150,
+   "busy": 84,
+   "shift": 0.1409,
+   "kb": 1962
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 620,
+   "largest": 3212,
+   "ready": 3175,
+   "loaded": 3204,
+   "busy": 79,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 612,
+   "largest": 3232,
+   "ready": 3192,
+   "loaded": 3219,
+   "busy": 78,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 628,
+   "largest": 3132,
+   "ready": 3105,
+   "loaded": 3126,
+   "busy": 71,
+   "shift": 0.1409,
+   "kb": 1962
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 600,
+   "largest": 3140,
+   "ready": 3107,
+   "loaded": 3132,
+   "busy": 75,
+   "shift": 0.1409,
+   "kb": 1962
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 612,
+   "largest": 3212,
+   "ready": 3183,
+   "loaded": 3211,
+   "busy": 78,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 608,
+   "largest": 3232,
+   "ready": 3189,
+   "loaded": 3216,
+   "busy": 76,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 624,
+   "largest": 3172,
+   "ready": 3139,
+   "loaded": 3161,
+   "busy": 81,
+   "shift": 0.1409,
+   "kb": 1962
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 592,
+   "largest": 3196,
+   "ready": 3054,
+   "loaded": 3121,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 576,
+   "largest": 1876,
+   "ready": 3001,
+   "loaded": 3008,
+   "busy": 0,
+   "shift": 0.0389,
+   "kb": 1971
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 588,
+   "largest": 1892,
+   "ready": 3012,
+   "loaded": 3018,
+   "busy": 0,
+   "shift": 0.0389,
+   "kb": 1971
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 576,
+   "largest": 3212,
+   "ready": 3067,
+   "loaded": 3138,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 588,
+   "largest": 3168,
+   "ready": 3046,
+   "loaded": 3116,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 596,
+   "largest": 1880,
+   "ready": 3014,
+   "loaded": 3020,
+   "busy": 0,
+   "shift": 0.0389,
+   "kb": 1971
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 564,
+   "largest": 1872,
+   "ready": 2998,
+   "loaded": 3004,
+   "busy": 0,
+   "shift": 0.0389,
+   "kb": 1971
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 576,
+   "largest": 3192,
+   "ready": 3053,
+   "loaded": 3122,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 592,
+   "largest": 3212,
+   "ready": 3056,
+   "loaded": 3127,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 588,
+   "largest": 1888,
+   "ready": 2992,
+   "loaded": 2998,
+   "busy": 0,
+   "shift": 0.0389,
+   "kb": 1971
+  }
+ ]
+}
