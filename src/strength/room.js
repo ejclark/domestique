@@ -12,7 +12,7 @@
 import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { speechMs } from '../director.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
-import { UNWELL_ASK, aboutApp, danger, mayBeDanger, onlyHard, overThem, overYou, ruledOut, stuckWay } from './buddy-safety.js';
+import { UNWELL_ASK, aboutApp, danger, hitThem, mayBeDanger, onlyHard, overThem, overYou, ruledOut, stuckWay } from './buddy-safety.js';
 import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
 import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
@@ -82,6 +82,8 @@ const HALF_MS = 3000;
 /** What may be done all the same while it stands still and is asked: nothing here sets the count going. */
 const STILL_TAKES = ['done', 'log', 'skip', 'skiplift', 'swap', 'note'];
 const GO_ON_LINE = 'Take your time. Say carry on when you want to go on.';
+/** To an answer that is neither yes nor no: it stands still, and asks once more. No word in it that could be the answer: theirs, said over it, would pass for the echo. */
+export const HOLDING_LINE = "I'm holding here. Was that you?";
 const HOLD_STILL = /\b(wait|pause|hold on|hold it|hang on|minute|moment|second|sec)\b/;
 /** The word the coach and the screen offer: it counts beside a TV too. */
 const TAUGHT_ON = /^((no|nope|nah|yes|yeah|yep) )?carry on( please| coach)?$/;
@@ -340,6 +342,7 @@ export const room = {
     const wait = known ? YES_MS : this.session.phase === 'set' ? ASK_AGAIN_MS : 5 * ASK_AGAIN_MS; // known: words for pain, not only a likeness
     if (t - (this.askedRisk?.[risk] ?? -Infinity) < wait) return { act: 'let go' };
     this.askedRisk = { ...this.askedRisk, [risk]: t };
+    if (this.session.phase !== 'set' && hitThem(text)) this.helped = this.hit = true; // "I dropped it on my foot": the next set waits like after any call for help
     if (this.wonder?.said && !this.wonder.cmd?.risk) { // they are about to answer something else: a yes to that is no yes to this
       this.urgent(line.replace(/ (Was that you|Did something hurt)\?$/, ''));
       return { act: `told, ${risk}` };
@@ -384,11 +387,17 @@ export const room = {
     if (w.cmd.risk === 'pain' && !more && !loud && STILL_TAKES.includes(parseHeard(n)?.type) && !/^(no|nope|nah)\b/.test(n)) return (this.wonder = null);
     if (more || HURT_YES.test(n) || (n.split(' ').length <= 6 && /\b(yes|yeah|stop|help|worse)\b/.test(n)) || parseHeard(n)?.type === 'finish') return (this.wonder = null), { risk: more ?? w.cmd.risk, text: more ? null : w.text }; // a yes is about what they said first
     if (!loud) w.doubt = t;
-    if (t - (w.saidAgain ?? w.said ?? w.t) > ASK_AGAIN_MS && !(loud && w.cmd.risk === 'pain')) {
-      w.saidAgain = t;
-      this.urgent(w.line);
-    }
+    this.holding(w, t, loud);
     return { act: 'waits for an answer' };
+  },
+
+  /** Neither yes nor no: the way out once more when it was a while ago, else in a few words, as soon as they have finished. @param {boolean} loud others are talking: not to each line of theirs */
+  holding(w, t, loud) {
+    if (t - (w.whole ?? w.said ?? w.t) > ASK_AGAIN_MS) {
+      if (loud && w.cmd.risk === 'pain') return;
+      w.whole = w.saidAgain = t;
+      this.urgent(w.line);
+    } else if (!loud) this.reply(HOLDING_LINE, { passing: true });
   },
 
   /**
@@ -423,7 +432,8 @@ export const room = {
     if (!this.helped || this.session.phase === 'set') return null;
     const n = normal(afterName(text) || text);
     if (TAUGHT_ON.test(n) || ALL_FINE.test(n)) {
-      this.helped = false;
+      this.helped = this.hit = false;
+      if (this.wonder?.cmd?.risk === 'pain') this.wonder = null;
       if (this.session.stillFrom !== null) this.play(this.session.carryOn(this.now())); // the pause was for them: "ready" is the next word it needs, not a second "carry on"
       this.reply("Good. Say ready when you're set.");
       return { act: 'fine again' };
@@ -676,6 +686,7 @@ export const room = {
 
   /** A question about whose words those were, or whether it hurt: how long it waits, and what then. On the phone too. */
   wonderEnds(t, speaking) {
+    if (this.wonder && speaking && this.saying?.text === HOLDING_LINE) Object.assign(this.wonder, { saidAgain: t, doubt: -Infinity }); // what comes after it is a new answer, not the other half of the last
     if (this.wonder && speaking && this.saying?.text === this.wonder.line) Object.assign(this.wonder, { until: this.wonder.until === Infinity ? Infinity : t + (this.wonder.holds ? HURT_WAIT_MS : YES_MS), said: this.wonder.said ?? t });
     if (this.wonder?.holds && this.session.stillFrom === null) this.wonder = null; // they carried on, by word or by tap
     if (this.wonder?.holds && this.partial && t < this.wonder.until + (this.room ? 6000 : 20000)) return; // somebody is in the middle of saying it

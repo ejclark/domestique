@@ -4,7 +4,7 @@
  */
 import { normal } from '../talk.js';
 import { parseHeard } from './heard.js';
-import { heldNow, isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
+import { heldNow, isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE, hitThem } from './buddy-safety.js';
 import { torn } from './torn.js';
 import { putsDown } from './put-down.js';
 import * as W from './buddy-words.js';
@@ -61,7 +61,7 @@ export const hurt = {
       }
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
-      this.helped ||= asked || /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine; "yeah, I failed the last one" is no such call
+      this.helped ||= asked || hitThem(text) || /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine; "yeah, I failed the last one" is no such call
       this.urgent(`${lifting ? stuckLine(step.ex) : row ? 'Okay, that one got you.' : 'Okay.'} ${lighter ?? ''} ${row ? 'How many clean ones did you get?' : 'Say I\u2019m fine when you are.'}`.replace(/\s+/g, ' '));
     }
     this.log.sets(s.log);

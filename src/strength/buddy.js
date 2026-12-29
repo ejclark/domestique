@@ -16,7 +16,7 @@ import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
 import { parseHeard, isFeedback, isFeedbackEnd, isNote, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
-import { danger, mayBeDanger } from './buddy-safety.js';
+import { danger, hitThem, mayBeDanger } from './buddy-safety.js';
 import { NAME_MS, afterName, alarm } from './buddy-name.js';
 import { HALF, room, roomLine } from './room.js';
 import { STOP, wholeLine, yesNo } from './plain-talk.js';
@@ -712,6 +712,7 @@ export class Buddy {
     this.partial = null;
     this.hearing = null;
     const { rescued } = this;
+    if (rescued && this.session.phase !== 'set' && hitThem(text)) this.helped = true; // acted on at "I dropped it on", before the foot
     let mine = this.unheard(this.echo.strip(text, { over }) || ((over && (this.answers(text) || this.early(text, t))) || (this.limits.open && plainAnswer(text, this.limits.open)) || (this.hint && normal(text) === normal(this.hint)) ? text : ''), t);
     const { phase } = this.session; // before anything it sets off
     const seen = this.lineAt !== null; // it is known when the line began
@@ -757,6 +758,7 @@ export class Buddy {
     }
     if (!this.room && this.mode !== 'wrap' && !this.hurt?.open && !this.paused) { // on the phone every line is theirs: words that only may be pain are asked about just the same
       const settled = this.wonder?.cmd?.risk || this.aches() || this.lapsed ? this.settledBy(mine, t) : null;
+      if (settled && this.hit && (settled === 'no' || settled.risk)) this.helped = this.hit = false; // nothing hurt; or it did, and then it is paused for that
       if (settled === 'no') return keep('not hurt');
       if (settled?.act) return keep(settled.act);
       theirs = settled?.risk ?? null;

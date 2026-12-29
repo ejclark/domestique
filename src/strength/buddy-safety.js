@@ -162,6 +162,11 @@ export function anySign(text, { alone = false } = {}) {
   return AMISS.test(t.replace(OF_MINE, ' ')) || (t === said && !CUE.test(said)) ? 'pain' : null; // a part of the body nobody asked about, in the middle of a set
 }
 
+const HEAVY = '(it|this|that|one|them|the \\w+ one|weights?|bar|dumb ?bells?|plates?)';
+const HIT_ME = new RegExp(`\\b(dropp?(ed|ing) (\\w+ )?${HEAVY}|${HEAVY} ((just|both|all|has|ve|have) )*(fell|fallen|landed|came down|rolled|dropped))( \\w+){0,2} (on|onto|over) (me|my (\\w+ )?${PART})\\b`);
+/** A weight came down on them: "I dropped it on my foot". Not the mat, and not a phone. @param {string} text */
+export const hitThem = (text) => HIT_ME.test(normal(text)) && !theirs(normal(text));
+
 /** @param {string} text @param {{lifting?: boolean, alone?: boolean}} [o] alone: every line is theirs (the phone), so no word in it makes it somebody else's or a mere question @returns {'unwell'|'pain'|'stuck'|null} what counts at once */
 export function danger(text, { lifting = false, alone = false } = {}) {
   const said = heard(text);
@@ -176,7 +181,7 @@ export function danger(text, { lifting = false, alone = false } = {}) {
 }
 
 /** The same, wider: enough to say the way out and ask, never to end anything. @param {string} text @param {{lifting?: boolean, alone?: boolean}} [o] @returns {'unwell'|'pain'|'stuck'|null} */
-export const mayBeDanger = (text, { lifting = false, alone = false } = {}) => inSoManyWords(text, { lifting, alone }) ?? (lifting ? anySign(text, { alone }) : unwellNow(text, { alone }));
+export const mayBeDanger = (text, { lifting = false, alone = false } = {}) => inSoManyWords(text, { lifting, alone }) ?? (lifting ? anySign(text, { alone }) : unwellNow(text, { alone })) ?? (hitThem(text) ? 'pain' : null);
 
 /** A call for help, not "help me with the bench". */
 const HELP_NOW = /^((please|oh|god) )*help( me)?( (please|now|help( me)?))*$|\b(somebody|someone|anybody|please) (\w+ )?help( me)?( (please|now))?$|\bhelp me( up| please| now)*$|\bi need (some )?help( (now|please|here))*$|\b(call|get) (911|an ambulance|somebody|someone|help)\b/;
