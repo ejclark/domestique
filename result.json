@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html#settings",
+  "--size",
+  "412x2400"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 16
+}
