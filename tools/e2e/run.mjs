@@ -21,7 +21,6 @@
  *                  the fixtures, no request reaches intervals.icu, then Copy
  *                  diagnostics gives a clean blob
  *   icu refused    ?mock=icu-401: a turned-down key says so in words
- *   a whole ride of feedback   five comments, trimmed by tap and by voice, leave as one issue in two taps
  *   laps by voice  "lap every ten minutes" and "undo that" change the setting with no call; Mark lap in Adjust
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
@@ -85,7 +84,6 @@ import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
 import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
-import { pauseNotesScenario } from './pause-notes.mjs';
 import { pausedScenario } from './paused.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
@@ -148,17 +146,18 @@ function localSha(root) {
  * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
  * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
  */
-export const launch = (chrome) => start(chrome).catch(() => start(chrome));
+export const launch = (chrome, o) => start(chrome, o).catch(() => start(chrome, o));
 
-function start(chrome) {
-  const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
-  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+/** profile: a folder of the caller's own, used again after the browser was killed and theirs to delete. */
+function start(chrome, { profile: own } = {}) {
+  const profile = own ?? mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: Boolean(own) });
   const exited = new Promise((r) => proc.once('exit', r));
   /** Kill Chrome, wait for it to let go of the profile, then delete the profile. */
   const stop = async () => {
     proc.kill('SIGKILL');
     await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
-    try {
+    if (!own) try {
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     } catch {
       /* a temp folder left behind is harmless */
@@ -172,7 +171,7 @@ function start(chrome) {
       const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
       if (m) {
         clearTimeout(t);
-        resolve({ ws: m[1], stop });
+        resolve({ ws: m[1], stop, kill: () => { try { process.kill(-proc.pid, 'SIGKILL'); } catch { /* already gone */ } return exited; } });
       }
     });
     proc.on('exit', (code) => reject(new Error(`Chrome exited (${code}): ${err.slice(-300)}`)));
@@ -207,9 +206,9 @@ export class Cdp {
     return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
   }
 
-  /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser. */
-  async page(device, { beside } = {}) {
-    const browserContextId = beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
+  /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser; kept: in the browser's own profile, which outlives it. */
+  async page(device, { beside, kept } = {}) {
+    const browserContextId = kept ? undefined : beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
@@ -704,30 +703,21 @@ export const SCENARIOS = [
       await p.evaluate(`document.querySelectorAll('#talk-canned button')[1].click()`);
       await p.waitFor(`/^Eyes on the road/.test(${text('talk-said')})`, 'the road to end the questions');
       check((await p.evaluate('claudeCalls.length')) === 0, 'the answer cost a call');
-      // "feedback" is written down whole, then one small call makes it a line to say back (ADR 0053). This stand-in never answers in
-      // the form asked for, so the rider's own words wait on the phone for a look, and nothing goes anywhere
-      const calls = await p.evaluate('claudeCalls.length');
-      await p.evaluate(`window.hear('feedback the map is hard to read at night')`);
-      await p.waitFor(`/^Taking notes/.test(${text('talk-said')})`, 'the note to start');
-      await p.waitFor(`/^Got it/.test(${text('talk-said')})`, 'the note to be kept', 15000);
-      check((await p.evaluate('claudeCalls.length')) === calls + 1, 'a note cost more than its one small call');
-      const waits = JSON.parse(await p.evaluate(`localStorage.getItem('ride-coach:send-notes')`));
-      check(waits.length === 1 && waits[0].state === 'review' && /map is hard to read/.test(waits[0].line), `the note does not wait for a look: ${JSON.stringify(waits)}`);
-      check(!p.requests.some((u) => /script\.google|github\.com/.test(u)), 'a note left the phone by itself');
-      check(/"feedback",\{"n":1,"text":"feedback the map is hard to read at night"/.test(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the note is not in the report');
+      // a remark needs no word first: it is in the record that goes to his account (ADR 0120). Signed out, as here, it goes nowhere
+      await p.evaluate(`window.hear('the map is hard to read at night')`);
+      await p.waitFor(`/"heard",\\{[^}]*"text":"the map is hard to read at night"/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the remark to be in the record');
+      check(!p.requests.some((u) => /script\.google|github\.com|\/note/.test(u)), 'a remark left the phone of someone not signed in');
       return { asked };
     },
   },
   {
-    name: 'newcomer sends feedback (mock)',
+    name: 'a newcomer finds the way to the coach (mock)',
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
-        const claude = window.fetch; window.relayed = [];
+        const claude = window.fetch;
         window.fetch = (url, init) => {
           if (String(url).startsWith('version.json')) return new Promise((done) => setTimeout(() => done(claude(url, init)), 4000)); // a slow signal: below, taps must work before it answers
-          if (!String(url).startsWith('https://script.google.com/')) return claude(url, init);
-          const m = JSON.parse(init.body); window.relayed.push({ url, ...m });
-          return Promise.resolve(new Response(JSON.stringify({ ok: true, n: 41 })));
+          return claude(url, init);
         };
       })()` });
       // the first tap answers as soon as the page has loaded, however late the build's name comes
@@ -735,100 +725,12 @@ export const SCENARIOS = [
       await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('talk-first'))`, 'the page');
       await p.tap('#talk-first');
       await p.waitFor(`document.activeElement.id === 'key-paste'`, 'the first tap on Talk with the coach to be answered', 3000);
-      await p.evaluate('localStorage.clear()');
-      await p.go(`${base}ride.html?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
-      await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
-      check(!(await p.evaluate('location.hash')) && (await p.evaluate(`localStorage.getItem('ride-coach:invite')`)) === null, 'the code stayed in the address bar, or was kept before a yes');
-      await fits(p, ['show-ride', 'setup-bike', 'talk-first'], device?.metrics.mobile);
-      await p.tap('#invite-note button');
-      // a typed line: shown with where it goes, sent as it stands, and taken back
-      await p.evaluate(`location.hash = 'feedback'`); // its own page in the menu
-      await p.waitFor(visible('send-text'), 'the feedback page');
-      check(/^FYI, this is public/.test(await p.evaluate(text('send-where'))), 'it does not say where feedback goes');
-      await p.evaluate(`document.getElementById('send-text').value = 'The beeps are  too loud, tell me at someone@example.com'`);
-      await p.tap('#send-go');
-      check(/took out what looked personal/.test(await p.evaluate(text('send-said'))) && !(await p.evaluate('relayed.length')), 'a line that was changed went out unseen');
-      check((await p.evaluate(`document.querySelector('#send-list textarea').value`)) === 'The beeps are too loud, tell me at [redacted]', 'the line shown is not the line that would go');
-      await p.tap('#send-go');
-      await p.waitFor(`/Sent, number 41/.test(${text('send-gone')})`, 'the note to be sent');
-      const [m] = await p.evaluate('relayed');
-      check(m.line === 'The beeps are too loud, tell me at [redacted]' && Object.keys(m).sort().join() === 'build,code,id,line,op,url,v', `more or less than the line went: ${JSON.stringify(m)}`);
-      await fits(p, [], device?.metrics.mobile);
-      await p.tap('#send-gone button');
-      await p.waitFor(`/Taken back/.test(${text('send-gone')})`, 'the note to be taken back');
-      // a line changed in the list goes on the first tap: real touches, since a scripted click doesn't leave the box first
-      await p.evaluate(`localStorage.setItem('ride-coach:send-notes', JSON.stringify([{ id: 'note-id-9', line: 'The map is dark', state: 'review', build: 'x' }]))`);
-      await p.evaluate(`dispatchEvent(new StorageEvent('storage', { key: 'ride-coach:send-notes' })); document.querySelector('#send-list').scrollIntoView({ block: 'center' })`);
-      const press = async (sel) => {
-        const at = await p.evaluate(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-        for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
-      };
-      await press('#send-list textarea');
-      await p.send('Input.insertText', { text: ' at night' });
-      await press('#send-go');
-      await p.waitFor('relayed.length === 3', 'one tap on Send to send a line just changed');
-      check(/at night/.test(await p.evaluate('relayed[2].line')), 'the old words went');
-      // the way to the coach leads to the key box, with the steps to get one
-      await p.tap('#page-back');
-      await p.waitFor(visible('talk-first'), 'the start screen again');
-      await p.tap('#talk-first');
+      // it leads to the key box, with the steps to get one
       await p.waitFor(`document.activeElement.id === 'key-paste'`, 'Talk with the coach to lead to the key box');
       await p.tap('#key-how');
       check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');
       check(!p.requests.some((u) => /script\.google|github\.com|anthropic/.test(u)), 'a real request went out');
-      return { sent: m.line };
-    },
-  },
-  {
-    name: 'a whole ride of feedback, one send (mock)',
-    async run(p, base, device) {
-      // a ride that closed on its last page, with five made-up comments; GitHub's page is only noted, never opened
-      await seedCutOff(p, 1);
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${HEAR_ONLY}; (() => {
-        window.opened = []; window.open = (url) => { window.opened.push(url); return null; };
-        if (!location.protocol.startsWith('http') || localStorage.getItem('ride-coach:send-notes')) return;
-        localStorage.setItem('ride-coach:send-notes', JSON.stringify(['The beeps are loud', 'The coach cut me off', 'The dial text is small', 'It stopped listening', 'Loved the push'].map((line, i) => ({ id: 'note-id-' + i, line, state: 'review', at: i, build: 'e2e' }))));
-      })()` });
-      await p.go(ridePage(base));
-      let taps = 0;
-      const tap = (sel) => { taps += 1; return p.tap(sel); };
-      const words = `[...document.querySelectorAll('#send-list textarea')].map((t) => t.value)`;
-      await p.waitFor(`document.readyState === 'complete' && /Your feedback \\(5\\)/.test(${text('finish')})`, 'the finish screen to offer the feedback');
-      await new Promise((r) => setTimeout(r, 750)); // sooner is the finger that held Stop (finish.js)
-      await tap('[data-finish-act="notes"]');
-      await p.waitFor(`${visible('send-go')} && ${text('send-go')} === 'Send all 5'`, 'one button for all of it');
-      await fits(p, [], device?.metrics.mobile);
-      const small = await p.evaluate(`Math.min(...[...document.querySelectorAll('#send-list button, #send-mic, #send-go')].map((b) => Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width)))`);
-      check(small >= 48, `a button here is ${small}px, under the 48 px tap target`);
-      // by tap, dropped and put back; by voice, dropped, added, and sent only on a tap
-      await p.tap('#send-list li:nth-child(5) button');
-      check((await p.evaluate(words)).length === 4 && (await p.evaluate(text('send-go'))) === 'Send all 4', 'the cross did not drop it');
-      await p.tap('#send-said button');
-      check((await p.evaluate(words))[4] === 'Loved the push', 'Undo did not put it back');
-      const hear = async (line, done, what) => {
-        await p.evaluate(`window.hear = null`);
-        if ((await p.evaluate(`document.getElementById('send-mic').getAttribute('aria-pressed')`)) !== 'true') await p.tap('#send-mic');
-        await p.waitFor(`typeof window.hear === 'function'`, 'the mic to open');
-        await p.evaluate(`window.hear(${JSON.stringify(line)})`);
-        await p.tap('#send-mic'); // done talking
-        await p.waitFor(done, what);
-      };
-      await hear('drop number five', `${words}.length === 4`, 'a spoken drop');
-      await hear('the map is dark at night', `${words}[4] === 'the map is dark at night'`, 'a spoken comment to join the list');
-      check(!(await p.evaluate('opened.length')), 'it went out before Send');
-      await p.evaluate('window.hear = null');
-      await p.tap('#send-mic');
-      await p.waitFor(`typeof window.hear === 'function'`, 'the mic to open');
-      await p.evaluate(`window.hear('send it all')`); // said, and tapped too before the phone caught up: sent once, and no comment of its own
-      await tap('#send-go');
-      const [url, ...more] = await p.evaluate('opened');
-      check(url && !more.length, `${more.length + 1} pages opened, not one`);
-      const got = new URL(url).searchParams;
-      check(got.get('template') === 'ride.yml' && got.get('feedback') === '1. The beeps are loud\n2. The coach cut me off\n3. The dial text is small\n4. It stopped listening\n5. the map is dark at night', `not the whole ride: ${got.get('feedback')}`);
-      check(taps === 2, `${taps} taps in the app to send a ride's feedback`);
-      check(/5 comments.*Opened in GitHub/s.test(await p.evaluate(text('send-gone'))) && !(await p.evaluate(words)).length && !/Your feedback/.test(await p.evaluate(text('finish'))), 'it still looks unsent');
-      check(!p.requests.some((u) => /github\.com|script\.google/.test(u)), 'a real request went out');
-      return { taps };
+      return { found: true };
     },
   },
   {
@@ -1026,7 +928,6 @@ export const SCENARIOS = [
   swapFailsScenario(serve),
   swapBareScenario(serve),
   swapDemoScenario(serve),
-  pauseNotesScenario(serve),
   sensorViewsScenario(serve),
   releaseShotsScenario, fromLiveScenario(serve),
 ];

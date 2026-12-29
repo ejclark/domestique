@@ -5,7 +5,7 @@
  * buddy can be photographed in each of its states. Made-up numbers only.
  *
  * lift-today (the whole start screen), lift-body (the body map, back picked), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
- * lift-feedback (the buddy taking a note down), lift-next (answered: what's next), lift-bar (a loaded bar),
+ * lift-remark (something said about the app, in a rest), lift-next (answered: what's next), lift-bar (a loaded bar),
  * lift-last (the last check-in), lift-done (the summary), lift-watch (the watch's reps came in, one set to check), lift-taps and lift-taps-rest (the buddy off).
  * Then every set and rest of each day is walked with the buddy on: a screen that scrolls, or a lift drawn too small to
  * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
@@ -16,7 +16,7 @@ import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up watch file
 
-export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
+export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-remark', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
 export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: { bench: 20 } }, startAt: Date.UTC(2026, 11, 14, 14) }) });
@@ -97,9 +97,8 @@ export async function liftJob(t, base) {
   await t.evaluate("document.getElementById('done').click()");
   await wait(21000);
   out['lift-rest'] = await t.shot();
-  await hear('feedback the picture on the row', 700, false);
-  await hear('feedback the picture on the row has the bench a bit too low for me', 2000);
-  out['lift-feedback'] = await t.shot();
+  await hear('the picture on the row has the bench a bit too low for me', 2000);
+  out['lift-remark'] = await t.shot();
   await wait(6000);
   await t.evaluate("(document.getElementById('set-was')?.click(), document.getElementById('rir-row').children[2].click())"); // the question opens on a tap (ADR 0077)
   await wait(1500);

@@ -169,16 +169,16 @@ export const liftStopScenario = {
         await run(15000); await say('done'); await run(4000);
         if (from === 'rest') break;
       }
-      await say('feedback the clock is too small'); await run(4000);
+      await say('the clock is too small'); await run(4000);
       await run(from === 'set' ? 12000 : 3000);
       must(await on() === from, `${what}: it is a ${await on()}`);
       await shot(`${what}-1`);
       await press('#finish'); await shot(`${what}-2`);
       const words = await p.evaluate(`document.getElementById('sure-go').textContent`);
-      must(/kept\. Next, copy your report with 1 note in it/.test(words), `${what}: ending says "${words}"`);
+      must(/kept$/.test(words), `${what}: ending says "${words}"`);
       await press('#sure-go'); await run(2500); await shot(`${what}-3`);
       await press('#sum-copy'); await shot(`${what}-4`);
-      must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: the note isn't in what was copied`);
+      must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: what was said isn't in what was copied`);
     }
     return { ways: 4 };
   },

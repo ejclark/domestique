@@ -47,7 +47,7 @@ test('what they would change goes where it always went, numbers and all; and no 
   await g.say('make the rests twenty seconds longer next time');
   await g.wait(6);
   assert.deepEqual(did.rated, []);
-  assert.match(g.log.workouts[0].feedback[0].text, /twenty seconds longer/);
+  assert.ok(g.log.workouts[0].lines.some(([, , d]) => /twenty seconds longer/.test(d.text) && d.about === 'after the workout'));
   await g.wait(45);
   assert.equal(g.last(), BYE);
   assert.equal(g.stopped, 1);

@@ -1,26 +1,26 @@
 /**
- * What the coach heard and did, kept so the rider can send it to whoever is fixing the app (ADR 0036). The event
- * log and diagnostics never hold words; this one does, so it is separate: it lives only in this phone's storage,
- * nothing here sends it anywhere, and it leaves only by the rider's own tap (talk-report-ui.js). The last few
- * listening checks and rides are kept, older ones fall off. The Claude key never goes in, and every string is
- * passed through redact() on the way out as a last guard.
+ * What the coach heard and did, each line on the phone the moment it is heard (ADR 0036). The event log and diagnostics never hold words; this one does, so it is
+ * separate. The rider's own lines go to their private account by themselves (words-out.js, ADR 0120); the report leaves only by their tap (talk-report-ui.js). The last
+ * few listening checks and rides are kept, older ones fall off, but never a line that still has to go. The Claude key never goes in, and every string is passed through
+ * redact() on the way out as a last guard.
  *
  * The report is text that people can read and a script can parse: a head of "name: value" lines, then one
  * "## " line for each session and one line for each event, as seconds, type and JSON.
  */
 import { redact } from './shape.js';
 import { K } from './saved.js';
+import { unsent, wordsOf } from './words-out.js';
 
 export const LOG_KEY = K.talkLog;
-/** Sessions kept on the phone (one with feedback in it outlasts newer ones without, up to MOST_SESSIONS), and lines in each: a class that keeps getting through can't fill the storage. */
+/** Sessions kept on the phone (one with what the ride asked in it outlasts newer ones without, up to MOST_SESSIONS), and lines in each: a class that keeps getting through can't fill the storage. */
 export const KEEP_SESSIONS = 3;
 const MOST_SESSIONS = 8;
 export const KEEP_LINES = 400;
 
-/** Never dropped to make room: the rider's feedback, and what the ride's questions showed (quiz.js, checks.js). */
-const KEPT = new Set(['feedback', 'question', 'rest', 'check', 'screens']);
-const hasNote = (s) => s.lines.some(([, type]) => type === 'feedback' || type === 'question' || type === 'check');
-/** The newest few, and older ones that still hold feedback. @param {object[]} all */
+/** Never dropped to make room: what the ride's questions showed (quiz.js, checks.js). */
+const KEPT = new Set(['question', 'rest', 'check', 'screens']);
+const hasNote = (s) => s.lines.some(([, type]) => type === 'question' || type === 'check');
+/** The newest few, and older ones that hold a question. @param {object[]} all */
 const keepers = (all) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
 
 export class TalkLog {
@@ -29,18 +29,47 @@ export class TalkLog {
     Object.assign(this, { storage, now });
     this.next = null; // a session starts with its first line, so rides with no talk leave nothing
     this.open = null;
-    try {
-      const kept = JSON.parse(storage.getItem(LOG_KEY));
-      this.sessions = Array.isArray(kept) ? kept.filter((s) => Array.isArray(s?.lines)) : [];
-    } catch {
-      this.sessions = [];
-    }
+    this.holds = () => false; // a ride with something in it still to go out (words-out.js)
+    this.begun = new Set(); // begun on this page, by their time: of those this page knows best
+    this.sessions = [];
+    this.refresh();
+  }
+
+  /** Another tab writes in the same place: what it has added comes in, or this page's older copy would wipe it. */
+  refresh() {
+    const raw = this.storage.getItem(LOG_KEY);
+    if (raw === this.raw) return;
+    this.raw = raw;
+    let kept = null;
+    try { kept = JSON.parse(raw); } catch { /* unreadable: start again */ }
+    const had = new Map(this.sessions.map((s) => [s.at, s]));
+    const all = (Array.isArray(kept) ? kept : []).filter((s) => Array.isArray(s?.lines)).map((s) => {
+      const own = had.get(s.at);
+      return !own ? s : this.begun.has(s.at) ? own : Object.assign(own, s);
+    });
+    this.sessions = [...all, ...this.sessions.filter((s) => this.begun.has(s.at) && !all.includes(s))];
+  }
+
+  all() { return this.sessions.filter((s) => s.kind === 'ride'); }
+
+  /** Change something in a session, whichever page began it. @param {() => void} what */
+  change(what) {
+    this.refresh();
+    what();
+    this.sessions = this.sessions.filter((s) => !s.thrown || this.holds(s)); // of a ride thrown away, only until its words are gone
+    this.save();
+  }
+
+  /** Which stay when another begins: one that falls off but has something still to go keeps that alone. @param {object[]} all */
+  room(all) {
+    const keep = keepers(all);
+    return all.filter((s) => keep.includes(s) || this.holds(s)).map((s) => (keep.includes(s) ? s : Object.assign(s, { lines: unsent(s) })));
   }
 
   /** @param {'check'|'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about */
   begin(kind, about) {
     this.open = null;
-    this.next = { kind, at: this.now(), ...about };
+    this.next = { kind, at: this.now(), goes: true, ...about }; // goes: said when its words go to the account
   }
 
   /**
@@ -50,11 +79,13 @@ export class TalkLog {
    * @param {number} [since] when this ride began: an older session is another ride's @param {'update'|'resumed'} [why] the line that says so
    */
   goOn(kind, about, since = 0, why = 'update') {
-    const own = this.sessions.findLast((s) => s.kind === kind && s.at >= since);
+    this.refresh();
+    const own = this.sessions.findLast((s) => s.kind === kind && s.at >= since && !s.thrown);
     if (!own) return this.begin(kind, about);
     if (own.lines.at(-1)?.[1] === 'end') own.lines.pop();
     this.sessions = [...this.sessions.filter((s) => s !== own), own];
     [this.open, this.next] = [own, null];
+    this.begun.add(own.at);
     return this.add(why, { build: about.build });
   }
 
@@ -63,16 +94,21 @@ export class TalkLog {
     if (this.next) {
       this.open = { ...this.next, dropped: 0, lines: [] };
       this.next = null;
-      this.sessions = keepers([...this.sessions, this.open]);
+      this.begun.add(this.open.at);
+      this.refresh();
+      this.sessions = this.room([...this.sessions, this.open]);
     }
     if (!this.open) return;
     const some = Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''));
     this.open.lines.push([this.now() - this.open.at, type, some]);
     if (this.open.lines.length > KEEP_LINES) {
-      this.open.lines.splice(Math.max(0, this.open.lines.findIndex(([, t]) => !KEPT.has(t))), 1);
-      this.open.dropped += 1;
+      const waits = this.holds(this.open), i = this.open.lines.findIndex((l) => !KEPT.has(l[1]) && !(waits && !l[2].sent && wordsOf(l)));
+      if (i >= 0 || !waits) {
+        this.open.lines.splice(Math.max(0, i), 1);
+        this.open.dropped += 1;
+      }
     }
-    this.save();
+    this.change(() => {});
   }
 
   /** The session is over; lines after this belong to none. A session with no lines leaves nothing. */
@@ -83,19 +119,23 @@ export class TalkLog {
 
   /** A ride's own sessions: begun between its first second and its last. Past rides keeps them with the ride (ride-keep.js), however many come after. @returns {object[]} */
   of(from, to) {
-    return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && s.at >= from && s.at <= to);
+    return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && !s.thrown && s.at >= from && s.at <= to);
   }
 
-  /** Take them out: the ride is being discarded. @returns {object[]} for give() */
+  /** Take them out: the ride is being discarded. What they said in it still goes to their account. @returns {object[]} for give() */
   take(from, to) {
+    this.refresh();
     const out = this.of(from, to);
-    if (out.length) this.#keep(this.sessions.filter((s) => !out.includes(s)));
+    const left = out.filter((s) => this.holds(s)).map((s) => ({ kind: s.kind, at: s.at, goes: true, thrown: true, dropped: 0, lines: unsent(s) }));
+    if (out.length) this.#keep([...this.sessions.filter((s) => !out.includes(s)), ...left].sort((a, b) => a.at - b.at));
     return out;
   }
 
   /** Put them back, in their place. @param {object[]} sessions */
   give(sessions) {
-    if (sessions.length) this.#keep([...this.sessions, ...sessions].sort((a, b) => a.at - b.at));
+    this.refresh();
+    const back = new Set(sessions.map((s) => s.at));
+    if (sessions.length) this.#keep([...this.sessions.filter((s) => !back.has(s.at)), ...sessions].sort((a, b) => a.at - b.at));
   }
 
   #keep(sessions) {
@@ -106,13 +146,16 @@ export class TalkLog {
 
   clear() {
     this.sessions = [];
-    this.open = this.next = null;
+    this.open = this.next = this.raw = null;
+    this.begun.clear();
     this.storage.removeItem(LOG_KEY);
   }
 
   save() {
     try {
-      this.storage.setItem(LOG_KEY, JSON.stringify(this.sessions));
+      const raw = JSON.stringify(this.sessions);
+      this.storage.setItem(LOG_KEY, raw);
+      this.raw = raw;
     } catch {
       // storage full: the ride's own log matters more, so this one stays in memory until the page closes
     }
@@ -128,7 +171,6 @@ export function tally(s) {
     asked: s.lines.filter(([, type]) => type === 'ask').length,
     spoken: s.lines.filter(([, type]) => type === 'spoke' || type === 'opened').length,
     questions: s.lines.filter(([, type]) => type === 'question').length,
-    notes: s.lines.filter(([, type]) => type === 'feedback').length,
     errors: s.lines.filter(([, type, d]) => (type === 'reply' || type === 'button') && d.error).length,
   };
 }
@@ -161,7 +203,6 @@ export function waits(s) {
  *   key: the saved key, only so that it can be taken out if it ever got in; tail: where the new features stand (checks.js report)
  */
 export function reportText(sessions, { build, now, userAgent = '', speechIn = false, openMic = false, key = null, tail = [] }) {
-  const notes = sessions.reduce((n, s) => n + tally(s).notes, 0);
   const head = [
     'domestique-talk-report v1',
     `build: ${build}`,
@@ -170,7 +211,6 @@ export function reportText(sessions, { build, now, userAgent = '', speechIn = fa
     `speech recognition: ${speechIn ? 'yes' : 'no'}`,
     `open mic: ${openMic ? 'on' : 'off'}`,
     `key saved: ${key ? 'yes' : 'no'}`,
-    ...(notes ? [`feedback: ${notes} (the lines of type feedback)`] : []),
     'lines: seconds since the session began, type, details',
   ];
   const body = sessions.flatMap((s, i) => {

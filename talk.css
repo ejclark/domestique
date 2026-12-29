@@ -56,3 +56,9 @@ body[data-riding='true'][data-view='focus'] .ride { overflow-y: auto; overscroll
 body[data-riding='true'][data-view='focus'] .ride > #trace,
 body[data-riding='true'][data-view='focus'][data-glance='on'] .ride > #glance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 130px; }
 body[data-riding='true'][data-view='focus'] .ride > :is(#trace, #glance) > svg { flex: 0 1 auto; min-height: 0; }
+
+/* The steps to a key of their own */
+.key-steps { margin: 10px 0; }
+.key-steps[hidden] { display: none; }
+.key-steps ol { margin: 4px 0 0; padding-left: 1.4em; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; color: var(--text); }
+.key-steps a, #talk .hint a { color: var(--accent); }

@@ -55,7 +55,7 @@ export const homeScenario = {
     try {
       const cdp = await Cdp.open(browser.ws);
       const q = await cdp.page(device); // the other device: another browser altogether
-      for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client', notes: true }, h.card('rider@example.com')) });
+      for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com')) });
       await p.go(`${base}devices.html?a`);
       await p.waitFor(`document.getElementById('google')`, 'the page');
       const id = Date.now() - 86400000;
@@ -126,14 +126,12 @@ export const homeScenario = {
       await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').remove(${id + 7000}))`);
       h.db.exec('DROP TRIGGER full');
 
-      // feedback goes by itself for someone signed in: no GitHub page opens
-      await p.go(`${base}ride.html#feedback`);
-      await p.waitFor(`document.getElementById('send-go')?.offsetParent && !document.getElementById('send-auto-row').hidden`, 'the feedback page, with Send as I ride');
-      await p.evaluate(`(() => { const t = document.getElementById('send-text'); t.value = 'Pretend: bigger text'; t.dispatchEvent(new Event('input')); })()`);
-      await p.tap('#send-go');
-      await p.waitFor(`/Sent, number 41/.test(document.getElementById('send-gone').textContent)`, 'the comment to be on the list');
-      check(h.github.calls.length === 1 && h.github.calls[0].body.title === 'Feedback: Pretend: bigger text', 'not filed once, as one issue');
-      await shot(p, 'feedback-sent');
+      // what was said on a ride goes to the account by itself, with nothing to tap (ADR 0120): here one whose page closed before it could
+      await p.evaluate(`localStorage.setItem('ride-coach:talk-log', JSON.stringify([{ kind: 'ride', at: ${id + 8000}, goes: true, dropped: 0, lines: [[60000, 'heard', { text: 'Pretend: the numbers could be bigger', act: 'ignore' }], [64000, 'heard', { text: 'my knee hurts', act: 'ignore' }]] }]))`);
+      const notes = () => h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body));
+      await p.go(`${base}ride.html?said`);
+      for (let i = 0; i < 75 && !notes().length; i++) await sleep(200);
+      check(notes().length === 1 && /the numbers could be bigger/.test(notes()[0].text) && !/knee/.test(notes()[0].text), `the account has ${JSON.stringify(notes())}`);
 
       // a ride thrown away never goes, and one discarded later is emptied online (the owner, Dec 23: that is said once, as the ride ends)
       const online = () => h.db.prepare('SELECT id, gone, length(body) AS bytes FROM rows ORDER BY id').all();

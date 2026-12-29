@@ -145,11 +145,11 @@ test('in his own words he is let finish, and only then is it written down; nobod
   assert.equal(q.said, 'my legs are burning. and I want water'); assert.equal(r.calls.length, 0);
 });
 
-test('a real question, feedback, or feeling unwell comes first, even with a question of ours open', async () => {
-  for (const [say, want] of [["how's my power", /watts/], ['my chest hurts', /Stop pedaling/], ['feedback the clock is too small', null]]) {
+test('a real question, or feeling unwell comes first, even with a question of ours open', async () => {
+  for (const [say, want] of [["how's my power", /watts/], ['my chest hurts', /Stop pedaling/]]) {
     const r = await ride({ reply: (q) => (q === PLACE ? 'trainer' : say) }).go(1.7);
     assert.equal(r.of('question').at(-1).result, 'other', say);
-    if (want) assert.ok(r.spoken.some((s) => want.test(s.text)), say);
+    assert.ok(r.spoken.some((s) => want.test(s.text)), say);
   }
 });
 

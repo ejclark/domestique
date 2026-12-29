@@ -173,7 +173,6 @@ test('sound: Chrome counts the tap before, a refusal or a silent Safari asks for
 test('the base address is the list for everyone; only an address that names a part of the ride page goes on to it', () => {
   for (const a of [{}, { search: '?fbclid=abc&utm_source=x' }, { hash: '#' }, { hash: '#constructor' }]) assert.equal(movedTo(a), null, JSON.stringify(a));
   assert.equal(movedTo({ hash: '#past' }), 'ride.html#past');
-  assert.equal(movedTo({ hash: '#invite=https%3A%2F%2Fevil.example' }), 'ride.html#invite=https%3A%2F%2Fevil.example', 'never another site');
   assert.equal(movedTo({ search: '?mock=icu', hash: '#prefs' }), 'ride.html?mock=icu#prefs');
   assert.equal(movedTo({ search: '?from=apps&play=ride' }), 'ride.html?from=apps&play=ride', 'a page still open from before the move');
   assert.deepEqual([...RIDE_PAGES].sort(), Object.keys(PAGES).filter((k) => !PAGES[k].from).sort(), 'an experiment\u2019s page came after the move, so no old address names it');

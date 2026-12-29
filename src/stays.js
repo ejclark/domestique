@@ -1,29 +1,17 @@
 /**
- * What somebody says while lifting: is it a note about the app, and is it one that stays on this device (ADR 0116)? A note about the app goes to their private
- * account. What sounds like it is about their body or health doesn't: nobody has asked them about that yet. Nor does talk that was never for the coach.
+ * Of what somebody says on a ride or in a workout: is it about their body or how they feel? That stays on this device (ADR 0120): nobody has asked them about it yet.
+ * And is it about the app: then the coach in a room with others in it takes it for its own (strength/room.js).
  */
-import { normal } from '../talk.js';
-
-/** The word itself that says it is for the builders, at the head of a line. */
-const HEAD = /^((ok|okay|hey|so|and|coach|quick|heres|here is|a|an|another|one more|some|new|my|more) )*(feedback|note)( (this|that|it|down|is|for (you|later)))*\b ?/;
-/** Did they begin with it? "The feedback on the merger" doesn't. @param {string} text */
-export const saysSo = (text) => HEAD.test(normal(text));
-/** What was said after it. @param {string} text normal words */
-export const afterWord = (text) => normal(text).replace(HEAD, '').trim();
+import { normal } from './talk.js';
 
 /** The app itself, in words. */
 const APP = /\b(app|pages?|screens?|buttons?|menus?|settings?|switch(es)?|lists?|cards?|numbers?|counts?|counted|counting|counter|clock|timers?|countdown|plan|plans|program|voice|coach|mic|microphone|sounds?|volume|beeps?|music|words|text|font|letters|colou?rs?|contrast|background|pictures?|drawings?|animations?|videos?|film|lifters?|figures?|guys?|models?|camera|arrows?|icons?|gauge|graph|chart|summary|history|report|feature|version|update|laptop|phone|tv|headset|speakers?|tap|taps|tapped|tapping|swipe|scroll\w*|refresh\w*|reload\w*|undo|logged|pause|paused|next|skip\w*|swap\w*|go back)\b/;
-/** And a workout. */
-const WORKOUT = /\b(rests?|sets?|reps?|workouts?|warm ?ups?|exercises?|lifts?|weights?|dumbbells?|bar|plates|pounds|seconds|minutes|squats?|bench|press|rows?|curls?|deadlifts?|lunges?|raises?|flys?|flies|last week|did \d+|got \d+)\b/;
-const ON_SCREEN = '(app|page|screen|buttons?|timer|picture|drawing|animation|video|film|lifter|figure|guy|model|clock|text|font|colou?rs?|layout|voice|coach|counter|music|volume|mic|microphone)';
+/** And a workout, or a ride. */
+const WORKOUT = /\b(watts?|cadence|power|zones?|intervals?|efforts?|laps?|rides?|bikes?|pedals?|gears?|resistance|hills?|climbs?|miles?|rests?|sets?|reps?|workouts?|warm ?ups?|exercises?|lifts?|weights?|dumbbells?|bar|plates|pounds|seconds|minutes|squats?|bench|press|rows?|curls?|deadlifts?|lunges?|raises?|flys?|flies|last week|did \d+|got \d+)\b/;
+const ON_SCREEN = '(app|page|screen|buttons?|timer|picture|drawing|animation|video|film|lifter|figure|guy|model|clock|text|font|colou?rs?|layout|voice|coach|counter|countdown|numbers?|words|letters|beeps?|music|volume|mic|microphone)';
 const FAULT = '(upside down|backwards?|wrong|broken|stuck|frozen|froze|crash\\w*|missing|gone|overlap\\w*|cut off|blurry|flicker\\w*|tiny|too \\w+|hard to|cant|cannot|doesnt|didnt|isnt|wont|not (working|listening|moving|hearing|showing|counting)|(stopped|quit) \\w+ing|never \\w+|keeps \\w+ing)';
 /** Finds fault with something of the app, by name: "the picture is upside down". Not "I got a text from my ex", nor "are you there, mum". @param {string} text */
 export const aboutScreen = (text) => new RegExp(`\\b(the|this|that|his|your|its) (\\w+ )?${ON_SCREEN}\\b.{0,40}\\b${FAULT}\\b`).test(normal(text));
-
-/** How a remark came to be one, when they plainly meant it for the app: by its word, or as the answer to "What went wrong?". */
-const PLAIN = new Set(['note', 'feedback', 'why', 'coach']);
-/** Any other is one only when it finds fault with the app: other people are in the room, and after a workout everything said counts as feedback. @param {{by: string, text: string}} f */
-export const forTheApp = ({ by, text }) => PLAIN.has(by) || aboutScreen(text);
 
 /** Hurt or ill, in words that hardly mean anything else: these aren't sent with a question to Claude either. */
 const HURT = `(${[
@@ -55,7 +43,7 @@ const NOT_THEM = /\bheart rate\b|\bhands? free\b|\bby hand\b|\bon the other hand
  * in it ("I'm running on fumes") stays. It can still miss some, and holds some harmless ones back. @param {string} text
  */
 export const aboutThem = (text) => {
-  const said = afterWord(text).replace(NOT_THEM, ' '), self = SELF.test(said);
+  const said = normal(text).replace(NOT_THEM, ' '), self = SELF.test(said);
   const n = APP.test(said) ? said.replace(/\bmy (hands?|fingers?|thumbs?)\b/g, ' ') : said;
   const theirs = DRAWN.test(n) && !self ? n.replace(LOOKS, ' ') : n;
   return FELT.test(theirs) || MY_PART.test(n) || (PART.test(n) && !DRAWN.test(n) && !APP.test(n)) || (self && !APP.test(n) && !WORKOUT.test(n) && !DRAWN.test(n) && !ASKS.test(n));
@@ -63,8 +51,3 @@ export const aboutThem = (text) => {
 
 /** Hurt or ill in so many words. @param {string} text */
 export const aboutHealth = (text) => new RegExp(`\\b${HURT}\\b`).test(normal(text));
-
-/** What a screen, a microphone or a page does wrong. */
-const APP_FAILS = /\b(screen|page|app|mic(rophone)?|computer|laptop|browser|button|voice|count(ing|er)?|frozen|froze|freeze|(cant|cannot|doesnt|didnt|wont|isnt|not|never) (even )?(hear|hearing|listen(ing)?|understand(ing)?|respond(ing)?|recogni[sz](e|ing)|pick(ing)? (me|it) up|go(ing)? back|advanc(e|ing))|(cant|cannot|dont|not sure|no idea) (\w+ )?(tell|know|see|read|figure|find)( out)? (what|which|how|where|the|that|this|it|if)|to (work|listen|respond)|(not|isnt|stopped) working|doing anything|what (am i|do i|is this|it wants|exercise|lift)|(get|grab|fetch|find|need) (my|the) (weights?|dumbbells?)( yet| first| out)?$|which (one|lift|exercise|arm|leg|side|weight))\b/;
-/** Annoyed with the app or lost in it: "it can't hear me", "I can't tell which one this is". @param {string} text */
-export const aboutApp = (text) => APP_FAILS.test(normal(text)) && !aboutHealth(text) && !MY_PART.test(normal(text));

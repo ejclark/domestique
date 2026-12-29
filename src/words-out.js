@@ -1,0 +1,142 @@
+/**
+ * What somebody says on a ride or in a workout, on its way to their private account while they go on (ADR 0120). Nothing to say first, nothing to tap: the record the
+ * coach keeps on the device (strength/buddy-log.js, talk-log.js) has every line the moment it is heard, and that record is what waits. A line is marked (`sent`: whose account) only once
+ * that account says it has it, so no signal, a page that closes or an answer that gets lost costs a second try, and the account keeps one of each.
+ *
+ * On wherever they are signed in, until they switch it off. What stays here: words about their body or health (stays.js), and codes, cards and addresses (private.js).
+ */
+import { redact } from './shape.js';
+import { K } from './saved.js';
+import { signedIn } from './home/sync.js';
+import { WHERE } from './home/where.js';
+import { aboutThem } from './stays.js';
+import { isPrivate } from './private.js';
+
+/** What has been said goes together, once the first of it is this old: one row for a stretch of talk, not one a line. Our own number. */
+export const SETTLES_MS = 20_000;
+/** After a try that failed, how long until the next. */
+export const RETRY_MS = 60_000;
+/** Letters in one row, and rows at a time: what a closing page sends must stay under the browser's 64 KB (fetch keepalive). */
+const ROW = 4000;
+const ROWS = 4;
+
+export const NO_DOOR = 'You’re not signed in here. What you say stays on this device until you are.';
+export const IN_ACCOUNT = 'What you said is saved in your account.';
+export const WAITS = 'What you said still has to reach your account. It goes by itself.';
+export const STAYS = 'Words about your body stay on this device.';
+
+/** Heard, and nobody's words but the coach's own, or no words at all. */
+const NOT_THEIRS = new Set(['echo', 'noise', 'asked']);
+/** The words of one line of a record, as they go: '' where there are none to send. @param {[number, string, object]} line */
+export const wordsOf = ([, type, d]) => (type !== 'heard' || NOT_THEIRS.has(d.act) || d.junk || d.by === 'tap' ? '' : String(d.mine ?? d.text ?? '').trim());
+
+/** Still to go, of one ride or workout. One from before the record went anywhere was said when all of it stayed here. @param {{goes?: boolean, lines: any[]}} w */
+export const unsent = (w) => (w.goes ? w.lines.filter((l) => !l[2].sent && wordsOf(l)) : []);
+
+const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+/** One line as it is read later: when, at what, and whether the coach took it for theirs. @param {[number, string, object]} line */
+const written = (line) => `${clock(line[0])}${line[2].about ? ` ${line[2].about}` : ''}${line[2].act === 'ignore' ? ' (maybe not to the coach)' : ''}: ${redact(wordsOf(line))}`;
+
+/** Lines in rows no longer than ROW. Two lines of the same moment stay together: a row goes by its first line's time. */
+function rowsOf(lines) {
+  const rows = [];
+  let size = Infinity;
+  for (const line of lines) {
+    const n = written(line).length + 1;
+    if (size + n > ROW && line[0] !== rows.at(-1)?.at(-1)[0]) { rows.push([]); size = 0; }
+    rows.at(-1).push(line);
+    size += n;
+  }
+  return rows;
+}
+
+export class WordsOut {
+  /**
+   * @param {{log: {all: () => object[], open: object|null, change: (what: () => void) => void, refresh?: () => void}, kind: 'lift'|'ride', storage: Storage, at?: {home: string|null, door?: string},
+   *   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function}} o log: a record of rides or workouts, each { at, goes, lines: [ms, type, detail][] }
+   */
+  constructor({ log, kind, storage, at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
+    Object.assign(this, { log, kind, storage, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
+    this.going = new Set();
+    log.holds = (w) => this.on() && Boolean(this.door() || this.wasIn()) && unsent(w).length > 0; // signed out for a week: none of it is pushed out. Never signed in: nothing waits
+  }
+
+  /** With all copying off (devices.html) nothing goes, whatever this switch says. */
+  stopped() { return Boolean(this.storage.getItem(K.homeOff)); }
+
+  on() { return this.storage.getItem(K.liftSend) !== 'off' && !this.stopped(); }
+
+  /** @param {boolean} on */
+  set(on) {
+    if (on) this.storage.removeItem(K.liftSend);
+    else this.storage.setItem(K.liftSend, 'off');
+  }
+
+  /** Is there somewhere for them to go from here: a sign-in that the home still takes? @returns {object|null} */
+  door() {
+    const me = this.at.home ? signedIn(this.storage) : null;
+    return me && me.token !== this.turnedAway ? me : null;
+  }
+
+  wasIn() { return Boolean(this.at.home && this.storage.getItem(K.homeWas)); }
+
+  /** Worth saying before a workout: they were signed in here before, or it is the laptop, where the sign-in is a step of its own. A stranger isn't told. */
+  shut() { return Boolean(this.at.home) && this.on() && !this.door() && Boolean(this.at.door || this.wasIn()); }
+
+  /**
+   * Hand on what can go. Called every little while, so it does nothing in most calls. All at once and not one by one: a page that is closing has no time for the second.
+   * @param {{all?: boolean}} [o] all: the page is going or new, or it is over: don't wait, also not after a failed try @returns {Promise<number>} how many rows the account has now
+   */
+  async tick({ all = false } = {}) {
+    if (!this.on() || !this.door() || (!all && this.now() < this.after)) return 0;
+    this.log.refresh?.(); // another tab may have said some, or handed them on
+    const due = [], stay = [];
+    for (const w of this.log.all()) {
+      const own = [];
+      for (const l of unsent(w)) (aboutThem(wordsOf(l)) || isPrivate(wordsOf(l)) ? stay : own).push(l);
+      const free = own.filter((l) => !this.going.has(`${w.at}:${l[0]}`));
+      if (free.length && (all || w !== this.log.open || this.now() - (w.at + free[0][0]) >= SETTLES_MS)) due.push(...rowsOf(free).map((lines) => ({ w, lines })));
+    }
+    if (stay.length) this.log.change(() => { for (const l of stay) l[2].sent = 'stays'; });
+    const did = await Promise.all(due.slice(0, ROWS).map((row) => this.send(row)));
+    if (did.includes(false)) {
+      this.after = this.now() + RETRY_MS;
+      this.setTimer(() => this.tick(), RETRY_MS);
+    }
+    return did.filter(Boolean).length;
+  }
+
+  /** @param {{w: object, lines: any[]}} row @returns {Promise<boolean>} does the account have it? */
+  async send({ w, lines }) {
+    const { token, person } = this.door(), first = lines[0][0], last = w.at + lines.at(-1)[0];
+    const row = { op: 'keep', id: `${this.kind}-${w.at}-${first}`, by: this.kind, text: lines.map(written).join('\n'), said: w.at + first, last, workout: w.at, build: String(this.build()) };
+    const keys = new Set(lines.map(([ms]) => `${w.at}:${ms}`));
+    for (const k of keys) this.going.add(k);
+    try {
+      const res = await this.fetchImpl(`${this.at.home}/note`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(row), keepalive: true, credentials: 'omit' }); // keepalive: it goes on when the page closes
+      if (res.status === 401) this.turnedAway = token;
+      const has = res.ok && (await res.json()).ok === true;
+      if (has) {
+        this.log.change(() => { // by its time and not by the object: another tab may have written the record anew meanwhile
+          for (const l of this.log.all().find((x) => x.at === w.at)?.lines ?? []) if (keys.has(`${w.at}:${l[0]}`) && wordsOf(l)) l[2].sent ??= person;
+        });
+      }
+      return has;
+    } catch {
+      return false;
+    } finally {
+      for (const k of keys) this.going.delete(k);
+    }
+  }
+
+  /** What became of the last one's words, for the screen after it. '' when it is off or nothing was said. */
+  line() {
+    const w = this.log.all().at(-1);
+    const said = w?.goes ? w.lines.filter(wordsOf) : [];
+    if (!this.on() || !this.at.home || !said.length) return '';
+    if (!this.door()) return this.shut() ? NO_DOOR : '';
+    const left = said.some((l) => !l[2].sent), stays = said.some((l) => l[2].sent === 'stays');
+    return [left ? WAITS : said.some((l) => l[2].sent === this.door().person) ? // of an account since deleted: it holds none of them
+      IN_ACCOUNT : '', stays ? STAYS : ''].filter(Boolean).join(' ');
+  }
+}

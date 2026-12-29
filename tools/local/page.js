@@ -24,7 +24,7 @@ function free(rests = true) {
   if (!$('pick').hidden) return atStart();
   if (!rests) return false;
   if ($('live').hidden || $('live').dataset.screen !== 'rest' || !$('demo-tag').hidden) return false;
-  return $('buddy-bar').hidden || !['hearing', 'thinking', 'talking', 'feedback'].includes($('buddy-bar').dataset.state);
+  return $('buddy-bar').hidden || !['hearing', 'thinking', 'talking'].includes($('buddy-bar').dataset.state);
 }
 
 function note(text) {

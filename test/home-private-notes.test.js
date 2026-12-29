@@ -1,5 +1,5 @@
 /**
- * Notes about the app that the home online keeps, private (ADR 0116). A lifter's questions: "is it there once, and all of it?", "who can read it?" and "is it
+ * What is said to the coach, as the home online keeps it, private (ADR 0120). A lifter's questions: "is it there once, and all of it?", "who can read it?" and "is it
  * gone when I delete my account?". The owner's: "does what is saved now stay as it is?". The real server, made-up people and words.
  */
 import { test } from 'node:test';
@@ -17,17 +17,15 @@ async function person(h, who) {
 const rows = (h) => h.db.prepare('SELECT * FROM notes WHERE body IS NOT NULL ORDER BY id').all().map((r) => ({ ...r, ...JSON.parse(r.body) }));
 const keep = (text, last, more = {}) => ({ op: 'keep', id: 'lift-1-1', text, last, ...more });
 
-test('it is kept once, whole, and a plain query reads it; nothing goes to GitHub', async () => {
+test('it is kept once, whole, and a plain query reads it', async () => {
   const h = home(), p = await person(h, 'rider@example.com');
-  const note = keep('the clock is hard to read', 20, { where: 'after Row, set 2 of 3', by: 'note', unsure: true, said: 1_000, workout: 900, build: 'x', other: 'not on the list' });
+  const note = keep('the clock is hard to read', 20, { by: 'lift', said: 1_000, workout: 900, build: 'x', other: 'not on the list' });
   assert.deepEqual(await p.post(note), { ok: true });
   assert.deepEqual(await p.post(note), { ok: true });
   const [r, ...more] = rows(h);
   assert.equal(more.length, 0);
-  assert.deepEqual([r.person, r.issue, r.text, r.where, r.by, r.unsure, r.said, r.workout, r.build, r.other], [p.person, null, 'the clock is hard to read', 'after Row, set 2 of 3', 'note', true, '1970-01-01T00:00:01.000Z', 900, 'x', undefined]);
-  assert.equal(h.github.calls.length, 0);
-  h.env.GITHUB_KEY = '';
-  assert.deepEqual(await p.post(keep('the clock is hard to read from here', 30)), { ok: true }, 'it needs no key');
+  assert.deepEqual([r.person, r.issue, r.text, r.by, r.said, r.workout, r.build, r.other], [p.person, null, 'the clock is hard to read', 'lift', '1970-01-01T00:00:01.000Z', 900, 'x', undefined]);
+  assert.deepEqual(await p.post(keep('the clock is hard to read from here', 30)), { ok: true });
 });
 
 test('the longer thought takes the place of its first half, and never the other way round', async () => {
@@ -46,18 +44,18 @@ test('two people’s never meet, and one person’s go with their account', asyn
   assert.deepEqual(rows(h).map((r) => r.text), ['theirs']);
 });
 
-test('they take none of the public list’s twenty a day, and a page gone wrong can’t fill the database', async () => {
+test('a page gone wrong can’t fill the database', async () => {
   const h = home(), p = await person(h, 'rider@example.com');
   for (let i = 0; i < 500; i += 1) assert.equal((await p.post(keep('a', 1, { id: `lift-1-${i}x` }))).ok, true);
   assert.deepEqual(await p.post(keep('a', 1, { id: 'lift-1-more' })), { ok: false, why: 'full' });
   assert.equal((await p.post(keep('a longer one', 2, { id: 'lift-1-3x' }))).ok, true);
   assert.ok(rows(h).some((r) => r.text === 'a longer one'));
-  assert.equal((await p.post({ op: 'add', id: 'ride-note-1', line: 'Bigger text' })).ok, true);
 });
 
-test('what isn’t a note is turned down', async () => {
+test('an older page that still asks for the public list is turned down, and so is what isn’t a note', async () => {
   const h = home(), p = await person(h, 'rider@example.com');
   for (const m of [{}, { text: ' ', last: 1 }, { text: 'a' }, { text: 'a', last: 1, id: '1:lift-1-1' }, { text: { a: 1 }, last: 1 }]) assert.deepEqual(await p.post({ op: 'keep', id: 'lift-1-1', ...m }), { ok: false, why: 'bad' });
+  for (const m of [{ op: 'add', id: 'ride-note-1', line: 'Bigger text' }, { op: 'back', id: 'ride-note-1' }]) assert.deepEqual(await p.post(m), { ok: false, why: 'bad' });
   assert.equal((await h.fetch(`${HOME}/note`, { method: 'POST', body: JSON.stringify(keep('a', 1)) })).status, 401);
   assert.equal(rows(h).length, 0);
 });

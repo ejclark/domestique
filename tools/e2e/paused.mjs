@@ -113,14 +113,14 @@ export const pausedScenario = {
       await hold(false);
       // what else can wait at the foot stands above the sign, on the screen and clear of each other
       const foot = await p.evaluate(`(() => {
-        const [u, n, s] = ['update-note', 'pause-notes', 'paused-sign'].map((id) => document.getElementById(id));
-        const kept = [u.hidden, u.innerHTML, n.hidden, n.innerHTML];
-        [u.hidden, u.innerHTML, n.hidden, n.innerHTML] = [false, 'New version ready<small>Tap to put it in.</small>', false, '<ul><li>A made-up note</li></ul><button type="button">Send this note</button>'];
-        const got = [n, u, s].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
-        [u.hidden, u.innerHTML, n.hidden, n.innerHTML] = kept;
+        const [u, s] = ['update-note', 'paused-sign'].map((id) => document.getElementById(id));
+        const kept = [u.hidden, u.innerHTML];
+        [u.hidden, u.innerHTML] = [false, 'New version ready<small>Tap to put it in.</small>'];
+        const got = [u, s].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+        [u.hidden, u.innerHTML] = kept;
         return got;
       })()`);
-      check(foot[0][0] > 0 && foot[0][1] < foot[1][0] && foot[1][1] < foot[2][0] && foot[2][0] - foot[1][1] < 24, `${v}: feedback, a new version and the sign stand at ${JSON.stringify(foot)}`);
+      check(foot[0][0] > 0 && foot[0][1] < foot[1][0] && foot[1][0] - foot[0][1] < 24, `${v}: a new version and the sign stand at ${JSON.stringify(foot)}`);
     };
     // legs that never stop end a pause after 30 s, so they stop once two views have been seen with them on target
     let n = 0;

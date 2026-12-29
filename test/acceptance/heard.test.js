@@ -10,7 +10,6 @@ import { rough, NEVER } from '../../tools/rehearse/rough.mjs';
 import { wired } from '../fixtures/wired.mjs';
 import { setupGear } from '../../src/gear.js';
 import { Listener, STILL_MS, SURE_MS } from '../../src/talk-listen.js';
-import { Note, NOTE_DONE_MS, NOTE_QUIET_MS } from '../../src/talk-notes.js';
 import { Reply, HEARD_MS, OWED_MS, NOTED_MS } from '../../src/talk-reply.js';
 import { Director, speechMs } from '../../src/director.js';
 import { Spell, SPELL_MS } from '../../src/mic-watch.js';
@@ -27,7 +26,7 @@ const until = async (r, n) => { for (let i = 0; i < 100 && r.spoken.length < n; 
 
 test('on a bad phone in a loud room every question gets an answer he can hear, and soon', async () => {
   const rows = Object.fromEntries((await rough()).map((r) => [r.name, r]));
-  const most = { 'a question, quiet room': 3200, 'goes on just as the answer starts': 3200, 'a word or two as it starts, and no more': 3200, 'the line stays open, music playing': 3500, 'feedback, plainly said': 5600, 'feedback in two halves': 5800, 'a tap, a class talking on': 1500, 'a cue gets there first': 7500, 'is anybody there': 2600 };
+  const most = { 'a question, quiet room': 3200, 'goes on just as the answer starts': 3200, 'a word or two as it starts, and no more': 3200, 'the line stays open, music playing': 3500, 'a tap, a class talking on': 1500, 'a cue gets there first': 7500, 'is anybody there': 2600 };
   assert.deepEqual(Object.keys(rows), Object.keys(most));
   for (const [name, ms] of Object.entries(most)) assert.ok(rows[name].felt <= ms, `${name}: ${rows[name].felt >= NEVER ? 'never' : rows[name].felt}`);
   for (const r of Object.values(rows)) assert.ok(r.sign <= 2100, `${r.name}: nothing on screen for ${r.sign}`);
@@ -114,10 +113,6 @@ test('the wait, the light and what is owed, at their edges', () => {
   a = make(); a.asked(0, 'tap'); a.given(LONG); t = HEARD_MS + 1; assert.equal(a.signal({ ...idle, speaking: true }).sign, 'answering'); assert.equal(a.signal(idle).sign, null);
 });
 
-test('a note taken from plain talk counts its quiet from the last word, whatever the clock does in between', async () => {
-  const r = wired({ reply: () => 'FEEDBACK' }); await r.talks('should the dial have bigger numbers on it'); const done = r.now(); await r.wait(12000); const [n] = r.log.sessions.at(-1).lines.filter((l) => l[1] === 'feedback'); assert.ok(n[0] - done <= NOTE_DONE_MS + 300, `${n[0] - done}`);
-});
-
 // ---- the phone's part of it ----
 
 /** A microphone driven by hand, over a clock. */
@@ -153,12 +148,6 @@ test('the phone thinking better of a line it had open, or finishing it in two, d
 test('the voice\'s turn ends when the phone says so, not when the estimate does', () => {
   let t = 0; const d = new Director({ speak() {}, chime() {}, now: () => t }); d.answer(LONG); t = 2000; assert.equal(d.answer('Next.'), false); d.ended('Another line.'); assert.equal(d.answer('Next.'), false); d.ended(LONG); assert.equal(d.answer('Next.'), true);
   assert.match(read('src/voice.js'), /'speech-end', \{ text \}/); assert.match(read('src/talk-ui.js'), /'speech-end'\) director\.ended\(/);
-});
-
-test('feedback Claude heard in plain talk is written down as soon as the thought is whole; one he opened by name, or left hanging, gets time', () => {
-  const over = (text, ms) => { const n = new Note({ at: 1000, saidAt: 0, ride: '' }); n.add(text, 1000); return n.over(ms, 0); };
-  assert.ok(!over('I want the numbers bigger', NOTE_DONE_MS - 1)); assert.ok(over('I want the numbers bigger', NOTE_DONE_MS));
-  for (const t of ['one thing I would like to be', 'feedback the numbers are small']) { assert.ok(!over(t, NOTE_QUIET_MS - 1), t); assert.ok(over(t, NOTE_QUIET_MS), t); }
 });
 
 // ---- what he sees ----
