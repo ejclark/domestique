@@ -1,0 +1,38 @@
+ok   power, start: as it is
+NEW  power: as it is
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   power, start: the sign 20 px taller
+ok   power: the sign 20 px taller
+ok   power, start: the last group's label left behind
+NEW  power: the last group's label left behind
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   power, start: the first group raised as well
+NEW  power: the first group raised as well
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   power, start: Pause raised as well
+ok   power: Pause raised as well
+ok   power, start: the button back in its old corner
+NEW  power: the button back in its old corner
+     moves (high): button "Change this step's target" moved 267 px left, y 76
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   hr, start: as it is
+NEW  hr: as it is
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   hr, start: the sign 20 px taller
+ok   hr: the sign 20 px taller
+ok   hr, start: the last group's label left behind
+NEW  hr: the last group's label left behind
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   hr, start: the first group raised as well
+NEW  hr: the first group raised as well
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+ok   hr, start: Pause raised as well
+ok   hr: Pause raised as well
+ok   hr, start: the button back in its old corner
+NEW  hr: the button back in its old corner
+     moves (high): button "Change this step's target" moved 253 px left, y 76
+     moves (high): heading or label "left" moved 24 px left, and 2 more moved, y 315
+24 screens in 53 s
+wrong: power: as it is; power: the sign 20 px taller; power: Pause raised as well; hr: as it is; hr: the sign 20 px taller; hr: Pause raised as well
+(node:2700) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
