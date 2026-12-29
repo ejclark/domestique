@@ -1,0 +1,36 @@
+fatal: ambiguous argument '5dc98c43': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git -C /home/runner/work/domestique/domestique/job/ rev-parse 5dc98c43
+fatal: ambiguous argument '5dc98c43': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at git (file:///home/runner/work/domestique/domestique/job/tools/deploy-shots/run.mjs:28:23)
+    at deployShots (file:///home/runner/work/domestique/domestique/job/tools/deploy-shots/run.mjs:57:12)
+    at file:///home/runner/work/domestique/domestique/job/tools/deploy-shots/run.mjs:185:21 {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    '5dc98c43\n',
+    "fatal: ambiguous argument '5dc98c43': unknown revision or path not in the working tree.\n" +
+      "Use '--' to separate paths from revisions, like this:\n" +
+      "'git <command> [<revision>...] -- [<file>...]'\n"
+  ],
+  pid: 3160,
+  stdout: '5dc98c43\n',
+  stderr: "fatal: ambiguous argument '5dc98c43': unknown revision or path not in the working tree.\n" +
+    "Use '--' to separate paths from revisions, like this:\n" +
+    "'git <command> [<revision>...] -- [<file>...]'\n"
+}
+
+Node.js v22.24.0

@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/deploy-shots/run.mjs",
+  "--before",
+  "5dc98c43",
+  "--after",
+  "f222707b",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 0
+}
