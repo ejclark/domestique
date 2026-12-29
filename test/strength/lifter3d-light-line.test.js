@@ -43,5 +43,5 @@ test('never light on his skin: what lies over him has a dark edge and no glow, a
 test('the round closes: the same moment of the next rep is the same picture', () => { const v = run('row', REP, 3 * REP), n = Math.round(REP * 60); for (let i = 0; i < n; i += 7) { const [a, b] = [v[i], v[i + n]]; if (Math.abs(((b.t - a.t) - REP)) < 1e-6) assert.equal(a.strokes.length, b.strokes.length); } });
 test('what moves is behind him: farther from the camera at his side (+z) than the joint or the weight it goes with', () => { for (const [ex, { side }] of Object.entries(MARKS)) for (const { trail } of side) if (trail) assert.ok((trail.lights ?? trail).off[2] <= -0.1, ex); });
 test('at the end of the rep nothing is left of the way he came: under the split squat it stuck out behind him like a tail', () => {
-  const x = run('split-squat', REP, 2 * REP).filter((y) => y.k === 1 && !y.back).at(-1), way = x.strokes.find((s) => s.pts.length === 61); assert.ok(way.ink(0) < 0.01 && way.ink(0.15) < 0.15 && way.ink(1) > 0.8, [0, 0.15, 1].map((u) => way.ink(u).toFixed(2)).join());
+  const x = run('split-squat', REP, 2 * REP).filter((y) => y.k === 1 && kAt(y.t + 0.35) === 1).at(-1), way = x.strokes.find((s) => s.pts.length === 61); assert.ok(way.ink(0) < 0.01 && way.ink(0.15) < 0.15 && way.ink(1) > 0.8, [0, 0.15, 1].map((u) => way.ink(u).toFixed(2)).join());
 });

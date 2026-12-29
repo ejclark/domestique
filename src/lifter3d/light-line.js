@@ -30,8 +30,8 @@ function trail(m, o) {
     ...stops,
     clear() { stops.clear(); ahead = 1; },
     draw(now, ink) {
-      const { k, back, by, soon, takes = 1 } = now, { strokes: [, ...rest], say } = stops.draw(now, ink); ahead = clamp(ahead + (back ? -by : by) / 400);
-      const to = ahead, go = soon ? clamp(soon(leadAt(back ? 1 - k : k, takes))) : k, way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k)), list = [{ pts, wide: () => LIGHT.line, ink: (u) => ink * 0.85 * smooth(0, 0.7, mix(1 - u, u, to)), look: 'line' }];
+      const { k, back, by, soon, takes = 1 } = now, { strokes: [, ...rest], say } = stops.draw(now, ink);
+      const go = soon ? clamp(soon(leadAt(back ? 1 - k : k, takes))) : k, way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k)), to = (ahead = clamp(ahead + (way * run * by) / 200)), list = [{ pts, wide: () => LIGHT.line, ink: (u) => ink * 0.85 * smooth(0, 0.7, mix(1 - u, u, to)), look: 'line' }];
       if (run > 0.02) {
         const from = clamp(go - way * LIGHT.tail * run);
         list.push({ pts: Array.from({ length: 31 }, (_, i) => at(mix(from, go, i / 30))), wide: (u) => LIGHT.head * mix(0.15, 0.8, u), ink: (u) => ink * run * u ** 1.3, look: 'line' }, { pts: [at(go)], wide: () => LIGHT.head, ink: () => ink * run, look: 'dot' });
