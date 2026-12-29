@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold only that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 228]
+- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 229]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -58,8 +58,8 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge views by picture: fresh reader, plain ask; text draws what a page does [88, 107, 144, 151, 211, 214, 224, 225]
-- A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
+- Judge pictures: fresh reader, plain ask, likeness first; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228]
+- A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
@@ -960,7 +960,11 @@ And a limit in a check needs its source: "about 35 minutes" was our own comment,
 Every button of a workout got the words people use, and 300 lines did what they should. An independent reader said ordinary ones: "one down" took weight off, "one less next time" rewrote the set just done, and "next set" walked past the wait after a call for help.
 Rule: a new spoken word ships with the lines beside it that must do nothing, and every word that can begin a set goes through one list that the safety wait reads (room.js STARTS).
 
-## 228. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
+## 228. The right answer to the only question asked (Dec 26, a before and after of the lifter)
+A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
+Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.
+
+## 229. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 And the list of what must not get out was let down the way 221's was: 67 of a fresh reader's 81 private lines passed it, while mine all held. Turned round, a list of what may go, nothing private is left in what goes.
