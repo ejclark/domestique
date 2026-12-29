@@ -364,6 +364,8 @@ export const plantedMisses = (results) => results.filter((r) => !/, start: /.tes
 /** The findings that are faults and not on the known list. */
 export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === 'high' && !known.some((k) => k.id === r.id && k.check === f.check && k.what.test(f.what)));
 
+/** A button may take this long to come, seconds of the page's own clock: the way into a set counts down. */
+const UNTIL_THERE = 60;
 /** One walk: open its page, then each stop. @returns {Promise<Array<{id: string, findings: object[]}>>} */
 async function walk(cdp, base, w, stills, shots) {
   const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
@@ -379,6 +381,8 @@ async function walk(cdp, base, w, stills, shots) {
     const out = []; let last = null;
     for (const s of w.stops) {
       const wait = s.wait ?? 1500; let drift = null; const findings = [];
+      const tap = s.go && !/[('"]/.test(s.go) ? `Boolean(document.querySelector(${JSON.stringify(s.go)})?.checkVisibility())` : null;
+      for (let sec = 0; tap && sec < UNTIL_THERE && !(await p.evaluate(tap)); sec++) { await p.evaluate(`window.__px.advance(1000, 50).then(() => true)`); last = null; } // a countdown runs first
       if (s.change && !s.go) drift = last; // only time passes: whatever moves then is what we ask about
       else if (s.change) { drift = last ?? await snap(p); await p.evaluate(`window.__px.advance(${wait}, 50).then(() => true)`); last = await snap(p); }
       if (s.go) await p.evaluate(/[('"]/.test(s.go) ? `(() => { ${s.go}; return true; })()` : `(() => { const e = document.querySelector(${JSON.stringify(s.go)}); if (!e?.checkVisibility()) throw new Error(${JSON.stringify(`${s.id}: ${s.go} is not on the screen, so nobody could tap it: mend the walk`)}); e.click(); return true; })()`);
