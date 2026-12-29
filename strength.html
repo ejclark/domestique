@@ -150,7 +150,7 @@
         <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
         <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
         <!-- Signed out where they were signed in before, or on the laptop: said before the workout, when it can still be mended (src/words-out.js) -->
-        <p id="notes-out" class="st-sub" hidden>You’re not signed in, so what you say stays on this device. <a href="devices.html">Sign in</a></p>
+        <p id="notes-out" class="st-sub" hidden>You’re not signed in, so what you say stays on this device until you are. <a href="devices.html">Sign in</a></p>
         <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
         <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
         <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
@@ -324,7 +324,7 @@
         <h2>During a workout</h2>
         <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
-        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>To your account, if you’re signed in:</b> what you say to the coach.<br><b>Stays here:</b> words about your body or health, and your answers about pain before the first set.</p>
+        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>To your account, if you’re signed in:</b> what you say to the coach.<br><b>Stays here:</b> words that sound like they’re about your body or health (some may slip through), and your answers about pain before the first set.</p>
         <label class="st-switch"><input type="checkbox" id="sends"><span id="sends-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
       </div>

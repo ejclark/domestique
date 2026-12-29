@@ -50,6 +50,19 @@ function rowsOf(lines) {
   return rows;
 }
 
+/**
+ * Two tabs on one ride or workout: what the other one wrote comes into this one's copy, a line it heard and the mark of one it handed on. @param {object} own @param {object} other the same one, as stored
+ */
+export function join(own, other) {
+  const line = (l) => `${l[0]} ${wordsOf(l)}`;
+  const has = new Map(own.lines.filter(wordsOf).map((l) => [line(l), l]));
+  for (const l of unsent(other)) if (!has.has(line(l))) own.lines.push(l);
+  for (const l of other.lines) if (l[2].sent && has.has(line(l))) has.get(line(l))[2].sent ??= l[2].sent;
+  own.lines.sort((a, b) => a[0] - b[0]);
+  if (other.of) own.of ??= other.of;
+  return own;
+}
+
 export class WordsOut {
   /**
    * @param {{log: {all: () => object[], open: object|null, change: (what: () => void) => void, refresh?: () => void}, kind: 'lift'|'ride', storage: Storage, at?: {home: string|null, door?: string},
@@ -68,9 +81,20 @@ export class WordsOut {
 
   /** @param {boolean} on */
   set(on) {
+    if (on) this.keepHere(); // said while it was off
     if (on) this.storage.removeItem(K.liftSend);
     else this.storage.setItem(K.liftSend, 'off');
   }
+
+  /** All that hasn't gone stays on this device for good: said when it was not to go. @param {(w: object) => boolean} [which] */
+  keepHere(which = () => true) {
+    this.log.refresh?.();
+    const lines = this.log.all().filter(which).flatMap(unsent);
+    if (lines.length) this.log.change(() => { for (const l of lines) l[2].sent = 'off'; });
+  }
+
+  /** Whose words these are: who is signed in here, or was last. @returns {string|null} */
+  whose() { return this.door()?.who ?? this.storage.getItem(K.homeWas); }
 
   /** Is there somewhere for them to go from here: a sign-in that the home still takes? @returns {object|null} */
   door() {
@@ -88,8 +112,15 @@ export class WordsOut {
    * @param {{all?: boolean}} [o] all: the page is going or new, or it is over: don't wait, also not after a failed try @returns {Promise<number>} how many rows the account has now
    */
   async tick({ all = false } = {}) {
+    if (this.at.home && !(this.on() && (this.door() || this.wasIn() || this.at.door))) this.keepHere(); // off is off, also for what was said while it was; and nobody who never signed in here was told that it goes
+    const me = this.at.home ? this.whose() : null;
+    if (me) {
+      const fresh = this.log.all().filter((w) => !w.of && unsent(w).length);
+      if (fresh.length) this.log.change(() => { for (const w of fresh) w.of = me; });
+    }
     if (!this.on() || !this.door() || (!all && this.now() < this.after)) return 0;
     this.log.refresh?.(); // another tab may have said some, or handed them on
+    this.keepHere((w) => w.of && w.of !== this.door().who); // somebody else's, from before: never into this account
     const due = [], stay = [];
     for (const w of this.log.all()) {
       const own = [];

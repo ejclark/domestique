@@ -9,7 +9,7 @@
  */
 import { redact } from './shape.js';
 import { K } from './saved.js';
-import { unsent, wordsOf } from './words-out.js';
+import { join, unsent, wordsOf } from './words-out.js';
 
 export const LOG_KEY = K.talkLog;
 /** Sessions kept on the phone (one with what the ride asked in it outlasts newer ones without, up to MOST_SESSIONS), and lines in each: a class that keeps getting through can't fill the storage. */
@@ -45,7 +45,7 @@ export class TalkLog {
     const had = new Map(this.sessions.map((s) => [s.at, s]));
     const all = (Array.isArray(kept) ? kept : []).filter((s) => Array.isArray(s?.lines)).map((s) => {
       const own = had.get(s.at);
-      return !own ? s : this.begun.has(s.at) ? own : Object.assign(own, s);
+      return !own ? s : this.begun.has(s.at) ? join(own, s) : Object.assign(own, s);
     });
     this.sessions = [...all, ...this.sessions.filter((s) => this.begun.has(s.at) && !all.includes(s))];
   }
@@ -83,6 +83,10 @@ export class TalkLog {
     const own = this.sessions.findLast((s) => s.kind === kind && s.at >= since && !s.thrown);
     if (!own) return this.begin(kind, about);
     if (own.lines.at(-1)?.[1] === 'end') own.lines.pop();
+    if (!own.goes) { // begun by a version that kept every word here: those stay, what is said from now on goes
+      for (const l of own.lines) if (l[1] === 'heard') l[2].sent = 'off';
+      own.goes = true;
+    }
     this.sessions = [...this.sessions.filter((s) => s !== own), own];
     [this.open, this.next] = [own, null];
     this.begun.add(own.at);

@@ -87,9 +87,67 @@ both('it goes with nothing switched on; switched off, or with all copying off, n
     assert.equal(p.words.line(), '');
     p.words.set(true);
     p.storage.removeItem(K.homeOff);
-    await p.words.tick();
-    assert.deepEqual(p.said(), ['the rest is too long']);
+    await p.words.tick({ all: true });
+    assert.deepEqual(p.said(), [], 'said while it was off, so it never goes');
+    p.say('the clock is too small');
+    await p.words.tick({ all: true });
+    assert.deepEqual(p.said(), ['the clock is too small']);
   }
+});
+
+both('somebody else signs in on the same device: they never get what was said before', async (make) => {
+  const p = await make();
+  p.net.up = false;
+  p.say('the rest is too long');
+  await p.words.tick({ all: true });
+  p.net.up = true;
+  for (const k of [K.homeSignIn, K.homeWas]) p.storage.removeItem(k); // the first one's account is deleted, or left for another
+  const other = await (await p.h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: p.h.card('other@example.com') }) })).json();
+  p.storage.setItem(K.homeSignIn, JSON.stringify(other));
+  await p.words.tick({ all: true });
+  assert.deepEqual(p.said(), []);
+  p.begin(2);
+  p.say('the clock is too small');
+  await p.words.tick({ all: true });
+  assert.deepEqual(p.rows().map((r) => r.person), [other.person], 'their own goes to them');
+});
+
+both('never signed in: what was said then stays when somebody signs in', async (make) => {
+  const p = await make({ signedIn: false });
+  p.say('the rest is too long');
+  await p.words.tick();
+  p.signIn();
+  await p.words.tick({ all: true });
+  assert.deepEqual(p.said(), []);
+});
+
+test('one ride open in two tabs: what each heard is kept', async () => {
+  const p = await phone({ kind: 'ride', signedIn: false });
+  p.storage.setItem(K.homeWas, p.card.who);
+  p.say('the dial is too dark');
+  const b = p.page();
+  b.log.goOn('ride', { build: 'x', openMic: true });
+  p.on(5);
+  b.say('the lap button is hard to reach');
+  p.on(5);
+  p.say('the voice is too quick');
+  p.on(5);
+  b.say('the map is dark');
+  p.signIn();
+  await p.page().tick({ all: true });
+  assert.deepEqual(p.said().sort(), ['the dial is too dark', 'the lap button is hard to reach', 'the map is dark', 'the voice is too quick']);
+});
+
+test('a ride begun by an older version and gone on with: only what is said from then on goes', async () => {
+  const p = await phone({ kind: 'ride' });
+  p.say('the old words');
+  p.log.change(() => { delete p.log.all()[0].goes; });
+  const b = p.page();
+  b.log.goOn('ride', { build: 'y', openMic: true });
+  p.on(5);
+  b.say('the new words');
+  await b.tick({ all: true });
+  assert.deepEqual(p.said(), ['the new words']);
 });
 
 both('what an older version wrote down, when all of it stayed here, stays here', async (make) => {
@@ -122,7 +180,7 @@ both('a card, a code or an address stays on the device', async (make) => {
 both('signed out: nothing is lost, the page says so, and it goes after they sign in', async (make) => {
   const p = await make({ signedIn: false });
   assert.equal(p.words.shut(), false, 'a stranger isn’t told');
-  p.storage.setItem(K.homeWas, '1');
+  p.storage.setItem(K.homeWas, p.card.who);
   assert.equal(p.words.shut(), true);
   p.say('the rest is too long');
   for (let i = 1; i < 45; i += 1) { p.on(86400); p.begin(i); p.say(`the clock is wrong ${i}`); }

@@ -7,7 +7,7 @@
  */
 import { redact } from '../shape.js';
 import { K } from '../saved.js';
-import { unsent } from '../words-out.js';
+import { join, unsent } from '../words-out.js';
 
 export const BUDDY_LOG = K.buddyLog;
 /** Workouts kept, and lines in each. What the lifter said is never among the lines that go. */
@@ -49,7 +49,7 @@ export class BuddyLog {
     const had = new Map(this.workouts.map((w) => [w.at, w]));
     const all = (Array.isArray(kept) ? kept : []).filter((w) => Array.isArray(w?.lines)).map((w) => {
       const own = had.get(w.at);
-      return !own ? w : this.begun.has(w.at) ? own : Object.assign(own, w);
+      return !own ? w : this.begun.has(w.at) ? join(own, w) : Object.assign(own, w);
     });
     this.workouts = [...all, ...this.workouts.filter((w) => this.begun.has(w.at) && !all.includes(w))].sort((a, b) => a.at - b.at);
   }
