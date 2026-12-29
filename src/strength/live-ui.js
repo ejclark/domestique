@@ -428,7 +428,7 @@ export function restFoot({ ms, voice = false, soon = false, first = false, wait 
 /** Before the first heavy press on the back: what has to stay to be read (safe-lines.js). [] before any other set. @param {string[][]} lines */
 export function drawSafe(host, lines) {
   host.hidden = !lines.length;
-  show(host, lines.join('|'), () => lines.map(([lead, rest]) => el('span', '', el('b', '', lead), ' ', el('i', '', rest))));
+  show(host, lines.join('|'), () => lines.map(([lead, rest]) => el('span', '', el('b', '', lead), ' ', el('span', '', rest))));
 }
 
 /** The clock. In the last seconds of a rest only they are left to see, one big figure, as somebody counts them down. */

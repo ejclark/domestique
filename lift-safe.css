@@ -1,21 +1,22 @@
-/* Before the first heavy press on the back (src/strength/safe-lines.js): is every plate locked, and the way out from under a weight that is stuck. Three short rows, the word that
-   finds each one first. They have one place from the first second of that rest until the set, and what else is there makes room from the start, so nothing moves.
+/* What has to stay to be read before a set (src/strength/safe-lines.js): is every plate locked, the way out from under a weight that is stuck, or a bar's clips. Short rows, the word
+   that finds each one first. They have one place from the first second of that rest until the set, and what else is there makes room from the start, so nothing moves.
    A phone on its side has no room for them: its one line says them in turn, as before (live-ui.js restFoot). */
 .st-safe { display: none; }
 .st-safe > span { display: contents; }
+.st-safe b { color: var(--strong); font-weight: 700; }
 @media (orientation: portrait) {
-  .st-lift #live > .st-safe:not([hidden]) { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 8px 0 0; color: var(--text); font: 600 15.5px/19px var(--font-text); text-align: left; }
-  .st-safe b { color: var(--strong); font-weight: 700; }
-  .st-lift #live[data-screen="rest"] > .st-safe { grid-area: stage; align-self: start; z-index: 1; }
-  .st-lift #live[data-screen="rest"]:has(> .st-safe:not([hidden])) > .st-stage { margin-top: 74px; }
+  .st-lift #live:is([data-screen="rest"], [data-screen="ready"]) > .st-safe:not([hidden]) { grid-area: stage; align-self: start; z-index: 1; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 8px 0 0; color: var(--text); font: 600 15.5px/19px var(--font-text); text-align: left; }
+  .st-lift #live:is([data-screen="rest"], [data-screen="ready"]):has(> .st-safe:not([hidden])) > .st-stage { margin-top: calc(11px + 21px * var(--rows, 3)); }
+  #live:has(> .st-safe:not([hidden]) > span:only-child) { --rows: 1; }
+  #live:has(> .st-safe:not([hidden]) > span:nth-child(2):last-child) { --rows: 2; }
+  .st-lift #live[data-screen="rest"]:has(> .st-safe:not([hidden])) .st-next { min-height: 204px; } /* as tall as with the bench and the hold in it: he and the lines stay where they are when those have gone */
 }
 /* A laptop or a TV: at the foot of the left side, under what to do. Sizes are the 864 by 491 drawing's (strength-wide.css) */
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
-  .st-lift #live > .st-safe:not([hidden]) { grid-area: said; align-self: end; z-index: 1; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 12px; width: 433px; margin: 0; color: var(--text); font: 600 19px/25px var(--font-text); }
-  .st-safe b { color: var(--strong); font-weight: 700; }
-  .st-lift #live[data-screen="ready"] > .st-safe { align-self: start; margin-top: 6px; } /* what can be said has the foot there */
+  .st-lift #live > .st-safe:not([hidden]) { grid-area: said; align-self: end; z-index: 1; display: grid; grid-template-columns: max-content max-content; gap: 0 12px; width: max-content; margin: 0; color: var(--text); font: 600 19px/23px var(--font-text); }
+  .st-lift #live[data-screen="ready"] > .st-safe { align-self: start; margin-top: 3px; } /* what can be said has the foot there */
   .st-lift #live[data-screen="rest"][data-busy="true"] > .st-safe { visibility: hidden; } /* a question has the whole side while it is asked, as it has the steps' */
   /* all steps at once over them: closer together, and nothing under one of them */
-  .st-lift #live#live:has(> .st-safe:not([hidden])) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"]) { gap: 13px; margin-top: 16px; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]):has(> .st-safe:not([hidden])) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"]) { gap: 7px; margin-top: 12px; }
   .st-lift #live#live:has(> .st-safe:not([hidden])) > .st-steps-3[data-list="true"] li[data-under]:not([data-under=""])::after { content: none; }
 }

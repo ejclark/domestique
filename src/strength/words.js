@@ -116,7 +116,7 @@ export function gearStep(from, next, kit = DEFAULT_KIT) {
     return `${down} ${up}`.trim();
   }
   if (next.load === 'band') return `${down} Get the ${BANDS[next.weight] ?? 'band'}.`.trim();
-  if (next.load === 'ez') return `${down} Load the bar on the floor: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
+  if (next.load === 'ez') return `${down} Load the bar on the floor: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.${next.weight > (kit.ezBar ?? 20) ? ' Clips on both ends.' : ''}`.trim(); // the clips: gear.js says how
   const how = loadHow(next, kit);
   return `${down} ${how ? `Load ${how}.` : ''}`.trim();
 }

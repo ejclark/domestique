@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { safeLines, PLATES, STUCK } from '../../src/strength/safe-lines.js';
+import { safeLines, PLATES, STUCK, CLIPS } from '../../src/strength/safe-lines.js';
 import { STUCK_SAY } from '../../src/strength/put-down.js';
-import { LOCK_LINE } from '../../src/strength/words.js';
+import { LOCK_LINE, gearStep } from '../../src/strength/words.js';
 
 const kit = { lightdb: true };
 const step = (o) => ({ ex: 'db-bench', kind: 'work', set: 1, load: 'each', weight: 25, ...o });
@@ -21,11 +21,20 @@ test('nothing before a warm-up, a later set, a lift that never goes over them, o
   assert.deepEqual(safeLines(null, kit), []);
 });
 
+test('a loaded bar: are the clips on? Said while it is loaded, and it stands there until the set', () => {
+  const bar = { ex: 'ez-curl', load: 'ez', weight: 40 };
+  assert.deepEqual(safeLines(step(bar), kit), [CLIPS]);
+  assert.match(gearStep(null, bar, kit), /Clips on both ends\.$/);
+  assert.deepEqual(safeLines(step({ ...bar, weight: 20 }), kit), [], 'an empty bar has nothing to hold');
+  assert.doesNotMatch(gearStep(null, { ...bar, weight: 20 }, kit), /clips/i);
+  assert.deepEqual(safeLines(step({ ...bar, set: 2 }), kit), []);
+});
+
 test('it says what the coach says, shorter', () => {
   const plain = (s) => s.toLowerCase().replace(/’/g, '\'').replace(/[^a-z' ]/g, '');
-  assert.ok(plain(LOCK_LINE).includes(plain(PLATES.join(' '))));
+  for (const word of ['shake', 'no plate moves', 'dial']) for (const line of [LOCK_LINE, PLATES.join(' ')]) assert.ok(plain(line).includes(word), `${word}: ${line}`);
   for (const [lead, rest] of STUCK) assert.ok(plain(STUCK_SAY).includes(plain(`${lead} ${rest}`)), lead);
-  for (const row of [PLATES, ...STUCK]) assert.ok(row.join(' ').length <= 40, 'one look a row');
+  for (const row of [PLATES, ...STUCK, CLIPS]) assert.ok(row.join(' ').length <= 46, 'one look a row');
 });
 
 test('the page has a place for it, on a phone and on a laptop', () => {

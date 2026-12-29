@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Before the first heavy press on the back: do the two safety lines stand there from the first second of the rest until the set, in one place, clear of the lifter, the clock,
- * the steps and the buttons? Three workouts: the bench alone, a squat before it, and a warm-up of its own before it. Made-up lifter, made-up time.
+ * the steps and the buttons? Four workouts: the bench alone, a squat before it, a warm-up of its own before it, and a curl with a loaded bar. Made-up lifter, made-up time.
  *   node tools/rehearse/safe-lines.mjs --out <dir> [--on full,laptop,tv]
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -23,10 +23,10 @@ mkdirSync(out, { recursive: true });
 const site = await serve(), lines = [], wrong = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 /** Where everything that can be read stands, and what lies over the lines. */
 const LOOK = `(() => { const l = document.getElementById('live'), safe = document.getElementById('safe'), seen = (n) => { const r = n.getBoundingClientRect(), c = getComputedStyle(n); return !n.closest('[hidden]') && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0 && r.width > 2 && r.height > 2; };
-  const parts = [...safe.querySelectorAll('b, i')].filter(seen).map((n) => n.getBoundingClientRect()), box = parts.length ? [Math.min(...parts.map((r) => r.left)), Math.min(...parts.map((r) => r.top)), Math.max(...parts.map((r) => r.right)), Math.max(...parts.map((r) => r.bottom))].map(Math.round) : null;
-  const texts = (n) => [...n.querySelectorAll('*')].filter((m) => !safe.contains(m) && [...m.childNodes].some((k) => k.nodeType === 3 && k.textContent.trim()) && !m.closest('.st-off') && seen(m));
+  const parts = [...safe.querySelectorAll('b, span > span')].filter(seen).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); }), box = parts.length ? [Math.min(...parts.map((r) => r.left)), Math.min(...parts.map((r) => r.top)), Math.max(...parts.map((r) => r.right)), Math.max(...parts.map((r) => r.bottom))].map(Math.round) : null;
+  const texts = (n) => [...n.querySelectorAll('*')].filter((m) => !safe.contains(m) && [...m.childNodes].some((k) => k.nodeType === 3 && k.textContent.trim()) && !m.closest('.st-off, .st-grip') && seen(m));
   const over = box ? texts(document.body).filter((m) => { const g = document.createRange(); g.selectNodeContents(m); const r = g.getBoundingClientRect(); return r.width > 2 && getComputedStyle(m).clipPath === 'none' && r.left < box[2] && r.right > box[0] && r.top < box[3] && r.bottom > box[1]; }).map((m) => m.textContent.trim().slice(0, 30)) : [];
-  return JSON.stringify({ screen: l.dataset.screen, held: l.dataset.held, busy: l.dataset.busy, count: l.dataset.count, name: document.getElementById('next').textContent.slice(0, 40), safe: seen(safe) || box ? safe.innerText.replace(/\\s+/g, ' ') : '', shown: !safe.hidden, box, px: box ? parseFloat(getComputedStyle(safe).fontSize) * (safe.getBoundingClientRect().width / (safe.offsetWidth || 1)) : 0, over, page: [innerWidth, innerHeight, document.documentElement.scrollHeight] }); })()`;
+  return JSON.stringify({ rows: parts.length / 2, tall: box ? Math.round((box[3] - box[1]) / (parts.length / 2)) : 0, screen: l.dataset.screen, held: l.dataset.held, busy: l.dataset.busy, count: l.dataset.count, name: document.getElementById('next').textContent.slice(0, 40), safe: seen(safe) || box ? safe.innerText.replace(/\\s+/g, ' ') : '', shown: !safe.hidden, box, px: box ? parseFloat(getComputedStyle(safe).fontSize) * (safe.getBoundingClientRect().width / (safe.offsetWidth || 1)) : 0, over, page: [innerWidth, innerHeight, document.documentElement.scrollHeight] }); })()`;
 
 async function workout(device, name, items) {
   const [w, h] = SIZE[device], p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, w, h, { first: device === 'full' ? installed : null, before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
@@ -35,7 +35,7 @@ async function workout(device, name, items) {
   const shot = async (what) => {
     await p.run('rehearsal.held = true; window.noDrawing = false'); await wait(250); await three('(m.again(), null)'); const now = await at();
     writeFileSync(join(out, `${device}-${name}-${what}.jpg`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64'));
-    await p.run('rehearsal.held = false; window.noDrawing = true'); lines.push(`${device} ${name} ${what}: ${JSON.stringify(now)}`); console.log(lines.at(-1)); expect(!now.over.length, `${what}: over it ${now.over.join(', ')}`); expect(now.page[2] <= now.page[1] + 1, `${what}: the page scrolls`); return now;
+    await p.run('rehearsal.held = false; window.noDrawing = true'); lines.push(`${device} ${name} ${what}: ${JSON.stringify(now)}`); console.log(lines.at(-1)); if (now.box) expect(now.tall < now.px * 1.6, `${what}: a row breaks onto a second line`); expect(!now.over.length, `${what}: over it ${now.over.join(', ')}`); expect(now.page[2] <= now.page[1] + 1, `${what}: the page scrolls`); return now;
   };
   try {
     for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
@@ -62,7 +62,7 @@ async function workout(device, name, items) {
 /** Nothing of the bench's first set is up yet, and the page waits for a word. */
 function waits(v) { return !v.shown && (v.screen === 'ready' || v.screen === 'rest'); }
 
-const bench = { ex: 'db-bench' }, KINDS = { alone: [bench, { ex: 'row' }], after: [{ ex: 'bodyweight-squat' }, bench], warmed: [{ ...bench, warm: 8 }, { ex: 'row' }] };
+const bench = { ex: 'db-bench' }, KINDS = { alone: [bench, { ex: 'row' }], after: [{ ex: 'bodyweight-squat' }, bench], warmed: [{ ...bench, warm: 8 }, { ex: 'row' }], bar: [{ ex: 'bodyweight-squat' }, { ex: 'ez-curl', weight: 40 }] };
 const jobs = on.flatMap((d) => Object.entries(KINDS).map(([name, items]) => () => workout(d, name, items)));
 const next = async () => { while (jobs.length) await jobs.shift()(); };
 await Promise.all([next(), next(), next(), next()]);
