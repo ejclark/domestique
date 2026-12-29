@@ -1,26 +1,36 @@
-/* The 3D lifter on a lift's how-to page (src/strength/how-pics.js): a square picture a step, in his own dark room, and over it the rep as it moves. */
-.st-how, .st-tech-pic video { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-.st-tech-pic video { position: absolute; inset: 0; }
-.st-lift #tech-cards > .st-tech-card:not(.st-tech-told) { grid-template-columns: 46% minmax(0, 1fr); }
-.st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template: "name" auto "words" auto / minmax(0, 1fr); }
-@media (orientation: landscape), (min-width: 600px) { .st-lift #tech-cards > .st-tech-card:not(.st-tech-told) { grid-template-columns: 30% minmax(0, 1fr); } }
-@media (min-width: 900px) and (min-height: 560px) {
-  .st-lift #tech-cards > .st-tech-card.st-tech-card { grid-template: subgrid / minmax(0, 1fr); grid-template-areas: "name" "pic" "words"; }
-  .st-lift #tech-cards > .st-tech-card.st-tech-told { grid-template-areas: "name" "words" "words"; }
-  /* The page is his: a low bar over it, and he is looked at closer. Each picture is cut to where he is in all of the lift's pictures (--bx --by: its middle, --bw --bh: its size; how-pics.js closer), so he keeps one size from step to step. */
-  .st-lift #tech > .st-sheet-bar h1 { margin: 0; }
-  .st-lift #tech > .st-sheet-bar button { min-height: 34px; padding-block: 4px; }
-  .st-tech-pic { container-type: size; overflow: hidden; }
-  .st-how, .st-tech-pic video { --s: min(100cqw / var(--bw), 100cqh / var(--bh)); --l: clamp(min(0px, 100cqw - var(--s)), 50cqw - var(--s) * var(--bx), max(0px, 100cqw - var(--s))); --t: clamp(min(0px, 100cqh - var(--s)), 50cqh - var(--s) * var(--by), max(0px, 100cqh - var(--s))); position: absolute; inset: auto; left: var(--l); top: var(--t); width: var(--s); height: var(--s); max-width: none; aspect-ratio: auto; border-radius: 0; clip-path: inset(max(0px, 0px - var(--t)) max(0px, var(--l) + var(--s) - 100cqw) max(0px, var(--t) + var(--s) - 100cqh) max(0px, 0px - var(--l)) round 10px); }
-  /* All steps abreast: a standing man gets the height of the page. The mistake has the most to say, so its words get more width. */
-  #tech-cards[data-rows="1"] { --rows: 1; grid-template-columns: repeat(var(--m), minmax(0, 1fr)) minmax(0, 1.35fr); grid-template-rows: auto minmax(0, max-content) 1fr; column-gap: 10px; }
-  #tech-cards[data-rows="1"] .st-tech-pic { width: 100%; height: auto; max-height: 100%; aspect-ratio: calc(var(--bw) * var(--wider, 1)) / var(--bh); }
-  #tech-cards[data-rows="1"]:not([data-turns="true"]) > .st-dont { --wider: 1.35; }
-  #tech-cards[data-rows="1"]:is([data-n="6"], [data-n="7"]) .st-tech-words p { font-size: 12px; }
-  #tech-cards[data-rows="1"]:not([data-turns="true"], [data-n="5"]) .st-tech-name { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 3px 6px; align-items: start; line-height: 20px; }
-  #tech-cards[data-rows="1"]:not([data-turns="true"], [data-n="5"]) .st-tech-name > .st-play-tag { grid-column: 2; justify-self: start; margin: 0; line-height: 1.2; }
-  #tech-cards[data-rows="2"] { --rows: 2; }
-  #tech-cards[data-rows="2"][data-n="7"] > .st-dont { grid-column: span 2; } /* the eighth place is free */
+/* A lift's how-to page (src/strength/technique-ui.js): the lift going round, as big as the window lets it, one short cue under it, and what else there is to see beside it, small. One screen, nothing to scroll. */
+.st-lift main:has(> #tech:not([hidden])) { display: grid; height: calc(100 * var(--dvh, 1dvh)); box-sizing: border-box; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
+#tech:not([hidden]) { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+#tech > .st-sub { margin: -8px 0 0; font-size: 18px; color: var(--strong); }
+#tech > .st-sub:empty { display: none; }
+#tech > .st-sheet-foot { padding: 0; }
+#tech #tech-close { display: none; } /* one way back, under the thumb */
+.st-show { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto auto / repeat(2, minmax(0, 1fr)); gap: 10px; }
+.st-show-big { grid-column: 1 / -1; display: flex; flex-direction: column; min-height: 0; margin: 0; border-radius: 14px; overflow: hidden; background: #04070e; /* his room's own dark, day and night: lift-loop.css */ }
+.st-show-pic { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.st-show-pic > * { width: min(100cqw, 100cqh); aspect-ratio: 1; object-fit: cover; }
+.st-show-pic > [view="close"] { width: min(100cqw, 64cqh); aspect-ratio: 768 / 1200; }
+.st-show-say { margin: 0; padding: 8px 12px 14px; color: #f2f5fa; font: 700 24px/1.2 var(--font-num); text-align: center; text-wrap: balance; }
+.st-lift .st-show-small { display: grid; grid-template-rows: auto 1fr; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--strong); text-align: left; }
+.st-show-small:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+.st-show-small > img { width: 100%; height: clamp(72px, calc(15 * var(--dvh, 1dvh)), 200px); object-fit: cover; border-radius: 12px; background: #04070e; }
+.st-show-small > span { font: 700 16px/1.25 var(--font-text); }
+.st-show [data-kind="wrong"] :is(span, p)::before { content: '✕ '; color: var(--warn); font-weight: 900; }
+.st-show-small[data-kind="wrong"] > img { outline: 2px solid var(--warn); outline-offset: -2px; }
+.st-show-credits { grid-column: 1 / -1; position: relative; color: var(--muted); font: 500 12px/1.35 var(--font-text); }
+.st-show-credits > summary { width: max-content; line-height: 24px; cursor: pointer; }
+.st-show-credits > div { position: absolute; inset: auto 0 24px; padding: 8px 10px; border-radius: 10px; background: var(--bg); color: var(--text); }
+.st-show-credits a { color: inherit; }
+@media (orientation: landscape) { /* he has the height of the window, the small ones a column beside him */
+  #tech #tech-close { display: block; }
+  #tech > .st-sheet-foot { display: none; }
+  .st-show-say { padding: 6px 12px 10px; }
+  .st-show { grid-template: none / minmax(0, 1fr) clamp(150px, calc(26 * var(--vw, 1vw)), 230px); grid-auto-rows: minmax(0, 1fr); gap: 14px; }
+  .st-show-big { grid-column: 1; grid-row: 1 / span 3; }
+  .st-show-small, .st-show-small:last-of-type:nth-of-type(odd), .st-show-credits { grid-column: 2; }
+  .st-lift .st-show-small { grid-template-rows: minmax(0, 1fr) auto; }
+  .st-show-small > img { height: 100%; }
 }
 /* The same man wherever a lift stands as a small picture: the week, your usual weights, a question about a weight, the stopped screens. */
 :is(.st-ask-pic, .st-wk-pic, .st-us-pic, .st-stop-pic) > .st-still { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }

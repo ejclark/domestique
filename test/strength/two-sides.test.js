@@ -32,5 +32,5 @@ test('a device that asks for less motion: he stays down, and is shown from each 
 test('a working set has no loop: only the how-to makes one', () => {
   const src = (f) => readFileSync(new URL(`../../src/strength/${f}`, import.meta.url), 'utf8');
   for (const f of ['main.js', 'peek-ui.js', 'live-ui.js', 'in3d.js']) assert.doesNotMatch(src(f), /lift-loop/, f);
-  assert.match(src('technique-ui.js'), /turns\?\.remove/);
+  assert.match(src('technique-ui.js'), /createElement\('lift-loop'\)/);
 });

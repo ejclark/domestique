@@ -2,7 +2,8 @@
  * A lift going round for ever: one contained part, the same wherever a lift is shown. He does the rep at a set's own pace and it ends exactly where it began, so nobody
  * can say where the round starts.
  *
- *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/); plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/); plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   'round'                                                    an event, as each round begins again: he stands still then, so that is when a page changes its words
  *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
@@ -17,15 +18,21 @@
  */
 import { LOOPS } from './lifter3d/loops/index.js';
 import { CLOSE, CREDIT } from './lifter3d/close/index.js';
+import { HOW } from './lifter3d/how/index.js';
 import { wears } from './strength/wears.js';
 
 export { CREDIT };
-const ALL = { ...LOOPS, ...CLOSE };
+/** A lift's rep, one side, no words of its own: the films of the how-to pages (tools/lifter3d/how.mjs). */
+const REPS = Object.fromEntries(Object.entries(HOW).filter(([, h]) => h.film).map(([id, h]) => [`${id}-rep`, { mp4: id, webp: h.steps.start, words: [], says: '' }]));
+const ALL = { ...LOOPS, ...CLOSE, ...REPS };
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(ALL[loopKey({ lift, ...o })]);
 /** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
-export const file = (key, end) => new URL(CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
+export const file = (key, end) => new URL(REPS[key] ? `./lifter3d/how/${wears() === 'bare' ? 'bare/' : ''}${REPS[key][end]}.${end}` : CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
+
+/** The still of a lift's film from that view. */
+export const stillOf = (lift, view) => file(loopKey({ lift, view }), 'webp');
 
 /**
  * Which one plays. @param {{seen: boolean, lead: boolean, touched: number, rested: boolean}[]} all in the page's own order; touched: when he last asked for it, 0 never
@@ -81,7 +88,7 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     this.dataset.state = 'plays'; await this.load(); const v = this.film; if (!v) { this.dataset.state = 'still'; return; } if (this.dataset.state !== 'plays') return;
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
     // the words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side
-    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)), tick = (_, shown) => { if (v !== this.film || v.paused || mine !== this.ticks) return; this.say(shown?.mediaTime ?? v.currentTime); next(tick); }; tick();
+    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)), tick = (_, shown) => { if (v !== this.film || v.paused || mine !== this.ticks) return; const t = shown?.mediaTime ?? v.currentTime; if (t < was - 0.5) this.dispatchEvent(new Event('round')); was = t; this.say(t); next(tick); }; let was = 0; tick();
   }
   rest() {
     if (this.dataset.state !== 'plays') return; const v = this.film;

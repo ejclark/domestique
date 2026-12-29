@@ -39,7 +39,14 @@ The live lifter also needs the graphics card to itself, so a page can have one o
 - **In the lesson it is the live lifter** (`src/lifter3d/way-in/two-sides.js`). He is there already, with this foot in front and these weights in hand, so it costs no download, and the round goes on from the held position with no cut. A film would swap the foot, the weights and the room.
 - **Only the two loops from both sides are kept**, with a still of the other side for a device that asks for less motion. The five that showed one side were on no page; `loops.mjs` can film them again by name.
 
+## Added Dec 29: the how-to page is the loop
+A how-to page was up to ten numbered cards, a picture and its words each, with the film behind a small button: 319 cards and 6,866 words for 48 lifts. The film already shows most of it. Now the lift goes round
+the moment the page opens, as big as the window lets it, and one cue stands under it a round. The cue changes while he stands still, so nobody reads and watches at once. The way in and the one mistake stand beside
+it as small pictures; a tap changes places. Cues come from the lift's own sourced teaching (`src/strength/teaching/`), so a new lift has no page to write. What was dropped: the pace in words (the film has it), picking
+up and putting down, and what to do when a rep fails. A bench that isn't flat keeps its numbers: a picture can't tell 30 degrees from 45. `test/acceptance/clip-teaches.test.js` holds the words to 26 a lift; one word
+more means a better film is missing.
+
 ## Added Dec 28: seen from close by
 The new skin and arm are too heavy to draw on a phone, so they come as a film too (`src/lifter3d/close/`): one rep from close by, first on the lift's how-to, above steps that keep
 their pictures. It is not the live lifter, so it doesn't follow what he wears, there is one file a lift, and whose work is in it is said under it. Only the how-to asks for it. The curl is the first.
-Checked by `tools/lifter3d/close-look.mjs`.
+Checked by `tools/lifter3d/how-look.mjs`.

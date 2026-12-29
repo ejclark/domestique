@@ -3,24 +3,21 @@
  *  - liftCard(): a lift in today's list as a tile: the lifter, the name,
  *    sets x reps and the weight. Tap opens the sheet. A lift with no move
  *    file yet gets a plain "picture coming" tile, never a broken image.
- *  - the technique sheet (#tech): every step in order, numbered from the
- *    way in to the way out, then the Don't (card.js cardsOf). A step is
- *    its picture and, once, its words. All of them fit a wide window
- *    whole (asks.css); upright they stack like directions. Over a workout
- *    its bar shows the rest left, and it closes itself as the set starts.
- *    Every picture is the 3D lifter (how-pics.js), never a drawing. Tap a
- *    rep step to loop the rep at its tempo; with less motion they stay still.
+ *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short cue a rep under it. What else there is to see (the way in, the
+ *    mistake) stands beside it as a small picture; a tap makes it the big one. No steps to read: how-show.js says what is shown. All of it fits one screen.
  *  - showDemo(): the set screen's looping rep above the Done button.
- * The words are card.js's; lifts are moves/ (docs/strength-moves.md).
+ * Lifts are moves/ (docs/strength-moves.md).
  */
-import { moveFor, withFixed } from './technique.js';
-import { cardsOf, repCards, farCard, firstHalf, firstSay, firstSetup, caption, esc, repPhase, safety, title, tempoLine } from './card.js';
+import { moveFor } from './technique.js';
+import { repPhase, tempoLine } from './card.js';
+import { benchSays } from './bench-set.js';
+import { showsOf } from './how-show.js';
 import { FigureClock } from './figure-clock.js';
 import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
-import { howPic, howFilm, filmPic, standIn, wrongIn, closer } from './how-pics.js';
-import { CREDIT, hasLoop, file as loopFile } from '../lift-loop.js';
+import { standIn, wrongIn } from './how-pics.js';
+import { CREDIT, stillOf as loopStill } from '../lift-loop.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,103 +34,57 @@ const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 
-/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens the sheet, which has the whole note. @param {{day: object[], aim: object|null}} o */
+/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens its how-to. @param {{day: object[], aim: object|null}} o */
 export function liftCard(l, kit, { day, aim = null } = {}) {
-  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}`, ...(aim?.ask && { brief: aim.ask, up: false }) }, kit, { day, aim, onTap: () => openSheet(l.id, { start: l.start, note: l.note }) });
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}`, ...(aim?.ask && { brief: aim.ask, up: false }) }, kit, { day, aim, onTap: () => openSheet(l.id) });
 }
 
-let playing = null; // { node, move, card, start }
-const tag = (words, on = false) => `<span class="st-play-tag${on ? ' st-on' : ''}">${words}</span>`;
-const TAG = tag('▶ Rep');
-/** A step's words, each said once: what to do, then the way out when it goes wrong. The first carries the weight to set. */
-function wordsOf(move, card, start) {
-  const says = [caption(move, card), firstSay(move, card)].filter(Boolean).join(' ').replace(/^How (deep|far): (.)/, (_, _d, c) => c.toUpperCase());
-  const [, lead, rest] = /^([A-Z][^:.]{0,15}:) ?(.*)$/s.exec(says) ?? [null, '', says];
-  const line = (b, text) => `<p>${b ? `<b>${esc(b)}</b> ` : ''}${esc(text)}</p>`;
-  const bad = safety(move, card).match(/^(.+?\?) (.*)$/s);
-  return line(lead, rest) + (start && !/bodyweight$/.test(start) && card === firstSetup(move) ? line('Weight:', start.replace(/^Start: /, '')) : '') + (bad ? line(bad[1], bad[2]) : '');
+/** What the page shows (how-show.js), the big one first. A small one, tapped, changes places with it. */
+let shows = [];
+/** One of them going round, or its still; one that is small stands still. */
+function picture(id, { film, still: url }, big) {
+  if (!film || !big) return el('img', { src: url ?? loopStill(id, film), alt: '', decoding: 'async', className: 'st-how' });
+  const loop = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', film], ['lead', '']]) loop.setAttribute(k, v);
+  return loop;
 }
-/** One step of the sheet: its number and name, its picture, its words. */
-function face(p, pic, on = '') {
-  const n = cardsOf(p.move).indexOf(p.card) + 1;
-  const wrong = p.card === 'mistake';
-  const name = wrong ? `Don't: ${title(p.move, p.card).toLowerCase()}` : title(p.move, p.card).replace(/ \d$/, '');
-  return `<span class="st-tech-name"><i>${wrong ? '✕' : n}</i>${esc(name)}${on}</span>${pic && `<span class="st-tech-pic">${pic}</span>`}<span class="st-tech-words">${wordsOf(p.move, p.card, p.start)}</span>`;
+/** The big one: its words under it, one cue a round, changing while he stands still. For less motion they all stand there. */
+function bigOne(id, show) {
+  const pic = picture(id, show, true), said = el('p', { className: 'st-show-say', textContent: still() ? show.say.join('. ') : show.say[0] ?? '' }); let n = 0;
+  if (show.film && !still()) pic.addEventListener('round', () => { said.textContent = show.say[(n += 1) % show.say.length] ?? ''; });
+  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? said : null);
+  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...show.say].join('. '));
+  return node;
 }
-
-/** The rep from two sides, going round (../lift-loop.js), on the lifts that have it: it stands in the place of the rep's own drawings, and holds still while a step plays. */
-let turns = null;
-function stopCard() {
-  if (!playing) return;
-  playing.node.innerHTML = face(playing, howPic(playing.move.id, playing.card), TAG);
-  playing.node.setAttribute('aria-pressed', 'false');
-  playing = null;
-  turns?.hold?.(false);
+function smallOne(id, show, i) {
+  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'rep' ? 'The lift' : show.say[0] }));
+  node.dataset.kind = show.kind;
+  if (show.kind === 'wrong') node.setAttribute('aria-label', `The mistake to avoid: ${show.say[0]}`);
+  node.addEventListener('click', () => { [shows[0], shows[i]] = [shows[i], shows[0]]; lay(id); });
+  return node;
 }
-
-/** A step of the rep, tapped: the rep goes round from there, at its tempo; a second tap stops it. */
-function tapCard(node, move, card, start) {
-  const was = playing?.node === node;
-  stopCard();
-  if (was) return;
-  playing = { node, move, card, start };
-  turns?.hold?.(true); // one thing moves at a time
-  node.setAttribute('aria-pressed', 'true');
-  node.innerHTML = face(playing, filmPic(move.id, card, card === 'start' ? 0 : card === farCard(move) ? firstHalf(move) : firstHalf(move) + 0.5), tag('❚❚', true));
+function lay(id) {
+  $('tech-cards').replaceChildren(bigOne(id, shows[0]), ...shows.slice(1).map((s, i) => smallOne(id, s, i + 1)), ...(shows.some((s) => s.kind === 'close') ? [credits()] : []));
+}
+/** Whose work is in the rep from close by. */
+function credits() {
+  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  const says = CREDIT.map((c) => `<p>${c.what}: “${c.at ? link(c.at, c.from) : c.from}” by ${c.by}, ${c.url ? link(c.url, c.license) : c.license}, changed.</p>`).join('');
+  return el('details', { className: 'st-show-credits', innerHTML: `<summary>Credits</summary><div>${says}</div>` });
 }
 
-/** Open the technique sheet for a lift, from the day's plan (start: its starting weight in words, drawn on the Set up card; fixed: this set uses a pair with no dial, and how to say so; note: what the day's list has to say about it, which its tile only hints at). In a workout the rest's own list shows it (part-film.js). */
-export function openSheet(id, { start = null, fixed = '', note = '' } = {}) {
-  const drawn = moveFor(id);
-  const move = drawn && fixed ? withFixed(drawn, fixed) : drawn;
+/** Open a lift's how-to page. In a workout the rest's own list shows it (part-film.js). @param {string} id */
+export function openSheet(id) {
+  const move = moveFor(id);
   if (!move) return;
-  stopCard();
   $('tech-title').textContent = move.name;
-  const two = hasLoop(id, { view: 'angles' }), told = [], moves = !two && !still() && Boolean(howFilm(id));
-  $('tech-meta').textContent = `${tempoLine(move)}.${moves ? ' Tap ▶ to see it move.' : ''}`;
-  $('tech-note').textContent = note && `${note.charAt(0).toUpperCase()}${note.slice(1)}.`;
-  $('tech-done').textContent = 'Back to the program';
-  const reps = repCards(move);
-  const nodes = cardsOf(move).map((card) => {
-    const rep = reps.includes(card), pic = two && rep ? '' : howPic(id, card), plays = rep && moves && Boolean(pic);
-    const node = el(plays ? 'button' : 'div', { className: `st-tech-card${pic ? '' : ' st-tech-told'}${card === 'mistake' ? ' st-dont' : ''}`, innerHTML: face({ move, card, start }, pic, plays ? TAG : '') });
-    node.dataset.card = card;
-    if (two && rep) told.push(node);
-    if (plays) {
-      node.type = 'button';
-      node.setAttribute('aria-pressed', 'false');
-      node.setAttribute('aria-label', `${title(move, card)}: tap to play the rep`);
-      node.addEventListener('click', () => tapCard(node, move, card, start));
-    }
-    return node;
-  });
-  if (two) nodes.splice(nodes.indexOf(told[0]), told.length, turning(id, told));
-  const seenClose = hasLoop(id, { view: 'close' });
-  if (seenClose) nodes.unshift(closeUp(id));
-  $('tech-cards').replaceChildren(...nodes);
-  Object.assign($('tech-cards').dataset, { turns: String(two), close: String(seenClose) });
-  const n = cardsOf(move).length, near = closer(id, n);
-  Object.assign($('tech-cards').dataset, { n: String(n), rows: String(seenClose ? 2 : near.rows) });
-  $('tech-cards').setAttribute('style', `${near.style}; --m: ${nodes.length - 1}`); // m: the steps beside the first one
-  $('tech-steps').textContent = move.perSide ? `Each side: ${move.perSide}` : '';
+  $('tech-bench').textContent = benchSays(id);
+  shows = showsOf(id);
+  lay(id);
   $('tech').hidden = false;
   $('pick').hidden = true;
   globalThis.scrollTo?.(0, 0);
   openId = id;
   go(howHash(id), { replace: placeOf(here()).name === 'how' });
-}
-/** The rep from close by, before the steps, and whose work is in it. It is asked for here and nowhere else: a phone that never opens this page never fetches it. */
-function closeUp(id) {
-  turns = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', 'close'], ['lead', '']]) turns.setAttribute(k, v);
-  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-  const says = CREDIT.map((c) => `<p>${c.what}: “${c.at ? link(c.at, c.from) : c.from}” by ${c.by}, ${c.url ? link(c.url, c.license) : c.license}, changed.</p>`).join('');
-  return el('div', { className: 'st-tech-close' }, turns, el('details', { innerHTML: `<summary>Credits</summary><div>${says}</div>` }));
-}
-/** The loop and, with it, what the rep's steps say. For less motion the other side stands beside it as a still. */
-function turning(id, told) {
-  turns = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', 'angles'], ['lead', '']]) turns.setAttribute(k, v);
-  const pic = el('div', { className: 'st-tech-two' }, turns); if (still()) pic.append(el('img', { src: loopFile(`${id}-side`, 'webp'), alt: 'The same, from the side' }));
-  return el('div', { className: 'st-tech-turn' }, pic, ...told);
 }
 /** The lift whose sheet is up, or null. */
 let openId = null;
@@ -143,8 +94,7 @@ export const sheetOf = () => openId;
 export function sheetOff() {
   if (!openId) return;
   openId = null;
-  stopCard();
-  turns?.remove?.(); turns = null; // nothing goes round under a workout
+  $('tech-cards').replaceChildren(); // nothing goes round under a workout
   $('tech').hidden = true;
 }
 
@@ -156,16 +106,13 @@ export function closeSheet() {
   if (placeOf(here()).name === 'how') leave();
 }
 
-/** A step whose picture didn't come keeps its words, over the whole width. */
-function told(img) { const node = img.closest('.st-tech-card'); img.closest('.st-tech-pic')?.remove(); node?.classList.add('st-tech-told'); }
-
 /** Wire the sheet's close buttons (call once). */
 export function wireTechnique() {
   onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
-  framed(document); // a picture that doesn't come (no signal on a first visit): his name in its place, or the words alone
-  document.addEventListener?.('error', (e) => { const n = e.target; if (n?.className === 'st-how') told(n); if (n?.tagName === 'VIDEO' && playing) stopCard(); }, true);
+  framed(document); // a picture that doesn't come (no signal on a first visit) leaves its words
+  document.addEventListener?.('error', (e) => { if (e.target?.className === 'st-how') e.target.remove(); }, true);
 }
 
 /** While the 3D lifter is on his way: his light on the floor and a word, for no longer than this, ms; then his pictures have this screen. */

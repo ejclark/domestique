@@ -4,7 +4,7 @@ import { STANCE } from '/src/lifter3d/lifts/split-squat.js';
 import { smooth, clamp } from '/src/lifter3d/maths.js';
 const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift') ?? 'split-squat', $ = (s) => document.querySelector(s);
 if (q.has('low')) STANCE.low = q.get('low').split(',').map(Number); // another bottom, tried before it is written down
-const { way, stage, marks, step, put } = await makeWay($('#c'), id, { width: W, height: H, quality: q.get('quality') ?? 'film', ratio: 1, lb: +(q.get('lb') ?? 25), view: q.get('view') ?? 'side' }), side = marks?.side ?? 0;
+const { way, stage, marks, step, put } = await makeWay($('#c'), id, { width: W, height: H, quality: q.get('quality') ?? 'film', ratio: 1, lb: +(q.get('lb') ?? 25), view: q.get('view') ?? 'side', outfit: q.get('outfit') ?? 'plain', ...(q.has('room') && { room: q.get('room').split(',').map(Number) }) }), side = marks?.side ?? 0;
 const SAY = id !== 'split-squat' ? [] : [{ text: 'this is your step', from: step.knelt.from + 0.85, to: step.reach.to }, { text: 'same feet, knee just off the floor', from: step.low.from - 0.3, to: way.total + 1 }];
 const top = $('#m'), x = top.getContext('2d'); top.width = W; top.height = H;
 window.shot = (T) => {
