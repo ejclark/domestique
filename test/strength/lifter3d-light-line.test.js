@@ -37,7 +37,8 @@ test('where do I hold? at the end the running light is out and a level line stan
 test('no arrow, no second line back, no stroke for where it stops: at most the way, the tail, the head and one still line', () => { for (const x of run('row', REP, 2 * REP)) assert.ok(x.strokes.length <= 4, `${x.strokes.length}`); });
 test('never light on his skin: what lies over him has a dark edge and no glow, and what glows can be hidden by him', () => {
   for (const [ex, front] of [['row', false], ['row', true], ['split-squat', false], ['split-squat', true]]) for (const x of run(ex, 0, 2 * REP, front)) for (const s of x.strokes) assert.equal(s.look === 'bare', Boolean(s.over), `${ex} ${front}`);
-  for (const x of run('split-squat', REP, 2 * REP)) if (dot(x)) { const [a, b] = dot(x).pts[0]; assert.ok(Math.abs((a - 0.3) / 0.2 - (b - 0.1) / 0.4) < 1e-6 && dot(x).pts[0][2] > -0.05, 'it runs the way of the knee, behind the leg'); }
+  for (const x of run('split-squat', REP, 2 * REP)) if (dot(x)) { const [a, b] = dot(x).pts[0]; assert.ok(Math.abs((a - 0.3) / 0.2 - (b - 0.1) / 0.4) < 1e-6, 'it runs the way of the knee'); }
   assert.ok(shine(0.5, LIGHT.glow)[0] < 0.25 && shine(0, LIGHT.glow)[1] === 1); assert.deepEqual(shine(0.7, 2, true), [0.75, 0]);
 });
 test('the round closes: the same moment of the next rep is the same picture', () => { const v = run('row', REP, 3 * REP), n = Math.round(REP * 60); for (let i = 0; i < n; i += 7) { const [a, b] = [v[i], v[i + n]]; if (Math.abs(((b.t - a.t) - REP)) < 1e-6) assert.equal(a.strokes.length, b.strokes.length); } });
+test('what moves is behind him: farther from the camera at his side (+z) than the joint or the weight it goes with', () => { for (const [ex, { side }] of Object.entries(MARKS)) for (const { trail } of side) if (trail) assert.ok((trail.lights ?? trail).off[2] <= -0.1, ex); });
