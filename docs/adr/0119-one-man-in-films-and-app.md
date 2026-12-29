@@ -13,7 +13,7 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 - **He may never cost a workout**: without his files, or too slow, the drawn man stands there.
 - **His speed is timed with pictures one behind the other** (`each` in `live.js`), then checked for as long as he is up. A wait after every single picture made a phone look several times slower than it is.
 - **30 pictures a second on a phone, for either man** (`calmly`): enough for a lift, half the work and heat, and room for a browser that is slower at 3D than the next one on the same phone.
-- **Off** (`FILMED` in `live.js`) until he runs smoothly on a phone like the owner's, the 19 sets by voice still pass, and the owner says so. His files are not in the repo until the owner decides that too.
+- **Off** (`FILMED` in `live.js`) until he runs smoothly on a phone like the owner's, the 19 sets by voice still pass, and the owner says so. His files are in the repo since the owner said yes to that (Dec 29); going live is a yes of its own.
 
 ## Options weighed
 - Keep two men: every fix twice, and they drift apart, as they did.

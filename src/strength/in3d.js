@@ -263,7 +263,7 @@ export function figures() {
   const one = (v) => Math.round(v * 10) / 10, { pictures: n } = seen;
   return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, card: seen.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
 }
-export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
+export const state = () => ({ on: mode, ready: Boolean(live), man: live ? (live.filmed() ? 'film' : 'drawn') : null, why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */
 /** A tank or bare: from here on, and at once on the lifter who is already loaded. */
 export const dress = (top) => { const now = setWears(top); live?.stage.lifter.wear(now); live?.again(); return now; };

@@ -16,8 +16,8 @@ body that is already there, so he does every lift, wears the tank, breathes and 
 
 ## His files
 They go in `src/lifter3d/man/`: `pores.webp`, and in `phone/` and `laptop/` each `man.json`, `man.bin`, `color.webp`, `normal.webp`, `shade.webp`, `iris.webp`.
-**They are not in this repo.** Putting them here is the owner's decision, and so is going live. The scripts that make them are kept with them.
-They rest on Google's GNM head (Apache 2.0) and "Infinite, 3D Head Scan" by Lee Perry-Smith (CC BY 3.0, a credit is due on the page).
+The owner said yes to having them here (Dec 29). Going live is a yes of its own. The scripts that make them are kept apart, outside the repo.
+They rest on Google's GNM head (Apache 2.0) and "Infinite, 3D Head Scan" by Lee Perry-Smith (CC BY 3.0): `src/lifter3d/man/SOURCE.md`; the credit is due wherever he shows.
 
 ## Look at every lift after a change to him, his clothes or a lift
 Four parts side by side, about a minute; then the same with `top=bare`. Look at the sheets, near the shoulders above all: at this size a sunken strap was missed once, so the shirt is measured too (`../tank/wears.mjs`).
@@ -26,3 +26,10 @@ mkdir -p /tmp/gl && (cd /tmp/gl && npm install gl@next @napi-rs/canvas)
 for p in 1 2 3 4; do node tools/lifter3d/film-man/every-lift.mjs /tmp/gl /tmp/sheets top=tank part=$p/4 & done; wait
 ```
 `man=drawn` draws today's lifter the same way. `test/strength/lifter3d-man.test.js` holds the rest in the release check.
+
+## In the running app
+```sh
+node tools/look/ask.mjs run tools/lifter3d/in-app.mjs film --out "{out}"          # a whole workout with him, and with his files missing, saves what the flat figure saves
+node tools/look/ask.mjs run tools/rehearse/practice.mjs --out "{out}" --as quiet,mic --seeds 1 --at "strength.html?lifter=3d-any&man=film"   # the 19 sets by voice
+node tools/look/ask.mjs run tools/lifter3d/film-man/in-app-clip.mjs --out "{out}"  # a clip of a set on a phone's screen
+```
