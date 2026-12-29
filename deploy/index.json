@@ -1,5 +1,11 @@
 [
   {
+    "sha": "15e19bd",
+    "at": "2026-12-29T05:08:04.289Z",
+    "run": "52453870855",
+    "note": "Let the lost-file check wait for a file that loads late (#185). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "5da435f",
     "at": "2026-12-29T04:43:31.033Z",
     "run": "52450550611",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T10:44:55.345Z",
     "run": "52096712467",
     "note": "Don't call still legs a sensor that stays away. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "eb447a0",
-    "at": "2026-12-27T10:06:50.883Z",
-    "run": "52092355727",
-    "note": "Take the drafts' own wording for two mended ride checks. Nothing to rate: docs/test/tooling only."
   }
 ]
