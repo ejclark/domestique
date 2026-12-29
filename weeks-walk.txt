@@ -1,0 +1,113 @@
+      The gym buddy was off, and is turned on: "Gym buddy can't chat
+Add the Claude key: ride page, Preflight, Coach's voice."
+      SCREEN pick: Lifting | TODAY, THURSDAY | · | Incline and curls | · | Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:26. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start Incline and curls | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest |   [mic:  | Note]
+      Start is pressed
+      COACH "Incline and curls."
+      COACH "Anything hurting, not just tired? Say “no” or “my shoulder”."
+--- Quiet, the phone where it always is
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic: Note]
+ 1  HE    "no"  (11 s)
+      COACH "If anything hurts, say so and we stop. First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready."
+      SCREEN live: Back | Done by 7:27 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: If anything hurts, say so and we stop. First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready. | Note]
+      SCREEN live: Back | Done by 7:27 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: If anything hurts, say so and we stop. First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready. | Note]
+ 2  HE    "ready"  (28 s)
+      COACH "Warm-up 1 of 2, 8 reps. Say done. Sit, kick, lie down, weights up. Follow my count."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:02 | End workout | Warm-up | 1 of 2 · start in 13 | Incline dumbbell press | 0 | / 8 | reps | × | 7.5 | lb | each hand | Starts in | 13 | All 8, and they should feel easy  [mic: Got “ready” | Note]
+      COACH "Go."
+      COACH "1."
+      COACH "2."
+      COACH "3."
+      COACH "4."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:32 | End workout | Warm-up | 1 of 2 · count with me | Incline dumbbell press | 4 | / 8 | reps | × | 7.5 | lb | each hand | All 8, and they should feel easy  [mic: Note]
+ 3  HE    "done"  (61 s)
+      COACH "Weights to your chest, then knees up, sit up. Rest 45."
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 0:35 | End workout | REST | 0:43 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | Weights to your chest, then knees up, sit up  [mic: Got “done” | Note]
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 0:40 | End workout | REST | 0:38 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | Dial both ends in the cradle. Shake it: no plate moves.  [mic: Note]
+ 4  HE    "I got eight"  (69 s)
+      COACH "Still 10 pounds each hand. Say 8 on the press to change it."
+      SCREEN live: Back | Done by 7:24 | 3 min early | 0 of 20 sets · 0:44 | End workout | REST | 0:35 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “I got eight”Still 10 pounds each hand. Say 8 on the press to change it. | Still 10 pounds each hand. Say 8 on the p  [mic: Got “I got eight” | Note]
+      COACH "Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves."
+      SCREEN live: Back | Done by 7:24 | 3 min early | 0 of 20 sets · 0:50 | End workout | REST | 0:29 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “I got eight”Still 10 pounds each hand. Say 8 on the press to change it. | Still 10 pounds each hand. Say 8 on the p  [mic: Note]
+ 5  HE    "go back"  (79 s)
+      COACH "Back to the set."
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 0:53 | End workout | Warm-up | 1 of 2 | Incline dumbbell press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | At 8, say “done” | All 8, and they should feel easy  [mic: Got “go back” | Note]
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 0:59 | End workout | Warm-up | 1 of 2 | Incline dumbbell press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | At 8, say “done” | All 8, and they should feel easy  [mic: Note]
+ 6  HE    "what's next"  (88 s)
+      COACH "Incline press, 7.5 pounds each hand. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 1 of 2, 8 reps."
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 1:03 | End workout | Warm-up | 1 of 2 | Incline dumbbell press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | At 8, say “done” | All 8, and they should feel easy  [mic: Got “what's next” | Note]
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 1:12 | End workout | Warm-up | 1 of 2 | Incline dumbbell press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | At 8, say “done” | All 8, and they should feel easy  [mic: Note]
+ 7  HE    "lighter"  (101 s)
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 1:15 | End workout | Warm-up | 1 of 2 | Incline dumbbell press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | At 8, say “done” | All 8, and they should feel easy  [mic: Got “lighter” | Note]
+      SCREEN live: Back | Done by 7:24 | 0 of 20 sets · 1:24 | End workout | Warm-up | 1 of 2 | Incline dumbbell press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | At 8, say “done” | All 8, and they should feel easy  [mic: Note]
+ 8  HE    "go back"  (113 s)
+      COACH "Back to the start."
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Got “go back” | Note]
+--- From the far end of the room, not facing the phone
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Say “ready” “wait” “back” “note” | Note]
+ 9  HE    "what's next"  (125 s)
+      COACH "Incline press, 7.5 pounds each hand. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 1 of 2, 8 reps."
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Got “what's next” | Note]
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Incline press, 7.5 pounds each hand. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 1 of 2, 8 reps. | Note]
+10  HE    "more time"  (137 s)
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: “what's next” | Note]
+      COACH "Okay."
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Got “more time” | Note]
+11  HE    "more time"  (139 s)
+      COACH "Okay."
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Got “more time” | Note]
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Say “ready” “wait” “back” “note” | Note]
+12  HE    "stop"  (148 s)
+      COACH "Dial both ends in the cradle. Shake it: no plate moves. Say ready."
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Got “stop” | Note]
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Say “ready” “wait” “back” “note” | Note]
+13  HE    "carry on"  (156 s)
+      COACH "Got it."
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Got “carry on” | Note]
+--- Music from the speaker
+      SCREEN live: Back | Done by 7:28 | 0 of 20 sets · 1:25 | End workout | Say “ready” | Incline press | 8 | reps | × | 7.5 | lb | each hand | 7.5 | lb | Bench | 30° | seat to 10 | Back to 30. Seat to 10. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: Say “ready” “wait” “back” “note” | Note]
+14  HE    "ready"  (168 s)
+      COACH "Warm-up 1 of 2, 8 reps. Sit, kick, lie down, weights up. I'll count you in."
+      SCREEN live: Back | Done by 7:23 | 0 of 20 sets · 0:02 | End workout | Warm-up | 1 of 2 · start in 13 | Incline dumbbell press | 0 | / 8 | reps | × | 7.5 | lb | each hand | Starts in | 13 | All 8, and they should feel easy  [mic: Got “ready” | Note]
+      COACH "Go."
+      COACH "1."
+      COACH "2."
+      COACH "3."
+      COACH "4."
+      SCREEN live: Back | Done by 7:23 | 0 of 20 sets · 0:32 | End workout | Warm-up | 1 of 2 · count with me | Incline dumbbell press | 4 | / 8 | reps | × | 7.5 | lb | each hand | All 8, and they should feel easy  [mic: Note]
+15  HE    "done"  (201 s)
+      COACH "Weights to your chest, then knees up, sit up. Rest 45."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:35 | End workout | REST | 0:43 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | Weights to your chest, then knees up, sit up  [mic: Got “done” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:40 | End workout | REST | 0:38 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | Dial both ends in the cradle. Shake it: no plate moves.  [mic: Note]
+16  HE    "I got nine"  (209 s)
+      COACH "Still 10 pounds each hand. Say 9 on the press to change it."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:44 | End workout | REST | 0:35 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “I got nine”Still 10 pounds each hand. Say 9 on the press to change it. | Still 10 pounds each hand. Say 9 on the press to change   [mic: Got “I got nine” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:51 | End workout | REST | 0:28 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “I got nine”Still 10 pounds each hand. Say 9 on the press to change it. | Still 10 pounds each hand. Say 9 on the press to change   [mic: Note]
+17  HE    "what's next"  (220 s)
+      COACH "Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 0:54 | End workout | REST | 0:24 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “what's next”Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then th  [mic: Got “what's next” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 1:04 | End workout | REST | Rep 1 | 0:15 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “what's next”Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one,  [mic: Note]
+18  HE    "more time"  (232 s)
+      COACH "30 more seconds."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 1:07 | End workout | REST | Rep 2 | 0:42 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “what's next”Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one,  [mic: Got “more time” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 1:12 | End workout | REST | Rep 3 | 0:37 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “what's next”Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one,  [mic: Note]
+19  HE    "stop"  (241 s)
+      COACH "Paused. Say carry on."
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Warm-up 2 of 2 | Incline dumbbell press | 5 | reps | 10 | lb each | 5 reps × 10 lb each hand | Carry on | End workout | No sets to keep yet  [mic: Got “stop” | Note]
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Warm-up 2 of 2 | Incline dumbbell press | 5 | reps | 10 | lb each | 5 reps × 10 lb each hand | Carry on | End workout | No sets to keep yet  [mic: Note]
+20  HE    "carry on"  (249 s)
+      COACH "Carrying on."
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 1:15 | End workout | REST | 0:34 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “stop”Paused. Say carry on. | Paused. Say carry on.  [mic: Got “carry on” | Note]
+--- The end
+      SCREEN live: Back | Done by 7:27 | 0 of 20 sets · 1:21 | End workout | REST | 0:28 | A short one: that set was light. Set your weights. | SAME LIFT: | Incline press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | Put both back in their cradles. Dial both dumbbells to 10 lb. | “stop”Paused. Say carry on. | Dial both ends in the cradle. Shake it: no plate moves.  [mic: Note]
+21  HE    "end workout"  (258 s)
+      COACH "End the workout here?"
+      SCREEN sure: End here? | 0 of 20 sets done. Under half, so Incline and curls is still to do. Say “yes” or “no”. | End workout | No sets to keep yet | Keep going | Step out | It waits for you on today’s page  [mic: Got “end workout” | Note]
+      SCREEN sure: End here? | 0 of 20 sets done. Under half, so Incline and curls is still to do. Say “yes” or “no”. | End workout | No sets to keep yet | Keep going | Step out | It waits for you on today’s page  [mic: Note]
+22  HE    "yes"  (267 s)
+      COACH "0 sets in 1 minute. Same weights next time, a rep more. Anything to change next time?"
+      SCREEN summary: Incline and curls, not started | Done Copy report | Nothing to save: no sets were done. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read  [mic: Anything to change next time? | Say it, like “the rests are too long” | Nothing]
+      SCREEN summary: Incline and curls, not started | Done Copy report | Nothing to save: no sets were done. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read  [mic: Anything to change next time? | Say it, like “the rests are too long” | Nothing]
+23  HE    "don't count this workout"  (279 s)
+      SCREEN summary: Incline and curls, not started | Done Copy report | Nothing to save: no sets were done. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read  [mic: Writing it all down · 4 words | “don't count this workout” | Nothing]
+      COACH "Got it."
+      SCREEN summary: Incline and curls, not started | Done Copy report, 1 note in it | Nothing to save: no sets were done. | REPORT FOR THE CHAT | 1 piece of feedback from your last workout, whole. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Re  [mic:  | Anything to change next time?Say it, like “the rests are too long” | NothingNote]
