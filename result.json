@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/practice.mjs",
+  "--out",
+  "{out}",
+  "--seeds",
+  "1"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 208
+}
