@@ -1,11 +1,11 @@
 // npm run e2e (tools/e2e/run.mjs): skips cleanly without Chrome, serves the
 // repo the way Pages does (plus a made-up version.json), refuses paths
 // outside the repo, and covers the core paths by name. The Chrome run itself
-// happens in the deploy gate, the nightly and any session with Chrome.
+// happens in the deploy gate and any session with Chrome.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { partOf, shares } from '../../tools/e2e/parts.mjs';
 import { e2e, findChrome, liveToo, serve, SCENARIOS, turns } from '../../tools/e2e/run.mjs';
@@ -25,12 +25,12 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   assert.match(jobs.e2e, /npm run -s e2e -- --require/);
   assert.match(jobs.unit, /timeout 300 npm test/);
   assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
-  for (const job of ['unit', 'e2e']) {
+  for (const job of ['unit', 'e2e', 'faults']) {
     assert.match(jobs[job], /^    if: \$\{\{ !inputs\.sha \}\}$/m, `${job} runs on every pull request, push and drill; only a rollback goes without`);
     assert.doesNotMatch(jobs[job], /continue-on-error/, `${job} can say no`);
   }
-  assert.match(jobs.test, /needs: \[unit, e2e\]/, 'the one check a pull request has to pass waits for both');
-  assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when both did');
+  assert.match(jobs.test, /needs: \[unit, e2e, faults, home\]/, 'the one check a pull request has to pass waits for all of them');
+  assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when they did');
 });
 
 test('the gate runs every scenario: its parts together are the whole list, each path once (ADR 0105)', () => {
@@ -61,18 +61,19 @@ function shipJobs() {
 
 // GitHub's own rules for a job's `if`: with a status word in it (cancelled) it is judged as written, whatever happened to the
 // jobs it needs; without one, a needed job that failed or was skipped skips it. The ship's rule, worked through as he'd meet it.
-test('the ship goes live only when both passed on main, and a rollback needs neither (ADR 0049)', () => {
+test('the ship goes live only when all passed on main, and a rollback needs neither (ADR 0049)', () => {
   const { ship } = shipJobs();
-  assert.match(ship, /^    needs: \[unit, e2e\]$/m);
+  assert.match(ship, /^    needs: \[unit, e2e, faults\]$/m);
   const rule = ship.match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
   assert.match(rule, /cancelled\(\)/, 'a status word, or a rollback is skipped with the tests it skips');
-  const goes = (unit, e2e, { sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, e2e: { result: e2e } }, { sha }, () => stopped));
+  const goes = (unit, e2e, { faults = 'success', sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, e2e: { result: e2e }, faults: { result: faults } }, { sha }, () => stopped));
   assert.equal(goes('success', 'success'), true);
   for (const bad of ['failure', 'cancelled', 'skipped']) {
     assert.equal(goes(bad, 'success'), false, `tests: ${bad}`);
     assert.equal(goes('success', bad), false, `end to end: ${bad}`);
+    assert.equal(goes('success', 'success', { faults: bad }), false, `an old bug that got through: ${bad}`);
   }
-  assert.equal(goes('skipped', 'skipped', { event_name: 'workflow_dispatch', sha: 'abc1234' }), true, 'a rollback');
+  assert.equal(goes('skipped', 'skipped', { faults: 'skipped', event_name: 'workflow_dispatch', sha: 'abc1234' }), true, 'a rollback');
   assert.equal(goes('success', 'success', { event_name: 'workflow_dispatch' }), true, 'ship by hand, or a drill');
   assert.equal(goes('success', 'success', { event_name: 'pull_request', ref: 'refs/pull/1/merge' }), false);
   assert.equal(goes('success', 'success', { event_name: 'workflow_dispatch', ref: 'refs/heads/x' }), false);
@@ -112,7 +113,7 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
 });
 
 // The strip scenarios guard F-87 (Pause and Stop slid under the coach's strip as the address bar appeared: fails every run
-// on the build before the fix) and, in the nightly's laptop run, F-88 (no main gauge in Power and Heart rate).
+// on the build before the fix) and, at laptop size (`--device mac`, by hand), F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
   assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'newcomer sends feedback (mock)', 'a whole ride of feedback, one send (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'night riders, before a ride only', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'today page', 'front door', 'lifting from the laptop', 'new looks in a real lift, and the old ones back', 'lifts from the laptop, on the phone', 'signed in, back where it began', 'the big screen', 'one frame for a whole workout: nothing changes places from set to set to the end', 'the microphone on, off or gone: nothing on the lifting page moves, on a phone', 'the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV', 'stop a workout now and copy the report, from a set and from a rest', 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', 'every moving figure: never back, never a jump, on a slow computer', 'one skin on the lifter, working or not, from every side', 'the 3D lifter stands soon on a slow phone, whatever day is picked', 'the flat figure is never swapped for the 3D one while it is being read', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen at its own address: Back, refresh, links, a second tab', 'a workout left halfway: every way into Lifting lands on what is left', 'any file of the lifting page lost once: it comes up, and Start starts', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'feedback sent from a pause', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride']);
 });
@@ -131,8 +132,6 @@ test('the live site is asked what it can answer, and never what a stand-in on th
   assert.deepEqual(live.filter((s) => /mock/.test(s)), []);
   assert.deepEqual(live.filter((s) => /version/.test(s)), [], 'an update brings its own builds and server: the live site is never asked');
   assert.deepEqual(live.filter((s) => /two devices|on the phone|signed in/.test(s)), [], 'its home is a server on this machine: a public page can\'t reach it');
-  const nightly = readFileSync(new URL('../../.github/workflows/nightly-ux.yml', import.meta.url), 'utf8');
-  assert.match(nightly.split('\n  e2e-live:\n')[1], /npm run e2e -- --url https:/, 'on a machine of its own');
 });
 
 // Dec 27: in one run of a release "the page never got ready". The same happened with a page of 290 made-up files: Chrome's own brake on the network hangs.
@@ -151,4 +150,15 @@ test('a hung network brake is told from a page that never opens', () => {
   assert.equal(told([ours, theirs, got(1), got(2)]), false, 'everything came, and the page still isn\'t ready: its own fault');
   assert.equal(told([ours, theirs, got(2)]), false, 'only a file of ours is missing: its own fault');
   assert.equal(told([ours, theirs, ask(3, 'https://127.0.0.1:1/b.js'), ['loadingFailed', 3, { errorText: 'net::ERR_ABORTED' }]]), false, 'a file was refused');
+});
+
+// Dec 29: these ran at night, red eight nights in a row with a real fault in them, and stopped nothing (ADR 0117).
+test('what has to catch an old bug is proven before anything goes live, and nothing of ours waits for a night somebody reads', () => {
+  const { faults, home } = shipJobs();
+  assert.match(faults, /fixed\.mjs --plants/, 'twelve old ride bugs, put back');
+  assert.match(faults, /SCREENS: 1\n\s+run: .*test\/screens-today\.test\.js test\/screen-checks\.test\.js/, "today's screens, and faults put into them");
+  assert.match(home, /--only 'two devices' --require/);
+  const at = (f) => readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8');
+  const nights = readdirSync(new URL('../../.github/workflows/', import.meta.url)).filter((f) => f.endsWith('.yml') && /^  schedule:/m.test(at(f)));
+  assert.deepEqual(nights, ['icu-contract.yml'], 'the one that asks a service of somebody else whether it changed');
 });

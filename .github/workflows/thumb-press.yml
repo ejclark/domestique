@@ -3,13 +3,11 @@
 # long-press handling, which is how a Stop that selected its words passed every
 # check. Each run first presses the build that had that bug, which must fail.
 # Apart from the deploy, so it never slows one: it runs when the buttons
-# change, and nightly for everything else. About 4 minutes.
+# change, or by hand. About 4 minutes.
 name: thumb-press
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '30 9 * * *' # 3:30 AM Central, after nightly-ux
   push:
     branches: [main]
     paths: &buttons

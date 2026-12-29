@@ -46,20 +46,20 @@ What gets easier, what gets harder, what to watch.
 | [0007](0007-shared-base-product-lines.md) | Shared base plus product lines, in one app | accepted |
 | [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
-| [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | accepted |
+| [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | superseded by 0117 |
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
 | [0012](0012-start-screen-first-question.md) | The start screen asks one question first, then the setup on one screen | accepted |
 | [0013](0013-technique-pictures.md) | Lift technique pictures: one engine, one file per lift, picture first | accepted |
 | [0014](0014-pwa-or-native-shell.md) | Stay a web app now (it covers the owner's Pixel 6); a thin native shell only when evidence asks | proposed |
 | [0015](0015-severity-candidates-and-heldout-rotation.md) | One rider's severity 3 is a candidate until confirmed; held-out sets rotate every two rounds | accepted |
-| [0016](0016-deploy-stall-watch.md) | Watch for deploys that stall | accepted |
+| [0016](0016-deploy-stall-watch.md) | Watch for deploys that stall | superseded by 0117 |
 | [0017](0017-expert-review-lenses.md) | Expert reviewers as lenses: a file router, one skill, checklists on demand | accepted |
 | [0018](0018-dual-audience.md) | Dual audience: agents read first, people still traverse | accepted |
 | [0019](0019-shared-push-clean-checkout.md) | One shared push that tests a clean checkout | accepted |
 | [0020](0020-evals-layer.md) | Evals: behavior cases (Given / When / Then) scored over many samples | accepted |
-| [0021](0021-board-moves-on-events.md) | The project board moves on GitHub events | accepted |
+| [0021](0021-board-moves-on-events.md) | The project board moves on GitHub events | superseded by 0117 |
 | [0022](0022-shadcn-ideas-not-stack.md) | Take shadcn/ui's ideas (token jobs, shown composition), not its React stack | accepted |
-| [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | accepted |
+| [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | superseded by 0117 |
 | [0024](0024-union-merged-ledgers-id-check.md) | Union-merged ledgers, checked for id clashes after every rebase | accepted |
 | [0025](0025-view-charters.md) | Each ride view answers one question, written as a charter | accepted |
 | [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | superseded by 0055 |
@@ -139,3 +139,4 @@ What gets easier, what gets harder, what to watch.
 | [0113](0113-checks-sit-on-a-bench-before-they-go.md) | Checks that caught nothing on lifting sit on a bench, off by default, and come back when a miss shows they would have caught it; a repeated complaint is fixed or asked | accepted, look again Jan 24 |
 | [0114](0114-a-lift-in-a-loop-is-a-film.md) | A lift that goes round for ever is one shared part, played from a film of the 3D lifter, not from the live 3D | accepted to build, in draft |
 | [0115](0115-clothes-are-a-layer-on-the-skin.md) | The lifter's tank is numbers on the skin's own points and bones, its look is data, and tank or bare is one choice kept on the phone | accepted to build |
+| [0117](0117-no-process-somebody-has-to-keep-alive.md) | No process that somebody has to keep alive: a check blocks the release or it goes; a finding ends the same day as a draft or an issue | accepted |

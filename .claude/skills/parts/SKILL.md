@@ -8,7 +8,7 @@ description: Build with the parts library (atoms, gauges, clusters, templates, p
 Outcome: a new or changed display fits the library on the first try and
 passes its checks, without reading whole source files. Adapted from
 shadcn/ui's agent skill (it reads project info first and enforces short,
-checkable rules); ADR 0022, pattern in `docs/ai-engine.md`.
+checkable rules); ADR 0022, pattern in `docs/ai-engine.md`. What the owner's reactions taught every screen: `docs/screen-rules.md`.
 
 ## 1. Context first (always)
 `npm run info -- --json`: parts by level, the question each answers, token

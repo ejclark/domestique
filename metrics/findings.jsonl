@@ -725,3 +725,4 @@
 {"id":"P-493","kind":"opportunity","type":"opportunity","at":"2026-12-29","where":"'Lighter' or 'next set' written twice by the phone more than 2.5 s apart counts as two steps before the first set","source":"byproduct","from":"7f4ecdb","stream":"strength","status":"open"}
 {"id":"P-494","kind":"opportunity","type":"feature","at":"2026-12-29","where":"Start without sensors promises a clock and voice cues, then empty heart and power readouts fill the screen and the clock is the smallest thing on it","source":"byproduct","from":"dc6bc50","stream":"W1","status":"open"}
 {"id":"P-495","kind":"opportunity","type":"feature","at":"2026-12-29","where":"Preflight says Coach's voice is optional and needs a key, while Start promises voice cues: say which voice works without a key","source":"byproduct","from":"dc6bc50","stream":"W1","status":"open"}
+{"id":"F-68","at":"2026-12-29","guard":"none: the efficiency audit it asked for is gone on purpose (ADR 0117)"}

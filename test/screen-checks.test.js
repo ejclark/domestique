@@ -1,10 +1,9 @@
 // Screen checks (tools/layout/screen-checks.mjs): each judge catches a planted fault and passes its clean twin, on plain
-// boxes; then the in-page probe does the same on today's ride page. The browser part runs with SCREENS=1 (nightly).
+// boxes; then the in-page probe does the same on today's ride page. The browser part runs with SCREENS=1, in the release check (deploy.yml, job faults).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { judgeNear, judgeMoves, judgeCovered, judgeWayBack, judgeDialogs, judgeAnswers, judgeFirst, judgeOrder, targetUnit, raisedBySign, fresh, screens, LIMITS, PLANTED_WALKS, plantedMisses } from '../tools/layout/screen-checks.mjs';
-import { findChrome } from '../tools/e2e/run.mjs';
 
 let n = 0;
 /** A text at (x, y), as wide as its words. */
@@ -137,7 +136,7 @@ test('first: Pause under the fold, a long page mid-ride, Start under the fold, a
   assert.deepEqual(judgeFirst(door(button('Sign in', 300, 20))), []);
 });
 
-const skip = !process.env.SCREENS ? 'set SCREENS=1 to run it' : findChrome() ? false : 'no Chrome on this machine';
+const skip = !process.env.SCREENS ? 'set SCREENS=1 to run it' : false; // asked for and no Chrome: it fails
 test("in the page: faults planted in today's ride are found, and its clean twin passes", { skip }, async () => {
   const over = `document.querySelector('[data-view-pill="overview"]').click()`;
   const css = (t) => `const s = document.createElement('style'); s.textContent = ${JSON.stringify(t)}; document.head.append(s)`;

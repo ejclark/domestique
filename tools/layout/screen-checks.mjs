@@ -332,7 +332,7 @@ export const WALKS = [
   { page: 'ride.html', seed: 'none', stops: [{ id: 'first visit' }] },
   { page: 'index.html', seed: 'none', stops: [{ id: 'front door' }] },
   { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting page' }, { id: 'lifting, body map', go: '#body-row', change: true }, { id: 'lifting, an area', go: '#body-back', change: true }] },
-  { page: 'strength.html', seed: 'none', stops: [{ id: 'what do you usually lift', go: '#start', change: true }, { id: 'lifting, anything hurting', go: '#usual-light', change: true }, { id: 'lifting, get ready', go: '#ask-box button', wait: 1000, change: true }, { id: 'lifting, first set', go: '#done', change: true }, { id: 'lifting, set done', go: '#done', change: true }] },
+  { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting, anything hurting', go: '#start', change: true }, { id: 'lifting, get ready', go: '#ask-box button', wait: 1000, change: true }, { id: 'lifting, first set', go: '#done', change: true }, { id: 'lifting, set done', go: '#done', change: true }] },
   { page: 'today.html', seed: 'none', stops: [{ id: 'today' }] },
   { page: 'dinner.html', seed: 'none', stops: [{ id: 'dinner' }] },
 ];
@@ -343,6 +343,8 @@ export const KNOWN = [
   { id: 'sensors found quiet', check: 'moves', what: /"Zero the pedals"|"Unclip, hold/ },
   { id: 'lifting page', check: 'first', what: /"Start Day A"/ },
   { id: 'lifting, first set', check: 'moves', what: /"reps"/ },
+  // seen Dec 25: the words sink 7 px in their button as the body turns round; the buttons stay. The lifting jobs own the sheet (body.css)
+  { id: 'lifting, an area', check: 'moves', what: /"Back muscles" moved 7 px/ },
 ];
 /** Faults put into Pause on Overview, to show that what is excused there (raisedBySign) excuses nothing else. */
 export const PLANTED = {
@@ -379,7 +381,7 @@ async function walk(cdp, base, w, stills, shots) {
       const wait = s.wait ?? 1500; let drift = null; const findings = [];
       if (s.change && !s.go) drift = last; // only time passes: whatever moves then is what we ask about
       else if (s.change) { drift = last ?? await snap(p); await p.evaluate(`window.__px.advance(${wait}, 50).then(() => true)`); last = await snap(p); }
-      if (s.go) await p.evaluate(/[('"]/.test(s.go) ? `(() => { ${s.go}; return true; })()` : `(document.querySelector(${JSON.stringify(s.go)}).click(), true)`);
+      if (s.go) await p.evaluate(/[('"]/.test(s.go) ? `(() => { ${s.go}; return true; })()` : `(() => { const e = document.querySelector(${JSON.stringify(s.go)}); if (!e?.checkVisibility()) throw new Error(${JSON.stringify(`${s.id}: ${s.go} is not on the screen, so nobody could tap it: mend the walk`)}); e.click(); return true; })()`);
       await p.evaluate(`window.__px.advance(${LIMITS.answer}, 50).then(() => true)`);
       const soon = s.change ? await snap(p) : null;
       await p.evaluate(`window.__px.advance(${wait - LIMITS.answer}, 50).then(() => true)`);

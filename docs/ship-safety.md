@@ -29,8 +29,7 @@ short hold on the ship queue instead of a full ship. The Plan step
 so a code push cancelled in the queue or reverted by the smoke still ships
 with the next push of any kind. Any doubt (live version unreadable, compare
 failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
-`metrics/ci.jsonl` marks these runs `docs_only` with no push-to-live, and
-`pulse.html` shows new metrics rows after the next code ship. Why:
+Why:
 `docs/adr/0009-docs-only-pushes-skip-deploy.md`.
 
 A running push always finishes (tests, smoke and revert) before the next
@@ -80,12 +79,10 @@ Disabled; press Revert on the pull request that brought in ADR 0048; when
 push tool never pushes main, and with the rule off a red pull request can be
 merged by hand.
 
-## Stall watch
-`.github/workflows/stall-watch.yml` checks every 15 minutes that no site
-change on main has waited more than 30 minutes to go live (`tools/ci/stall.mjs`,
-ADR 0016). A failed watch run is the alert. To clear a stall: look at the
-newest test-and-deploy run; cancel it if it hangs, then re-run the head of
-main (Actions, test-and-deploy, Run workflow with no sha). Log the incident.
+## When a release hangs
+Whoever releases sees it land: the run is watched to its end, and `version.json` on the site says what is live. To clear a stall: look at
+the newest test-and-deploy run; cancel it if it hangs, then re-run the head of main (Actions, test-and-deploy, Run workflow with no sha).
+The watch that ran every 15 minutes never caught one and went on Dec 29 (ADR 0117).
 
 ## Roll back by hand (one step)
 ```
@@ -102,9 +99,7 @@ smoke on purpose and proves the revert. It leaves the previous green build
 live until the next push (or `tools/rollback.sh <head sha>`).
 
 ## Measures
-- `node tools/metrics/pull.mjs` appends settled runs to `metrics/ci.jsonl`
-  (push-to-live, verified, red minutes, smoke, reverts, step seconds); read
-  it before planning. Schema: `metrics/README.md`.
+- GitHub keeps every run with its times; each job has a limit, and a job over it stops the release.
 - Baseline (Dec 19, 13:00-15:00, two jobs, 20 pushes): push-to-live
   median 37 s, p90 53 s, no live check. After (one job, 13 pushes):
   push-to-live median 32 s, p90 38 s; push-to-verified (smoke passed)
