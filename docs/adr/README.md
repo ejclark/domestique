@@ -127,7 +127,7 @@ What gets easier, what gets harder, what to watch.
 | [0104](0104-the-laptop-signs-in-through-the-public-page.md) | Lifts from the owner's laptop reach the phone: it signs in once through a small window of the public page, and copies by way of its own server | proposed, in draft |
 | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
 | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
-| [0105](0105-the-browser-run-goes-out-in-parts.md) | The gate goes out in parts, a machine each: the browser run in three, the tests in two | accepted |
+| [0105](0105-the-browser-run-goes-out-in-parts.md) | The gate goes out in parts, a machine each: the browser run in three, the tests in three | accepted |
 | [0107](0107-the-steps-are-the-control.md) | A lift's steps are the way to see it again; the how-to page is gone from a workout | accepted |
 | [0106](0106-one-frame-for-a-whole-workout.md) | One frame for a whole workout on a big screen: nothing changes places, and he stays at the end | accepted |
 | [0100](0100-you-talk-to-the-coach-as-to-a-trainer.md) | You talk to the lifting coach as to a trainer, with no name first: the words, the moment and the other talk in the room say who a line is for, and in doubt it asks "Was that for me?" | proposed, in draft |

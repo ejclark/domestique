@@ -46,18 +46,18 @@ jobs:
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
-  # The tests go out in two parts, shared by the seconds each file takes: on one machine they took 181 to 311 s and were cut off at
-  # 300 with nothing wrong (docs/adr/0105). `needs.unit` is a success only when both parts were.
+  # The tests go out in three parts by node's own --test-shard: on one machine they took 181 to 311 s and were cut off at 300 with
+  # nothing wrong (docs/adr/0105). `needs.unit` is a success only when every part was.
   unit:
     if: ${{ !inputs.sha }}
     strategy:
       fail-fast: false
       matrix:
-        part: [1/2, 2/2]
+        part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:
-      # both parts work it out from the same commit, so it doesn't matter whose word GitHub keeps.
+      # every part works it out from the same commit, so it doesn't matter whose word GitHub keeps.
       # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
       cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
     steps:
@@ -77,11 +77,11 @@ jobs:
       - name: Gate
         env:
           CRITIC_OWED: ${{ steps.reading.outputs.owed }}
+          TEST_PART: ${{ matrix.part }}
         # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
         # never wrote a failure down and the gate waited out its full time.
         run: |
-          files=$(node tools/ci/unit.mjs --part ${{ matrix.part }})
-          (rc=0; timeout 300 node --test $files > "$RUNNER_TEMP/test.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
+          (rc=0; timeout 300 npm test > "$RUNNER_TEMP/test.log" 2>&1 || rc=$?; echo $rc > "$RUNNER_TEMP/test.rc") < /dev/null > /dev/null 2>&1 &
           # A hung test once held the pages lock for 25 min and blocked every
           # deploy behind it (incident 2026-12-19): tests get 5 min, the gate 6.
           # Dec 20: eight failing runs each held the queue 6 min after their tests had
@@ -102,11 +102,8 @@ jobs:
           # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
           # the run must count at least its share of the floor in test/floor.json (P-319).
           ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
-          floor=$(node -p "Math.ceil(require('./test/floor.json').tests / '${{ matrix.part }}'.split('/')[1])")
+          floor=$(node -p "Math.ceil(require('./test/floor.json').tests / ${TEST_PART#*/})")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
-          # Said while it is still green, not on the first run that is cut off (lesson 153)
-          took=$(grep -m1 '^# duration_ms ' "$RUNNER_TEMP/test.log" | awk '{print int($3 / 1000)}')
-          [ "${took:-0}" -le 200 ] || echo "::warning title=Tests are slow::part ${{ matrix.part }} took $took s of its 300. Time its files again (tools/ci/unit-times.json) or add a part (docs/adr/0105)."
 
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
   # `needs.e2e` is a success only when every part was

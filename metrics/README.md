@@ -35,7 +35,7 @@ later run that shipped it; null if it never went live or was reverted),
 `reverted` (auto-revert put the last green back), `docs_only` (tested; deploy
 skipped because only docs, metrics, kit or Markdown changed, ADR 0009), `batched` (cancelled or
 superseded; shipped by a later run), `queue_s` (push to first job start),
-`step_s` (seconds per step name; of parts side by side, the longer).
+`step_s` (seconds per step name).
 
 A row lands only once settled: a cancelled push waits for the run that
 shipped it, a red run for the run that turned main green.

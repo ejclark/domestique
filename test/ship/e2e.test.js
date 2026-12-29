@@ -23,7 +23,7 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   assert.throws(() => execFileSync('node', ['tools/e2e/run.mjs', '--require'], { env: { ...process.env, CHROME: '' }, stdio: 'pipe' }), { status: 1 });
   const jobs = shipJobs();
   assert.match(jobs.e2e, /npm run -s e2e -- --require/);
-  assert.match(jobs.unit, /timeout 300 node --test \$files/, 'every file, in two parts (unit-parts.test.js)');
+  assert.match(jobs.unit, /timeout 300 npm test/);
   assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
   for (const job of ['unit', 'e2e']) {
     assert.match(jobs[job], /^    if: \$\{\{ !inputs\.sha \}\}$/m, `${job} runs on every pull request, push and drill; only a rollback goes without`);
