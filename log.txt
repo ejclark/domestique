@@ -1,0 +1,12 @@
+nothing kept for Back (flag): round 0: STUCK at "about:blank" | round 0: STUCK at "about:blank"
+as it is: round 0: STUCK at "about:blank" | round 0: STUCK at "about:blank"
+no word on each picture: round 0: STUCK at "about:blank" | round 0: STUCK at "about:blank"
+the film never comes: round 0: STUCK at "about:blank" | round 0: STUCK at "about:blank"
+the first screen, its loop going: round 0: never got there (no: timed out waiting for it) | round 0: never got there (no: timed out waiting for it)
+less motion: never stuck | never stuck
+the first screen, 2 s: never stuck | never stuck
+by way of the list of apps: never stuck | never stuck
+straight to the first screen by a link: never stuck | never stuck
+by a link to the list of apps: never stuck | never stuck
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
