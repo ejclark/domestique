@@ -27,7 +27,7 @@ and at least 48 px tall (sweaty-hand S1).
 Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
 the demo ride is still the long pole). The gate runs the Pixel 6 only;
-nightly runs `all` locally and the Pixel 6 against the live site, there without the paths a stand-in answers
+`--device all` and `--url <live site>` are run by hand; the live site is asked without the paths a stand-in answers
 (`liveToo` in `run.mjs`: the made-up Claude, intervals.icu, microphone and home); the run names what it left out.
 Headless Chrome, a fresh empty profile per scenario and device, six pages at a time
 (~30 s; all sixteen at once was slower, and on a busy machine pages took over 15 s to open). No packages: `tools/e2e/run.mjs`
@@ -69,9 +69,8 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | coach strip keeps every view clear (three rides) | every view, with the strip away and with answers up, Pause in the same place both times, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
 Where it runs: in the gate, on every pull request and before every deploy
-(`--require`: no Chrome is a failure there, not a skip; ADR 0049); nightly
-(`.github/workflows/nightly-ux.yml`, job `e2e`, both devices and the live
-site); and from any session with Chrome. A scenario waits for something on the
+(`--require`: no Chrome is a failure there, not a skip; ADR 0049), and by hand
+through `node tools/look/ask.mjs e2e`. A scenario waits for something on the
 page (the ride clock moving), never a fixed time, taps with `p.tap` (Chrome
 treats it as a finger's), and sets up the moment it checks. One that fails now and then is a bug report: don't loosen or retry it.
 
@@ -126,7 +125,7 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
 1. Mock mode already covers the app's whole read path; a test account adds
    what fixtures can't: real CORS from a browser page, real auth refusals,
    rate limits, and new fields intervals.icu adds before we model them.
-2. Its key could live in repo secrets for nightly e2e against the real API
+2. Its key could live in repo secrets for an e2e run against the real API
    (`?mock` off), without ever touching his own rides or health data.
 3. We could seed it with known rides (FIT uploads) and assert exact FTP
    dates, curve values and Strava-copy counts end to end.

@@ -25,7 +25,7 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
   workout. "What's next", in any words, says the next set aloud whoever else is talking, and sends nothing. "Next exercise" may drop a lift, so it asks.
 - **"Coach" in front still settles it at once.** An option: no screen and no spoken line asks for it.
 - **Its own voice** is known by word order and by when each word can have been spoken, not by single words.
-- *(Taken out Dec 29, with the figures for it further down: pain, a faint, a stuck weight. ADR 0117.)*
+- *(Taken out Dec 29, with the figures for it further down: pain, a faint, a stuck weight. ADR 0118.)*
 - **"Stop"** pauses, and "carry on" undoes it. Wanting to leave ("I'm out", "that'll do me") asks "End the workout here?".
 - **Words nobody taught it** (`to-whom.js`). Each word and pair of words has a weight, learned from 4,200 made-up lines (`tools/rehearse/word-weights.mjs`): does this sound like somebody
   saying that to a trainer? It decides whether to ask, what is only talk in a quiet room, and whether the next set is said aloud; nothing that changes the workout. Each question nobody takes up raises the bar, so a TV is asked about less and less. 52 KB, 15 KB sent.

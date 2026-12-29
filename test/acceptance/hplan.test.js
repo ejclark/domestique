@@ -31,7 +31,7 @@ test('H4: an interval ridden over its band does not raise the plan', () => {
 });
 
 // H4 "I nailed the top of interval 1. Does that stick for next time?" Key: it lifts the rest of this
-// ride 1%; the next ride keeps a raise only after two or more strong intervals (2-for-2).
+// ride 1%; the next ride keeps a raise only after two or more strong intervals (2-for-2). Guards F-11 too: no raise without a ceiling.
 test('H4: one strong interval lifts this ride only; two earn a kept raise', () => {
   const store = memory();
   const one = new Difficulty();

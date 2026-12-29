@@ -1,56 +1,21 @@
 #!/usr/bin/env node
 /**
- * A builder's close-out after a push, as one command (P-290): a fixed row per
- * finding with the pushed sha (metrics/findings.jsonl, append-only, the same
- * shape research.mjs reads), the stream log line (docs/agent-kit.md), review
- * rows for the lenses walked, and the lens list for that sha so none is
- * missed. Then the builder commits the close-out and pushes once.
+ * The last look at a piece of work, as one command (P-290): it refuses while a push he will notice has not been asked "can he now
+ * do the thing?" (tools/kit/done.mjs, ADR 0071), then names the reviewers that sha needs. What was looked at and what is left goes in
+ * the pull request's own text: no log is kept (ADR 0117).
  *
- *   node tools/kit/close.mjs --sha 1a2b3c4 --findings F-1,P-2 [--stream kit] [--note "..."]
- *        [--walked architect,data] [--verdict pass|changes] [--phase explore|exploit]
- *        [--skills review] [--base <rev>] [--dry]
- *
- * Run it on the branch before the pull request merges: rows pushed later never reach main (ADR 0048).
- * It refuses, and writes nothing, while a push he will notice has not been
- * asked "can he now do the thing?" (tools/kit/done.mjs, ADR 0071).
+ *   node tools/kit/close.mjs --sha 1a2b3c4 [--base <rev>] [--dry]
  *
  * --base defaults to where main stood before the push, else where the branch left main, else <sha>~1 (the lens list and the question cover every commit of it).
- * Paths for tests: --ledger, --reviews, --log-dir, --done.
+ * Path for tests: --done.
  */
-import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { loadLenses, route, text, reviewRow } from '../loop/reviewers.mjs';
-import { list } from './brief.mjs';
+import { loadLenses, route, text } from '../loop/reviewers.mjs';
 import { LEDGER as ASKED, ON, baseOf, canLog, hold, latest, note as keep, pushed, readLedger, standIns } from './done.mjs';
-import { jsonl } from '../loop/next.mjs';
 import { firstOf, ownLines, sit, spotCheck } from '../loop/bench.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const LOG_DIR = '/mnt/project-files/domestique/streams';
-
-/**
- * The fixed rows to append: one per finding, skipping any already fixed at this sha (rerun-safe).
- * @param {string[]} ids finding ids (F-n, P-n)
- * @param {string} sha the pushed sha
- * @param {object[]} existing ledger rows
- * @param {string} [note]
- */
-export function fixedRows(ids, sha, existing, note, now = new Date()) {
-  if (!/^[0-9a-f]{7,40}$/.test(sha || '')) throw new Error('--sha <pushed sha> (7-40 hex) is required');
-  for (const id of ids) if (!/^[A-Z]+-\d+$/.test(id)) throw new Error(`not a finding id: ${id}`);
-  const at = now.toISOString().slice(0, 10);
-  return ids
-    .filter((id) => !existing.some((r) => r.id === id && r.status === 'fixed' && r.sha === sha))
-    .map((id) => ({ id, at, status: 'fixed', sha, ...(note ? { note } : {}) }));
-}
-
-/** One stream log line: `<ISO time> <sha> phase=<p> skills=<a,b> <what changed>`. */
-export function logLine({ sha, phase = 'exploit', skills = 'review', what }, now = new Date()) {
-  if (!['explore', 'exploit'].includes(phase)) throw new Error('--phase explore|exploit');
-  return `${now.toISOString().replace(/\.\d{3}Z$/, 'Z')} ${sha} phase=${phase} skills=${skills} ${String(what).replace(/\s+/g, ' ').trim()}`;
-}
 
 function git(args) {
   return execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
@@ -76,16 +41,12 @@ function lensesFor(sha, base) {
 export function close(f, now = new Date()) {
   const out = [];
   const sha = String(f.sha || '');
-  const ids = list(f.findings);
-  const note = typeof f.note === 'string' ? f.note : '';
+  if (!/^[0-9a-f]{7,40}$/.test(sha)) throw new Error('--sha <pushed sha> (7-40 hex) is required');
   // Plain `??`, no comparison: a planted bug (tools/mutate) must not turn a test's temp path into the real ledger.
-  for (const k of ['ledger', 'reviews', 'log-dir', 'done']) if (f[k] === true) throw new Error(`--${k} needs a path`);
-  const ledger = String(f.ledger ?? join(ROOT, 'metrics/findings.jsonl'));
-  const reviews = String(f.reviews ?? join(ROOT, 'metrics/reviews.jsonl'));
-  const logDir = String(f['log-dir'] ?? LOG_DIR);
-  const base = typeof f.base === 'string' ? f.base : /^[0-9a-f]{7,40}$/.test(sha) ? baseOf(sha) : `${sha}~1`;
+  if (f.done === true) throw new Error('--done needs a path');
+  const base = typeof f.base === 'string' ? f.base : baseOf(sha);
   const askedIn = String(f.done ?? ASKED);
-  const work = ON && canLog(askedIn) && /^[0-9a-f]{7,40}$/.test(sha) ? pushed(sha, base) : null;
+  const work = ON && canLog(askedIn) ? pushed(sha, base) : null;
   const asked = work ? readLedger(askedIn) : [];
   const again = `node tools/kit/close.mjs ${Object.entries({ ...f, base: work?.base }).filter(([, v]) => v !== undefined).map(([k, v]) => (v === true ? `--${k}` : `--${k} ${JSON.stringify(String(v))}`)).join(' ')}`;
   const stop = work && hold({ sha, lines: work.lines, rows: asked, again });
@@ -93,38 +54,19 @@ export function close(f, now = new Date()) {
     keep(askedIn, asked, sha, 'held', latest(asked, sha)?.why ?? `${work.lines} lines he loads, nobody asked`, now);
     throw new Error(stop);
   }
-  const stream = typeof f.stream === 'string' ? f.stream : 'kit';
-  const rows = fixedRows(ids, sha, jsonl(existsSync(ledger) ? readFileSync(ledger, 'utf8') : ''), note, now);
-  const line = logLine({ sha, phase: typeof f.phase === 'string' ? f.phase : undefined, skills: typeof f.skills === 'string' ? f.skills : undefined, what: note || (ids.length ? `${ids.join(', ')} fixed` : 'pushed') }, now);
-  const registry = loadLenses();
-  const walked = list(f.walked).map((lens) => reviewRow({ log: lens, sha, verdict: typeof f.verdict === 'string' ? f.verdict : 'pass' }, registry, now));
-  if (!f.dry) {
-    if (rows.length) appendFileSync(ledger, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
-    if (walked.length) appendFileSync(reviews, walked.map((r) => JSON.stringify(r)).join('\n') + '\n');
-  }
-  const logFile = join(logDir, `${stream}.log`);
-  const already = existsSync(logFile) && readFileSync(logFile, 'utf8').includes(` ${sha} phase=`);
-  const logged = !f.dry && !already && (existsSync(logDir) || Boolean(f['log-dir']));
-  if (logged) { mkdirSync(logDir, { recursive: true }); appendFileSync(logFile, line + '\n'); }
-  out.push(`${f.dry ? 'would append' : 'appended'} ${rows.length} fixed row(s)${rows.length ? `: ${rows.map((r) => r.id).join(', ')} @ ${sha}` : ''}${ids.length > rows.length ? ` (${ids.length - rows.length} already fixed at this sha)` : ''}`);
-  out.push(`${logged ? `stream ${stream}` : already ? `stream ${stream} already has ${sha}` : `stream log not written (no ${logDir} here, or --dry); the line`}: ${line}`);
-  if (walked.length) out.push(`reviews: ${walked.map((r) => `${r.lens} ${r.verdict}`).join(', ')}`);
   const routed = lensesFor(sha, base);
   if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${base}`);
   else {
     out.push(text(routed));
     out.push(...routed.spot);
-    const fresh = jsonl(existsSync(reviews) ? readFileSync(reviews, 'utf8') : '').filter((r) => r.independent && r.sha && (sha.startsWith(r.sha) || r.sha.startsWith(sha))).map((r) => r.lens);
-    const owed = routed.filter((r) => r.independent.length && !fresh.includes(r.id)).map((r) => r.id);
-    if (owed.length) out.push(`FRESH READER STILL OWED before release: ${owed.join(', ')} (someone who didn't build it; then: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes --independent)`);
-    const missing = routed.filter((r) => !r.bench && !r.independent.length && !walked.some((w) => w.lens === r.id)).map((r) => r.id);
-    if (missing.length) out.push(`not walked yet: ${missing.join(', ')} (once walked, log each: node tools/loop/reviewers.mjs --log <lens> --sha ${sha} --verdict pass|changes)`);
+    const owed = routed.filter((r) => r.independent.length).map((r) => r.id);
+    if (owed.length) out.push(`A FRESH READER is owed before release: ${owed.join(', ')} (someone who didn't build it; say in the pull request who looked and what they said)`);
   }
   if (stop) out.push(stop);
   else if (!f.dry && latest(asked, sha)) keep(askedIn, asked, sha, 'closed', latest(asked, sha).says, now);
   const pretend = work ? standIns(work.message) : [];
   if (pretend.length && !latest(asked, sha)?.settled) out.push(`tell him what it was tried on: the hand-back says ${pretend.join(', ')}, so "it works" is not known for his phone yet`);
-  out.push(`next: 1-3 sparks (node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from ${sha}), commit the close-out, node tools/ci/push.mjs (its turn to go out? mark the pull request ready first: docs/ship-safety.md)`);
+  out.push('next: node tools/ci/push.mjs (its turn to go out? mark the pull request ready first: docs/ship-safety.md)');
   return out;
 }
 

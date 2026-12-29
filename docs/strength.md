@@ -181,7 +181,7 @@ On from Start unless switched off: says the lift, load, reps and one form cue, g
 rest once there's breath. Talk over it any time.
 - **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "I did 8 of 10", "I'm going to lift 25", "going with 22.5", "I used 25", "too heavy", "make it 20", "skip", "more time",
   "undo", "what's next", "quiet", "finish the workout".
-- **"Pause"** (or "stop") stops everything at any point, for as long as they like; "carry on" or "ready" goes on from the same place. It never asks why (ADR 0117).
+- **"Pause"** (or "stop") stops everything at any point, for as long as they like; "carry on" or "ready" goes on from the same place. It never asks why (ADR 0118).
 - **With the Claude key saved on the ride page** (same phone, same browser: nothing to add here): it answers whatever else is said and reads reps, effort and "that was
   heavy" out of ordinary talk.
 - **Finding the weights, the first time through**: a weight said before the first set is taken, any the gear sets, also for the lifts marked light, and next time

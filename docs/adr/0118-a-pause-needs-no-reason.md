@@ -1,4 +1,4 @@
-# 0117 A pause needs no reason
+# 0118 A pause needs no reason
 
 - Status: accepted (the owner, Dec 29, 2026: the goal is to move through a workout by voice; being able to pause is part of that, why is not)
 - Date: 2026-12-29

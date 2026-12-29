@@ -1,6 +1,6 @@
 # 0010 One learning loop, a ratcheting bar, owner signals kept private
 
-- Status: accepted
+- Status: superseded by 0117
 - Date: 2026-12-19
 
 ## Context

@@ -4,15 +4,13 @@
  * each scored as a pass rate with a 95% interval (docs/evals.md, ADR 0020).
  *
  *   node tools/evals/run.mjs                 every suite (the voice sweep, 84 rides, takes ~4 min)
- *   node tools/evals/run.mjs --suite agents  one suite: voice | readiness | difficulty | agents | plants | closes | arc
+ *   node tools/evals/run.mjs --suite voice   one suite: voice | readiness | difficulty | plants | closes | arc
  *   node tools/evals/run.mjs --gherkin       print the cases as Given / When / Then, run nothing
  *   node tools/evals/run.mjs --json          one JSON object for agents
- *   node tools/evals/run.mjs --record        append one row per case to metrics/evals.jsonl
  *
  * Exit code 1 when a regression case falls under 100%: regression evals
  * guard what works; capability evals measure what we are growing.
  */
-import { appendFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { runCase, gherkin } from './core.mjs';
@@ -24,7 +22,6 @@ export const SUITES = {
   voice: async () => { const m = await import('./coach.mjs'); return m.voiceCases(() => m.voiceSweep()); },
   readiness: async () => (await import('./coach.mjs')).readinessCases(),
   difficulty: async () => (await import('./coach.mjs')).difficultyCases(),
-  agents: async () => (await import('./agents.mjs')).agentCases(),
   plants: async () => {
     const { readFileSync } = await import('node:fs');
     const { runPlant } = await import('./plant.mjs');
@@ -42,7 +39,7 @@ export const SUITES = {
 };
 
 /**
- * Summary numbers for the loop board: per area the mean pass rate of its
+ * Summary numbers: per area the mean pass rate of its
  * capability cases, and the share of regression cases at 100%.
  * @param {ReturnType<typeof runCase>[]} results
  */
@@ -50,7 +47,7 @@ export function summary(results) {
   const mean = (xs) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 1000) / 1000 : null);
   const reg = results.filter((r) => r.kind === 'regression' && r.n);
   const cap = (areas) => mean(results.filter((r) => r.kind === 'capability' && r.n && areas.includes(r.area)).map((r) => r.rate));
-  return { regression: reg.length ? reg.filter((r) => r.ok).length / reg.length : null, coach: cap(['voice', 'readiness', 'difficulty']), agents: cap(['agents']) };
+  return { regression: reg.length ? reg.filter((r) => r.ok).length / reg.length : null, coach: cap(['voice', 'readiness', 'difficulty']) };
 }
 
 const pct = (x) => (x === null ? '  —  ' : `${Math.round(x * 100)}%`.padStart(4));
@@ -65,10 +62,6 @@ async function main(argv) {
   const results = cases.map(runCase);
   const sum = summary(results);
   const sha = (() => { try { return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return null; } })();
-  if (argv.includes('--record')) {
-    const at = new Date().toISOString();
-    appendFileSync(new URL('metrics/evals.jsonl', ROOT), results.map((r) => JSON.stringify({ at, sha, id: r.id, area: r.area, kind: r.kind, n: r.n, pass: r.pass, rate: r.rate, ci95: r.ci })).join('\n') + '\n');
-  }
   if (argv.includes('--json')) console.log(JSON.stringify({ sha, summary: sum, results }, null, 2));
   else {
     console.log(`Evals at ${sha} (rate = samples passing; [95% interval]; regression must be 100%)\n`);

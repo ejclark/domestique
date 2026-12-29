@@ -1,4 +1,4 @@
-/** W-strength: one word stops everything and one carries it on, and the coach never asks why (ADR 0117). Lines made up. */
+/** W-strength: one word stops everything and one carries it on, and the coach never asks why (ADR 0118). Lines made up. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';

@@ -12,7 +12,7 @@
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
- * MacBook Pro browser with --device mac or all (nightly only; docs/e2e.md).
+ * MacBook Pro browser with --device mac or all (by hand; docs/e2e.md).
  *
  * Scenarios (each in a fresh, empty browser profile, six at a time):
  *   first run      the start screen a new rider sees: the first question, then the setup
