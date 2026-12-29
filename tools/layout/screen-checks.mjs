@@ -342,9 +342,10 @@ export const KNOWN = [
   { id: 'dial', check: 'near', what: /^now and next/ },
   { id: 'sensors found quiet', check: 'moves', what: /"Zero the pedals"|"Unclip, hold/ },
   { id: 'lifting page', check: 'first', what: /"Start Day A"/ },
-  { id: 'lifting, first set', check: 'moves', what: /"reps"/ },
   // seen Dec 25: the words sink 7 px in their button as the body turns round; the buttons stay. The lifting jobs own the sheet (body.css)
   { id: 'lifting, an area', check: 'moves', what: /"Back muscles" moved 7 px/ },
+  // there before Dec 29, when this walk first got past the questions to a real set and its rest (issue 203)
+  { id: 'lifting, set done', check: 'moves', what: /"Options" moved 5 px/ },
 ];
 /** Faults put into Pause on Overview, to show that what is excused there (raisedBySign) excuses nothing else. */
 export const PLANTED = {
