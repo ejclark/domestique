@@ -1,0 +1,75 @@
+domestique-gym-report v1
+build: local 79bb82d
+made: 2027-01-21T18:53:25.241Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+key saved: no
+feedback: whole, in their words, with the moment it was about
+lines: seconds since the workout began, type, details
+
+## 1 Incline and curls at 2027-01-21T18:48:22.261Z build local 79bb82d: feedback 1, heard 21, calls 0, usd 0
+### feedback
+{"id":"1.1","s":285,"where":"after the workout","text":"don't count this workout"}
+### sets
+{"lift":"Incline dumbbell press","set":"warm-up","reps":8,"weight":7.5,"load":"each","left":null,"told":false}
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.3 mic {"state":"listening"}
+1.5 spoke {"kind":"reply","text":"(what hurts: kept out of the report)"}
+9.7 heard {"text":"(what hurts: kept out of the report)","phase":"ready","act":"asked"}
+9.8 spoke {"kind":"cue","text":"If anything hurts, say so and we stop. First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready."}
+26.8 set {"lift":"Incline dumbbell press","set":1,"of":2,"kind":"warmup","reps":8,"weight":7.5}
+26.8 cut {"text":"If anything hurts, say so and we stop. First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready."}
+26.8 heard {"text":"ready","conf":0.9,"over":true,"phase":"ready","act":"ready"}
+27.0 spoke {"kind":"cue","text":"Warm-up 1 of 2, 8 reps. Say done. Sit, kick, lie down, weights up. Follow my count."}
+42.0 spoke {"kind":"count","text":"Go."}
+45.5 spoke {"kind":"count","text":"1."}
+49.5 spoke {"kind":"count","text":"2."}
+53.5 spoke {"kind":"count","text":"3."}
+57.5 spoke {"kind":"count","text":"4."}
+59.8 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+60.0 spoke {"kind":"cue","text":"Weights to your chest, then knees up, sit up. Rest 45."}
+69.9 weight {"lift":"Incline dumbbell press","asked":15,"from":15,"to":15}
+69.9 heard {"text":"make it fifteen pounds","conf":0.9,"phase":"rest","act":"weight"}
+70.0 spoke {"kind":"reply","text":"Incline press, 15 pounds each hand. Warm up with 10 pounds each hand."}
+75.3 spoke {"kind":"cue","text":"Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves."}
+80.3 cut {"text":"Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves."}
+81.3 back {"to":"put-back","sets":1}
+81.3 heard {"text":"go back","conf":0.9,"over":true,"phase":"rest","act":"back"}
+81.5 spoke {"kind":"reply","text":"Undone."}
+90.8 heard {"text":"what's next","conf":0.9,"phase":"rest","act":"again"}
+91.0 spoke {"kind":"reply","text":"Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."}
+102.3 spoke {"kind":"cue","text":"Warm-up. 5 reps. Say ready."}
+108.2 heard {"text":"what's next","conf":0.9,"phase":"rest","act":"again"}
+108.3 spoke {"kind":"reply","text":"Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."}
+123.6 heard {"text":"more time","conf":0.9,"phase":"rest","act":"more"}
+123.8 spoke {"kind":"reply","text":"30 more seconds."}
+125.1 cut {"text":"30 more seconds."}
+126.9 heard {"text":"more time","conf":0,"over":true,"phase":"rest","act":"more"}
+127.0 spoke {"kind":"reply","text":"30 more seconds."}
+134.9 heard {"text":"stop","conf":0.9,"phase":"rest","act":"pause"}
+135.0 spoke {"kind":"reply","text":"Paused. Say carry on."}
+144.2 heard {"text":"carry on","conf":0.9,"phase":"rest","act":"resume"}
+145.3 spoke {"kind":"reply","text":"Carrying on."}
+161.3 heard {"text":"ready","conf":0.9,"phase":"rest","act":"ready"}
+161.5 spoke {"kind":"reply","text":"40 seconds left. Say ready again to go now."}
+192.3 spoke {"kind":"cue","text":"10 seconds."}
+194.5 heard {"text":"done","conf":0.9,"phase":"rest","act":"done"}
+196.5 spoke {"kind":"cue","text":"10 seconds."}
+204.6 weight {"lift":"Incline dumbbell press","asked":20,"from":15,"to":20}
+204.6 heard {"text":"make it twenty pounds","conf":0.9,"phase":"rest","act":"weight"}
+204.8 spoke {"kind":"reply","text":"Incline press, 20 pounds each hand. Warm up with 15 pounds each hand."}
+216.0 heard {"text":"what's next","conf":0.9,"phase":"rest","act":"again"}
+216.3 spoke {"kind":"reply","text":"Incline press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."}
+231.5 heard {"text":"more time","conf":0.9,"phase":"rest","act":"more"}
+231.5 spoke {"kind":"reply","text":"30 more seconds."}
+240.5 heard {"text":"stop","conf":0.9,"phase":"rest","act":"pause"}
+240.8 spoke {"kind":"reply","text":"Paused. Say carry on."}
+249.9 heard {"text":"carry on","conf":0.9,"phase":"rest","act":"resume"}
+250.8 spoke {"kind":"reply","text":"Carrying on."}
+259.3 heard {"text":"end workout","conf":0.9,"phase":"rest","act":"finish"}
+259.5 spoke {"kind":"reply","text":"End the workout here?"}
+267.3 heard {"text":"yes","conf":0.9,"phase":"rest","act":"yes"}
+267.5 spoke {"kind":"reply","text":"0 sets in 4 minutes. Same weights next time, a rep more. Anything to change next time?"}
+280.4 heard {"text":"don't count this workout","conf":0.9,"phase":"done","act":"feedback"}
+284.5 spoke {"kind":"reply","text":"Got it."}
