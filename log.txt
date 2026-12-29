@@ -1,0 +1,4 @@
+FAIL  every lifting screen at its own address: Back, refresh, links, a second tab  280018 ms  no end after 280 s, at loading #demo; 5 did not load, first 404 http://127.0.0.1:41607/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":287455,"results":[{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":false,"ms":280018,"why":"no end after 280 s, at loading #demo; 5 did not load, first 404 http://127.0.0.1:41607/favicon.ico","errors":[]}]}
+(node:2656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
