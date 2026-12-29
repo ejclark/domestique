@@ -19,6 +19,7 @@ export const READY = {
   'devices.html': `document.getElementById('devices').children.length > 0`,
   'index.html': `document.querySelectorAll('#apps a').length > 1`,
   'parts.html': `document.getElementById('gallery').children.length > 0`,
+  'hear.html': `document.documentElement.dataset.ready === 'hear'`,
   'pulse.html': `/\\d/.test(document.getElementById('cadence-real').textContent)`,
 };
 

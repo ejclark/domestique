@@ -30,7 +30,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong; cap waits [4, 10, 159, 162, 170, 189, 199, 203]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
-- Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192, 234]
+- Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192, 236]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
-- Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
+- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -988,12 +988,17 @@ The made-up page that "loaded again" kept its old self running, which wrote the 
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
 
-## 234. The light under his skin was gone in the app, and every picture still looked fine (Dec 29, the film man)
-Our lines are put into three.js's own text by looking for a sentence in it. The app's three.js words one of them differently, so nothing was found, nothing was put in, and nothing was said.
-I had looked at 48 lifts and called the skin good. A test that asks "did each of our lines land?" found it on its first run.
-Rule: a replacement in someone else's text is checked for having happened; looking at the result only shows what is there.
+## 234. The made-up reader heard whatever the screen said, so it couldn't notice a word nobody had listened to (Dec 29, hearing test)
+The test page passed start to verdict twice, once with the real reader, while its first word was judged on the seconds before it: the microphone had been saving them up. A fresh reader found it in the code.
+The same page counted a song the phone never heard as a song withstood.
+Rule: a stand-in that can't fail proves nothing about the part it stands in for. Check the timing too, and let a test say "not tried" where it learned nothing.
 
 ## 235. I looked at 48 lifts and called the shirt fixed; its strap was sinking into the shoulder (Dec 29, the tank)
 The owner saw it in the first picture he opened. I had made cloth draw over skin, which hid the tear and left the cause: the strap turned with the arm. The sheet showed each lift 2 cm high, and the
 test measured only skin under the middle of the cloth, so both agreed with me.
 Rule: a patch that hides a fault isn't the fix; ask what moves wrong. Then measure the thing he would point at, in every pose, and see the measure fail on the version he saw.
+
+## 236. The light under his skin was gone in the app, and every picture still looked fine (Dec 29, the film man)
+Our lines are put into three.js's own text by looking for a sentence in it. The app's three.js words one of them differently, so nothing was found, nothing was put in, and nothing was said.
+I had looked at 48 lifts and called the skin good. A test that asks "did each of our lines land?" found it on its first run.
+Rule: a replacement in someone else's text is checked for having happened; looking at the result only shows what is there.
