@@ -1,0 +1,52 @@
+{
+ "of eight only the lead plays": "plays still still still still still still still",
+ "the one under the mouse takes over": true,
+ "the first finishes its round": "ends still still still still plays ends still",
+ "and then stands at its first picture": false,
+ "less motion: still, and no film fetched": true,
+ "less motion: a tap plays it": true,
+ "longest wait where the round closes, ms": [
+  50
+ ],
+ "between two pictures elsewhere, ms: middle, longest": [
+  16.7,
+  150
+ ],
+ "film, slow phone": {
+  "sec": 11.2,
+  "kB": 2127
+ },
+ "still picture, slow phone": {
+  "sec": 0.9,
+  "kB": 43
+ },
+ "live 3D, slow phone": {
+  "sec": 14.9,
+  "kB": 1913
+ },
+ "1 playing at once: pictures a second": [
+  45
+ ],
+ "4 playing at once: pictures a second": [
+  51,
+  46,
+  52,
+  54
+ ],
+ "8 playing at once: pictures a second": [
+  38,
+  39,
+  37,
+  37,
+  38,
+  38,
+  38,
+  38
+ ],
+ "wrong": [
+  "and then stands at its first picture",
+  "longest wait where the round closes, ms"
+ ]
+}
+(node:2629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
