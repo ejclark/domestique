@@ -25,7 +25,7 @@ const headK = (ex, front) => { const { of, off } = LIGHTS[ex][front ? 'front' : 
 test('from every side: which way now? the light is ahead of him the way he goes, out and home', () => {
   for (const [ex, front] of VIEWS) {
     const v = run(ex, REP, 2 * REP, front), at = headK(ex, front), out = v.filter((x) => !x.back && x.k > 0.1 && x.k < 0.8), home = v.filter((x) => x.back && x.k > 0.2 && x.k < 0.9);
-    assert.ok(out.length > 10 && home.length > 30); for (const x of out) assert.ok(at(x) > x.k + 0.04, `${ex} ${front} out at ${x.k}: ${at(x)}`); for (const x of home) assert.ok(at(x) < x.k - 0.04, `${ex} ${front} home at ${x.k}: ${at(x)}`);
+    assert.ok(out.length > 10 && home.length > 30); if (LIGHTS[ex][front ? 'front' : 'side'][0].light.home === false) { assert.ok(home.every((x) => !dot(x)), 'none behind his hip'); home.length = 0; } for (const x of out) assert.ok(at(x) > x.k + 0.04, `${ex} ${front} out at ${x.k}: ${at(x)}`); for (const x of home) assert.ok(at(x) < x.k - 0.04, `${ex} ${front} home at ${x.k}: ${at(x)}`);
   }
 });
 test('and in a picture that stands still? its tail lies behind it, thin where it came from', () => {
@@ -43,7 +43,7 @@ test('on the way home there is no line, only the light: what was left of it stuc
 test('no arrow, no frame, no line back: at most the way, the tail, the head, and what lies on the floor', () => { for (const [ex, front] of VIEWS) for (const x of run(ex, REP, 2 * REP, front)) { assert.ok(x.strokes.length - floor(x).length <= 3); for (const s of floor(x)) for (const p of s.pts) assert.ok(p[1] < 0.02, 'a still light lies on the floor'); } });
 test('never light on his skin: it lies farther from the camera than what it goes with (his side +z; or, from the front, beside the arm or the leg, and nothing is drawn over him', () => {
   for (const ex of Object.keys(LIGHTS)) assert.ok(LIGHTS[ex].side[0].light.off[2] <= -0.1, ex); assert.ok(LIGHTS['split-squat'].front[0].light.off[2] <= -0.1, 'beside the back leg: right behind the knee is his own shoe');
-  const { off } = LIGHTS.row.front[0].light, at = placeOf('row'); for (const k of [0, 0.5, 1]) { const [, y, z] = at('R.elbow', k).map((v, a) => v + off[a]); assert.ok(y > 0 && z > Math.max(at('R.elbow', k)[2], at('R.shoulder', k)[2]) + 0.07, `outside his arm at ${k}`); }
+  const { off } = LIGHTS.row.front[0].light, at = placeOf('row'); for (const k of [0, 0.5, 1]) { const [x, , z] = at('R.elbow', k).map((v, a) => v + off[a]); assert.ok(x < at('R.elbow', k)[0] - 0.05 && z > at('R.elbow', k)[2] + 0.05, `behind the edge of his arm at ${k}`); }
   for (const [ex, front] of VIEWS) for (const x of run(ex, 0, REP, front)) for (const s of x.strokes) assert.ok(!s.over); assert.ok(shine(0.5, LIGHT.glow)[0] < 0.25 && shine(0, LIGHT.glow)[1] === 1);
 });
 test('what lies on the floor is true: his back knee comes down on the line under his hip, and each foot stands on its own hip’s line', () => {

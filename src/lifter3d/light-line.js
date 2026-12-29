@@ -6,8 +6,9 @@
  * the weight, never over him: no light falls on his skin. A mark that says no more than its words is left out.
  *
  *   LIGHTS[id] = { side: [mark], front: [mark] }, as MARKS: front only when he is seen from the front
- *     { light: { of, off, lands: [[from, to], ..], say: { text, at, from } } }
+ *     { light: { of, off, home, lands: [[from, to], ..], say: { text, at, from } } }
  *       of, off   what it runs ahead of ('weight' or a joint) and metres from there to where it lies: farther from the camera than what it goes with, or beside it
+ *       home      false: no light on the way home, where it would come out from behind him
  *       lands     lines on the floor, metres in the room; say: the words, under a place, while the rep is past `from`
  *   makeLive(canvas, ids, { hand: LIGHT_HAND })     draws in light; left out, in chalk
  */
@@ -21,7 +22,7 @@ export const LIGHT = { line: 0.007, still: 0.011, head: 0.03, glow: 5, tail: 0.4
 export const leadAt = (p, takes) => mix(LIGHT.lead[0], takes > LIGHT.slow ? LIGHT.lead[1] : LIGHT.lead[0], smooth(0, 0.25, p) * (1 - smooth(0.97, 1, p)));
 
 const some = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)), fade = (x, on, by) => clamp(x + (on ? by : -by) / 220);
-function light({ of, off, lands = [], say }, { at: place }) {
+function light({ of, off, home = true, lands = [], say }, { at: place }) {
   const pts = some(60, (k) => add(place(of, k), off)); let line = 1, said = 0;
   const at = (k) => { const n = clamp(k) * 60, i = Math.min(59, Math.floor(n)); return pts[i].map((v, a) => mix(v, pts[i + 1][a], n - i)); };
   const floor = lands.map(([a, b]) => some(10, (u) => a.map((v, i) => mix(v, b[i], u)))), soft = (u) => smooth(0, 0.15, u) * smooth(0, 0.15, 1 - u); // soft ends, or the glow would stop as if cut with a knife
@@ -29,7 +30,7 @@ function light({ of, off, lands = [], say }, { at: place }) {
     keep: () => [...lands.flat(), ...(say ? [[say.at[0], say.at[1] - 0.1, say.at[2]]] : [])],
     clear() { line = 1; said = 0; },
     draw({ k, back, by, soon, takes = 1 }, ink) {
-      const go = clamp(soon ? soon(leadAt(back ? 1 - k : k, takes)) : k + (back ? -0.25 : 0.25)), way = Math.sign(go - k) || 1, run = smooth(0.02, 0.1, Math.abs(go - k));
+      const go = clamp(soon ? soon(leadAt(back ? 1 - k : k, takes)) : k + (back ? -0.25 : 0.25)), way = Math.sign(go - k) || 1, run = back && !home ? 0 : smooth(0.02, 0.1, Math.abs(go - k));
       line = clamp(line + (back ? -by : by) / 400); const much = 0.85 * line * ink, list = floor.map((p) => ({ pts: p, wide: () => LIGHT.still, ink: (u) => ink * soft(u), look: 'line' }));
       if (much > 0.02) list.push({ pts, wide: () => LIGHT.line, ink: (u) => much * smooth(0.15, 0.75, u), look: 'line' });
       if (run > 0.02) {
@@ -41,14 +42,14 @@ function light({ of, off, lands = [], say }, { at: place }) {
     },
   };
 }
-const FLOOR = 0.012, lane = (z) => [[-1, FLOOR, z], [0.9, FLOOR, z]]; // well out in front of his toes: under his feet nobody sees it
+const FLOOR = 0.012, lane = (z) => [[-1.05, FLOOR, z], [-0.4, FLOOR, z]]; // on the floor in front of his toes and clear of them: up against his soles they looked like spikes
 export const LIGHTS = {
   row: {
     side: [{ light: { of: 'weight', off: [0, 0, -0.14], say: { text: 'elbow level with your back', at: [0.15, -0.03, 0.3], from: 0.9 } } }],
-    front: [{ light: { of: 'R.elbow', off: [-0.03, 0, 0.09], say: { text: 'elbow close to your ribs', at: [0.85, -0.03, 0.17], from: 0.55 } } }], // along the outside of his arm: out wide the work leaves the side of the back
+    front: [{ light: { of: 'R.elbow', off: [-0.06, 0, 0.065], say: { text: 'elbow close to your ribs', at: [0.85, -0.03, 0.17], from: 0.55 } } }], // along the outside of his arm: out wide the work leaves the side of the back
   },
   'split-squat': {
-    side: [{ light: { of: 'R.knee', off: [0, 0, -0.12], lands: [[[0.19, FLOOR, -0.11], [0.47, FLOOR, -0.11]]], say: { text: 'knee under hip', at: [0.33, 0, 0.12], from: 0.85 } } }],
+    side: [{ light: { of: 'R.knee', off: [0, 0, -0.12], home: false, lands: [[[0.19, FLOOR, -0.11], [0.47, FLOOR, -0.11]]], say: { text: 'knee under hip', at: [0.33, -0.05, 0.12], from: 0.85 } } }],
     front: [{ light: { of: 'R.knee', off: [0.1, 0, -0.12], lands: [lane(-0.09), lane(0.09)], say: { text: 'feet under hips', at: [-1, -0.05, 0], from: 0.12 } } }],
   },
 };
