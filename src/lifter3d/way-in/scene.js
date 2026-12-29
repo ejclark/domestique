@@ -13,16 +13,18 @@ import { drawSaid } from '../tour-marks.js';
 import { perform } from '../lifts/move.js';
 import { kneelIn } from './split-squat.js';
 import { slideIn } from './hip-thrust.js';
+import { lieBack } from './lie-back.js';
 import { smooth, mix, add, mul } from '../maths.js';
 import { wayTo } from './two-sides.js';
 import { DIAL, SLOTS, stackFor } from '../dial-stack.js';
 
 const VIEWS = { side: { way: [0, 0.14, 1], fov: 7 }, three: { way: [-0.72, 0.3, 0.8], fov: 26 }, front: { way: [-1, 0.16, 0.0001], fov: 14 } };
 
-/** The lifts whose way in is made. bench: as stage.set takes it; views: where the camera may stand, the first one square from his side; bells: dumbbells wait beside him; lies: what the lift itself uses and this lesson doesn't, on the floor in chalk all the way through, clear of his hands and feet; looks: what the camera has to keep in the picture. */
+/** The lifts whose way in is made. bench: as stage.set takes it; views: where the camera may stand, the first one square from his side; bells: dumbbells wait beside him; lies: what the lift itself uses and this lesson doesn't, on the floor in chalk all the way through, clear of his hands and feet; ahead: 'x' when he faces along the bench and not across it; looks: what the camera has to keep in the picture. */
 export const WAYS = {
   'split-squat': { make: kneelIn, bench: false, bells: true, views: VIEWS, looks: (way) => way.steps.map((s) => way.at(mix(s.from, s.to, 0.5))) },
   'db-hip-thrust': { make: slideIn, bench: { incline: 0, seat: 0 }, bells: false, lies: [{ at: [0.95, SLOTS[0].r, 0.21], axis: [0, 0, 1] }], views: { side: { way: [1, 0.16, 0.0001], fov: 9 }, three: { way: [0.8, 0.35, 0.72], fov: 24 } }, looks: (way) => way.names.flatMap((n) => [way.moment(n, 0.5), way.moment(n, 1)]) },
+  'db-bench': { make: lieBack, bench: { incline: 0, seat: 0 }, bells: true, ahead: 'x', views: { side: VIEWS.side, three: { way: [-0.6, 0.3, 0.8], fov: 24 } }, looks: (way) => way.steps.map((s) => way.at(mix(s.from, s.to, 0.5))) },
 };
 
 /**
@@ -49,11 +51,11 @@ const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1), front: ma
  */
 export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain' }) {
   const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, outfit, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
-  const { make, bench, bells: waits, lies = [], views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
+  const { make, bench, bells: waits, lies = [], ahead = bench ? 'z' : 'x', views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
   stage.set({ bells: 'dial', lb, bench }); stage.lifter.work([]);
   const gear = makeGear(stage, { id: 'way-in', muscles: [], gear: [...(waits ? ['L', 'R'].map((d) => ({ kind: 'bell', at: (s) => s.bells[d] })) : []), { kind: 'toes' }] });
   // everywhere he and the weights go on the way, so the camera never has to move
-  const about = (p, fore, aft, y = p[1]) => (bench ? [[p[0], y, p[2] - fore], [p[0], y, p[2] + aft], [p[0], y, p[2] + fore]] : [[p[0] - fore, y, p[2]], [p[0] + aft, y, p[2]]]); // across the bench he faces along z
+  const about = (p, fore, aft, y = p[1]) => (ahead === 'z' ? [[p[0], y, p[2] - fore], [p[0], y, p[2] + aft], [p[0], y, p[2] + fore]] : [[p[0] - fore, y, p[2]], [p[0] + aft, y, p[2]]]); // the way he faces, his feet and head reach further
   const keep = looks(way).flatMap(({ solved: { joints: j }, bells }) => [...about(j.crown, 0.08, 0.12), ...['L', 'R'].flatMap((d) => [j[d].knee, j[d].elbow, ...about(j[d].ankle, 0.21, 0.13, 0), ...(bells ? edges({ kind: 'bell', r: 0.103, size: 1.4 }, bells[d]) : [])])]);
   const mid = [0, 1, 2].map((a) => (Math.min(...keep.map((p) => p[a])) + Math.max(...keep.map((p) => p[a]))) / 2), from = views[view];
   const aim = (to, w, h, r) => fit({ from: mid.map((m, i) => m + to[i] * 9), to: [...mid], fov: from.fov }, keep, w / h, r), STOPS = 12;
@@ -80,7 +82,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   };
   const bellsOf = gear.list.filter((x) => x.g.kind === 'bell').map((x) => faded(x.m.g)); // once: every one of them is loaded by now
   /** The weights that are not in use yet: the nearer one plain, the farther one fainter behind it. */
-  const ghosts = (ink) => (ink < 0.02 ? [] : [...(waits ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb)));
+  const ghosts = (ink) => (ink < 0.02 ? [] : [...(waits && way.rest ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb)));
   let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,
@@ -93,7 +95,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
       left = Math.min(1, Math.max(0, left + (rep || !line_ ? -by : by) / 400)); // one mark at a time, and each is wiped, not cut
       const pen = hand?.at({ k: rep ? m.k ?? 0 : deep, back: m.sides?.back ?? false, by, on: rep && (m.sides?.chalk ?? true), front: (m.sides?.turn ?? 0) > 0.5 }) ?? null; if (!rep && !pen?.strokes.length) deep = 0;
       for (const f of bellsOf) f(solid);
-      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...step3(chalked), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); const words = pen?.say?.show > 0.01 ? pen.say : null; said(words && waits && solid < 1 ? { ...words, at: [words.at[0], 0, way.rest.L.at[2] + 0.07] } : words); // under the weights that lie there, not on them
+      gear.put(solved, m.k ?? 0); chalk.draw([...ghosts(1 - solid), ...step3(chalked), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); const words = pen?.say?.show > 0.01 ? pen.say : null; said(words && way.rest && solid < 1 ? { ...words, at: [words.at[0], 0, way.rest.L.at[2] + 0.07] } : words); // under the weights that lie there, not on them
     },
     /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.js). */
     keep(into) {

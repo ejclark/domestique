@@ -22,10 +22,10 @@ export const ENDS = 12.5;
 /** The least there is before them, seconds: he has just put something down. */
 export const FIRST = 2;
 
-/** @param {string} ex @param {{level?: number, hidden?: boolean, room?: number, same?: boolean}} [o] level: how much is still taught (teach.js); room: seconds of rest; same: a rest between two sets of one lift; cue: what the coming set reminds them of (set-cues.js), and so what this rest shows, for as long as the set does */
-export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, same = false, cue = '' } = {}, ask = roundsNow) {
+/** @param {string} ex @param {{level?: number, hidden?: boolean, room?: number, same?: boolean, first?: boolean, cue?: string}} [o] level: how much is still taught (teach.js); room: seconds of rest; same: a rest between two sets of one lift; first: the lift's first set today is next: he is seen getting into it before the rounds, where he can be drawn doing it (../lifter3d/live.js); cue: what the coming set reminds them of (set-cues.js), and so what this rest shows, for as long as the set does */
+export function filmRounds(ex, { level = 1, hidden = false, room = Infinity, same = false, first = false, cue = '' } = {}, ask = roundsNow) {
   if (hidden || level > (same && !cue ? 1 : 2)) return null;
-  const free = Number.isFinite(room), clock = ask(ex, { room: room - (free ? ENDS + FIRST : 0), one: same, ...(same && cue && { say: cue }) });
+  const free = Number.isFinite(room), clock = ask(ex, { room: room - (free ? ENDS + FIRST : 0), one: same, getsOn: first && !same, ...(same && cue && { say: cue }) });
   return clock && filmed(ex, clock, free ? clock.sec + ENDS : 0);
 }
 
