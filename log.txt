@@ -1,0 +1,31 @@
+curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[337,337],"words":16}
+db-bench-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[370,370],"words":20}
+split-squat-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":28}
+face-pull-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":17}
+db-hip-thrust-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[278,278],"words":27}
+leg-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[362,362],"words":22}
+db-bench-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[256,256],"words":20}
+curl-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[203,203],"words":16}
+split-squat-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[248,248],"words":16}
+face-pull-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[328,328],"words":17}
+db-hip-thrust-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[164,164],"words":27}
+leg-curl-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[224,224],"words":22}
+db-bench-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[232,232],"words":17}
+curl-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[135,135],"words":13}
+split-squat-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[277,277],"words":13}
+face-pull-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[232,232],"words":14}
+db-hip-thrust-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[232,232],"words":24}
+leg-curl-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[204,204],"words":19}
+db-bench-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[637,637],"words":17}
+curl-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[390,390],"words":13}
+split-squat-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[715,715],"words":25}
+face-pull-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[637,637],"words":14}
+leg-curl-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[588,588],"words":19}
+db-hip-thrust-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[637,637],"words":24}
+all as it should be
+(node:2608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2608) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2608) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2608) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2608) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

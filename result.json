@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "db-bench,curl,split-squat,face-pull,db-hip-thrust,leg-curl",
+  "--on",
+  "phone,small,side,laptop",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 51
+}
