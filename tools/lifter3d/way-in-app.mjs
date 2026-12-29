@@ -45,8 +45,12 @@ async function workout(device, first, name, todo) {
     const errors = JSON.parse(await p.run('JSON.stringify(rehearsal.errors)')); expect(!errors.length, `errors ${JSON.stringify(errors)}`);
   } catch (e) { expect(false, String(e?.message ?? e)); } finally { await p.close(); }
 }
+/** What the first lift shows, second by second. */
+const trace = async (o) => { let was = ''; for (let i = 0; i < 70; i++) { const v = await o.p.run(`import('/src/strength/in3d.js').then((m) => { const l = document.getElementById('live').dataset, r = m.state().now?.round; return JSON.stringify([l.screen, l.lesson, l.beside, l.idle, l.held, m.state().now?.ex, r ? [r.on === undefined ? null : +r.on.toFixed(1), r.step, r.cam] : m.state().now?.look ? 'tour' : null, document.getElementById('steps').textContent.slice(0, 40), document.getElementById('demo-fig').childElementCount, (window.rehearsal.says ?? []).at(-1)?.text?.slice(0, 40)]); })`); if (v !== was) lines.push(`trace ${i} ${v}`); was = v; await o.run(1000); } await o.shot('trace-end'); };
 /** On until he is that many seconds into his way, or it is clear that he won't be. */
 const until = async ({ run, at }, ok, most = 200, by = 200) => { for (let i = 0; i < most; i++) { const v = await at(); if (ok(v)) return v; await run(by); } return null; };
+/** "Ready" until it is heard: said while the coach talks, it is lost, as on a phone. */
+const saysUntil = async (o) => { for (let i = 0; i < 8 && (await o.at()).screen !== 'set'; i++) { await o.say('ready'); await o.run(3000); lines.push(`"ready" said ${i + 1} times`); } };
 /** How long it takes until that is so, seconds of the workout's own clock, or null: not within 40. */
 const seconds = async (o, ok) => { for (let i = 0; i <= 200; i++) { if (ok(await o.at())) return i / 5; await o.run(200); } await o.shot('stuck'); return null; };
 const MOMENTS = [['sits', 2.3], ['thighs', 4], ['kicks', 5.8], ['lies', 7.3], ['presses', 10.6]];
@@ -58,8 +62,7 @@ const opens = async (o) => {
 };
 /** "Ready", said while he is still sitting. */
 const ready = async (o) => {
-  const v = await until(o, (x) => x.on !== null && x.on >= 4.6, 120); o.expect(v, 'never on his way'); await o.say('ready');
-  const took = await seconds(o, (x) => x.screen === 'set'); lines.push(`"ready" to the set, the first lift: ${took} s`); o.expect(took !== null, '"ready" did not begin the set'); if (took === null) return;
+  const v = await until(o, (x) => x.on !== null && x.on >= 4.6, 120); o.expect(v, 'never on his way'); await saysUntil(o); const took = await seconds(o, (x) => x.screen === 'set'); lines.push(`"ready" to the set, the first lift: ${took} s`); o.expect(took !== null, '"ready" did not begin the set'); if (took === null) return;
   await o.run(1200); const now = await o.shot('ready-said'); o.expect(now.on === null, 'still sitting in the set');
 };
 /** Another lift first, so the bench comes in a rest: it is over when the rest is. */
@@ -70,7 +73,7 @@ const rests = async (o) => {
   }
   o.expect(false, 'never seen in a rest');
 };
-const jobs = on.flatMap((d) => [() => workout(d, ['db-bench', 'row'], 'first', opens), ...(d === 'tv' ? [] : [() => workout(d, ['db-bench', 'row'], 'ready', ready), () => workout(d, ['bodyweight-squat', 'db-bench'], 'second', rests)])]);
+const jobs = on.flatMap((d) => [...(process.argv.includes('--trace') ? [() => workout(d, ['db-bench', 'row'], 'trace', trace)] : []), () => workout(d, ['db-bench', 'row'], 'first', opens), ...(d === 'tv' ? [] : [() => workout(d, ['db-bench', 'row'], 'ready', ready), () => workout(d, ['bodyweight-squat', 'db-bench'], 'second', rests)])]);
 const next = async () => { while (jobs.length) await jobs.shift()(); };
 await Promise.all([next(), next(), next(), next()]);
 writeFileSync(join(out, 'said.txt'), [...lines, ...(wrong.length ? wrong.map((x) => `WRONG ${x}`) : ['all as it should be'])].join('\n')); site.close?.(); process.exit(wrong.length ? 1 : 0);
