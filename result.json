@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "every lifting screen: a dozen words, nothing cut, lifts they know"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 33
+}
