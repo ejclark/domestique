@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asked, early, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, coming, roomIn, fade } from '../../src/strength/in3d.js';
+import { early } from '../../src/strength/early.js';
+import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, coming, roomIn, fade } from '../../src/strength/in3d.js';
 import { parts, warp, secondAt } from '../../src/lifter3d/live.js';
 import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
@@ -71,6 +72,7 @@ test('his skin is painted while the page is still coming, and not at all where h
   const page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), at = page.indexOf('m.early()');
   assert.ok(at > page.indexOf('id="boot-guard"') && at < page.indexOf('src="src/strength/main.js"'), 'asked for before the page\'s own scripts');
   assert.match(page, /m\.early\(\)\)\.catch\(/, 'lost on the way, it holds nothing up');
+  assert.doesNotMatch(readFileSync(new URL('../../src/strength/early.js', import.meta.url), 'utf8'), /^import /m, 'it would wait for the page after all');
 });
 test('on an upright phone his picture never reaches past the screen', () => {
   assert.equal(roomIn(380, 414).over, 0); assert.ok(roomIn(1512, 700).over > 0);

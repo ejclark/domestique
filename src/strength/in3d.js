@@ -7,7 +7,6 @@
  *               the checks, on machines with no graphics card)
  *   MOVED       the lifts he does in 3D: every one in library.js (a test holds a new lift to it). A lift that isn't here shows the flat figure.
  *   prepare(ids)            load and warm up, the first lift first; again with other lifts: only what is new, and those before what was still waiting
- *   early()                 while the page itself is still on its way: his skin painted on other threads, the longest of his own waits (strength.html calls it)
  *   coming(ex)              he is on his way for this lift: show a calm sign, not the flat figure
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
@@ -18,8 +17,10 @@
  */
 import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
+import { asked, card, found } from './early.js';
 
-export const IN_3D = true;
+export { IN_3D, asked, noCard } from './early.js';
+
 export const MOVED = [
   'split-squat', 'rfe-split-squat', 'rfe-1half', 'goblet-squat', 'db-squat', 'bodyweight-squat', 'reverse-lunge', 'leg-extension', 'leg-curl', 'calf-raise', 'calf-raise-bw',
   'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug',
@@ -46,15 +47,9 @@ export function slowness(most = SLOW_MS, over = SLOW_FOR) {
     clear() { list = []; sum = 0; },
   };
 }
-/** @param {string} [search] the address's own part @returns {'off'|'on'|'any'} */
-export function asked(search = globalThis.location?.search, on = IN_3D) {
-  const v = new URLSearchParams(search ?? '').get('lifter');
-  return v === '3d-any' ? 'any' : v === '3d' ? 'on' : v === 'flat' ? 'off' : on ? 'on' : 'off';
-}
-
 let mode = null; let live = null; let canvas = null; let marks = null; let why = ''; const ids = new Set(); let wanted = []; let loading = null; let was = 0; let shot = null;
 const took = { loadMs: 0, frameMs: 0, loads: 0 };
-const seen = { openMs: 0, at: 0, card: '', quality: '', pictures: 0, ms: 0, slow: 0 };
+const seen = { openMs: 0, at: 0, quality: '', pictures: 0, ms: 0, slow: 0 };
 /** A picture this late is one the eye catches, ms. */
 const LATE_MS = 50;
 const pace = slowness();
@@ -111,21 +106,8 @@ function besides(host, { left, right, top, bottom }, mirrored) {
 }
 
 
-/** Is there a real graphics card? Asked before anything is fetched: a machine that draws 3D with its processor would stand still for seconds just to find out. @returns {string} what is wrong, or '' */
-export function noCard(make = () => document.createElement('canvas')) {
-  const gl = make().getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-  if (!gl) return 'no graphics card for 3D';
-  const info = gl.getExtension('WEBGL_debug_renderer_info'), name = seen.card = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
-  gl.getExtension('WEBGL_lose_context')?.loseContext(); // a page may hold only so many
-  return /swiftshader|llvmpipe|software|basic render/i.test(name) ? `3D would be drawn by the processor (${name.slice(0, 60)})` : '';
-}
-
 /** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.js QUALITY). */
 const handheld = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
-
-/** The card, looked at once a page: what is wrong with it, or ''. */
-let looked = null;
-const card = () => (looked ??= noCard());
 
 /** Him, the room and one lift: from here on he can be drawn. */
 async function load(first) {
@@ -163,13 +145,6 @@ async function loadAll() {
   }
 }
 
-/** Start painting his skin before the page is here: it needs nothing else, and all else he waits for is still on the line. Where he won't be shown, nothing is painted. */
-export async function early({ look = card, paint: skin = () => import('../lifter3d/painting.js').then((m) => m.paintings()) } = {}) {
-  mode ??= asked();
-  if (mode === 'off' || (mode !== 'any' && look())) return false;
-  await skin();
-  return true;
-}
 /** Load what today's lifts need, before the workout. It is all right to call it often, and never to wait for it. */
 export function prepare(lifts) {
   mode ??= asked();
@@ -177,6 +152,7 @@ export function prepare(lifts) {
   const want = [...new Set(lifts)].filter((id) => MOVED.includes(id));
   if (want.length) wanted = want;
   if (wanted.every((id) => ids.has(id))) return loading ?? Promise.resolve();
+  if (loading && want.length) import(`../lifter3d/lifts/${want[0]}.js`).catch(() => {}); // another day: its first lift comes along with the rest, not after it
   return (loading ??= loadAll().catch(stop).finally(() => { loading = null; }));
 }
 
@@ -274,7 +250,7 @@ export const has = (ex) => Boolean(live && ids.has(ex));
 export function figures() {
   if (!mode || mode === 'off') return null;
   const one = (v) => Math.round(v * 10) / 10, { pictures: n } = seen;
-  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, card: seen.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
+  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, card: found.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
 }
 export const state = () => ({ on: mode, ready: Boolean(live), why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */
