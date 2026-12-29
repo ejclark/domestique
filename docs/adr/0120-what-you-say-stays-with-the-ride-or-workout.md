@@ -29,7 +29,6 @@ ways out, two readers, for one thing: somebody talking to the coach.
 - **On a laptop in a room** the coach doesn't even write down what it takes for talk to somebody else (0100): of 50 made-up remarks without "coach" in front, 23 in a rest and 29 in a set leave no words.
 - **Other riders lose the feedback page and the invite.** They have no account here to send words to; Copy report is still theirs to share.
 - **Nobody is woken when a ride ends.** Whoever works on the app reads the rows when the rider writes, and at the morning catch-up.
-
 - **The sets and the ride itself are still in the page's storage alone**: a killed browser can lose their last half minute, as it always could. Not this decision's to mend.
 
 ## Options weighed
