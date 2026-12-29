@@ -1,0 +1,8 @@
+(node:2444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Warning: Detected unsettled top-level await at file:///home/runner/work/domestique/domestique/job/tools/hear/walk.mjs:98
+  const { Cdp, findChrome, launch, serve } = await import('../e2e/run.mjs'), { PRIMARY } = await import('../e2e/devices.mjs');
+                                             ^
+
+
+
