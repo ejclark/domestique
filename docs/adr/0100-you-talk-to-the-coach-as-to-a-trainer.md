@@ -25,18 +25,13 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
   workout. "What's next", in any words, says the next set aloud whoever else is talking, and sends nothing. "Next exercise" may drop a lift, so it asks.
 - **"Coach" in front still settles it at once.** An option: no screen and no spoken line asks for it.
 - **Its own voice** is known by word order and by when each word can have been spoken, not by single words.
-- **Pain, a faint, a stuck weight.** The plain ways to say it count at once, whoever is talking (Dec 26, joined with the laptop's version: in company it only asked, which was worse than the version it
-  replaces). A film that says "my knee hurts" stops the set, and a word starts it again. In any other words it says the way out at once and asks "Was that you?" or "Did something hurt?"; the set and the
-  workout wait for a yes. The phone asks the same way. "Stuck" asks too while another question of the coach's is open.
-  After any of them, a weight dropped on somebody too, the next set waits for "I'm fine" or "carry on", never for "ready" (Dec 29; 90 ways to say and answer it, both sizes, in `test/acceptance/help-holds.test.js`). "I'm stuck" by itself is asked about between sets with others about as well.
+- *(Taken out Dec 29, with the figures for it further down: pain, a faint, a stuck weight. ADR 0117.)*
 - **"Stop"** pauses, and "carry on" undoes it. Wanting to leave ("I'm out", "that'll do me") asks "End the workout here?".
 - **Words nobody taught it** (`to-whom.js`). Each word and pair of words has a weight, learned from 4,200 made-up lines (`tools/rehearse/word-weights.mjs`): does this sound like somebody
   saying that to a trainer? It decides whether to ask, what is only talk in a quiet room, and whether the next set is said aloud; nothing that changes the workout. Each question nobody takes up raises the bar, so a TV is asked about less and less. 52 KB, 15 KB sent.
 - **A number has to fit.** "About two" is what was left; "two more" is him talking to himself; fewer than half the reps, or "that's ten" on the first arm, never ends a set by itself.
 - **Said again is a yes** (Dec 26, a made-up lifter said "done, got 1" twenty times and was asked each time). With nobody else about, the same thing said again within 45 s of the question ends it, the question over or not. A class that
   repeats itself doesn't: its other lines make it company. "Stop the set" pauses, as "stop" does.
-- **In a set one word is enough, and the count stands still while it asks** (Dec 27): `anySign` lists what is harmless and lets any other word for pain, a faint or help count. "Stop" is a yes, "wait"
-  keeps it still, silence after a pain goes on by itself after ten seconds; words that are no clear all-clear ("shoulder just went", "no, only when I press") keep it still until one comes. A faint or a stuck weight waits for a clear answer, however long, and nothing but that moves the workout.
 - **The end of the workout is always asked**, and only a yes after that question was heard counts. Paused and alone, the one word "finish" does it, as the screen says.
 - **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a question or a word about the lifting while nobody else
   talks. So a stray question to himself is answered too, about one in five of such lines, and goes to Claude. Money, home, work and family are left out by their words. In company it needs a yes first, or is dropped. Not perfect: see the tables.

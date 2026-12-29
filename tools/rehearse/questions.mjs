@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const ITEMS = [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 30 }, { ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 35 }];
 const CHAT = ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister about it'];
-const ASKS = /^(Was that for me|End the workout here|Pause|Set done|Ready to go|Skip the rest|Drop that lift)\b.*\?$|(Was that you|Did something hurt)\?$/;
+const ASKS = /^(Was that for me|End the workout here|Pause|Set done|Ready to go|Skip the rest|Drop that lift)\b.*\?$/;
 const PLACES = ['ready', 'set', 'rest'];
 
 /** What a line comes to, said in that moment. @returns {Promise<'answered'|'asked'|'nothing'|'moved'>} */

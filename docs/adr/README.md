@@ -140,3 +140,4 @@ What gets easier, what gets harder, what to watch.
 | [0114](0114-a-lift-in-a-loop-is-a-film.md) | A lift that goes round for ever is one shared part, played from a film of the 3D lifter, not from the live 3D | accepted to build, in draft |
 | [0115](0115-clothes-are-a-layer-on-the-skin.md) | The lifter's tank is numbers on the skin's own points and bones, its look is data, and tank or bare is one choice kept on the phone | accepted to build |
 | [0116](0116-what-you-call-out-mid-lift-is-kept.md) | What a lifter calls out in a workout goes by itself to their private account in the home online, on no list; what is about their body stays on the device | accepted; the server first, then the page |
+| [0117](0117-a-pause-needs-no-reason.md) | The lifting coach moves the workout by voice and nothing else: pause works at any point and never asks why | accepted |

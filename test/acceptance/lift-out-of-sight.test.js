@@ -138,12 +138,3 @@ test('Q: It told me the way out from under the weights once, out loud. Can I rea
   assert.deepEqual([at(0), at(9)], [at(5), at(5)], 'nothing was dialed: the first of it stands longer');
 });
 
-test('Q: I say "I failed the last rep" once I am sitting up, not under the weights. Does it still count as stuck? Yes: that set never sends the weight up', async () => {
-  const g = await onTheBench();
-  await g.wait(40);
-  await g.say('coach done');
-  await g.wait(3);
-  await g.say('I failed the last rep');
-  await g.wait(3);
-  assert.equal(g.session.log.at(-1).cut, 'stuck');
-});

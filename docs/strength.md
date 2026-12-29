@@ -180,7 +180,8 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 On from Start unless switched off: says the lift, load, reps and one form cue, goes quiet for the set, then talks in the
 rest once there's breath. Talk over it any time.
 - **Phone only, no key needed**: "ready", "done", "got 8, 2 left", "I did 8 of 10", "I'm going to lift 25", "going with 22.5", "I used 25", "too heavy", "make it 20", "skip", "more time",
-  "undo", "what's next", "quiet", "finish the workout", and anything about pain, dizziness or a stuck rep. A pop, numbness, sudden weakness or a bruise is told to be looked at today.
+  "undo", "what's next", "quiet", "finish the workout".
+- **"Pause"** (or "stop") stops everything at any point, for as long as they like; "carry on" or "ready" goes on from the same place. It never asks why (ADR 0117).
 - **With the Claude key saved on the ride page** (same phone, same browser: nothing to add here): it answers whatever else is said and reads reps, effort and "that was
   heavy" out of ordinary talk.
 - **Finding the weights, the first time through**: a weight said before the first set is taken, any the gear sets, also for the lifts marked light, and next time
@@ -192,9 +193,8 @@ rest once there's breath. Talk over it any time.
 - **"Note"** (or "feedback ...") stops the clock and keeps every word until "done"; then the workout goes on (`note.js`). The summary (and later the start screen) has Copy report.
 - **"Back"** undoes the last thing, as often as wanted (`step-back.js`); **"wait"** gives more time; **"ready"** goes on. ADR 0108.
 - **The microphone shows what it heard** (`mic-look.js`): bars move with any voice, a tick for a line it took, an amber ? for one it left alone.
-- **The microphone turned off by a tap changes only who answers**: a rest that waits for "ready" goes on waiting, for the "I'm ready" button, also after it is on again and
-  after "help" or "I'm stuck". No set begins by itself for it. A microphone that breaks by itself lets the clock go on, with the buttons up,
-  but never after "help" or in a rest they had turned it off in (`mic-off-waits.test.js`).
+- **The microphone turned off by a tap changes only who answers**: a rest that waits for "ready" goes on waiting, for the "I'm ready" button, also after it is on again. No set begins by itself for it. A microphone that breaks by itself lets the clock go on, with the buttons up,
+  but never in a rest they had turned it off in (`mic-off-waits.test.js`).
 - **On screen**: one strip at the foot of the screen, always the same height, as on a ride. Done, +30 s, Skip rest and End workout (it asks once, over the whole screen) all
   still work by hand.
 
@@ -238,7 +238,7 @@ next day), `planner.js` (order, rests, estimates), `session.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for
 blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `plain-talk.js` (what people say to a trainer), `room.js` (who a line is for, on the laptop),
-`buddy-hurt.js` + `buddy-safety.js` + `torn.js` (pain first), `buddy-plan.js` (what may
+`buddy-plan.js` (what may
 change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
 and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
 `buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `live-ui.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,

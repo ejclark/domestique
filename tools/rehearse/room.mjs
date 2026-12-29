@@ -97,7 +97,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
   let mine = 0; // until then the lifter is speaking: other lines wait, one microphone hears one line at a time
   const busyMic = () => sec() < mine;
   let lastAsk = null;
-  const checkAsk = () => { const s = g.spoken.at(-1); if (s && s !== lastAsk && /Was that for me|Was that you\?$|Did something hurt\?$|^Set done|^Ready to go\?|^Skip the rest\?|^Drop that lift\?|^Pause\?/.test(s.text)) { lastAsk = s; return true; } return false; };
+  const checkAsk = () => { const s = g.spoken.at(-1); if (s && s !== lastAsk && /Was that for me|^Set done|^Ready to go\?|^Skip the rest\?|^Drop that lift\?|^Pause\?/.test(s.text)) { lastAsk = s; return true; } return false; };
 
   /** The room, up to now. */
   const surroundings = async () => {
@@ -164,7 +164,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
           while (g.voice.active()) await wait(0.25);
           await wait(d.from(0.6, 1.4));
           mine = sec() + 1;
-          const reply = /(you|hurt)\?$/.test(lastAsk.text) ? 'no' : d.one(['yes', 'yeah', 'yep', ...(/^Set done/.test(lastAsk.text) ? ['done', n ? `yes ${n}` : 'set done'] : /^Ready/.test(lastAsk.text) ? ['ready'] : [])]);
+          const reply = d.one(['yes', 'yeah', 'yep', ...(/^Set done/.test(lastAsk.text) ? ['done', n ? `yes ${n}` : 'set done'] : /^Ready/.test(lastAsk.text) ? ['ready'] : [])]);
           g.b.words(reply);
           await wait(0.6);
           g.b.heard(reply, 0.92, false);

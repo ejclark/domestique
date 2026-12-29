@@ -93,14 +93,6 @@ export const note = {
     return true;
   },
 
-  /** A call for help came into it: closed without a word, and the clocks go on as they were, for what comes next to stop them. */
-  dropNote() {
-    const { stood } = this.turn;
-    this.turn = null;
-    this.onLine = null;
-    if (!stood) this.play(this.session.carryOn(this.now()));
-  },
-
   /** Nobody has said anything in a note for a while. */
   quietNote(t) {
     const quiet = t - this.wordsAt;
@@ -125,7 +117,7 @@ export const note = {
   asksWhy(t) {
     if (t - this.whyAt > WHY_AGAIN_MS || this.hush) return (this.whyDue = false);
     const landed = !this.rest || t - this.rest.at > (this.rest.land ?? 0) + 3000;
-    if (this.session.phase === 'set' || !landed || this.paused || this.session.stillFrom !== null || this.queue.length || !this.idle(t) || t - this.wordsAt < 1500) return false;
+    if (this.session.phase === 'set' || !landed || this.session.stillFrom !== null || this.queue.length || !this.idle(t) || t - this.wordsAt < 1500) return false;
     this.whyDue = false;
     this.askedWhy = t + 1200; // said by then
     if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, t + WHY_MS); // one question at a time

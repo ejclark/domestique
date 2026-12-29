@@ -23,7 +23,7 @@ export const PLAN = {
   '1:rest': ['take a rep off'],
   '2:rest': ['five pounds lighter'],
   '3:rest': ['five pounds heavier', 'go back'],
-  '4:rest': ["I'm stuck", 'yes', "I'm fine"],
+  '4:set': ['pause', 'carry on'],
   '5:set': ['how many more'],
   '6:rest': ["what's next"],
   '7:rest': ['I got eight'],

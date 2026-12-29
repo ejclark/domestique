@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { EXERCISES, DEFAULT_KIT, SAFE_ALONE } from '../../src/strength/library.js';
 import { resolveDay, ROTATION, SPLITS } from '../../src/strength/program.js';
 import { ceilingStage, nextTime } from '../../src/strength/progression.js';
-import { stuckLine } from '../../src/strength/buddy-safety.js';
 import { gearStep } from '../../src/strength/words.js';
 import { steps } from '../../src/strength/card.js';
 import { sourceFor } from '../../src/strength/sources.js';
@@ -50,14 +49,12 @@ test('Q: my phone already moved me to the bar row. Does it bring me back? Yes, t
 
 test('Q: the last rep of a press won\'t go. How do I get out? To the chest first; if that fails, let go, one out to each side', () => {
   for (const id of PRESSES) {
-    assert.match(stuckLine(id), /^Lower them to your chest, .*Can't\? Let go, one out to each side\. That set's over\.$/, id);
     const stuck = steps(MOVES[id]).find((r) => /Stuck/.test(r.label));
     assert.match(stuck.text, /Can't\? Let go, one out to each side\.$/, `${id}: written too`);
     assert.doesNotMatch(MOVES[id].finish, /never drop them out to the sides/i, `${id}: the end of a good set must not forbid the way out of a bad one`);
     assert.match(MOVES[id].finish, /Not stuck\? Never drop them: it breaks the dials\./, id);
   }
   assert.match(sourceFor('let-go').url, /repfitness\.com/);
-  assert.doesNotMatch(stuckLine('ez-floor-press'), /Let go|them/, 'two hands on one bar: nothing to let go to the sides');
 });
 
 test('Q: where do I load the bar? On the floor: across the end of the bench, one plate can tip it', () => {

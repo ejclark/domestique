@@ -329,28 +329,6 @@ test('Q: Private things with a word like back, run or form in them, in a quiet r
 });
 
 /* Pain, and wanting to stop, with no name in front (Dec 26). */
-test('Q: Others are talking and I say it hurts, or that I feel faint. Does it stop at once, without asking whose words those were?', async () => {
-  for (const [line, why] of [['ah my shoulder is hurting', 'pain'], ['I felt a pop in my shoulder', 'torn'], ["I feel dizzy", 'unwell'], ["I can't breathe", 'unwell']]) {
-    const g = await lifting(20);
-    await chat(g);
-    await g.say(line);
-    await g.wait(0.5);
-    assert.equal(g.b.paused?.why, why, `${line}: a word starts it again if it was the TV, a missed one is worse`);
-  }
-});
-
-test('Q: In words it is less sure of, with others talking: am I told what to do, and does a yes stop it?', async () => {
-  const g = await lifting(20);
-  await chat(g);
-  await g.say('bit of a twinge in my lower back');
-  await g.wait(0.5);
-  assert.match(g.last(), /^If that was you, weights to your chest, knees up, sit up\. Did something hurt\?$/, 'they lie under a dumbbell in each hand');
-  assert.equal(g.session.phase, 'set', 'it may have been the TV: my set is not touched');
-  await g.wait(3);
-  await g.say('yes');
-  await g.wait(0.5);
-  assert.equal(g.b.paused?.why, 'pain');
-});
 
 test('Q: I ask whether to do the curls now or later. Does that start my set?', async () => {
   const g = lifter();
@@ -368,13 +346,6 @@ test('Q: An advertisement asks about chest pain, or a film has somebody stuck. D
     await g.wait(12);
     assert.deepEqual([g.session.phase, Boolean(g.b.paused)], ['set', false], line);
   }
-});
-
-test('Q: Alone in the room, words nobody taught it: does it still ask whether something hurt?', async () => {
-  const g = await lifting(20);
-  await g.say('oh that went really wrong in my elbow');
-  await g.wait(0.5);
-  assert.ok(g.b.paused?.why === 'pain' || /Did something hurt\?$/.test(g.last()), g.last());
 });
 
 test('Q: "Stop." Does everything wait, and can I go on after?', async () => {
