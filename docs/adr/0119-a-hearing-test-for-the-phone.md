@@ -18,7 +18,7 @@ which Android may take for a call.
 - **The files join the site while a deploy is built** (`tools/hear/fetch.mjs`), from the makers' release pages, checksums pinned there and again in the page. Never in the repository. A fetch that fails is a
   warning: the rest of the site goes live and the page says that it stopped.
 - **Nothing is kept:** no sound, no result, and the service worker lets the 60 MB pass.
-- **It goes the day it is answered:** the page, its files and its walk come out in one change. If the answer is yes, `src/hear.js` stays and gets a decision of its own.
+- **It goes the day it is answered:** the page, its files and its walks come out in one change. If the answer is yes, `src/hear.js` stays and gets a decision of its own.
 
 ## Rejected
 - A private page at claude.ai: its frame refuses the microphone.

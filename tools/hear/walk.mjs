@@ -1,20 +1,10 @@
-#!/usr/bin/env node
 /**
  * The hearing test (hear.html, ADR 0119), walked from Start to its verdict in a browser with a made-up microphone.
- * In the release check (tools/e2e/run.mjs) the reader is made up too, and hears whatever the page asks for. By hand it is the real one:
- *   node tools/hear/walk.mjs --out <folder>             this version, built with its files
- *   node tools/hear/walk.mjs --url <site> --out <folder>   the live page
- * The microphone hums, so the real reader has to come to a verdict and hear no words; how well it hears words is research/whose-voice.
+ * In the release check (tools/e2e/run.mjs) the reader is made up too, and hears whatever the page asks for. With the real one, by hand: real.mjs.
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-
-const must = (ok, why) => { if (!ok) throw new Error(why); };
+export const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'hear'`;
-const MIC = `(() => {
+export const MIC = `(() => {
   if (!location.protocol.startsWith('http')) return;
   window.asked = [];
   navigator.mediaDevices.getUserMedia = async ({ audio }) => {
@@ -93,24 +83,3 @@ export const hearScenario = {
     must(!p.requests.some((u) => !u.startsWith(base) && !/^(blob|data):|fonts\.g(oogleapis|static)\.com/.test(u)), 'it asked another site for something');
   },
 };
-
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { Cdp, findChrome, launch, serve } = await import('../e2e/run.mjs'), { PRIMARY } = await import('../e2e/devices.mjs');
-  const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null), out = opt('--out') ?? mkdtempSync(join(tmpdir(), 'hear-walk-'));
-  let url = opt('--url'), home = null;
-  if (!url) { // this version, built as a deploy builds it, with the real files
-    const site = mkdtempSync(join(tmpdir(), 'hear-site-'));
-    execFileSync('bash', ['.github/workflows/build-site.sh', '.', site, execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()], { env: { ...process.env, HEAR_FILES: '1' }, stdio: 'inherit' });
-    home = await serve(site);
-    url = home.url;
-  }
-  const browser = await launch(findChrome());
-  try {
-    const p = await (await Cdp.open(browser.ws)).page(PRIMARY);
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: MIC });
-    const got = await walk(p, `${url}hear.html`, { music: false, shot: async (name) => writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')) });
-    must(/\b0 of 12 heard right/.test(got.text), `a hum was taken for words: ${got.text}`);
-    console.log(JSON.stringify({ ok: !p.errors.length, errors: p.errors, text: got.text }));
-    process.exitCode = p.errors.length ? 1 : 0;
-  } finally { await browser.stop(); home?.close(); }
-}
