@@ -1,0 +1,55 @@
+band-pull-apart-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+band-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":11}
+band-lateral-raise-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+bodyweight-squat-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+band-row-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":11}
+calf-raise-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+calf-raise-bw-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+close-press-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[370,370],"words":20}
+cs-row-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[362,362],"words":23}
+curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[337,337],"words":16}
+db-bench-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[370,370],"words":20}
+db-hip-thrust-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[278,278],"words":27}
+db-squat-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+dead-bug-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+ez-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+ez-floor-press-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+ez-hip-thrust-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":16}
+ez-ohp-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+ez-rdl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":11}
+ez-row-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+ez-reverse-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":11}
+face-pull-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":17}
+floor-press-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":11}
+glute-bridge-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":10}
+goblet-squat-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+hammer-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+incline-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":17}
+incline-press-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[342,342],"words":25}
+kickback-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+lateral-raise-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+lean-lateral-raise-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":11}
+leg-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[362,362],"words":22}
+leg-extension-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[362,362],"words":21}
+ohp-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+preacher-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":17}
+push-up-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":10}
+rdl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+rear-delt-fly-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":19}
+reverse-crunch-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":13}
+rfe-1half-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+reverse-lunge-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+rfe-split-squat-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+row-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":26}
+seated-ohp-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[342,342],"words":26}
+skull-crusher-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":12}
+sl-rdl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":14}
+split-squat-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,380],"words":28}
+triceps-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[338,338],"words":26}
+all as it should be
+(node:2644) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2644) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2644) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2644) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2644) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
