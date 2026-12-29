@@ -1,10 +1,11 @@
 /**
  * A lifter who follows the gym buddy through a whole workout by voice alone, in the page (it is handed over as text, so
  * it can't import anything). It reads only what a lifter could: the screen and what is said out loud.
- * @param {{plan?: Record<string, string[]>, stopAt?: number, maxMin?: number}} o plan: something other than the usual for a
- *   moment, line by line, by "<nth working set>:rest" or "<nth working set>:set"; stopAt: come back after this many sets are done
+ * @param {{plan?: Record<string, string[]>, stopAt?: number, maxMin?: number, again?: boolean, setSec?: [number, number]}} o plan: something other than the usual for a
+ *   moment, line by line, by "<nth working set>:rest" or "<nth working set>:set"; stopAt: come back after this many sets are done;
+ *   again: "ready" is said again while the workout still waits for it, as a person does; setSec: how long a set takes them, seconds a rep and seconds before the first
  */
-export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {}) {
+export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again = false, setSec = [3.5, 4] } = {}) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
   const seen = (id) => $(id).getClientRects().length > 0;
@@ -51,8 +52,8 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
     const ready = (at, t) => {
       const missed = r.ear.lost.length; // before he speaks
       if (once('ready', at, 'ready')) return void Object.assign(said, { missed, at: t });
-      if (!said.ready || t <= said.at + 8 || missed === said.missed) return;
-      log.push([r.sec(), 'the microphone was closed', r.ear.lost.slice(said.missed).join(' ')]);
+      if (!said.ready || t <= said.at + 8 || (!again && missed === said.missed)) return;
+      if (missed !== said.missed) log.push([r.sec(), 'the microphone was closed', r.ear.lost.slice(said.missed).join(' ')]);
       Object.assign(said, { missed, at: t });
       say('ready');
     };
@@ -66,9 +67,9 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90 } = {})
       if (sets >= stopAt) return { log, sets, over: false };
       const reps = Number(/(\d+)\+? reps/.exec($('target').textContent)?.[1] ?? 10);
       if (other(`${sets + 1}:set`, reps * 2, t)) continue;
-      if (once('done', reps * 3.5 + 4, 'done')) { if (!/Warm-up/i.test($('label').textContent)) sets += 1; window.lifterSets = sets; }
+      if (once('done', reps * setSec[0] + setSec[1], 'done')) { if (!/Warm-up/i.test($('label').textContent)) sets += 1; window.lifterSets = sets; }
       else if (said.done && t > said.again) say('done');
-      if (said.done && !said.again) said.again = reps * 3.5 + 14;
+      if (said.done && !said.again) said.again = reps * setSec[0] + setSec[1] + 10;
       continue;
     }
     if (screen === 'rest' || screen === 'checkin') {
