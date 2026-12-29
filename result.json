@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/deploy-shots/shots.mjs",
+  "--help"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 0
+}
