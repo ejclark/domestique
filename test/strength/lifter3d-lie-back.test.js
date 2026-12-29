@@ -6,6 +6,8 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { add, turn } from '../../src/lifter3d/maths.js';
+import { lying, PRESS } from '../../src/lifter3d/poses.js';
 import { DIALED } from '../../src/lifter3d/lifts/where.js';
 import { BENCH } from '../../src/lifter3d/bench.js';
 import { lieBack } from '../../src/lifter3d/way-in/lie-back.js';
@@ -46,6 +48,13 @@ test('he rests on the pad and not in it, and the head comes down onto it', () =>
   const over = (p) => p[0] > -0.33 && p[0] < 0.93 && Math.abs(p[2]) < 0.14, back = skinOf(body, /spine|pelvis|root|shoulder|clavicle/, { every: 2 }), head = skinOf(body, /head|neck/, { every: 2 });
   for (const m of during('load', 'set', 'back', 'feet', 'ready', 'press')) { const d = lowest(back, m, over) - BENCH.top; assert.ok(d > -0.016 && d < 0.002, `${d} at ${m.sec}`); }
   for (const m of all) assert.ok(lowest(head, m, over) - BENCH.top > -0.01, `head at ${m.sec}`); assert.ok(lowest(head, way.moment('feet', 1), over) - BENCH.top < 0.03);
+});
+test('his shoes go round the pad, never into it, and never seem to stand on it', () => {
+  const workout = lieBack(body, { id: 'db-bench', pose: (k) => lying(k, { ...PRESS, open: 45 }) }), over = (w) => all.map((m) => ({ sec: m.sec, ...w.at(m.sec) })).filter((m) => ['back', 'feet'].includes(m.step)); // the running workout stands his feet a little nearer
+  for (const m of [way, workout].flatMap(over)) for (const s of SIDES) for (const z of [-0.05, 0.02, 0.1, 0.18]) for (const x of [-0.04, 0.04]) {
+    const [a, y, b] = add(m.solved.joints[s].ankle, turn(m.solved.feet[s], [x, -0.0715, z])); if (a < -BENCH.seat - 0.02 || Math.abs(b) > BENCH.wide / 2 + 0.005 || y < 0.15) continue; // low enough: under the seat, beside its foot
+    assert.ok(y > BENCH.top + 0.08, `${s} shoe ${(100 * (y - BENCH.top)).toFixed(0)} cm over the pad at ${m.sec}`);
+  }
 });
 test('the biggest dumbbells never go through him, each other, the pad or the floor', () => {
   const skin = skinOf(body, /^(?!.*(finger|wrist|hand|metacarpal|lowerarm))/, { every: 4 }), SOFT = 0.014; // a thigh gives a little under a plate

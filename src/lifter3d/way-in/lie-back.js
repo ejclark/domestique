@@ -44,9 +44,9 @@ export function lieBack(body, lift) {
   const legs = (o = {}) => Object.fromEntries(SIDES.map((s) => {
     const { k = 0, land = 0 } = o[s] ?? {}, a = legTo(s, flat(s, SIT.x, SIT.out, 8), { up: 0.5, apart: 0.14 }), b = low.legs[s], base = { ankle: lerp(a.ankle, b.ankle, land), foot: slerp(a.foot, b.foot, land), pole: lerp(a.pole, b.pole, land) };
     if (!k) return [s, base];
-    // the thigh swings up toward the chest, further the further he is back, and the shin hangs from it
-    const high = rad(mix(36, 82, o.v)), knee = [o.hip - BODY.thigh * Math.cos(high), 0.5 + BODY.thigh * Math.sin(high)], up = { ankle: [knee[0] - BODY.shin * 0.5, knee[1] - BODY.shin * 0.85, sign(s) * 0.17], foot: flat(s, 0, 0, 6).foot, pole: [-0.6, 1, sign(s) * 0.16] };
-    return [s, { ankle: add(lerp(base.ankle, up.ankle, k), [-0.03 * Math.sin(Math.PI * k), 0, 0]), foot: slerp(base.foot, up.foot, k), pole: lerp(base.pole, up.pole, k) }];
+    // the thigh swings up toward the chest, further the further he is back, and the shin hangs from it, out over the end of the bench at last: a foot over the seat would look as if he stood on it
+    const high = rad(mix(36, 82, o.v)), knee = [o.hip - BODY.thigh * Math.cos(high), 0.5 + BODY.thigh * Math.sin(high)], shin = rad(mix(28, 52, o.v)), up = { ankle: [knee[0] - BODY.shin * Math.sin(shin), knee[1] - BODY.shin * Math.cos(shin), sign(s) * 0.18], foot: flat(s, 0, 0, 6).foot, pole: [-0.6, 1, sign(s) * 0.16] };
+    return [s, { ankle: add(lerp(base.ankle, up.ankle, k), [-0.09 * Math.sin(Math.PI * k), 0, sign(s) * 0.05 * Math.sin(Math.PI * k)]), foot: slerp(base.foot, up.foot, k), pole: lerp(base.pole, up.pole, k) }];
   }));
 
   /** One moment without the hands. */
