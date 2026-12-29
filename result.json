@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/walk.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "lift",
+  "--solid"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 60
+}

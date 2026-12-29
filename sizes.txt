@@ -1,0 +1,408 @@
+01.png (the page as it opens): 29% of the window is empty.
+  16.4%  Lift 1 · rest 45 s between sets 1 Bodyweight squat: 3 × 10-1, letters 16 px
+  16.3%  button 1 Bodyweight squat: 3 × 10-15 (aim 13) · bodyweight, letters 17 px
+  10.1%  5 lifts, one at a time. Rest 45 to 90 s between sets. The we, letters 15 px
+    10%  TODAY, MONDAY · Easy day ·, letters 34 px
+   8.9%  button Gym buddy can't chat Add the Claude key: ride page, Prefligh, letters 16 px
+   8.6%  button Start Easy day, letters 26 px
+   6.7%  button New to this gear? 30-second look › dials, notches, pegs, cli, letters 16 px
+   6.7%  button Watch a 1-minute made-up workout › It plays by itself. Nothi, letters 16 px
+   5.3%  5 lifts, one at a time. Rest 45 to 90 s between sets., letters 18 px
+   4.9%  Get out: bench, adjustable dumbbells, fixed dumbbells (8 and, letters 16 px
+   2.7%  About 34 min. Start now, done by 3:33., letters 18 px
+   2.4%  Full body, mostly chest and arms · 13 sets, letters 16 px
+   0.6%  Lift 2 · rest 90 s between sets 2 Dumbbell bench press: 3 × , letters 16 px
+   0.5%  Squat, letters 22 px
+
+02.png (the week ahead): 18% of the window is empty.
+  20.9%  button Workout 1 next up Day A Split squatOne-arm rowBench pressRom, letters 17 px
+  20.9%  button Workout 2 Day B Hip thrustChest-supported rowIncline pressLe, letters 17 px
+  20.9%  button Workout 3 Day C Reverse lungeOne-arm rowBench pressSingle-le, letters 17 px
+  10.4%  button Any day Easy day Light. For a first lift, or after a break. , letters 17 px
+   2.4%  0 of 3 done. Next: Day A., letters 16 px
+   1.4%  This week, letters 30 px
+   1.3%  button Close, letters 17 px
+
+03.png (how the plan is set up): 45% of the window is empty.
+  14.2%  YOUR NEXT WORKOUT Easy day, today, about 34 min, 13 sets Cha, letters 16 px
+   6.7%  button What you usually lift › Nothing filled in: new lifts start l, letters 16 px
+   5.7%  Easy day, today, about 34 min, 13 sets, letters 21 px
+   4.9%  Build: the weight goes up each time you get all the reps., letters 15 px
+   3.6%  button Build gain muscle, letters 15 px
+   3.6%  button Lean out lose fat, letters 15 px
+   2.8%  button 2 days full body 58 min, letters 15 px
+   2.8%  button 3 days full body 49 min, letters 15 px
+   2.8%  button 4 days upper, lower 38 min, letters 15 px
+   2.4%  Shorter workouts, letters 17 px
+   2.4%  Supersets, letters 17 px
+     2%  DAYS A WEEK, letters 13 px
+     2%  GOAL, letters 13 px
+     2%  YOUR WEIGHTS, letters 13 px
+
+04.png (how to do the first lift): 33% of the window is empty.
+  26.6%  button 2 Start ▶ Rep Big breath, brace your belly, then sit down ov, letters 17 px
+  26.6%  button 3 Bottom ▶ Rep As deep as you can with heels down and back f, letters 17 px
+   6.2%  Feet about shoulder width apart, toes turned out a little. R, letters 16 px
+   5.6%  button Back to the program, letters 17 px
+   2.5%  Down 2 s, up 1 s. Tap ▶ to see it move., letters 15 px
+   2.5%  Weight: bodyweight · 3 × 10-15, letters 16 px
+   1.5%  button 4 Up ▶ Rep Up in 1 s: push through your whole foot and stand, letters 17 px
+   1.4%  Bodyweight squat, letters 22 px
+   1.3%  button Close, letters 17 px
+   0.4%  Weight:, letters 16 px
+
+05.png (the weights it asks about): 81% of the window is empty.
+   7.6%  The pounds in each hand you can lift 10 times, with 1 or 2 m, letters 16 px
+   6.8%  button Keep these, letters 18 px
+   5.6%  What do you usually lift?, letters 30 px
+   1.3%  button Back, letters 17 px
+
+06.png (after Start): 40% of the window is empty.
+    11%  the drawing
+    11%  the drawing
+     8%  Anything hurting, not just tired?, letters 32 px
+   7.3%  button No, letters 21 px
+   2.7%  Say “no” or “my shoulder”, letters 18 px
+   2.3%  button Back upper, lower, letters 21 px
+   2.3%  button Shoulders neck, letters 21 px
+   2.3%  button Chest ribs, letters 21 px
+   2.3%  button Arms elbow, wrist, letters 21 px
+   2.3%  button Core stomach, side, letters 21 px
+   2.3%  button Legs hip, knee, ankle, letters 21 px
+   1.8%  button End workout, letters 15 px
+   1.1%  button Back, letters 15 px
+   0.7%  button Note, letters 15 px
+
+07.png (the coach asks something): 40% of the window is empty.
+    11%  the drawing
+    11%  the drawing
+     8%  Anything hurting, not just tired?, letters 32 px
+   7.3%  button No, letters 21 px
+   2.7%  Say “no” or “my shoulder”, letters 18 px
+   2.3%  button Back upper, lower, letters 21 px
+   2.3%  button Shoulders neck, letters 21 px
+   2.3%  button Chest ribs, letters 21 px
+   2.3%  button Arms elbow, wrist, letters 21 px
+   2.3%  button Core stomach, side, letters 21 px
+   2.3%  button Legs hip, knee, ankle, letters 21 px
+   1.8%  button End workout, letters 15 px
+   1.1%  button Back, letters 15 px
+   0.7%  button Note, letters 15 px
+
+08.png (the coach asks something): 73% of the window is empty.
+    12%  What do you usually lift for 10 reps, in each hand?, letters 32 px
+   7.3%  button Not sure, start light, letters 21 px
+   2.7%  Say “bench press 40” or “not sure”, letters 18 px
+   1.8%  button End workout, letters 15 px
+   1.1%  button Back, letters 15 px
+   0.7%  button Note, letters 15 px
+
+09.png (the set, moving, 1 of 4, a second apart): 85% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 1 of 3 · start in 7, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  Starts in 7, letters 20 px
+   1.3%  Got “ready”, letters 16 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 1 of 3, letters 16 px
+   0.4%  7, letters 50 px
+   0.1%  No weight, letters 42 px
+
+10.png (the set, moving, 2 of 4, a second apart): 87% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 1 of 3 · start in 6, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  Starts in 6, letters 20 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 1 of 3, letters 16 px
+   0.4%  6, letters 50 px
+   0.1%  No weight, letters 42 px
+
+11.png (the set, moving, 3 of 4, a second apart): 87% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 1 of 3 · start in 5, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  Starts in 5, letters 20 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 1 of 3, letters 16 px
+   0.4%  5, letters 50 px
+   0.1%  No weight, letters 42 px
+
+12.png (the set, moving, 4 of 4, a second apart): 87% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 1 of 3 · start in 4, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  Starts in 4, letters 20 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 1 of 3, letters 16 px
+   0.4%  4, letters 50 px
+   0.1%  No weight, letters 42 px
+
+13.png (after asking how): 86% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 1 of 3 · count with me, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.3%  Got “show me”, letters 16 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.8%  Go, letters 20 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 1 of 3, letters 16 px
+   0.1%  No weight, letters 42 px
+
+14.png (the rest): 81% of the window is empty.
+   6.7%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 16 px
+   2.7%  Knees over your toes, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  button LAST SET 13 reps Fix: “I got 8”, letters 17 px
+   1.6%  Squat, letters 23 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35 1 of 13 sets · 1:15, letters 16 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.7%  No weight, letters 20 px
+   0.6%  13, letters 46 px
+   0.3%  REST, letters 13 px
+
+15.png (just after the coach's answer): 73% of the window is empty.
+  11.6%  Got it., letters 20 px
+   6.7%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.6%  Squat, letters 23 px
+   1.3%  Got “what's next and why”, letters 16 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35 1 of 13 sets · 1:42, letters 16 px
+   1.1%  Done by 3:35, letters 23 px
+   0.9%  Got it., letters 16 px
+   0.7%  button Note, letters 15 px
+   0.7%  No weight, letters 20 px
+   0.6%  13, letters 46 px
+   0.3%  REST, letters 13 px
+
+16.png (six seconds later): 83% of the window is empty.
+   6.7%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 16 px
+   2.9%  Got it, starts in 15, letters 20 px
+   1.8%  button End workout, letters 15 px
+   1.6%  Squat, letters 23 px
+   1.5%  0 / 13 reps × No weight, letters 16 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35 1 of 13 sets · 1:48, letters 16 px
+   1.1%  Done by 3:35, letters 23 px
+   0.9%  Got it., letters 16 px
+   0.8%  15, letters 50 px
+   0.7%  button Note, letters 15 px
+   0.7%  0, letters 66 px
+   0.7%  No weight, letters 20 px
+   0.6%  13, letters 46 px
+
+17.png (the set): 87% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 2 of 3 · start in 2, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  Starts in 2, letters 20 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 2 of 3, letters 16 px
+   0.4%  2, letters 50 px
+   0.1%  No weight, letters 42 px
+
+18.png (the coach asks something): 79% of the window is empty.
+   6.7%  SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight, letters 16 px
+   3.4%  Last set: did you get all 13?, letters 26 px
+   3.3%  button Yes, all 13, letters 18 px
+   3.3%  button No, fewer, letters 18 px
+   2.4%  Say “yes” or “I got eight”, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.6%  Squat, letters 23 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35 2 of 13 sets · 2:52, letters 16 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.7%  No weight, letters 20 px
+   0.6%  13, letters 46 px
+   0.3%  REST, letters 13 px
+
+19.png (the rest): 81% of the window is empty.
+   6.7%  SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight, letters 16 px
+   2.7%  Thighs level with the floor, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.7%  button LAST SET 13 reps Fix: “I got 8”, letters 17 px
+   1.6%  Squat, letters 23 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35 2 of 13 sets · 2:58, letters 16 px
+   1.1%  Done by 3:35, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.7%  No weight, letters 20 px
+   0.6%  13, letters 46 px
+   0.3%  REST, letters 13 px
+
+20.png (the set): 88% of the window is empty.
+   2.4%  0 / 13 reps × No weight, letters 16 px
+   2.2%  Set 3 of 3 · count with me, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.2%  0, letters 88 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+   0.8%  Go, letters 20 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 3 of 3, letters 16 px
+   0.1%  No weight, letters 42 px
+
+21.png (still in the set: I finished a while ago and forgot to say so): 76% of the window is empty.
+   3.6%  13 / 13 reps × No weight, letters 16 px
+   2.7%  button Through? Set done, letters 28 px
+   2.5%  13, letters 88 px
+   2.2%  Set 3 of 3 · that's 13, letters 16 px
+   1.8%  button End workout, letters 15 px
+   1.5%  button Options, letters 15 px
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:35, letters 23 px
+     1%  button Closer, letters 15 px
+   0.9%  button Front, letters 15 px
+   0.8%  button Side, letters 15 px
+   0.8%  Say “done”, letters 20 px
+   0.7%  button Note, letters 15 px
+   0.5%  Set 3 of 3, letters 16 px
+
+22.png (the rest): 70% of the window is empty.
+  11.6%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 16 px
+   2.7%  Shoulders back and down, letters 16 px
+   2.7%  Elbows halfway out, letters 16 px
+   2.7%  Finish over your shoulders, letters 16 px
+   2.7%  Avoid: elbows too wide, letters 16 px
+   2.4%  button LAST SET Squat 13 reps Fix: “I got 8”, letters 17 px
+   1.8%  button End workout, letters 15 px
+   1.6%  Bench press, letters 23 px
+   1.5%  the drawing
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:38 3 min behind 3 of 13 sets · 6:14, letters 16 px
+   1.1%  Done by 3:38, letters 23 px
+   0.7%  button Note, letters 15 px
+   0.6%  10, letters 46 px
+
+23.png (the coach asks something): 56% of the window is empty.
+  11.6%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 16 px
+  11.6%  Say “shorter rests” or “keep going”, letters 20 px
+     4%  button Shorter rests done by 3:36, letters 17 px
+     4%  button Drop dumbbell curl done by 3:34, letters 17 px
+     4%  button Keep going done by 3:40, letters 17 px
+   2.6%  About 5 minutes behind, letters 19 px
+   1.8%  button End workout, letters 15 px
+   1.6%  Bench press, letters 23 px
+   1.5%  the drawing
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:40 5 min behind 3 of 13 sets · 10:13, letters 16 px
+   1.1%  Done by 3:40, letters 23 px
+   0.8%  STAY STANDING, letters 13 px
+   0.7%  button Note, letters 15 px
+
+24.png (the rest): 56% of the window is empty.
+  11.6%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 16 px
+  11.6%  Say “shorter rests” or “keep going”, letters 20 px
+     4%  button Shorter rests done by 3:36, letters 17 px
+     4%  button Drop dumbbell curl done by 3:34, letters 17 px
+     4%  button Keep going done by 3:40, letters 17 px
+   2.6%  About 5 minutes behind, letters 19 px
+   1.8%  button End workout, letters 15 px
+   1.6%  Bench press, letters 23 px
+   1.5%  the drawing
+   1.1%  button Back, letters 15 px
+   1.1%  Done by 3:40 5 min behind 3 of 13 sets · 10:25, letters 16 px
+   1.1%  Done by 3:40, letters 23 px
+   0.8%  STAY STANDING, letters 13 px
+   0.7%  button Note, letters 15 px
+
+25.png (where I stopped): 49% of the window is empty.
+  11.9%  Warm-up 1 of 1 Dumbbell bench press 10 reps 8 lb each 10 rep, letters 16 px
+  11.6%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand 8, letters 16 px
+  11.6%  Say “shorter rests” or “keep going”, letters 20 px
+   9.1%  button Carry on, letters 26 px
+   7.7%  button End workout Your 3 sets are kept, letters 19 px
+   6.7%  Paused, letters 46 px
+     4%  button Shorter rests done by 3:36, letters 17 px
+     4%  button Drop dumbbell curl done by 3:34, letters 17 px
+     4%  button Keep going done by 3:40, letters 17 px
+   3.7%  the drawing
+   3.5%  Dumbbell bench press, letters 28 px
+   2.8%  The clock stopped. Say “carry on”., letters 18 px
+   2.6%  About 5 minutes behind, letters 19 px
+   1.8%  button End workout, letters 15 px
+
+26.png (the workout is over): 39% of the window is empty.
+  16.7%  the drawing
+   6.6%  Done for now, letters 21 px
+   6.2%  button Still open Bench press and One-arm row, letters 17 px
+     4%  Bodyweight squat: 3 × 13, 13, 13 at bodyweight Squat, letters 16 px
+     4%  button Bodyweight squat: 3 × 13, 13, 13 at bodyweight, letters 17 px
+     4%  Dumbbell bench press: 3 sets left Bench press 3 sets, letters 16 px
+     4%  One-arm dumbbell row: 2 sets left One-arm row 2 sets, letters 16 px
+     4%  Incline dumbbell press: 3 sets left Incline press 3 sets, letters 16 px
+     4%  Dumbbell curl: 2 sets left Curl 2 sets, letters 16 px
+   3.5%  How hard, 1 to 10? Say a number, like “seven”, letters 16 px
+   3.3%  button Done, letters 26 px
+   3.3%  button Copy report, letters 17 px
+     3%  How hard was it?, letters 22 px
+   2.8%  4 lifts left, open today., letters 19 px
+
+27.png (back at the start page, one workout done): 42% of the window is empty.
+   9.1%  button Carry on About 27 min, letters 26 px
+   6.8%  button Later Open today, letters 19 px
+   6.1%  4 left, letters 53 px
+   5.9%  Bodyweight squat: 3 × 13, 13, 13 at bodyweight Squat, letters 16 px
+   5.9%  button Bodyweight squat: 3 × 13, 13, 13 at bodyweight, letters 17 px
+   5.9%  Dumbbell bench press: 3 sets left Bench press 3 sets, letters 16 px
+   5.9%  One-arm dumbbell row: 2 sets left One-arm row 2 sets, letters 16 px
+   5.9%  Incline dumbbell press: 3 sets left Incline press 3 sets, letters 16 px
+   5.9%  Dumbbell curl: 2 sets left Curl 2 sets, letters 16 px
+   2.8%  Easy day, letters 18 px
+   2.1%  button End this workout, letters 16 px
+   0.7%  Bench press, letters 18 px
+   0.7%  One-arm row, letters 18 px
+   0.7%  Incline press, letters 18 px
+
+28.png (the lifts left kept for later): 34% of the window is empty.
+  14.8%  Next, Day A, about 49 min: 8 lifts, in pairs: do A, then B, , letters 15 px
+    10%  TODAY, MONDAY · Easy day ·, letters 34 px
+   8.9%  button Gym buddy can't chat Add the Claude key: ride page, Prefligh, letters 16 px
+   8.6%  button Carry on Easy day, letters 26 px
+   8.4%  1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s , letters 16 px
+   8.3%  button 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each han, letters 17 px
+   6.7%  button 4 lifts left in Easy day › Open today, letters 16 px
+   6.7%  button New to this gear? 30-second look › dials, notches, pegs, cli, letters 16 px
+   5.3%  Next, Day A, about 49 min: 8 lifts, in pairs: do A, then B, , letters 18 px
+   2.8%  button Start Day A instead, letters 17 px
+   2.7%  Done today: 3 sets of Easy day, ended early., letters 18 px
+   2.4%  4 lifts, about 27 min left, letters 16 px
+   2.1%  button 10 lb each, letters 17 px
+   0.9%  Split squat, letters 22 px
+
+29.png (my progress after one workout): 49% of the window is empty.
+  10.2%  1 2 3 4 5 6 7 8 9, letters 16 px
+   4.3%  Too soon to tell, letters 38 px
+   4.3%  0 of 30 to reach, letters 17 px
+   2.8%  0 Chest 10 to go, letters 15 px
+   2.8%  0 Biceps 10 to go, letters 15 px
+   2.8%  0 Triceps 10 to go, letters 15 px
+   2.6%  A workout counts once half its sets are done., letters 17 px
+   2.5%  button Change the plan, letters 17 px
+   2.3%  9 weeks left, to Mar 4, letters 14 px
+   2.3%  At 3 days a week you end on 27. 30 takes 4 days., letters 15 px
+   2.3%  No reading yet. The first one is your start., letters 14 px
+   2.3%  Nothing lifted yet. Your first workout sets the start., letters 14 px
+   2.3%  Not rated yet. It asks once after each workout., letters 14 px
+   2.1%  button Add a reading, letters 17 px
