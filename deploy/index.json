@@ -1,5 +1,11 @@
 [
   {
+    "sha": "79c0512",
+    "at": "2026-12-29T20:07:34.449Z",
+    "run": "52602972815",
+    "note": "Keep notes private, hold after a call for help, trust the mic (#204). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4c38bf3",
     "at": "2026-12-29T19:35:36.277Z",
     "run": "52597504799",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T21:05:32.508Z",
     "run": "52171263543",
     "note": "Put what he said twice into the next briefs by itself; Ask for a second look at pictures, and log what each brief carried; Log the independent reading of the ADR change; +2 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "daab9e8",
-    "at": "2026-12-27T19:50:08.373Z",
-    "run": "52162227249",
-    "note": "Bench the lifting checks that caught nothing, and ask when a complaint repeats; Fit lesson 188 into the rules index; Look at lines taken out and at safety words when guarding the bench; +3 more. Nothing to rate: docs/test/tooling only."
   }
 ]
