@@ -29,18 +29,19 @@ const READER = `(() => {
       return { logprobs: { data, dims: [1, 10, size] } };
     } }) };\`;
   const real = window.fetch, digest = crypto.subtle.digest.bind(crypto.subtle);
-  const files = import('/src/hear-page.js').then((m) => m.FILES);
+  let files; // asked for only once the page is up: its own script needs the page around it
+  const known = () => (files ??= import('/src/hear-page.js').then((m) => m.FILES));
   window.fetch = async (url, init) => {
     const name = /\\/voice\\/([^/?]+)$/.exec(String(url?.url ?? url))?.[1];
     if (!name) return real(url, init);
     if (init?.cache !== 'no-store') throw new Error(name + ' would be kept by the browser');
     if (init.method === 'HEAD') return new Response(null);
-    const text = new TextEncoder().encode(name === 'tokens.txt' ? lines : name === 'ort.wasm.min.mjs' ? ORT : ''), all = new Uint8Array((await files)[name][0]).fill(10);
+    const text = new TextEncoder().encode(name === 'tokens.txt' ? lines : name === 'ort.wasm.min.mjs' ? ORT : ''), all = new Uint8Array((await known())[name][0]).fill(10);
     all.set(text);
     return new Response(all);
   };
   crypto.subtle.digest = async (how, b) => {
-    const f = Object.values(await files).find(([size]) => size === b.byteLength);
+    const f = Object.values(await known()).find(([size]) => size === b.byteLength);
     return f ? Uint8Array.from(f[1].match(/../g), (x) => parseInt(x, 16)).buffer : digest(how, b);
   };
 })()`;
