@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
-import { alike, changed, closest, glances, modeFor, needed, readAnswer, saidAlike, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
+import { alike, changed, closest, glances, LIFT_LIKE, modeFor, needed, readAnswer, saidAlike, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -214,7 +214,7 @@ test('two walks of the same ride show the same: clocks and live watts aside, and
 });
 
 test('two walks of the same lifting page show the same: a clock and a flash aside, every word and number counts', () => {
-  const lift = { flash: 1, live: false };
+  const lift = LIFT_LIKE;
   const walk = (kg = '20 lb', more = '', at = '0:58') => `0:10  ON SCREEN NOW: Bench press | ${kg} | Rest | ${at} | 9 min early\n0:12  IT SAYS: Ready at ${at}?\n${more}`;
   assert.equal(alike(walk(), walk('20 lb', '', '0:57').replace('9 min', '10 min'), lift), true, 'the clock');
   assert.equal(alike(walk(), walk('25 lb'), lift), false, 'on the ride that is a live number; here it is his weight');
@@ -223,6 +223,12 @@ test('two walks of the same lifting page show the same: a clock and a flash asid
   assert.equal(saidAlike(walk(), walk('20 lb', '', '0:57')), true);
   assert.equal(saidAlike(walk(), walk('20 lb', '0:14  IT SAYS: Does anything hurt?')), false, 'a new spoken line');
   assert.equal(saidAlike(walk('20 lb', '0:14  IT SAYS: Go.\n0:15  IT SAYS: Go.'), walk('20 lb', '0:14  IT SAYS: Go.')), false, 'said once instead of twice');
+});
+
+test('nothing changed is never said of what no picture shows: the 3D lifter owes a reader', () => {
+  const was = { walk: 'w', looks: 'l' }, rows = [{ id: 'K-1', page: 'p', kind: 'full', ...was, unseen: 'a' }];
+  assert.equal(modeFor(rows, 'p', { walk: 'later', looks: 'l', unseen: 'a' }, false, () => true).kind, 'same');
+  assert.equal(modeFor(rows, 'p', { walk: 'later', looks: 'l', unseen: 'b' }, false, () => true).kind, 'recheck');
 });
 
 test('a point about the talk is settled by who reads the talk, and stands when nobody does', () => {

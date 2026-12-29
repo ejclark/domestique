@@ -20,7 +20,7 @@ import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readFileSy
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { check, fingerprint, load, openStops } from './gate.mjs';
+import { check, filesOf, fingerprint, load, openStops } from './gate.mjs';
 import { bonesPrompt, glancePrompt, looksPrompt, recheckPrompt, talkPrompt } from './looks.mjs';
 import { ASKED, HIS, repeats, settled, shippedOf } from './repeat.mjs';
 import { codeHash, walk } from './walk.mjs';
@@ -55,6 +55,9 @@ function phrases(text, flash, live) {
   }
   return { all, stayed: [...all].filter((p) => !brief.has(p)) };
 }
+
+/** How the lifting page is held against its last walk (alike). */
+export const LIFT_LIKE = { flash: 1, live: false };
 
 /**
  * Did two walks of the ride show the same? Its clock and its legs never fall twice on the same half second, so the same page gave another
@@ -105,10 +108,14 @@ export function glances(rows, most = MOST_GLANCES) {
 /** The pictures that show where things stand: one of each strip, and not the ones where only a number has moved. */
 export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2-9] of \d|just after Resume|the second interval|(over|under) the target/.test(r.why)).map((r) => r.what);
 
+/** What the walk of the lifting page doesn't show: a flat figure stands in for the 3D lifter, and a sound is only named. When one of these changed, "nothing changed" is not ours to say. */
+const UNSEEN = /lifter3d|\.glb$|\.(mp3|wav|ogg)$/;
+export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n'));
+
 /** How this version gets judged, going by the receipts of its page so far. seen: did that receipt's walk show the same, where the words never fall twice alike? */
 export function modeFor(rows, page, sig, full = false, seen = () => false) {
   const mine = rows.filter((r) => r.page === page);
-  const same = mine.filter((r) => r.kind !== 'same' && r.looks === sig.looks && r.talk === sig.talk && (r.walk === sig.walk || seen(r.id))).at(-1);
+  const same = mine.filter((r) => r.kind !== 'same' && r.unseen === sig.unseen && r.looks === sig.looks && r.talk === sig.talk && (r.walk === sig.walk || seen(r.id))).at(-1);
   if (same) return { kind: 'same', of: same };
   const judged = mine.filter((r) => r.kind !== 'same');
   const whole = judged.map((r) => r.kind).lastIndexOf('full');
@@ -189,10 +196,10 @@ async function run({ root, ledger, page, full, at, walked }) {
   const broke = seen.find((r) => r.who === 'PAGE ERROR');
   if (broke) throw new Error(`the page threw during the walk, fix that first: ${broke.what}`);
   const spoken = existsSync(join(dir, 'talk.txt')) ? read(join(dir, 'talk.txt')) : null;
-  const sig = signature(seen, read(join(dir, 'walk.txt')), spoken);
+  const sig = { ...signature(seen, read(join(dir, 'walk.txt')), spoken), ...(spoken === null && { unseen: unseen(root, filesOf(root, page, s.also)) }) };
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
   const text = read(join(dir, 'walk.txt'));
-  const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, { flash: 1, live: false }) && saidAlike(was, text); };
+  const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, LIFT_LIKE) && saidAlike(was, text); };
   const mode = modeFor(rows, page, sig, full, showed);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
   if (mode.kind === 'same') {
