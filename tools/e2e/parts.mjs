@@ -16,8 +16,8 @@ export function partOf(text) {
 }
 
 /** Every scenario in exactly one share. @template {{name: string}} S @param {S[]} list @param {number} of @returns {S[][]} each in the list's own order */
-export function shares(list, of, times = seconds) {
-  const cost = (s) => times[s.name] ?? UNTIMED;
+export function shares(list, of, times = seconds, untimed = UNTIMED) {
+  const cost = (s) => times[s.name] ?? untimed;
   const parts = Array.from({ length: of }, () => ({ sum: 0, has: new Set() }));
   for (const s of list.toSorted((a, b) => cost(b) - cost(a) || (a.name < b.name ? -1 : 1))) {
     const least = parts.reduce((a, b) => (b.sum < a.sum ? b : a));

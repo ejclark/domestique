@@ -125,7 +125,7 @@ test('a page nobody has read may go up only while nothing can release it', () =>
 
 test('a check on GitHub holds the reading, and nothing merges without that check (test/ship/gate.test.js has the draft that owes one)', () => {
   const yml = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  assert.match(yml, /timeout 300 npm test/);
+  assert.match(yml, /timeout 300 node --test \$files/);
   assert.doesNotMatch(yml, /CRITIC_GATE|--draft/);
   assert.match(yml, /\n {2}test:\n {4}if: always\(\) && github\.ref != 'refs\/heads\/main'\n/, 'never skipped on a branch: GitHub counts skipped as passed');
   assert.match(readFileSync(new URL('./critic.test.js', import.meta.url), 'utf8'), /atTheDoor/);
