@@ -5,11 +5,14 @@
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { byId, storage } from '../strength/page-dom.js';
 import { open } from '../strength/address-bar.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { showsOf } from '../../src/strength/how-show.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
+import { file } from '../../src/lift-loop.js';
+import { setWears } from '../../src/strength/wears.js';
 import { benchFor } from '../../src/strength/bench-set.js';
 
 /** The most words a page may hold, all of its pictures together, less the lift's name and its buttons. */
@@ -34,6 +37,10 @@ test('Q: what must I not do? The mistake stands beside it as a picture; a tap ma
   assert.equal(wrong().tagName, 'BUTTON'); assert.ok(wrong().all().some((e) => /db-bench-mistake\.webp$/.test(e.src ?? '')));
   wrong().click(); assert.equal(page().children[0].dataset.kind, 'wrong'); assert.equal(find((e) => e.tagName === 'LIFT-LOOP').length, 0, 'a mistake never goes round');
   const back = find((e) => e.dataset.kind === 'rep')[0]; assert.equal(back.tagName, 'BUTTON'); back.click(); assert.equal(page().children[0].dataset.kind, 'rep');
+});
+test('Q: how do I get onto the bench with two dumbbells? He does it, in the tank and bare, and a phone can afford it', () => {
+  assert.deepEqual(showsOf('db-bench').map((s) => [s.kind, s.film]), [['rep', 'rep'], ['in', 'in'], ['wrong', null]]);
+  for (const top of ['tank', 'bare']) { setWears(top); const f = file('db-bench-in', 'mp4'); assert.equal(/\/bare\//.test(f), top === 'bare'); assert.ok(statSync(new URL(f)).size < 800_000); } setWears(null);
 });
 test('every lift: it moves, it has something to watch for, and no list of steps', async () => {
   for (const id of ids) {

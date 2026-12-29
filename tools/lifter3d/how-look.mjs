@@ -3,7 +3,7 @@
  * A lift's how-to page as someone sees it, in a browser on GitHub: pictures of it at a phone's, a laptop's and a television's size, and what can be measured:
  * one film goes round by itself, the whole page is on the screen, every picture came, and each small picture can become the big one.
  *   node tools/look/ask.mjs run tools/lifter3d/how-look.mjs db-bench,rdl --out "{out}" [--on phone,laptop,tv] [--bare] [--calm] [--film] [--whole]
- * No ids: every lift. --calm: a device that asks for less motion; --film: the first lift's page as it moves, ten pictures a second; --whole: only a picture of the page from top to bottom (an older one, with --camera --ref).
+ * No ids: every lift. --calm: a device that asks for less motion; --film: only the first lift's page as it moves, each of its pictures in turn, 12 pictures a second (film/*.jpg); --whole: only a picture of the page from top to bottom (an older one, with --camera --ref).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
 import { MOVES } from '../../src/strength/technique.js';
 
-const argv = process.argv.slice(2), opt = (f, or) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : or), has = (f) => argv.includes(f), out = opt('--out', 'out'), ids = /^[a-z]/.test(argv[0] ?? '') ? argv[0].split(',') : Object.keys(MOVES), bad = [];
+const argv = process.argv.slice(2), opt = (f, or) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : or), has = (f) => argv.includes(f), out = opt('--out', 'out'), ids = /^[a-z]/.test(argv[0] ?? '') ? argv[0].split(',') : Object.keys(MOVES), bad = [], FPS = 12;
 const SIZES = { phone: [412, 780], small: [360, 640], side: [780, 360], laptop: [1512, 860], tv: [1920, 1080] }, on = opt('--on', 'phone,laptop').split(','), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const LESS = `{ const real = window.matchMedia.bind(window); window.matchMedia = (q) => (/prefers-reduced-motion: reduce/.test(q) ? { matches: true, addEventListener() {}, addListener() {} } : real(q)); }`;
 const before = `${has('--calm') ? LESS : ''}${has('--bare') ? `;localStorage.setItem('domestique:strength:v2', '{"top":"bare"}');` : ''}`;
@@ -28,8 +28,15 @@ async function look({ size, id, first }) {
     await sees(h); const moves = has('--calm') ? 0 : 1; let v; for (let i = 0; i < 60; i++) { v = await json(SEEN); if (v.playing === moves && !v.broken.length) break; await wait(200); }
     await shot(name); console.log(name, JSON.stringify(v)); if (v.over.length || v.scrolls || v.broken.length || v.clipped.length || v.playing !== moves) bad.push(`${name}: ${JSON.stringify(v)}`);
     if (first && has('--film')) {
-      await p.run(`(() => { const l = document.querySelector('lift-loop'); l.film.pause(); l.ticks = null; })()`); const sec = await p.run(`document.querySelector('lift-loop').film.duration`), n = Math.round(sec * 10);
-      for (let i = 0; i < 2 * n; i++) { if (i === n) await p.run(`document.querySelector('lift-loop').dispatchEvent(new Event('round'))`); await p.run(`(() => { const v = document.querySelector('lift-loop').film; return new Promise((ok) => { v.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(() => ok(1))), { once: true }); v.currentTime = ${((i % n) + 0.5) / 10}; }); })()`); await shot(`${name}-film-${String(i).padStart(3, '0')}`, 'jpeg'); }
+      let f = 0; const keep = () => shot(`film/${String(f++).padStart(4, '0')}`, 'jpeg'), L = `document.querySelector('lift-loop')`; mkdirSync(join(out, 'film'), { recursive: true });
+      const goes = async (rounds) => { // picture by picture, not as fast as this machine happens to be
+        for (let i = 0; i < 60 && !(await p.run(`${L}?.film?.duration > 0`)); i++) await wait(200);
+        await p.run(`(() => { ${L}.ticks = null; ${L}.film.pause(); })()`); const n = Math.round((await p.run(`${L}.film.duration`)) * FPS);
+        for (let i = 0; i < rounds * n; i++) { if (i && i % n === 0) await p.run(`${L}.dispatchEvent(new Event('round'))`); await p.run(`new Promise((ok) => { const v = ${L}.film; v.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(() => ok(1))), { once: true }); v.currentTime = ${((i % n) + 0.5) / FPS}; })`); await keep(); }
+      };
+      await goes(2);
+      for (const kind of ['in', 'wrong']) if (await p.run(`(() => { const b = document.querySelector('.st-show-small[data-kind="${kind}"]'); b?.click(); return Boolean(b); })()`)) { await wait(500); if (await p.run(`Boolean(${L})`)) await goes(1); else for (let i = 0; i < 2.5 * FPS; i++) await keep(); }
+      return;
     }
     for (const kind of await json(`[...document.querySelectorAll('.st-show-small')].map((b) => b.dataset.kind)`)) {
       await p.run(`document.querySelector('.st-show-small[data-kind="${kind}"]').click()`); await wait(1200); v = await json(SEEN); await shot(`${name}-${kind}`); if (v.over.length || v.scrolls || v.broken.length || (await p.run(`document.querySelector('.st-show-big').dataset.kind`)) !== kind) bad.push(`${name} ${kind}: ${JSON.stringify(v)}`);
