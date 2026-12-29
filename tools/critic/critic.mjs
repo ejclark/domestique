@@ -44,14 +44,14 @@ export function signature(rows, text, talk = null) {
 }
 
 /** What stood on the screen in a walk: every phrase, live numbers left out (a target, 212–240 W or under 110 W, is not one), and which of them stayed a while. */
-function phrases(text) {
-  const plain = (p) => { const q = p.trim().replace(/\d+:\d\d/g, '#'); return /\d–\d|×|\b(under|over|about|to) \d/i.test(q) && !/\b(left|now|avg)\b/i.test(q) ? q : q.replace(/\d[\d.]*|--/g, '#'); };
+function phrases(text, flash, live) {
+  const plain = (p) => { const q = p.trim().replace(/\d+:\d\d/g, '#'); if (!live) return q.replace(/ \((below the screen|off to the side)\)$/, '').replace(/\b\d+ min (early|late|behind|over)\b/g, '# min $1'); return /\d–\d|×|\b(under|over|about|to) \d/i.test(q) && !/\b(left|now|avg)\b/i.test(q) ? q : q.replace(/\d[\d.]*|--/g, '#'); };
   const all = new Set();
   const brief = new Set();
   for (const l of text.split('\n')) {
     const on = /^\d+:\d\d  ON SCREEN NOW[^:]*: (.*)/.exec(l);
     if (on) on[1].split(' | ').forEach((p) => all.add(plain(p)));
-    if (/^\d+:\d\d  GONE AGAIN/.test(l)) for (const m of l.matchAll(/"(.*?)" after ([\d.]+) s/g)) if (Number(m[2]) < 4) brief.add(plain(m[1]));
+    if (/^\d+:\d\d  GONE AGAIN/.test(l)) for (const m of l.matchAll(/"(.*?)" after ([\d.]+) s/g)) if (Number(m[2]) < flash) brief.add(plain(m[1]));
   }
   return { all, stayed: [...all].filter((p) => !brief.has(p)) };
 }
@@ -59,10 +59,28 @@ function phrases(text) {
 /**
  * Did two walks of the ride show the same? Its clock and its legs never fall twice on the same half second, so the same page gave another
  * hash every time and "nothing changed" was never free. Compared phrase by phrase, and one that flashed by in one walk and stayed in the other is no change.
+ * The lifting page has no legs and no live readings, only a clock: there every other number counts, and only what flashes for less than a second may differ.
+ * Where a line stands is the pictures' business: their hash holds every box to the pixel.
  */
-export function alike(was, is) {
-  const [a, b] = [phrases(was), phrases(is)];
+export function alike(was, is, { flash = 4, live = true } = {}) {
+  const [a, b] = [phrases(was, flash, live), phrases(is, flash, live)];
   return a.stayed.every((p) => b.all.has(p)) && b.stayed.every((p) => a.all.has(p));
+}
+
+/** What is said and done in a walk, clock times left out: every line, and how often. */
+const spokenIn = (text) => {
+  const m = new Map();
+  for (const l of text.split('\n')) {
+    const [, who, what] = /^\d+:\d\d  ([A-Z][A-Z ]+?)(?: \([^)]*\))?: (.*)/.exec(l) ?? [];
+    if (who && !/^(ON SCREEN NOW|GONE|PICTURE)/.test(who)) { const k = `${who}: ${what.replace(/\d+:\d\d/g, '#')}`; m.set(k, (m.get(k) ?? 0) + 1); }
+  }
+  return m;
+};
+
+/** Were the same lines spoken, each as often? A page whose talk has no reader of its own owes one to any line that came or went. */
+export function saidAlike(was, is) {
+  const [a, b] = [spokenIn(was), spokenIn(is)];
+  return a.size === b.size && [...a].every(([k, n]) => b.get(k) === n);
 }
 
 /** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from @param {boolean} seen the screens showed the same */
@@ -173,7 +191,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   const spoken = existsSync(join(dir, 'talk.txt')) ? read(join(dir, 'talk.txt')) : null;
   const sig = signature(seen, read(join(dir, 'walk.txt')), spoken);
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
-  const showed = (id) => spoken !== null && alike(kept(id) ?? '', read(join(dir, 'walk.txt')));
+  const text = read(join(dir, 'walk.txt'));
+  const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, { flash: 1, live: false }) && saidAlike(was, text); };
   const mode = modeFor(rows, page, sig, full, showed);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
   if (mode.kind === 'same') {
