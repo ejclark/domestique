@@ -108,18 +108,20 @@ const onOffGone = (where, sizes) => ({
       }
       if (!done.has('a long wait')) bad.push(`${size}: no rest waited for them, so nothing of that was seen`);
       if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
-      // help, and the microphone turned off: the coach's question is up, and the way on is up with it
+      // paused by voice, and the microphone turned off: it stands still, and the way on is a button
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);
       for (let i = 0; i < 12 && (await at()).screen !== 'set'; i += 1) { await say((await at()).ask ? 'no' : 'ready'); await run(2500); }
-      await run(12000); await say('help'); await run(3000);
+      await run(12000); await say('pause'); await run(3000);
       await p.evaluate(`document.getElementById('buddy-mic').click()`);
       for (const [when, ms] of [['at once', 1500], ['a minute later', 60000]]) {
         await run(ms);
-        const v = await p.evaluate(`({ screen: document.getElementById('live').dataset.screen, clock: document.getElementById('clock').textContent, asks: document.getElementById('ask-box').hidden ? '' : document.getElementById('ask-box').textContent, blocked: ${PLACES}.blocked, press: ${PRESS} })`);
-        await shot(`${size} help, off, ${when}`);
-        if (v.screen !== 'rest' || v.press !== "I'm ready" && v.press !== 'Ready' || v.blocked.length) bad.push(`${size}, "help", then the microphone off, ${when}: ${JSON.stringify(v)}`);
+        const v = await p.evaluate(`(() => { const e = document.getElementById('still-go'), r = e.getBoundingClientRect(); return { screen: document.getElementById('live').dataset.screen, still: !document.getElementById('still').hidden, press: e.contains(document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2)) ? e.textContent : '' }; })()`);
+        await shot(`${size} paused, off, ${when}`);
+        if (v.screen !== 'set' || !v.still || !/^Carry on/.test(v.press)) bad.push(`${size}, "pause", then the microphone off, ${when}: ${JSON.stringify(v)}`);
       }
+      await p.evaluate(`document.getElementById('still-go').click()`); await run(1000);
+      if (await p.evaluate(`!document.getElementById('still').hidden`)) bad.push(`${size}, "pause", then the microphone off: Carry on did nothing`);
       // gone for good, in a set and in the rest after it
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);
