@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/rehearse/by-voice.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 1
+}
