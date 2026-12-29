@@ -1,9 +1,10 @@
 /*
  * The night riders behind the bike coach's opening page (docs/night-riders.md): scenery before a ride, and only by night. It stands at the foot of the
  * page, above Start, and melts into the night every app wears (night.css). Gone on a ride, on a demo, after a ride and on the pages behind the menu.
+ * It waits for data-entry (start-steps.js): which screen opens decides where it stands, and a picture already on the phone would be seen to drop.
  */
 .night-ride { display: none; }
-:root[data-theme="night"] body:not([data-page], [data-finish], [data-riding="true"]) {
+:root[data-theme="night"] body[data-entry]:not([data-page], [data-finish], [data-riding="true"]) {
   --foot: 118px;
   --panel: color-mix(in srgb, var(--panel-solid) 95%, transparent); /* nearly solid: a bright line behind a card must not show through its words */
   & .night-ride { display: block; position: fixed; inset: auto 0 0; z-index: -1; aspect-ratio: 752 / 640; pointer-events: none; mask: linear-gradient(transparent 4%, var(--mask) 46%); }
@@ -15,11 +16,11 @@
 .night-ride video { opacity: 0; transition: opacity 0.4s; }
 .night-ride video[data-on="true"] { opacity: 1; }
 @media (min-width: 700px) {
-  :root[data-theme="night"] body:not([data-page], [data-finish], [data-riding="true"]) .night-ride { aspect-ratio: 16 / 9; mask: linear-gradient(transparent 22%, var(--mask) 62%); }
+  :root[data-theme="night"] body[data-entry]:not([data-page], [data-finish], [data-riding="true"]) .night-ride { aspect-ratio: 16 / 9; mask: linear-gradient(transparent 22%, var(--mask) 62%); }
 }
 /* a laptop: what there is to read and press keeps to the left, so the front rider and his air stand clear on the right */
 @media (min-width: 1000px) {
-  :root[data-theme="night"] body:not([data-page], [data-finish], [data-riding="true"]) :is(#fork, .preflight, .workouts) { max-width: 600px; }
+  :root[data-theme="night"] body[data-entry]:not([data-page], [data-finish], [data-riding="true"]) :is(#fork, .preflight, .workouts) { max-width: 600px; }
 }
 /* a short screen has no room for it: riders would stand behind words */
 @media (max-height: 599px), (max-width: 699px) and (max-height: 719px), (prefers-contrast: more) { .night-ride { display: none !important; } }

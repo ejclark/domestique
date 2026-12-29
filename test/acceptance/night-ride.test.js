@@ -32,7 +32,7 @@ test('is it slow? No: the still comes last and is light, and the film waits for 
 
 test('is anything behind my numbers on a ride, a demo, after a ride or in the menu? No, and by day there is no scene', () => {
   assert.match(css, /^\s*\.night-ride \{ display: none; \}/);
-  for (const m of css.match(/:root[^{]+\{/g)) for (const part of ['[data-theme="night"]', '[data-page]', '[data-finish]', '[data-riding="true"]']) assert.ok(m.includes(part), `${part} in ${m}`);
+  for (const m of css.match(/:root[^{]+\{/g)) for (const part of ['[data-theme="night"]', 'body[data-entry]', '[data-page]', '[data-finish]', '[data-riding="true"]']) assert.ok(m.includes(part), `${part} in ${m}`);
 });
 
 test('I asked for less motion, save data or ride far from a mast: I get the still', () => {

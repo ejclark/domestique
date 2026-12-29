@@ -22,6 +22,8 @@ export const nightRideScenario = {
     await is(false, 'by day');
     await open('night', 'ride.html');
     await is(true, 'as it opens');
+    const fell = await p.evaluate(`new Promise((ok) => { let n = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.sources.some((x) => x.node?.closest?.('.night-ride'))) n += 1; })).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => ok(n), 300); })`);
+    need(!fell, 'the riders moved to another place as the page opened');
     await shot('opens');
     await p.evaluate(`document.getElementById('demo').click()`);
     await p.waitFor(`document.body.dataset.riding === 'true'`, 'the demo');
