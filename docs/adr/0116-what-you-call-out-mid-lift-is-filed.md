@@ -15,17 +15,19 @@ page's log until a tap on Copy. `tools/rehearse/remarks.mjs` followed 13 made-up
   to it. It carries an id made from itself, so a lost answer or a closed page files it once. No signal: it waits and goes when there is some.
 - **One issue for what is said within five minutes**; the first goes at once, the rest at the end at the latest. Each issue wakes a chat, which costs tokens, and the server takes 20 a day.
 - **Off until switched on**, in Lifting's settings, by a device that is signed in: the list is public. Nothing said before the switch goes.
-- **Plain code says what may go** (`src/strength/stays.js`), and it fails closed. Pain, health, a body, people, cards and addresses stay on the device. A name, a link, grumbling, and what is said after a
-  workout wait for a look. The line is the lift's name, the words and the app's version: no set, weight or time.
-- **He hears "Got it" and no more.** The finish page says how many went and how many stayed.
-- **The words "note" or "feedback" come first.** Without them a line that sounds like the app is kept as feedback on the device and never sent unseen: other people are in the room.
+- **Only words about the app leave** (`src/strength/stays.js`): a fixed list of them, and every other word becomes "…". Nothing goes when the line is about health or their own body, or when
+  most of it would be blanked. The first version listed what may not go; an outside reader got 67 of 81 private lines past it in one sitting. A list of what is private has no end, one of what is said
+  about an app has. The line is the lift's name, those words and the app's version: no set, weight or time. All the words stay in the report on the device.
+- **He hears "Got it" and no more.** The finish page says how many are on the list, how many wait and how many stay.
+- **The line begins with "note" or "feedback"**, or answers "What went wrong?". Any other that sounds like the app is kept as feedback on the device and not sent: other people are in the room.
 
 ## Options weighed
 - Send his words privately and only a signal in public: better for privacy, but the server has to keep and hand out words, a change to it and a new way to read it. The first thing to do if public is ever too much.
-- The model tells what may go: it can be talked round and costs a call; a word list can't, and is wrong in the safe direction.
+- The model tells what may go: it can be talked round and costs a call.
 - One issue a remark: the most wakes for the least.
 
 ## Consequences
+- **Some remarks arrive with holes, some not at all**: of the reader's 55 fine ones 9 stayed. What is on the finish page says so, and Copy has every word.
 - **A public issue shows when it was filed**, so also about when somebody lifted. The same is true of rides.
 - The issue can't say who of the people invited to the home sent it. With one person that is the owner. Before a second is invited, the server has to mark whose it is, or theirs would start work too.
 - Nothing starts a build or goes live by itself. The remark reaches the chat; what may ship without asking is the owner's to settle.

@@ -30,7 +30,7 @@ import { asks } from './buddy-asks.js';
 import { note } from './note.js';
 import { tried } from './step-back.js';
 import { torn } from './torn.js';
-import { aboutScreen } from './stays.js';
+import { aboutScreen, saysSo } from './stays.js';
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
 import { turned } from './words.js';
@@ -814,7 +814,7 @@ export class Buddy {
       return this.startNote(mine);
     }
     if (isFeedback(mine) || this.mode === 'wrap' || (this.toldWhy(t) && !hint && !parseHeard(mine))) {
-      const by = isFeedback(mine) ? 'feedback' : this.mode === 'wrap' ? 'unsure' : 'why'; // what is said after a workout may be to anybody
+      const by = saysSo(mine) ? 'feedback' : isFeedback(mine) || this.mode === 'wrap' ? 'unsure' : 'why'; // "the feedback on the merger" and what is said after a workout may be to anybody
       this.askedWhy = null;
       keep('feedback');
       if (this.askWhy(mine, t)) return;

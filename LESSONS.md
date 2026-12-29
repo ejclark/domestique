@@ -53,7 +53,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data, listed words; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -963,3 +963,4 @@ Rule: a new spoken word ships with the lines beside it that must do nothing, and
 ## 228. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
+And the list of what must not get out was let down the way 221's was: 67 of a fresh reader's 81 private lines passed it, while mine all held. Turned round, a list of what may go, nothing private is left in what goes.

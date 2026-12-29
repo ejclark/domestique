@@ -6,8 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CASES, walk } from '../../tools/rehearse/remarks.mjs';
-import { mayGo } from '../../src/strength/stays.js';
-import { GAP_MS, NO_DOOR, Remarks } from '../../src/strength/send-remarks.js';
+import { mayRead } from '../../src/strength/stays.js';
+import { GAP_MS, NO_DOOR, OPEN_MS, Remarks } from '../../src/strength/send-remarks.js';
 import { BuddyLog, KEEP_WORKOUTS } from '../../src/strength/buddy-log.js';
 import { Outbox } from '../../src/send-note.js';
 import { memoryStorage } from '../../src/strength/store.js';
@@ -30,7 +30,7 @@ test('he hears "Got it" and nothing about sending', async () => {
 test('anyone can read: the lift, his words and the version, and no set, weight, time or name', async () => {
   const { body } = await walk(CASES[1]);
   assert.match(body.title, /^Feedback: Lifting, after Goblet squat: /);
-  assert.match(body.body, /Lifting, after Goblet squat: feedback the rest is too long\n/);
+  assert.match(body.body, /Lifting, after Goblet squat: the rest is too long\n/);
   assert.doesNotMatch(JSON.stringify(body), /set \d|warm-up|\blb\b|pounds|example\.com|\d\d:\d\d/);
 });
 
@@ -41,13 +41,36 @@ test('six remarks in a workout wake the chat twice, not six times', async () => 
   assert.ok(r.issues <= 3, `${r.issues} issues`);
 });
 
-// ---- what stays, whatever is in the same breath ----
-const SAID = {
-  go: ['the rest is too long', 'the picture is upside down on the incline press', 'the back button does nothing', 'his shoulders look wrong in the drawing', 'the lifter has six fingers', 'go back does not work', 'you said forty but the screen said thirty five', 'the hammer curl shows two dumbbells', 'the hands free part works great', 'the bodyweight squat counts too fast', 'the count is stuck at three', 'I said done and it kept counting', 'the coach talks too much between sets'],
-  stays: ['my elbow hurts on this one', 'the rest is too long and my back is sore', 'I feel it in the shoulder', 'I did not sleep so the weight is too much', 'my wife says the voice is loud', 'his knees are bad', 'my hands slip off the button', 'the doctor said no pressing', 'my card number is four one two four five five one two', 'I weigh two hundred', 'I got dizzy reading the screen', 'send it to 42 Elm Street', 'the screen shows my left knee wrong', 'knee popped', "I can't catch my breath the rest is too short"],
-  look: ['tell Sarah the button is broken', 'see example.com/thing for how it should look'],
-};
-for (const [want, lines] of Object.entries(SAID)) for (const line of lines) test(`${want}: ${line}`, () => assert.equal(mayGo(line), want));
+// ---- only words about the app leave, whatever is in the same breath ----
+for (const [said, read] of [
+  ['the rest is too long', 'the rest is too long'],
+  ['Feedback, the picture is upside down on the incline press', 'the picture is upside down on the incline press'],
+  ['his hands go through the bar', 'his hands go through the bar'],
+  ['too loud', 'too loud'],
+  ['the voice is too loud and margo upstairs is asleep', 'the voice is too loud and …'],
+  ['the rest timer is too long i am off to tulsa', 'the rest timer is too long …'],
+  ['i am on some new tablets and the small text is hard to read', '… and the small text is hard to read'],
+  ['the rest is too long and my back is sore', null],
+  ['my hands slip off the button', null],
+  ['the screen shows my left knee wrong', null],
+  ['i got dizzy reading the screen', null],
+  ['the clock is fine but i want to die', null],
+  ['my card number is four one two four five five one two', null],
+  ['they are moving the whole team to tulsa in june', null],
+  ['she never told him about the money', null],
+]) test(`anyone reads ${read === null ? 'nothing' : `"${read}"`} of "${said}"`, () => assert.equal(mayRead(said), read));
+
+test('a word nobody thought of never leaves: 2,000 lines with one in it', () => {
+  const app = 'the voice is too loud and the clock is hard to read when the picture turns over the button'.split(' ');
+  let seed = 7;
+  const next = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let i = 0; i < 2000; i += 1) {
+    const line = Array.from({ length: 4 + next(14) }, () => app[next(app.length)]);
+    const odd = Array.from({ length: 6 }, () => String.fromCharCode(97 + next(26))).join('');
+    line.splice(next(line.length + 1), 0, `zq${odd}`);
+    assert.doesNotMatch(mayRead(line.join(' ')) ?? '', /zq/);
+  }
+});
 
 // ---- the way out ----
 const AT = { home: 'http://home.test', notes: true };
@@ -77,14 +100,14 @@ test('what was said before the switch went on never goes', () => {
   assert.deepEqual(p.outbox.notes.map((n) => n.line), ['Lifting, during Goblet squat: the clock is too small']);
 });
 
-test('grumbling, and what a room said after the workout, waits for a look', () => {
+test('grumbling, and what a room said after the workout, stays here and says so', () => {
   const p = phone();
   p.remarks.set(true);
   say(p, 'this app is not listening', 'unsure');
   p.on(60);
   p.remarks.tick();
-  assert.deepEqual(p.outbox.notes.map((n) => n.state), ['review']);
-  assert.match(p.remarks.line(), /1 waits for your look/);
+  assert.equal(p.outbox.notes.length, 0);
+  assert.equal(p.remarks.line(), '1 stays on this device only.');
 });
 
 test('signed out: nothing is lost, and it goes after he signs in', () => {
@@ -152,3 +175,47 @@ test('a workout in many parts is one workout, and pushes nothing out', () => {
 });
 
 test('that it is on stays on this device', () => assert.equal(mayTravel?.(K.liftSend) ?? false, false));
+
+test('the page hides in the middle of a sentence: the whole of it goes, later', () => {
+  const p = phone();
+  p.remarks.set(true);
+  const id = p.log.feedback('feedback the clock', { where: '', by: 'feedback', open: true });
+  p.on(20);
+  assert.equal(p.remarks.tick({ all: true }), 0);
+  p.log.feedback('feedback the clock is hard to read', { id, where: '' });
+  p.on(20);
+  p.remarks.tick();
+  assert.match(p.outbox.notes[0].line, /the clock is hard to read$/);
+  assert.ok(OPEN_MS > 20_000);
+});
+
+test('switched off, what still waited for signal stays here', async () => {
+  const p = phone();
+  p.outbox.fetchImpl = async () => { throw new TypeError('offline'); };
+  p.remarks.set(true);
+  say(p, 'the rest is too long');
+  p.on(60);
+  p.remarks.tick();
+  await new Promise((ok) => setTimeout(ok, 5));
+  p.remarks.set(false);
+  assert.equal(p.outbox.notes.length, 0);
+});
+
+test('no room for the way out: it is not called sent, and goes when there is', () => {
+  const p = phone();
+  p.remarks.set(true);
+  say(p, 'the rest is too long');
+  p.on(60);
+  const { setItem } = p.storage;
+  p.storage.setItem = function (k, v) { if (k === K.sendNotes) throw new Error('full'); return setItem.call(this, k, v); };
+  p.remarks.tick();
+  assert.equal(p.log.workouts[0].feedback[0].went, undefined);
+});
+
+test('signed out for five workouts, and the first remark is still here', () => {
+  const p = phone({ signedIn: false });
+  p.remarks.set(true);
+  say(p, 'the first thing on the screen is wrong');
+  for (let i = 0; i < 5; i += 1) { p.on(86400); p.log.begin({ name: 'Day T', build: 'x' }); p.log.add('heard', { text: 'ok' }); }
+  assert.equal(p.log.workouts[0].feedback.length, 1);
+});

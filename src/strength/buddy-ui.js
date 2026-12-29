@@ -9,7 +9,7 @@ import { createMind } from './mind.js';
 import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
 import { Outbox } from '../send-note.js';
-import { Remarks } from './send-remarks.js';
+import { OPEN_MS, Remarks } from './send-remarks.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { figures } from './in3d.js';
@@ -93,7 +93,6 @@ export function setupBuddy({ storage, voice, wanted }) {
   let build = 'dev';
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
   const remarks = new Remarks({ log, storage, outbox: new Outbox({ storage, build: () => build }) }); // what they say about the app, on its way (ADR 0116)
-  const sendAll = () => { remarks.tick({ all: true }); if (remarks.on()) remarks.outbox.flush(); };
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
   const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => remarks.line(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
@@ -158,7 +157,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     ear = null;
     mic = 'off';
     buddy = null;
-    sendAll();
+    remarks.tick({ all: true });
     drawBar();
     drawReport();
   };
@@ -184,7 +183,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
   let hiddenAt = null;
   globalThis.document?.addEventListener?.('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') { sendAll(); return void (hiddenAt = Date.now()); }
+    if (document.visibilityState !== 'visible') { remarks.tick(); return void (hiddenAt = Date.now()); }
     const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
     hiddenAt = null;
     if (!buddy || micOff || (mic === 'listening' && away < 2000)) return;
@@ -193,8 +192,9 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
-  sendAll(); // said before the page closed, or with no signal then
-  globalThis.addEventListener?.('online', sendAll);
+  remarks.resume(true); // said before the page closed, or with no signal then
+  setTimeout(() => remarks.resume(), OPEN_MS + 1000).unref?.(); // and what was cut off in the middle
+  globalThis.addEventListener?.('online', () => remarks.resume());
 
   $('coach-said')?.addEventListener('click', () => buddy?.repeat());
   $('buddy-note')?.addEventListener('click', () => { if (buddy && !buddy.endNote()) buddy.startNote(); drawBar(); }); // the word "note", by tap

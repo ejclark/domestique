@@ -30,6 +30,7 @@ export class BuddyLog {
   /** @param {{storage: Storage, now?: () => number, figures?: () => object|null}} o figures: the 3D lifter's times on this device (in3d.js) */
   constructor({ storage, now = () => Date.now(), figures = () => null }) {
     Object.assign(this, { storage, now, figures });
+    this.holds = () => false; // a workout with something in it still to go out (send-remarks.js)
     this.open = null;
     this.next = null;
     this.saved = true;
@@ -51,7 +52,8 @@ export class BuddyLog {
     if (this.open || !this.next) return this.open;
     this.open = { ...this.next, dropped: 0, lines: [], feedback: [], sets: [] };
     this.next = null;
-    this.workouts = lasting([...this.workouts, this.open]);
+    const all = [...this.workouts, this.open], keep = lasting(all);
+    this.workouts = all.filter((w) => keep.includes(w) || this.holds(w)).slice(-3 * KEEP_PARTS);
     return this.open;
   }
 

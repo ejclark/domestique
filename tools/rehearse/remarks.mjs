@@ -25,7 +25,8 @@ export const CASES = [
   { id: 'signed out', say: ['feedback the rest is too long'], at: 'rest', trouble: 'signed out', issues: 0 },
   { id: 'switched off', say: ['feedback the rest is too long'], at: 'rest', trouble: 'off', issues: 0 },
   { id: 'a body in it', say: ['feedback the rest is too long and my back is sore'], at: 'rest', issues: 0 },
-  { id: 'a name in it', say: ['feedback tell Sarah the button is broken'], at: 'rest', issues: 0 },
+  { id: 'a name in it', say: ['feedback the button is broken and sarah saw it in denver'], at: 'rest', issues: 1 },
+  { id: 'the word in somebody else\'s talk', say: ['did you see the feedback on the merger from the board'], at: 'rest', issues: 0 },
   { id: 'no "note" or "feedback" first', say: ['the picture is upside down'], at: 'set', issues: 0 },
 ];
 
@@ -66,7 +67,7 @@ export async function walk(c, src = HERE) {
     log = new BuddyLog({ storage, now: g.now });
     log.begin({ name: g.buddy.name, build: 'made-up' });
     out = page(log);
-    out?.tick({ all: true });
+    out?.resume(true);
     await settled();
     log.add('mic', { state: 'listening' });
   };
@@ -89,7 +90,6 @@ export async function walk(c, src = HERE) {
   return {
     id: c.id, want: c.issues, issues: github.calls.length, seconds: arrived === null ? null : Math.round((arrived - spoken) / 1000), kept,
     said: g.spoken.slice(heardAt - 1).map((s) => s.text).filter((t) => /^(Got it|Noted|Go ahead|Added)/.test(t)), body: github.calls[0]?.body ?? null, bodies: github.calls.map((x) => x.body),
-    waits: out?.outbox.notes.filter((n) => n.state === 'review').length ?? 0,
   };
 }
 
@@ -98,5 +98,5 @@ if (process.argv[1] === import.meta.filename) {
   const all = [];
   for (const c of CASES) all.push(await walk(c, i > 0 ? resolve(process.argv[i + 1]) : HERE));
   if (process.argv.includes('--json')) console.log(JSON.stringify(all));
-  else for (const r of all) console.log(`${r.issues === r.want ? 'ok ' : 'NO '} ${r.id.padEnd(38)} filed ${r.issues} of ${r.want}${r.seconds === null ? '' : `, after ${r.seconds} s`}; ${r.kept ? 'kept' : 'LOST'} on the device${r.waits ? `; ${r.waits} waits for a look` : ''}`);
+  else for (const r of all) console.log(`${r.issues === r.want ? 'ok ' : 'NO '} ${r.id.padEnd(38)} filed ${r.issues} of ${r.want}${r.seconds === null ? '' : `, after ${r.seconds} s`}; ${r.kept ? 'kept' : 'LOST'} on the device`);
 }
