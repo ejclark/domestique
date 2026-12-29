@@ -13,7 +13,12 @@ test('a persona losing more than the allowed points of time in band is a drop; w
   assert.deepEqual(drops({}, base), ['vo2/power steady: time in band 74% → -%', 'vo2/power eager: time in band 39% → -%']);
 });
 
-const holds = (...a) => { try { execFileSync('node', a, { cwd: new URL('../../', import.meta.url), stdio: 'pipe' }); return ''; } catch (e) { return String(e.stdout); } };
+/** '' only when it ran and passed: a tool that crashes says so on stderr and prints nothing else. */
+const holds = (...a) => { try { execFileSync('node', a, { cwd: new URL('../../', import.meta.url), stdio: 'pipe' }); return ''; } catch (e) { return `exit ${e.status ?? e.signal}\n${e.stdout}${e.stderr}`; } };
+test('a tool that crashes, or is gone, does not pass', () => {
+  assert.match(holds('-e', 'throw new Error("boom")'), /^exit 1\n[^]*boom/);
+  assert.match(holds('tools/ux-eval/not-there.mjs'), /^exit 1\n/);
+});
 test('no simulated rider keeps the target worse than before, and every answer is still on the screen', () => {
   assert.equal(holds('tools/ux-eval/riders.mjs'), '');
 });

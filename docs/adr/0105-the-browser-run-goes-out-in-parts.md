@@ -13,7 +13,7 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
   by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
 - `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
 - From Dec 29 the tests too, in three parts by node's own `--test-shard`: `TEST_PART=1/3 npm test`, every third file. Each part is held to
-  its share of the floor in `test/floor.json`, now 3,800 of the 4,500 tests there are (it was 1,750). By hand and in the push tool: all of them.
+  three quarters of an even share of the floor in `test/floor.json`, now 3,800 of the 4,500 tests there are (it was 1,750). By hand and in the push tool: all of them.
 - The times are only for sharing out. A path nobody has timed counts as 20 s; a stale number makes the gate slower, never weaker.
 
 ## Options weighed

@@ -4,7 +4,7 @@
  * each one's time in band with the baseline in test/ux/replay-baseline.json,
  * then checks every task's answer is still on screen (evidence.mjs).
  * Prints a report; exits 1 when a persona's time in band drops more
- * than DROP points or an answer that was on screen is gone.
+ * than DROP points or an answer is not on screen.
  *
  *   node tools/ux-eval/riders.mjs            report, exit 1 on a drop
  *   node tools/ux-eval/riders.mjs --write    save today's numbers as the baseline
@@ -63,7 +63,7 @@ function main(argv) {
   lines.push('', `Answer on screen: ${ev.filter((e) => e.shown).length}/${ev.length}`, ...ev.filter((e) => !e.shown).map((e) => `- ${e.id} missing`));
   if (fails.length) lines.push('', '**Drops:**', ...fails.map((f) => `- ${f}`));
   console.log(lines.join('\n'));
-  if (fails.length) process.exit(1);
+  if (fails.length || ev.some((e) => !e.shown)) process.exit(1);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));

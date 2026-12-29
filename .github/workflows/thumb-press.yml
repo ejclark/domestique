@@ -16,6 +16,8 @@ on:
       - 'ride-bar.css'
       - 'talk.css'
       - 'styles.css'
+      - 'paused.css'
+      - 'effort-pop.css'
       - 'src/start-stop.js'
       - 'tools/touch/**'
       - '.github/workflows/thumb-press.yml'

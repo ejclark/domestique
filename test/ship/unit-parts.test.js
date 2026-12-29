@@ -20,9 +20,9 @@ test('no part is left out, and without a part `npm test` runs them all', () => {
   assert.equal(says({ TEST_PART: '2/3' }), all.replace('--test ', '--test --test-shard=2/3 '));
 });
 
-test('each part is held to its share of the floor, and the shares add up to it', () => {
+test('each part is held to three quarters of an even share of the floor: files are dealt out, so the parts are never even', () => {
   const script = unit.match(/^          (floor=\$\(node -p .*\))$/m)[1];
   const { tests } = JSON.parse(read('test/floor.json'));
   const shares = parts.map((TEST_PART) => Number(execFileSync('sh', ['-c', `${script}; echo $floor`], { cwd: root, env: { PATH: process.env.PATH, TEST_PART }, encoding: 'utf8' })));
-  assert.ok(shares.every((s) => s === Math.ceil(tests / parts.length)), shares.join());
+  assert.ok(shares.every((s) => s === Math.ceil(0.75 * tests / parts.length)), shares.join());
 });

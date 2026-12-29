@@ -58,8 +58,7 @@ starts; only the newest waiting push runs next, carrying every commit before it.
 4. GitHub merges once `test` is green, and the merge is the push that starts the
    ship above. Whoever marked it ready follows it until it is live. If GitHub
    calls it conflicted no check starts and it waits: run
-   `node tools/ci/push.mjs`. The stall watch fails on a ready pull request that
-   has sat for 30 minutes.
+   `node tools/ci/push.mjs`.
 5. **Main red after a merge** (two changes that clash): the live site stays on
    the last good build, and every release after it fails too until a new pull
    request fixes or reverts it.
