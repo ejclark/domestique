@@ -1,0 +1,11 @@
+laptop ready stuck: {"screen":"ready","ex":"bodyweight-squat","on":null,"step":null}
+"ready" to the set, the first lift: null s
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.1800000000000015,"step":-1}
+laptop second stuck: {"screen":"rest","count":"","ex":"db-bench","on":null,"step":2}
+"ready" to the set, in a rest while he sits: null s
+laptop second rest-ready-said: {"screen":"rest","count":"","ex":"db-bench","on":null,"step":-1}
+WRONG laptop first: never sits
+WRONG laptop ready: never on his way
+WRONG tv first: never sits
+WRONG laptop ready: "ready" did not begin the set
+WRONG laptop second: "ready" in the rest did not begin the set

@@ -1,0 +1,15 @@
+laptop ready stuck: {"screen":"ready","ex":"bodyweight-squat","on":null,"step":null}
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.1800000000000015,"step":-1}
+laptop second stuck: {"screen":"rest","count":"","ex":"db-bench","on":null,"step":2}
+laptop second rest-ready-said: {"screen":"rest","count":"","ex":"db-bench","on":null,"step":-1}
+(node:2612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+laptop first: never sits
+laptop ready: never on his way
+tv first: never sits
+laptop ready: "ready" did not begin the set
+laptop second: "ready" in the rest did not begin the set
