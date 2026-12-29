@@ -358,7 +358,9 @@ export const PLANTED = {
 /** Pause on Overview, coached by power and by heart rate, as it is and with each planted fault. */
 export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', ''], ...Object.entries(PLANTED)].map(([what, css]) => ({ ride, stops: [
   { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
-  { id: `${ride}: ${what}`, go: '#pause', change: true }] })));
+  { id: `${ride}: ${what}`, go: '#pause', change: true }] })))
+  // a few px from where one more step fits: there a sign measured 8 px too high made the steps shrink a second after Pause (seen live, Dec 29)
+  .concat(['power', 'hr'].map((ride) => ({ ride, height: 748, stops: [{ id: `${ride}, start: 748 px high`, go: view('overview') }, { id: `${ride}, 748 px high: as it is`, go: '#pause', change: true }] })));
 /** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
 export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
 
@@ -369,7 +371,7 @@ export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === '
 const UNTIL_THERE = 60;
 /** One walk: open its page, then each stop. @returns {Promise<Array<{id: string, findings: object[]}>>} */
 async function walk(cdp, base, w, stills, shots) {
-  const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
+  const p = await cdp.page({ metrics: { ...ROOM, height: w.height ?? ROOM.height }, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
   try {
     const storage = { ...(w.seed === 'none' ? {} : storageFor(w.ride === 'hr' ? 'hr' : 'ride', 'night')), ...(w.coach ? { 'ride-coach:claude': 'sk-ant-made-up' } : {}), ...w.storage };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage }) });
