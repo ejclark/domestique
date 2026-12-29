@@ -78,14 +78,16 @@ async function mic(audio) {
   const tap = new AudioWorkletNode(sound, 'tap', { numberOfOutputs: 0 });
   sound.createMediaStreamSource(stream).connect(tap);
   return {
+    name: stream.getAudioTracks()[0]?.label ?? '',
     /** @param {number} sec @returns {Promise<Float32Array>} */
-    listen: (sec) => new Promise((ok) => {
+    listen: (sec) => new Promise((ok, no) => {
       const all = new Float32Array(sec * RATE);
       let n = 0;
+      const late = setTimeout(() => no(new Error(`the microphone gave ${(n / RATE).toFixed(1)} of ${sec} seconds`)), (sec + 6) * 1000); // another app can take it away without a word
       tap.port.onmessage = ({ data }) => {
         all.set(data.subarray(0, all.length - n), n);
         n = Math.min(all.length, n + data.length);
-        if (n === all.length) { tap.port.onmessage = null; ok(all); }
+        if (n === all.length) { clearTimeout(late); tap.port.onmessage = null; ok(all); }
       };
     }),
     close: () => { stream.getTracks().forEach((t) => t.stop()); return sound.close(); },
@@ -102,6 +104,8 @@ async function mics() {
   return { own: { ...raw, ...(own && { deviceId: { exact: own.deviceId } }) }, headset: headset ? { deviceId: { exact: headset.deviceId } } : null };
 }
 
+/** How loud a line was, in dB under the loudest there is. */
+const level = (x) => 10 * Math.log10(x.reduce((a, v) => a + v * v, 0) / x.length + 1e-10);
 const big = (small, word) => show(el('div', { className: 'say' }, el('p', { textContent: small }), el('b', { textContent: word })));
 
 async function music(which, title) {
@@ -132,7 +136,8 @@ async function run() {
     const own = await music(found.own, 'The phone is listening now'), headset = !own && found.headset ? await music(found.headset, 'Once more, with your headset’s microphone') : null;
     const kept = own ? 'own' : headset ? 'headset' : null, times = [];
     const m = await mic(kept === 'headset' ? found.headset : found.own);
-    const line = async (moment) => { const sound = await m.listen(LINE_SEC), t = performance.now(), { lp, size } = await read(sound), said = command(lp, size, moment, of); times.push(performance.now() - t); return said; };
+    let loud = -100;
+    const line = async (moment) => { const sound = await m.listen(LINE_SEC); loud = Math.max(loud, level(sound)); const t = performance.now(), { lp, size } = await read(sound), said = command(lp, size, moment, of); times.push(performance.now() - t); return said; };
     show(el('h1', { textContent: 'Now say each word you see' }), el('p', { textContent: 'Twelve words, one at a time, as you would in a workout. The phone can lie where it always does, if you can read it from there.' }));
     await press('Ready');
     let words = 0;
@@ -145,15 +150,15 @@ async function run() {
       big(' ', '·');
       await pause(500);
     }
-    big('Say nothing, let the song play', 'Shh');
-    let song = 0;
-    for (let i = 0; i < SONG_LINES; i++) if ((await line(i % 2 ? 'set' : 'rest')).command) song += 1;
+    if (kept) big('Say nothing, let the song play', 'Shh');
+    let song = kept ? 0 : null; // it isn't playing
+    for (let i = 0; kept && i < SONG_LINES; i++) if ((await line(i % 2 ? 'set' : 'rest')).command) song += 1;
     await m.close();
 
     const ms = times.sort((a, b) => a - b)[times.length >> 1], v = verdict({ music: kept, words, of: SAY.length, song, ms });
     show(el('h1', { textContent: v.title }),
       el('ul', {}, ...v.rows.map((r) => { const li = el('li', {}, el('b', { textContent: `${r.name}: ` }), r.text); li.dataset.ok = r.ok ? 'yes' : 'no'; return li; })),
-      el('p', { className: 'small', textContent: `Heard: ${heard.join(', ')}.` }),
+      el('p', { className: 'small', textContent: `Heard: ${heard.join(', ')}. Microphone: ${m.name || 'no name'}, loudest ${Math.round(loud)} dB.` }),
       el('p', { textContent: 'Take a screenshot and send it to Claude. That’s all.' }),
       el('p', { className: 'small', textContent: 'Reader: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by the sherpa-onnx project. No sound was kept or sent.' }));
     document.documentElement.dataset.result = v.ok ? 'yes' : 'no';

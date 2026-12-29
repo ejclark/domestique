@@ -46,6 +46,7 @@ test('the verdict: one line for each thing that decides it, and yes only when al
     assert.equal(v.ok, false);
     assert.equal(v.rows.filter((r) => !r.ok).length, 1);
   }
+  assert.match(verdict({ ...good, music: null, song: null }).rows[2].text, /not tried/, 'a song that stopped proves nothing');
   assert.match(verdict({ ...good, music: 'headset' }).rows[0].text, /headset’s microphone/);
 });
 
