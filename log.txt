@@ -1,0 +1,4 @@
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  19995 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":27970,"results":[{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":19995,"detail":{"looked":42,"sizes":7,"most":13}}]}
+(node:2901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
