@@ -80,8 +80,8 @@ test('no film is fetched on a phone, or where the scene does not show or may not
   }
 });
 
-test('whose pictures are these? The credits stand in docs/night-riders.md, and the page behind the menu leads there', () => {
+test('whose pictures are these? The credits stand in docs/night-riders.md, and Why Domestique leads there', () => {
   const doc = read('docs/night-riders.md');
   for (const who of ['ESO/S. Brunier', 'PlantCatalog', 'mozzarellaARC', 'Bretton Wade']) assert.ok(doc.includes(who), who);
-  assert.match(html, /<footer data-in="menu build">[^\n]*night-riders\.md/);
+  assert.match(html, /<details id="why"[\s\S]*?night-riders\.md[\s\S]*?<\/details>/);
 });
