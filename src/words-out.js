@@ -11,6 +11,7 @@ import { signedIn } from './home/sync.js';
 import { WHERE } from './home/where.js';
 import { aboutThem } from './stays.js';
 import { isPrivate } from './private.js';
+import { Safe } from './words-safe.js';
 
 /** What has been said goes together, once the first of it is this old: one row for a stretch of talk, not one a line. Our own number. */
 export const SETTLES_MS = 20_000;
@@ -68,10 +69,39 @@ export class WordsOut {
    * @param {{log: {all: () => object[], open: object|null, change: (what: () => void) => void, refresh?: () => void}, kind: 'lift'|'ride', storage: Storage, at?: {home: string|null, door?: string},
    *   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function}} o log: a record of rides or workouts, each { at, goes, lines: [ms, type, detail][] }
    */
-  constructor({ log, kind, storage, at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
-    Object.assign(this, { log, kind, storage, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
+  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
+    Object.assign(this, { log, kind, storage, safe, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
     this.going = new Set();
+    log.wrote = (w, line) => { if (wordsOf(line) && this.on()) safe.keep({ ...w, of: w.of ?? this.whose() }, line); };
+    log.wiped = (w) => safe.wipe(w);
     log.holds = (w) => this.on() && Boolean(this.door() || this.wasIn()) && unsent(w).length > 0; // signed out for a week: none of it is pushed out. Never signed in: nothing waits
+  }
+
+  /** What the record lost when the browser was killed comes back into it, and then all of it may go. Once, as the page opens. @returns {Promise<number>} as tick() */
+  async back() {
+    const lost = [];
+    for (const { about, line } of await this.safe.all()) {
+      const w = this.log.all().find((x) => x.at === about.at), has = w?.lines.find((l) => l[0] === line[0] && wordsOf(l) === wordsOf(line));
+      if (has?.[2].sent) this.safe.drop(about.at, [line]);
+      else if (!has) lost.push({ about, line });
+    }
+    if (lost.length) {
+      this.log.change(() => {
+        for (const { about, line } of lost) {
+          let w = this.log.all().find((x) => x.at === about.at);
+          if (!w) this.log.put(w = { ...about, dropped: 0, lines: [], sets: [] });
+          join(w, { lines: [line], goes: true });
+        }
+      });
+    }
+    return this.tick({ all: true });
+  }
+
+  /** Mark lines of one ride or workout, and let their copy go. @param {{w: object, l: any[]}[]} which @param {string|number} as */
+  mark(which, as) {
+    if (!which.length) return;
+    this.log.change(() => { for (const { l } of which) l[2].sent = as; });
+    for (const { w, l } of which) this.safe.drop(w.at, [l]);
   }
 
   /** With all copying off (devices.html) nothing goes, whatever this switch says. */
@@ -89,8 +119,7 @@ export class WordsOut {
   /** All that hasn't gone stays on this device for good: said when it was not to go. @param {(w: object) => boolean} [which] */
   keepHere(which = () => true) {
     this.log.refresh?.();
-    const lines = this.log.all().filter(which).flatMap(unsent);
-    if (lines.length) this.log.change(() => { for (const l of lines) l[2].sent = 'off'; });
+    this.mark(this.log.all().filter(which).flatMap((w) => unsent(w).map((l) => ({ w, l }))), 'off');
   }
 
   /** Whose words these are: who is signed in here, or was last. @returns {string|null} */
@@ -124,11 +153,11 @@ export class WordsOut {
     const due = [], stay = [];
     for (const w of this.log.all()) {
       const own = [];
-      for (const l of unsent(w)) (aboutThem(wordsOf(l)) || isPrivate(wordsOf(l)) ? stay : own).push(l);
+      for (const l of unsent(w)) void (aboutThem(wordsOf(l)) || isPrivate(wordsOf(l)) ? stay.push({ w, l }) : own.push(l));
       const free = own.filter((l) => !this.going.has(`${w.at}:${l[0]}`));
       if (free.length && (all || w !== this.log.open || this.now() - (w.at + free[0][0]) >= SETTLES_MS)) due.push(...rowsOf(free).map((lines) => ({ w, lines })));
     }
-    if (stay.length) this.log.change(() => { for (const l of stay) l[2].sent = 'stays'; });
+    this.mark(stay, 'stays');
     const did = await Promise.all(due.slice(0, ROWS).map((row) => this.send(row)));
     if (did.includes(false)) {
       this.after = this.now() + RETRY_MS;
@@ -151,6 +180,7 @@ export class WordsOut {
         this.log.change(() => { // by its time and not by the object: another tab may have written the record anew meanwhile
           for (const l of this.log.all().find((x) => x.at === w.at)?.lines ?? []) if (keys.has(`${w.at}:${l[0]}`) && wordsOf(l)) l[2].sent ??= person;
         });
+        this.safe.drop(w.at, lines);
       }
       return has;
     } catch {

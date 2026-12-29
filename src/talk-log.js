@@ -30,6 +30,8 @@ export class TalkLog {
     this.next = null; // a session starts with its first line, so rides with no talk leave nothing
     this.open = null;
     this.holds = () => false; // a ride with something in it still to go out (words-out.js)
+    this.wrote = () => {}; // each line heard on a ride, as it is; and a ride's record taken out by hand, or all of them (words-safe.js)
+    this.wiped = () => {};
     this.begun = new Set(); // begun on this page, by their time: of those this page knows best
     this.sessions = [];
     this.refresh();
@@ -51,6 +53,9 @@ export class TalkLog {
   }
 
   all() { return this.sessions.filter((s) => s.kind === 'ride'); }
+
+  /** One that this storage lost. @param {object} s */
+  put(s) { this.sessions = [...this.sessions, s].sort((a, b) => a.at - b.at); }
 
   /** Change something in a session, whichever page began it. @param {() => void} what */
   change(what) {
@@ -105,6 +110,7 @@ export class TalkLog {
     if (!this.open) return;
     const some = Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''));
     this.open.lines.push([this.now() - this.open.at, type, some]);
+    if (type === 'heard' && this.open.kind === 'ride') this.wrote(this.open, this.open.lines.at(-1));
     if (this.open.lines.length > KEEP_LINES) {
       const waits = this.holds(this.open), i = this.open.lines.findIndex((l) => !KEPT.has(l[1]) && !(waits && !l[2].sent && wordsOf(l)));
       if (i >= 0 || !waits) {
@@ -131,6 +137,7 @@ export class TalkLog {
     this.refresh();
     const out = this.of(from, to);
     const left = out.filter((s) => this.holds(s)).map((s) => ({ kind: s.kind, at: s.at, goes: true, thrown: true, dropped: 0, lines: unsent(s) }));
+    for (const s of out) if (!left.some((l) => l.at === s.at)) this.wiped(s.at);
     if (out.length) this.#keep([...this.sessions.filter((s) => !out.includes(s)), ...left].sort((a, b) => a.at - b.at));
     return out;
   }
@@ -149,6 +156,7 @@ export class TalkLog {
   }
 
   clear() {
+    this.wiped();
     this.sessions = [];
     this.open = this.next = this.raw = null;
     this.begun.clear();

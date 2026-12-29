@@ -37,6 +37,7 @@
     "dinner.html": { "judged": "no", "why": "plain-reader and the page audit" },
     "devices.html": { "judged": "no", "why": "a tool for builders" },
     "parts.html": { "judged": "no", "why": "a gallery for builders" },
+    "hear.html": { "judged": "no", "why": "a three-minute test for one phone (ADR 0119), walked by its own rehearsal; it goes once it is answered" },
     "pulse.html": { "judged": "no", "why": "plain-reader and the page audit" }
   }
 }

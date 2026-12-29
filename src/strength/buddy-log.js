@@ -31,6 +31,8 @@ export class BuddyLog {
   constructor({ storage, now = () => Date.now(), figures = () => null }) {
     Object.assign(this, { storage, now, figures });
     this.holds = () => false; // a workout with something in it still to go out (words-out.js)
+    this.wrote = () => {}; // each line heard, as it is; and the record taken out by hand (words-safe.js)
+    this.wiped = () => {};
     this.open = null;
     this.next = null;
     this.saved = true;
@@ -85,6 +87,7 @@ export class BuddyLog {
     const w = this.ensure();
     if (!w) return;
     w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
+    if (type === 'heard') this.wrote(w, w.lines.at(-1));
     if (w.lines.length > KEEP_LINES) {
       const i = w.lines.findIndex(([, t]) => !THEIRS.has(t));
       if (i >= 0) {
@@ -96,6 +99,9 @@ export class BuddyLog {
   }
 
   all() { return this.workouts; }
+
+  /** One that this storage lost. @param {object} w */
+  put(w) { this.workouts = [...this.workouts, w].sort((a, b) => a.at - b.at); }
 
   /** The 3D lifter's times as they stand; `at` becomes `after`, seconds after the workout began (below nothing: he was there before it). */
   figure() {
@@ -128,6 +134,7 @@ export class BuddyLog {
   }
 
   clear() {
+    this.wiped();
     this.workouts = [];
     this.open = this.next = null;
     this.begun.clear();

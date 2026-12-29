@@ -13,7 +13,8 @@ import { BuddyLog, KEEP_WORKOUTS } from '../../src/strength/buddy-log.js';
 import { KEEP_LINES, TalkLog } from '../../src/talk-log.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { pageHtml } from '../../src/home/page.js';
-import { K, mayTravel } from '../../src/saved.js';
+import { K, mayTravel, memoryRows } from '../../src/saved.js';
+import { Safe } from '../../src/words-safe.js';
 import { home } from '../../tools/home/stand-in.mjs';
 
 for (const c of CASES) {
@@ -59,20 +60,20 @@ const KINDS = {
 };
 async function phone({ kind = 'lift', signedIn = true, h = home({ invited: 'lifter@example.com, other@example.com' }), who = 'lifter@example.com', door } = {}) {
   let t = 1_000_000_000;
-  const storage = memoryStorage(), net = { up: true, asked: 0 };
+  const storage = memoryStorage(), disk = memoryRows(), net = { up: true, asked: 0 };
   const card = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card(who) }) })).json();
   const signIn = () => storage.setItem(K.homeSignIn, JSON.stringify(card));
   if (signedIn) signIn();
   const now = () => t;
   const fetchImpl = async (url, o) => { net.asked += 1; if (!net.up) throw new TypeError('offline'); return h.fetch(url, o); };
   /** Another page, or the same one loaded again. */
-  const page = () => { const l = new KINDS[kind].Log({ storage, now }); return Object.assign(new WordsOut({ log: l, kind, storage, now, at: { home: HOME, door }, fetchImpl, setTimer: () => {} }), { say: (text, more) => l.add('heard', { text, act: 'talk', by: 'mic', ...more }) }); };
+  const page = () => { const l = new KINDS[kind].Log({ storage, now }); return Object.assign(new WordsOut({ log: l, kind, storage, now, at: { home: HOME, door }, fetchImpl, safe: new Safe({ kind, rows: disk, now }), setTimer: () => {} }), { say: (text, more) => l.add('heard', { text, act: 'talk', by: 'mic', ...more }) }); };
   const words = page(), { log, say } = words;
   const begin = (i) => { log.end({}); KINDS[kind].begin(log, i); };
   begin();
   const rows = () => h.db.prepare('SELECT * FROM notes WHERE body IS NOT NULL ORDER BY at, id').all().map((r) => ({ ...r, ...JSON.parse(r.body) }));
   const said = () => rows().flatMap((r) => r.text.split('\n').map((l) => l.replace(/^.*?\d:\d\d[^:]*: /, '')));
-  return { h, net, storage, log, signIn, card, page, words, say, begin, rows, said, on: (sec) => { t += sec * 1000; } };
+  return { h, net, disk, storage, log, signIn, card, page, words, say, begin, rows, said, on: (sec) => { t += sec * 1000; } };
 }
 const both = (name, fn) => { for (const kind of ['lift', 'ride']) test(`${kind}: ${name}`, () => fn((o) => phone({ kind, ...o }), kind)); };
 
@@ -118,6 +119,55 @@ both('never signed in: what was said then stays when somebody signs in', async (
   await p.words.tick();
   p.signIn();
   await p.words.tick({ all: true });
+  assert.deepEqual(p.said(), []);
+});
+
+/** The battery dies: what the browser hadn't put on the disk yet is gone, and only the storage as it was at `was` is there when the page opens. */
+const dies = (p, was) => { for (const k of [K.buddyLog, K.talkLog]) if (was[k] === undefined) p.storage.removeItem(k); else p.storage.setItem(k, was[k]); return p.page(); };
+const onDisk = (p) => Object.fromEntries([K.buddyLog, K.talkLog].map((k) => [k, p.storage.getItem(k) ?? undefined]));
+
+both('the battery dies right after a line: it is there when the page opens, and goes', async (make) => {
+  for (const before of [false, true]) {
+    const p = await make();
+    if (before) { p.say('the rest is too long'); p.on(5); }
+    const was = onDisk(p);
+    p.say('the clock is too small');
+    p.on(3600);
+    const again = dies(p, was);
+    await again.back();
+    assert.deepEqual(p.said(), [...(before ? ['the rest is too long'] : []), 'the clock is too small']);
+    await p.page().back();
+    assert.equal(p.said().length, before ? 2 : 1, 'once');
+    assert.deepEqual(await p.disk.ids(), [], 'gone, so its copy is let go');
+  }
+});
+
+both('a copy kept for the battery never outlives what became of the line', async (make) => {
+  const p = await make({ signedIn: false });
+  p.storage.setItem(K.homeWas, p.card.who);
+  p.say('the clock is too small');
+  p.log.clear(); // the report deleted by hand
+  await new Promise((ok) => setTimeout(ok, 5));
+  assert.deepEqual(await p.disk.ids(), []);
+  p.begin(1);
+  p.words.set(false);
+  p.say('said while it was off');
+  assert.deepEqual(await p.disk.ids(), []);
+  p.words.set(true);
+  p.say('the rest is too long');
+  const was = onDisk(p);
+  p.on(2 * 86400);
+  await dies(p, was).back();
+  assert.deepEqual(await p.disk.ids(), [], 'two days on nobody needs it');
+});
+
+both('the battery dies, and somebody else signs in: they don’t get the line that came back', async (make) => {
+  const p = await make();
+  const was = onDisk(p);
+  p.say('the clock is too small');
+  for (const k of [K.homeSignIn, K.homeWas]) p.storage.removeItem(k);
+  p.storage.setItem(K.homeSignIn, JSON.stringify(await (await p.h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: p.h.card('other@example.com') }) })).json()));
+  await dies(p, was).back();
   assert.deepEqual(p.said(), []);
 });
 

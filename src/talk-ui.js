@@ -430,7 +430,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), tryKey, dropKey, isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
   render();
   redraw();
-  sendAll(); // said before the page closed, or with no signal then
+  words.back().then((n) => n && redraw()); // said before the page closed, or with no signal then
 
   return {
     /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */

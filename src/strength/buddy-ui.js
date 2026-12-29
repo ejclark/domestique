@@ -185,7 +185,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
-  words.tick({ all: true }).then((n) => n && drawReport()); // said before the page closed, or with no signal then
+  words.back().then((n) => n && drawReport()); // said before the page closed, or with no signal then
   globalThis.addEventListener?.('online', () => words.tick({ all: true }).then((n) => n && drawReport()));
 
   $('coach-said')?.addEventListener('click', () => buddy?.repeat());

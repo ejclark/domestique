@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
-- Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
+- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -987,3 +987,8 @@ Rule: when a part needs its third repair, find whose ask it is before mending it
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
+
+## 234. The made-up reader heard whatever the screen said, so it couldn't notice a word nobody had listened to (Dec 29, hearing test)
+The test page passed start to verdict twice, once with the real reader, while its first word was judged on the seconds before it: the microphone had been saving them up. A fresh reader found it in the code.
+The same page counted a song the phone never heard as a song withstood.
+Rule: a stand-in that can't fail proves nothing about the part it stands in for. Check the timing too, and let a test say "not tried" where it learned nothing.

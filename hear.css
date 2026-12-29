@@ -1,0 +1,19 @@
+/* The hearing test (hear.html): one thing on the screen at a time, read from an arm's length. */
+.hr { margin: 0; background: var(--bg); color: var(--text); font: 500 20px/1.45 Manrope, system-ui, sans-serif; }
+.hr main { box-sizing: border-box; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
+.hr h1 { margin: 0; color: var(--strong); font: 700 34px/1.15 var(--font-num); text-wrap: balance; }
+.hr p { margin: 0; }
+.hr .say { flex: 1; display: grid; place-content: center; text-align: center; gap: 10px; }
+.hr .say b { color: var(--strong); font: 700 72px/1.05 var(--font-num); }
+.hr button { min-height: 64px; border: 0; border-radius: 18px; background: var(--go); color: var(--on-go); font: 700 22px/1.2 Manrope, system-ui, sans-serif; cursor: pointer; }
+.hr button.no { background: none; color: var(--text); border: 2px solid var(--rule); }
+.hr button:focus-visible { outline: 3px solid var(--strong); outline-offset: 3px; }
+.hr .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; }
+.hr .last { margin-top: auto; }
+.hr progress { width: 100%; height: 12px; accent-color: var(--cue); }
+.hr .small { color: var(--muted); font-size: 16px; }
+.hr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.hr li { padding-left: 34px; position: relative; }
+.hr li::before { content: '✓'; position: absolute; left: 0; color: var(--ok); font-weight: 800; }
+.hr li[data-ok="no"]::before { content: '✕'; color: var(--warn); }
+.hr li b { color: var(--strong); }

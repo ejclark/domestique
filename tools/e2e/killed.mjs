@@ -7,6 +7,7 @@
  *
  * Real browser, real server on this computer, made-up rider. It gets the page going fast, lets it run at the usual pace for a while (Chrome's own waiting depends on it), says
  * one line, and kills every process of the browser so many seconds later. Then the same browser opens the same page, with the signal gone, so what is there was on the disk.
+ * Dec 29, before a line was put on the disk by itself (words-safe.js): 30 of 30 killed within 15 s were gone, 0 of 6 after 30 s.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -53,7 +54,7 @@ const GO = {
 };
 
 /** One browser, one line. after: seconds from the line being heard to the kill; null: only the page dies, not the browser. */
-export async function killedOnce({ kind, after, base, home, person }) {
+export async function killedOnce({ kind, after, base, home, person, pace = PACE_MS }) {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-killed-'));
   const chrome = findChrome();
   const where = { home: home.url, google: 'trial-client' };
@@ -64,7 +65,7 @@ export async function killedOnce({ kind, after, base, home, person }) {
     let p = await cdp.page(PRIMARY, { kept: true });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.domestiqueHome = ${JSON.stringify(where)}; ${worldSource({ killed: true, home: home.url })}` });
     await GO[kind](p, base, begin);
-    await sleep(PACE_MS);
+    await sleep(pace);
     for (let i = 0; !(await p.evaluate(has(kind))); i += 1) {
       if (i > 8) throw new Error(`the ${kind} never heard the line: ${await p.evaluate(`JSON.stringify([document.body.dataset.riding, document.getElementById('live')?.dataset.screen, rehearsal.ear.open, rehearsal.ear.lost.slice(-5), (localStorage.getItem('${LOG[kind]}') ?? '').slice(-300)])`)}`);
       await p.waitFor('rehearsal.ear.open', 'the microphone', 30000);
@@ -82,10 +83,9 @@ export async function killedOnce({ kind, after, base, home, person }) {
     browser = await launch(chrome, { profile });
     cdp = await Cdp.open(browser.ws);
     p = await cdp.page(PRIMARY, { kept: true });
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) }); // no home: the signal is gone
-    await p.go(`${base}manifest.webmanifest`);
-    await p.waitFor(`location.origin === '${new URL(base).origin}'`, 'the site');
-    const device = await p.evaluate(has(kind));
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.domestiqueHome = ${JSON.stringify(where)}; ${worldSource({})}` }); // the home can't be reached: the signal is gone
+    await p.go(`${base}${kind === 'lift' ? 'strength' : 'ride'}.html?back`);
+    const device = await p.waitFor(has(kind), 'the line, after the page opened again', 10000).then(() => true, () => false);
     cdp.ws.close();
     return { kind, after, died, device, online, lost: !device && !online };
   } finally {
@@ -112,6 +112,25 @@ export async function killed({ kinds = ['lift', 'ride'], afters = [0, 1, 3, 8, 1
     }));
   } finally { home.close?.(); site.close(); }
   return out;
+}
+
+/** In the release check: one workout and one ride, killed a second after the line. A function, since run.mjs and this file bring in each other. */
+export function killedScenario() {
+  return {
+    name: 'the browser killed right after a word: the word is kept',
+    here: true, // its home is a server on this machine
+    long: true,
+    async run(p, base) {
+      const h = await serveHome(new URL(base).origin);
+      try {
+        const person = await (await fetch(`${h.url}/signin`, { method: 'POST', headers: { origin: new URL(base).origin }, body: JSON.stringify({ credential: h.card('rider@example.com') }) })).json();
+        const did = await Promise.all(['lift', 'ride'].map((kind) => killedOnce({ kind, after: 1, base, home: h, person, pace: 3000 })));
+        const lost = did.filter((r) => r.lost).map((r) => r.kind);
+        if (lost.length) throw new Error(`what was said in a ${lost.join(' and a ')} is gone`);
+        return did;
+      } finally { h.close(); }
+    },
+  };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
