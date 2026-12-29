@@ -1,0 +1,4 @@
+pass  the laptop knows my voice  32006 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["mac"],"ms":33021,"results":[{"name":"the laptop knows my voice","device":"mac","ok":true,"ms":32006}]}
+(node:2680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
