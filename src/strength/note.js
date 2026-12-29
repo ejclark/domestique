@@ -63,7 +63,7 @@ export const note = {
   /** What is in it so far, written down: a page that closes in the middle of a note loses none of it. */
   keepNote() {
     const { turn } = this;
-    if (turn.texts.length) turn.id = this.log.feedback(joined(turn.texts), { where: turn.where, id: turn.id ?? null });
+    if (turn.texts.length) turn.id = this.log.feedback(joined(turn.texts), { where: turn.where, id: turn.id ?? null, by: 'note' });
   },
 
   /** One more line while a note is open. @returns {string} what the log calls it */

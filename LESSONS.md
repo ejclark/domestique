@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold only that; phone bugs by phone; clips: count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226]
+- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 232]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -53,7 +53,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git and push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -976,3 +976,8 @@ Then a new reader said it in other words: "that was me" held nothing, "yeah, I f
 ## 231. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
 With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.
 Rule: what stands in for something is walked through like the real thing, every step of it, and its words promise only what it can show.
+
+## 232. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
+The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
+Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
+Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
