@@ -44,7 +44,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, others; heard = to its end, shown; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 228]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 228]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
