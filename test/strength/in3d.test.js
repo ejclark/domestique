@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { asked, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, coming, roomIn, fade } from '../../src/strength/in3d.js';
+import { asked, early, noCard, slowness, IN_3D, MOVED, SLOW_FOR, paint, prepare, state, has, coming, roomIn, fade } from '../../src/strength/in3d.js';
 import { parts, warp, secondAt } from '../../src/lifter3d/live.js';
 import { repClock } from '../../src/lifter3d/rep.js';
 import { liftClock } from '../../src/lifter3d/lifts/kit.js';
@@ -63,6 +63,14 @@ test('a machine that would draw 3D with its processor is told apart before anyth
   const card = (name) => () => ({ getContext: (kind, o) => { assert.equal(kind, 'webgl2'); assert.equal(o.failIfMajorPerformanceCaveat, true); return name && { getExtension: (x) => (x === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : { loseContext() {} }), getParameter: () => name }; } });
   assert.equal(noCard(card('ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)')), '');
   assert.match(noCard(card('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')), /processor/); assert.match(noCard(card(null)), /no graphics card/);
+});
+test('his skin is painted while the page is still coming, and not at all where he will not be shown', async () => {
+  let painted = 0; const paint = async () => { painted += 1; };
+  assert.equal(await early({ look: () => 'no graphics card for 3D', paint }), false); assert.equal(painted, 0);
+  assert.equal(await early({ look: () => '', paint }), true); assert.equal(painted, 1);
+  const page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), at = page.indexOf('m.early()');
+  assert.ok(at > page.indexOf('id="boot-guard"') && at < page.indexOf('src="src/strength/main.js"'), 'asked for before the page\'s own scripts');
+  assert.match(page, /m\.early\(\)\)\.catch\(/, 'lost on the way, it holds nothing up');
 });
 test('on an upright phone his picture never reaches past the screen', () => {
   assert.equal(roomIn(380, 414).over, 0); assert.ok(roomIn(1512, 700).over > 0);

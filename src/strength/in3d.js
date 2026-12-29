@@ -7,6 +7,7 @@
  *               the checks, on machines with no graphics card)
  *   MOVED       the lifts he does in 3D: every one in library.js (a test holds a new lift to it). A lift that isn't here shows the flat figure.
  *   prepare(ids)            load and warm up, the first lift first; again with other lifts: only what is new, and those before what was still waiting
+ *   early()                 while the page itself is still on its way: his skin painted on other threads, the longest of his own waits (strength.html calls it)
  *   coming(ex)              he is on his way for this lift: show a calm sign, not the flat figure
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
  *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
@@ -122,6 +123,10 @@ export function noCard(make = () => document.createElement('canvas')) {
 /** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.js QUALITY). */
 const handheld = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
 
+/** The card, looked at once a page: what is wrong with it, or ''. */
+let looked = null;
+const card = () => (looked ??= noCard());
+
 /** Him, the room and one lift: from here on he can be drawn. */
 async function load(first) {
   const from = performance.now();
@@ -131,6 +136,7 @@ async function load(first) {
   // all of it at once: one file asking for the next costs a phone a trip over the network each time
   const at = '../lifter3d/', [{ makeLive }] = await Promise.all([import('../lifter3d/live.js'), import('../lifter3d/body.js').then((m) => m.theBody()), import('../lifter3d/painting.js').then((m) => m.paintings()),
     ...['index', 'move', 'gear', 'where', 'shades', 'family-presses', first].map((f) => import(`${at}lifts/${f}.js`))]);
+  first = wanted.find((id) => !ids.has(id)) ?? first; // another day picked while all this came over the network: that day's lift is built, not the old one's
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
   seen.quality = handheld() ? 'phone' : 'laptop';
@@ -150,13 +156,20 @@ async function load(first) {
 }
 /** Everything that is wanted, one lift after the other: the one that is wanted first is always next. */
 async function loadAll() {
-  if (!live && mode !== 'any') { const none = noCard(); if (none) return stop(none); }
+  if (!live && mode !== 'any') { const none = card(); if (none) return stop(none); }
   for (let next; !why && (next = wanted.find((id) => !ids.has(id))); ) {
     if (!live) await load(next);
     else { await live.add(next); if (live) ids.add(next); }
   }
 }
 
+/** Start painting his skin before the page is here: it needs nothing else, and all else he waits for is still on the line. Where he won't be shown, nothing is painted. */
+export async function early({ look = card, paint: skin = () => import('../lifter3d/painting.js').then((m) => m.paintings()) } = {}) {
+  mode ??= asked();
+  if (mode === 'off' || (mode !== 'any' && look())) return false;
+  await skin();
+  return true;
+}
 /** Load what today's lifts need, before the workout. It is all right to call it often, and never to wait for it. */
 export function prepare(lifts) {
   mode ??= asked();
