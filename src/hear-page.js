@@ -28,17 +28,23 @@ const press = (...labels) => new Promise((ok) => {
   row.firstChild.focus({ preventScroll: true });
 });
 
+/** No answer for this long and it says so, instead of a bar that stands still. */
+const STALL_MS = 30000;
+const soon = (what, name) => { let t; return Promise.race([what, new Promise((_, no) => { t = setTimeout(() => no(new Error(`${name}: no answer`)), STALL_MS); })]).finally(() => clearTimeout(t)); };
+/** Are they on the site? Asked before the phone is asked for its microphone. */
+const there = () => Promise.all(Object.keys(FILES).map(async (name) => { const r = await soon(fetch(new URL(name, AT), { method: 'HEAD', cache: 'no-store' }), name); if (!r.ok) throw new Error(`${name}: ${r.status}`); }));
+
 /** @param {(share: number) => void} onShare @returns {Promise<Record<string, ArrayBuffer>>} */
 async function bring(onShare) {
   const all = Object.values(FILES).reduce((a, [size]) => a + size, 0), got = {};
   let n = 0;
   for (const [name, [size, sha]] of Object.entries(FILES)) {
-    const r = await fetch(new URL(name, AT));
+    const r = await soon(fetch(new URL(name, AT), { cache: 'no-store' }), name); // or the browser keeps 60 MB of its own accord
     if (!r.ok) throw new Error(`${name}: ${r.status}`);
     const b = new Uint8Array(size);
     let i = 0;
     for (const reader = r.body.getReader(); ;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await soon(reader.read(), name);
       if (done) break;
       if (i + value.length > size) throw new Error(`${name}: too long`);
       b.set(value, i);
@@ -72,11 +78,15 @@ const TAP = `registerProcessor('tap', class extends AudioWorkletProcessor { proc
 /** A microphone, open. @param {MediaTrackConstraints} audio */
 async function mic(audio) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, ...audio } }), sound = new AudioContext({ sampleRate: RATE });
-  const url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' }));
-  await sound.resume();
-  await sound.audioWorklet.addModule(url);
-  const tap = new AudioWorkletNode(sound, 'tap', { numberOfOutputs: 0 });
-  sound.createMediaStreamSource(stream).connect(tap);
+  const close = () => { stream.getTracks().forEach((t) => t.stop()); return sound.close().catch(() => {}); };
+  let tap;
+  try {
+    await sound.resume();
+    await sound.audioWorklet.addModule(URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })));
+    tap = new AudioWorkletNode(sound, 'tap', { numberOfOutputs: 0 });
+    tap.port.start(); // what is heard while nobody listens is dropped; unstarted, a port saves it all up for the first word
+    sound.createMediaStreamSource(stream).connect(tap);
+  } catch (err) { await close(); throw err; }
   return {
     name: stream.getAudioTracks()[0]?.label ?? '',
     /** @param {number} sec @returns {Promise<Float32Array>} */
@@ -90,7 +100,7 @@ async function mic(audio) {
         if (n === all.length) { clearTimeout(late); tap.port.onmessage = null; ok(all); }
       };
     }),
-    close: () => { stream.getTracks().forEach((t) => t.stop()); return sound.close(); },
+    close,
   };
 }
 
@@ -101,6 +111,7 @@ async function mics() {
   const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default');
   first.getTracks().forEach((t) => t.stop());
   const own = list.find((d) => /speakerphone|built-?in|internal/i.test(d.label)), headset = list.find((d) => /bluetooth|headset|headphone/i.test(d.label) && !/earpiece/i.test(d.label));
+  if (own) (await navigator.mediaDevices.getUserMedia({ audio: { ...raw, deviceId: { exact: own.deviceId } } })).getTracks().forEach((t) => t.stop()); // the first may have been the headset's, and Android keeps to call sound until another is picked
   return { own: { ...raw, ...(own && { deviceId: { exact: own.deviceId } }) }, headset: headset ? { deviceId: { exact: headset.deviceId } } : null };
 }
 
@@ -108,8 +119,13 @@ async function mics() {
 const level = (x) => 10 * Math.log10(x.reduce((a, v) => a + v * v, 0) / x.length + 1e-10);
 const big = (small, word) => show(el('div', { className: 'say' }, el('p', { textContent: small }), el('b', { textContent: word })));
 
+/** The microphone that is open, so that whatever happens it is closed. */
+let now = null;
+const listenWith = async (which) => { await now?.close(); now = await mic(which); return now; };
+const playing = async (title, text) => { show(el('h1', { textContent: title }), el('p', { textContent: text })); await press('It’s playing'); };
+
 async function music(which, title) {
-  const m = await mic(which);
+  const m = await listenWith(which);
   show(el('h1', { textContent: title }), el('p', { textContent: 'Listen to your song for a few seconds.' }));
   await m.listen(6);
   main.append(el('p', { textContent: 'Is it still playing, as loud and as clear as before?' }));
@@ -119,25 +135,31 @@ async function music(which, title) {
   return !no;
 }
 
+/** Kept in memory while the page is open, so that starting again doesn't bring them twice. */
+let files = null;
+
 async function run() {
   let lock = null;
+  const awake = async () => { if (document.visibilityState === 'visible') lock = await navigator.wakeLock?.request('screen').catch(() => null); };
+  document.addEventListener('visibilitychange', awake); // Chrome drops it when they leave to start the song
   try {
-    lock = await navigator.wakeLock?.request('screen').catch(() => null);
+    await awake();
+    if (!files) await there();
     const found = await mics();
     const bar = el('progress', { max: 1, value: 0 });
     bar.setAttribute('aria-label', 'How much has come');
     show(el('h1', { textContent: 'Getting ready' }), el('p', { textContent: 'About 60 MB. Start your song now, one with words, and keep it on.' }), bar);
-    const files = await bring((share) => { bar.value = share; });
+    files ??= await bring((share) => { bar.value = share; });
     const read = await open(files), of = pieces(new TextDecoder().decode(files['tokens.txt']));
     await read(new Float32Array(RATE).map(() => Math.random() * 1e-3)); // the first one is always slow
-    show(el('h1', { textContent: 'Is your song playing?' }), el('p', { textContent: 'In your headset, as in a workout.' }));
-    await press('It’s playing');
+    await playing('Is your song playing?', 'In your headset, as in a workout.');
 
-    const own = await music(found.own, 'The phone is listening now'), headset = !own && found.headset ? await music(found.headset, 'Once more, with your headset’s microphone') : null;
-    const kept = own ? 'own' : headset ? 'headset' : null, times = [];
-    const m = await mic(kept === 'headset' ? found.headset : found.own);
-    let loud = -100;
-    const line = async (moment) => { const sound = await m.listen(LINE_SEC); loud = Math.max(loud, level(sound)); const t = performance.now(), { lp, size } = await read(sound), said = command(lp, size, moment, of); times.push(performance.now() - t); return said; };
+    const own = await music(found.own, 'The phone is listening now');
+    if (!own && found.headset) await playing('Start your song again if it stopped', 'Next the phone listens with your headset’s microphone.');
+    const headset = !own && found.headset ? await music(found.headset, 'Once more, with your headset’s microphone') : null;
+    const kept = own ? 'own' : headset ? 'headset' : null, times = [], louds = [];
+    const m = await listenWith(kept === 'headset' ? found.headset : found.own);
+    const line = async (moment) => { const sound = await m.listen(LINE_SEC); louds.push(level(sound)); const t = performance.now(), { lp, size } = await read(sound), said = command(lp, size, moment, of); times.push(performance.now() - t); return said; };
     show(el('h1', { textContent: 'Now say each word you see' }), el('p', { textContent: 'Twelve words, one at a time, as you would in a workout. The phone can lie where it always does, if you can read it from there.' }));
     await press('Ready');
     let words = 0;
@@ -150,15 +172,17 @@ async function run() {
       big(' ', '·');
       await pause(500);
     }
+    const voice = Math.max(...louds.splice(0));
+    if (voice < -90) throw new Error('the microphone gave only silence; another app may have it');
     if (kept) big('Say nothing, let the song play', 'Shh');
     let song = kept ? 0 : null; // it isn't playing
     for (let i = 0; kept && i < SONG_LINES; i++) if ((await line(i % 2 ? 'set' : 'rest')).command) song += 1;
     await m.close();
 
-    const ms = times.sort((a, b) => a - b)[times.length >> 1], v = verdict({ music: kept, words, of: SAY.length, song, ms });
+    const ms = times.sort((a, b) => a - b)[times.length >> 1], songLoud = kept ? Math.max(...louds) : null, v = verdict({ music: kept, words, of: SAY.length, song, songLoud, ms });
     show(el('h1', { textContent: v.title }),
       el('ul', {}, ...v.rows.map((r) => { const li = el('li', {}, el('b', { textContent: `${r.name}: ` }), r.text); li.dataset.ok = r.ok ? 'yes' : 'no'; return li; })),
-      el('p', { className: 'small', textContent: `Heard: ${heard.join(', ')}. Microphone: ${m.name || 'no name'}, loudest ${Math.round(loud)} dB.` }),
+      el('p', { className: 'small', textContent: `Heard: ${heard.join(', ')}. Microphone: ${m.name || 'no name'}. You ${Math.round(voice)} dB${kept ? `, the song ${Math.round(songLoud)} dB` : ''}.` }),
       el('p', { textContent: 'Take a screenshot and send it to Claude. That’s all.' }),
       el('p', { className: 'small', textContent: 'Reader: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by the sherpa-onnx project. No sound was kept or sent.' }));
     document.documentElement.dataset.result = v.ok ? 'yes' : 'no';
@@ -168,7 +192,12 @@ async function run() {
     show(el('h1', { textContent: 'The test stopped' }),
       el('p', { textContent: err?.name === 'NotAllowedError' ? 'The phone needs your yes to use the microphone. Press the icon beside the address, allow the microphone, then start again.' : `Take a screenshot and send it to Claude. It stopped at: ${String(err?.message ?? err).slice(0, 120)}` }),
       el('button', { type: 'button', className: 'last', textContent: 'Start again', onclick: run }));
-  } finally { lock?.release?.(); }
+  } finally {
+    document.removeEventListener('visibilitychange', awake);
+    lock?.release?.();
+    await now?.close();
+    now = null;
+  }
 }
 
 show(el('h1', { textContent: 'Can your phone hear you by itself?' }),

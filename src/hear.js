@@ -130,13 +130,18 @@ export function command(lp, size, moment, of) {
   return { command: sure >= CUTS[moment] ? SAME[best] ?? best : null, best, sure };
 }
 
-/** @param {{music: 'own'|'headset'|null, words: number, of: number, song: number|null, ms: number}} r what the test found: with which microphone the music kept playing; words heard right; commands taken from the song, null: it wasn't playing; a line's median time */
-export function verdict({ music, words, of, song, ms }) {
+/** Quieter than this and the song didn't come in at all: a quiet room is about there. dB under the loudest there is. */
+const UNHEARD = -60;
+/**
+ * What the test showed, and no more than that. @param {{music: 'own'|'headset'|null, words: number, of: number, song: number|null, songLoud: number|null, ms: number}} r music: with which microphone it kept playing;
+ * words: heard right; song: commands taken from it, null: it wasn't playing; songLoud: how loud it came into the microphone; ms: a line's median time
+ */
+export function verdict({ music, words, of, song, songLoud, ms }) {
   const rows = [
     { ok: music !== null, name: 'Music', text: music === 'own' ? 'kept playing, with the phone’s own microphone.' : music === 'headset' ? 'kept playing, with the headset’s microphone.' : 'didn’t keep playing right while the phone listened.' },
     { ok: words >= Math.ceil(of * 0.8), name: 'Your words', text: `${words} of ${of} heard right.` },
-    { ok: song !== null && song <= 1, name: 'The song alone', text: song === null ? 'not tried, because the music stopped.' : song === 0 ? 'never taken for you.' : `taken for a command ${song === 1 ? 'once' : `${song} times`}.` },
+    { ok: song !== null && song <= 1, name: 'The song alone', text: song === null ? 'not tried, because the music stopped.' : song ? `taken for a command ${song === 1 ? 'once' : `${song} times`}.` : songLoud < UNHEARD ? 'didn’t reach the microphone. A song out loud in the room wasn’t tried.' : 'reached the microphone, and was never taken for you.' },
     { ok: ms <= 700, name: 'Speed', text: `${(ms / 1000).toFixed(1)} seconds to understand a line.` },
-  ];
-  return { ok: rows.every((r) => r.ok), title: rows.every((r) => r.ok) ? 'Yes, your phone can do it' : 'Not yet on this phone', rows };
+  ], ok = rows.every((r) => r.ok);
+  return { ok, title: ok ? 'Yes, in this room, with this headset' : 'Not yet on this phone', rows };
 }

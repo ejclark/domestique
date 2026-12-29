@@ -39,14 +39,16 @@ test('what the reader is fed: 80 bands, a hundred steps a second, each band even
 });
 
 test('the verdict: one line for each thing that decides it, and yes only when all four hold', () => {
-  const good = { music: 'own', words: 10, of: 12, song: 1, ms: 700 };
-  assert.equal(verdict(good).title, 'Yes, your phone can do it');
+  const good = { music: 'own', words: 10, of: 12, song: 1, songLoud: -40, ms: 700 };
+  assert.equal(verdict(good).title, 'Yes, in this room, with this headset');
   for (const bad of [{ music: null }, { words: 9 }, { song: 2 }, { ms: 701 }]) {
     const v = verdict({ ...good, ...bad });
     assert.equal(v.ok, false);
     assert.equal(v.rows.filter((r) => !r.ok).length, 1);
   }
   assert.match(verdict({ ...good, music: null, song: null }).rows[2].text, /not tried/, 'a song that stopped proves nothing');
+  assert.match(verdict({ ...good, song: 0, songLoud: -75 }).rows[2].text, /didn’t reach the microphone/, 'nor does one the phone never heard');
+  assert.match(verdict({ ...good, song: 0 }).rows[2].text, /reached the microphone, and was never/);
   assert.match(verdict({ ...good, music: 'headset' }).rows[0].text, /headset’s microphone/);
 });
 

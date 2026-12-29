@@ -21,9 +21,10 @@ export const FROM = [
 /** @param {string} out @param {{get?: typeof fetch, from?: typeof FROM}} [o] */
 export async function bring(out, { get = fetch, from = FROM } = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'hear-'));
+  const late = AbortSignal.timeout(45_000); // for both: the ship's twelve minutes have to hold a way back too
   try {
     for (const { url, sha256, take } of from) {
-      const r = await get(url, { signal: AbortSignal.timeout(90_000) }), b = Buffer.from(await r.arrayBuffer());
+      const r = await get(url, { signal: late }), b = Buffer.from(await r.arrayBuffer());
       const sha = createHash('sha256').update(b).digest('hex');
       if (!r.ok || sha !== sha256) throw new Error(`${url} answered ${r.status} with ${sha.slice(0, 12)}, not the file that was tested`);
       const pack = join(tmp, 'pack');

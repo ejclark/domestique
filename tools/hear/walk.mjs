@@ -6,11 +6,12 @@ export const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'hear'`;
 export const MIC = `(() => {
   if (!location.protocol.startsWith('http')) return;
-  window.asked = [];
+  window.asked = []; window.streams = [];
   navigator.mediaDevices.getUserMedia = async ({ audio }) => {
     window.asked.push(audio);
     const c = new AudioContext(), hum = new OscillatorNode(c, { frequency: 180 }), out = c.createMediaStreamDestination();
     hum.connect(out); hum.start(); await c.resume();
+    window.streams.push(out.stream);
     return out.stream;
   };
   navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'default', label: 'Default' }, { kind: 'audioinput', deviceId: 'a', label: 'Speakerphone' }, { kind: 'audioinput', deviceId: 'b', label: 'Bluetooth headset' }];
@@ -32,6 +33,8 @@ const READER = `(() => {
   window.fetch = async (url, init) => {
     const name = /\\/voice\\/([^/?]+)$/.exec(String(url?.url ?? url))?.[1];
     if (!name) return real(url, init);
+    if (init?.cache !== 'no-store') throw new Error(name + ' would be kept by the browser');
+    if (init.method === 'HEAD') return new Response(null);
     const text = new TextEncoder().encode(name === 'tokens.txt' ? lines : name === 'ort.wasm.min.mjs' ? ORT : ''), all = new Uint8Array((await files)[name][0]).fill(10);
     all.set(text);
     return new Response(all);
@@ -55,17 +58,23 @@ export async function walk(p, url, { shot = async () => {}, music = true } = {})
   await shot('2-music');
   await answer(music);
   if (!music) {
+    await p.waitFor(`/Start your song again/.test(document.querySelector('h1')?.textContent) && document.querySelector('.two button')`, 'word that the song may have to start again');
+    await p.tap('.two button');
     await p.waitFor(`/your headset’s microphone/.test(document.querySelector('h1').textContent) && document.querySelector('.two .no')`, 'the same with the headset’s microphone');
     await answer(true);
   }
   await p.waitFor(`/say each word/.test(document.querySelector('h1')?.textContent) && document.querySelector('.two button')`, 'the words');
   await p.tap('.two button');
   await p.waitFor(`document.querySelector('.say b')?.textContent === 'done'`, 'the first word');
+  const t = Date.now();
   await shot('3-say');
+  await p.waitFor(`document.querySelector('.say b')?.textContent !== 'done'`, 'the end of the first word');
+  must(Date.now() - t > 1800, `the first word was gone after ${Date.now() - t} ms: it was judged on what was heard before it`);
   await p.waitFor(`document.documentElement.dataset.result`, 'the verdict', 150000);
   await shot('4-verdict');
-  const got = await p.evaluate(`({ result: document.documentElement.dataset.result, text: document.getElementById('hear').innerText, asked: window.asked, over: document.documentElement.scrollWidth > innerWidth })`);
+  const got = await p.evaluate(`({ result: document.documentElement.dataset.result, text: document.getElementById('hear').innerText, asked: window.asked, open: window.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, over: document.documentElement.scrollWidth > innerWidth })`);
   must(got.result !== 'stopped', `it stopped: ${got.text}`);
+  must(got.open === 0, 'the microphone is still on after the verdict');
   must(!got.over, 'the verdict is wider than the screen');
   return got;
 }
@@ -75,8 +84,8 @@ export const hearScenario = {
   async run(p, base) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${MIC};${READER}` });
     const got = await walk(p, `${base}hear.html`);
-    must(got.result === 'yes' && /12 of 12 heard right/.test(got.text) && /never taken for you/.test(got.text), `a phone that does all of it is told: ${got.text}`);
-    must(got.asked.every((a) => a.echoCancellation === false), 'the phone’s own microphone was opened as a call: Android then turns the music down');
+    must(got.result === 'yes' && /12 of 12 heard right/.test(got.text) && /was never taken for you/.test(got.text), `a phone that does all of it is told: ${got.text}`);
+    must(got.asked.slice(1).every((a) => a.deviceId?.exact === 'a') && got.asked.every((a) => a.echoCancellation === false), 'the phone’s own microphone was opened as a call: Android then turns the music down');
     must(got.asked.at(-1).deviceId.exact === 'a', 'it listened with another microphone than the phone’s own');
     const kept = await p.evaluate(`caches.keys().then((ks) => Promise.all(ks.map((k) => caches.open(k).then((c) => c.keys())))).then((all) => all.flat().filter((r) => /\\/voice\\//.test(r.url)).length + Object.keys(localStorage).length)`);
     must(kept === 0, 'something was kept on the phone');
