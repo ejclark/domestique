@@ -1,0 +1,124 @@
+/**
+ * Getting onto the bench for a press, on its own, before any rep: he stands at its foot end with a dumbbell in each hand, sits, stands them on his thighs, rolls back
+ * while one knee and then the other kicks its dumbbell to the shoulder, sets both feet down, and presses up. It is how coaches teach it: sit with the weights on your
+ * thighs, kick them to your shoulders, lie back (University of Sussex Sport, dumbbell bench press sheet).
+ *
+ * The lift (../lifts/db-bench.js) owns the feet, where his hips are and both ends of the rep; this ends in its first moment. No page and no three.js: tests run it.
+ *
+ *   const way = lieBack(body, lift)
+ *   way.at(sec) / way.moment(step, u) -> { solved, bells: { L, R }: { at, axis }, k: how far down the rep (null before it), step, u }
+ *   way.steps -> [{ id, from, to }], way.total
+ */
+import { solve } from '../rig.js';
+import { lerp, slerp, turn, len } from '../maths.js';
+import { capped } from '../lifts/move.js';
+import { skinOf, gap } from '../lifts/skin.js';
+import { through, glide, hangs, add, sub, mul, unit, mix, rad, clamp, smooth, sign, SIDES } from '../lifts/family-squats.js';
+import { BODY, facing, flat, legTo } from '../lifts/kit.js';
+import { BENCH } from '../bench.js';
+import { DIAL } from '../dial-stack.js';
+
+/** Seconds a step takes. */
+export const TIMES = [['stand', 0.5], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.1], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
+/** Where his ankles are while he sits at the end of the seat, along the bench and out from the middle; and his hips' middle there. */
+const SIT = { x: -0.45, out: 0.17, hips: -0.05 };
+/** A dumbbell stands on the thigh this far from hip to knee; over the bone by the thigh's own flesh. */
+const ON = { u: 0.62, up: 0.092 + DIAL.half };
+/** The middle of a hand on a handle sits this far from the handle's own middle (lifts/where.js whereIs). */
+const OFF = 0.011;
+/** A dumbbell held at the shoulder, from the shoulder joint: out to the side, up the trunk, out of the chest, metres. */
+const RACK = [0.115, -0.07, 0.2];
+/** How far the pad gives. */
+const SUNK = 0.012;
+
+export function lieBack(body, lift) {
+  const { rig } = body, seat = skinOf(body, /root|pelvis|spine|shoulder|clavicle|upperleg01/, { every: 5, keep: (x, y, z) => z < 0.03 }), over = (p) => Math.abs(p[2]) < BENCH.wide / 2 - 0.01 && p[0] > -0.35 && p[0] < 0.94;
+  const low = lift.pose(1, { push: 0, breath: 1 }), top = lift.pose(0, { push: 0, breath: 1 });
+  /** Let down until he touches the pad. */
+  const landed = (p) => { let q = p; for (let i = 0; i < 2; i++) { const d = gap(seat.at(solve(rig, q)), [0, BENCH.top, 0], [0, 1, 0], over) + SUNK; if (Math.abs(d) < 0.0004) break; q = { ...q, hips: add(q.hips, [0, -d, 0]) }; } return q; };
+  // the lift settles before its rep and holds that place (move.js once): the same here
+  const LYING = landed(top).hips;
+  const arm0 = Object.fromEntries(SIDES.map((s) => [s, { ...hangs(s, { wide: 13 }) }]));
+  const trunkOf = ({ pelvis, chest, head }) => ({ pelvis: facing(pelvis), chest: facing(chest), head: facing(head) });
+  const stood = flat('L', SIT.x, SIT.out, 8).ankle[0];
+  const legs = (o = {}) => Object.fromEntries(SIDES.map((s) => {
+    const { k = 0, land = 0 } = o[s] ?? {}, a = legTo(s, flat(s, SIT.x, SIT.out, 8), { up: 0.5, apart: 0.14 }), b = low.legs[s], base = { ankle: lerp(a.ankle, b.ankle, land), foot: slerp(a.foot, b.foot, land), pole: lerp(a.pole, b.pole, land) };
+    if (!k) return [s, base];
+    // the thigh swings up toward the chest, further the further he is back, and the shin hangs from it, out over the end of the bench at last: a foot over the seat would look as if he stood on it
+    const high = rad(mix(36, 82, o.v)), knee = [o.hip - BODY.thigh * Math.cos(high), 0.5 + BODY.thigh * Math.sin(high)], shin = rad(mix(28, 52, o.v)), up = { ankle: [knee[0] - BODY.shin * Math.sin(shin), knee[1] - BODY.shin * Math.cos(shin), sign(s) * 0.18], foot: flat(s, 0, 0, 6).foot, pole: [-0.6, 1, sign(s) * 0.16] };
+    return [s, { ankle: add(lerp(base.ankle, up.ankle, k), [-0.09 * Math.sin(Math.PI * k), 0, sign(s) * 0.05 * Math.sin(Math.PI * k)]), foot: slerp(base.foot, up.foot, k), pole: lerp(base.pole, up.pole, k) }];
+  }));
+
+  /** One moment without the hands. */
+  const bodyAt = {
+    stand: () => ({ hips: [stood + 0.055, 0.945, 0], ...trunkOf({ pelvis: -2, chest: -2, head: -2 }), legs: legs(), rest: false }),
+    sit: (u) => {
+      const v = glide(u), a = [stood + 0.055, 0.945], path = through([[0, a], [0.35, [-0.25, 0.84]], [0.7, [-0.1, 0.66]], [1, [SAT.hips[0], SAT.hips[1]]]])(v), lean = through([[0, -2], [0.45, -36], [0.8, -24], [1, -3]])(v);
+      return { hips: [...path, 0], ...trunkOf({ pelvis: lean * 0.85, chest: lean, head: lean * 0.5 - 1 }), legs: legs(), rest: false };
+    },
+    load: () => SAT, set: () => SAT,
+    back: (u) => {
+      const v = roll(u), kick = (from, to) => glide((u - from) / (to - from)), hip = mix(SIT.hips, LYING[0], v);
+      return { hips: [hip, 0.56, 0], ...rolled(v), legs: legs({ hip, v, R: { k: kick(0.1, 0.5) }, L: { k: kick(0.42, 0.86) } }), rest: true };
+    },
+    feet: (u) => { const down = (from, to) => { const w = glide((u - from) / (to - from)); return { k: 1 - w, land: 1 }; }; return { hips: [LYING[0], 0.56, 0], ...rolled(1), legs: legs({ hip: LYING[0], v: 1, R: down(0, 0.72), L: down(0.28, 1) }), rest: true }; },
+  };
+  /** The trunk going back: it waits for the first knee, goes with it, and slows before the pad takes the head. */
+  const roll = (u) => through([[0, 0], [0.12, 0.05], [0.35, 0.3], [0.55, 0.55], [0.86, 0.94], [1, 1]])(clamp(u));
+  function rolled(v) {
+    const p = through([[0, -3], [0.45, 38], [0.8, 74], [1, 82]])(v), c = through([[0, -3], [0.45, 34], [0.8, 76], [1, 91]])(v), h = through([[0, -4], [0.45, 20], [0.8, 66], [1, 99]])(v);
+    // the last of it is the press's own way of lying, so nothing jumps when the rep takes over
+    const own = smooth(0.7, 1, v), made = trunkOf({ pelvis: p, chest: c, head: h });
+    return { ...Object.fromEntries(Object.entries(made).map(([k, q]) => [k, slerp(q, low[k], own)])), curve: lerp([0.08, 0.3, 0.55, 0.8, 1], low.curve ?? [0.06, 0.34, 0.62, 0.86, 1], v) };
+  }
+  const blades = (v) => ({ back: mix(3, low.blades.back, v), up: mix(-3, low.blades.up, v) });
+  const arms = (f) => Object.fromEntries(SIDES.map((s) => [s, f(s)]));
+  const SAT = landed({ hips: [SIT.hips, 0.56, 0], ...trunkOf({ pelvis: -3, chest: -3, head: -4 }), curve: [0.08, 0.3, 0.55, 0.8, 1], blades: blades(0), legs: legs(), arms: arm0 });
+
+  const bellOf = (solved, s) => { const g = solved.grip[s], axis = unit(g.axis); return { at: add(g.at, mul(axis, OFF)), axis }; };
+  /** On end on the thigh, square to it, seen from the side. */
+  const onThigh = (solved, s, ends = 0) => { const j = solved.joints[s], d = sub(j.knee, j.hip), on = add(j.hip, mul(d, ON.u)), n = unit([d[1], -d[0], 0]), up = n[1] < 0 ? mul(n, -1) : n; return { at: add(on, mul(up, ON.up + ends)), axis: mul(up, -1) }; };
+  /** Which way his elbows go. */
+  const POLE = { hang: (s) => [0.9, -0.2, sign(s) * 0.4], thigh: (s) => [0.6, -0.8, sign(s) * 0.4] };
+
+  /** The hands: where each dumbbell has to be, found by trying, as a hand's own hold decides where the wrist goes. */
+  const held = (p, want) => {
+    const wrist = {}, made = () => ({ ...p, arms: arms((s) => (want[s].own ?? { wrist: wrist[s], pole: want[s].pole, handle: want[s].axis, curl: 1, level: want[s].level ?? 1 })) });
+    for (const s of SIDES) if (!want[s].own) wrist[s] = add(want[s].at, [0, 0.1, 0]);
+    for (let i = 0; i < 12; i++) { const { grip } = solve(rig, made()); let far = 0; for (const s of SIDES) if (!want[s].own) { const d = sub(sub(want[s].at, mul(unit(want[s].axis), OFF)), grip[s].at); far = Math.max(far, len(d)); wrist[s] = add(wrist[s], d); } if (far < 0.0002) break; }
+    return made();
+  };
+  const between = (a, b, u, bow = [0, 0, 0]) => ({ at: add(lerp(a.at, b.at, u), mul(bow, Math.sin(Math.PI * u))), axis: unit(lerp(a.axis, b.axis, u)), pole: lerp(a.pole, b.pole, u), level: mix(a.level ?? 1, b.level ?? 1, u) });
+
+  /** Held at the shoulder, palm in, the dumbbell along his ribs: where the knee kicks it to. It rides on the chest, so it goes down with him. */
+  const racked = (p, solved, s) => { const q = p.chest, S = solved.joints[s].shoulder, o = sign(s); return { at: add(S, turn(q, [o * RACK[0], RACK[1], RACK[2]])), axis: unit(turn(q, [0, -1, -0.12])), pole: turn(q, [o * 0.45, -0.75, -0.55]), level: 0.93 }; };
+  const inHand = (p, own) => { const solved = solve(rig, { ...p, arms: own }); return Object.fromEntries(SIDES.map((s) => { const j = solved.joints[s]; return [s, { ...bellOf(solved, s), pole: sub(j.elbow, mul(add(j.shoulder, j.wrist), 0.5)), level: 0.93 }]; })); };
+
+  const off = {}; // where each left its thigh: it slows down with it and stays there, so the hand's own way begins without a jerk
+  const armsAt = {
+    stand: (p) => Object.fromEntries(SIDES.map((s) => [s, { own: arm0[s] }])),
+    sit: () => Object.fromEntries(SIDES.map((s) => [s, { own: arm0[s] }])),
+    load: (p, u) => { const from = inHand(p, arm0), bare = solve(rig, { ...p, arms: arm0 }); return Object.fromEntries(SIDES.map((s) => { const w = glide(clamp((u - (s === 'L' ? 0.08 : 0)) / 0.92)); return [s, between(from[s], { ...onThigh(bare, s), pole: POLE.thigh(s) }, w, [-0.05, 0.13, sign(s) * 0.1])]; })); },
+    set: (p) => { const bare = solve(rig, { ...p, arms: arm0 }); return Object.fromEntries(SIDES.map((s) => [s, { ...onThigh(bare, s), pole: POLE.thigh(s) }])); },
+    back: (p, u) => {
+      const bare = solve(rig, { ...p, arms: arm0 });
+      // each rides up on its thigh, leaves it when the knee has it moving, and is at the shoulder as the knee gets there
+      return Object.fromEntries(SIDES.map((s) => { const [a, b] = s === 'R' ? [0.17, 0.56] : [0.5, 0.9], w = glide((u - a) / (b - a)), gone = (u - a) / 0.2, by = (x) => onThigh(solve(rig, landed({ ...bodyAt.back(x), blades: blades(roll(x)), arms: arm0 })), s), thrown = gone <= 0 ? onThigh(bare, s) : gone >= 1 ? (off[s] ??= by(a + 0.1)) : by(a + 0.1 * (1 - (1 - gone) ** 2)); return [s, between({ ...thrown, pole: POLE.thigh(s) }, racked(p, bare, s), w, [0, 0.03, sign(s) * 0.05])]; }));
+    },
+    feet: (p, u) => { const bare = solve(rig, { ...p, arms: arm0 }), end = inHand(p, low.arms); return Object.fromEntries(SIDES.map((s) => [s, between(racked(p, bare, s), end[s], glide((u - 0.1) / 0.9))])); },
+  };
+
+  const steps = []; let t0 = 0; for (const [id, sec] of TIMES) { steps.push({ id, from: t0, to: t0 + sec }); t0 += sec; }
+  const K = { ready: () => 1, press: (u) => 1 - glide(u), top: () => 0 };
+  const moment = (id, u, { breath = 1 } = {}) => {
+    let p, k = null;
+    if (K[id]) { k = K[id](u); p = { ...lift.pose(k, { push: 0, breath }), hips: LYING }; } else {
+      const b = bodyAt[id](u), v = id === 'back' ? roll(u) : id === 'feet' ? 1 : 0; p = { ...b, blades: blades(v), arms: arm0 }; if (b.rest) p = landed(p);
+      p = held(p, armsAt[id](p, u));
+    }
+    const solved = capped(rig, solve(rig, p));
+    return { solved: { ...solved, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }, bells: Object.fromEntries(SIDES.map((s) => [s, bellOf(solved, s)])), k, step: id, u };
+  };
+  const at = (sec) => { const t = clamp(sec, 0, t0 - 1e-6), { id, from, to } = steps.find((s) => t < s.to); return moment(id, (t - from) / (to - from)); };
+  return { lift: lift.id, at, moment, steps, total: t0 };
+}
