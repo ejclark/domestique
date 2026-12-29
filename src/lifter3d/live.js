@@ -88,9 +88,9 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain' } = {}) {
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', hand: { kinds, marks: MARKED = MARKS, pen: penFor = makeChalk } = {} } = {}) {
   const [body, pictures] = await Promise.all([theBody(), paintings()]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
-  const around = makeAround(), chalk = makeChalk(stage.scene);
+  const around = makeAround(), chalk = penFor(stage.scene); // hand: LIGHT_HAND (light-line.js) draws in light; left out, in chalk
   stage.set({ bells: 'dial' }); await turn();
   const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };
   for (const id of ids) { lifts[id] = await build(id); await turn(); }
@@ -116,7 +116,8 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /** Where they have turned him to (around.js): all of him, or nearer to what the lift is about. Worked out again only when it moves. */
   const ownSeat = (id, l, { round, up, near }, at, keep = l) => {
     const key = [round.toFixed(1), up.toFixed(1), near.toFixed(3), at.width, at.height, ...at.room].join(); if (keep.own_?.key === key) return keep.own_.seat;
-    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l), Boolean(MARKS[id]?.front)) }, all = frameOf(view, inPicture(keptOf(id, l, isFront(l, round)), at.room[4]), at);
+    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l), Boolean(MARKS[id]?.front)) }, from = (front) => frameOf(view, inPicture(keptOf(id, l, front), at.room[4]), at);
+    const toFront = MARKS[id]?.front ? 1 - smooth(15, 75, Math.abs(short(round, frontOf(l)))) : 0, all = toFront <= 0 ? from(false) : toFront >= 1 ? from(true) : between(from(false), from(true), toFront); // what is drawn from the front needs other room: on the way round it comes bit by bit, or the picture jumped (loops.mjs, the row)
     let seat_ = all; if (near > 0) { seat_ = between(all, frameOf(view, l.parts, at), Math.min(near, 1)); seat_.tall *= 0.72 ** Math.max(0, near - 1); }
     keep.own_ = { key, seat: seat_ }; return seat_;
   };
@@ -150,7 +151,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /** What the word stands clear of, and what it stands by: him at the end he drifts to, not on his way, so a word never moves while it is read. The far end of a bench doesn't count. */
   const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
   const show = (want, { width, height, room, by = 0 }) => {
-    const l = lifts[on], sec = want.sec != null ? warp(want.sec, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own) : secondAt(want.k, want.back, l.clock, l.own);
+    const l = lifts[on], ownSec = (s) => warp(s, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own), sec = want.sec != null ? ownSec(want.sec) : secondAt(want.k, want.back, l.clock, l.own);
     const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' || p === 'on' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
     const over = OPENS[on] && want.draws && !m && !r ? 1 : 0; learns = by > 0 && last?.ex === on ? clamp(learns + (over ? 1 : -1) * (by / ROUND_MS)) : over;
@@ -159,13 +160,13 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
     const solved = r?.on != null ? wayOf(on).at(r.on).solved : l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
+    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }), ...(want.loop && { said: drawn.say && { text: drawn.say.text, show: drawn.say.show, at: stage.project(drawn.say.at) } }) };
     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const handOf = (l, id) => makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: (k) => speedOf(l, k) }), hand = (l, id) => (l.hand === undefined ? (l.hand = handOf(l, id)) : l.hand);
+  const handOf = (l, id) => makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: (k) => speedOf(l, k) }, MARKED[id], kinds), hand = (l, id) => (l.hand === undefined ? (l.hand = handOf(l, id)) : l.hand);
   /**
    * The lift that is on once more, small and beside the big picture (../strength/peek.js): its own moment, camera and chalk, on the same lifter. Drawn on a corner of the canvas and
    * copied out before the big picture goes over it, so there is one lifter and one graphics card's worth of him. want: { ex, k, back }; into: the small canvas; width, height: on the glass, px.
