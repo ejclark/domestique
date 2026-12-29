@@ -1,0 +1,20 @@
+[
+  {"say": "no", "first": 9},
+  {"say": "ready", "first": 14},
+  {"say": "done", "first": 32},
+  {"say": "ready", "first": 12},
+  {"say": "ready", "first": 7},
+  {"say": "done", "first": 24},
+  {"say": "ready", "first": 20},
+  {"say": "ready", "first": 7},
+  {"say": "done", "first": 60},
+  {"say": "I got ten", "first": 6},
+  {"say": "take a rep off", "first": 7},
+  {"say": "five pounds lighter", "first": 9, "reload": true},
+  {"say": "go back", "first": 9},
+  {"say": "go back", "first": 9},
+  {"say": "one down", "first": 9},
+  {"say": "end workout", "first": 9},
+  {"say": "yes", "first": 6},
+  {"say": "don't count this workout", "first": 9}
+]

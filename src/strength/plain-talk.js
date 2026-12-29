@@ -7,7 +7,7 @@
  * anything else. Without it ("done", "go ahead") they could be for anyone in the room, and room.js decides.
  */
 import { normal } from '../talk.js';
-import { parseHeard, numbersIn } from './heard.js';
+import { parseHeard, numbersIn, HOW_MANY_BELLS } from './heard.js';
 
 const set = (words) => new Set(words.split(/\s+/).filter(Boolean));
 /** Around anything: starts, stops and politeness. */
@@ -125,7 +125,7 @@ export function plainTalk(text, at) {
   const t = normal(text);
   const n = wordsOf(t).length;
   if (STOP.test(t)) return { type: 'pause', plain: true };
-  if (!n || n > 14) return null;
+  if (!n || n > 14 || HOW_MANY_BELLS.test(t)) return null;
   if (SWAP.test(t) && !NOT.test(t) && !outside(t, SWAP_AROUND).length) return { type: 'swap', plain: /\b(exercises?|lifts?|movements?)\b/.test(t) };
   for (const i of INTENTS) {
     if (i.when && !i.when.includes(at)) continue;

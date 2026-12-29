@@ -24,6 +24,9 @@ import { setMs } from './session.js';
 import { TO_WHOM } from './to-whom.js';
 import { scoreOf } from './to-whom-score.js';
 
+/** Every kind of line that can begin a set: after a call for help each waits for "I'm fine". */
+const STARTS = ['ready', 'skip', 'next', 'nextset', 'resume', 'done'];
+
 /** Other talk counts as going on for this long after its last words: one side of a phone call leaves gaps this wide. */
 export const ROOM_MS = 45000;
 /** Somebody was talking this lately: they may start again any moment, so words that could be for anyone are asked about. */
@@ -424,7 +427,7 @@ export const room = {
       this.reply("Good. Say ready when you're set.");
       return { act: 'fine again' };
     }
-    if (!['ready', 'skip', 'next', 'resume'].includes(parseHeard(n)?.type) && !/\b(ready|lets go)\b|^skip\b/.test(n)) return null;
+    if (!STARTS.includes(parseHeard(n)?.type) && !/\b(ready|lets go|go ahead|next set)\b|^skip\b/.test(n)) return null;
     this.reply('Are you okay? Say I\u2019m fine first.');
     return { act: 'fine first' };
   },

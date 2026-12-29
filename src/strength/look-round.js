@@ -15,7 +15,7 @@ const VIEWS = [
   ['side', /^((pure )?side( on)?( (view|angle|shot))?|(view|angle) from the side)$/],
   ['other', /^(other|opposite|far) side (view|angle)$|^opposite side$/],
   ['front', /^(front( on)?( (view|angle))?|head on|face on)$/],
-  ['behind', /^(behind|(back|rear) (view|angle)|behind him|his back)$/],
+  ['behind', /^(behind|(back|rear) (view|angle)|behind him|his back|(from )?the back)$/],
   ['above', /^(above|above him|top (view|angle|down)( view)?|overhead (view|angle)|birds eye( view)?)$/],
   ['closer', /^(zoom( it)? in( more)?|come closer|closer|closer (look|view|up)|close up|in closer|move in|zoom)$/],
   ['away', /^(zoom( it)? out( more)?|(further|farther) (away|out|back)|pull back|step back|out further|wide (view|angle|shot)|all of him|the whole (lift|body|picture))$/],

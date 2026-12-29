@@ -61,7 +61,7 @@ export const hurt = {
       }
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
-      this.helped = /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine
+      this.helped ||= /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine
       this.urgent(`${lifting ? stuckLine(step.ex) : 'Okay, that one got you.'} ${lighter ?? ''} How many clean ones did you get?`.replace(/\s+/g, ' '));
     }
     this.log.sets(s.log);
@@ -69,7 +69,7 @@ export const hurt = {
 
   /** Paused, and they answered. @returns {boolean} false: it goes to Claude, who knows it is paused */
   pausedAnswer(text, said = null) {
-    const cmd = said ?? parseHeard(text)?.type;
+    const heard = said ?? parseHeard(text)?.type, cmd = heard === 'ready' && /\b(start|begin)\b/.test(normal(text)) ? 'begin' : heard; // hurt or unwell, "start" is no word that they are well
     const { why, ex } = this.paused;
     if (this.ending && ['yes', 'no'].includes(cmd)) return false; // "End the workout here?" was asked since
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {
@@ -84,7 +84,7 @@ export const hurt = {
       if (isJustTired(text)) { // misheard, or their call: the lift is theirs again
         this.paused = null;
         this.reply('Your call. If it was a pop, get it looked at today.');
-        if (this.rest) this.rest.gate = this.canHear;
+        if (this.rest) this.rest.gate = this.waits;
         return true;
       }
       if (cmd !== 'ready' && cmd !== 'skiplift' && !/\b(carry on|keep going|resume|continue)\b/.test(normal(text))) return cmd === 'resume'; // "okay" is only that they heard; anything else goes to Claude
@@ -96,7 +96,7 @@ export const hurt = {
     if (cmd === 'resume' || cmd === 'ready' || (why === 'pain' && isJustTired(text))) {
       this.paused = null;
       this.reply(why === 'pain' ? `Your call. If ${W.liftName({ ex, name: 'it' }).toLowerCase()} does it again, we drop it.` : "Okay. Easy does it. Say ready when you're set.");
-      if (this.rest) this.rest.gate = this.canHear;
+      if (this.rest) this.rest.gate = this.waits;
       return true;
     }
     return false;
