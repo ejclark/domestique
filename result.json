@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/lift-places.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone"
+ ],
+ "code": 124,
+ "ran": false,
+ "seconds": 1200
+}
