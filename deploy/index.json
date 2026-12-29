@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3cd47c9",
+    "at": "2026-12-29T23:35:23.671Z",
+    "run": "52637539183",
+    "note": "Send each lesson over the whole app, and center two clocks (#206). Look at screens: dial."
+  },
+  {
     "sha": "7e20802",
     "at": "2026-12-29T21:22:39.740Z",
     "run": "52616179040",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T01:30:55.002Z",
     "run": "52202278358",
     "note": "Put a touch of the front door's night behind every app (#155). Look at screens: start (night), start-strap (night), stopped (night), summary (night), settings (night), lab (night), reopened (night), apps (night), dinner-start (night), dinner-play (night), dinner-match (night), dinner-out (night)."
-  },
-  {
-    "sha": "d865fdf",
-    "at": "2026-12-27T21:54:44.309Z",
-    "run": "52176971328",
-    "note": "Put back the fix that shows the other past rides (#171). Nothing to rate: no screen or spoken line differs."
   }
 ]

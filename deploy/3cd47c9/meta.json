@@ -1,25 +1,31 @@
 {
-  "before": "ba371c361823a8a34e8cbb7352a0d4a7d7b6a73c",
-  "after": "d865fdfbfefe6f7bf4f426d3ad27208f54cfac73",
-  "paths": 9,
+  "before": "7e20802994504550b34471236ffc553bb3ebc95f",
+  "after": "3cd47c96969aeb5c3d786ef0a53406924c738555",
+  "paths": 14,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/adr/0085-copied-means-seen-there.md",
+      "docs/adr/0119-a-lesson-is-a-judge-over-the-whole-app.md",
+      "docs/adr/README.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-111.json",
-      "metrics/critic/K-111.txt",
-      "test/history-unread.test.js"
+      "metrics/critic/K-156.json",
+      "metrics/critic/K-156.txt",
+      "metrics/critic/K-157.json",
+      "metrics/critic/K-157.txt",
+      "test/acceptance/dial-riders.test.js",
+      "test/acceptance/power-view.test.js",
+      "test/lessons.test.js",
+      "test/lessons/number-alone-in-the-middle.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 82684,
-    "total": 83742
+    "screens": 112299,
+    "total": 113645
   },
   "skipped": [],
   "screens": [
@@ -36,15 +42,10 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 4574,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 78,
-        "y0": 141,
-        "x1": 1037,
-        "y1": 2242
-      }
+      "box": null
     },
     {
       "screen": "focus",
@@ -211,11 +212,16 @@
     {
       "screen": "dial",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 46389,
+      "strong": 43609,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 284,
+        "y0": 534,
+        "x1": 811,
+        "y1": 738
+      }
     },
     {
       "screen": "lift-today",
@@ -320,19 +326,29 @@
       "screen": "lift-taps",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 1367,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 44,
+        "y0": 75,
+        "x1": 991,
+        "y1": 2037
+      }
     },
     {
       "screen": "lift-taps-rest",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4366,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 77,
+        "y0": 75,
+        "x1": 1033,
+        "y1": 2037
+      }
     },
     {
       "screen": "apps",
@@ -380,5 +396,7 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "dial-day:changed"
+  ]
 }
