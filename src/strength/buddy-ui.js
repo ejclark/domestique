@@ -95,7 +95,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   const remarks = new Remarks({ log, storage, outbox: new Outbox({ storage, build: () => build }) }); // what they say about the app, on its way (ADR 0116)
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
-  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => remarks.line(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
+  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => remarks.line(), held: () => remarks.held(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
   let counted = 0; // pieces of feedback on screen
   const drawReport = () => {
     counted = log.workouts.at(-1)?.feedback.length ?? 0;

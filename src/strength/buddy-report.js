@@ -7,6 +7,7 @@ import { reportText, tally } from './buddy-log.js';
 import { notesWord } from './still-ui.js';
 
 export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it.";
+export const UNSURE = 'This may be out of a song. Should it go on the public list?';
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -24,13 +25,19 @@ export function reportLine(workouts) {
 }
 
 /**
- * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, sent?: () => string, onChange?: () => void, quick?: HTMLElement|null}} o sent: what went out by itself (send-remarks.js); quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
+ * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, sent?: () => string, held?: () => {words: string, send: () => void, keep: () => void}[], onChange?: () => void, quick?: HTMLElement|null}} o sent: what went out by itself, held: what waits for a yes (send-remarks.js); quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
  * @returns {() => void} redraw after the log changes
  */
-export function mountReport(host, { log, env, sent = () => '', onChange = () => {}, quick = null }) {
+export function mountReport(host, { log, env, sent = () => '', held = () => [], onChange = () => {}, quick = null }) {
   if (!host) return () => {};
   const text = () => reportText(log.workouts, { ...env(), now: Date.now() });
   const about = make('p', { className: 'st-sub' });
+  const asking = make('div', {});
+  /** One that may be out of a song: what anyone would read of it, and a yes or a no. */
+  const ask = ({ words, send, keep }) => {
+    const button = (textContent, on) => { const b = make('button', { type: 'button', className: 'st-ghost', textContent }); b.addEventListener('click', () => { on(); draw(); onChange(); }); return b; };
+    return make('div', {}, make('p', { className: 'st-sub', textContent: `${UNSURE} “${words}”` }), make('div', { className: 'st-row' }, button('Send it', send), button('Keep it here', keep)));
+  };
   const said = make('p', { className: 'st-sub' });
   said.setAttribute('role', 'status');
   const copy = make('button', { type: 'button', className: 'st-ghost st-wide', textContent: 'Copy report' });
@@ -39,7 +46,7 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   const box = make('textarea', { readOnly: true, rows: 8, className: 'st-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
-  host.replaceChildren(make('h2', { textContent: 'Report for the chat' }), about, copy, make('div', { className: 'st-row' }, share, wipe), said, make('p', { className: 'st-sub', textContent: HOLDS }), read);
+  host.replaceChildren(make('h2', { textContent: 'Report for the chat' }), about, asking, copy, make('div', { className: 'st-row' }, share, wipe), said, make('p', { className: 'st-sub', textContent: HOLDS }), read);
 
   const toClipboard = async () => {
     try {
@@ -81,6 +88,7 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
     said.textContent = log.saved ? '' : "This device's storage is full, so copy it before you leave the page.";
     wipe.textContent = 'Delete report';
     read.open = false;
+    asking.replaceChildren(...held().map(ask));
     about.textContent = [reportLine(log.workouts), sent()].filter(Boolean).join(' ');
   }
   draw();

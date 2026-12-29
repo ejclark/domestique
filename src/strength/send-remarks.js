@@ -25,6 +25,9 @@ const LINES = 40;
 /** They began with the word, or answered the coach's "What went wrong?". Anything else in a room isn't sent. */
 const PLAIN = new Set(['note', 'feedback', 'why']);
 
+/** Unsure, not yet answered, and something in it that would go. */
+const asks = (f) => Boolean(f.unsure) && !f.yes && PLAIN.has(f.by) && mayRead(f.text) !== null;
+
 export const NO_DOOR = 'Sign in on the front page first. Until then notes stay on this device.';
 
 /** The time it was switched on, or 0. What was said before that was never meant to go. @param {Storage} storage */
@@ -60,10 +63,25 @@ export class Remarks {
     return w.feedback.filter((f) => f.by && !f.went && w.at + f.ms >= since && !empty(f));
   }
 
+  /**
+   * It may be out of a song: the log says `unsure` when music was on, or it opened in words a song can have (songs.js). It goes nowhere by itself.
+   * They see what anyone would read, and say yes or no. One with nothing to read in it is never asked about.
+   * @returns {{words: string, send: () => void, keep: () => void}[]}
+   */
+  held() {
+    if (!this.on() || !this.door()) return [];
+    return this.log.workouts.flatMap((w) => this.undecided(w).filter((f) => asks(f) && !f.open).map((f) => ({
+      words: mayRead(f.text),
+      send: () => { f.yes = true; this.tick({ all: true }); },
+      keep: () => { f.went = 'stays'; this.log.save(); },
+    })));
+  }
+
   /** Said, finished and not yet decided on. @param {boolean} all the page is new or the workout is over: no more waiting */
   waiting(all) {
     const t = this.now();
     return this.log.workouts.flatMap((w) => this.undecided(w).filter((f) => {
+      if (asks(f)) return false;
       const quiet = t - (w.at + (f.last ?? f.ms));
       return f.open ? quiet >= OPEN_MS : all || w !== this.log.open || quiet >= SETTLES_MS;
     }).map((f) => ({ w, f })));
@@ -114,8 +132,8 @@ export class Remarks {
     if (!this.door()) return NO_DOOR;
     this.outbox.sync();
     const there = (f) => this.outbox.notes.filter((n) => n.id.startsWith(`lift-${w.at}-${f.id}-`)).every((n) => n.state === 'sent');
-    const out = all.filter((f) => f.went === 'sent'), filed = out.filter(there).length, waits = all.filter((f) => !f.went).length + out.length - filed, stays = all.length - filed - waits;
+    const out = all.filter((f) => f.went === 'sent'), filed = out.filter(there).length, ask = all.filter((f) => !f.went && asks(f)).length, waits = all.filter((f) => !f.went).length - ask + out.length - filed, stays = all.length - filed - waits - ask;
     const are = (n, one, many) => n && `${n} ${n === 1 ? one : many}`;
-    return [are(filed, 'note is on the list.', 'notes are on the list.'), are(waits, 'waits to go. It goes by itself.', 'wait to go. They go by themselves.'), are(stays, 'stays on this device only.', 'stay on this device only.')].filter(Boolean).join(' ');
+    return [are(filed, 'note is on the list.', 'notes are on the list.'), are(waits, 'waits to go. It goes by itself.', 'wait to go. They go by themselves.'), are(ask, 'waits for your yes.', 'wait for your yes.'), are(stays, 'stays on this device only.', 'stay on this device only.')].filter(Boolean).join(' ');
   }
 }

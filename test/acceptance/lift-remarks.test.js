@@ -227,3 +227,61 @@ test('the switch says who anyone sees, and that it is public, before it is turne
   assert.ok(line.includes(`(${REPO.split('/')[0]})`), 'the account a note is filed by');
   assert.match(line, /the time/);
 });
+
+// ---- music on: the guard marks a note `unsure` in the log (songs.js), and this side never sends one unseen ----
+/** As the guard writes it: the mark goes on the entry in the log. */
+const sing = (p, text, by = 'note') => { const id = say(p, text, by); p.log.workouts.at(-1).feedback.find((f) => f.id === id).unsure = true; };
+
+test('a note that may be out of a song goes nowhere by itself: not later, not at the end, not on the next page', () => {
+  const p = phone();
+  p.remarks.set(true);
+  sing(p, 'turn the light down and move with the music');
+  p.on(20);
+  p.remarks.tick();
+  p.log.end({});
+  p.on(86400);
+  p.remarks.tick({ all: true });
+  p.remarks.resume(true);
+  const next = new Remarks({ log: new BuddyLog({ storage: p.storage, now: p.remarks.now }), outbox: p.outbox, storage: p.storage, now: p.remarks.now });
+  next.resume(true);
+  assert.equal(p.outbox.notes.length, 0);
+  assert.equal(p.sent.length, 0);
+  assert.equal(next.line(), '1 waits for your yes.');
+  assert.deepEqual(next.held().map((h) => h.words), ['turn the light down and move with the music']);
+});
+
+test('a sure one beside it still goes at once', () => {
+  const p = phone();
+  p.remarks.set(true);
+  sing(p, 'turn the light down and move with the music');
+  say(p, 'the rest is too long');
+  p.on(20);
+  p.remarks.tick();
+  assert.deepEqual(p.outbox.notes.map((n) => n.line), ['Lifting, during Goblet squat: the rest is too long']);
+});
+
+test('a yes sends exactly what was shown, once; a no keeps it here for good', () => {
+  const p = phone();
+  p.remarks.set(true);
+  sing(p, 'the rest timer is hard to read and margo is singing');
+  sing(p, 'turn the light down and move with the music');
+  p.on(20);
+  const [one, two] = p.remarks.held();
+  one.send();
+  two.keep();
+  p.remarks.tick({ all: true });
+  assert.deepEqual(p.outbox.notes.map((n) => n.line), [`Lifting, during Goblet squat: ${one.words}`]);
+  assert.doesNotMatch(one.words, /margo/);
+  assert.deepEqual(p.remarks.held(), []);
+});
+
+test('one about health is not even asked about, and with the switch off nothing is', () => {
+  const p = phone();
+  p.remarks.set(true);
+  sing(p, 'my heart is broken and the light hurts');
+  p.on(20);
+  assert.deepEqual(p.remarks.held(), []);
+  sing(p, 'turn the light down and move with the music');
+  p.remarks.set(false);
+  assert.deepEqual(p.remarks.held(), []);
+});

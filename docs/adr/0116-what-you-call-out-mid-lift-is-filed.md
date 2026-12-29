@@ -18,6 +18,8 @@ page's log until a tap on Copy. `tools/rehearse/remarks.mjs` followed 13 made-up
 - **Only words about the app leave** (`src/strength/stays.js`): a fixed list of them, and every other word becomes "…". Nothing goes when the line is about health or their own body, or when
   most of it would be blanked. The first version listed what may not go; an outside reader got 67 of 81 private lines past it in one sitting. A list of what is private has no end, one of what is said
   about an app has. The line is the lift's name, those words and the app's version: no set, weight or time. All the words stay in the report on the device.
+- **What may be out of a song waits for a yes.** A note the log marks `unsure` (music was on, or it opened in words a song can have) goes nowhere by itself, however long it waits. The finish page and the
+  start page show what anyone would read of it, with "Send it" and "Keep it here". With music on that is every note, so then there is a tap a note; a private list would not need it.
 - **He hears "Got it" and no more.** The finish page says how many are on the list, how many wait and how many stay.
 - **The line begins with "note" or "feedback"**, or answers "What went wrong?". Any other that sounds like the app is kept as feedback on the device and not sent: other people are in the room.
 
