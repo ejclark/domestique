@@ -1,0 +1,55 @@
+domestique-gym-report v1
+build: local feb7750
+made: 2027-01-21T18:54:09.560Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+key saved: no
+feedback: whole, in their words, with the moment it was about
+lines: seconds since the workout began, type, details
+
+## 1 Incline and curls at 2027-01-21T18:48:22.040Z build local feb7750: feedback 2, heard 5, calls 0, usd 0
+### feedback
+{"id":"1.1","s":139,"where":"after the workout","text":"ready"}
+{"id":"1.2","s":149,"where":"after the workout","text":"ready"}
+### sets
+{"set":"undefined/undefined","reps":12,"weight":17.5,"left":5,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":17.5,"left":5,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":17.5,"left":4,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":17.5,"left":4,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":15,"left":4,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":15,"left":4,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":15,"left":3,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":15,"left":2,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":25,"left":3,"told":false}
+{"set":"undefined/undefined","reps":12,"weight":25,"left":2,"told":false}
+{"set":"undefined/undefined","reps":11,"weight":25,"left":2,"told":false}
+{"set":"undefined/undefined","reps":10,"weight":25,"left":2,"told":false}
+{"set":"undefined/undefined","reps":5,"weight":7.5,"left":2,"told":false}
+{"set":"undefined/undefined","reps":4,"weight":7.5,"left":2,"told":false}
+{"set":"undefined/undefined","reps":4,"weight":7.5,"left":2,"told":false}
+{"set":"undefined/undefined","reps":15,"weight":8,"left":5,"told":false}
+{"set":"undefined/undefined","reps":15,"weight":8,"left":5,"told":false}
+{"set":"undefined/undefined","reps":15,"weight":8,"left":5,"told":false}
+{"lift":"band-pull-apart","set":"1/undefined","reps":18,"weight":1,"load":"each","left":null,"told":false,"unsure":true}
+{"lift":"band-pull-apart","set":"2/undefined","reps":4,"weight":1,"load":"each","left":null,"told":false,"unsure":true}
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.0 set {"lift":"band-pull-apart","set":1,"kind":"work","reps":18,"weight":1}
+0.3 mic {"state":"listening"}
+3.8 spoke {"kind":"cue","text":"Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 1 of undefined, 18 reps. Say done."}
+9.0 cut {"text":"Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 1 of undefined, 18 reps. Say done."}
+9.7 heard {"text":"no","conf":0.9,"over":true,"phase":"set","act":"aside"}
+10.5 spoke {"kind":"cue","text":"Pull-apart, 1 pound each hand. The band itself, hands shoulder-width. Palms face the floor. Set 1 of undefined, 18 reps. Say done."}
+61.7 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+61.8 spoke {"kind":"cue","text":"Rest 90."}
+63.0 spoke {"kind":"ask","text":"Did you get them all?"}
+113.9 heard {"text":"done","conf":0.9,"phase":"set","act":"done"}
+114.0 spoke {"kind":"cue","text":"Last set done."}
+115.5 spoke {"kind":"ask","text":"Did you get them all?"}
+133.3 spoke {"kind":"reply","text":"I'll put 4 reps for that set. How hard was it, 1 to 10?"}
+136.2 cut {"text":"I'll put 4 reps for that set. How hard was it, 1 to 10?"}
+136.9 heard {"text":"ready","conf":0.9,"over":true,"phase":"done","act":"feedback"}
+138.5 spoke {"kind":"reply","text":"Go ahead."}
+146.9 heard {"text":"ready","conf":0.9,"phase":"done","act":"feedback"}
+148.8 spoke {"kind":"reply","text":"Go ahead."}
+165.3 spoke {"kind":"reply","text":"Good work. Tomorrow is hip thrust and lunge."}

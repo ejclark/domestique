@@ -1,0 +1,331 @@
+weeks line 1, 3 s
+weeks line 7, 4 s
+weeks line 13, 6 s
+== weeks
+      SCREEN after, page opened again: pick: Lifting | TODAY, THURSDAY | · | Incline and curls | · | Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:32. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start Incline and curls | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest |   [mic:  | Note]
+COPY [{"id":"sum-copy","said":"Copy report, 1 note in it","y":74},{"id":"","said":"Copy report","y":292}]
+MOVED
+.domestique:strength:body.hard.0: {"at":1798480800000} -> undefined
+.domestique:strength:body.hard.1: {"at":1798567200000} -> undefined
+.domestique:strength:body.hard.2: {"at":1798740000000} -> undefined
+.domestique:strength:body.hard.3: {"at":1798826400000} -> undefined
+.domestique:strength:body.hard.4: {"at":1799085600000} -> undefined
+.domestique:strength:body.hard.5: {"at":1799172000000} -> undefined
+.domestique:strength:body.hard.6: {"at":1799344800000} -> undefined
+.domestique:strength:body.hard.7: {"at":1799431200000} -> undefined
+.domestique:strength:body.hard.8: {"at":1799690400000} -> undefined
+.domestique:strength:body.hard.9: {"at":1799776800000} -> undefined
+.domestique:strength:body.hard.10: {"at":1799949600000} -> undefined
+.domestique:strength:body.hard.11: {"at":1800036000000} -> undefined
+.domestique:strength:body.hard.12: {"at":1800295200000} -> undefined
+.domestique:strength:body.hard.13: {"at":1800381600000} -> undefined
+.domestique:strength:body.energy: undefined -> []
+.domestique:strength:body.tape: undefined -> []
+.domestique:strength:body.hurt: undefined -> [{"at":1800557301981,"where":{}}]
+.domestique:strength:v2.stopTold: false -> true
+open line 1, 10 s
+open line 7, 11 s
+open line 13, 12 s
+== open
+      SCREEN after, page opened again: pick: Lifting | TODAY, THURSDAY | · | Done | Incline and curls: 20 sets in 50 min. | Next: Hips and core tomorrow, about 37 min. | Hip thrust, lunge, core · 15 sets | Start Hips and core early | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest | Next time: 5 lifts, in pairs: do A, then B, then r  [mic:  | Note]
+COPY [{"id":"","said":"Copy report","y":1893}]
+MOVED
+.domestique:strength:open: {"savedAt":1800557280000,"dayId":"u4b","watch":false,"paused":null,"calm":false,"gate":false,"answer":"","pace":null,"workout":{"id":"u4b","name":"Incline and c -> undefined
+.domestique:strength:v2.lifts.incline-press: undefined -> {"weight":20,"reps":8,"tempo":false,"guess":false,"last":"up"}
+.domestique:strength:v2.lifts.curl: undefined -> {"weight":15,"reps":12,"tempo":false,"guess":false,"last":"again"}
+.domestique:strength:v2.lifts.cs-row: undefined -> {"weight":25,"reps":11,"tempo":false,"guess":false,"last":"hold"}
+.domestique:strength:v2.lifts.lateral-raise: undefined -> {"weight":5,"reps":12,"tempo":false,"guess":false,"last":"hold"}
+.domestique:strength:v2.lifts.triceps: undefined -> {"weight":8,"reps":16,"tempo":false,"guess":false,"last":"max","high":20}
+.domestique:strength:v2.lifts.band-pull-apart: undefined -> {"weight":1,"reps":15,"tempo":false,"guess":false,"last":"hold"}
+.domestique:strength:v2.sessions.0.at: 1800381600000 -> 1800554400000
+.domestique:strength:v2.sessions.0.dayId: "l4a" -> "u4b"
+.domestique:strength:v2.sessions.0.name: "Thighs and calves" -> "Incline and curls"
+.domestique:strength:v2.sessions.0.minutes: 48 -> 50
+.domestique:strength:v2.sessions.0.setsDone: 15 -> 20
+.domestique:strength:v2.sessions.0.setsPlanned: 15 -> 20
+.domestique:strength:v2.sessions.0.reps: 90 -> 221
+.domestique:strength:v2.sessions.0.lifts.0.ex: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.0.lifts.0.name: "db-squat" -> "Incline dumbbell press"
+.domestique:strength:v2.sessions.0.lifts.0.done: 3 -> 4
+.domestique:strength:v2.sessions.0.lifts.0.sets: "" -> "4 × 12, 12, 12, 12 at 17.5 lb each hand"
+.domestique:strength:v2.sessions.0.lifts.0.nextText: "" -> "Up next time: 17.5 lb each hand → 20 lb each hand, aim for 8 reps"
+.domestique:strength:v2.sessions.0.lifts.0.top: undefined -> 17.5
+.domestique:strength:v2.sessions.0.lifts.1.ex: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.0.lifts.1.name: "leg-curl" -> "Dumbbell curl"
+.domestique:strength:v2.sessions.0.lifts.1.done: 3 -> 4
+.domestique:strength:v2.sessions.0.lifts.1.sets: "" -> "4 × 12, 12, 12, 12 at 15 lb each hand"
+.domestique:strength:v2.sessions.0.lifts.1.nextText: "" -> "Same weight next time (15 lb each hand), aim for 12 reps. Do that once more and it goes up"
+.domestique:strength:v2.sessions.0.lifts.1.top: undefined -> 15
+.domestique:strength:v2.sessions.0.lifts.2.ex: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.0.lifts.2.name: "rdl" -> "Chest-supported row (incline bench)"
+.domestique:strength:v2.sessions.0.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.0.lifts.2.sets: "" -> "4 × 12, 12, 11, 10 at 25 lb each hand"
+.domestique:strength:v2.sessions.0.lifts.2.nextText: "" -> "Same weight next time (25 lb each hand), aim for 11 reps"
+.domestique:strength:v2.sessions.0.lifts.2.top: undefined -> 25
+.domestique:strength:v2.sessions.0.lifts.3.ex: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.0.lifts.3.name: "leg-extension" -> "Lateral raise"
+.domestique:strength:v2.sessions.0.lifts.3.sets: "" -> "3 × 5, 4, 4 at 7.5 lb each hand"
+.domestique:strength:v2.sessions.0.lifts.3.nextText: "" -> "Lighter next time: 7.5 lb each hand → 5 lb each hand, aim for 12 reps"
+.domestique:strength:v2.sessions.0.lifts.3.top: undefined -> 7.5
+.domestique:strength:v2.sessions.0.lifts.4.ex: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.0.lifts.4.name: "calf-raise" -> "Overhead dumbbell triceps extension"
+.domestique:strength:v2.sessions.0.lifts.4.sets: "" -> "3 × 15, 15, 15 at 8 lb dumbbell"
+.domestique:strength:v2.sessions.0.lifts.4.nextText: "" -> "Every set hit 15 at the heaviest weight (8 lb dumbbell): next time the range goes to 20, aim for 16 reps, same weight"
+.domestique:strength:v2.sessions.0.lifts.4.top: undefined -> 8
+.domestique:strength:v2.sessions.0.lifts.5: undefined -> {"ex":"band-pull-apart","name":"Band pull-apart","done":2,"sets":"2 × 18?, 4? with the medium band","nextText":"Same weight next time (medium band), aim for 15 
+.domestique:strength:v2.sessions.1.at: 1800295200000 -> 1800381600000
+.domestique:strength:v2.sessions.1.dayId: "u4a" -> "l4a"
+.domestique:strength:v2.sessions.1.name: "Bench and rows" -> "Thighs and calves"
+.domestique:strength:v2.sessions.1.setsDone: 19 -> 15
+.domestique:strength:v2.sessions.1.setsPlanned: 19 -> 15
+.domestique:strength:v2.sessions.1.reps: 244 -> 90
+.domestique:strength:v2.sessions.1.lifts.0.ex: "db-bench" -> "db-squat"
+.domestique:strength:v2.sessions.1.lifts.0.name: "db-bench" -> "db-squat"
+.domestique:strength:v2.sessions.1.lifts.0.done: 4 -> 3
+.domestique:strength:v2.sessions.1.lifts.1.ex: "row" -> "leg-curl"
+.domestique:strength:v2.sessions.1.lifts.1.name: "row" -> "leg-curl"
+.domestique:strength:v2.sessions.1.lifts.1.done: 4 -> 3
+.domestique:strength:v2.sessions.1.lifts.2.ex: "close-press" -> "rdl"
+.domestique:strength:v2.sessions.1.lifts.2.name: "close-press" -> "rdl"
+.domestique:strength:v2.sessions.1.lifts.2.done: 4 -> 3
+.domestique:strength:v2.sessions.1.lifts.3.ex: "hammer-curl" -> "leg-extension"
+.domestique:strength:v2.sessions.1.lifts.3.name: "hammer-curl" -> "leg-extension"
+.domestique:strength:v2.sessions.1.lifts.3.done: 4 -> 3
+.domestique:strength:v2.sessions.1.lifts.4.ex: "lateral-raise" -> "calf-raise"
+.domestique:strength:v2.sessions.1.lifts.4.name: "lateral-raise" -> "calf-raise"
+.domestique:strength:v2.sessions.2.at: 1800036000000 -> 1800295200000
+.domestique:strength:v2.sessions.2.dayId: "l4b" -> "u4a"
+.domestique:strength:v2.sessions.2.name: "Hips and core" -> "Bench and rows"
+.domestique:strength:v2.sessions.2.setsDone: 15 -> 19
+.domestique:strength:v2.sessions.2.setsPlanned: 15 -> 19
+.domestique:strength:v2.sessions.2.reps: 162 -> 244
+.domestique:strength:v2.sessions.2.lifts.0.ex: "db-hip-thrust" -> "db-bench"
+.domestique:strength:v2.sessions.2.lifts.0.name: "db-hip-thrust" -> "db-bench"
+.domestique:strength:v2.sessions.2.lifts.1.ex: "calf-raise" -> "row"
+.domestique:strength:v2.sessions.2.lifts.1.name: "calf-raise" -> "row"
+.domestique:strength:v2.sessions.2.lifts.1.done: 2 -> 4
+.domestique:strength:v2.sessions.2.lifts.2.ex: "reverse-lunge" -> "close-press"
+.domestique:strength:v2.sessions.2.lifts.2.name: "reverse-lunge" -> "close-press"
+.domestique:strength:v2.sessions.2.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.2.lifts.3.ex: "reverse-crunch" -> "hammer-curl"
+.domestique:strength:v2.sessions.2.lifts.3.name: "reverse-crunch" -> "hammer-curl"
+.domestique:strength:v2.sessions.2.lifts.3.done: 3 -> 4
+.domestique:strength:v2.sessions.2.lifts.4.ex: "sl-rdl" -> "lateral-raise"
+.domestique:strength:v2.sessions.2.lifts.4.name: "sl-rdl" -> "lateral-raise"
+.domestique:strength:v2.sessions.3.at: 1799949600000 -> 1800036000000
+.domestique:strength:v2.sessions.3.dayId: "u4b" -> "l4b"
+.domestique:strength:v2.sessions.3.name: "Incline and curls" -> "Hips and core"
+.domestique:strength:v2.sessions.3.setsDone: 20 -> 15
+.domestique:strength:v2.sessions.3.setsPlanned: 20 -> 15
+.domestique:strength:v2.sessions.3.reps: 268 -> 162
+.domestique:strength:v2.sessions.3.lifts.0.ex: "incline-press" -> "db-hip-thrust"
+.domestique:strength:v2.sessions.3.lifts.0.name: "incline-press" -> "db-hip-thrust"
+.domestique:strength:v2.sessions.3.lifts.1.ex: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.3.lifts.1.name: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.3.lifts.1.done: 4 -> 2
+.domestique:strength:v2.sessions.3.lifts.2.ex: "cs-row" -> "reverse-lunge"
+.domestique:strength:v2.sessions.3.lifts.2.name: "cs-row" -> "reverse-lunge"
+.domestique:strength:v2.sessions.3.lifts.2.done: 4 -> 3
+.domestique:strength:v2.sessions.3.lifts.3.ex: "lateral-raise" -> "reverse-crunch"
+.domestique:strength:v2.sessions.3.lifts.3.name: "lateral-raise" -> "reverse-crunch"
+.domestique:strength:v2.sessions.3.lifts.4.ex: "triceps" -> "sl-rdl"
+.domestique:strength:v2.sessions.3.lifts.4.name: "triceps" -> "sl-rdl"
+.domestique:strength:v2.sessions.3.lifts.5: {"ex":"band-pull-apart","name":"band-pull-apart","done":2,"sets":"","nextText":""} -> undefined
+.domestique:strength:v2.sessions.4.at: 1799776800000 -> 1799949600000
+.domestique:strength:v2.sessions.4.dayId: "l4a" -> "u4b"
+.domestique:strength:v2.sessions.4.name: "Thighs and calves" -> "Incline and curls"
+.domestique:strength:v2.sessions.4.setsDone: 15 -> 20
+.domestique:strength:v2.sessions.4.setsPlanned: 15 -> 20
+.domestique:strength:v2.sessions.4.reps: 193 -> 268
+.domestique:strength:v2.sessions.4.lifts.0.ex: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.4.lifts.0.name: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.4.lifts.0.done: 3 -> 4
+.domestique:strength:v2.sessions.4.lifts.1.ex: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.4.lifts.1.name: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.4.lifts.1.done: 3 -> 4
+.domestique:strength:v2.sessions.4.lifts.2.ex: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.4.lifts.2.name: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.4.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.4.lifts.3.ex: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.4.lifts.3.name: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.4.lifts.4.ex: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.4.lifts.4.name: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.4.lifts.5: undefined -> {"ex":"band-pull-apart","name":"band-pull-apart","done":2,"sets":"","nextText":""}
+.domestique:strength:v2.sessions.5.at: 1799690400000 -> 1799776800000
+.domestique:strength:v2.sessions.5.dayId: "u4a" -> "l4a"
+.domestique:strength:v2.sessions.5.name: "Bench and rows" -> "Thighs and calves"
+.domestique:strength:v2.sessions.5.setsDone: 19 -> 15
+.domestique:strength:v2.sessions.5.setsPlanned: 19 -> 15
+.domestique:strength:v2.sessions.5.reps: 246 -> 193
+.domestique:strength:v2.sessions.5.lifts.0.ex: "db-bench" -> "db-squat"
+.domestique:strength:v2.sessions.5.lifts.0.name: "db-bench" -> "db-squat"
+.domestique:strength:v2.sessions.5.lifts.0.done: 4 -> 3
+.domestique:strength:v2.sessions.5.lifts.1.ex: "row" -> "leg-curl"
+.domestique:strength:v2.sessions.5.lifts.1.name: "row" -> "leg-curl"
+.domestique:strength:v2.sessions.5.lifts.1.done: 4 -> 3
+.domestique:strength:v2.sessions.5.lifts.2.ex: "close-press" -> "rdl"
+.domestique:strength:v2.sessions.5.lifts.2.name: "close-press" -> "rdl"
+.domestique:strength:v2.sessions.5.lifts.2.done: 4 -> 3
+.domestique:strength:v2.sessions.5.lifts.3.ex: "hammer-curl" -> "leg-extension"
+.domestique:strength:v2.sessions.5.lifts.3.name: "hammer-curl" -> "leg-extension"
+.domestique:strength:v2.sessions.5.lifts.3.done: 4 -> 3
+.domestique:strength:v2.sessions.5.lifts.4.ex: "lateral-raise" -> "calf-raise"
+.domestique:strength:v2.sessions.5.lifts.4.name: "lateral-raise" -> "calf-raise"
+.domestique:strength:v2.sessions.6.at: 1799431200000 -> 1799690400000
+.domestique:strength:v2.sessions.6.dayId: "l4b" -> "u4a"
+.domestique:strength:v2.sessions.6.name: "Hips and core" -> "Bench and rows"
+.domestique:strength:v2.sessions.6.setsDone: 15 -> 19
+.domestique:strength:v2.sessions.6.setsPlanned: 15 -> 19
+.domestique:strength:v2.sessions.6.reps: 171 -> 246
+.domestique:strength:v2.sessions.6.lifts.0.ex: "db-hip-thrust" -> "db-bench"
+.domestique:strength:v2.sessions.6.lifts.0.name: "db-hip-thrust" -> "db-bench"
+.domestique:strength:v2.sessions.6.lifts.1.ex: "calf-raise" -> "row"
+.domestique:strength:v2.sessions.6.lifts.1.name: "calf-raise" -> "row"
+.domestique:strength:v2.sessions.6.lifts.1.done: 2 -> 4
+.domestique:strength:v2.sessions.6.lifts.2.ex: "reverse-lunge" -> "close-press"
+.domestique:strength:v2.sessions.6.lifts.2.name: "reverse-lunge" -> "close-press"
+.domestique:strength:v2.sessions.6.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.6.lifts.3.ex: "reverse-crunch" -> "hammer-curl"
+.domestique:strength:v2.sessions.6.lifts.3.name: "reverse-crunch" -> "hammer-curl"
+.domestique:strength:v2.sessions.6.lifts.3.done: 3 -> 4
+.domestique:strength:v2.sessions.6.lifts.4.ex: "sl-rdl" -> "lateral-raise"
+.domestique:strength:v2.sessions.6.lifts.4.name: "sl-rdl" -> "lateral-raise"
+.domestique:strength:v2.sessions.7.at: 1799344800000 -> 1799431200000
+.domestique:strength:v2.sessions.7.dayId: "u4b" -> "l4b"
+.domestique:strength:v2.sessions.7.name: "Incline and curls" -> "Hips and core"
+.domestique:strength:v2.sessions.7.setsDone: 20 -> 15
+.domestique:strength:v2.sessions.7.setsPlanned: 20 -> 15
+.domestique:strength:v2.sessions.7.reps: 278 -> 171
+.domestique:strength:v2.sessions.7.lifts.0.ex: "incline-press" -> "db-hip-thrust"
+.domestique:strength:v2.sessions.7.lifts.0.name: "incline-press" -> "db-hip-thrust"
+.domestique:strength:v2.sessions.7.lifts.1.ex: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.7.lifts.1.name: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.7.lifts.1.done: 4 -> 2
+.domestique:strength:v2.sessions.7.lifts.2.ex: "cs-row" -> "reverse-lunge"
+.domestique:strength:v2.sessions.7.lifts.2.name: "cs-row" -> "reverse-lunge"
+.domestique:strength:v2.sessions.7.lifts.2.done: 4 -> 3
+.domestique:strength:v2.sessions.7.lifts.3.ex: "lateral-raise" -> "reverse-crunch"
+.domestique:strength:v2.sessions.7.lifts.3.name: "lateral-raise" -> "reverse-crunch"
+.domestique:strength:v2.sessions.7.lifts.4.ex: "triceps" -> "sl-rdl"
+.domestique:strength:v2.sessions.7.lifts.4.name: "triceps" -> "sl-rdl"
+.domestique:strength:v2.sessions.7.lifts.5: {"ex":"band-pull-apart","name":"band-pull-apart","done":2,"sets":"","nextText":""} -> undefined
+.domestique:strength:v2.sessions.8.at: 1799172000000 -> 1799344800000
+.domestique:strength:v2.sessions.8.dayId: "l4a" -> "u4b"
+.domestique:strength:v2.sessions.8.name: "Thighs and calves" -> "Incline and curls"
+.domestique:strength:v2.sessions.8.setsDone: 15 -> 20
+.domestique:strength:v2.sessions.8.setsPlanned: 15 -> 20
+.domestique:strength:v2.sessions.8.reps: 121 -> 278
+.domestique:strength:v2.sessions.8.lifts.0.ex: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.8.lifts.0.name: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.8.lifts.0.done: 3 -> 4
+.domestique:strength:v2.sessions.8.lifts.1.ex: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.8.lifts.1.name: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.8.lifts.1.done: 3 -> 4
+.domestique:strength:v2.sessions.8.lifts.2.ex: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.8.lifts.2.name: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.8.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.8.lifts.3.ex: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.8.lifts.3.name: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.8.lifts.4.ex: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.8.lifts.4.name: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.8.lifts.5: undefined -> {"ex":"band-pull-apart","name":"band-pull-apart","done":2,"sets":"","nextText":""}
+.domestique:strength:v2.sessions.9.at: 1799085600000 -> 1799172000000
+.domestique:strength:v2.sessions.9.dayId: "u4a" -> "l4a"
+.domestique:strength:v2.sessions.9.name: "Bench and rows" -> "Thighs and calves"
+.domestique:strength:v2.sessions.9.setsDone: 19 -> 15
+.domestique:strength:v2.sessions.9.setsPlanned: 19 -> 15
+.domestique:strength:v2.sessions.9.reps: 247 -> 121
+.domestique:strength:v2.sessions.9.lifts.0.ex: "db-bench" -> "db-squat"
+.domestique:strength:v2.sessions.9.lifts.0.name: "db-bench" -> "db-squat"
+.domestique:strength:v2.sessions.9.lifts.0.done: 4 -> 3
+.domestique:strength:v2.sessions.9.lifts.1.ex: "row" -> "leg-curl"
+.domestique:strength:v2.sessions.9.lifts.1.name: "row" -> "leg-curl"
+.domestique:strength:v2.sessions.9.lifts.1.done: 4 -> 3
+.domestique:strength:v2.sessions.9.lifts.2.ex: "close-press" -> "rdl"
+.domestique:strength:v2.sessions.9.lifts.2.name: "close-press" -> "rdl"
+.domestique:strength:v2.sessions.9.lifts.2.done: 4 -> 3
+.domestique:strength:v2.sessions.9.lifts.3.ex: "hammer-curl" -> "leg-extension"
+.domestique:strength:v2.sessions.9.lifts.3.name: "hammer-curl" -> "leg-extension"
+.domestique:strength:v2.sessions.9.lifts.3.done: 4 -> 3
+.domestique:strength:v2.sessions.9.lifts.4.ex: "lateral-raise" -> "calf-raise"
+.domestique:strength:v2.sessions.9.lifts.4.name: "lateral-raise" -> "calf-raise"
+.domestique:strength:v2.sessions.10.at: 1798826400000 -> 1799085600000
+.domestique:strength:v2.sessions.10.dayId: "l4b" -> "u4a"
+.domestique:strength:v2.sessions.10.name: "Hips and core" -> "Bench and rows"
+.domestique:strength:v2.sessions.10.setsDone: 15 -> 19
+.domestique:strength:v2.sessions.10.setsPlanned: 15 -> 19
+.domestique:strength:v2.sessions.10.reps: 175 -> 247
+.domestique:strength:v2.sessions.10.lifts.0.ex: "db-hip-thrust" -> "db-bench"
+.domestique:strength:v2.sessions.10.lifts.0.name: "db-hip-thrust" -> "db-bench"
+.domestique:strength:v2.sessions.10.lifts.1.ex: "calf-raise" -> "row"
+.domestique:strength:v2.sessions.10.lifts.1.name: "calf-raise" -> "row"
+.domestique:strength:v2.sessions.10.lifts.1.done: 2 -> 4
+.domestique:strength:v2.sessions.10.lifts.2.ex: "reverse-lunge" -> "close-press"
+.domestique:strength:v2.sessions.10.lifts.2.name: "reverse-lunge" -> "close-press"
+.domestique:strength:v2.sessions.10.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.10.lifts.3.ex: "reverse-crunch" -> "hammer-curl"
+.domestique:strength:v2.sessions.10.lifts.3.name: "reverse-crunch" -> "hammer-curl"
+.domestique:strength:v2.sessions.10.lifts.3.done: 3 -> 4
+.domestique:strength:v2.sessions.10.lifts.4.ex: "sl-rdl" -> "lateral-raise"
+.domestique:strength:v2.sessions.10.lifts.4.name: "sl-rdl" -> "lateral-raise"
+.domestique:strength:v2.sessions.11.at: 1798740000000 -> 1798826400000
+.domestique:strength:v2.sessions.11.dayId: "u4b" -> "l4b"
+.domestique:strength:v2.sessions.11.name: "Incline and curls" -> "Hips and core"
+.domestique:strength:v2.sessions.11.setsDone: 20 -> 15
+.domestique:strength:v2.sessions.11.setsPlanned: 20 -> 15
+.domestique:strength:v2.sessions.11.reps: 278 -> 175
+.domestique:strength:v2.sessions.11.lifts.0.ex: "incline-press" -> "db-hip-thrust"
+.domestique:strength:v2.sessions.11.lifts.0.name: "incline-press" -> "db-hip-thrust"
+.domestique:strength:v2.sessions.11.lifts.1.ex: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.11.lifts.1.name: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.11.lifts.1.done: 4 -> 2
+.domestique:strength:v2.sessions.11.lifts.2.ex: "cs-row" -> "reverse-lunge"
+.domestique:strength:v2.sessions.11.lifts.2.name: "cs-row" -> "reverse-lunge"
+.domestique:strength:v2.sessions.11.lifts.2.done: 4 -> 3
+.domestique:strength:v2.sessions.11.lifts.3.ex: "lateral-raise" -> "reverse-crunch"
+.domestique:strength:v2.sessions.11.lifts.3.name: "lateral-raise" -> "reverse-crunch"
+.domestique:strength:v2.sessions.11.lifts.4.ex: "triceps" -> "sl-rdl"
+.domestique:strength:v2.sessions.11.lifts.4.name: "triceps" -> "sl-rdl"
+.domestique:strength:v2.sessions.11.lifts.5: {"ex":"band-pull-apart","name":"band-pull-apart","done":2,"sets":"","nextText":""} -> undefined
+.domestique:strength:v2.sessions.12.at: 1798567200000 -> 1798740000000
+.domestique:strength:v2.sessions.12.dayId: "l4a" -> "u4b"
+.domestique:strength:v2.sessions.12.name: "Thighs and calves" -> "Incline and curls"
+.domestique:strength:v2.sessions.12.setsDone: 15 -> 20
+.domestique:strength:v2.sessions.12.setsPlanned: 15 -> 20
+.domestique:strength:v2.sessions.12.reps: 207 -> 278
+.domestique:strength:v2.sessions.12.lifts.0.ex: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.12.lifts.0.name: "db-squat" -> "incline-press"
+.domestique:strength:v2.sessions.12.lifts.0.done: 3 -> 4
+.domestique:strength:v2.sessions.12.lifts.1.ex: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.12.lifts.1.name: "leg-curl" -> "curl"
+.domestique:strength:v2.sessions.12.lifts.1.done: 3 -> 4
+.domestique:strength:v2.sessions.12.lifts.2.ex: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.12.lifts.2.name: "rdl" -> "cs-row"
+.domestique:strength:v2.sessions.12.lifts.2.done: 3 -> 4
+.domestique:strength:v2.sessions.12.lifts.3.ex: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.12.lifts.3.name: "leg-extension" -> "lateral-raise"
+.domestique:strength:v2.sessions.12.lifts.4.ex: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.12.lifts.4.name: "calf-raise" -> "triceps"
+.domestique:strength:v2.sessions.12.lifts.5: undefined -> {"ex":"band-pull-apart","name":"band-pull-apart","done":2,"sets":"","nextText":""}
+.domestique:strength:v2.sessions.13.at: 1798480800000 -> 1798567200000
+.domestique:strength:v2.sessions.13.dayId: "easy" -> "l4a"
+.domestique:strength:v2.sessions.13.name: "Easy day" -> "Thighs and calves"
+.domestique:strength:v2.sessions.13.setsDone: 13 -> 15
+.domestique:strength:v2.sessions.13.setsPlanned: 13 -> 15
+.domestique:strength:v2.sessions.13.reps: 159 -> 207
+.domestique:strength:v2.sessions.13.lifts.0.ex: "bodyweight-squat" -> "db-squat"
+.domestique:strength:v2.sessions.13.lifts.0.name: "bodyweight-squat" -> "db-squat"
+.domestique:strength:v2.sessions.13.lifts.1.ex: "db-bench" -> "leg-curl"
+.domestique:strength:v2.sessions.13.lifts.1.name: "db-bench" -> "leg-curl"
+.domestique:strength:v2.sessions.13.lifts.2.ex: "row" -> "rdl"
+.domestique:strength:v2.sessions.13.lifts.2.name: "row" -> "rdl"
+.domestique:strength:v2.sessions.13.lifts.2.done: 2 -> 3
+.domestique:strength:v2.sessions.13.lifts.3.ex: "incline-press" -> "leg-extension"
+.domestique:strength:v2.sessions.13.lifts.3.name: "incline-press" -> "leg-extension"
+.domestique:strength:v2.sessions.13.lifts.4.ex: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.13.lifts.4.name: "curl" -> "calf-raise"
+.domestique:strength:v2.sessions.13.lifts.4.done: 2 -> 3
+.domestique:strength:v2.sessions.14: undefined -> {"at":1798480800000,"dayId":"easy","name":"Easy day","coached":true,"minutes":48,"setsDone":13,"setsPlanned":13,"reps":159,"upCount":1,"lifts":[{"ex":"bodyweigh
+.domestique:strength:v2.forRows: undefined -> []
+(node:2430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
