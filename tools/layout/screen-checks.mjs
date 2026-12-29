@@ -360,7 +360,7 @@ export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', '']
   { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
   { id: `${ride}: ${what}`, go: '#pause', change: true }] })))
   // a few px from where one more step fits: there a sign measured 8 px too high made the steps shrink a second after Pause (seen live, Dec 29)
-  .concat(['power', 'hr'].map((ride) => ({ ride, height: 748, stops: [{ id: `${ride}, start: 748 px high`, go: view('overview') }, { id: `${ride}, 748 px high: as it is`, go: '#pause', change: true }] })));
+  .concat(['power', 'hr'].map((ride) => ({ ride, height: 770, stops: [{ id: `${ride}, start: 770 px high`, go: view('overview') }, { id: `${ride}, 770 px high: as it is`, go: '#pause', change: true }] })));
 /** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
 export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
 
