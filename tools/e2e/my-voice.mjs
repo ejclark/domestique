@@ -79,14 +79,16 @@ export const myVoiceScenario = {
       }
       await p.waitFor(`window.shared === true`, 'one microphone for the words and the sound');
       const paused = `!document.getElementById('still').hidden`; // not "done": so early in a set the coach believes it from nobody
+      const told = () => p.evaluate(`JSON.stringify({ ...globalThis.domestiqueWhose()?.told, screen: document.getElementById('live').dataset.screen, still: ${paused} })`);
+      await p.evaluate('new Promise((ok) => setTimeout(ok, 6000))'); // the coach's own words at the start of a set are over
       await p.evaluate(`window.voice = 1; window.hear('pause')`);
-      await p.waitFor(`globalThis.domestiqueWhose().told.other === 1`, 'the other voice, told apart');
+      await p.waitFor(`globalThis.domestiqueWhose().told.other === 1`, 'the other voice, told apart').catch(async (e) => { await shot(p, 'stuck'); throw new Error(`${e.message}; ${await told()}`); });
       await p.evaluate('new Promise((ok) => setTimeout(ok, 5000))'); // the same word within 2.5 s is the phone's own repeat (talk-listen.js)
       must(!(await p.evaluate(paused)), 'another voice paused the workout');
       await p.evaluate(`window.voice = 0; window.hear('pause')`);
       await p.waitFor(paused, 'their own "pause"').catch(async (e) => {
         await shot(p, 'stuck');
-        throw new Error(`${e.message}; told: ${await p.evaluate(`JSON.stringify(globalThis.domestiqueWhose()?.told)`)}`);
+        throw new Error(`${e.message}; ${await told()}`);
       });
       await shot(p, '4-paused');
       await p.evaluate(`document.getElementById('my-voice-forget').click()`);
