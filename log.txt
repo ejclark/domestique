@@ -1,0 +1,42 @@
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":3.620000000000006,"step":-1}
+(node:2698) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+TypeError: Cannot read properties of undefined (reading 'ex')
+    at http://127.0.0.1:35707/src/strength/week-view.js:79:180
+    at Array.map (<anonymous>)
+    at weekScreen (http://127.0.0.1:35707/src/strength/week-view.js:79:20)
+    at programView (http://127.0.0.1:35707/src/strength/render.js:269:17)
+    at view (http://127.0.0.1:35707/src/strength/main.js:152:20)
+    at drawPick (http://127.0.0.1:35707/src/strength/main.js:269:8)
+    at drawAgain (http://127.0.0.1:35707/src/strength/main.js:246:3)
+    at http://127.0.0.1:35707/src/strength/main.js:1859:91
+    at <anonymous>:3:14
+laptop ready: never on his way
+TypeError: Cannot read properties of undefined (reading 'ex')
+    at http://127.0.0.1:35707/src/strength/week-view.js:79:180
+    at Array.map (<anonymous>)
+    at weekScreen (http://127.0.0.1:35707/src/strength/week-view.js:79:20)
+    at programView (http://127.0.0.1:35707/src/strength/render.js:269:17)
+    at view (http://127.0.0.1:35707/src/strength/main.js:152:20)
+    at drawPick (http://127.0.0.1:35707/src/strength/main.js:269:8)
+    at drawAgain (http://127.0.0.1:35707/src/strength/main.js:246:3)
+    at http://127.0.0.1:35707/src/strength/main.js:1859:91
+    at <anonymous>:3:14
+laptop ready: "ready" did not begin the set
+laptop first: never sits
+TypeError: Cannot read properties of undefined (reading 'ex')
+    at http://127.0.0.1:35707/src/strength/week-view.js:79:180
+    at Array.map (<anonymous>)
+    at weekScreen (http://127.0.0.1:35707/src/strength/week-view.js:79:20)
+    at programView (http://127.0.0.1:35707/src/strength/render.js:269:17)
+    at view (http://127.0.0.1:35707/src/strength/main.js:152:20)
+    at drawPick (http://127.0.0.1:35707/src/strength/main.js:269:8)
+    at drawAgain (http://127.0.0.1:35707/src/strength/main.js:246:3)
+    at http://127.0.0.1:35707/src/strength/main.js:1859:91
+    at <anonymous>:3:14
+tv first: never sits
+laptop second: "ready" in the rest did not begin the set

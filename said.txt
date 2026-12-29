@@ -1,0 +1,6 @@
+laptop second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":3.620000000000006,"step":-1}
+WRONG laptop ready: never on his way
+WRONG laptop ready: "ready" did not begin the set
+WRONG laptop first: never sits
+WRONG tv first: never sits
+WRONG laptop second: "ready" in the rest did not begin the set
