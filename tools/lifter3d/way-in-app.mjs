@@ -47,6 +47,8 @@ async function workout(device, first, name, todo) {
 }
 /** On until he is that many seconds into his way, or it is clear that he won't be. */
 const until = async ({ run, at }, ok, most = 200, by = 200) => { for (let i = 0; i < most; i++) { const v = await at(); if (ok(v)) return v; await run(by); } return null; };
+/** How long it takes until that is so, seconds of the workout's own clock, or null: not within 40. */
+const seconds = async (o, ok) => { for (let i = 0; i <= 200; i++) { if (ok(await o.at())) return i / 5; await o.run(200); } await o.shot('stuck'); return null; };
 const MOMENTS = [['sits', 2.3], ['thighs', 4], ['kicks', 5.8], ['lies', 7.3], ['presses', 10.6]];
 
 /** The bench first: the screen that waits for "ready". */
@@ -57,18 +59,18 @@ const opens = async (o) => {
 /** "Ready", said while he is still sitting. */
 const ready = async (o) => {
   const v = await until(o, (x) => x.on !== null && x.on >= 4.6, 120); o.expect(v, 'never on his way'); await o.say('ready');
-  const set = await until(o, (x) => x.screen === 'set', 40); o.expect(set, '"ready" did not begin the set'); if (!set) return;
+  const took = await seconds(o, (x) => x.screen === 'set'); lines.push(`"ready" to the set, the first lift: ${took} s`); o.expect(took !== null, '"ready" did not begin the set'); if (took === null) return;
   await o.run(1200); const now = await o.shot('ready-said'); o.expect(now.on === null, 'still sitting in the set');
 };
 /** Another lift first, so the bench comes in a rest: it is over when the rest is. */
 const rests = async (o) => {
   for (let i = 0; i < 600; i++) {
-    const v = await o.at(); if (v.ex === 'db-bench' && v.screen === 'rest' && v.on !== null && v.on > 3.5) { await o.shot('in-a-rest'); await o.say('ready'); o.expect(await until(o, (x) => x.screen === 'set', 60), '"ready" in the rest did not begin the set'); return; }
+    const v = await o.at(); if (v.ex === 'db-bench' && v.screen === 'rest' && v.on !== null && v.on > 3.5) { await o.shot('in-a-rest'); await o.say('ready'); const took = await seconds(o, (x) => x.screen === 'set'); o.expect(took !== null, '"ready" in the rest did not begin the set'); lines.push(`"ready" to the set, in a rest while he sits: ${took} s`); await o.run(1200); await o.shot('rest-ready-said'); return; }
     if (v.screen === 'ready' || (v.screen === 'rest' && v.ex !== 'db-bench')) { await o.say('ready'); await o.run(1500); } else if (v.screen === 'set' && ['finished', 'own'].includes(v.count)) { await o.say('done'); await o.run(1500); } else await o.run(700);
   }
   o.expect(false, 'never seen in a rest');
 };
-const jobs = on.flatMap((d) => [() => workout(d, ['db-bench'], 'first', opens), ...(d === 'tv' ? [] : [() => workout(d, ['db-bench'], 'ready', ready), () => workout(d, ['bodyweight-squat', 'db-bench'], 'second', rests)])]);
+const jobs = on.flatMap((d) => [() => workout(d, ['db-bench', 'row'], 'first', opens), ...(d === 'tv' ? [] : [() => workout(d, ['db-bench', 'row'], 'ready', ready), () => workout(d, ['bodyweight-squat', 'db-bench'], 'second', rests)])]);
 const next = async () => { while (jobs.length) await jobs.shift()(); };
 await Promise.all([next(), next(), next(), next()]);
 writeFileSync(join(out, 'said.txt'), [...lines, ...(wrong.length ? wrong.map((x) => `WRONG ${x}`) : ['all as it should be'])].join('\n')); site.close?.(); process.exit(wrong.length ? 1 : 0);
