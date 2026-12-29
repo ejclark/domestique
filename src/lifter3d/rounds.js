@@ -159,9 +159,24 @@ function beatsOf(ex, list, only, at = 0) {
   return { beats, sec: t, first: seatOfStep(ex, list[0]) };
 }
 
-/** Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean, say?: string}} o one: only that step; say: the step it is, when not the one that matters most */
-export function roundsOf(ex, { room = Infinity, one = false, say = '' } = {}) {
+/** Seconds he stands by the bench, already in the picture, before he sits down. */
+export const WAITS = 0.6;
+/**
+ * The same rounds with his way onto the bench before them (way-in/lie-back.js): the camera stands still for all of it, and then goes to the first step's place.
+ * at(t).on: seconds into the way, or left out once he lies there; landed: he is as good as there. Before the clock begins he stands by the bench, so he never lies there first and then gets up. @param {object} rounds roundsOf @param {number} way seconds it takes
+ */
+export function withWay(rounds, way) {
+  const gets = WAITS + way, begins = gets + PACE.swing;
+  return { ...rounds, gets, sec: rounds.sec + begins, at(t) { const m = rounds.at(t - begins); return t < gets ? { ...m, on: clamp(t - WAITS, 0, way), cam: ['on', 'on'], go: 1, landed: t > gets - 0.3 } : t < begins ? { ...m, cam: ['on', m.cam[1]] } : m; } };
+}
+
+/**
+ * Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean, say?: string, way?: number}} o one: only that step; say: the step it is, when not the one that matters most;
+ *   way: seconds he takes to get into the lift, to be shown first: one round after it comes before two without it, and it is left out where the rest is too short
+ */
+export function roundsOf(ex, { room = Infinity, one = false, say = '', way = 0 } = {}) {
   if (!ROUNDS[ex]) return null;
+  if (way && !one) { const after = roundsOf(ex, { room: room - WAITS - way - PACE.swing, say }); if (after) return withWay(after, way); }
   const named = partsOf(ex).findIndex((s) => s.say === say), which = named < 0 ? MOST[ex] : named;
   for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [which] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return { ...clockOf(ex, b, { rounds, only }), ...(only && named >= 0 && { says: partsOf(ex).map((s) => s.say), which }) }; }
   return null;

@@ -9,6 +9,8 @@ import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
 import { DIALED } from '../../src/lifter3d/lifts/where.js';
 import { BENCH } from '../../src/lifter3d/bench.js';
 import { lieBack } from '../../src/lifter3d/way-in/lie-back.js';
+import { roundsOf, withWay, WAITS, PACE } from '../../src/lifter3d/rounds.js';
+import { cuts } from '../../src/lifter3d/live.js';
 
 const body = await readBody(), lift = (await loadLifts(['db-bench']))['db-bench'], way = lieBack(body, lift), off = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 const SIDES = ['L', 'R'], step = (id) => way.steps.find((s) => s.id === id), RATE = 15, all = Array.from({ length: Math.floor(way.total * RATE) }, (_, i) => ({ sec: i / RATE, ...way.at(i / RATE) }));
@@ -56,4 +58,20 @@ test('the biggest dumbbells never go through him, each other, the pad or the flo
         assert.ok(!(q[1] < BENCH.top && q[1] > BENCH.top - BENCH.thick && Math.abs(q[2]) < BENCH.wide / 2 - 0.002 && q[0] > -BENCH.seat && q[0] < BENCH.back), `pad, ${s} at ${m.sec}`); }
     }
   }
+});
+
+test('in the rest before the first press he gets onto the bench once, and then the slow rounds go as they always did', () => {
+  const sec = way.total, plain = roundsOf('db-bench'), r = roundsOf('db-bench', { way: sec }), begins = WAITS + sec + PACE.swing;
+  assert.equal(r.sec, plain.sec + begins); assert.deepEqual(r.steps, plain.steps);
+  for (const t of [-20, 0, WAITS]) assert.equal(r.at(t).on, 0, 'he stands there and waits'); assert.ok(Math.abs(r.at(5).on - (5 - WAITS)) < 1e-9); assert.equal(r.at(5).step, -1);
+  for (let t = 0; t < WAITS + sec; t += 0.5) assert.deepEqual(r.at(t).cam, ['on', 'on'], 'the camera stands still');
+  assert.deepEqual(r.at(begins - 0.7).cam, ['on', plain.at(-0.5).cam[1]]); assert.equal(r.at(begins - 0.7).on, undefined); for (const t of [0.1, 9, 30]) { const [a, b] = [r.at(begins + t), plain.at(t)]; assert.deepEqual([a.step, a.cam, a.done], [b.step, b.cam, b.done]); for (const k of ['k', 'u', 'blades', 'share', 'go']) assert.ok(Math.abs(a[k] - b[k]) < 1e-6, k); }
+  let was = r.at(0); for (let t = 0; t < r.sec + 3; t += 1 / 30) { const m = r.at(t); assert.ok(!cuts({ round: was }, { round: m }), `cut at ${t}`); was = m; }
+});
+test('a rest too short for all of it: one round after the way before two without it, and no way at all where only the steps fit', () => {
+  const sec = way.total, whole = roundsOf('db-bench', { way: sec }).sec, one = roundsOf('db-bench', { way: sec, room: whole - 1 }); assert.equal(one.rounds, 1); assert.ok(one.gets);
+  assert.equal(roundsOf('db-bench', { way: sec, room: 20 }).gets, undefined); assert.equal(roundsOf('db-bench', { way: sec, one: true }).gets, undefined, 'between two sets he is there already'); assert.equal(roundsOf('db-bench', { way: sec, room: 5 }), null);
+});
+test('a step tapped while he is still sitting: he goes and comes, he never leaps down', () => {
+  const r = withWay(roundsOf('db-bench'), way.total), mid = { round: r.at(4) }; assert.ok(cuts(mid, { round: r.at(30) })); assert.ok(cuts(mid, {})); assert.ok(cuts({ round: r.at(30) }, mid)); assert.ok(!cuts(null, mid)); assert.ok(!cuts({}, {}));
 });
