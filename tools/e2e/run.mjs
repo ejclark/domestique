@@ -74,6 +74,7 @@ import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
+import { liftTopScenario } from './lift-top.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
@@ -1011,6 +1012,7 @@ export const SCENARIOS = [
   liftHandsScenario,
   liftReloadScenario,
   liftPlacesScenario,
+  liftTopScenario,
   liftVisitsScenario,
   lostFileScenario,
   liftScreensScenario,
