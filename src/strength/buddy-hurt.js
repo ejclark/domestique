@@ -4,7 +4,7 @@
  */
 import { normal } from '../talk.js';
 import { parseHeard } from './heard.js';
-import { heldNow, isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE } from './buddy-safety.js';
+import { heldNow, isJustTired, stuckLine, overYou, painLine, tornLine, NOW_LINE, TODAY, UNWELL_LINE, hitThem } from './buddy-safety.js';
 import { torn } from './torn.js';
 import { putsDown } from './put-down.js';
 import * as W from './buddy-words.js';
@@ -61,7 +61,7 @@ export const hurt = {
       }
       const lighter = row ? this.changeWeight('lighter', '', { aim: false, gear: false }) : null; // how many reps they got isn't known yet
       this.wantReps = this.fewer = Boolean(row);
-      this.helped ||= asked || /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine; "yeah, I failed the last one" is no such call
+      this.helped ||= asked || hitThem(text) || /\b(help|stuck|pinned|trapped|off me)\b/.test(normal(text)); // the next set waits until they say they are fine; "yeah, I failed the last one" is no such call
       this.urgent(`${lifting ? stuckLine(step.ex) : row ? 'Okay, that one got you.' : 'Okay.'} ${lighter ?? ''} ${row ? 'How many clean ones did you get?' : 'Say I\u2019m fine when you are.'}`.replace(/\s+/g, ' '));
     }
     this.log.sets(s.log);
@@ -105,8 +105,9 @@ export const hurt = {
   dropForPain() {
     const { ex } = this.paused;
     const step = this.session.steps.find((s) => s.ex === ex);
-    this.skipLift(ex);
-    this.paused = this.session.phase === 'rest' ? { why: 'dropped', ex } : null;
+    if (this.session.phase === 'ready' && this.session.step.ex === ex) this.play(this.session.dropLift(this.now())); // before the first set it is the one on screen, not one still to come
+    else this.skipLift(ex);
+    this.paused = ['rest', 'ready'].includes(this.session.phase) ? { why: 'dropped', ex } : null;
     this.urgent(`Then we're done with the ${W.liftName(step).toLowerCase()} today. If it's still there tomorrow, get it looked at.${this.paused ? ' Say carry on when you want the next lift.' : ''}`);
   },
 
