@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how-look.mjs",
+  "db-bench",
+  "--on",
+  "phone",
+  "--film",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 132
+}
