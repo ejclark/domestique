@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/headset.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "weeks,open",
+  "--lines",
+  "tools/rehearse/steps-said.json"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 16
+}
