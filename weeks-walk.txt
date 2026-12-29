@@ -1,0 +1,114 @@
+      The gym buddy was off, and is turned on: "Gym buddy can't chat
+Add the Claude key: ride page, Preflight, Coach's voice."
+      SCREEN pick: Lifting | TODAY, MONDAY | · | Bench and rows | · | Chest, back, arms · 19 sets | About 39 min. Start now, done by 7:27. | Get out: bench, adjustable dumbbells. | Start Bench and rows | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Today | Bench | Tue | Thighs | Wed | Rest | Thu | Incline | Fri | Hips | Sat | Rest | Sun | Rest | 5 lifts, in pairs: do A, then B, then rest 60 to 75 s.  [mic:  | Note]
+      Start is pressed
+      COACH "Bench and rows."
+      COACH "Anything hurting, not just tired? Say “no” or “my shoulder”."
+--- Quiet, the phone where it always is
+      SCREEN live: Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle  [mic: Note]
+ 1  HE    "no"  (11 s)
+      COACH "If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready."
+      SCREEN live: Back | Done by 7:27 | End workout | Say “ready” | Bench press | 8 | reps | × | 10 | lb | each hand | 10 | lb | Bench | Bench flat. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready. | Note]
+      SCREEN live: Back | Done by 7:27 | End workout | Say “ready” | Bench press | 8 | reps | × | 10 | lb | each hand | 10 | lb | Bench | Bench flat. | One dumbbell in each hand. Palms face your feet. | Dial both ends in the cradle. Shake it: no plate moves. | How to do it | Swap this lift | Skip this lift | I'm ready  [mic: If anything hurts, say so and we stop. First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Stay standing. Say ready. | Note]
+ 2  HE    "ready"  (28 s)
+      COACH "Warm-up 1 of 2, 8 reps. Say done. Sit, kick, lie down, weights up. Follow my count."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:02 | End workout | Warm-up | 1 of 2 · start in 13 | Dumbbell bench press | 0 | / 8 | reps | × | 10 | lb | each hand | Starts in | 13 | All 8, and they should feel easy  [mic: Got “ready” | Note]
+      COACH "Go."
+      COACH "1."
+      COACH "2."
+      COACH "3."
+      COACH "4."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:32 | End workout | Warm-up | 1 of 2 · count with me | Dumbbell bench press | 4 | / 8 | reps | × | 10 | lb | each hand | All 8, and they should feel easy  [mic: Note]
+ 3  HE    "done"  (61 s)
+      COACH "Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:35 | End workout | REST | 0:43 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | Weights to your chest, then knees up, sit up  [mic: Got “done” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:42 | End workout | REST | 0:37 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | Say “ready” to go now, or “options”  [mic: Note]
+ 4  HE    "make it fifteen pounds"  (70 s)
+      COACH "Bench press, 15 pounds each hand. Warm up with 10 pounds each hand."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:45 | End workout | REST | 0:33 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | “make it fifteen pounds”Bench press, 15 pounds each hand. Warm up with 10 pounds each hand. | Bench press, 15 pounds each hand. Warm up with 10 pounds each hand.  [mic: Got “make it fifteen pounds” | Note]
+      COACH "Next one's 10 pounds each hand."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:54 | End workout | GET SET | 0 | / 5 | reps | × | 10 | lb | each hand | Starts in | 25 | 0: | 25 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 10 | lb | each hand | 10 | lb | “make it fifteen pounds”Bench press, 15 pounds each hand. Warm up with 10 pounds each hand.  [mic: Note]
+ 5  HE    "go back"  (83 s)
+      COACH "Undone."
+      COACH "Warm-up. 5 reps. Say ready."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 0:57 | End workout | REST | Rep 3 | 0:28 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “make it fifteen pounds”Bench press, 15 pounds each hand. Warm up with 10 pounds each hand. | Bench press, 15 pounds each hand.  [mic: Got “go back” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:03 | End workout | REST | Rep 4 | 0:22 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “make it fifteen pounds”Bench press, 15 pounds each hand. Warm up with 10 pounds each hand. | Bench press, 15 pounds each hand.  [mic: Note]
+ 6  HE    "what's next"  (92 s)
+      COACH "Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:06 | End workout | REST | Rep 5 | 0:19 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then t  [mic: Got “what's next” | Note]
+--- From the far end of the room, back to the phone
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:20 | End workout | STAY STANDING | Say “ready” | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one  [mic: Note]
+ 7  HE    "what's next"  (109 s)
+      COACH "Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:24 | End workout | STAY STANDING | Say “ready” | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one  [mic: Got “what's next” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:36 | End workout | STAY STANDING | Say “ready” | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one  [mic: Note]
+ 8  HE    "more time"  (125 s)
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:37 | End workout | STAY STANDING | Say “ready” | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one  [mic: Note]
+      COACH "30 more seconds."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:38 | End workout | REST | 0:38 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other  [mic: Got “more time” | Note]
+ 9  HE    "more time"  (127 s)
+      COACH "30 more seconds."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:41 | End workout | REST | 1:05 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other  [mic: Got “more time” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:47 | End workout | REST | 0:59 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “what's next”Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other  [mic: Note]
+10  HE    "stop"  (136 s)
+      COACH "Paused. Say carry on."
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Warm-up 2 of 2 | Dumbbell bench press | 5 | reps | 15 | lb each | 5 reps × 15 lb each hand | Carry on | End workout | No sets to keep yet  [mic: Got “stop” | Note]
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Warm-up 2 of 2 | Dumbbell bench press | 5 | reps | 15 | lb each | 5 reps × 15 lb each hand | Carry on | End workout | No sets to keep yet  [mic: Note]
+11  HE    "carry on"  (145 s)
+      COACH "Carrying on."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 1:50 | End workout | REST | 0:56 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “stop”Paused. Say carry on. | Paused. Say carry on.  [mic: Got “carry on” | Note]
+--- Music from the speaker
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 2:04 | End workout | REST | 0:42 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “stop”Paused. Say carry on. | Paused. Say carry on.  [mic: Note]
+12  HE    "ready"  (163 s)
+      COACH "40 seconds left. Say ready again to go now."
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 2:07 | End workout | REST | 0:39 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “stop”Paused. Say carry on. | Paused. Say carry on.  [mic: Got “ready” | Note]
+      SCREEN live: Back | Done by 7:27 | 0 of 19 sets · 2:14 | End workout | REST | 0:32 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | Warm-up 2 of 2 | : | 5 | reps | × | 15 | lb | each hand | 15 | lb | Put both back in their cradles. Get the fixed pair of 15s. | “stop”Paused. Say carry on. | Paused. Say carry on.  [mic: Note]
+13  HE    "ready"  (173 s)
+      COACH "Sit, kick, lie down, weights up. I'll count you in."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 2:17 | End workout | Warm-up | 2 of 2 · start in 13 | Dumbbell bench press | 0 | / 5 | reps | × | 15 | lb | each hand | Starts in | 13 | fixed pair: no dial | All 5, and they should feel easy  [mic: Got “ready” | Note]
+      COACH "Go."
+      COACH "1."
+      COACH "2."
+      COACH "3."
+      COACH "4."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 2:48 | End workout | Warm-up | 2 of 2 · count with me | Dumbbell bench press | 4 | / 5 | reps | × | 15 | lb | each hand | At 5, say “done” | fixed pair: no dial | All 5, and they should feel easy  [mic: Note]
+14  HE    "done"  (206 s)
+      COACH "Weights to your chest, then knees up, sit up. Put the 15s down. Rest 45."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 2:50 | End workout | REST | 0:43 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | Weights to your chest, then knees up, sit up  [mic: Got “done” | Note]
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 2:57 | End workout | REST | 0:37 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | Dial both ends in the cradle. Shake it: no plate moves.  [mic: Note]
+15  HE    "make it twenty pounds"  (215 s)
+      COACH "Bench press, 20 pounds each hand."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:01 | End workout | REST | 0:33 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “make it twenty pounds”Bench press, 20 pounds each hand. | Bench press, 20 pounds each hand.  [mic: Got “make it twenty pounds” | Note]
+      COACH "Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:09 | End workout | REST | Rep 1 | 0:25 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “make it twenty pounds”Bench press, 20 pounds each hand. | Bench press, 20 pounds each hand.  [mic: Note]
+16  HE    "what's next"  (227 s)
+      COACH "Bench press, 20 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set 1 of 4, 10 reps."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:12 | End workout | REST | Rep 2 | 0:22 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “what's next”Bench press, 20 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set   [mic: Got “what's next” | Note]
+      COACH "First real set. 10 reps. Leave 2 or 3 in the tank. Stay standing. Say ready."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:24 | End workout | STAY STANDING | Say “ready” | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “what's next”Bench press, 20 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the oth  [mic: Note]
+17  HE    "more time"  (243 s)
+      COACH "30 more seconds."
+      COACH "First real set. 10 reps. Leave 2 or 3 in the tank. Say ready."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:27 | End workout | REST | Rep 6 | 0:37 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “what's next”Bench press, 20 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set   [mic: Got “more time” | Note]
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:33 | End workout | REST | Rep 7 | 0:31 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “what's next”Bench press, 20 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set   [mic: Note]
+18  HE    "stop"  (252 s)
+      COACH "Paused. Say carry on."
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Set 1 of 4 | Dumbbell bench press | 10 | reps | 20 | lb each | 10 reps × 20 lb each hand | Carry on | End workout | No sets to keep yet  [mic: Got “stop” | Note]
+      SCREEN still: Paused | The clock stopped. Say “carry on”. | Set 1 of 4 | Dumbbell bench press | 10 | reps | 20 | lb each | 10 reps × 20 lb each hand | Carry on | End workout | No sets to keep yet  [mic: Note]
+19  HE    "carry on"  (261 s)
+      COACH "Carrying on."
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:37 | End workout | REST | Rep 10 | 0:28 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “stop”Paused. Say carry on. | Paused. Say carry on.  [mic: Got “carry on” | Note]
+--- The end
+      SCREEN live: Back | Done by 7:29 | 0 of 19 sets · 3:43 | End workout | REST | 0:22 | A short one: that set was light. Set your weights. | SAME LIFT: | Bench press | , | set 1 of 4 | : | 10 | reps | × | 20 | lb | each hand | 20 | lb | Put the 15s down. Dial both dumbbells to 20 lb. | “stop”Paused. Say carry on. | Dial both ends in the cradle. Shake it: no plate moves.  [mic: Note]
+20  HE    "end workout"  (270 s)
+      COACH "End the workout here?"
+      SCREEN sure: End here? | 0 of 19 sets done. Under half, so Bench and rows is still to do. Say “yes” or “no”. | End workout | No sets to keep yet | Keep going | Step out | It waits for you on today’s page  [mic: Got “end workout” | Note]
+      SCREEN sure: End here? | 0 of 19 sets done. Under half, so Bench and rows is still to do. Say “yes” or “no”. | End workout | No sets to keep yet | Keep going | Step out | It waits for you on today’s page  [mic: Note]
+21  HE    "yes"  (279 s)
+      COACH "0 sets in 4 minutes. Same weights next time, a rep more. Anything to change next time?"
+      SCREEN summary: Bench and rows, not started | Done Copy report | Nothing to save: no sets were done. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read it  [mic: Anything to change next time? | Say it, like “the rests are too long” | Nothing]
+      SCREEN summary: Bench and rows, not started | Done Copy report | Nothing to save: no sets were done. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read it  [mic: Anything to change next time? | Say it, like “the rests are too long” | Nothing]
+22  HE    "don't count this workout"  (291 s)
+      SCREEN summary: Bench and rows, not started | Done Copy report | Nothing to save: no sets were done. | REPORT FOR THE CHAT | No feedback in your last workout, but everything said is here. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read it  [mic: Writing it all down · 4 words | “don't count this workout” | Nothing]
+      COACH "Got it."
+      SCREEN summary: Bench and rows, not started | Done Copy report, 1 note in it | Nothing to save: no sets were done. | REPORT FOR THE CHAT | 1 piece of feedback from your last workout, whole. | Copy report | Delete report | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. It stays on this device until you tap. Your key is never in it. | Read   [mic:  | Anything to change next time?Say it, like “the rests are too long” | NothingNote]
