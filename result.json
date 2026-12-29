@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/safe-lines.mjs",
+  "--out",
+  "{out}",
+  "--on",
+  "laptop"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 133
+}
