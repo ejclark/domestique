@@ -21,6 +21,7 @@ import { promisify } from 'node:util';
 import { keepAwake } from './awake.mjs';
 import { createClaude, planEnv } from './claude.mjs';
 import { createKeeper } from './keep.mjs';
+import { createWhose } from './whose.mjs';
 import { coachReady } from './ready.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -71,7 +72,7 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
-export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
+export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), whose = null, practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
   const waiting = new Set();
@@ -101,6 +102,11 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       const { text: words, error, detail, parts } = await ask(turn);
       say(words ? `Coach answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Coach had no answer: ${TROUBLE[error] ?? error}${detail ? `\n  Claude Code said: ${detail}` : ''}`);
       return json(res, 200, words ? { text: words, parts } : { error, parts });
+    }
+    if (path === '/local/voice') { // the two files that tell one voice from another: only when he presses for them
+      if (!whose || j?.op !== 'bring') return json(res, 400, { error: 'request' });
+      try { await whose.bring(); } catch (err) { say(`The voice files didn't come: ${err.message}`); }
+      return json(res, 200, { here: await whose.here() });
     }
     if (path === '/local/keep') return json(res, 200, practice ? { kept: [], open: false } : await keeper.save(j));
     if (path === '/local/changes') {
@@ -148,6 +154,13 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
       return res.end(await readFile(new URL('./page.js', import.meta.url)));
     }
+    const voice = whose && /^\/local\/(voice|whose)\/([\w.-]+)$/.exec(new URL(req.url, 'http://localhost').pathname);
+    if (voice) {
+      const own = voice[1] === 'whose' && ['hear.js', 'ear.js', 'page.js'].includes(voice[2]);
+      const data = own ? await readFile(new URL(`./whose/${voice[2]}`, import.meta.url)) : voice[1] === 'voice' ? await whose.read(voice[2]) : null;
+      res.writeHead(data ? 200 : 404, { 'content-type': own ? TYPES['.js'] : whose.type(voice[2]) ?? TYPES['.txt'], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin' });
+      return res.end(data ?? 'Not here');
+    }
     const path = appPath(req.url);
     let data = null;
     if (path) {
@@ -162,7 +175,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     if (path === 'strength.html') {
       // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
       const fresh = practice ? `<script>if (localStorage.getItem('practice') !== '${mark}') { localStorage.clear(); sessionStorage.clear(); indexedDB.deleteDatabase('domestique-lifts'); localStorage.setItem('practice', '${mark}'); }</script><meta name="local-practice" content="yes">` : '';
-      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}"${behind() ? ' data-behind' : ''}>${where}<script>addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script></head>`; // first in line, so page.js can load the page again with no "Leave site?" on the screen
+      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}"${behind() ? ' data-behind' : ''}>${where}<script>addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script>${whose ? '<script type="module" src="/local/whose/page.js"></script>' : ''}</head>`; // first in line, so page.js can load the page again with no "Leave site?" on the screen
       data = data.toString('utf8').replace('</head>', () => add);
     }
     res.writeHead(200, { 'content-type': TYPES[extname(path)], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-frame-options': 'DENY' });
@@ -271,7 +284,7 @@ async function main(argv) {
   if (!has('--no-claude')) begin();
   const dir = join(homedir(), 'Domestique lifts');
   let seen = 0;
-  const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), keeper: createKeeper(dir), home: port === PORT ? { url: WHERE.home, door: DOOR } : null, say: (s) => console.log(s) });
+  const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), keeper: createKeeper(dir), whose: createWhose(join(dir, 'voice files')), home: port === PORT ? { url: WHERE.home, door: DOOR } : null, say: (s) => console.log(s) });
   local.server.on('request', () => { seen = Date.now(); });
   try { await local.listen(); } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;

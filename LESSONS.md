@@ -45,6 +45,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
+- A filter for one kind of wrong input: say what it should act on, find who solved that [234]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
@@ -985,3 +986,8 @@ Rule: a promise of safety is tested as a grid, every line at every moment on bot
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
+
+## 234. I built for songs what was needed for every voice (Dec 29, whose voice it was)
+Two days went into telling song words from commands, with lists and rules for songs. The need was one step up: act on the lifter, let everything else pass. A public model did that in an afternoon, and
+better: no remark missed and 1 to 2 strangers in 100. The owner named it from a description of what the song guard was for.
+Rule: before building a filter for one kind of wrong input, write the sentence "it should act only on ..." and look for who has solved that sentence.
