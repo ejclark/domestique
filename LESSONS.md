@@ -32,7 +32,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
+- Flaky = bug: force; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186, 229]
 - A new check fails first; edges hold only that; phone bugs by phone; clips: count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
@@ -963,3 +963,7 @@ Rule: a new spoken word ships with the lines beside it that must do nothing, and
 ## 228. The right answer to the only question asked (Dec 26, a before and after of the lifter)
 A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
 Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.
+
+## 229. Two rounds of trimming, and the wait was somewhere else (Dec 28, the lifter on a slow phone)
+Taking 111 KB off the page's start won 0.6 s, and naming all its scripts up front won nothing. A list of what came over the line and when the page stood still showed why: his skin was painted last, behind everything, though it needs none of it. Begun in the page's first second, he stands 1.7 to 2.4 s sooner than before (16.7 to 17.8 s → 15.0 to 15.4 s, three machines, five visits each way).
+Rule: before cutting weight, print one visit as a timeline (light-start.mjs --files) and look for what waits without needing to.
