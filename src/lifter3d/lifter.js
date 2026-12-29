@@ -9,7 +9,8 @@ import { grower } from './growth.js';
 import { FLANK, MOST, NAMES, PAINT, SHEET, makeNow, parts } from './muscles.js';
 import { makeShoe } from './shoes.js';
 import { outfit as dress } from './outfits.js';
-import { layers, makeTank } from './tank.js';
+import { makeTank } from './tank.js';
+import { layers, shares } from './tank-file.js';
 
 export const BASE = { night: 0x02050b, skin: 0xac9082, cloth: 0x2f4371, band: 0x7189b8, hair: 0x1d1712, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
 /** The colors in use: a look (looks.js) may change some before the body is made. */
@@ -37,12 +38,12 @@ function bender({ info, pos, who, how }) {
   const mesh = (g, material) => { const normal = g.attributes.normal, used = new Uint8Array(n); for (const i of g.index.array) used[i] = 1; g.setAttribute('rest', rest); g.setAttribute('restN', normal); g.setAttribute('position', at); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3)); parts.push({ from: normal.array, to: g.attributes.normal, used }); return new T.Mesh(g, material); };
   let over = null;
   /** A layer over the skin, on the same points and bones but with its own place at rest (the tank). */
-  const layer = (g, material) => {
+  const layer = (g, material, his = { who, how }) => {
     const used = [...new Set(g.index.array)], from = g.attributes.position.array, fromN = g.attributes.normal, to = new T.BufferAttribute(new Float32Array(n * 3), 3), toN = new T.BufferAttribute(new Float32Array(n * 3), 3);
-    g.setAttribute('rest', g.attributes.position); g.setAttribute('restN', fromN); g.setAttribute('position', to); g.setAttribute('normal', toN); const m = new T.Mesh(g, material); over = { used, from, fromN: fromN.array, to, toN, mesh: m }; return m;
+    g.setAttribute('rest', g.attributes.position); g.setAttribute('restN', fromN); g.setAttribute('position', to); g.setAttribute('normal', toN); const m = new T.Mesh(g, material); over = { used, from, fromN: fromN.array, to, toN, mesh: m, his }; return m;
   };
   const cover = () => {
-    const { used, from, fromN, to, toN } = over, m = new Float32Array(12);
+    const { used, from, fromN, to, toN, his: { who, how } } = over, m = new Float32Array(12);
     for (const i of used) {
       m.fill(0); for (let k = 0; k < 4; k++) { const w = how[i * 4 + k] / 255; if (w) { const o = who[i * 4 + k] * 12; for (let j = 0; j < 12; j++) m[j] += M[o + j] * w; } }
       for (let k = 0; k < 3; k++) { to.array[i * 3 + k] = m[k * 4] * from[i * 3] + m[k * 4 + 1] * from[i * 3 + 1] + m[k * 4 + 2] * from[i * 3 + 2] + m[k * 4 + 3]; toN.array[i * 3 + k] = m[k * 4] * fromN[i * 3] + m[k * 4 + 1] * fromN[i * 3 + 1] + m[k * 4 + 2] * fromN[i * 3 + 2]; }
@@ -174,9 +175,9 @@ float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRes
   // the tank (tank.js): cloth on the skin's own points; while he wears it, the skin well under it isn't drawn
   let shirt = null; const all = meshes.skin.geometry.index;
   if (body.tank) {
-    const cut = layers(all.array, body.tank.edge, body.pos), g0 = meshes.skin.geometry, rest = own ? g0.attributes.restN : g0.attributes.normal;
-    const skinned = (g, material) => { const m = own ? own.layer(g, material) : new T.SkinnedMesh(g, material); if (!own) m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; return m; };
-    shirt = makeTank({ pos, who: new T.BufferAttribute(who, 4), how: new T.BufferAttribute(how, 4, true), index: cut.cloth, skinNormal: rest, tank: body.tank, skinned, own: Boolean(own), uniforms: { now, soft, side, bunch, bent, sits, kneels, air, sore, hurt, red }, vertex: { declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side; ${onBody}`, moved: swells } });
+    const cut = layers(all.array, body.tank.edge, body.pos), cloth4 = shares(body, cut.cloth), g0 = meshes.skin.geometry, rest = own ? g0.attributes.restN : g0.attributes.normal;
+    const skinned = (g, material) => { const m = own ? own.layer(g, material, cloth4) : new T.SkinnedMesh(g, material); if (!own) m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; return m; };
+    shirt = makeTank({ pos, who: new T.BufferAttribute(cloth4.who, 4), how: new T.BufferAttribute(cloth4.how, 4, true), index: cut.cloth, skinNormal: rest, tank: body.tank, skinned, own: Boolean(own), uniforms: { now, soft, side, bunch, bent, sits, kneels, air, sore, hurt, red }, vertex: { declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side; ${onBody}`, moved: swells } });
     shirt.left = new T.BufferAttribute(cut.skin, 1); shirt.mesh.visible = false; meshes.tank = shirt.mesh; group.add(shirt.mesh);
   }
   let share = {}, only = null, levels = {}, done = {};

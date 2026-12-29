@@ -97,11 +97,24 @@ export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.
 /** Let the page do what waits: a tap, the count, a word. */
 const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 
+/**
+ * How long a picture takes when they follow each other, ms: draw them all, then wait for the graphics card once. Waiting after every single one
+ * costs a phone several times the picture itself (it draws in tiles, and rests between), and would turn away a phone that keeps up with ease.
+ * @param {(i: number) => void} draw @param {() => void} wait until all that was asked for is there @param {number} pictures @param {() => number} [clock]
+ */
+export function each(draw, wait, pictures, clock = () => performance.now()) {
+  wait(); const from = clock(); for (let i = 0; i < pictures; i++) draw(i); wait(); return (clock() - from) / pictures;
+}
+/** A picture no sooner than this after the last, ms: 30 a second, as a film. A lift is slow enough for it, and the phone does half the work. */
+export const CALM_MS = 30;
+/** Which pictures to draw: due(ms since it was asked) answers the ms since the last one drawn, or 0: not yet. next(): the next one in any case. */
+export function calmly(least = CALM_MS) { let owed = 0, now = true; return { due(by) { owed += by; if (!now && owed < least) return 0; const ms = owed; owed = 0; now = false; return ms; }, next() { now = true; } }; }
+
 export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed() } = {}) {
   const coming = man ? import('./film-man.js').then((m) => m.loadMan(quality)).catch(() => null) : null, [body, pictures] = await Promise.all([theBody(), paintings()]), files = await Promise.race([coming, new Promise((ok) => setTimeout(ok, coming ? MAN_MS : 0, null))]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), chalk = makeChalk(stage.scene);
   if (files) stage.be(files);
-  let filmMan = Boolean(files);
+  let filmMan = Boolean(files), calm = quality === 'phone'; const beat = calmly();
   stage.set({ bells: 'dial' }); await turn();
   const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };
   for (const id of ids) { lifts[id] = await build(id); await turn(); }
@@ -189,6 +202,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     if (!besideHim.hands.has(on)) besideHim.hands.set(on, handOf(l, on)); const pen = besideHim.hands.get(on), sec = secondAt(want.k, want.back, l.clock, l.own), solved = l.solved(sec); // last, as in show()
     const drawn = pen?.at({ k: l.clock(sec), back: want.back, by, on: true, front: isFront(l, seatOf(cam).round) }) ?? NOTHING; stage.mark({}); chalk.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, view: [0, 0, w, h] });
+    beat.next(); // it was drawn on a corner of his own picture, so his comes after it
     const [W, H] = [w * dots, h * dots].map(Math.round); if (into.width !== W || into.height !== H) { into.width = W; into.height = H; }
     into.getContext('2d').drawImage(canvas, 0, canvas.height - H, W, H, 0, 0, W, H); return { say: drawn.say?.show > 0.5 ? drawn.say.text : null };
   };
@@ -213,6 +227,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   };
   const draw = (want, { width, height, room = [0.04, 0.04, 0.05, 0.04], by = 0, mirrored = false }) => {
     if (!lifts[want.ex]) throw new Error(`${want.ex} is not on the stage`);
+    if (by > 0 && calm && filmMan) { if (size !== `${width}x${height}` || on !== want.ex) beat.next(); by = beat.due(by); if (!by) return; } // the picture that is up stays up
     const lb = want.lb || null, fixed = Boolean(lb && want.fixed), new_ = on !== null && (on !== want.ex || weight !== lb || small !== fixed), jumps = on === want.ex && cuts(was, want);
     if (size !== `${width}x${height}`) { size = `${width}x${height}`; stage.size(width, height); }
     if ((new_ || jumps) && by > 0) { fade = Math.max(0, fade - by / FADE.out); if (fade > 0) { shown(fade); if (was) show(was, { width, height, room }); return; } }
@@ -247,17 +262,17 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /** The last picture once more. */
   const again = () => was && show(was, frame);
   /**
-   * Draw every lift once, so that nothing is built or compiled during a set, and see how long a picture takes, ms (the middle one of `pictures`).
+   * Draw every lift once, so that nothing is built or compiled during a set, and see how long a picture takes, ms (each()).
    * The page gets a turn after each lift. The first lift tells: slower than `most` by far, and the rest isn't tried.
    * Where the film man is what makes it slow, the drawn one takes over and is tried instead.
    */
   const tryOut = (o) => tryBoth(() => tryOnce(o), o.most, () => { if (!filmMan) return false; stage.be(null); filmMan = false; return true; });
   const tryOnce = async ({ width, height, dots = null, pictures = 8, most = Infinity }) => {
     if (dots) stage.renderer.setPixelRatio(dots);
-    const gl = stage.renderer.getContext(), dot = new Uint8Array(4), at = { width, height }, one = (ex, k) => { const t = performance.now(); draw({ ex, lb: weight ?? 25, k, back: false }, at); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; };
+    const gl = stage.renderer.getContext(), dot = new Uint8Array(4), at = { width, height }, wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot), put = (ex, k) => draw({ ex, lb: weight ?? 25, k, back: false }, at), one = (ex, k) => each(() => put(ex, k), wait, 1);
     let ms = 0; turnTo(ids[0], weight ?? 25, false); await stage.warm();
     for (const ex of ids) { one(ex, 0); one(ex, 1); ms = one(ex, 0.5); if (ms > most * 3) return ms; await turn(); }
-    const all = Array.from({ length: pictures }, (_, i) => one(ids.at(-1), i / pictures)).sort((x, y) => x - y); return all[pictures >> 1];
+    return each((i) => put(ids.at(-1), i / pictures), wait, pictures);
   };
   const front = () => (on ? frontOf(lifts[on]) : 0);
   const turn_ = (name) => on && around.turn(on, name, homeOf(on), front(), MARKS[on]?.front && 2), drag = (way) => on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)), zoom = (by) => on && around.zoom(on, by, homeOf(on));
@@ -267,5 +282,5 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
   /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
   const rounds = (ex, { getsOn = false, ...o } = {}) => (lifts[ex] ? roundsOf(ex, { ...o, way: (getsOn && wayOf(ex)?.total) || 0 }) : null);
-  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, filmed: () => filmMan, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, filmed: () => filmMan, calm: (yes) => { calm = yes; beat.next(); }, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }

@@ -1,5 +1,5 @@
 /**
- * The tank: a layer of cloth that shares the skin's own points and bones, so the two can't cross when he moves. For every point of the
+ * The tank: a layer of cloth on the skin's own points, with bones of its own round the shoulders (tank-file.js shares()), so a strap stays on his trunk when the arm goes up. For every point of the
  * trunk the baked file says how far the settled cloth stands off the skin at rest and how far inside the sewn edge it is
  * (tools/lifter3d/tank/README.md: how it was cut and dropped, and how to do it again for another body).
  * Its color, knit, mark and wear are drawn in the shader from the place on the body; the room's light is never baked in.
@@ -10,7 +10,7 @@ export { layers } from './tank-file.js';
 
 /**
  * Cloth lies over skin, even where a joint folds the two into each other: the card counts it this much nearer to the eye than it stands, metres,
- * so a shoulder that rises over a strap no longer tears it (seen Dec 29 in the overhead press, on both men). Goes after the point is on the picture.
+ * so skin that rises over a strap doesn't tear it. Goes after the point is on the picture.
  */
 export const OVER = (metres) => `
 { vec4 over1 = projectionMatrix * vec4(mvPosition.xyz * (1.0 - (${metres}) / max(length(mvPosition.xyz), 0.1)), 1.0); gl_Position.z = over1.z / over1.w * gl_Position.w; }`;

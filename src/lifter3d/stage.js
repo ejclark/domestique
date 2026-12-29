@@ -10,6 +10,7 @@ import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
 import { backdrop, makeFloor, makeLights, onSkin, PLAINLY } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
 import { BASE, COLOR, makeBody, paint } from './lifter.js';
+import { FILM, outfit as dress } from './outfits.js';
 
 export { fit } from './views.js';
 
@@ -54,9 +55,10 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend, pictures, outfit }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
-  let man = null; const grownAsDrawn = lifter.grown; lifter.grown = (want) => { grownAsDrawn(want); man?.grown(); };
+  let man = null, worn = outfit; const wearAsDrawn = lifter.wear; lifter.wear = (want) => { worn = want; wearAsDrawn(man ? { ...dress(want), ...FILM } : want); };
+  const grownAsDrawn = lifter.grown; lifter.grown = (want) => { grownAsDrawn(want); man?.grown(); };
   /** The film man takes the drawn one's place, on the same bones (film-man.js): files from loadMan(). null: the drawn one again. */
-  const be = (files) => { if (man) { man.off(); man = null; } if (files) { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } return man; };
+  const be = (files) => { if (man) { man.off(); man = null; } if (files) { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } lifter.wear(worn); return man; };
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
   const set = (want = {}) => {

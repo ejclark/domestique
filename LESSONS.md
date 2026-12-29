@@ -28,14 +28,14 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes, his screen, window, server, day; cold, wrong; waits have a ceiling [4, 10, 159, 162, 170, 189, 199, 203]
+- Shortest real case, both modes, his screen, window, server, day; cold, wrong; cap waits [4, 10, 159, 162, 170, 189, 199, 203]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192, 234]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233]
+- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
-- Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
+- Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
 - Marks answer in words, found; know a line's job; live instruction first; one view, one story; Pause, undo stay [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
@@ -992,3 +992,8 @@ Then a filter, blanks and a yes for songs were built so that the words could go 
 Our lines are put into three.js's own text by looking for a sentence in it. The app's three.js words one of them differently, so nothing was found, nothing was put in, and nothing was said.
 I had looked at 48 lifts and called the skin good. A test that asks "did each of our lines land?" found it on its first run.
 Rule: a replacement in someone else's text is checked for having happened; looking at the result only shows what is there.
+
+## 235. I looked at 48 lifts and called the shirt fixed; its strap was sinking into the shoulder (Dec 29, the tank)
+The owner saw it in the first picture he opened. I had made cloth draw over skin, which hid the tear and left the cause: the strap turned with the arm. The sheet showed each lift 2 cm high, and the
+test measured only skin under the middle of the cloth, so both agreed with me.
+Rule: a patch that hides a fault isn't the fix; ask what moves wrong. Then measure the thing he would point at, in every pose, and see the measure fail on the version he saw.

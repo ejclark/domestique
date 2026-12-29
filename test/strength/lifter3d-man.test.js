@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 import { body } from '../../tools/lifter3d/measure.mjs';
 import { column, points, ribbons } from '../../src/lifter3d/film-man-file.js';
 import { loadMan, makeMan } from '../../src/lifter3d/film-man.js';
-import { filmed, tryBoth, FILMED } from '../../src/lifter3d/live.js';
-import { makeBody } from '../../src/lifter3d/lifter.js';
+import { filmed, tryBoth, each, calmly, FILMED } from '../../src/lifter3d/live.js';
+import { BASE, makeBody } from '../../src/lifter3d/lifter.js';
 import { layers } from '../../src/lifter3d/tank-file.js';
 import { OVER } from '../../src/lifter3d/tank.js';
+import { FILM, TANK, TOPS, apart, outfit } from '../../src/lifter3d/outfits.js';
+import { LOOK, LOOKS } from '../../src/lifter3d/looks.js';
 import { ShaderChunk } from '../../src/lifter3d/vendor/three.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
@@ -49,7 +51,7 @@ test('in the tank the skin under it is gone, bare it is back, and the drawn man 
 });
 /** What a material's own words become once ours are put in. */
 const written = (material) => { const sh = { uniforms: {}, vertexShader: ShaderChunk.meshphysical_vert, fragmentShader: ShaderChunk.meshphysical_frag }; material.onBeforeCompile(sh); return sh; };
-test('the tank lies over skin in every lift: a shoulder that rises over a strap no longer tears it', () => {
+test('the tank lies over skin in every lift: skin that folds over a strap does not tear it', () => {
   const him = makeBody(body, { outfit: 'tank' }), { vertexShader } = written(him.meshes.tank.material), [, low, more] = vertexShader.match(/1\.0 - \(([\d.]+) \+ ([\d.]+) \* smoothstep/).map(Number);
   assert.ok(low >= 0.01 && low + more >= 0.04, `${low} m on the trunk, ${low + more} m at the straps: at 4 mm the overhead press tore on both men`); assert.ok(low + more < 0.06, 'more, and it would show through a neck');
   assert.match(OVER('0.01'), /gl_Position\.z = /); assert.doesNotMatch(OVER('0.01'), /gl_Position(\.[xyw]+)? = /, 'he keeps his place in the picture');
@@ -59,6 +61,23 @@ test('every line of his skin and shorts still finds its place in the three.js we
   for (const words of ['vGrow = grow', 'vRest = position']) assert.ok(skin.vertexShader.includes(words), words);
   for (const words of ['cloth, smoothstep', 'open1 = sr.r', 'broadN = normalize', 'reflectedLight.directDiffuse += deep', 'specularColor *= 0.75', 'vec3 ao3', 'totalEmissiveRadiance += red']) assert.ok(skin.fragmentShader.includes(words), words);
   assert.ok(shorts.vertexShader.includes('over1') && shorts.fragmentShader.includes('float band'));
+});
+test('"are those shorts or a suit?" shirt, shorts and skin are three things, in lightness first, and the pair that blended would fail', () => {
+  const { cloth, skin } = { ...BASE, ...LOOKS[LOOK].body }, two = (a, b) => apart(a, b)[0] >= 25;
+  assert.ok(two(TANK.cloth, FILM.shorts)); assert.ok(!two(TANK.cloth, cloth), 'the navy ones he wore until Dec 29'); assert.ok(apart(FILM.shorts, skin)[1] >= 15); assert.ok(two(TANK.cloth, skin)); assert.ok(two(FILM.shorts, FILM.waist));
+  assert.deepEqual(apart(0xffffff, 0x000000).map(Math.round), [100, 100]); assert.deepEqual(apart(0x123456, 0x123456), [0, 0]); assert.ok(apart(0x00ff00, 0xff0000)[1] > 150);
+  assert.equal({ ...outfit('tank'), ...FILM }.top, TOPS.tank.top, 'the choice of top stays his');
+});
+test('a phone that keeps up is not turned away: pictures are timed one behind the other, not with a wait after each', () => {
+  // a card that needs 12 ms a picture, and 40 more every time somebody stands and waits for it
+  let now = 0, asked = 0; const draw = () => { asked++; }, wait = () => { now += asked * 12 + 40; asked = 0; };
+  assert.equal(each(draw, wait, 8, () => now), (8 * 12 + 40) / 8); assert.equal(each(draw, wait, 1, () => now), 52, 'one at a time it looks four times as slow');
+});
+test('thirty pictures a second are enough for a lift: every other one at 60, no time lost, the first and the one after a small picture at once', () => {
+  const run = (by, n) => { const b = calmly(), got = Array.from({ length: n }, () => b.due(by)); return [got.filter(Boolean).length, got.reduce((x, y) => x + y, 0)]; };
+  assert.equal(run(1000 / 60, 60)[0], 30); assert.equal(run(1000 / 90, 90)[0], 30); assert.equal(run(40, 25)[0], 25, 'a slow phone draws all it can');
+  assert.ok(Math.abs(run(1000 / 60, 61)[1] - 61000 / 60) < 1e-6, 'he moves by the same clock');
+  const b = calmly(); assert.ok(b.due(16)); assert.equal(b.due(16), 0); b.next(); assert.equal(b.due(4), 20);
 });
 test('he grows as the body under him does, and goes away without a trace', () => {
   const him = makeBody(body, { outfit: 'bare' }), man = makeMan(pretend(), him, body), at = man.parts.skin.geometry.attributes.position.array, was = at.slice();

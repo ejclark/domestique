@@ -11,6 +11,8 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 - **He rides on the app's own body.** `film-man.js` puts his skin, eyes, shorts and hairs on the bones of `lifter.js`, which stays underneath, not drawn. All 48 lifts, the tank, the shoes, breath and growth work with no change.
 - **Clothes are parts of their own**, worn by whoever stands there.
 - **He may never cost a workout**: without his files, or too slow, the drawn man stands there.
+- **His speed is timed with pictures one behind the other** (`each` in `live.js`), then checked for as long as he is up. A wait after every single picture made a phone look several times slower than it is.
+- **30 pictures a second on a phone** (`calmly`): enough for a lift, and half the work and heat.
 - **Off** (`FILMED` in `live.js`) until he runs smoothly on a phone like the owner's, the 19 sets by voice still pass, and the owner says so. His files are not in the repo until the owner decides that too.
 
 ## Options weighed
