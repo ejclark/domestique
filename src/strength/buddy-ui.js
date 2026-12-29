@@ -17,7 +17,6 @@ import { framed } from './frame.js';
 import { tried } from './step-back.js';
 import { FOUR, micLook } from './mic-look.js';
 import { GOES_UNDER, UP_LINE } from './out-of-sight.js';
-import { onlyTheirs } from './whose-line.js';
 
 const TICK_MS = 250;
 const $ = (id) => document.getElementById(id);
@@ -154,7 +153,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     clearInterval(timer);
     ear?.stop();
     ear = null;
-    globalThis.domestiqueWhose?.()?.close();
     mic = 'off';
     buddy = null;
     remarks.tick({ all: true }).then(() => drawReport());
@@ -165,15 +163,11 @@ export function setupBuddy({ storage, voice, wanted }) {
   const openEar = () => {
     const mine = buddy;
     mic = 'opening';
-    const whose = globalThis.domestiqueWhose?.() ?? null; // the laptop's own server puts it there, once they gave it their voice (tools/local/whose, ADR 0119); nowhere else
     ear = new Listener({
-      ...onlyTheirs(whose, {
-        Recognition,
-        words: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
-        heard: (text, conf, over) => buddy === mine && mine.heard(text, conf, over),
-        other: () => log.add('heard', { act: 'another voice' }), // that there was one, not what it said
-      }),
+      Recognition,
+      onWords: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
       coachTalking: () => voice.active(),
+      onHeard: (text, conf, over) => buddy === mine && mine.heard(text, conf, over),
       onState: (s) => {
         if (buddy !== mine) return;
         if (s !== mic) log.add('mic', { state: s });
@@ -181,8 +175,7 @@ export function setupBuddy({ storage, voice, wanted }) {
         mine.mic(s);
       },
     });
-    if (whose) whose.open().catch(() => {}).then(() => buddy === mine && mic === 'opening' && ear.start()); // no sound to share: Chrome listens by itself, and every line counts
-    else ear.start();
+    ear.start();
   };
 
   // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
@@ -208,7 +201,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     micOff = !micOff;
     if (micOff) {
       ear?.stop();
-      globalThis.domestiqueWhose?.()?.close();
       mic = 'off';
       buddy.mic('off'); // what waits for "ready" goes on waiting, for the button now: a tap here never starts a set
       buddy.queue = [];

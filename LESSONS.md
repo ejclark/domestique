@@ -44,16 +44,16 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- Only the rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230, 234]
-- A longer line fits its time or goes on screen; an ignored act-now one returns: 30 s [47, 53]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
+- A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
 - Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
-- Gate pushes on npm's exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
+- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -987,8 +987,3 @@ Rule: when a part needs its third repair, find whose ask it is before mending it
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
-
-## 234. I built for songs what was needed for every voice (Dec 29, whose voice it was)
-Two days went into telling song words from commands, with lists and rules for songs. The need was one step up: act on the lifter, let everything else pass. A public model did that in an afternoon, and
-better: no remark missed and 1 to 2 strangers in 100. The owner named it from a description of what the song guard was for.
-Rule: before building a filter for one kind of wrong input, write the sentence "it should act only on ..." and look for who has solved that sentence.
