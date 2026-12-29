@@ -11,6 +11,7 @@ import { askFor, split } from '../tools/look/ask.mjs';
 import { look } from '../tools/look/run.mjs';
 import { keepLook, pick } from '../tools/look/keep.mjs';
 import { deviceOf, pictureName } from '../tools/look/shots.mjs';
+import { middle, table } from '../tools/look/opens.mjs';
 import { takeWalk } from '../tools/critic/critic.mjs';
 import { unreadOnly, unreadProblem } from '../tools/ci/push.mjs';
 
@@ -147,4 +148,12 @@ test('a size by name or by number; a picture is named after its page and size', 
   assert.deepEqual([deviceOf('1512x860').metrics.width, deviceOf('tv').metrics.width], [1512, 1920]);
   assert.throws(() => deviceOf('big'), /no size/);
   assert.equal(pictureName('strength.html#progress', 'tv'), 'strength-progress.tv.png');
+});
+
+test('with a part and without it: one slow load can\'t carry a side, and the sides never mix', () => {
+  assert.equal(middle([900, 100, 120]), 120);
+  assert.equal(middle([4, 1, 3, 2]), 2);
+  const load = (side, first, shift = 0) => ({ size: 'phone', side, first, shift });
+  assert.deepEqual(table([load('with', 100), load('without', 90), load('without', 5000), load('with', 110, 0.2), load('with', 9000), load('without', 95)]),
+    { 'phone with': { first: 110, shift: 0 }, 'phone without': { first: 95, shift: 0 } });
 });

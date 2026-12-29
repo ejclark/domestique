@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test the outcome or every writer of a field; find a line by what it is [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 229]
+- A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 232]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
@@ -41,10 +41,10 @@ and the page audit (`npm run audit`) are our fast loop.
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
-- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
+- One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, others; heard = to its end, shown; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge pictures: fresh reader, plain ask, likeness first; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228]
+- Judge pictures: new reader, plain ask, likeness first; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231]
 - A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -964,7 +964,20 @@ Rule: a new spoken word ships with the lines beside it that must do nothing, and
 A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
 Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.
 
-## 229. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
+## 229. The picture that stood somewhere else for a second (Dec 29, night riders)
+A picture behind the page took its place from a word that a script writes later, so it stood 118 px too high for a second and dropped. Every still was taken after that and looked right; timing the page with and without it showed the jump. The first timing was wrong too: the side without the part lacked a script, and the page loaded itself again.
+Rule: a part placed by a state that a script sets stays away until the state is there; open the page with and without a new part and compare what moved, and check that the side without it is still the same page.
+
+## 230. The way out of a wait was in the coach's own words, and it was deaf to them (Dec 28)
+After a call for help the coach says "Say I'm fine first". Said right back, that was taken for its own voice out of the speaker, so the next set could not be begun by voice. The test for that wait said ten wrong words to it and never the right one.
+Rule: a test of a wait says the words that end it as well, at once, exactly as the coach has just taught them.
+Then a new reader said it in other words: "that was me" held nothing, "yeah, I failed the last one" held everything. What an answer means comes from the question it answers, not from its first word.
+
+## 231. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
+With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.
+Rule: what stands in for something is walked through like the real thing, every step of it, and its words promise only what it can show.
+
+## 232. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
-And the list of what must not get out was let down the way 221's was: 67 of a fresh reader's 81 private lines passed it, while mine all held. Turned round, a list of what may go, nothing private is left in what goes.
+Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.

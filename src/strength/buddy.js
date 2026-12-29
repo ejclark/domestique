@@ -698,7 +698,7 @@ export class Buddy {
   /** Did its last line teach these very words, whole ("say ready", "say not sure")? */
   offered(word) {
     const line = (this.saying?.text ?? this.last.said ?? '').toLowerCase().replace(/['’]/g, ''); // as normal() writes "that's all"
-    return Boolean(word) && new RegExp(`\\bsay “?${word}(”|[.,!?]|$| (to|again|for|when|if|or)\\b)|“${word}”`).test(line);
+    return Boolean(word) && new RegExp(`\\bsay “?${word}(”|[.,!?]|$| (to|again|for|when|if|or|first)\\b)|“${word}”`).test(line);
   }
 
   /**
@@ -739,7 +739,7 @@ export class Buddy {
     if (waits?.act) return this.room && waits.act !== 'not hurt' ? this.log.add('heard', { act: waits.act }) : keep(waits.act);
     if (waits) {
       keep(waits.risk);
-      return this.danger(waits.risk, mine);
+      return this.danger(waits.risk, waits.text ?? mine, { asked: true });
     }
     if (this.room) {
       const said = this.forCoach(mine, t);
@@ -775,7 +775,7 @@ export class Buddy {
     // telling us about the app, on their feet: "it's a pain" is a figure of speech there, feeling faint never is
     if (risk && (risk === 'unwell' || lifting || this.turn?.kind !== 'feedback' || torn(mine))) {
       keep(risk);
-      return this.danger(risk, mine);
+      return this.danger(risk, mine, { asked: Boolean(theirs) });
     }
     if (this.turn?.note) {
       this.last = { ...this.last, heard: mine, heardAt: t, saidIsNewer: false };
@@ -792,7 +792,7 @@ export class Buddy {
     }
     if (still && this.backAgain(mine, hint?.type)) return keep('resume');
     if (!still) this.session.alive(t);
-    const answer = this.limits.open && this.turn?.kind !== 'feedback' && (!this.room || !hint || ['yes', 'no', 'weight', 'number', 'unclear', 'heavier', 'lighter', 'log'].includes(hint.type)) ? limitAnswer(mine, this.limits.open) : null;
+    const answer = this.limits.open && this.turn?.kind !== 'feedback' && (!this.room || !hint || ['yes', 'no', 'weight', 'number', 'unclear', 'heavier', 'lighter', 'log', 'back', 'undo'].includes(hint.type)) ? limitAnswer(mine, this.limits.open) : null;
     if (answer) {
       this.wordsAt = -Infinity;
       if (over) this.voice.cut();

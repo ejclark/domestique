@@ -200,12 +200,12 @@ export class Outbox {
     this.onChange();
   }
 
-  /** @param {string} line @param {{state?: 'held'|'review'|'ready', id?: string, ride?: string}} [o] id: its own, when the same words could be handed over twice; ride: what goes with it. @returns {object|null} null when nothing is left to send */
-  add(line, { state = 'review', id = this.makeId(), ride } = {}) {
+  /** @param {string} line @param {{state?: 'held'|'review'|'ready'}} [o] @returns {object|null} null when nothing is left to send */
+  add(line, { state = 'review' } = {}) {
     const text = cleanLine(line);
     if (!/\p{L}{2}/u.test(text)) return null;
     this.sync();
-    const note = { id, ...(ride && { ride }), line: text, state, at: this.now(), build: String(this.build()).split(' ')[0] };
+    const note = { id: this.makeId(), line: text, state, at: this.now(), build: String(this.build()).split(' ')[0] };
     this.notes.push(note);
     this.save();
     return note;

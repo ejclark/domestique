@@ -58,6 +58,7 @@ import { findSecrets } from '../../src/shape.js';
 import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
+import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
 import { savedScenario } from './saved.mjs';
@@ -73,6 +74,7 @@ import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
+import { liftTopScenario } from './lift-top.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
@@ -938,6 +940,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  nightRideScenario,
   pausedScenario,
   labScenario,
   {
@@ -1009,6 +1012,7 @@ export const SCENARIOS = [
   liftHandsScenario,
   liftReloadScenario,
   liftPlacesScenario,
+  liftTopScenario,
   liftVisitsScenario,
   lostFileScenario,
   liftScreensScenario,
