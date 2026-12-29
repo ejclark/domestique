@@ -1,0 +1,37 @@
+ok   power, start: as it is
+ok   power: as it is
+ok   power, start: the sign 20 px taller
+NEW  power: the sign 20 px taller
+     moves (high): heading or label "heart" moved 100 px up, and 1 more moved, y 569
+ok   power, start: the last group's label left behind
+ok   power: the last group's label left behind
+ok   power, start: the first group moved as well
+NEW  power: the first group moved as well
+     moves (high): heading or label "power" moved 20 px down, y 86
+ok   power, start: Pause raised as well
+NEW  power: Pause raised as well
+     moves (high): button "Pause Pause to finish" moved out of sight, y 694
+ok   power, start: the button back in its old corner
+NEW  power: the button back in its old corner
+     moves (high): button "Change this step's target" moved 267 px left, y 76
+ok   hr, start: as it is
+ok   hr: as it is
+ok   hr, start: the sign 20 px taller
+NEW  hr: the sign 20 px taller
+     moves (high): heading or label "rpm" moved 100 px up, and 1 more moved, y 593
+ok   hr, start: the last group's label left behind
+NEW  hr: the last group's label left behind
+     moves (high): heading or label "rpm" moved 80 px up, y 593
+ok   hr, start: the first group moved as well
+NEW  hr: the first group moved as well
+     moves (high): heading or label "heart" moved 20 px down, and 1 more moved, y 86
+ok   hr, start: Pause raised as well
+NEW  hr: Pause raised as well
+     moves (high): button "Pause Pause to finish" moved out of sight, y 694
+ok   hr, start: the button back in its old corner
+NEW  hr: the button back in its old corner
+     moves (high): button "Change this step's target" moved 253 px left, y 76
+24 screens in 43 s
+wrong: power: the last group's label left behind
+(node:2434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
