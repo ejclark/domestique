@@ -69,7 +69,7 @@ export const hurt = {
 
   /** Paused, and they answered. @returns {boolean} false: it goes to Claude, who knows it is paused */
   pausedAnswer(text, said = null) {
-    const cmd = said ?? parseHeard(text)?.type;
+    const heard = said ?? parseHeard(text)?.type, cmd = heard === 'ready' && /\b(start|begin)\b/.test(normal(text)) ? 'begin' : heard; // hurt or unwell, "start" is no word that they are well
     const { why, ex } = this.paused;
     if (this.ending && ['yes', 'no'].includes(cmd)) return false; // "End the workout here?" was asked since
     if (why === 'pain' && !isJustTired(text) && (/\b(sharp|joint|yes|yeah|yep|bad|drop it|skip it)\b/.test(normal(text)) || cmd === 'skiplift')) {

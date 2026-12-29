@@ -19,3 +19,16 @@
 .st-pos-fig[data-view]::after { content: attr(data-view); position: absolute; left: 10px; top: 6px; color: var(--strong); font: 600 16px/1.3 var(--font-text); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .st-pos-fig[data-seen="true"]::after { opacity: 1; }
 @media (orientation: landscape), (min-width: 600px) { .st-pos-fig[data-view]::after { left: 14%; top: 26px; font-size: 20px; } }
+/* A rep from close by (src/lifter3d/close/): on a phone first on the page and about half of it; on a laptop or a TV upright on the left, all steps in two rows beside it.
+   Its credits open over it, so nothing on the page moves. */
+.st-tech-close { position: relative; order: -1; width: min(100%, calc(35 * var(--dvh, 1dvh))); margin: 6px auto 12px; }
+.st-tech-close > details { color: var(--muted); font: 500 12px/1.35 var(--font-text); }
+.st-tech-close summary { width: max-content; min-height: 24px; line-height: 24px; cursor: pointer; }
+.st-tech-close details > div { position: absolute; inset: auto 0 24px; padding: 8px 10px; border-radius: 0 0 10px 10px; background: var(--bg); color: var(--text); }
+.st-tech-close p { margin: 0; }
+.st-tech-close p + p { margin-top: 6px; }
+.st-tech-close a { color: inherit; }
+@media (min-width: 900px) and (min-height: 560px) {
+  #tech-cards#tech-cards[data-close="true"] { grid-template-columns: 224px repeat(4, minmax(0, 1fr)); }
+  .st-tech-close { grid-area: 1 / 1 / -1 / 2; order: 0; width: 100%; margin: 6px 0 0; }
+}
