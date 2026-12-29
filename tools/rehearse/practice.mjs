@@ -91,7 +91,7 @@ try {
     const before = new Set((await p.evaluate(SETS)).map((r) => r.id));
     await p.evaluate(`(${room})(${JSON.stringify({ ...ROOMS[who], seed })})`);
     await p.tap('#start'); // the last touch
-    await p.evaluate(`window.practice = (${lifter})(${JSON.stringify({ plan: PLAN, maxMin: 100 })}).then((r) => { window.practiced = r; }, (e) => { window.practiced = { error: String(e?.stack ?? e) }; }); 0`);
+    await p.evaluate(`window.practice = (${lifter})(${JSON.stringify({ plan: PLAN, maxMin: 100, again: true, setSec: [4.1, 18] })}).then((r) => { window.practiced = r; }, (e) => { window.practiced = { error: String(e?.stack ?? e) }; }); 0`);
     for (let k = 0; k < 600 && !(await p.evaluate('Boolean(window.practiced)')); k += 1) await new Promise((r) => setTimeout(r, 250));
     const lived = (await p.evaluate('window.practiced')) ?? { error: 'it never ended' };
     await p.evaluate('rehearsal.run(20000)');
