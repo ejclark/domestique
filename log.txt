@@ -1,0 +1,15 @@
+(node:2605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:230
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+                                    ^
+
+Error: page: Error: lifting, get ready: #usual-light is not on the screen, so nobody could tap it: mend the walk
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:230:37)
+    at async walk (file:///home/runner/work/domestique/domestique/job/tools/layout/screen-checks.mjs:388:17)
+    at async file:///home/runner/work/domestique/domestique/job/tools/layout/screen-checks.mjs:409:121
+    at async Promise.all (index 0)
+    at async screens (file:///home/runner/work/domestique/domestique/job/tools/layout/screen-checks.mjs:409:5)
+    at async file:///home/runner/work/domestique/domestique/job/tools/layout/screen-checks.mjs:422:13
+
+Node.js v22.24.0
