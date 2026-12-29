@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7ec68bb",
+    "at": "2026-12-29T05:20:18.548Z",
+    "run": "52455481772",
+    "note": "Bring in four finished changes to our own skills and tests (#184). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "15e19bd",
     "at": "2026-12-29T05:08:04.289Z",
     "run": "52453870855",
@@ -112,11 +118,5 @@
     "at": "2026-12-27T16:04:35.784Z",
     "run": "52134595628",
     "note": "Add a skill for believable human models. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "db597ee",
-    "at": "2026-12-27T10:44:55.345Z",
-    "run": "52096712467",
-    "note": "Don't call still legs a sensor that stays away. Nothing to rate: docs/test/tooling only."
   }
 ]
