@@ -399,7 +399,7 @@ test('r8: every stepped move\'s first card fits its set-up words, its own step w
 test('starting weight: the Set up card and the set screen demo say the plan\'s start weight under the floor; band lifts name the band', async () => {
   const { startText } = await import('../../src/strength/words.js');
   const { PIC } = await import('../../src/strength/card.js');
-  const { liftLine, techView, toText } = await import('../../src/strength/render.js');
+  const { liftLine } = await import('../../src/strength/render.js');
   const { DEFAULT_KIT, EXERCISES } = await import('../../src/strength/library.js');
   assert.equal(startText({ load: 'each', weight: 25 }), 'Start: 25 lb each hand');
   assert.equal(startText({ load: 'band', weight: 1 }), 'Start: medium band');
@@ -421,7 +421,6 @@ test('starting weight: the Set up card and the set screen demo say the plan\'s s
   assert.match(liftLine(it, DEFAULT_KIT).line, /25 lb each hand/);
   const band = Object.values(EXERCISES).find((e) => e.load === 'band');
   assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavy band · 2 × 12-15');
-  assert.match(toText(techView('db-bench', 'Start: 25 lb each hand')), /Under the Set up picture: Start: 25 lb each hand/);
 });
 
 test('no spotter: a bail flag draws the way out on the far card and the load rule on the Don\'t card, in the sheet too', async () => {

@@ -30,7 +30,8 @@ export const liftPlacesScenario = {
     const back = () => p.evaluate('history.back()');
     const forward = () => p.evaluate('history.forward()');
     const refresh = async () => { p.doing = `a refresh at ${p.doing}`; await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); await p.waitFor(READY, 'the page after a refresh'); };
-    const load = async (hash = '') => { p.doing = `leaving for ${hash}, from ${p.doing}`; await p.go('about:blank'); p.doing = `loading ${hash}`; await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
+    // by way of another page of ours, as a person comes back: from about:blank this Chrome never came back once a clip had been fetched (Dec 29), and no way a person has of leaving did that
+    const load = async (hash = '') => { p.doing = `leaving for ${hash}, from ${p.doing}`; await p.go(`${base}apps.html`); p.doing = `loading ${hash}`; await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
     await load('?day=easy');
 
@@ -94,6 +95,7 @@ export const liftPlacesScenario = {
 
     for (const hash of ['#nonsense', '#workout', '#done', '#how-nothing']) { await load(hash); if (hash !== '#done') await is('', 'pick', `the address ${hash}`); }
     await load('#how-goblet-squat'); await is('#how-goblet-squat', 'tech', 'a link to a lift');
+    await p.waitFor(`document.querySelector('#tech lift-loop')?.dataset.state === 'plays'`, 'the clip'); await refresh(); await is('#how-goblet-squat', 'tech', 'a refresh while the clip goes round');
     await load('#demo'); await is('#demo', 'live', 'a link to the made-up workout');
     p.doing = 'Back out of the made-up workout'; await back(); await p.evaluate(`localStorage.clear(); sessionStorage.clear()`).catch(() => {});
     return { screens: SCREENS.length };

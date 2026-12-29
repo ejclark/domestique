@@ -8,7 +8,7 @@ import { DAYS } from '../../src/strength/program.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { cardsOf, farCard } from '../../src/strength/card.js';
 import { howUrl, standIn } from '../../src/strength/how-pics.js';
-import { filesOf } from '../../tools/lifter3d/how/scenes.js';
+import { shownOf } from '../../tools/lifter3d/how/scenes.js';
 import { stale } from '../../tools/lifter3d/how.mjs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { setWears } from '../../src/strength/wears.js';
@@ -23,9 +23,9 @@ const DONE = ['f3a', 'u4a', 'l4a'], his = [...new Set(DONE.flatMap((d) => DAYS[d
 const WORDS = { 'cs-row': ['finish'], 'face-pull': ['finish', 'mistake'], 'calf-raise-bw': ['mistake'] };
 
 setWears(MADE[0]);
-test('every lift has the 3D lifter on its how-to page, and the days that are done every step of it', () => {
+test('every lift has the 3D lifter on its how-to page, and the days that are done both ends of the rep and the mistake', () => {
   for (const id of MOVED) assert.match(howUrl(id, farCard(moveFor(id))), /lifter3d\/(how|stills)\//, id);
-  for (const id of his) assert.deepEqual(cardsOf(moveFor(id)).filter((c) => !howUrl(id, c)), WORDS[id] ?? [], id);
+  for (const id of his) assert.deepEqual(['start', farCard(moveFor(id)), 'mistake'].filter((c) => !howUrl(id, c)), (WORDS[id] ?? []).filter((c) => c === 'mistake'), id);
 });
 test('no drawing can stand on the page: nothing there draws one, whether a picture comes or not', () => {
   const src = readFileSync(new URL('../../src/strength/technique-ui.js', import.meta.url), 'utf8'), sheet = src.slice(src.indexOf('let shows = '), src.indexOf('The lift whose sheet is up'));
@@ -34,7 +34,7 @@ test('no drawing can stand on the page: nothing there draws one, whether a pictu
 });
 test('each picture shows what he does today, in the tank and bare, and none is left over (else: node tools/lifter3d/how.mjs)', async () => {
   for (const top of MADE) assert.deepEqual(await stale(top), [], top);
-  const body = await readBody(); for (const id of Object.keys(HOW)) assert.deepEqual(HOW[id].steps, await filesOf(id, body), id);
+  const body = await readBody(); for (const id of Object.keys(HOW)) assert.deepEqual(HOW[id].steps, await shownOf(id, body), id);
   for (const dir of SETS) assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.values(HOW).flatMap((l) => Object.values(l.steps)))].map((f) => `${f}.webp`).sort());
 });
 test('every lift moves on its how-to page: a rep from its own side, or from two, in the tank and bare', () => {

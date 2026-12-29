@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readBody } from './body.mjs';
-import { momentsOf, filesOf, viewOf } from './how/scenes.js';
+import { momentsOf, shownOf, viewOf } from './how/scenes.js';
 import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
@@ -69,7 +69,7 @@ function boxOf(id, dir, files) {
 async function keep(ids, from, outfit) {
   const DIR = dirOf(outfit), body = await readBody(), all = await made(), now = await namesOf(ids, outfit); mkdirSync(DIR, { recursive: true });
   for (const id of ids) {
-    const steps = await filesOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
+    const steps = await shownOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
     for (const f of pngs.map((x) => x.slice(0, -4)).filter((x) => mine.has(x))) run('python3', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=${QUALITY}, method=6)`, join(from, `${f}.png`), join(DIR, `${f}.webp`));
     const film = existsSync(frames) && readdirSync(frames).length > 0; if (film) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '25', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
     const missing = [...mine].filter((f) => !existsSync(join(DIR, `${f}.webp`))); if (missing.length) throw new Error(`${id}: no picture of ${missing.join(', ')}`);

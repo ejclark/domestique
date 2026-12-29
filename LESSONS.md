@@ -987,3 +987,7 @@ Rule: when a part needs its third repair, find whose ask it is before mending it
 The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
 Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
 Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
+
+## 234. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
+The walk through every lifting address went through about:blank between two loads. Once a clip had been fetched, the test's Chrome never came back from there, and the gate ran out of time without a word. Five ways a person has of leaving never did it.
+Rule: a walk moves between pages the way a person does, and each of its steps says its name, so a wait that never ends points at itself.

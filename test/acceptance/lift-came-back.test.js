@@ -9,7 +9,6 @@ import { EXERCISES } from '../../src/strength/library.js';
 import { stepsOf, threeOf } from '../../src/strength/teach.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { restFoot } from '../../src/strength/live-ui.js';
-import { techView } from '../../src/strength/render.js';
 import { weekScreen } from '../../src/strength/week-view.js';
 import { DAYS, SPLITS } from '../../src/strength/program.js';
 import { TOURS } from '../../src/lifter3d/tour.js';
@@ -67,16 +66,13 @@ test('Q: "Where do my hard rides go?" The week screen says so, with a calendar a
   assert.match(weekScreen({ ...o, week, cells: [] }).rule, /Hard rides on the days between\.$/);
 });
 
-/** Said on the drawings until Dec 25 and nowhere else; read one by one, and the ones about safety or form put back in words. */
+/** What the how-to page can't show of keeping a lift safe, and the coach says when asked for more on it. The rest of these notes (feet flat, chin tucked, wrists straight, the bar close) is what he does in the clip. */
 const NOTES = {
-  triceps: /behind your head, clear of your neck/,
-  rdl: /back stays flat, film one set from the side, phone at hip height/, 'ez-rdl': /back stays flat, film one set from the side, phone at hip height/, 'sl-rdl': /back stays flat, film one set from the side, phone at hip height/,
-  'db-bench': /Head and hips stay on the bench/, 'floor-press': /feet flat/, 'ez-floor-press': /feet flat/, 'close-press': /feet flat/,
-  'db-hip-thrust': /Chin tucked, eyes forward/, 'ez-hip-thrust': /Shins upright, chin tucked, eyes forward/,
-  'goblet-squat': /Big breath, brace/, 'split-squat': /Front knee can go forward, heel down[^]*knees bent, back flat: dumbbells down/,
-  'ez-row': /bar close/, row: /shoulder away from your ear/, 'face-pull': /no arching back/, 'band-pull-apart': /ribs down/, 'rear-delt-fly': /head clear/,
-  curl: /wrists straight/, ohp: /knees soft/,
+  triceps: /behind your head, clear of your neck/, 'db-bench': /Head and hips stay on the bench/,
+  rdl: /film one set/, 'ez-rdl': /film one set/, 'sl-rdl': /film one set/,
+  'db-hip-thrust': /against a wall so it can't slide/, 'ez-hip-thrust': /against a wall so it can't slide/,
+  'goblet-squat': /heels lift or your back starts to round/, 'split-squat': /start to fall, put the back knee down/, 'face-pull': /Never use a door handle/,
 };
-test('Q: "How do I keep this one safe?" The notes that were only on the drawings are in the words now', () => {
-  for (const [ex, note] of Object.entries(NOTES)) assert.match([...techView(ex).steps.map((s) => s.text), teachingFor(ex).more].join('\n'), note, ex);
+test('Q: "How do I keep this one safe?" What the clip can\'t show, the coach says when asked for more', () => {
+  for (const [ex, note] of Object.entries(NOTES)) assert.match(teachingFor(ex).more, note, ex);
 });
