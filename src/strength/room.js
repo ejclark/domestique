@@ -424,6 +424,7 @@ export const room = {
     const n = normal(afterName(text) || text);
     if (TAUGHT_ON.test(n) || ALL_FINE.test(n)) {
       this.helped = false;
+      if (this.session.stillFrom !== null) this.play(this.session.carryOn(this.now())); // the pause was for them: "ready" is the next word it needs, not a second "carry on"
       this.reply("Good. Say ready when you're set.");
       return { act: 'fine again' };
     }

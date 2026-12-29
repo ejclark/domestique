@@ -144,7 +144,7 @@ test('Q: A weight has me with no set running, in a rest or before the first set.
     assert.ok(g.session.i === i && g.session.phase === phase, `${moment}, yes: ${g.last()}`);
     assert.match(g.last(), /Say I.m fine/, moment);
     await g.say("I'm fine"); await g.wait(6);
-    for (let k = 0; k < 3 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
+    for (let k = 0; k < 2 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
     assert.equal(g.session.phase, 'set', `${moment}, fine again: ${g.last()}`);
   }
   for (const line of ["I'm stuck on what to eat tonight", "I got stuck in traffic", "it's stuck", 'help me pick a weight', 'the app is stuck', "I'm stuck at twenty pounds"]) { // no cry: nothing is held

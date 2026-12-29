@@ -44,7 +44,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, others; heard = to its end, shown; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end, shown; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 228]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data and readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
@@ -959,3 +959,7 @@ And a limit in a check needs its source: "about 35 minutes" was our own comment,
 ## 227. New words for the buttons, tried only where they should work (Dec 28)
 Every button of a workout got the words people use, and 300 lines did what they should. An independent reader said ordinary ones: "one down" took weight off, "one less next time" rewrote the set just done, and "next set" walked past the wait after a call for help.
 Rule: a new spoken word ships with the lines beside it that must do nothing, and every word that can begin a set goes through one list that the safety wait reads (room.js STARTS).
+
+## 228. The way out of a wait was in the coach's own words, and it was deaf to them (Dec 28)
+After a call for help the coach says "Say I'm fine first". Said right back, that was taken for its own voice out of the speaker, so the next set could not be begun by voice. The test for that wait said ten wrong words to it and never the right one.
+Rule: a test of a wait says the words that end it as well, at once, exactly as the coach has just taught them.
