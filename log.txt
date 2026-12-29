@@ -1,0 +1,9 @@
+ez-ohp: 29 s
+triceps: 30 s
+ez-ohp film: 105 s
+skull-crusher: 21 s
+triceps film: 102 s
+skull-crusher film: 69 s
+3 lifts
+(node:2670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
