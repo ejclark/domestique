@@ -1,9 +1,9 @@
 // Screen checks (tools/layout/screen-checks.mjs): each judge catches a planted fault and passes its clean twin, on plain
-// boxes; then the in-page probe does the same on today's ride page. The browser part runs with SCREENS=1 (nightly).
+// boxes; then the in-page probe does the same on today's ride page. The browser part runs with SCREENS=1, in the release check (deploy.yml, job faults).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { judgeNear, judgeMoves, judgeCovered, judgeWayBack, judgeDialogs, judgeAnswers, judgeFirst, judgeOrder, targetUnit, fresh, screens } from '../tools/layout/screen-checks.mjs';
-import { findChrome } from '../tools/e2e/run.mjs';
+import { readFileSync } from 'node:fs';
+import { judgeNear, judgeMoves, judgeCovered, judgeWayBack, judgeDialogs, judgeAnswers, judgeFirst, judgeOrder, targetUnit, raisedBySign, fresh, screens, LIMITS, PLANTED_WALKS, plantedMisses } from '../tools/layout/screen-checks.mjs';
 
 let n = 0;
 /** A text at (x, y), as wide as its words. */
@@ -51,6 +51,36 @@ test('moves: a list that unfolds below the tap before a ride is no fault; the sa
   const calm = make([]); assert.deepEqual(judgeMoves(calm, down(calm)), []);
   const riding = make([text('11:32', 20, 20)]); riding.controls.push(pause());
   assert.ok(judgeMoves(riding, down(riding)).length);
+});
+
+/** Pause on Overview: the watts, the step, the heart at the foot, the bar; then the sign over the bar and the heart up by `rise`. */
+const onOverview = () => ride([text('Power', 20, 100, 14, { svg: true }), text('On target', 300, 160, 20, { svg: true }), text('Next: rest', 20, 400, 20, { svg: true }),
+  text('Heart', 20, 600, 14, { svg: true }), text('bpm', 80, 600, 14, { svg: true }), text('142', 20, 630, 60, { svg: true })]);
+const paused = (a, rise = 80, edit = () => {}) => later(a, (s) => { for (const x of s.texts.slice(4)) { x.t -= rise; x.b -= rise; } s.texts.push(text('Paused', 60, 740, 40)); s.controls[0].name = s.controls[0].face = 'Resume'; edit(s); });
+
+test('moves: the Paused sign may raise the last group of numbers by its own height, whole, and by nothing else', () => {
+  const a = onOverview(); const moved = (b) => judgeMoves(a, b).map((f) => f.what);
+  assert.equal(raisedBySign(a, paused(a)).size, 3, 'the heart and its words, not the watts or the step');
+  assert.deepEqual(moved(paused(a)), []);
+  for (const px of [60, 76, 78, 82, 84, 100, -80]) assert.match(moved(paused(a, px))[0], /"Heart" moved/, `${px} px`);
+  assert.match(moved(paused(a, 80, (s) => { s.texts[4].t += 80; s.texts[4].b += 80; }))[0], /"bpm" moved 80 px up/, 'its label left behind');
+  assert.match(moved(paused(a, 80, (s) => { s.texts[5].l += 9; s.texts[5].r += 9; }))[0], /moved 80 px up, and 2 more/, 'and aside');
+  assert.match(moved(paused(a, 80, (s) => { s.texts[3].t -= 80; s.texts[3].b -= 80; }))[0], /"Next: rest" moved 80 px up$/, 'the step rose too, and only the step is a fault');
+  assert.match(moved(paused(a, 80, (s) => { s.texts[1].t -= 80; s.texts[1].b -= 80; }))[0], /"Power" moved 80 px up$/);
+  assert.match(moved(paused(a, 80, (s) => { s.texts.pop(); }))[0], /"Heart" moved 80 px up/, 'no sign, no excuse');
+  assert.match(moved(paused(a, 80, (s) => { for (const x of s.texts.slice(4, 6)) { x.t += 80; x.b += 80; } }))[0], /"142" moved 80 px up/, 'the number went without its label');
+  // a drawing made anew has new elements: found by their words, never excused because they can't be found
+  const anew = (s) => { for (const x of s.texts) x.uid += 1000; };
+  assert.deepEqual(moved(paused(a, 80, anew)), []);
+  assert.match(moved(paused(a, 100, anew))[0], /"Heart" moved 100 px up/);
+  assert.match(moved(paused(a, 80, (s) => { s.controls[0].on = false; }))[0], /button "Pause" moved out of sight/);
+  assert.match(moved(later(paused(a), (s) => { s.controls[0].name = 'Pause'; s.controls[0].t -= 80; s.controls[0].b -= 80; }))[0], /button "Pause" moved 80 px up/);
+});
+
+test("moves: the sign's height is the one paused.css draws", () => {
+  const css = readFileSync(new URL('../paused.css', import.meta.url), 'utf8');
+  const px = (re) => Number(re.exec(css)?.[1]);
+  assert.equal(px(/:root \{ --sign: (\d+)px; \}/) + px(/height: var\(--sign\); margin: (\d+)px 0 0;/), LIMITS.sign);
 });
 
 test('covers: a bubble over live numbers is caught, still and as a change; a bar over a scrolling page is not', () => {
@@ -106,7 +136,7 @@ test('first: Pause under the fold, a long page mid-ride, Start under the fold, a
   assert.deepEqual(judgeFirst(door(button('Sign in', 300, 20))), []);
 });
 
-const skip = !process.env.SCREENS ? 'set SCREENS=1 to run it' : findChrome() ? false : 'no Chrome on this machine';
+const skip = !process.env.SCREENS ? 'set SCREENS=1 to run it' : false; // asked for and no Chrome: it fails
 test("in the page: faults planted in today's ride are found, and its clean twin passes", { skip }, async () => {
   const over = `document.querySelector('[data-view-pill="overview"]').click()`;
   const css = (t) => `const s = document.createElement('style'); s.textContent = ${JSON.stringify(t)}; document.head.append(s)`;
@@ -127,4 +157,9 @@ test('a known fault passes, the same check on another part does not', () => {
   const f = (what) => ({ id: 'lifting page', findings: [{ check: 'first', sure: 'high', what }] });
   assert.deepEqual(fresh(f('the main button "Start Day A" is below the first screen')), []);
   assert.equal(fresh(f('the main button "Begin" is below the first screen')).length, 1);
+});
+
+test('in the page: Pause on Overview passes, and each fault put into it is seen', { skip }, async () => {
+  const { results } = await screens({ walks: PLANTED_WALKS });
+  assert.deepEqual(plantedMisses(results), [], JSON.stringify(results));
 });

@@ -46,11 +46,18 @@ jobs:
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
+  # The tests go out in three parts by node's own --test-shard: on one machine they took 181 to 311 s and were cut off at 300 with
+  # nothing wrong (docs/adr/0105). `needs.unit` is a success only when every part was.
   unit:
     if: ${{ !inputs.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:
+      # every part works it out from the same commit, so it doesn't matter whose word GitHub keeps.
       # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
       cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
     steps:
@@ -70,6 +77,7 @@ jobs:
       - name: Gate
         env:
           CRITIC_OWED: ${{ steps.reading.outputs.owed }}
+          TEST_PART: ${{ matrix.part }}
         # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
         # never wrote a failure down and the gate waited out its full time.
         run: |
@@ -92,9 +100,10 @@ jobs:
           else echo "Tests did not finish in 6 min"; exit 124; fi
           [ "$rc" = 0 ] || { echo "Tests failed, or ran out of their 5 min (exit $rc): nothing goes live"; exit "$rc"; }
           # A silent drop (a file cut short, a glob that stopped matching) fails the gate:
-          # the run must count at least the floor in test/floor.json (P-319).
+          # three quarters of an even share of test/floor.json (P-319). Files are dealt out, not tests, so a new file moves the parts
+          # by a few hundred; the push tool holds the whole run to the whole floor.
           ran=$(grep -m1 '^# tests ' "$RUNNER_TEMP/test.log" | awk '{print $3}')
-          floor=$(node -p "require('./test/floor.json').tests")
+          floor=$(node -p "Math.ceil(0.75 * require('./test/floor.json').tests / ${TEST_PART#*/})")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
 
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
@@ -113,12 +122,63 @@ jobs:
         with:
           node-version: 22
       # The layout check it holds failed for a night while changes went live,
-      # because only the nightly ran it (docs/adr/0049)
+      # because only a run at night had it (docs/adr/0049)
       - name: End to end on the owner's phone size
         run: |
           e=0; timeout 330 npm run -s e2e -- --require --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
           [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
+
+  # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
+  # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.
+  faults:
+    if: ${{ !inputs.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Twelve old ride bugs, put back, are caught
+        run: timeout 180 node tools/chaos/ride/fixed.mjs --plants
+      - name: Today's screens hold, and faults put into them are seen
+        env:
+          SCREENS: 1
+        run: timeout 240 node --test test/screens-today.test.js test/screen-checks.test.js
+
+  # The home online (docs/adr/0067) with two real browsers, only when a pull request changes it. home.yml puts it live from main.
+  home:
+    if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge GitHub made and main beside it
+      - name: Does this touch it?
+        id: at
+        run: |
+          [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only HEAD^1 | grep -qE '^(home/|tools/home/|src/home/|src/send-note\.js|\.github/workflows/(home|deploy)\.yml)' && exit 0
+          echo "home=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.at.outputs.home
+        with:
+          node-version: 22
+      # A tool of this job only: the site itself has no dependencies (docs/adr/0008). No secret is in reach of this job.
+      - if: steps.at.outputs.home
+        run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.177.0
+      - if: steps.at.outputs.home
+        run: node tools/home/trial.mjs
+      - if: steps.at.outputs.home
+        run: mkdir -p shots && SHOTS=shots node tools/e2e/run.mjs --only 'two devices' --require
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.at.outputs.home
+        with:
+          name: home-shots
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
   # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103).
@@ -126,19 +186,19 @@ jobs:
   # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Failed: `test`, and red.
   test:
     if: always() && github.ref != 'refs/heads/main'
-    needs: [unit, e2e]
-    name: ${{ (needs.unit.outputs.cleared == 'yes' || needs.unit.result != 'success' || needs.e2e.result != 'success') && 'test' || 'held, a reading is owed' }}
+    needs: [unit, e2e, faults, home]
+    name: ${{ (needs.unit.outputs.cleared == 'yes' || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success') && 'test' || 'held, a reading is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]'
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ]'
 
   ship:
-    # Both passed, or it is a rollback to a commit that passed when it shipped.
-    # `!cancelled()` lets a rollback through with the two skipped; without it a
+    # All passed, or it is a rollback to a commit that passed when it shipped.
+    # `!cancelled()` lets a rollback through with them skipped; without it a
     # skipped job skips whatever needs it.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success')) }}
-    needs: [unit, e2e]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
+    needs: [unit, e2e, faults]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

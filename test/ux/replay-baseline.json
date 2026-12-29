@@ -9,12 +9,12 @@
     "ignorer": 33
   },
   "steady/hr": {
-    "steady": 55,
-    "eager": 55,
-    "fader": 39,
-    "lagger": 54,
-    "stopper": 62,
-    "noisy": 67,
-    "ignorer": 55
+    "steady": 95,
+    "eager": 95,
+    "fader": 95,
+    "lagger": 93,
+    "stopper": 84,
+    "noisy": 95,
+    "ignorer": 95
   }
 }

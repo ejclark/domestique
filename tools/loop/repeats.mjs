@@ -8,11 +8,10 @@
  *   node tools/loop/repeats.mjs --told     how often a kind came back within two days, before and after briefs carried it
  *
  * Each owner reaction is logged with the kind of miss it is and what could
- * have caught it (`signal.mjs --miss <kind> --catch check|question|judgment`);
- * the third since the kind's last fix prints START at once, and the lap card
- * names it at the top. Kinds and fixes: metrics/repeats.json,
+ * have caught it, in one list: judge-his-eye/calls.py add --kind <kind> --catch check|question|judgment
+ * (private folder). The third since the kind's last fix is named here, and by every brief. Kinds and fixes: metrics/repeats.json,
  * generic words only. The rows hold his words, so they stay in the private
- * folder: owner-signals.jsonl, and misses.jsonl (his history before Dec 24).
+ * folder: judge-his-eye/calls.jsonl; loop/misses.jsonl and owner-signals.jsonl hold what came before Dec 29 and get nothing new.
  *
  * The fix follows from the rows, not from habit:
  *   a fix is on record and three more came   change  (replace or remove that fix; don't stack a second)
@@ -120,7 +119,7 @@ export function quiet(rows, reg, now = new Date()) {
   for (const r of rows) if (!known.has(r.miss)) odd[r.miss] = (odd[r.miss] ?? 0) + 1;
   const out = [];
   if (!last) out.push('Nothing logged yet, or the private folder is out of reach: this count says nothing.');
-  if (last && now - new Date(last) > 2 * DAY) out.push(`Nothing logged since ${last.slice(0, 10)}: he went quiet, or nobody wrote it down. Read his newest messages and log them (signal.mjs --miss) before trusting this count.`);
+  if (last && now - new Date(last) > 2 * DAY) out.push(`Nothing logged since ${last.slice(0, 10)}: he went quiet, or nobody wrote it down. Read his newest messages and log them (judge-his-eye/calls.py add) before trusting this count.`);
   if (Object.keys(odd).length) out.push(`Kinds not in metrics/repeats.json: ${Object.entries(odd).map(([k, n]) => `${k} (${n})`).join(', ')}.`);
   return out.join(' ') || null;
 }
@@ -134,16 +133,6 @@ const HOW = {
 
 /** One kind in a line. */
 export const line = (k) => `${k.id}: ${k.name}, ${k.since} times since ${k.fix === 'change' ? 'its last fix' : 'we began counting'} (${k.week} in 7 days). Fix: ${k.fix}; ${HOW[k.fix]}`;
-
-/** What to say right after a miss is logged. */
-export function onMiss(id, rows, reg, now = new Date()) {
-  if (reg.on === false) return `${id}: logged; counting is switched off in metrics/repeats.json`;
-  const list = due(rows, reg, now), k = list.find((x) => x.id === id), first = start(list, reg, now);
-  if (!k) return `${id}: ${rows.filter((r) => r.miss === id).length} on record; its own fix starts at ${AT} since the last one`;
-  if (!first) return `Queued behind ${reg.kinds.find((x) => busy(x, now)).id}, which is being built. ${line(k)}`;
-  const how = `START, without asking him: set "building" to now on ${first.id} in metrics/repeats.json. ${line(first)}`;
-  return first.id === id ? how : `Third time or more for ${id}, but ${first.id} comes first. ${how}`;
-}
 
 /** What is wrong with the registry: every kind has a source and a date, every fix a date, a source and a way out. */
 export function problems(reg, now = new Date()) {
@@ -167,7 +156,9 @@ const jsonl = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter
 
 /** Every row that names a kind of miss, and the registry. */
 export function load(dir, file = KINDS_FILE) {
-  return { rows: [...jsonl(`${dir}/misses.jsonl`), ...jsonl(`${dir}/owner-signals.jsonl`)].filter((r) => r.miss), reg: JSON.parse(readFileSync(file, 'utf8')) };
+  const calls = jsonl(`${dir}/../judge-his-eye/calls.jsonl`).filter((r) => r.kind).map((r) => ({ at: r.at, miss: r.kind, catch: r.catch ?? 'judgment', row: `call-${r.id}` }));
+  const old = [...jsonl(`${dir}/misses.jsonl`), ...jsonl(`${dir}/owner-signals.jsonl`)].filter((r) => r.miss), has = new Set(old.map((r) => r.row));
+  return { rows: [...old, ...calls.filter((r) => !has.has(r.row))], reg: JSON.parse(readFileSync(file, 'utf8')) };
 }
 
 function main(argv) {

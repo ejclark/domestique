@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { rng, runCase, passHatK, gherkin } from '../tools/evals/core.mjs';
 import { kappa, score } from '../tools/evals/judge.mjs';
 import { summary } from '../tools/evals/run.mjs';
-import { latestEvals } from '../tools/loop/loops.mjs';
 import { history, readinessCases, difficultyCases } from '../tools/evals/coach.mjs';
 
 test('seeded samples are the same every run', () => {
@@ -63,16 +62,10 @@ test('judge scoring reads the first judge for rates and both for agreement', () 
   assert.deepEqual(act.bothFail, ['b']);
 });
 
-test('loop summary: regression share at 100%, capability means per area, latest row per case wins', () => {
-  const rows = [
-    { at: '1', id: 'R-1', area: 'readiness', kind: 'regression', n: 10, pass: 9, rate: 0.9 },
-    { at: '2', id: 'R-1', area: 'readiness', kind: 'regression', n: 10, pass: 10, rate: 1 },
-    { at: '2', id: 'V-3', area: 'voice', kind: 'capability', n: 10, pass: 8, rate: 0.8 },
-    { at: '2', id: 'A-1', area: 'agents', kind: 'capability', n: 4, pass: 2, rate: 0.5 },
-  ];
-  assert.deepEqual(latestEvals(rows), { regression: 1, coach: 0.8, agents: 0.5 });
-  assert.equal(latestEvals([]), null);
-  assert.deepEqual(summary([]), { regression: null, coach: null, agents: null });
+test('summary: the share of regression cases at 100%, and the mean of what we are growing', () => {
+  const r = [{ kind: 'regression', area: 'readiness', n: 10, ok: true }, { kind: 'regression', area: 'voice', n: 10, ok: false }, { kind: 'capability', area: 'voice', n: 10, rate: 0.8 }];
+  assert.deepEqual(summary(r), { regression: 0.5, coach: 0.8 });
+  assert.deepEqual(summary([]), { regression: null, coach: null });
 });
 
 test('readiness and difficulty evals hold on a small sample', () => {

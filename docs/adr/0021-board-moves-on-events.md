@@ -1,6 +1,6 @@
 # 0021 The project board moves on GitHub events
 
-- Status: accepted
+- Status: superseded by 0117
 - Date: 2026-12-19
 
 ## Context

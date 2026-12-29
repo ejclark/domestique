@@ -3,7 +3,7 @@
  * (Android, Chrome) and works on a MacBook Pro; he has no iPhone (ADR 0014).
  * So the Pixel 6 in Chrome is the primary viewport for e2e, the audit's
  * physical sizes, pixel riders and deploy shots, and a Mac laptop browser is
- * the second, checked nightly (docs/e2e.md).
+ * the second, checked by hand (docs/e2e.md).
  *
  * Each device is a DevTools `Emulation.setDeviceMetricsOverride` argument
  * plus the user agent and the screen density the audit needs.

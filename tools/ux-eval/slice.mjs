@@ -8,7 +8,7 @@
  * process audit), so a slice every round and the full held-out set every
  * other round keeps the honest number fresh at a third of the riders.
  * A slice score is never the full set's: tools/metrics/rounds.mjs marks
- * slice rounds `slice: true` and the lap card skips them for the bar.
+ * slice rounds `slice: true` so nobody reads them as the bar.
  *
  *   node tools/ux-eval/render.mjs --bank <held-out tasks.json> --slice 5 --round 11 --batch
  */

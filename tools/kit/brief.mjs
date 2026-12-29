@@ -2,13 +2,13 @@
 /**
  * A whole builder brief from one task paragraph (P-290). Every brief used to
  * restate the same boilerplate (clone setup, off-limits files, commit
- * identity, push rule, reviewer walk, close-out, sparks, report shape), a few
+ * identity, push rule, reviewer walk, close-out, report shape), a few
  * hundred words an orchestrator wrote by hand per spawn. Now it writes only
  * the task; this prints the rest. The rules live here, once, and a test pins them.
  *
  *   node tools/kit/brief.mjs --task "<one paragraph>" --name <slug>
  *        [--findings F-1,P-2] [--files "<owned globs>"] [--no-src] [--private-ok]
- *        [--stream <id>] [--push-by "<time and zone>"] [--lessons 33,64,40]
+ *        [--push-by "<time and zone>"] [--lessons 33,64,40]
  *
  * --no-src      tools, docs and skills only: never src/ or the app's pages and sheets
  * --private-ok  may read the private project folder for context (still never committed)
@@ -35,7 +35,7 @@ export const list = (s) => (typeof s === 'string' ? s.split(',').map((x) => x.tr
 
 /**
  * Build the brief text.
- * @param {{task: string, name: string, findings?: string[], files?: string, noSrc?: boolean, privateOk?: boolean, stream?: string, pushBy?: string, past?: string, again?: string[]}} o past: the lessons block (lessons.mjs forBrief); again: questions for the misses that came up twice in two days (repeats.mjs reminders)
+ * @param {{task: string, name: string, findings?: string[], files?: string, noSrc?: boolean, privateOk?: boolean, pushBy?: string, past?: string, again?: string[]}} o past: the lessons block (lessons.mjs forBrief); again: questions for the misses that came up twice in two days (repeats.mjs reminders)
  * @returns {string}
  */
 export function brief(o) {
@@ -43,7 +43,6 @@ export function brief(o) {
   if (!o.name || !/^[a-z0-9][a-z0-9-]*$/.test(o.name)) throw new Error('--name <slug> is required (lower case, digits, dashes)');
   const ids = o.findings || [];
   const idText = ids.length ? ids.join(' and ') : 'the finding';
-  const stream = o.stream || 'kit';
   const limits = [
     o.files ? `Edit only ${o.files}; need another file, say so in your report.` : 'Edit only the files your task needs; ask before touching a hotspot (CLAUDE.md).',
     o.noSrc && 'Change tools, docs and skills only: never src/, the root *.html pages or root *.css sheets.',
@@ -74,9 +73,9 @@ export function brief(o) {
     `- Push only with \`node tools/ci/push.mjs\`${o.pushBy ? `, before ${o.pushBy}` : ''}; never another way, red, or forced. Report it, open no pull request. A conflict: fix, rerun.`,
     '- A picture, clip, screen or message for him? First a helper who didn\'t make it answers "What would he want fixed before seeing this?" No helper? Report "nobody has looked": whoever shows it looks.',
     ...(ASKS ? ['- Before the close-out: `node tools/kit/done.mjs --ask <sha>` to one fresh helper, `--log` the answer. No helper? Close out, hand back what it prints.'] : []),
-    `- Close out with the pushed sha: \`node tools/kit/close.mjs --sha <sha>${ids.length ? ` --findings ${ids.join(',')}` : ''} --stream ${stream} --note "<what changed, for a rider>" --walked <lenses you walked>\`; log 1-3 sparks (\`node tools/loop/spark.mjs "..." --type feature|opportunity|provocation --from <sha>\`); commit, push once more.`,
+    '- Close out with the pushed sha: `node tools/kit/close.mjs --sha <sha>`. Something real left over: a draft that fixes it or a GitHub issue, never a list.',
     '',
-    'Final message (under 200 words): shas, the `npm test` line, blockers, LESSONS, spark ids, deploy-shots path if the site changed.',
+    'Final message (under 200 words): shas, the `npm test` line, what each lens you walked said, blockers, LESSONS, deploy-shots path if the site changed.',
   ].join('\n');
 }
 
@@ -96,7 +95,6 @@ function main(argv) {
     files: typeof f.files === 'string' ? f.files : '',
     noSrc: f['no-src'] === true,
     privateOk: f['private-ok'] === true,
-    stream: typeof f.stream === 'string' ? f.stream : undefined,
     pushBy: typeof f['push-by'] === 'string' ? f['push-by'] : undefined,
   }));
   // Which kinds this brief carried, so that `repeats.mjs --told` can say whether it helped. Kind ids only.

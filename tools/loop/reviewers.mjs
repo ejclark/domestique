@@ -9,13 +9,10 @@
  *   node tools/loop/reviewers.mjs --files a,b [--created b]  for named files (no diff content); --created marks new ones
  *   node tools/loop/reviewers.mjs --show           also print the needed checklists
  *   node tools/loop/reviewers.mjs --json           the routing as JSON
- *   node tools/loop/reviewers.mjs --log architect --sha abc1234 --verdict pass|changes [--raised F-60,F-61] [--independent]
- *                                                  record one review in metrics/reviews.jsonl
  *
- * Reviewer value is measured from that log and the findings each lens
- * raised (`reviewer` field): tools/loop/research.mjs, and the lap card.
+ * What a lens said goes in the pull request's own text; no log is kept (ADR 0117).
  */
-import { readFileSync, appendFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { firstOf, ownLines, sit, spotCheck } from './bench.mjs';
@@ -61,25 +58,13 @@ export function section(md, id) {
   return m ? m.trim() : `## ${id}\n(no checklist written yet)`;
 }
 
-/**
- * One review row for metrics/reviews.jsonl.
- * @param {Record<string, string|boolean>} f flags: log (lens), sha, verdict, raised, independent, by
- * @param {{lenses: object[]}} registry
- */
-export function reviewRow(f, registry, now = new Date()) {
-  if (!registry.lenses.some((l) => l.id === f.log)) throw new Error(`unknown lens ${f.log}; one of ${registry.lenses.map((l) => l.id).join(', ')}`);
-  if (!['pass', 'changes'].includes(f.verdict)) throw new Error('--verdict pass|changes');
-  const raised = f.raised && f.raised !== true ? String(f.raised).split(',').map((s) => s.trim()).filter(Boolean) : [];
-  return { at: now.toISOString(), sha: f.sha || null, lens: f.log, verdict: f.verdict, raised, independent: f.independent === true || f.independent === 'true' };
-}
-
 /** Plain text, one lens a line: id, who walks it, why, what triggered it. */
 export function text(routed) {
   if (!routed.length) return 'Reviewers: none needed by rule for this change.';
   const sat = routed.filter((r) => r.bench), need = routed.filter((r) => !r.bench);
   const bench = sat.length ? [`On the bench for lifting, so skip your own walk: ${sat.map((r) => r.id).join(', ')} (tools/loop/bench.mjs).`] : [];
   if (!need.length) return ['Reviewers: nobody has to look at this change.', ...bench].join('\n');
-  return ['Reviewers this change needs (checklists: --show; then log each with --log):',
+  return ['Reviewers this change needs (checklists: --show):',
     ...need.map((r) => `- ${r.id} (${r.independent.length ? `independent: ${r.independent.slice(0, 3).join(', ')}` : 'walk it yourself'}): ${r.why}; ${[...r.files.slice(0, 4), ...r.content.map((c) => `adds /${c}/`)].join(', ')}${r.files.length > 4 ? ', ...' : ''}`), ...bench].join('\n');
 }
 
@@ -107,12 +92,6 @@ function main(argv) {
   const f = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   const registry = loadLenses();
-  if (f.log) {
-    const r = reviewRow(f, registry);
-    appendFileSync(new URL('metrics/reviews.jsonl', ROOT), JSON.stringify(r) + '\n');
-    console.log(`review logged: ${r.lens} ${r.verdict}${r.raised.length ? ` raised ${r.raised.join(',')}` : ''}`);
-    return;
-  }
   const base = typeof f.base === 'string' ? f.base : 'origin/main';
   const { files, added, created } = f.files
     ? { files: String(f.files).split(','), added: [], created: typeof f.created === 'string' ? f.created.split(',') : [] }

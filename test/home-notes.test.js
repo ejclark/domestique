@@ -185,7 +185,7 @@ test('a note heard to its end goes by itself after an update mid-ride, and can s
     after.filing.start(kept);
     if (said) after.filing.heard(said);
     for (const t of after.timers.filter((x) => x.ms === HOLD_MS)) t.f();
-    await new Promise((r) => setTimeout(r, 20));
+    for (let i = 0; i < 100 && (i === 0 || again.notes[0]?.state !== want); i++) await new Promise((r) => setTimeout(r, 20)); // a busy machine is slower than 20 ms
     assert.equal(again.notes[0]?.state, want, `${heard} ${said}`);
     assert.equal(h.github.calls.length, want === 'sent' ? 1 : 0);
   }

@@ -98,9 +98,16 @@ const wide = (t, size) => t.length * size * 0.56;
 
 /**
  * How a box of this height is shared: the step you are in, then whole rows, then the line for the rest when not all fit.
- * @param {number} h @param {number} later how many steps are still to come
+ * Paused, the sign takes the foot of the drawing: what stays keeps its place and its size, and the last rows give way.
+ * @param {number} h @param {number} later how many steps are still to come @param {number} [riding] the height it has while the ride goes on
  */
-export function stackFit(h, later) {
+export function stackFit(h, later, riding = h) {
+  if (riding > h) {
+    const was = stackFit(riding, later);
+    const nowH = Math.min(was.nowH, h - REST_H);
+    if (nowH + was.rows * (was.rowH + GAP) + (was.all ? 0 : REST_H) <= h) return { ...was, nowH };
+    return { rows: was.rows && Math.min(was.rows, Math.floor((h - nowH - REST_H) / (was.rowH + GAP))), all: false, nowH, rowH: was.rowH };
+  }
   const room = h - NOW_H[0];
   const want = later + 1; // the finish is a row too
   const all = Math.floor(room / (ROW_H[0] + GAP)) >= want;
@@ -112,10 +119,10 @@ export function stackFit(h, later) {
 
 /**
  * @param {ReturnType<typeof stackModel>} m
- * @param {{x?: number, y?: number, w?: number, h: number}} o where it goes
+ * @param {{x?: number, y?: number, w?: number, h: number, riding?: number}} o where it goes; riding: as in stackFit
  */
-export function stackSvg(m, { x = 20, y = 0, w = 372, h }) {
-  const { rows, all, nowH, rowH } = stackFit(h, m.later.length);
+export function stackSvg(m, { x = 20, y = 0, w = 372, h, riding = h }) {
+  const { rows, all, nowH, rowH } = stackFit(h, m.later.length, riding);
   const [l, r] = [x + 14, x + w - 14];
   const t = clockText(m.leftMs);
   const base = y + nowH - 27;
@@ -143,7 +150,7 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h }) {
   if (!all) {
     const rest = m.later.slice(rows);
     const min = Math.max(1, Math.round(rest.reduce((a, b) => a + b.ms, 0) / 60000));
-    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${span(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
+    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${!rest.length ? 'then the finish' : rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${span(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
   }
   return `<g class="ss">${p.join('')}</g>`;
 }
