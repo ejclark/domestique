@@ -1,0 +1,13 @@
+"ready" said 1 times
+"ready" to the set, the first lift: 0 s
+full ready ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+full first sits: {"screen":"ready","count":"","ex":"db-bench","on":2.3500000000000005,"step":-1}
+full first thighs: {"screen":"ready","count":"","ex":"db-bench","on":4.0100000000000025,"step":-1}
+full first kicks: {"screen":"ready","count":"","ex":"db-bench","on":5.889999999999998,"step":-1}
+full second in-a-rest: {"screen":"rest","count":"","ex":"db-bench","on":4.1800000000000015,"step":-1}
+"ready" to the set, in a rest, said twice as the coach asks before a new lift: 0.8 s after the second
+full first lies: {"screen":"ready","count":"","ex":"db-bench","on":7.389999999999997,"step":-1}
+full second rest-ready-said: {"screen":"set","count":"watch","ex":"db-bench","on":null,"step":null}
+full first presses: {"screen":"ready","count":"","ex":"db-bench","on":10.609999999999982,"step":-1}
+full first first-step: {"screen":"ready","count":"","ex":"db-bench","on":null,"step":0}
+all as it should be
