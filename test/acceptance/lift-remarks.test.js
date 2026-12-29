@@ -5,6 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CASES, walk } from '../../tools/rehearse/remarks.mjs';
 import { aboutThem, forTheApp } from '../../src/strength/stays.js';
 import { NO_DOOR, RETRY_MS, Remarks } from '../../src/strength/send-remarks.js';
@@ -47,6 +48,13 @@ for (const [by, text, goes] of [
   ['note', 'buy more chalk', true], ['unsure', 'the picture is upside down', true], ['unsure', 'this app is not listening', true],
   ['unsure', 'did you see the feedback on the merger from the board', false], ['unsure', 'dinner is at seven', false],
 ]) test(`${by}: "${text}" ${goes ? 'goes' : 'was never for the app'}`, () => assert.equal(forTheApp({ by, text }), goes));
+
+test('130 made-up lines by a writer who never saw the words: none about a body goes, few about the app stay, nothing said to the room goes', () => {
+  const { body, app, room } = JSON.parse(readFileSync(new URL('../fixtures/remarks/lines.json', import.meta.url), 'utf8'));
+  assert.deepEqual(body.filter((t) => !aboutThem(`note ${t}`)), []);
+  assert.ok(app.filter((t) => aboutThem(`note ${t}`)).length <= 2, app.filter((t) => aboutThem(`note ${t}`)).join('; '));
+  assert.deepEqual(room.filter((t) => forTheApp({ by: 'unsure', text: t })), []);
+});
 
 // ---- the way out ----
 const HOME = 'http://home.test';
@@ -234,6 +242,69 @@ test('a workout in many parts is one workout, and pushes nothing out', async () 
   assert.equal(p.log.workouts[0].feedback[0].text, 'the first thing said');
   for (let i = 0; i < KEEP_WORKOUTS; i += 1) { p.on(86400); p.log.begin({ name: 'Day T', build: 'x' }); say(p, `day ${i}`); }
   assert.equal(p.log.workouts.length, KEEP_WORKOUTS);
+});
+
+test('another tab that was open all along wipes no note it hasn’t seen, and hands it on', async () => {
+  const p = await phone();
+  p.net.up = false;
+  say(p, 'the first thing said');
+  const old = p.page(new BuddyLog({ storage: p.storage, now: p.log.now }));
+  p.on(3600);
+  say(p, 'the rest is too long');
+  p.net.up = true;
+  await old.tick({ all: true });
+  assert.equal(p.rows().length, 2);
+  assert.deepEqual(new BuddyLog({ storage: p.storage }).workouts.flatMap((w) => w.feedback.map((f) => f.went)), ['kept', 'kept']);
+  old.log.clear();
+  p.log.end({});
+  assert.equal(new BuddyLog({ storage: p.storage }).workouts.length, 1, 'the page it was said on still has it');
+});
+
+test('deleted in one tab stays deleted, also when the other writes', async () => {
+  const p = await phone();
+  say(p, 'the rest is too long');
+  const one = new BuddyLog({ storage: p.storage, now: p.log.now }), two = new BuddyLog({ storage: p.storage, now: p.log.now });
+  one.clear();
+  two.save();
+  assert.equal(new BuddyLog({ storage: p.storage }).workouts.length, 0);
+});
+
+test('the clock is put back in the middle of a note: the whole of it is still the later one', async () => {
+  const p = await phone();
+  p.on(60);
+  const id = say(p, 'the rest is');
+  await p.remarks.tick({ all: true });
+  p.on(-30);
+  p.log.feedback('the rest is too long after squats', { id, where: '' });
+  await p.remarks.tick({ all: true });
+  assert.deepEqual(p.rows().map((r) => r.text), ['the rest is too long after squats']);
+});
+
+test('half of it went before it turned to them: the finish page says so', async () => {
+  const p = await phone();
+  const id = say(p, 'the rest is too long');
+  await p.remarks.tick({ all: true });
+  p.log.feedback('the rest is too long and my back is sore', { id, where: '' });
+  await p.remarks.tick({ all: true });
+  assert.equal(p.remarks.line(), '1 is saved only up to where it turned to you.');
+  assert.deepEqual(p.rows().map((r) => r.text), ['the rest is too long']);
+});
+
+test('signed out for 45 workouts: every note is still there, and the old talk around it isn’t', async () => {
+  const p = await phone({ signedIn: false });
+  for (let i = 0; i < 45; i += 1) { p.on(86400); p.log.begin({ name: `Day ${i}`, build: 'x' }); p.log.add('heard', { text: 'ok' }); say(p, `the clock is wrong ${i}`); }
+  assert.equal(p.log.workouts.filter((w) => w.lines.length).length, KEEP_WORKOUTS);
+  p.signIn();
+  await p.remarks.tick({ all: true });
+  assert.equal(p.rows().length, 45);
+});
+
+test('the account is deleted since: nothing is called saved', async () => {
+  const p = await phone();
+  say(p, 'the rest is too long');
+  await p.remarks.tick({ all: true });
+  p.storage.setItem(K.homeSignIn, JSON.stringify({ ...p.card, person: 99 }));
+  assert.equal(p.remarks.line(), '');
 });
 
 test('that it is off stays on this device', () => assert.equal(mayTravel?.(K.liftSend) ?? false, false));

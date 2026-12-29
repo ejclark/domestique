@@ -62,7 +62,7 @@ export async function walk(c, src = HERE) {
     }
   };
   const again = async () => {
-    g.log.save = g.buddy.tick = () => {}; // the page that closed writes nothing more
+    g.log.save = g.log.write = g.buddy.tick = () => {}; // the page that closed writes nothing more
     log = new BuddyLog({ storage, now: g.now });
     log.begin({ name: g.buddy.name, build: 'made-up' });
     out = page(log);

@@ -126,6 +126,11 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       if ((n += c.length) <= MAX_BODY) sent.push(c); // read to its end either way, so that the answer arrives
     }
     if (n > MAX_BODY) return json(res, 413, { error: 'too big' });
+    if (req.method === 'POST') { // a private note and nothing else: no page here has anything for the public list
+      let op;
+      try { ({ op } = JSON.parse(Buffer.concat(sent).toString('utf8'))); } catch { /* not a note */ }
+      if (op !== 'keep') return json(res, 403, { error: 'request' });
+    }
     const headers = Object.fromEntries(['x-changed', 'x-gone'].filter((k) => req.headers[k]).map((k) => [k, req.headers[k]]));
     let back, bytes;
     try {

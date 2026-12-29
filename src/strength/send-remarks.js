@@ -61,11 +61,11 @@ export class Remarks {
    */
   async tick({ all = false } = {}) {
     if (!this.on() || !this.door() || (!all && this.now() < this.after)) return 0;
+    this.log.refresh(); // another tab may have said some, or handed them on
     const due = this.waiting(all || !this.log.open);
     if (!due.length) return 0;
     const stays = due.filter(({ f }) => !forTheApp(f) || aboutThem(f.text));
-    for (const { f } of stays) f.went = 'stays';
-    if (stays.length) this.log.save();
+    if (stays.length) this.log.change(() => { for (const { f } of stays) f.went = 'stays'; });
     const did = await Promise.all(due.filter((d) => !stays.includes(d)).map((d) => this.send(d)));
     if (did.includes(false)) {
       this.after = this.now() + RETRY_MS;
@@ -76,7 +76,7 @@ export class Remarks {
 
   /** @returns {Promise<boolean>} does the home have it? */
   async send({ w, f }) {
-    const { text } = f, { token } = this.door();
+    const { text } = f, { token, person } = this.door();
     const note = { op: 'keep', id: `lift-${w.at}-${f.id}`, text: redact(text), where: f.where, by: f.by, unsure: f.unsure || undefined, said: w.at + f.ms, last: w.at + (f.last ?? f.ms), workout: w.at, build: String(this.build()) };
     this.going.add(f);
     try {
@@ -84,8 +84,7 @@ export class Remarks {
       if (res.status === 401) this.turnedAway = token;
       const has = res.ok && (await res.json()).ok === true;
       if (has && f.text === text) { // else they went on meanwhile, and the whole of it goes next
-        f.went = 'kept';
-        this.log.save();
+        this.log.change(() => { Object.assign(f, { went: 'kept', to: person }); delete f.half; });
       }
       return has;
     } catch {
@@ -100,8 +99,9 @@ export class Remarks {
     const all = this.log.workouts.at(-1)?.feedback.filter((f) => f.by && afterWord(f.text)) ?? [];
     if (!this.on() || !this.at.home || !all.length) return '';
     if (!this.door()) return this.shut() ? NO_DOOR : '';
-    const count = (went) => all.filter((f) => f.went === went).length;
+    const { person } = this.door();
+    const count = (went, half = false) => all.filter((f) => f.went === went && (went !== 'stays' || Boolean(f.half) === half) && (went !== 'kept' || f.to === person)).length; // of an account since deleted: it holds none of them
     const are = (n, one, many) => n && `${n} ${n === 1 ? one : many}`;
-    return [are(count('kept'), 'note is saved in your account.', 'notes are saved in your account.'), are(count(undefined), 'waits to go. It goes by itself.', 'wait to go. They go by themselves.'), are(count('stays'), 'stays on this device only.', 'stay on this device only.')].filter(Boolean).join(' ');
+    return [are(count('kept'), 'note is saved in your account.', 'notes are saved in your account.'), are(count(undefined), 'waits to go. It goes by itself.', 'wait to go. They go by themselves.'), are(count('stays'), 'stays on this device only.', 'stay on this device only.'), are(count('stays', true), 'is saved only up to where it turned to you.', 'are saved only up to where they turned to you.')].filter(Boolean).join(' ');
   }
 }

@@ -18,7 +18,7 @@ the device, and two were gone from it (one said as the page loaded again, one af
 - **13 s after "Got it"**, because going on within 12 s adds to it; at once when the page hides, closes or loads again.
 - **On wherever somebody is signed in**, with a switch in Lifting's settings; the page about the account says what is stored and who reads it. Signed out where they were signed in before, or on the
   laptop, the start screen says so before the workout.
-- **What goes**: what began with "note" or "feedback", answered "What went wrong?", or plainly speaks of the app. **What stays**: what sounds like it is about their body or health
+- **What goes**: what began with "note" or "feedback", answered "What went wrong?", or plainly finds fault with the app by name. **What stays**: what sounds like it is about their body or health
   (`stays.js`), and talk that was never for the coach. The finish page says how many are saved, wait and stay. Copy still has all of it.
 - **He hears "Got it" and no more.** One that may be out of a song goes too, marked `unsure`.
 - **Whoever works on the app asks the database what is new**, when the lifter writes to them and at the moments they look at other things anyway. Nothing wakes them. Each row says whose it is;
@@ -34,8 +34,10 @@ the device, and two were gone from it (one said as the page loaded again, one af
 ## Consequences
 - Work starts when somebody looks, **not in the middle of a set**.
 - **It is a second reader of the words**, beside the device: the person who runs the app. The account page says so. Deleting the account deletes them; the backups run out within 7 days.
-- Which remarks are about a body is a list of words: it holds some harmless ones back and can miss some. Asking whether those may be kept as well is a choice for the workout record to come (a draft);
-  until then nobody has been asked, so they stay.
+- **Two tabs share one log**, so each reads what the other wrote before it writes: an older tab wiped a waiting note in an outside reader's run.
+- Which remarks are about a body is a guess from words. The first list let 23 of a reader's 30 lines through. Now a line about oneself with nothing of the app or the workout in it stays too: 0 of
+  that reader's 30 and of another writer's 50 get out, 2 of 80 harmless ones are held. Both sets were used to mend it, so a new one will do worse: the switch says "some may slip through".
+  Asking whether they may be kept as well is a choice for the workout record to come (a draft); until then nobody has been asked, so they stay.
 - **That draft keeps what is said in a workout in the same table and a column of the same name.** When it lands, its own migration must leave that line out, and take another number.
 - What the microphone never turned into words is lost, and Chrome turns speech into words online: with no signal at all it hears nothing.
 - The server has to be live before the page. A page that meets an older server keeps its notes and tries again.

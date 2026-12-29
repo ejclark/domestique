@@ -547,6 +547,8 @@ test('a note about the app goes through as it was said, and a ride or a new sign
   assert.deepEqual(await (await post('/note')).json(), { ok: true });
   assert.deepEqual(await (await post('/note')).json(), { ok: true }); // asked again: the same one
   assert.deepEqual(h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body).text), ['the rest is too long']);
+  assert.equal((await post('/note', { body: JSON.stringify({ op: 'add', id: 'ride-note-1', line: 'Bigger text' }) })).status, 403, 'nothing for the public list');
+  assert.equal((await post('/note', { body: 'null' })).status, 403);
   assert.equal((await post('/signin')).status, 404);
   assert.equal((await post('/note', { headers: {} })).status, 403);
   assert.equal((await post('/note', { headers: { ...headers, 'sec-fetch-site': 'cross-site' } })).status, 403);
