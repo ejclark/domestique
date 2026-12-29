@@ -44,17 +44,16 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
-- A filter for one kind of wrong input: say what it should act on, find who solved that [234]
-- A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
+- Only the rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230, 234]
+- A longer line fits its time or goes on screen; an ignored act-now one returns: 30 s [47, 53]
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
 - Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
-- Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- Gate pushes on npm's exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
+- ls before creating; status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]

@@ -21,7 +21,7 @@ recognition takes a microphone the page opened itself, and the page can listen t
 - **The app knows only `src/strength/whose-line.js`:** given an ear it asks, given none it passes every line on. The laptop's server puts the ear in the page (`tools/local/whose/`).
 
 ## Measured before it was built
-70 people played the owner, on public recordings; the cuts were chosen on 20 of them and tried on the other 50. A quiet room, a sample of 10 seconds:
+70 people played the owner, on public recordings; the cuts were chosen on 20 of them and tried on the other 50 (40 for words, 10 for remarks). A quiet room, a sample of 10 seconds:
 
 | Kind of line | theirs, ignored | a stranger's, let in |
 |---|---|---|
