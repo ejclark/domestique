@@ -139,3 +139,41 @@ test('Q: I was stuck, then my shoulder hurts, and I say "No, I\'m fine". Is the 
     assert.equal(g.session.stillFrom, null);
   }
 });
+
+test('Q: Whatever I call out, in a set, in a rest or before the first, on the phone or the laptop: does "ready" start me before I say I am fine?', async () => {
+  for (const room of [false, true]) for (const moment of ['set', 'rest', 'ready']) for (const line of ['help', 'I feel dizzy', "I'm stuck", 'I dropped it on my foot', 'my shoulder hurts']) for (const next of [null, 'yes']) {
+    const g = await at(moment, { room });
+    const at0 = `${room ? 'laptop' : 'phone'}, ${moment}: ${line}${next ? ', yes' : ''}`;
+    await g.say(line);
+    await g.wait(6);
+    if (next) { await g.say(next); await g.wait(6); }
+    for (let k = 0; k < 3; k += 1) {
+      await g.say('ready');
+      assert.equal(lifting(g), false, at0);
+      await g.wait(6);
+      assert.equal(lifting(g), false, at0);
+    }
+  }
+});
+
+test('Q: Before my first set my shoulder hurts, and yes, it is sharp. Is that lift really gone?', async () => {
+  const two = { workout: { name: 'S', items: [...ONE.workout.items, { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] } };
+  for (const room of [false, true]) {
+    const g = await at('ready', { ...two, room });
+    for (const l of ['my shoulder hurts', 'yes']) { await g.say(l); await g.wait(14); } // the laptop takes "carry on" said into its own for the echo
+    assert.equal(g.session.step.ex, 'row');
+    assert.equal(g.session.steps.some((s) => s.ex === 'db-bench'), false);
+    for (const l of ['carry on', 'ready']) { await g.say(l); await g.wait(14); }
+    assert.equal(g.session.phase, 'set');
+    assert.equal(g.session.step.ex, 'row');
+  }
+});
+
+test('Q: Others talk about being stuck. Does the laptop leave my rest alone?', async () => {
+  for (const line of ["I'm stuck on what to eat", 'we got stuck in traffic', "it's stuck", 'he is stuck at work']) {
+    const g = await at('rest', { room: true });
+    await g.say(line);
+    await g.wait(4);
+    assert.equal(g.session.stillFrom, null, line);
+  }
+});

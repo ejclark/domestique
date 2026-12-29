@@ -105,8 +105,9 @@ export const hurt = {
   dropForPain() {
     const { ex } = this.paused;
     const step = this.session.steps.find((s) => s.ex === ex);
-    this.skipLift(ex);
-    this.paused = this.session.phase === 'rest' ? { why: 'dropped', ex } : null;
+    if (this.session.phase === 'ready' && this.session.step.ex === ex) this.play(this.session.dropLift(this.now())); // before the first set it is the one on screen, not one still to come
+    else this.skipLift(ex);
+    this.paused = ['rest', 'ready'].includes(this.session.phase) ? { why: 'dropped', ex } : null;
     this.urgent(`Then we're done with the ${W.liftName(step).toLowerCase()} today. If it's still there tomorrow, get it looked at.${this.paused ? ' Say carry on when you want the next lift.' : ''}`);
   },
 

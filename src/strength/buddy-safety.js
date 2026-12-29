@@ -200,7 +200,7 @@ export const heldNow = (text) => HELD_NOW.test(heard(text));
 function unwellNow(text, o) {
   const said = heard(text);
   const sign = anySign(text, o);
-  if (o.alone && HELD_NOW.test(said)) return 'stuck'; // racking it, or a set nobody started
+  if (HELD_NOW.test(said)) return 'stuck'; // racking it, or a set nobody started. With others about too: it only asks
   if (sign === 'stuck' && HELP_NOW.test(said)) return 'unwell'; // nobody is under a weight there: whoever calls for help has something else
   return sign === 'unwell' && (FAINTING.test(said.replace(/\b(chests?|hearts?|breathe?|breathing)\b/g, ' ')) || AMISS.test(said)) && !HARD.test(said) ? 'unwell' : null;
 }

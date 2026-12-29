@@ -46,12 +46,12 @@ and the page audit (`npm run audit`) are our fast loop.
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
 - The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
-### Data and readers
+### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
-- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
 - Trace new state to readers, hidden too; saved = read back; rehearse whole, cut, mid-ask, mute, next day; word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
-### Git and push
+### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
 - ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: made-up data; secrets: hard last gate [48, 61, 77, 78, 110, 195]
 ### Riders and evals
@@ -976,3 +976,7 @@ Then a new reader said it in other words: "that was me" held nothing, "yeah, I f
 ## 231. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
 With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.
 Rule: what stands in for something is walked through like the real thing, every step of it, and its words promise only what it can show.
+
+## 232. Each cry for help was tested where it was found, and four others still let the set begin (Dec 29, help holds)
+"Help" and "I'm stuck" held the next set in a rest on the phone. A dropped weight, a faint, a hurt shoulder and the laptop did not: "ready" said twice began the set. Each had tests, none of them went on to say "ready".
+Rule: a promise of safety is tested as a grid, every line at every moment on both sizes, up to the act it must prevent.
