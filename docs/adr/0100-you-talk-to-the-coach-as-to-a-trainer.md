@@ -28,6 +28,7 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
 - **Pain, a faint, a stuck weight.** The plain ways to say it count at once, whoever is talking (Dec 26, joined with the laptop's version: in company it only asked, which was worse than the version it
   replaces). A film that says "my knee hurts" stops the set, and a word starts it again. In any other words it says the way out at once and asks "Was that you?" or "Did something hurt?"; the set and the
   workout wait for a yes. The phone asks the same way. "Stuck" asks too while another question of the coach's is open.
+  After any of them, a weight dropped on somebody too, the next set waits for "I'm fine" or "carry on", never for "ready" (Dec 29; 90 ways to say and answer it, both sizes, in `test/acceptance/help-holds.test.js`). "I'm stuck" by itself is asked about between sets with others about as well.
 - **"Stop"** pauses, and "carry on" undoes it. Wanting to leave ("I'm out", "that'll do me") asks "End the workout here?".
 - **Words nobody taught it** (`to-whom.js`). Each word and pair of words has a weight, learned from 4,200 made-up lines (`tools/rehearse/word-weights.mjs`): does this sound like somebody
   saying that to a trainer? It decides whether to ask, what is only talk in a quiet room, and whether the next set is said aloud; nothing that changes the workout. Each question nobody takes up raises the bar, so a TV is asked about less and less. 52 KB, 15 KB sent.
