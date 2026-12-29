@@ -1,0 +1,340 @@
+{
+ "at": "ride.html",
+ "part": "night-ride",
+ "runs": 5,
+ "middles": {
+  "phone with": {
+   "first": 644,
+   "largest": 3248,
+   "ready": 3209,
+   "loaded": 3250,
+   "busy": 95,
+   "shift": 0.1728,
+   "kb": 2036
+  },
+  "phone without": {
+   "first": 656,
+   "largest": 3188,
+   "ready": 3158,
+   "loaded": 3186,
+   "busy": 100,
+   "shift": 0.1111,
+   "kb": 1964
+  },
+  "laptop with": {
+   "first": 596,
+   "largest": 3240,
+   "ready": 3082,
+   "loaded": 3150,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081
+  },
+  "laptop without": {
+   "first": 612,
+   "largest": 3136,
+   "ready": 3097,
+   "loaded": 3107,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974
+  }
+ },
+ "loads": [
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 644,
+   "largest": 3324,
+   "ready": 3250,
+   "loaded": 3321,
+   "busy": 114,
+   "shift": 0.1728,
+   "kb": 2036,
+   "moved": [
+    "0.0627 at 1978: night-ride",
+    "0.1101 at 3271: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 660,
+   "largest": 3188,
+   "ready": 3151,
+   "loaded": 3185,
+   "busy": 100,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3170: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 656,
+   "largest": 3204,
+   "ready": 3166,
+   "loaded": 3202,
+   "busy": 101,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3186: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 628,
+   "largest": 3276,
+   "ready": 3222,
+   "loaded": 3263,
+   "busy": 95,
+   "shift": 0.1728,
+   "kb": 2036,
+   "moved": [
+    "0.0627 at 1954: night-ride",
+    "0.1101 at 3242: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 644,
+   "largest": 3188,
+   "ready": 3146,
+   "loaded": 3189,
+   "busy": 103,
+   "shift": 0.1728,
+   "kb": 2036,
+   "moved": [
+    "0.0627 at 1940: night-ride",
+    "0.1101 at 3167: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 644,
+   "largest": 3188,
+   "ready": 3158,
+   "loaded": 3186,
+   "busy": 93,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3172: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 660,
+   "largest": 3196,
+   "ready": 3158,
+   "loaded": 3186,
+   "busy": 104,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3178: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 640,
+   "largest": 3248,
+   "ready": 3209,
+   "loaded": 3250,
+   "busy": 95,
+   "shift": 0.1728,
+   "kb": 2036,
+   "moved": [
+    "0.0627 at 1967: night-ride",
+    "0.1101 at 3227: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 644,
+   "largest": 3240,
+   "ready": 3201,
+   "loaded": 3238,
+   "busy": 94,
+   "shift": 0.1728,
+   "kb": 2036,
+   "moved": [
+    "0.0627 at 1989: night-ride",
+    "0.1101 at 3219: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 652,
+   "largest": 3176,
+   "ready": 3142,
+   "loaded": 3173,
+   "busy": 94,
+   "shift": 0.1111,
+   "kb": 1964,
+   "moved": [
+    "0.1111 at 3159: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 588,
+   "largest": 3216,
+   "ready": 3066,
+   "loaded": 3132,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081,
+   "moved": [
+    "0.0771 at 1924: night-ride",
+    "0.0181 at 3073: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 612,
+   "largest": 3112,
+   "ready": 3075,
+   "loaded": 3083,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 758: brandbar setup-only path-only",
+    "0.0295 at 3081: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 612,
+   "largest": 3144,
+   "ready": 3100,
+   "loaded": 3111,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1964,
+   "moved": [
+    "0.0001 at 759: brandbar setup-only path-only",
+    "0.0295 at 3107: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 596,
+   "largest": 3240,
+   "ready": 3082,
+   "loaded": 3150,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081,
+   "moved": [
+    "0.0771 at 1930: night-ride",
+    "0.0181 at 3086: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 592,
+   "largest": 3236,
+   "ready": 3071,
+   "loaded": 3139,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081,
+   "moved": [
+    "0.0771 at 1925: night-ride",
+    "0.0181 at 3078: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 612,
+   "largest": 3112,
+   "ready": 3070,
+   "loaded": 3079,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 759: brandbar setup-only path-only",
+    "0.0295 at 3077: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 604,
+   "largest": 3184,
+   "ready": 3141,
+   "loaded": 3150,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 770: brandbar setup-only path-only",
+    "0.0295 at 3146: fork, brandbar setup-only path-only, night-ride"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 596,
+   "largest": 3240,
+   "ready": 3087,
+   "loaded": 3154,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081,
+   "moved": [
+    "0.0771 at 1928: night-ride",
+    "0.0181 at 3095: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "with",
+   "first": 596,
+   "largest": 3252,
+   "ready": 3092,
+   "loaded": 3159,
+   "busy": 0,
+   "shift": 0.0952,
+   "kb": 2081,
+   "moved": [
+    "0.0771 at 1928: night-ride",
+    "0.0181 at 3098: fork, brandbar setup-only path-only"
+   ]
+  },
+  {
+   "size": "laptop",
+   "side": "without",
+   "first": 608,
+   "largest": 3136,
+   "ready": 3097,
+   "loaded": 3107,
+   "busy": 0,
+   "shift": 0.0296,
+   "kb": 1974,
+   "moved": [
+    "0.0001 at 756: brandbar setup-only path-only",
+    "0.0295 at 3103: fork, brandbar setup-only path-only, night-ride"
+   ]
+  }
+ ]
+}
