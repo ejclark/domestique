@@ -14,6 +14,10 @@ scan-built one, five out of five, since scans of everyday people hold no trained
 ## Order of work
 Each step hides the faults of the one before, so judge before you go on.
 
+0. **A body part? Size it against its neighbors first**, in plain gray, before muscles, skin or light: `python scripts/proportion.py mesh hanging.npz bent.npz`
+   (arms so far; how and why: `references/proportion.md`). Whole, then parts, then parts of parts; fix the largest miss and polish nothing inside it until it
+   passes. No part is marked alone: a biceps tuned by itself passed three viewers and left the forearm looking wasted.
+
 1. **Look for the real thing first, then test it.** Scans or a statistical model made from scans, with a license that allows use, changes and sharing.
    Read the license in the file's own home and write it down beside the file: who, which license, what it asks for. "Free download" is not a
    license. Known good ones: `references/sources.md`.
@@ -33,8 +37,10 @@ Five fresh viewers, same pose, framing and lamp, order shuffled, the old version
 neutral file names. Always one version that is the old shape under the new skin and light: it tells you which of the two did the work. One picture at a time:
 1. "Is this a real person's face?" (a hand, "a real hand?"; a body, "a real, strong man or woman?") "What gives it away?" First, with no hint,
    because any later question tells them what to look for.
-2. How real, 0 a doll to 10 a photograph, a mark for each part.
+2. How real, 0 a doll to 10 a photograph, a mark for each part. This mark follows skin and light: three viewers gave 8 or 9 to an arm the owner
+   had turned down for its shape. Never use it as proof that a shape got better.
 3. Who is it, how old, what are they like? A picture can be real and still be the wrong person.
+4. Point at each small flaw put in on purpose: "life, or a mistake?" Take out or redo whatever reads as a mistake.
 
 Go on only when the new one beats the old for at least four of five. Report the score per part (face, proportions, muscles, joints, hands, skin),
 never one total alone. Give every version the same hair, shoes and props: a bald head and bare feet cost marks that belong to no body.
@@ -61,6 +67,11 @@ Before a picture of a person goes to the owner, also ask what it could be mistak
 | "creepy", on a bare chest | no navel, no nipples |
 | "shorts painted on" | cloth copied from the skin, cleft and all; give it a surface of its own |
 | "frosted temples" | the same strong pores everywhere, lit from the side |
+
+## Imperfect on purpose
+The owner's rule: uniform perfection looks fake, and tension is what makes it art. So one clear decision with something loose against it:
+a beard cut to a sharp edge with a few hairs past it, a tan that follows the sun and breaks up in patches, pores, a mole or two, left never quite
+like right. Scatter flaws at two or three sizes and keep them few. Even noise all over reads as dirt or illness (freckles 5 mm wide did).
 
 ## House rules
 One even skin tone, no color or light on a working muscle. Every ridge belongs to a named muscle or bone. Close to a person in spirit, never a

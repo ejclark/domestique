@@ -93,7 +93,7 @@ test('a weight for a lift they name, in the words people use; what is not unders
   await g.wait(9);
   await g.say('bump it up 5 pounds');
   await g.wait(3);
-  assert.match(g.last(), /Say 35 on the row to change it\.$/);
+  assert.equal(weightOf(g, 'row'), 35, 'five more than it is: understood since Dec 28');
 });
 
 test('it never sends them under what the day planned, and names a hard part of the body once a workout', async () => {
