@@ -112,6 +112,7 @@ export class Listener {
     rec.onresult = (e) => {
       if (!mine()) return;
       if (this.again(e)) {
+        heard = true; // dropped as a repeat, and still proof that the microphone works
         this.taken = null;
         return void this.onSame();
       }
