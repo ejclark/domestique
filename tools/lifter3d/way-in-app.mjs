@@ -40,7 +40,7 @@ async function workout(device, first, name, todo) {
       DAYS.easy.items.splice(0, 99, ...${JSON.stringify(first)}.map((ex) => ({ ex, sets: 2, low: 8, high: 8, reps: 8, weight: EXERCISES[ex].load === 'body' ? 0 : 10, guess: true, light: true })));
       window.dispatchEvent(new Event('domestique:came')); })`);
     for (let i = 0; i < 480 && !(await three(`${JSON.stringify(first)}.every(m.has)`)); i++) await wait(250);
-    await p.run(`window.noDrawing = true; document.getElementById('start').click()`); await run(6000); await say('no'); await run(300); // nothing hurts
+    await p.run(`window.noDrawing = true; document.getElementById('start').click()`); for (let i = 0; i < 20 && (await at()).ex !== first[0]; i++) { await run(2500); if ((await at()).ex !== first[0]) await say('no'); await run(1200); } // nothing hurts, until it is heard
     await todo({ run, say, at, shot, expect, p });
     const errors = JSON.parse(await p.run('JSON.stringify(rehearsal.errors)')); expect(!errors.length, `errors ${JSON.stringify(errors)}`);
   } catch (e) { expect(false, String(e?.message ?? e)); } finally { await p.close(); }
