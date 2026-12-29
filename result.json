@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "kickback,row,cs-row",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 244
+}
