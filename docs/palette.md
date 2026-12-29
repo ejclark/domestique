@@ -31,7 +31,7 @@ Chalk and paint are that brush with something else on it. The idea of paint for 
 - **Icons**: `tools/palette/marks.mjs` draws them all into `marks.css`; `garage.css` says where they stand. How to add one: below.
 - **Paint**: `tools/palette/paint.mjs`, two passes. One per lift, small, off the lifter, because eight can stand on one page.
 - **Chalk line to the body**: `src/chalk-line.js`, `src/strength/rest-wire.js`. Under the words, one bend, a ring on the joint; dark edge under it; white, never green or red.
-- **Light beside the lifter** (picked over chalk on Dec 29, being built): `src/lifter3d/light-line.js`, warm white (#fffaf0, glow #ffe2bc), never the button's blue. A light that moves says go this way, at this pace; a light that lies still on the floor says be here. It runs behind him or beside him, never over him, and there is no arrow, no frame and no line that says no more than the words. Chalk stays in the app until the clips in light are approved.
+- **Light beside the lifter** (in the clips of the how-to pages since Dec 29): `src/lifter3d/light-line.js`, warm white (#fffaf0, glow #ffe2bc), never the button's blue. A light that moves says go this way, at this pace; a light that lies still on the floor says be here. It runs behind him or beside him, never over him, and there is no arrow, no frame and no line that says no more than the words. The live lifter in a set and in the lessons still draws chalk; it changes next.
 - The world is real, and what you can't see in it is drawn by hand. Keep the two apart: don't draw the lifter, don't light the line like a lamp in his room.
 
 ## A new icon

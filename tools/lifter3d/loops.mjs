@@ -15,7 +15,7 @@ import { rmSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { moveFor } from '../../src/strength/technique.js';
-import { MARKS } from '../../src/lifter3d/drawn.js';
+import { LIGHT, LIGHTS } from '../../src/lifter3d/light-line.js';
 import { SPOTS, OPENS } from '../../src/lifter3d/spots.js';
 import { names } from './stills.mjs';
 import { TOPS } from '../../src/lifter3d/outfits.js';
@@ -41,7 +41,7 @@ const CALLED = { front: 'From the front', side: 'From the side' };
 /** What a film shows, as a short name: another name, another film. */
 export async function nameOf(keys, outfit = 'tank') {
   const poses = await names([...new Set(keys.map((k) => KEPT[k].lift))], outfit);
-  return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], f.angles ? MARKS[f.lift] : MARKS[f.lift]?.[f.view ?? 'side']], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
+  return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], LIGHT, f.angles ? LIGHTS[f.lift] : LIGHTS[f.lift]?.[f.view ?? 'side'], f.at ?? null], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
 }
 export async function stale(outfit = 'tank') { const { LOOPS, SIDES } = await import('../../src/lifter3d/loops/index.js'), then = { ...LOOPS, ...SIDES }, now = await nameOf(Object.keys(KEPT), outfit); return Object.keys(KEPT).filter((k) => then[k]?.shows[outfit] !== now[k] || (STILLS[k] ? ['webp'] : ['mp4', 'webp']).some((e) => !existsSync(join(dirOf(outfit), `${k}.${e}`)))); }
 
