@@ -1,0 +1,39 @@
+{"n":"now","page":7727,"there":17931,"afterTap":7120,"solidFrom":268,"solidIn":17788,"loadMs":10141,"longest":1506,"kb":{"page":1066,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"against","page":8072,"there":17865,"afterTap":6723,"solidFrom":2554,"solidIn":17709,"loadMs":9665,"longest":1524,"kb":{"page":1174,"solid":728},"files":{"page":371,"solid":94}}
+{"n":"nolist","page":7557,"there":17102,"afterTap":6471,"solidFrom":2552,"solidIn":16931,"loadMs":9423,"longest":1568,"kb":{"page":1064,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"nolist","page":7629,"there":17405,"afterTap":6712,"solidFrom":3144,"solidIn":17242,"loadMs":9685,"longest":1559,"kb":{"page":1064,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"against","page":8517,"there":18204,"afterTap":6604,"solidFrom":2581,"solidIn":18044,"loadMs":9596,"longest":1541,"kb":{"page":1174,"solid":728},"files":{"page":371,"solid":94}}
+{"n":"now","page":7583,"there":17102,"afterTap":6441,"solidFrom":259,"solidIn":16940,"loadMs":9453,"longest":1574,"kb":{"page":1066,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"now","page":7532,"there":17139,"afterTap":6537,"solidFrom":288,"solidIn":17005,"loadMs":9549,"longest":1527,"kb":{"page":1066,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"against","page":8177,"there":17808,"afterTap":6560,"solidFrom":2568,"solidIn":17663,"loadMs":9553,"longest":1555,"kb":{"page":1174,"solid":728},"files":{"page":371,"solid":94}}
+{"n":"nolist","page":7621,"there":17225,"afterTap":6528,"solidFrom":2547,"solidIn":17080,"loadMs":9512,"longest":1500,"kb":{"page":1064,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"nolist","page":7803,"there":17301,"afterTap":6429,"solidFrom":2695,"solidIn":17141,"loadMs":9399,"longest":1519,"kb":{"page":1064,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"against","page":8343,"there":18104,"afterTap":6686,"solidFrom":3202,"solidIn":17936,"loadMs":9641,"longest":1577,"kb":{"page":1174,"solid":728},"files":{"page":371,"solid":94}}
+{"n":"now","page":7664,"there":17190,"afterTap":6450,"solidFrom":264,"solidIn":17034,"loadMs":9435,"longest":1606,"kb":{"page":1066,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"now","page":7603,"there":17456,"afterTap":6780,"solidFrom":303,"solidIn":17312,"loadMs":9788,"longest":1630,"kb":{"page":1066,"solid":728},"files":{"page":339,"solid":94}}
+{"n":"against","page":8560,"there":18337,"afterTap":6704,"solidFrom":2585,"solidIn":18176,"loadMs":9678,"longest":1546,"kb":{"page":1174,"solid":728},"files":{"page":371,"solid":94}}
+{"n":"nolist","page":7743,"there":17515,"afterTap":6700,"solidFrom":2571,"solidIn":17352,"loadMs":9676,"longest":1565,"kb":{"page":1064,"solid":728},"files":{"page":339,"solid":94}}
+{"cpu":"AMD EPYC 9V74 80-Core Processor","now":{"page":7622,"stands":17364,"least":17102,"most":17931},"against":{"page":8334,"stands":18064,"least":17808,"most":18337},"nolist":{"page":7671,"stands":17310,"least":17102,"most":17515}}
+fatal: Not a valid object name 5da435f7b6e0d9c017851a18780ee68855dc74f8^{commit}
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+(node:2432) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2432) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2432) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2432) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
