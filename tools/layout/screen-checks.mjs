@@ -359,8 +359,9 @@ export const PLANTED = {
 export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', ''], ...Object.entries(PLANTED)].map(([what, css]) => ({ ride, stops: [
   { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
   { id: `${ride}: ${what}`, go: '#pause', change: true }] })))
-  // a few px from where one more step fits: there a sign measured 8 px too high made the steps shrink a second after Pause (seen live, Dec 29)
-  .concat(['power', 'hr'].map((ride) => ({ ride, height: 770, stops: [{ id: `${ride}, start: 770 px high`, go: view('overview') }, { id: `${ride}, 770 px high: as it is`, go: '#pause', change: true }] })));
+  // the coach's strip is up, a few px from where one more step fits: the sign was measured 8 px too high, and the steps shrank a second after Pause (seen live, Dec 29)
+  .concat(['power', 'hr'].map((ride) => ({ ride, coach: true, height: 842, stops: [{ id: `${ride}, start: the coach is on`, go: view('overview') }, { id: `${ride}, start: the coach speaks`, go: `window.hear('how am I doing')` },
+    { id: `${ride}, while the coach speaks: as it is`, go: '#pause', change: true }] })));
 /** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
 export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
 
