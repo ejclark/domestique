@@ -8,7 +8,7 @@ const DOWN = 2, UP = 0.7, HOLD = 0.5, REP = DOWN + UP + 2 * HOLD;
 /** How far a made-up rep that begins low is after t seconds: up, a stop, down, a stop. */
 const kAt = (t) => { const s = ((t % REP) + REP) % REP, ease = (u) => u * u * (3 - 2 * u); return s < UP ? ease(s / UP) : s < UP + HOLD ? 1 : s < REP - HOLD ? 1 - ease((s - UP - HOLD) / DOWN) : 0; };
 const backAt = (t) => { const s = t % REP; return s > UP + HOLD / 2 && s < REP - HOLD / 2; };
-const place = (name, k) => (name === 'R.elbow' ? [0, 0.6 + 0.4 * k, -0.2] : name === 'R.knee' ? [0.3, 0.1, -0.1] : [0.3 - 0.2 * k, 0.5 + 0.4 * k, -0.1]);
+const place = (name, k) => (name === 'R.elbow' ? [0, 0.6 + 0.4 * k, -0.2] : name === 'R.knee' ? [0.5 - 0.2 * k, 0.5 - 0.4 * k, -0.1] : [0.3 - 0.2 * k, 0.5 + 0.4 * k, -0.1]);
 const run = (ex, from, to, front = false) => {
   const hand = makeHand(ex, { at: place, good: () => null, speed: () => 1 }, MARKS[ex], LIT), out = [];
   for (let t = 0; t < to; t += 1 / 60) { const back = backAt(t), v = hand.at({ k: kAt(t), back, by: 1000 / 60, front, always: true, soon: (dt) => kAt(t + dt), takes: back ? DOWN : UP }); if (t >= from) out.push({ t, k: kAt(t), back, ...v }); }
@@ -37,7 +37,7 @@ test('where do I hold? at the end the running light is out and a level line stan
 test('no arrow, no second line back, no stroke for where it stops: at most the way, the tail, the head and one still line', () => { for (const x of run('row', REP, 2 * REP)) assert.ok(x.strokes.length <= 4, `${x.strokes.length}`); });
 test('never light on his skin: what lies over him has a dark edge and no glow, and what glows can be hidden by him', () => {
   for (const [ex, front] of [['row', false], ['row', true], ['split-squat', false], ['split-squat', true]]) for (const x of run(ex, 0, 2 * REP, front)) for (const s of x.strokes) assert.equal(s.look === 'bare', Boolean(s.over), `${ex} ${front}`);
-  for (const x of run('split-squat', REP, 2 * REP)) if (dot(x)) assert.ok(Math.abs(dot(x).pts[0][0] - 0.3) > 0.1, 'the hip is in the middle of him, so its light runs beside him');
+  for (const x of run('split-squat', REP, 2 * REP)) if (dot(x)) { const [a, b] = dot(x).pts[0]; assert.ok(Math.abs((a - 0.3) / 0.2 - (b - 0.1) / 0.4) < 1e-6 && dot(x).pts[0][2] > -0.05, 'it runs the way of the knee, behind the leg'); }
   assert.ok(shine(0.5, LIGHT.glow)[0] < 0.25 && shine(0, LIGHT.glow)[1] === 1); assert.deepEqual(shine(0.7, 2, true), [0.75, 0]);
 });
 test('the round closes: the same moment of the next rep is the same picture', () => { const v = run('row', REP, 3 * REP), n = Math.round(REP * 60); for (let i = 0; i < n; i += 7) { const [a, b] = [v[i], v[i + n]]; if (Math.abs(((b.t - a.t) - REP)) < 1e-6) assert.equal(a.strokes.length, b.strokes.length); } });

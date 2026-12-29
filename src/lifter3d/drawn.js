@@ -11,7 +11,7 @@
  *       of     what holds the chalk: 'weight', or a joint: 'hips', 'R.hip', 'L.knee'
  *       off    metres from there to the plane the line is on: behind the arm, or none
  *       over   true: nothing hides it
- *       aside  in light: metres to a place beside him where the way runs, when `off` would lay it on him
+ *       lights { of, off }: in light: the joint whose way the light runs, behind it, when the trail's own lies in the middle of him: the one the words are about
  *       head   an arrow's head at the far end; back: the way back too, thin, beside it
  *       pace   as broad as it goes slowly there: drawn as he moves, so slow and thick are seen together and nobody has to be told (Eric, Dec 27)
  *       ticks  where it starts and stops, each only while it is there: { of: 'front' } the front end of the weight, { of: 'path' } the line's own ends; way: how the tick lies.
@@ -139,7 +139,7 @@ export const MARKS = {
   row: { side: [{ trail: { of: 'weight', off: [0, 0, -0.14], head: true, back: true, pace: true, ticks: { of: 'front', way: [0, 1, 0], off: [0.012, 0, 0], hand: { of: 'L.wrist', long: 0.21 } }, level: { of: 'R.elbow', off: [-0.12, 0.026, 0], half: 0.11 } } }],
     front: [{ fence: { of: 'R.elbow', way: [0, 0, 1], clear: 0.115, reach: [0.1, 0.1], say: 'elbow close to your ribs', word: [0.85, -0.03, 0.17] } }] }, // out wide the work leaves the side of the back (technique-sheets/row.js armToTorso)
   'split-squat': {
-    side: [{ trail: { of: 'R.hip', off: [0, 0, 0], over: true, aside: [0.34, 0, -0.1], ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
+    side: [{ trail: { of: 'R.hip', off: [0, 0, 0], over: true, lights: { of: 'R.knee', off: [0, 0, 0.1] }, ticks: { of: 'path', way: [1, 0, 0], half: 0.07 }, drop: { to: 'R.knee', within: 0.05, say: 'knee under hip' } } }, { gap: { under: 'R.knee', say: 'knee just off the floor' } }],
     front: [{ drops: { from: ['L.hip', 'R.hip'], say: 'feet under hips' } }],
   },
 };

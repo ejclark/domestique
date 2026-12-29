@@ -3,8 +3,8 @@
  * It says two things, and the shape says which, never a color:
  *   it moves          go this way, at this pace: a bright head with a tail behind it, a moment ahead of the weight, on a thin line that is there all the time and is brighter to the end he goes to
  *   it holds still    be here: a level or a plumb line, there only while he should be at it
- * So there is no arrow, no second line for the way back and no stroke for where it stops. What moves is never on him: it lies behind him, hidden by his arm and the weight, and the way of a joint
- * that is in the middle of him runs beside him (drawn.js trail `aside`). A still line that has to lie over him has a dark edge and no glow (bare), so no light ever falls on his skin. Calm: at each end of the rep the head goes out, and nothing blinks.
+ * So there is no arrow, no second line for the way back and no stroke for where it stops. What moves is never on him: it lies behind him, hidden by his arm and the weight, and where
+ * a trail lies in the middle of him it runs the way of the joint the words are about (drawn.js trail `lights`), never beside him in empty space: there it was taken for a gauge. A still line that has to lie over him has a dark edge and no glow (bare), so no light ever falls on his skin. Calm: at each end of the rep the head goes out, and nothing blinks.
  *
  *   makeLive(canvas, ids, { hand: LIGHT_HAND })     (live.js) draws in light; left out, in chalk
  */
@@ -18,12 +18,13 @@ export const LIGHT = { line: 0.007, still: 0.011, head: 0.03, glow: 5, tail: 0.4
 /** How long before the weight the light is: longer in a slow move, or it would sit behind the weight all the way; it grows as he goes, so it never jumps where he turns round. p: how far this move is, 0..1 */
 export const leadAt = (p, takes) => mix(LIGHT.lead[0], takes > LIGHT.slow ? LIGHT.lead[1] : LIGHT.lead[0], smooth(0, 0.25, p) * (1 - smooth(0.97, 1, p)));
 
-const still = (s) => ({ ...s, look: s.over ? 'bare' : 'line', wide: () => LIGHT.still });
+/** Behind him its ends go soft, or the glow would stop as if cut with a knife. */
+const still = (s) => (s.over ? { ...s, look: 'bare', wide: () => LIGHT.still } : { ...s, look: 'line', wide: () => LIGHT.still, ink: (u) => s.ink(u) * smooth(0, 0.1, u) * smooth(0, 0.1, 1 - u) });
 const lit = (kind) => (m, o) => { const mark = KINDS[kind](m, o); return { ...mark, draw(now, ink) { const d = mark.draw(now, ink); return { ...d, strokes: d.strokes.map(still) }; } }; };
 
 /** The way something goes, and the light that runs along it. Where he should stop comes from the chalk's own trail: its first stroke, the way itself, is the only one that is drawn anew. */
 function trail(m, o) {
-  const { of } = m, off = m.aside ?? m.off, stops = KINDS.trail({ ...m, head: false, back: false, pace: false, ticks: null }, o), pts = Array.from({ length: 61 }, (_, i) => add(o.at(of, i / 60), off)); let ahead = 1;
+  const { of, off } = m.lights ?? m, stops = KINDS.trail({ ...m, head: false, back: false, pace: false, ticks: null }, o), pts = Array.from({ length: 61 }, (_, i) => add(o.at(of, i / 60), off)); let ahead = 1;
   const at = (k) => { const n = clamp(k) * 60, i = Math.min(59, Math.floor(n)); return pts[i].map((v, a) => mix(v, pts[i + 1][a], n - i)); };
   return {
     ...stops,
