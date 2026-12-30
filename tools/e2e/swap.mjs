@@ -96,13 +96,13 @@ export async function stage(p, serve, first = repo) {
     for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, dirname(file), readdirSync(join(out, dirname(file))).find((f) => f.startsWith(basename(file))))); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);
   };
   release('aaaaaaa', {}, first);
+  // our own scripts beside the bundled site, for the made-up rider's heart and for a test that reads what was saved with the app's own reader
+  cpSync(join(repo, 'src'), join(out, 'raw'), { recursive: true, filter: (f) => !/\.(mp4|webp|jpg|bin)$/.test(f) });
   const site = await serve(out);
-  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource() });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource()}\nwindow.ownScripts = 'raw';` });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
   const s = {
     release,
-    /** Our own scripts beside the bundled site, for a test that reads what was saved with the app's own reader. */
-    raw: () => cpSync(join(repo, 'src'), join(out, 'raw'), { recursive: true, filter: (f) => !/\.(mp4|webp|jpg|bin)$/.test(f) }),
     url: site.url,
     down: site.down,
     slow: site.slow,

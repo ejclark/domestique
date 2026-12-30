@@ -80,7 +80,6 @@ export const fromLiveScenario = (serve) => ({
       await ride(p, { min: 14, script: [{ at: 300, open: true, say: 'lap' }], answers: ANSWERS });
       await s.pause();
       s.release('bbbbbbb');
-      s.raw();
       const waits = (await p.evaluate(KEPT)).form < carries(repo);
       if (waits) {
         for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
