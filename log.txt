@@ -1,0 +1,4 @@
+pass  someone new sets their weights: seen at once, a little or a lot, and kept  42681 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":43769,"results":[{"name":"someone new sets their weights: seen at once, a little or a lot, and kept","device":"pixel6","ok":true,"ms":42681,"detail":{"sizes":5,"moments":["laptop 1280 3/3/3/1","laptop 1440 3/3/3/1","laptop short 3/3/3/1","TV 3/3/3/1","phone 3/3/3/1","small phone 3/3/3/1","phone on its side 3/3/3/1"]}}]}
+(node:2713) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
