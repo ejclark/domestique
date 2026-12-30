@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { whoPlays, wordAt, loopKey, hasLoop } from '../src/lift-loop.js';
+import { whoPlays, wordAt, passed, loopKey, hasLoop } from '../src/lift-loop.js';
 import { LOOPS, SIDES } from '../src/lifter3d/loops/index.js';
 import { FILMS, STILLS, roundOf, stale, wordsOf } from '../tools/lifter3d/loops.mjs';
 import { anglesOf, seenFrom } from '../tools/lifter3d/angles.js';
@@ -62,4 +62,8 @@ test('a round from two sides: the camera moves only while he stands still, and t
   assert.ok(Math.abs(a.repAt(a.rep) - 4) < 1e-6);
   const [front, side] = seenFrom(tempo, ['front', 'side'], -0.15), says = (t) => [front, side].map((w) => wordAt(w, t, a.sec));
   assert.deepEqual(says(0), [1, 0], 'it begins from the front'); assert.deepEqual(says(a.rep + 0.15), [0, 1]); assert.deepEqual(says(moves + PACE.go / 2 + 0.2 + 0.15), [0, 0], 'no name on the way');
+});
+test('he stands a beat longer at the second a page asks for: once a round, also when a picture comes late or the round begins in between', () => {
+  assert.equal(passed(null, 1, 2), false); assert.equal(passed(1.25, 1.2, 1.25), true); assert.equal(passed(1.25, 1.25, 1.3), false, 'not twice'); assert.equal(passed(1.25, 1.1, 1.24), false);
+  assert.equal(passed(3.75, 3.7, 0.03), true, 'over the end'); assert.equal(passed(3.75, 3.8, 0.03), false); assert.equal(passed(0.02, 3.9, 0.03), true);
 });

@@ -46,11 +46,11 @@ export function easeDay(workout, week) {
   return { ...workout, items: workout.items.map((it, k) => ({ ...it, sets: Math.min(it.sets, Math.max(LEAST, it.sets - less(it, k))) })) };
 }
 
-/** Lifts an easy day keeps light, and that no other day has seen yet: their saved weight says what was light, not what is right. */
+/** Lifts an easy day keeps light, and that no other day has seen yet: their saved weight says what was light, not what is right. One they set themselves is right. */
 function carried(lifts, sessions) {
   const seen = (easy) => new Set(sessions.filter((s) => (s.dayId === EASY) === easy).flatMap((s) => (s.lifts ?? []).map((l) => l.ex)));
   const [light, real] = [seen(true), seen(false)];
-  const held = DAYS[EASY].items.filter((it) => it.light && lifts[it.ex] && light.has(it.ex) && !real.has(it.ex));
+  const held = DAYS[EASY].items.filter((it) => it.light && lifts[it.ex] && !lifts[it.ex].own && light.has(it.ex) && !real.has(it.ex));
   return held.length ? { ...lifts, ...Object.fromEntries(held.map(({ ex }) => [ex, { ...lifts[ex], guess: true, wasLight: true }])) } : lifts;
 }
 

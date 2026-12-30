@@ -87,6 +87,9 @@ test('Q: "Does an easy day hold me down?" What was light on purpose opens at tha
   assert.equal(item(s, 'u4a', 'hammer-curl').weight, 8, 'its nearest lift says so');
   const later = see(3, [easy, did('u4a', 0, { lifts: [{ ex: 'row' }] })], { lifts });
   assert.equal(item(later, 'u4a', 'row').guess, false, 'lifted on a day of the plan: its own number');
+  const own = see(0, [easy], { lifts: { ...lifts, row: { weight: 12.5, guess: false, own: true } }, usual: { at: 0, weights: { row: 40 } } });
+  const row = programView(own).today.groups.flatMap((g) => g.lifts).find((l) => l.id === 'row');
+  assert.deepEqual([row.load.weight, /light on your easy day/.test(row.note)], [12.5, false], 'a weight they set themselves on the list stands, lighter than what they usually lift or not');
   assert.doesNotMatch(toText(programView(see(0, [easy], { lifts: { ...lifts, row: kept(25) } }))), /light on your easy day/, 'went up by itself: nothing to explain');
   assert.deepEqual(lifts.row, kept(15), 'what is saved is not touched');
 });

@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge pictures: new reader, plain ask, likeness first; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231]
+- Judge pictures: new reader, plain ask, likeness; draw what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231, 240]
 - A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -1014,3 +1014,7 @@ Rule: a control stands there as a control before anything is tapped, and someone
 ## 239. The marks were right from the front and from the side, and wrong on the way between (Dec 29, the marks in light)
 Every picture of the line beside the row came from one of its two views. A walk that turned him in the middle of a rep showed the words of the front cut off at the edge, and a camera from between the two hung the line beside his other arm.
 Rule: a mark is drawn only from where it is read, and its words fade with that view; look at each mark from between its views too.
+
+## 240. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
+The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
+Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
