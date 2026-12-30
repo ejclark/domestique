@@ -90,7 +90,7 @@ export const liftWeightsScenario = {
     const first = await p.evaluate(step), lbs = Number(/([\d.]+) lb/.exec(first)?.[1]);
     must([Number(two), Number(two) / 2].includes(lbs), `the workout begins at "${first}": neither ${two} nor its warm-up of half that`);
     await shot('phone-workout');
-    // after the first real set at a weight they set: how to change it stands there, and nothing had to be answered or opened first (LESSONS 242)
+    // after the first real set at a weight they set: how to change it stands there, and nothing had to be answered or opened first (LESSONS 244)
     const screen = `document.getElementById('live').dataset.screen`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
     const trail = `(window.trail ??= [])`;
     await p.waitFor(`(() => {
