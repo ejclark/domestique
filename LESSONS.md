@@ -48,7 +48,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data, readers
 - Compute a judgment or number once for every reader [31, 44, 51, 188]
-- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232, 242]
 - Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
 - Ledger tools pick paths with ??; sparks lead with subject [75, 77]
 ### Git, push
@@ -1022,3 +1022,7 @@ Rule: "today" in a comparison is the real page's own picture, in the same state 
 ## 241. The lifter went live at twice the size he needed (Dec 29, ADR 0123)
 The performance reader woke for a list of files made before he existed, and the one size limit that did stop the release was tripled by the one who was releasing. A limit only knows a number somebody chose.
 Rule: when a limit is hit, find out what fills it before touching it; a check covers every kind of file and refuses one it doesn't know. Plain code does both: tools/weight/check.mjs.
+
+## 242. The live app couldn't take the version that would have made it faster (Dec 29, ADR 0124)
+On the way to a new version the app reads its scripts for the files they name. In the bundle one line reads as a file called "./", so a ride would never have been offered it. All unit tests passed; the browser that went from the live version to this one, mid-ride, did not. The rehearsal had also sent its second release out unbundled, and said so to nobody.
+Rule: a change to how releases are made is tried from what is live now, mid-ride and mid-workout; and a fallback in a rehearsal is a failure.

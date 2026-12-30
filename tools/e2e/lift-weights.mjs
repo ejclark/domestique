@@ -79,6 +79,8 @@ export const liftWeightsScenario = {
     must(await number('split-squat') === two && await number('db-bench') === '50', 'gone after a reload');
 
     // with the keys: the focus stays on + through each step
+    // the list is drawn once more when the workouts have been read (main.js readGoes), a moment after the page is ready: on a busy machine that took the focus between two steps (Dec 29)
+    await p.waitFor(`(() => { const n = ${live('row+')}; if (window.rowWas !== n) { window.rowWas = n; window.rowSince = performance.now(); } return performance.now() - window.rowSince > 1000; })()`, 'the list to stand still');
     await p.evaluate(`${live('row+')}.focus()`);
     const row = Number(await number('row'));
     for (let k = 0; k < 2; k += 1) await p.evaluate('document.activeElement.click()');
