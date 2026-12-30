@@ -1,0 +1,56 @@
+reverse-lunge: 36 s
+reverse-lunge-wrong film: 262 s
+reverse-lunge-right film: 245 s
+1 lifts
+tools/lifter3d/how.mjs reverse-lunge --pairs --out /tmp/f-tank/how --outfit tank: 281 s, 0
+reverse-lunge-angles: 301
+tools/lifter3d/loops.mjs --only reverse-lunge-angles --out /tmp/f-tank/loops --outfit tank: 391 s, 0
+1 lifts
+tools/lifter3d/how.mjs reverse-lunge --from /tmp/f-tank/how --outfit tank: 7 s, 0
+reverse-lunge-angles: seam 0.0000145748, a step at rest 0.171178, a step on the move 0.10622
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 10 s, 0
+reverse-lunge: 32 s
+reverse-lunge-wrong film: 249 s
+reverse-lunge-right film: 238 s
+1 lifts
+tools/lifter3d/how.mjs reverse-lunge --pairs --out /tmp/f-bare/how --outfit bare: 270 s, 0
+reverse-lunge-angles: 301
+tools/lifter3d/loops.mjs --only reverse-lunge-angles --out /tmp/f-bare/loops --outfit bare: 377 s, 0
+1 lifts
+tools/lifter3d/how.mjs reverse-lunge --from /tmp/f-bare/how --outfit bare: 7 s, 0
+reverse-lunge-angles: seam 0, a step at rest 0.172781, a step on the move 0.110356
+tools/lifter3d/loops.mjs --from /tmp/f-bare/loops --outfit bare: 11 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6328) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6329) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
