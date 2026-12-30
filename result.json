@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "numbers and lifting setup on two devices",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 54
+}
