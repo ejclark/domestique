@@ -13,7 +13,7 @@ import { hasLoop } from '../lift-loop.js';
 import { HOW } from '../lifter3d/how/index.js';
 import { isSetup, setupCards } from './card.js';
 import { howUrl } from './how-pics.js';
-import { partsOf } from './part-film.js';
+import { avoids } from './part-film.js';
 import { moveFor } from './technique.js';
 import { teachingFor } from './teaching/index.js';
 
@@ -31,6 +31,6 @@ export function showsOf(id) {
     { kind: 'rep', film: turning ?? film('rep'), say: turning ? [] : taught.filter((c) => c.role !== 'breath').map((c) => c.say) }, // a round from two sides has its words on it
     into && { kind: 'in', film: film('in'), still: into, say: [way.say] },
     film('close') && { kind: 'close', film: 'close', say: ['Close up'] },
-    wrong && { kind: 'wrong', film: null, still: wrong, say: [partsOf(id, { rounds: () => null, lesson: () => null }).avoid] },
+    wrong && { kind: 'wrong', film: null, still: wrong, say: [avoids(id)] },
   ].filter(Boolean);
 }

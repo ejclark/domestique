@@ -40,6 +40,9 @@ export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
   return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
 }
 
+/** The mistake as the how-to page says it, beside his picture of it. */
+export const avoids = (ex) => partsOf(ex, { rounds: () => null, lesson: () => null }).avoid;
+
 /** Seconds of the right way that are left before the mistake begins, and how much faster he gets there. */
 const RIGHT = 0.8, HASTE = 1.6;
 /**

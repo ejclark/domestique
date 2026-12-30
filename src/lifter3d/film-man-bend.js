@@ -14,6 +14,12 @@ const glide = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 
 export const lie = (may, sits, y) => may * glide(0, LIE.full, sits) * glide(...LIE.waist, y);
 export const lieCode = `float lie = mayLie * smoothstep(0.0, ${LIE.full.toFixed(2)}, position.x > 0.0 ? sits.x : sits.y) * (1.0 - smoothstep(${LIE.waist[1].toFixed(2)}, ${LIE.waist[0].toFixed(2)}, position.y));`;
 
+/** The sums below in one go, or in pieces, so a phone's page answers between two of them. */
+const whole = (sums) => { for (;;) { const { done, value } = sums.next(); if (done) return value; } };
+async function pieces(sums, rest, ms = 12) { for (let from = performance.now(); ;) { const { done, value } = sums.next(); if (done) return value; if (performance.now() - from > ms) { await rest(); from = performance.now(); } } }
+/** His skin made finer and his shorts laid on it, while the page goes on. rest(): lets it. @returns {Promise<{ skin: object, laid: object }>} */
+export async function fitted(skin, cloth, body, rest) { const fine = await pieces(fining(skin, body), rest); await rest(); return { skin: fine, laid: await pieces(laying(cloth, fine), rest) }; }
+
 /** Points in boxes, to find the ones near a place without asking all. */
 function boxes(pos, size, keep = () => true) {
   const all = new Map(), at = (v) => Math.floor(v / size), key = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + z + 512;
@@ -34,7 +40,8 @@ function holds(list, who, how, out, at) {
  * @param {{ P: Float32Array, N: Int8Array, Q: ArrayLike<number>, W: ArrayLike<number>, U: ArrayLike<number>, A: ArrayLike<number>, I: ArrayLike<number> }} skin points, facing (and hair), bones, their hold, place on the picture, nearest point of the app's body, triangles
  * @param {{ pos: Float32Array, who: Uint8Array, how: Uint8Array }} body the app's own, finer body: how the bones hold a new point is read there
  */
-export function finer(skin, body, { most, still, bends, neck, shorts, round } = FINE) {
+export const finer = (skin, body, how) => whole(fining(skin, body, how));
+function* fining(skin, body, { most, still, bends, neck, shorts, round } = FINE) {
   // room for twice the points: a list that grows by itself costs a phone more than all the sums
   const n0 = skin.P.length / 3, room = n0 * 2, take = (T, from, wide) => { const t = new T(room * wide); t.set(from); return t; };
   const P = take(Float32Array, skin.P, 3), N = take(Int8Array, skin.N, 4), Q = take(Uint8Array, skin.Q, 4), W = take(Uint8Array, skin.W, 4), U = take(Uint16Array, skin.U, 2), A = take(Uint16Array, skin.A, 1), same = new Uint32Array(room); let I = skin.I, n = n0;
@@ -63,6 +70,7 @@ export function finer(skin, body, { most, still, bends, neck, shorts, round } = 
   for (let pass = 0; pass < 5; pass++) {
     const out = []; let any = false;
     for (let t = 0; t < I.length; t += 3) {
+      if (t % 1536 === 0) yield;
       const v = [I[t], I[t + 1], I[t + 2]], c = [0, 1, 2].map((k) => isLong(v[k], v[(k + 1) % 3])), many = c[0] + c[1] + c[2];
       if (!many) { out.push(...v); continue; } any = true; const m = c.map((yes, k) => (yes ? middle(v[k], v[(k + 1) % 3]) : -1));
       if (many === 3) out.push(v[0], m[0], m[2], m[0], v[1], m[1], m[2], m[1], v[2], m[0], m[1], m[2]);
@@ -81,9 +89,11 @@ export function finer(skin, body, { most, still, bends, neck, shorts, round } = 
  * @param {{ P: Float32Array, Q: Uint8Array, W: Uint8Array }} cloth @param {{ P: Float32Array, N: Int8Array, Q: Uint8Array, W: Uint8Array }} skin
  * @returns {{ at: Float32Array, out: Float32Array, lies: Float32Array, Q: Uint8Array, W: Uint8Array }}
  */
-export function lain({ P: cloth, Q: whose, W: much }, { P, N, Q, W }) {
+export const lain = (cloth, skin) => whole(laying(cloth, skin));
+function* laying({ P: cloth, Q: whose, W: much }, { P, N, Q, W }) {
   const n = cloth.length / 3, held = { who: whose.slice(), how: much.slice() }, both = { who: new Uint8Array(12), how: new Uint8Array(12) }, at = new Float32Array(n * 3), out = new Float32Array(n * 3), lies = new Float32Array(n), near = boxes(P, 0.03, (i) => P[i * 3 + 1] > 0.58 && P[i * 3 + 1] < 1.1 && Math.abs(P[i * 3]) < 0.28);
   for (let i = 0; i < n; i++) {
+    if (i % 128 === 0) yield;
     const [x, y, z] = [cloth[i * 3], cloth[i * 3 + 1], cloth[i * 3 + 2]], some = []; let least = Infinity;
     for (let far = 1; far < 4 && !(least < (far * 0.03) ** 2); far++) { some.length = 0; near(x, y, z, (j, d) => { if (P[j * 3] * x < 0 && Math.abs(P[j * 3]) > 0.004) return; some.push([j, d]); least = Math.min(least, d); }, far); }
     const wide = 0.012, r = Math.sqrt(least); let all = 0, o = [0, 0, 0], q = [0, 0, 0];

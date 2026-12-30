@@ -36,10 +36,10 @@ const BIG_QUALITY = 72;
 export const SMALL = { triceps: 8, 'lateral-raise': 5, 'rear-delt-fly': 5, kickback: 5, 'lean-lateral-raise': 5 };
 
 export const KINDS = ['far'];
-/** Which man it is: the drawn one adds nothing, the film man all of his files and his shorts, so a new face asks for new pictures. */
+/** Which man it is: the drawn one adds nothing, the film man who he is and his shorts, so a new face asks for new pictures. */
 /** Which man a page draws: the one the app shows, or `--man film` for his pictures before he is switched on (who.js). For a page's address. */
 export const whom = (args = process.argv) => (args.includes('--man') ? `&man=${args[args.indexOf('--man') + 1]}` : '');
-const MAN = new URL('../../src/lifter3d/man/', import.meta.url), him = FILMED ? [FILM, createHash('sha256').update(Buffer.concat(['pores.webp', ...readdirSync(new URL('laptop/', MAN)).sort().map((f) => `laptop/${f}`)].map((f) => readFileSync(new URL(f, MAN))))).digest('hex')] : [];
+const him = FILMED ? [FILM, JSON.parse(readFileSync(new URL('../../src/lifter3d/man/laptop/shape.json', import.meta.url), 'utf8')).of, createHash('sha256').update(readFileSync(new URL('../../src/lifter3d/film-man-bend.js', import.meta.url))).digest('hex')] : []; // of: who he is, however his files are packed (film-man/squeeze.mjs), and how he bends
 /** What he has on top, for the name of a picture: another cloth or another fit, another picture. @param {string} outfit a name in TOPS */
 export const worn = (outfit) => { const { top } = TOPS[outfit]; return [...him, ...(top ? [top, createHash('sha256').update(readFileSync(new URL('../../src/lifter3d/body/tank.bin', import.meta.url))).digest('hex')] : [])]; };
 

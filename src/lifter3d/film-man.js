@@ -5,22 +5,24 @@
  * all lifts, the tank, the shoes, a breath and a swelling muscle are the ones the app already has.
  */
 import * as T from './vendor/three.js';
-import { opened } from './body.js';
-import { column, facing, points, ribbons, long } from './film-man-file.js';
-import { finer, lain, lieCode, LIE } from './film-man-bend.js';
-import { bendsNew } from './who.js';
+import { opened, theBody, turn } from './body.js';
+import { facing, points, ribbons, unfold } from './film-man-file.js';
+import { finer, fitted, lain, lieCode, LIE } from './film-man-bend.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
 
 const HERE = new URL('./man/', import.meta.url);
-/** His files and how to put him on the stage (stage.js be()), or null where they are not here: then the drawn lifter stays. size: 'phone' or 'laptop'. */
-export async function loadMan(size = 'phone', base = HERE) {
+/** A part of him with its places in metres. */
+const read = (part) => ({ ...part, P: points(part), N: facing(part) });
+/** His shape, read and fitted while the pictures are still on their way. */
+async function shape(got, late) { const [meta, bin] = await Promise.all([got('shape.json').then((r) => r.json()), got('shape.bin').then((r) => r.arrayBuffer()).then(opened)]); const still = async () => { await turn(); if (late()) throw new Error('nobody waits for him'); }; await still(); const him = await unfold(meta, new Uint8Array(bin), still); const body = await theBody().catch(() => null); return { ...him, fits: body && await fitted(read(him.parts.skin), read(him.parts.shorts), body, still) }; }
+/** His files and how to put him on the stage (stage.js be()), or null where they are not here: then the drawn lifter stays. size: 'phone' or 'laptop'. late(): true once nobody waits for him. */
+export async function loadMan(size = 'phone', base = HERE, late = () => false) {
   try {
     const at = new URL(`${size}/`, base), got = async (name, from = at) => { const r = await fetch(new URL(name, from)); if (r.ok === false) throw new Error(`${name} is not here`); return r; };
     const picture = async (name, from) => { const b = await (await got(name, from)).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', imageOrientation: 'flipY' }); return i; };
-    const [meta, bin, color, normal, shade, iris, pores] = await Promise.all([got('man.json').then((r) => r.json()), got('man.bin').then((r) => r.arrayBuffer()).then(opened), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
-    if (bin.byteLength !== long(meta)) throw new Error('two versions of him');
-    return { meta, bin: new Uint8Array(bin), color, normal, shade, iris, pores, make: makeMan };
+    const [him, color, normal, shade, iris, pores] = await Promise.all([shape(got, late), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
+    return { ...him, color, normal, shade, iris, pores, make: makeMan };
   } catch { return null; }
 }
 const SRGB = T.SRGBColorSpace;
@@ -45,8 +47,7 @@ const TUCK = 0.007, TUCK_LEG = 0.012;
  * @param {{ hairs?: number, lamps?: object[] }} [more] hairs: share of the strands; lamps: the stage's lights, for the hairs
  */
 export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
-  const { meta: { head, parts }, bin } = files, { flesh } = lifter, group = new T.Group(), out = {}, wearing = { value: 0 };
-  const read = (part) => ({ P: points(bin, part), N: facing(bin, part), ...Object.fromEntries(['Q', 'W', 'U', 'A', 'I'].filter((k) => part[k]).map((k) => [k, column(bin, part[k])])) });
+  const { head, parts } = files, { flesh } = lifter, group = new T.Group(), out = {}, wearing = { value: 0 };
   const solid = (name, material, { shadow = true, made = read(parts[name]) } = {}) => {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(made.P, 3)); g.setAttribute('normal', new T.BufferAttribute(made.N, 4, true)); g.setIndex(new T.BufferAttribute(made.I, 1));
     g.setAttribute('skinIndex', new T.BufferAttribute(made.Q, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(made.W, 4, true)); if (made.U) g.setAttribute('uv', new T.BufferAttribute(made.U, 2, true));
@@ -54,7 +55,7 @@ export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
   };
   const { wear } = flesh, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`;
   /** How far inside the shorts' waist and leg edges a point at rest is, metres: they hang a little lower than the ones drawn on the app's body. */
-  const hung = points(bin, parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
+  const hung = points(parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
   /** How far under the shorts' own top edge, metres: at his back it hangs lower than the drawn shorts' did, and a strip of his skin there had the cloth's color. */
   const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.002).toFixed(4)};`;
   /** Every part of him moves as the skin of the app's body does there: what swells, breathes and creases. */
@@ -83,14 +84,14 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
       .replace('#include <aomap_fragment>', 'vec3 ao3 = pow(vec3(open1), vec3(0.62, 0.95, 1.1)); reflectedLight.indirectDiffuse *= ao3; reflectedLight.directDiffuse *= mix(vec3(1.0), ao3, 0.55); reflectedLight.indirectSpecular *= open1 * open1; reflectedLight.directSpecular *= smoothstep(0.1, 0.7, open1);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))) * 0.9;');
   };
-  const asked = bendsNew(), whole = asked ? finer(read(parts.skin), body) : read(parts.skin), near = whole.A;
+  const whole = files.fits?.skin ?? finer(read(parts.skin), body), near = whole.A;
   solid('skin', skin, { made: whole });
   const many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
   { const n4 = g.attributes.normal.array, grow = new Uint8Array(many), under = new Float32Array(many); for (let i = 0; i < many; i++) { grow[i] = Math.max(n4[i * 4 + 3], 0) * 2; under[i] = flesh.tank ? flesh.tank.edge[near[i]] : -1; } g.setAttribute('grow', new T.BufferAttribute(grow, 1, true)); g.setAttribute('under', new T.BufferAttribute(under, 1)); }
   // while he wears the tank, the skin well under it isn't drawn: the same line as on the app's own body (tank-file.js)
   const all = g.index, left = flesh.tank ? new T.BufferAttribute(all.array.filter((_, i, a) => { const t = i - (i % 3); return [0, 1, 2].some((k) => { const v = near[a[t + k]]; return flesh.tank.edge[v] <= hidden(body.pos, v); }); }), 1) : all;
 
-  const sewn = read(parts.shorts), top = sewn.P, laid = asked ? lain(sewn, whole) : { at: sewn.P, out: Float32Array.from(sewn.N.filter((_, i) => i % 4 < 3), (v) => v / 127), lies: new Float32Array(sewn.P.length / 3), Q: sewn.Q, W: sewn.W }, waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
+  const sewn = read(parts.shorts), top = sewn.P, laid = files.fits?.laid ?? lain(sewn, whole), waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
   const shorts = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide });
   shorts.onBeforeCompile = (sh) => {
     // he sits or squats: the cloth in front lies down on his thigh. What swells or turns under it moves the cloth as it moves his skin there, not each fold its own way
@@ -111,7 +112,7 @@ diffuseColor.rgb = mix(mix(cloth, stripe, line), trim * (0.85 + 0.15 * knit(3500
   const suns = lamps.filter((l) => l.isDirectionalLight), round = lamps.find((l) => l.isHemisphereLight), n = Math.max(suns.length, 1);
   const hu = { sunD: { value: Array.from({ length: n }, () => new T.Vector3(0, 1, 0)) }, sunC: { value: Array.from({ length: n }, () => new T.Color(0)) }, sky: { value: new T.Color(0) }, ground: { value: new T.Color(0) }, head: { value: new T.Matrix4() }, eye: { value: new T.Vector3() }, dot1: { value: 0.0004 } };
   {
-    const r = ribbons(bin, parts.hair, hairs), h = new T.BufferGeometry(); h.setIndex(new T.BufferAttribute(r.I, 1));
+    const r = ribbons(parts.hair, hairs), h = new T.BufferGeometry(); h.setIndex(new T.BufferAttribute(r.I, 1));
     for (const [name, a, wide, unit] of [['position', r.P, 3, false], ['along', r.T, 4, true], ['wide', r.R, 1, false], ['tint', r.C, 4, true], ['open4', r.S, 4, true]]) h.setAttribute(name, new T.BufferAttribute(a, wide, unit));
     const m = new T.MeshBasicMaterial({ side: T.DoubleSide }); // its program is all our own: only the frame round it is three.js's
     m.onBeforeCompile = (sh) => {
