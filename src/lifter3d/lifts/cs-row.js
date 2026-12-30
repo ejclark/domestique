@@ -10,12 +10,12 @@ export default {
   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.24); },
   wrong: 'His chest comes up off the pad to heave the weight.',
   pose(k, { push, breath, wrong = 0 }) {
-    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 24 * wrong;
+    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 16 * wrong;
     for (const s of SIDES) {
       arms[s] = rowArm(s, k, { back: 68, out: [6, 27], foreOut: [3, 17 + 2 * wrong] });
       legs[s] = legTo(s, onBall(s, 0.2, 0.37, 30, { toes: 25, height: 0 }), { apart: 0.12 });
     }
-    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
+    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN + 8 * wrong), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
   },
   sourced: [
     'chest stays on the pad, neck in line: ace-machine-row, peloton-cs-row, barbend-cs-row (coaching)',

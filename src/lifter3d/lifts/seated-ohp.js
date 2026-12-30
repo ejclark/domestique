@@ -11,10 +11,11 @@ export default {
   bench: SET, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['shoulders'],
   rest: leaning(SET, 0.0), once: true,
   work: (s) => levered(s),
-  pose(k, { push }) {
+  wrong: 'His low back arches off the pad.',
+  pose(k, { push, wrong = 0 }) {
     const low = 1 - k, b = breath(low, push);
     return {
-      hips: [-0.08, 0.53, 0], pelvis: facing(LEAN - 3), chest: facing(LEAN + 2 - b + 1.5 * push), head: facing(mix(LEAN + 1, LEAN - 7, k * k) + 3 * push), blades: reaching(k),
+      hips: [-0.08, 0.53, 0], pelvis: facing(LEAN - 3 - 14 * wrong), chest: facing(LEAN + 2 - b + 1.5 * push + 10 * wrong), head: facing(mix(LEAN + 1, LEAN - 7, k * k) + 3 * push), blades: reaching(k),
       arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, low, PRESS)])), legs: footing(-0.47),
     };
   },

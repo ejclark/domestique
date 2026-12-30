@@ -14,14 +14,14 @@ const cards = () => byId['tech-cards'], loops = () => cards().all().filter((c) =
 
 test('Q: what does a curl look like from close by? A small picture beside the lift; a tap makes it the big one', async () => {
   storage.clear(); await open(mock, '#how-curl');
-  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view]), [['curl', 'rep']]);
+  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view]), [['curl', 'pair']]);
   cards().all().find((e) => e.dataset.kind === 'close').click(); assert.deepEqual(loops().map((l) => l.attrs.view), ['close'], 'one thing moves at a time');
 });
 test('Q: whose work is in it? Said on the page, with the license and that it was changed', () => {
   const said = cards().all().map((c) => c.innerHTML ?? '').join(' '); for (const c of CREDIT) for (const w of [c.from, c.by, c.license, c.url ?? c.at]) assert.ok(said.includes(w), w); assert.equal(said.match(/changed\./g).length, CREDIT.length);
 });
 test('no other lift has one, and it is only asked for on the how-to', async () => {
-  await open(mock, '#how-ez-rdl'); assert.deepEqual(loops().map((l) => l.attrs.view), ['rep']); assert.ok(!cards().all().some((c) => c.className === 'st-show-credits')); assert.equal(hasLoop('ez-rdl', { view: 'close' }), false);
+  await open(mock, '#how-ez-rdl'); assert.deepEqual(loops().map((l) => l.attrs.view), ['pair']); assert.ok(!cards().all().some((c) => c.className === 'st-show-credits')); assert.equal(hasLoop('ez-rdl', { view: 'close' }), false);
   const uses = readdirSync(at('.'), { recursive: true }).map(String).filter((f) => f.endsWith('.js') && /lifter3d\/close|film\('close'\)/.test(readFileSync(at(f), 'utf8'))); assert.deepEqual(uses.sort(), ['lift-loop.js', 'strength/how-show.js']);
 });
 test('light enough for a phone: a film under 1.2 MB, its still under 40 KB', () => { for (const k of Object.keys(CLOSE)) { assert.ok(statSync(fileURLToPath(file(k, 'mp4'))).size < 1_200_000); assert.ok(statSync(fileURLToPath(file(k, 'webp'))).size < 40_000); } });

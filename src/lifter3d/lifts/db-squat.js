@@ -10,14 +10,15 @@ export default {
   bench: null, kg: 22, gear: TWO_BELLS.slice(0, 2), muscles: ['quads', 'glutes'],
   track: (s) => s.grip.L.at,
   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
-  wrong: 'His chest drops toward his thighs and the weights swing ahead of his shins.',
+  wrong: 'His chest drops toward his thighs.',
   pose(at, { push, breath, wrong = 0 }) {
-    const k = gently(at), f = folded(k), t = trunk(mix(2, 34, f) + 2 * push * hump(k) + 20 * wrong * f, { ...rounding(f, 10 + 10 * wrong), look: 0.42, breath, push }), arms = {}, legs = {};
+    const k = gently(at), f = folded(k), t = trunk(mix(2, 34, f) + 2 * push * hump(k) + 20.5 * wrong * f, { ...rounding(f, 10), look: mix(0.42, 0.62, wrong * f), breath, push }), arms = {}, legs = {};
     for (const s of SIDES) {
-      arms[s] = hangs(s, { swing: mix(1, -1, f) + (s === 'L' ? 0 : 0.8) + 8 * wrong * f, wide: mix(12, 22, f), soft: 5 });
+      arms[s] = hangs(s, { swing: mix(1, -1, f) + (s === 'L' ? 0 : 0.8), wide: mix(12, 22, f), soft: 5 });
       legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: 0.23 });
     }
-    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: 1, up: -2, push }), arms, legs };
+    const [back, up] = HIP(k); // the mistake is his chest alone; a body folds only so far at the hips, so they stay a little higher, still inside the sheet's depth
+    return { hips: hipsAt([back, up + 0.075 * wrong * f], t.pelvis), ...t, blades: riding(breath, { back: 1, up: -2, push }), arms, legs };
   },
   camera: {},
   sourced: [

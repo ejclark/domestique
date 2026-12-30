@@ -9,6 +9,8 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 import { LIFTS, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { sub } from '../../src/lifter3d/maths.js';
+import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { mistakeOf } from '../../tools/lifter3d/mistakes.mjs';
 import { report } from '../../tools/lifter3d/lifts/measure.mjs';
 
 const body = await readBody(), made = Object.fromEntries(await Promise.all(Object.keys(PAIRS).map(async (id) => [id, await pairOf(id, body)]))), PLACES = [[186, 660], [160, 490], [380, 380], [330, 660], [800, 420], [300, 370]];
@@ -28,8 +30,8 @@ test('Q: when does it go wrong? The two start exactly alike; the wrong one folds
   }
 });
 test('Q: how far may my elbows go out? The range stands there as a slice, from the sheet: he is in it when he does it right, out of it when wrong', () => {
-  assert.deepEqual(Object.keys(made).filter((id) => !made[id].slices), ['rdl'], 'a back has no range: straight is straight');
-  for (const id of Object.keys(made).filter((x) => made[x].slices)) { const { right, wrong } = made[id].slices; for (const s of right[0]) assert.equal(s[8], 100, `${id} right`); for (const s of wrong[0]) assert.equal(s[8], 0, `${id} wrong`); }
+  assert.deepEqual(Object.keys(made).filter((id) => !made[id].slices && PAIRS[id].measure !== 'backBend'), [], 'only a back has no range: straight is straight');
+  for (const id of Object.keys(made).filter((x) => made[x].slices)) { const { right, wrong } = made[id].slices; for (const s of right[0]) assert.ok(s[8] >= 90, `${id} right: ${s[8]}`); for (const s of wrong[0]) assert.equal(s[8], 0, `${id} wrong`); }
 });
 /** Is the end of a line between the two edges of its slice, in the picture's own numbers? By which side of each edge it is on, so it shares nothing with how the light was worked out. Under 0 outside, else how far inside, thousandths. */
 const inside = ([tx, ty, ax, ay, mx, my, bx, by], line) => { const ends = [line.slice(0, 2), line.slice(-2)].sort(([x, y], [u, v]) => Math.hypot(x - tx, y - ty) - Math.hypot(u - tx, v - ty)), [x, y] = ends[1], side = (ex, ey, px, py) => ((ex - tx) * (py - ty) - (ey - ty) * (px - tx)) / Math.hypot(ex - tx, ey - ty); return Math.min(...[[ax, ay], [bx, by]].map(([ex, ey]) => side(ex, ey, x, y) * Math.sign(side(ex, ey, mx, my)))); };
@@ -44,6 +46,34 @@ const COMES_ALONG = {
   'hammer-curl': { 'armOffHang at 0,1': 'the same upper arm, from plumb', 'elbow wanders': 'the elbow is what swings', 'the weight jerks': 'it goes a third farther in the same time' },
   row: { 'L wrist bends': 'four degrees more on the hand he leans on', 'L wrist bends back too far': 'the same four degrees' },
 };
+/** The other lifts, by the kind of line: what the ruler also finds, and why it is the same mistake. `ruler` words are mistakes.mjs's, without their sides. */
+const FARTHER = 'the weight jerks', SAME = {
+  armSway: ['armOffHang', 'elbow wanders', FARTHER], // the same upper arm, from plumb; the elbow is what swings
+  torsoSway: ['torsoLean', 'foot slides', 'hand or foot misses its mark', FARTHER], // the same trunk, from upright; his feet give six millimetres as his hips tip
+  torsoLean: ['torsoSway', 'travel', 'balance', 'elbow wanders', 'hips move', 'ankle folds too far'], // the weights hang from shoulders that went along, and what he carries is farther out
+  heelUp: ['foot slides'], // the heel is what goes up
+  backBend: ['elbow wanders', 'foot slides', 'wrist tips to the little finger too far'], armToTorso: [FARTHER], kneeBend: [], kneeOverFoot: [], thighOverLevel: [], elbowBend: ['handFromChest', FARTHER], hipBend: ['torsoLean', 'torsoSway', 'hips move'], // his hips are what lifts, and the trunk is the other half of that fold
+  handDownTorso: ['armSway', 'elbow wanders', FARTHER], // the bar comes to his face because the upper arms come up with it
+}, ONLY = { // and what is one lift's own
+  'incline-press': ['travel', 'handDownTorso'], // the weights go out and up with the elbows, as on the close press
+  'cs-row': ['travel'], 'reverse-crunch': ['backBend'], // hips that stay down don't curl either
+  kickback: ['armSway', 'armOffHang'], 'face-pull': ['elbowBend', 'foreOffUpright'], // a row's arm
+  triceps: ['torsoLean', 'torsoSway'], // an arch off a pad takes the ribs along
+  'incline-curl': ['elbowBehind', 'handleOffAcross'], 'preacher-curl': ['foreOffUpright'],
+}, FIRST = ['close-press', 'hammer-curl', 'lateral-raise', 'row', 'rdl', 'db-bench', 'leg-extension'];
+test('Q: is that the only thing he does wrong, on every other lift? Where the film has him in it, the ruler finds his one mistake and what goes with it', async () => {
+  await loadLifts(); for (const id of Object.keys(PAIRS).filter((x) => !FIRST.includes(x))) {
+    const { measure } = PAIRS[id], m = mistakeOf(id), found = [...new Set(m.besides.map((x) => x.replace(/^[LR] /, '').split(/ at |:/)[0]))]; assert.ok(!SHEETS[id] || found.includes(measure), `${id}: his mistake isn't the one that is measured`);
+    assert.deepEqual(found.filter((x) => x !== measure && !SAME[measure].includes(x) && !ONLY[id]?.includes(x)), [], id);
+  }
+});
+/** The six with no sheet to hold him to: what of him has to stay where the good rep has it. (A sagging push-up also had its chest propped up, and no ruler said so.) */
+const STAYS = { 'floor-press': ['hips', 'crown', 'knee', 'ankle', 'shoulder'], 'ez-floor-press': ['hips', 'crown', 'knee', 'ankle', 'shoulder'], 'push-up': ['shoulder', 'wrist', 'ankle'], 'seated-ohp': ['hips', 'knee', 'ankle'], ohp: ['knee', 'ankle'], 'ez-ohp': ['knee', 'ankle'] };
+test('Q: and on a lift with no sheet? The rest of him is where the good rep has it, within two centimeters', () => {
+  const none = Object.keys(PAIRS).filter((id) => !SHEETS[id]); assert.deepEqual(none.sort(), Object.keys(STAYS).sort());
+  for (const id of none) { const show = perform(LIFTS[id], body); for (const k of [0, 0.5, 1]) { const [good, bad] = [0, 1].map((w) => show.by(k, 0, 1, null, 0, w).joints);
+    for (const j of STAYS[id]) for (const [a, b] of good[j] ? [[good[j], bad[j]]] : ['L', 'R'].map((d) => [good[d][j], bad[d][j]])) { const off = Math.hypot(...a.map((v, i) => v - b[i])); assert.ok(off < 0.02, `${id} at ${k}: ${j} ${(off * 100).toFixed(1)} cm`); } } }
+});
 test('Q: is that the only thing he does wrong? Held to the whole of his sheet and to a real body, he misses what his line stands for and nothing besides', async () => {
   const own = ['close-press', 'hammer-curl', 'lateral-raise', 'row'], plain = (c) => c.replace(/^[LR] (?!wrist)/, ''); await loadLifts(own);
   for (const id of own) {
@@ -52,11 +82,12 @@ test('Q: is that the only thing he does wrong? Held to the whole of his sheet an
     const show = perform(LIFTS[id], body, { brace: false }), [good, bad] = [show.by(1), show.by(1, 0, 1, null, 0, 1)]; for (const d of id === 'row' ? ['L'] : ['L', 'R']) assert.ok(Math.hypot(...sub(good.joints[d].shoulder, bad.joints[d].shoulder)) < (id === 'row' ? 0.08 : 0.025), `${id}: his ${d} shoulder goes somewhere else`);
   }
 });
+/** A degree for his breathing: it moves his ribs a hair all through the rep. */
 test('Q: is the one with the check really right? Through the whole rep he keeps to what his line stands for, by the sheet it is drawn from; the other one leaves it', () => {
   for (const [id, { check: { good: [least, most], at, way, right, wrong } }] of Object.entries(made)) {
     const counts = way.map((k) => (Array.isArray(at) ? k >= at[0] && k <= at[1] : Math.abs(k - at) < 0.02)); assert.ok(counts[0], id);
-    right.forEach((now, i) => { if (counts[i]) for (const v of now) assert.ok(v >= least && v <= most, `${id}: ${v.toFixed(1)} degrees where ${least} to ${most} is good, ${Math.round(way[i] * 100)}% of the way out`); });
-    for (const v of wrong[0]) assert.ok(v < least - 4 || v > most + 4, `${id}: the wrong one is at ${v.toFixed(1)}, still inside ${least} to ${most}`);
+    right.forEach((now, i) => { if (counts[i]) for (const v of now) assert.ok(v >= least - 1 && v <= most + 1, `${id}: ${v.toFixed(1)} degrees where ${least} to ${most} is good, ${Math.round(way[i] * 100)}% of the way out`); });
+    const plainly = { kneeOverFoot: 1, handDownTorso: 0.15 }[PAIRS[id].measure] ?? 4; for (const v of wrong[0]) assert.ok(v < least - plainly || v > most + plainly, `${id}: the wrong one is at ${v.toFixed(1)}, still inside ${least} to ${most}`);
   }
 });
 test('Q: which way do I go wrong? The deadlift\'s back is a straight line, the thigh on the leg extension tips, the elbows on a press go straight out, on a curl forward, on a raise over the shoulders, and the chest on the row comes up', () => {

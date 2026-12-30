@@ -28,7 +28,7 @@ import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
 /** A how-to page's pictures in words (toText). */
-const SHOWN = { rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
+const SHOWN = { pair: 'right beside wrong', rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
 /** The switches in Plan settings that are about the workout itself: what each does. */
@@ -493,7 +493,7 @@ export function toText(vm, { open = [] } = {}) {
   } else if (vm.screen === 'tech') {
     push(`# ${vm.title} [Close]`);
     if (vm.bench) push(vm.bench);
-    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.say.length ? `: ${x.say.join('. ')}` : ''}`));
+    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.hears ? `: ${x.hears[0]}` : x.say.length ? `: ${x.say.join('. ')}` : ''}`));
     push('[Big button] Back to the workout');
   } else if (vm.screen === 'gear') {
     push(`# ${vm.title} [Close]`);

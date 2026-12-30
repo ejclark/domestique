@@ -30,7 +30,7 @@ const SHORT = {
 const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
 const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
 /** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
-const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
+const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', 'elbows bend': 'Elbows bending', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 

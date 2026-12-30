@@ -20,12 +20,15 @@ test('a weight on the floor lies on it, and in its stand 14 mm over it; no weigh
   const both = all['db-squat']['setup-1']; assert.equal(both.stands.length, 2); for (const s of ['L', 'R']) assert.ok(Math.abs(both.solved.grip[s].at[1] - 0.117) < 0.002);
 });
 test('a program lift has every step, and a step that shows another one\'s picture names one there is', async () => {
-  const words = { 'cs-row': ['finish'], 'face-pull': ['finish', 'mistake'], 'calf-raise-bw': ['mistake'] };
+  const words = { 'cs-row': ['finish'], 'face-pull': ['finish'] };
   for (const id of new Set(Object.values(DAYS).flatMap((d) => (d.items ?? []).map((i) => i.ex)))) { const f = await filesOf(id, body); assert.deepEqual(cardsOf(moveFor(id)).filter((c) => !f[c]), words[id] ?? [], id); }
 });
+/** Degrees between the top of his spine and the bottom of it. */
+const bend = (s) => { const q = (name) => s.bones[body.info.bones.findIndex((x) => x.name === name)].q; return (2 * Math.acos(Math.min(1, Math.abs(q('spine01').reduce((a, v, k) => a + v * q('spine05')[k], 0)))) * 180) / Math.PI; };
 test('the mistake is plainly another pose than the lift done right', () => {
   for (const [name, m] of own.filter(([n]) => n.endsWith(' mistake'))) {
     const right = Object.values(all[name.split(' ')[0]]).filter((x) => x !== m && !x.empty), far = (a, b) => Math.max(...['crown', 'hips'].map((j) => Math.hypot(...a[j].map((v, i) => v - b[j][i]))), ...['L', 'R'].flatMap((s) => ['elbow', 'wrist', 'knee', 'ankle'].map((j) => Math.hypot(...a[s][j].map((v, i) => v - b[s][j][i])))));
-    assert.ok(Math.min(...right.map((x) => far(m.solved.joints, x.solved.joints))) > 0.05, name);
+    // or none of those goes anywhere and his back tells it: an arch against a pad
+    assert.ok(Math.min(...right.map((x) => far(m.solved.joints, x.solved.joints))) > 0.05 || Math.min(...right.map((x) => Math.abs(bend(m.solved) - bend(x.solved)))) > 9, `${name}: ${right.map((x) => Math.round(bend(m.solved) - bend(x.solved)))}`);
   }
 });

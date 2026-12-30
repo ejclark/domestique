@@ -33,7 +33,7 @@ export async function momentsOf(id, body, { cards = null } = {}) {
     if (card === start) out[card] = { ...own, k: 0, solved: show.by(0) };
     else if (card === far) out[card] = { ...own, k: 1, solved: show.by(1) };
     else if (card === back) out[card] = { ...own, k: 0.5, solved: show.by(0.5) };
-    else if (card === 'mistake') { const w = WRONGS[id]; if (w) { const m = w(body, lift); out[card] = { ...own, k: m.k ?? 1, ...m, solved: m.solved ?? solved(m) }; } else if (lift.wrong) out[card] = { ...own, k: 1, solved: show.by(1, 0, 1, null, 0, 1) }; }
+    else if (card === 'mistake') { const w = WRONGS[id]; if (w) { const m = w(body, lift); out[card] = { ...own, k: m.k ?? 1, ...m, solved: m.solved ?? solved(m) }; } else if (lift.wrong && w !== null) out[card] = { ...own, k: 1, solved: show.by(1, 0, 1, null, 0, 1) }; }
     else if (typeof mine[card] === 'function') { const m = mine[card](body, lift); out[card] = { ...own, k: 0, bench: null, ...m, solved: m.empty ? show.by(0) : m.solved ?? solved(m) }; }
   }
   return out;
