@@ -9,7 +9,7 @@ had passed everything and only owed the critics' reading, which is due before a 
 workflow failed, each one a job asking a question and being told "no". A mail that nearly always means nothing gets read by nobody.
 
 ## Decision
-- **A draft that only owes a reading passes, and its last check isn't called `test`** but "held, a reading is owed". The rule on main asks
+- **A draft that only owes a reading passes, and its last check isn't called `test`** but "held, something is owed" (from ADR 0124 also a word about a draft that goes live inside it). The rule on main asks
   for `test`: a commit without it can't be merged. So the green of a held draft is no use to a merge, whoever marks it ready and however.
 - **One list decides both.** `gate.mjs --owed` names the pages, for a draft only. The tests let by the missing reading of those pages and
   nothing else; the check is called `test` only when that list came back empty. A word lost on the way means held; a crash fails the job.
