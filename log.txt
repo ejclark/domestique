@@ -1,0 +1,4 @@
+FAIL  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  46464 ms  timed out waiting for his film; 9 did not load, first 404 http://127.0.0.1:39293/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":50291,"results":[{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":false,"ms":46464,"why":"timed out waiting for his film; 9 did not load, first 404 http://127.0.0.1:39293/favicon.ico","errors":[]}]}
+(node:2653) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
