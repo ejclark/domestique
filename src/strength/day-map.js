@@ -26,7 +26,7 @@ export function areasOf(workout) {
 export function dayBodyHtml(workout) {
   const at = (f) => new URL(`./day-body/${f}.webp`, import.meta.url).href;
   const words = `Works ${areasOf(workout).map((a) => a.name.toLowerCase()).join(', ')}, most first.`;
-  const side = (view) => `<span class="st-day-fig"><img src="${at(view)}" alt="" width="536" height="1155"></span>`;
+  const side = (view) => `<span class="st-day-fig"><img src="${at(view)}" alt="" width="536" height="1155" loading="lazy"></span>`;
   return `<div class="st-day-body" role="img" aria-label="${words}">${side('front')}${side('back')}</div>`;
 }
 

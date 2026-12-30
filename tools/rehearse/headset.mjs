@@ -42,7 +42,7 @@ try {
     if (who === 'weeks') await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})}` }); // "Leave site?" is Chrome's own question, and nobody here can answer it: the walk stood still for 25 minutes
 
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
     await p.go(`${base}strength.html`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     await p.evaluate('rehearsal.run(1500)');
@@ -62,7 +62,7 @@ try {
       for (const s of await lately()) walk.push(`      COACH "${s}"`);
       if (l.part) walk.push(`--- ${l.part}`);
       if (l.reload) { // the page is loaded again under a workout: an update, or a phone that let go of it
-        await p.go('about:blank');
+        await p.go(`${base}apps.html`);
         await p.go(`${base}strength.html`);
         await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again');
         await p.evaluate('rehearsal.run(1500)');
@@ -94,7 +94,7 @@ try {
     const report = await p.evaluate('rehearsal.copied');
     writeFileSync(join(out, `${who}-report.txt`), String(report));
     writeFileSync(join(out, `${who}-walk.txt`), `${walk.join('\n')}\n`);
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
     await p.go(`${base}strength.html?again`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page once more');
     const start2 = `      SCREEN after, page opened again: ${await p.evaluate(SEEN)}`;

@@ -63,7 +63,7 @@ const page = { all: new Set(), eye: null };
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const inOrder = () => [...page.all].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 function settle() { const all = inOrder(), who = whoPlays(all.map((x) => x.asks), calm()); all.forEach((x, i) => (i === who ? x.go() : x.rest())); }
-const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const e of list) e.target.asks.seen = e.isIntersecting; settle(); }, { threshold: 0.5 }));
+const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const e of list) for (const l of page.all) if ((l.frame ?? l) === e.target) l.asks.seen = e.isIntersecting; settle(); }, { threshold: 0.5 }));
 
 class LiftLoop extends (globalThis.HTMLElement ?? Object) {
   asks = { seen: false, lead: false, touched: 0, rested: false };
@@ -79,7 +79,7 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
       this.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && touch(true)); this.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && touch(false));
       this.addEventListener('click', () => { if (this.dataset.state !== 'plays') return touch(true); Object.assign(this.asks, { touched: 0, rested: true }); settle(); });
     }
-    page.all.add(this); eye().observe(this);
+    page.all.add(this); this.frame = this.closest('.st-rep') ?? this; eye().observe(this.frame); // in a frame smaller than the film it is the frame that is seen
   }
   /** Both at once: the film and its still are only looked at, the page sees what is drawn from them. */
   twice(key) {
@@ -94,7 +94,7 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
   on() { if (!this.stands) return; clearTimeout(this.stands); this.stands = null; const v = this.film; if (!v || this.dataset.state === 'still') return; v.play().then(() => this.watch(v), () => {}); }
   /** Something else moves on the page: this one ends its round and rests, or may go on. */
   hold(on) { Object.assign(this.asks, { touched: 0, rested: on }); settle(); }
-  disconnectedCallback() { page.all.delete(this); this.fits?.disconnect(); this.pair = this.fits = null; page.eye?.unobserve(this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
+  disconnectedCallback() { page.all.delete(this); this.fits?.disconnect(); this.pair = this.fits = null; page.eye?.unobserve(this.frame ?? this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
   say(t) { this.pair?.draw(this.film?.readyState > 1 ? this.film : this.still, t); [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
   load() {

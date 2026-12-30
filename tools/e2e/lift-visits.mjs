@@ -47,18 +47,19 @@ export const liftVisitsScenario = {
       must(!bad.length, `on ${name}: ${bad.slice(0, 3).join(', ')}`);
     }
     await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
-    await p.go('about:blank'); await p.go(`${base}strength.html`); await lands('by a bookmark');
+    await p.go(`${base}apps.html`); await p.go(`${base}strength.html`); await lands('by a bookmark');
 
     const kept = `localStorage.getItem('${KEY}')`, was = await p.evaluate(kept);
     await p.tap('#left-later');
-    const at = await p.evaluate(`({ row: ${shown('left-row')} && document.getElementById('left-row').innerText.replace(/\\s+/g, ' ').trim(), over: ${shown('left-title')}, live: ${shown('live')}, above: document.getElementById('left-row').getBoundingClientRect().top < document.getElementById('start').getBoundingClientRect().top })`);
-    must(/left in .* Open (today|through tomorrow)$/.test(at.row) && !at.over && !at.live && at.above, `Later: ${JSON.stringify(at)}`);
+    const at = await p.evaluate(`({ row: ${shown('left-row')} && document.getElementById('left-row').innerText.replace(/\\s+/g, ' ').trim(), over: ${shown('left-title')}, live: ${shown('live')}, line: ${shown('front-line')} && document.getElementById('front-line').innerText })`);
+    must(/left in .* Open (today|through tomorrow)$/.test(at.row) && !at.over && !at.live && /^\d+ sets? left/.test(at.line), `Later: ${JSON.stringify(at)}`);
     must(await p.evaluate(kept) === was, 'Later wrote something down');
     const big = await p.evaluate(`document.getElementById('start').innerText.replace(/\\s+/g, ' ').trim()`);
     const spills = await p.evaluate(`['start', 'start-day'].filter((id) => { const b = document.getElementById(id); return b.checkVisibility() && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1); }).join()`);
     must(!spills, `after Later the words spill out of ${spills}`);
     must(/^Carry on \S/.test(big), `after Later the big button says: ${big}`); // it began another workout, with the unfinished one a line above it
     await p.tap('#left-row'); await p.waitFor(shown('left-title'), 'back from the row');
+    await p.tap('#left-later'); await p.tap('#front-line'); await p.waitFor(shown('left-title'), 'back from the line on top');
     await p.tap('#left-later'); await refresh(); await lands('opened again after Later');
 
     await p.tap('#left-end'); await p.waitFor(shown('sure-title'), 'the question before it ends');

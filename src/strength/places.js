@@ -11,10 +11,13 @@
 import { moveFor } from './technique.js';
 import { teaches } from './position.js';
 
-/** Each place but the start screen (no hash), a lift's how-to (#how-goblet-squat) and the practice of its position (#position-split-squat). */
+/** Each place but the start screen (no hash), a lift's how-to (#how-goblet-squat), a lift large on a phone's first screen (#lift-db-bench) and the practice of its position (#position-split-squat). */
 export const PLACES = ['plan', 'workout', 'demo', 'done', 'week', 'settings', 'usual', 'progress', 'measure', 'body', 'gear'];
 const HOW = 'how-';
 export const howHash = (id) => `#${HOW}${id}`;
+const LIFT = 'lift-';
+/** One of today's lifts, large on the first screen of a phone (front.js). */
+export const liftHash = (id) => `#${LIFT}${id}`;
 const POSITION = 'position-';
 export const positionHash = (id) => `#${POSITION}${id}`;
 
@@ -22,6 +25,7 @@ export const positionHash = (id) => `#${POSITION}${id}`;
 export function placeOf(hash) {
   const key = String(hash ?? '').replace(/^#/, '');
   if (key.startsWith(HOW) && /^[a-z0-9-]+$/.test(key) && moveFor(key.slice(HOW.length))?.cards) return { name: 'how', lift: key.slice(HOW.length) };
+  if (key.startsWith(LIFT) && /^[a-z0-9-]+$/.test(key) && moveFor(key.slice(LIFT.length))) return { name: 'lift', lift: key.slice(LIFT.length) };
   if (key.startsWith(POSITION) && teaches(key.slice(POSITION.length))) return { name: 'position', lift: key.slice(POSITION.length) };
   return { name: PLACES.includes(key) ? key : 'start', lift: null };
 }
@@ -32,7 +36,7 @@ export function placeOf(hash) {
  * @param {string} name @param {{run: 'ready'|'on'|'demo'|null, done: boolean}} is run: before its first set, under way, the made-up one; done: a summary to show
  */
 export function placeFor(name, { run, done }) {
-  if (['start', 'plan', 'how'].includes(name)) return name;
+  if (['start', 'plan', 'how', 'lift'].includes(name)) return name;
   if (run === 'on') return 'workout';
   if (name === 'workout') return run === 'ready' ? name : 'start';
   return name === 'done' && !done ? 'start' : name;

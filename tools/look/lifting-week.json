@@ -1,0 +1,37 @@
+{
+ "domestique:strength:v2": {
+  "days": 4,
+  "was": 3,
+  "startAt": 1797339600000,
+  "planAt": 1798549200000,
+  "gearSeen": true,
+  "buddy": false,
+  "lifts": {
+   "db-bench": {
+    "weight": 35
+   },
+   "row": {
+    "weight": 35
+   },
+   "close-press": {
+    "weight": 20
+   },
+   "hammer-curl": {
+    "weight": 20
+   },
+   "lateral-raise": {
+    "weight": 10
+   }
+  },
+  "sessions": [
+   {
+    "dayId": "f3a",
+    "name": "Day A",
+    "at": 1798376400000,
+    "setsDone": 18,
+    "setsPlanned": 20,
+    "minutes": 40
+   }
+  ]
+ }
+}
