@@ -43,6 +43,7 @@ export function tileName(l, day = [l]) {
  */
 export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under = '' }) {
   const step = (label, sign, onTap, what = '') => {
+    if (!onTap && what) return quiet(el('i')); // in a rest, where it asks "Too easy?": no way further is no button, not a gray one to wonder about
     const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign, what ? el('small', '', what) : null);
     b.disabled = !onTap;
     b.dataset.aim = `${aim.id}${sign}`;

@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239]
+- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -1018,3 +1018,7 @@ Rule: a mark is drawn only from where it is read, and its words fade with that v
 ## 240. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
 The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
 Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
+
+## 241. The control was live, and the page never showed it (Dec 30, a weight changed between sets)
+A new way to change a weight between sets passed its tests, a browser walk and an outside reading. On the live page, after a set at a weight the lifter had set, nothing was there: it came only after "how many more could you have done?" was answered, and that question isn't put for such a weight. Every test had answered it first, to get to the control.
+Rule: walk to a new control with only the presses the page asks for; a step the test takes to reach it, that nobody on the page is told to take, is the fault.
