@@ -141,7 +141,7 @@ export const fromLiveLiftScenario = (serve) => ({
   long: true,
   async run(p) {
     const live = await liveCheckout(), s = await stage(p, serve, live.dir), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
-    const lift = async (sets, what) => { const { sets: did, timedOut, over } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, again: true, setSec: [1, 2] })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}`); };
+    const lift = async (sets, what) => { const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); };
     /** Loaded again: on with the lift by itself, or by Carry on. */
     const back = async (what) => {
       await p.evaluate('window.old = true; window.keepSets = window.lifterSets'); await p.send('Page.reload'); await p.waitFor(`!window.old && ${ready}`, what);

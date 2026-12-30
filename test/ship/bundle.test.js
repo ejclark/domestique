@@ -27,10 +27,11 @@ test('no piece of code runs twice on a page: two copies would each keep a state 
 test('what is found at run time is still found: scripts by name, the worker, and every picture, film and shape beside a script', () => {
   const src = readdirSync(join(root, 'src'), { recursive: true }).filter((f) => f.endsWith('.js') && !f.includes('vendor')), all = src.map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
   for (const m of all.matchAll(/\bimport\(`([^`]*)`\)/g)) assert.match(m[1], /^(\.\/|\$\{at\})/, `the bundler can't see what ${m[1]} is`);
-  assert.deepEqual([...code.matchAll(/\bimport\((?!"\.\/[\w-]+\.js"\))[^)]{0,40}/g)].map((m) => m[0]).filter((x) => !/ort\.wasm|import\(\w+\("ort|^import\("\.\/"\+\w+\.u\(\w+$/.test(x)), [], 'asked for by a name that nobody rewrote');
+  assert.deepEqual([...code.matchAll(/\bimport\((?!"\.\/[\w-]+\.js"\))[^)]{0,40}/g)].map((m) => m[0]).filter((x) => !/ort\.wasm|import\(\w+\("ort|^import\(`\.\/`\+\w+\.u\(\w+$/.test(x)), [], 'asked for by a name that nobody rewrote');
   for (const f of ['goblet-squat', 'index', 'family-presses', 'ask/rfe-1half']) assert.ok(code.includes(`"./${f}.js":[`), f);
   const paint = stats.chunks.filter((c) => c.modules.some((m) => m.nameForCondition?.endsWith('/lifter3d/painter.js'))); assert.equal(paint.length, 1); assert.ok(scripts.includes(paint[0].files[0]));
   assert.match(code, /new Worker\(new URL\((\w+)\.p\+\1\.u\(\d+\),\1\.b\)/); assert.ok(code.includes(`${paint[0].files[0].slice(2, 12)}`), 'and the page knows its name');
+  for (const s of scripts) for (const m of text(`b/${s}`).matchAll(/\b(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) assert.ok(existsSync(join(site, 'b', m[1])) && m[1] !== './', `${s} names ${m[1]}: src/swap.js, also the one already on his phone, asks for every name it can read, and offers no update when one isn't there`);
   const places = [...code.matchAll(/new URL\("(\.\.\/[^"]+)",import\.meta\.url\)/g)].map((m) => m[1]); assert.ok(places.length > 8, `${places.length}`);
   for (const p of places) assert.ok(existsSync(join(root, 'b', '..', p.slice(3))), p);
 });

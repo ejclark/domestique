@@ -32,7 +32,7 @@ sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9
 node "$(dirname "${BASH_SOURCE[0]}")/../../tools/weight/slim.mjs" "$OUT"
 # One bundle a page, with hashed names (docs/adr/0124). An old commit that can't be bundled still goes out, as it is: a way back that fails is none. Today's has to: test/ship/bundle.test.js.
 CARRIES=$(sed -nE 's/^export const CARRIES_FROM = ([0-9]+);.*/\1/p' "$OUT/src/form.js" 2>/dev/null || true)
-node "$(dirname "${BASH_SOURCE[0]}")/../../tools/bundle/bundle.mjs" "$OUT" "$V" || echo "build-site: NOT bundled" >&2
+node "$(dirname "${BASH_SOURCE[0]}")/../../tools/bundle/bundle.mjs" "$OUT" "$V" || echo "::warning::build-site: NOT bundled, it goes out as it is written" >&2
 # carries (read above, before the scripts were bundled): the oldest form of a ride under way this version can go on with (src/form.js, ADR 0066); a commit from before says 1.
 echo "{\"version\":\"$V $(date -u +%Y-%m-%dT%H:%MZ)\",\"carries\":${CARRIES:-1}}" > "$OUT"/version.json
 test -s "$OUT/index.html" && { test -s "$OUT/src/app.js" || ls "$OUT"/b/run-*.js > /dev/null; } # never hand Pages an empty site

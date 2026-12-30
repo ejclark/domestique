@@ -27,6 +27,14 @@ function places(js, file, from) {
   return js.replaceAll('import.meta.url', `new URL(${JSON.stringify(relative(from, file))}, import.meta.here).href`).replaceAll('import.meta.here', 'import.meta.url');
 }
 
+/**
+ * The app gets ready for the next version by reading its scripts for the files they name (src/swap.js, and every phone has an older copy of it). The runtime's import("./"+name) reads
+ * as a file called "./", which no site has, so a ride would never be offered the update (found by tools/e2e/from-live.mjs, Dec 29). In other quotes it says the same to a browser.
+ */
+const readable = (rspack) => ({ apply: (c) => c.hooks.thisCompilation.tap('readable', (all) => all.hooks.processAssets.tap({ name: 'readable', stage: rspack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 50 }, (assets) => {
+  for (const f of Object.keys(assets)) if (/^run-.*\.js$/.test(f)) all.updateAsset(f, (was) => { const now = new rspack.sources.ReplaceSource(was); for (const m of `${was.source()}`.matchAll(/import\("\.\/"/g)) now.replace(m.index + 7, m.index + 10, '`./`'); return now; });
+})) });
+
 /** @param {string} site @param {string} version @param {{ maps?: boolean, split?: object }} [o] maps: beside each script, where each piece of it came from; never published (where.mjs) */
 export async function bundle(site, version, { maps = false, split = {} } = {}) {
   const rspack = await pinned();
@@ -43,6 +51,7 @@ export async function bundle(site, version, { maps = false, split = {} } = {}) {
       entry: Object.fromEntries(entries.map(([p, src]) => [name(p, src), `./${src}`])),
       output: { path: join(site, DIR), module: true, chunkFormat: 'module', chunkLoading: 'import', workerChunkLoading: 'import', filename: ({ chunk }) => `${chunk.name?.startsWith('run~') ? 'run' : 'c'}-[contenthash:10].js`, chunkFilename: 'c-[contenthash:10].js', publicPath: 'auto' },
       module: { parser: { javascript: { url: false, importMeta: false } }, rules: [{ test: /\.js$/, type: 'javascript/esm' }] },
+      plugins: [readable(rspack)],
       optimization: { runtimeChunk: { name: (e) => `run~${e.name.split('~')[0]}` }, splitChunks: { ...SPLIT, ...split }, minimizer: [new rspack.SwcJsMinimizerRspackPlugin({ extractComments: false, minimizerOptions: { module: true, format: { comments: false } } })] },
     });
     all.run((e, s) => { const j = s?.toJson({ all: false, errors: true, entrypoints: true, chunks: true, chunkModules: true, nestedModules: true, orphanModules: true, dependentModules: true, chunkModulesSpace: Infinity, nestedModulesSpace: Infinity, chunkRelations: true, ids: true }); all.close(() => (e || j.errors.length ? no(e ?? new Error(j.errors.map((x) => x.message).join('\n'))) : ok(j))); });
