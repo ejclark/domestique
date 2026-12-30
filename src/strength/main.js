@@ -557,6 +557,7 @@ function drawBuddyRow() {
   $('buddy-sub').textContent = l.sub;
   $('buddy-row').dataset.tone = l.tone;
   $('buddy-row').disabled = !buddy.ears;
+  $('front-why').hidden = l.tone !== 'warn' && buddy.ears; $('front-why').textContent = `${l.title}. ${l.sub}`;
   $('listen').checked = store.data.buddy;
   $('sends').checked = buddy.words.on();
   $('sends').disabled = buddy.words.stopped();

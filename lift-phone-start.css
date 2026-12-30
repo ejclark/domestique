@@ -1,7 +1,7 @@
 /* The first screen of a phone held upright: today's lifts are the page (Eric, Dec 29: "way to much text on the main page, before users can see the thumbnails"; ADR 0123; src/strength/front.js).
    All lifts: what is done together stands together, each with its picture, its name and its weight. One large (#pick[data-one]): he has the screen, the others one row under him. Start and the
    microphone's switch keep one place in both, under the thumb. All that is needed sometimes stands under it, in the page's own parts. A laptop, a TV and a phone on its side: not a line of this. */
-.st-front, .st-front-week, .st-plan-row { display: none; }
+.st-front, .st-front-week, .st-front-why, .st-plan-row { display: none; }
 
 /* A picture framed by the whole rep (rep-box.js): --l --t --r --b is where he is in it, --low the lowest thing that moves, --clear what words cover at the foot of its place */
 .st-lift .st-rep { position: absolute; inset: 0; place-self: stretch; aspect-ratio: auto; overflow: hidden; container-type: size; }
@@ -19,7 +19,7 @@
     & > *, & > .st-now > * { margin-inline: 16px; }
 
     /* What the title says stays for whoever hears the page; the big word is for the eye */
-    & > .st-now > :is(#today-title, #today-did, #today-next, #today-meta, #done-by), & .st-how-line > b { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    & > .st-now > :is(#today-title, #today-did, #today-next), & .st-how-line > b { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     & > .st-now > #day-more { display: none; }
 
     /* ---------- the top ---------- */
@@ -76,7 +76,8 @@
       &::after { inset: auto 0 0; height: 84px; background: linear-gradient(transparent, var(--bg) 78%); }
       & > .st-tile-words { inset: auto 16px 4px; grid-template-columns: minmax(0, 1fr) minmax(150px, 44vw); gap: 2px 10px; }
       & .st-tile-name { align-self: end; padding: 0; font-size: 22px; }
-      & .st-tile-dose { grid-area: 2 / 1; padding: 0; font-size: 16px; }
+      & .st-tile-dose { grid-area: 2 / 1; padding: 0; font-size: 15px; }
+      & .st-tile-dose > span:not(.st-tile-gear) { display: inline; margin-left: 4px; }
       & .st-tile-dose::after { content: 'How to ›'; margin-left: 12px; color: var(--strong); font: 700 15px var(--font-text); }
       & .st-tile-words > .st-lbs { --step: 50px; --high: 50px; grid-area: 1 / 2 / 3 / 3; align-self: center; --lb: 23px; }
       & .st-tile-words > .st-tile-load { grid-area: 1 / 2 / 3 / 3; justify-self: end; align-self: center; }
@@ -109,10 +110,12 @@
     & > .st-now > #boot-failed { order: 1; margin-block: 6px; }
     & .st-how-line { order: 3; margin: 14px 4px 0; }
     & > .st-now > .st-front-week { order: 4; display: block; margin-block: 0 10px; padding-top: 26px; color: var(--strong); font: 700 24px/1.2 var(--font-num); }
+    & > .st-now > .st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--warn); font: 600 16px/1.35 var(--font-text); }
     & > .st-now > #strip { order: 5; width: auto; }
     & > .st-now > #week-note { order: 6; }
     & > .st-now > #notes-out { order: 7; }
     & > .st-now > #build-up { order: 8; color: var(--text); }
+    & > .st-now > :is(#today-meta, #done-by) { order: 8; margin-top: 4px; font: 600 15px/1.35 var(--font-text); color: var(--text); }
     & > .st-now > #dropped { order: 9; }
     & > .st-now > #today-gear { order: 10; margin-block: 4px 10px; }
     & > .st-now > :is(#left-row, #start-day) { order: 11; width: auto; }
@@ -136,6 +139,7 @@
 @media (orientation: portrait) and (max-width: 379.98px) {
   .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-words > .st-lbs { --step: 44px; --lb: 19px; }
   .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-name { font-size: 15.5px; }
+  .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-dose > span { display: none !important; } /* no room beside How to: the workout says it */
 }
 @media (orientation: portrait) and (max-width: 339.98px) {
   .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-words > .st-lbs { --step: 40px; --lb: 18px; }

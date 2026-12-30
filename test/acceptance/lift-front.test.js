@@ -71,7 +71,8 @@ test('Q: "Where did the rest go?" The week, its note, what to get out, the setti
   const order = (sel) => Number(new RegExp(`${sel.replace(/[.#()]/g, '\\$&')}[^{]*\\{ order: (\\d+)`).exec(css)?.[1]);
   for (const s of ['#strip', '#week-note', '#build-up', '#today-gear', '.st-rows', '.st-below']) assert.ok(order(s) > 4, s);
   assert.match($('note-title').textContent, /four short days/); assert.equal($('week-note').hidden, false);
-  assert.match(css, /#today-title, #today-did, #today-next, #today-meta, #done-by\)[^{]*\{[^}]*clip-path/, 'a screen reader still hears the day in full');
+  assert.match(css, /#today-title, #today-did, #today-next\)[^{]*\{[^}]*clip-path/, 'a screen reader still hears the day in full');
+  assert.match($('front-why').textContent, /can't (chat|listen here)\. \S/, 'what is wrong with the gym buddy, and the way out of it'); assert.equal($('front-why').hidden, false);
 });
 
 test('Q: "Do his hands stay in the picture?" Every lift with films knows where its whole rep is, and a film drawn anew must be measured anew', () => {
