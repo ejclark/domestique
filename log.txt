@@ -1,0 +1,4 @@
+FAIL  numbers and lifting setup on two devices  283013 ms  no end after 280 s, at the browser cleared, straight to signing in, waiting for Page.navigate http://127.0.0.1:41635/devices.html; idle; 1 did not load, first 404 http://127.0.0.1:41635/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":284053,"results":[{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":false,"ms":283013,"why":"no end after 280 s, at the browser cleared, straight to signing in, waiting for Page.navigate http://127.0.0.1:41635/devices.html; idle; 1 did not load, first 404 http://127.0.0.1:41635/favicon.ico","errors":[]}]}
+(node:2626) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
