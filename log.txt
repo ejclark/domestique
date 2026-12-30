@@ -1,0 +1,4 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a phone  280005 ms  no end after 280 s; 1 did not load, first 404 http://127.0.0.1:39383/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":281043,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":false,"ms":280005,"why":"no end after 280 s; 1 did not load, first 404 http://127.0.0.1:39383/favicon.ico","errors":[]}]}
+(node:2641) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
