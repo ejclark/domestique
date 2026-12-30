@@ -67,7 +67,7 @@ const TAP = `(() => { const can = (e) => e && !e.closest('[hidden]') && !e.disab
 /** The microphone blocked from the start: the warning is there to read once, lies over nothing, and no later rest has it. */
 async function blocked(p, base, size, width, shot) {
   const bad = [], run = (ms) => p.evaluate(`rehearsal.run(${ms})`); let sec = 0, rests = 0, was = '', late = 0;
-  await fresh(p, base);
+  await fresh(p, base); p.doing = `${size}, the microphone blocked`;
   await p.evaluate(`rehearsal.ear.die()`);
   await p.evaluate(`document.getElementById('start').click()`);
   for (let i = 0; i < 400 && rests < 4; i += 1) {
@@ -78,6 +78,11 @@ async function blocked(p, base, size, width, shot) {
     for (const o of v.over ?? []) bad.push(`${size}, the microphone blocked, in a ${v.screen}: the warning lies over ${o}`);
     was = v.screen; if (i % 6 === 5) await p.evaluate(TAP);
   }
+  // lost in the middle of a rest instead: there it has the line under the lift's name
+  const mid = await p.evaluate(`(() => { rehearsal.held = true; document.getElementById('buddy-bar').dataset.told = 'false'; return ${LOOK}; })()`);
+  if (mid.screen === 'rest' && !mid.says) bad.push(`${size}, the microphone lost in a rest: nothing says so`);
+  for (const o of mid.over ?? []) bad.push(`${size}, the microphone lost in a rest: the warning lies over ${o}`);
+  await shot(`phone-blocked-${width}-in-a-rest`); await p.evaluate(`rehearsal.held = false`);
   if (rests < 4) bad.push(`${size}, the microphone blocked: only ${rests} rests by tap`);
   if (sec < 7 || sec > 11) bad.push(`${size}, the microphone blocked: said for ${sec} s in a workout`);
   if (late) bad.push(`${size}, the microphone blocked: said again in a later rest`);
@@ -95,11 +100,11 @@ export const liftPhoneRestScenario = {
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (w) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(w)})`), on = () => p.evaluate(`document.getElementById('live').dataset.screen`), asked = () => p.evaluate(`!document.getElementById('ask-box').hidden`);
-      await run(12000);
+      p.doing = 'the first 12 s'; await run(12000); p.doing = 'on the way to a rest';
       for (let i = 0; i < 14 && await on() !== 'set'; i += 1) { await say(await asked() ? 'no' : 'ready'); await run(3000); } // what hurts: nothing
       for (let i = 0; i < 3 && await on() === 'set'; i += 1) { await run(15000); await say('done'); await run(4000); }
       if (await on() !== 'rest' || !await p.evaluate(`Boolean(document.querySelector('.st-lift #live:not([hidden]) .st-load-say')?.getClientRects().length)`)) throw new Error(`${size}: no rest to look at, it is a ${await on()}`);
-      const got = await p.evaluate(WALK(RESTS, base));
+      p.doing = 'the walk of rests'; const got = await p.evaluate(WALK(RESTS, base));
       n += got.n; picks += got.picks; him.push(`${size} ${Math.round(100 * got.him)}%`);
       if (got.him < (height < 700 ? 0.2 : 0.33)) bad.push(`${size}: the lifter is left ${Math.round(100 * got.him)}% of the height`);
       bad.push(...got.bad.map((b) => `${size}: ${b}`));
