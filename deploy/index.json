@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3a75b28",
+    "at": "2026-12-30T08:13:44.366Z",
+    "run": "52709265413",
+    "note": "Take done and ready the first time, with one short count (#243). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "33891db",
     "at": "2026-12-30T07:55:29.899Z",
     "run": "52706701017",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T00:47:56.180Z",
     "run": "52648683116",
     "note": "Let an unchanged lifting page have its free reading (#214). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "f0d2ac9",
-    "at": "2026-12-30T00:37:04.593Z",
-    "run": "52646775790",
-    "note": "Let the clip teach the lift on every how-to page (#211). Nothing to rate: no screen or spoken line differs."
   }
 ]
