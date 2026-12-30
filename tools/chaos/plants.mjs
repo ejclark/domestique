@@ -12,7 +12,7 @@ export const PLANTS = {
   },
   'old-line': {
     name: 'old-line', was: 'He said done, and the biggest words in the rest were still “Still going? Say coach, done” (hunt row 11, Dec 24).',
-    edits: [{ file: 'strength/buddy.js', from: "this.reply('Still going? Say done when you finish.', { passing: true });", to: "this.reply('Still going? Say done when you finish.');" }, { file: 'strength/buddy.js', from: "if (this.answer && this.answer.set !== null && this.session.phase !== 'set'", to: "if (false && this.session.phase !== 'set'" }],
+    edits: [{ file: 'strength/buddy.js', from: '${this.sayDone()}`, { passing: true });', to: '${this.sayDone()}`);' }, { file: 'strength/buddy.js', from: "if (this.answer && this.answer.set !== null && this.session.phase !== 'set'", to: "if (false && this.session.phase !== 'set'" }],
     case: { seed: 1, plan: easy, faults: [{ kind: 'away', at: 'set2', after: 10, sec: 200 }] }, breaks: 'next:old-line-up',
   },
   'full-storage': {

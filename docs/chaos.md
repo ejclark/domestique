@@ -23,11 +23,12 @@ node tools/chaos/judge.mjs <run.json> <folder>  # the strangest that broke no ru
 | `world.mjs`, `dom.mjs`, `page.mjs` | The browser round the page: clock, voice, microphone, storage, sleep. The page itself is `src/strength/main.js`, unchanged, with three slow sums remembered (`HASTE`) |
 | `sim.mjs`, `dice.mjs`, `shrink.mjs` | One workout from a seed; the same seed plays the same; a failure is cut down to the fewest faults on the plainest day |
 | `plants.mjs` | Bugs we once had, put back as the page is read, to prove that the rules see them |
-| `known.json` | Breaks on file and not fixed yet. The gate is red only for a new one. `*:two-tabs` stands for whatever rule that cause breaks |
+| `known.json` | Breaks on file and not fixed yet. By hand, `--gate` is red only for a new one; `npm test` is red for any, as its workouts break none. `*:two-tabs` stands for whatever rule that cause breaks |
 | `fixed.json` | The workouts that `npm test` plays (`test/chaos/`) |
 
 ## When it runs
-- **Every change:** `test/chaos/` in `npm test`: four old bugs put back and caught, two clean workouts, the fixed set. About 20 s on one of the three test machines, and it blocks.
+- **Every change:** `test/chaos/` in `npm test`: four old bugs put back and caught, two clean workouts, the fixed set. 20 s here, up to 80 s on one of GitHub's three test machines, and it blocks.
+  Red in every workout at once: a line on the page was reworded, and `screen.mjs` reads it by its words. An old bug that can't be put back: its piece of code was reworded, see `plants.mjs`.
 - **By hand, before a change to the lifting page goes out or before a real workout:** 200 random ones, about four minutes. No job runs it by itself
   (ADR 0117): what a random run finds becomes a fixed case in the check, or an issue, the same day.
 

@@ -18,9 +18,9 @@ stay true, then break things, and look only where it stopped being true.
   what went wrong on that evening sat between the parts (page, clock, voice, storage, reload).
 - **Faults that happen to people**, each a line of data. A seed and a list play again exactly, so a failure can be cut down.
 - **No AI in it.** What is only strange, and breaks no rule, goes to a critic with its picture (`judge.mjs`).
-- **The gate knows what is on file.** A break we know and haven't fixed is in `known.json`; only a new one is red. A gate that is
-  red for known faults gets ignored, and one that hides them gets believed.
-- **It proves itself on every run.** Four bugs we once had are put back as the page is read; unseen, the test is red.
+- **Its workouts break nothing today, so any broken rule is red.** Breaks we know and haven't fixed are in `known.json`, for the
+  random runs by hand; the fixed set leaves them out, so that nothing there is excused.
+- **It proves itself on every run.** Four bugs we once had are put back as the page is read; unseen, or no longer possible to put back, the test is red.
 
 - **It blocks, and nobody keeps it alive** (ADR 0117): the fixed set runs with every change. There is no nightly job, no list of finds to feed.
 
@@ -30,6 +30,7 @@ stay true, then break things, and look only where it stopped being true.
 - Random taps and words with no model of a lifter: finds crashes, and no lies.
 
 ## Consequences
+- It reads the page by its words: a reworded title or button can turn it red though nothing broke. The message says so and names the file.
 - The made-up lifter and browser are ours, so each find is played and read before it is called real.
 - A new promise on the lifting page comes with a rule, a real mishap with a fault.
 - The ride has its own already (`tools/chaos/ride/`, ADR 0098); they share the idea and not the code yet.

@@ -196,7 +196,7 @@ export class Watch {
     if (s.where !== 'live') return;
     if (s.phase === 'set' && !(s.exercise && s.target && s.doneShown)) this.fail('next', 'set-bare', `a set with no ${!s.exercise ? 'lift' : !s.target ? 'numbers' : 'Done'}`);
     if (s.phase === 'rest' && !(s.clock && s.nextName && s.nextTarget)) this.fail('next', 'rest-bare', `a rest with no ${!s.clock ? 'clock' : 'next set'}`);
-    const wrong = s.phase === 'set' ? /coach, ready/i : /coach, done/i; // the big line asks for what this screen is not about
+    const wrong = s.phase === 'set' ? /\b(say|coach,) ready/i : /\b(say|coach,|press) done|\bThrough\?/i; // the big line asks for what this screen is not about
     since('staleAt', s.phase !== 'ready' && wrong.test(s.said), 2000, () => this.fail('next', 'old-line-up', `"${s.said}" is still up in a ${s.phase}`));
     since('checkAt', s.phase === 'checkin' && !s.ask && !/last set|all sets/i.test(allText(tab)), 8000, () => this.fail('next', 'checkin-empty', 'the last set is in, nothing is asked, and nothing says that he is done'));
     // it can't hear: it has to say so
