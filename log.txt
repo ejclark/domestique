@@ -1,0 +1,44 @@
+dead-bug: 37 s
+dead-bug-wrong film: 229 s
+dead-bug-right film: 203 s
+1 lifts
+tools/lifter3d/how.mjs dead-bug --pairs --out /tmp/f-tank/how --outfit tank: 240 s, 0
+1 lifts
+tools/lifter3d/how.mjs dead-bug --from /tmp/f-tank/how --outfit tank: 8 s, 0
+dead-bug: 23 s
+dead-bug-wrong film: 204 s
+dead-bug-right film: 192 s
+1 lifts
+tools/lifter3d/how.mjs dead-bug --pairs --out /tmp/f-bare/how --outfit bare: 215 s, 0
+1 lifts
+tools/lifter3d/how.mjs dead-bug --from /tmp/f-bare/how --outfit bare: 8 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3631) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
