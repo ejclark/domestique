@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/around-app.mjs",
+  "--lifts",
+  "split-squat,row",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 139
+}
