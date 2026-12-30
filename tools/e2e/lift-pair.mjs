@@ -39,18 +39,18 @@ export const liftPairScenario = {
 /** Page code: the rest of a workout: what stands where, and the two in the lifter's place. */
 const REST = `(() => { const box = (e) => { const b = e?.getBoundingClientRect(); return b?.width ? [b.left, b.top, b.right, b.bottom].map(Math.round) : null; }, q = (s) => document.querySelector(s), over = q('#pair-over'), halves = [...over.querySelectorAll('.lift-half')];
   return { screen: q('#live').dataset.screen, shown: !over.hidden, loop: over.firstElementChild?.dataset.state ?? '', at: over.firstElementChild?.film?.currentTime ?? 0, halves: halves.map(box), inked: halves.map((h) => { const c = h.querySelector('canvas'), d = c.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : []; let n = 0; for (let i = 0; i < d.length; i += 40) n += d[i] + d[i + 1] + d[i + 2] > 60; return n / (d.length / 40 || 1); }),
-    lines: Boolean(over.firstElementChild?.pair?.lines), stands: Object.fromEntries(['#stage', '#exercise', '#clock', '.st-load-say', '.st-next-name', '.st-next-target', '#steps', '#skip', '#options'].map((k) => [k, box(q(k))])), page: document.documentElement.scrollHeight - innerHeight }; })()`;
+    lines: Boolean(over.firstElementChild?.pair?.lines), stands: Object.fromEntries(['#stage', '#clock', '.st-load-say', '.st-next-name', '.st-next-target', '#steps', '#skip', '#options'].map((k) => [k, box(q(k))])), page: document.documentElement.scrollHeight - innerHeight }; })()`;
 
 export const liftPairRestScenario = {
   name: 'in a rest, what to avoid is right beside wrong in his place, and nothing else moves',
   async run(p, base, device, snap = async () => {}) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) }); await fresh(p, base);
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = async (t) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(2500); }, at = () => p.evaluate(REST), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
-    const up = () => p.evaluate(`({ s: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden, four: document.querySelectorAll('#steps:not([hidden]) li[data-part]').length > 3, next: document.querySelector('#exercise').textContent })`);
+    const up = () => p.evaluate(`({ s: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden, four: document.querySelectorAll('#steps:not([hidden]) li[data-part]').length > 3, next: document.querySelector('#next .st-next-name')?.textContent ?? '' })`);
     const tap = async (n) => { await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); await run(1500); };
     await p.evaluate(`document.getElementById('start').click()`); await run(12000);
-    let v; for (let i = 0; i < 240; i += 1) { v = await up(); if (v.s === 'rest' && v.four && /bench/i.test(v.next)) break; if (v.s === 'set') { await run(20000); await say('done'); } else if (v.s === 'ready' || v.ask) await say(v.ask ? 'no' : 'ready'); else await run(3000); }
-    must(v.s === 'rest' && v.four && /bench/i.test(v.next), `no rest before the bench press with its four lines: ${JSON.stringify(v)}`);
+    let v; for (let i = 0; i < 240; i += 1) { v = await up(); if (v.s === 'rest' && !v.ask && v.four && /bench/i.test(v.next)) break; if (v.s === 'set') { await run(20000); await say('done'); } else if (v.ask) await say(v.s === 'rest' ? 'yes' : 'no'); else if (v.s === 'ready') await say('ready'); else await run(3000); }
+    must(v.s === 'rest' && !v.ask && v.four && /bench/i.test(v.next), `no rest before the bench press with its four lines: ${JSON.stringify(v)}`);
     await tap(1); await snap('rest-step'); const before = await at(); must(!before.shown && before.stands['#stage'], `a step shows him alone: ${JSON.stringify(before)}`);
     await tap(3); await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, 'right beside wrong in the rest'); await wait(1600); await run(100); await snap('rest-avoid');
     const pair = await at(), [a, b] = pair.halves, [l, t, r, u] = pair.stands['#stage'];
