@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "side|lift=leg-extension&outfit=tank&quality=film&views=side@0|3-8@15|900x900"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 83
+}
