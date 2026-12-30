@@ -14,7 +14,7 @@ import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
 import { mayForget } from './home/sync.js';
-import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
+import { loadCoach, readNumbers, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
 import { RideStats, clock } from './metrics.js';
 import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
@@ -329,7 +329,7 @@ const pastRides = rideRows && new History(rideRows);
 /** List the past rides, newest first, each a button that reopens its summary. */
 /** Past rides' dates and loads, for today's load against the rider's own average (relative-load.js). */
 let recentRides = [];
-globalThis.addEventListener?.('domestique:came', () => { if (!riding) renderHistory(); }); // a ride from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:came', () => { if (riding) return; renderHistory(); coachCame?.(); }); // a ride, or the numbers, from another device (home/follow.js)
 /** What the phone knows of where rides went (ride-home.js). */
 const homeKnown = () => ({ home: loadHome(phone), read: loadLast(phone).good });
 async function renderHistory() {
@@ -979,6 +979,8 @@ function showEffort(zone = null, gone = false) {
   renderEffort(gauge, coach, riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null, zone, gone);
 }
 
+/** Numbers set on another device are in the phone: this page takes them on. */
+let coachCame = null;
 /** Coach controls: the effort dial speaks the new target once it rests; every change is saved. */
 function setupCoach() {
   coach = loadCoach(phone);
@@ -999,6 +1001,12 @@ function setupCoach() {
   });
   setupIcu({ coach, storage: phone, onChange: changed });
   changed();
+  coachCame = () => {
+    const [box, typed] = [document.activeElement, document.activeElement?.value];
+    readNumbers(phone, coach);
+    changed();
+    if (typed !== undefined && box.closest('.settings')) box.value = typed; // a number being typed stays under his fingers
+  };
 }
 
 /** Which build this is, for the foot of the page, the ride's log and the reports. */
