@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/weight/race.mjs",
+  "{out}",
+  "slow",
+  "65cc0ff673daac2985a23c4e29a626f55fc00ad0",
+  "1e0d1f141e87cf953680827c4184cb81b2cf5a6e",
+  "845a580ad48751eed4cb952d4b3b6710ed2bb935",
+  "851ce0c869b0409683d67fb02a76a44279775d7b"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 447
+}

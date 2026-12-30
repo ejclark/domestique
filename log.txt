@@ -1,0 +1,30 @@
+slow | today (built in 86 ms) | strength.html | first: ready 6504 ms his shape in 26263 ms, 5435 KB in 455 files | same version: ready 509 ms his shape in 4155 ms, 0 KB in 2 files | after a small release: ready 1100 ms his shape in 18253 ms, 4010 KB in 54 files
+slow | today (built in 86 ms) | ride.html | first: ready 3948 ms, 704 KB in 245 files | same version: ready 408 ms, 0 KB in 2 files | after a small release: ready 3811 ms, 678 KB in 237 files
+slow | today (built in 86 ms) | today.html | first: ready 4276 ms, 643 KB in 238 files | same version: ready 460 ms, 0 KB in 1 files | after a small release: ready 568 ms, 16 KB in 10 files
+slow | by hand (224) (built in 1491 ms) | strength.html | first: ready 4429 ms his shape in 15814 ms, 3604 KB in 442 files | same version: ready 495 ms his shape in 1215 ms, 0 KB in 2 files | after a small release: ready 936 ms his shape in 10403 ms, 2579 KB in 53 files
+slow | by hand (224) (built in 1491 ms) | ride.html | first: ready 2700 ms, 431 KB in 242 files | same version: ready 393 ms, 0 KB in 2 files | after a small release: ready 2627 ms, 421 KB in 237 files
+slow | by hand (224) (built in 1491 ms) | today.html | first: ready 3117 ms, 392 KB in 229 files | same version: ready 451 ms, 0 KB in 1 files | after a small release: ready 558 ms, 11 KB in 10 files
+slow | esbuild (built in 1381 ms) | strength.html | first: ready 3105 ms his shape in 14913 ms, 3373 KB in 118 files | same version: ready 470 ms his shape in 1196 ms, 137 KB in 183 files | after a small release: ready 1779 ms his shape in 2373 ms, 201 KB in 6 files
+slow | esbuild (built in 1381 ms) | ride.html | first: ready 1958 ms, 310 KB in 57 files | same version: ready 364 ms, 0 KB in 2 files | after a small release: ready 1317 ms, 148 KB in 7 files
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:48
+    for (let n = 0; ; n++) { if (await run(`!!(${ready})`)) break; if (n > 600) throw new Error('the page never got ready'); await new Promise((ok) => setTimeout(ok, 50)); }
+                                                                                      ^
+
+Error: the page never got ready
+    at open (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:48:87)
+    at async file:///home/runner/work/domestique/domestique/job/tools/weight/race.mjs:36:17
+
+Node.js v22.24.0
