@@ -1,0 +1,4 @@
+FAIL  Back comes back to the spot, from every lifting screen  283016 ms  no end after 280 s, at the gear at 412, its own button, waiting for Page.navigate http://127.0.0.1:38861/strength.html?day=u4a; idle; 1 did not load, first 404 http://127.0.0.1:38861/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":285072,"results":[{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":false,"ms":283016,"why":"no end after 280 s, at the gear at 412, its own button, waiting for Page.navigate http://127.0.0.1:38861/strength.html?day=u4a; idle; 1 did not load, first 404 http://127.0.0.1:38861/favicon.ico","errors":[]}]}
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
