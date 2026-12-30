@@ -140,11 +140,13 @@ const walk = (name, store) => ({
         await once(`rest ${s.now}`, 'a rest');
         if (s.felt === 'true') await once('felt', 'how many more, asked in a rest'); // it comes some seconds in and goes again: met by luck, it was cut off on one run and passed the next
         if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
+          await p.evaluate('rehearsal.held = true'); // he goes on to the next step by himself some seconds later: on a slow machine those passed between the words and the look
           if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else {
             await heard(words);
           }
           await run(2500);
           const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}${store ? '' : `; the microphone was closed for: ${await p.evaluate("rehearsal.ear.lost.slice(-4).join(' ')")}`}`, ['1512x860']);
+          await p.evaluate('rehearsal.held = false');
           await once(`part ${n}`, n === 3 ? 'what to avoid' : 'one step of it');
         }
         if (!looked.has('options')) {
