@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/e2e/lift-pair.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--only",
+  "on a laptop and a TV",
+  "--url",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 16
+}
