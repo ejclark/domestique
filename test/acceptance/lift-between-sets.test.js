@@ -165,6 +165,24 @@ test('Q: I take a number back: "I mean three". Is it the one I just said that ch
   assert.deepEqual(ahead(g, 'curl'), [15], 'and the curl keeps its weight');
 });
 
+test('Q: I told it one, did two more sets, and say "I mean three". Is the old set changed? Never, whatever I say in a later rest', async () => {
+  const g = await resting(4);
+  await g.wait(5);
+  await g.say('two and one');
+  await g.wait(3);
+  const old = JSON.stringify(g.session.log.slice(0, 4));
+  for (let k = 0; k < 900 && g.session.log.length < 6; k += 1) { if (finished(g)) { await g.wait(2); await g.say('done'); } await g.wait(0.5); }
+  await g.wait(3);
+  await g.say('I mean three');
+  await g.wait(4);
+  assert.equal(JSON.stringify(g.session.log.slice(0, 4)), old);
+  const h = await resting(4);
+  await h.wait(5);
+  await h.say('five more on both');
+  await h.wait(4);
+  assert.deepEqual(lefts(h), { 'incline-press': 4, curl: 4 }, 'more than four is written as "4 or more"');
+});
+
 test('the words by themselves: the lower of a range, and what is no answer', () => {
   assert.deepEqual(['one or two', 'two to three', 'probably 2 or 3 more', 'zero or one', 'five to ten more'].map((t) => moreLeft(t).n), [1, 2, 2, 0, 7]);
   assert.deepEqual(eachLeft('two and one'), { two: [2, 1] });

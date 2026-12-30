@@ -60,7 +60,7 @@ export const liftBetweenScenario = {
       await say('keep going', 4);
       for (let k = 0; k < 3; k += 1) await lift();
       await until(['set']); await run(3); await say('make it twenty', 3); await say('make it forty', 2); await look('a weight asked about in the count');
-      await run(75); await look('and still there when the reps are done'); await say('no', 3); await over();
+      await run(75); await look('and still there when the reps are done'); await say('no', 3); await over(); await say('no thanks', 3); // the two sets more it offers once a weight is settled
       const had = await sets();
       await say('how do I do this', 5); await look('how it is done'); await say('back', 3);
       if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
