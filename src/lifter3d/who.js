@@ -8,6 +8,8 @@ export const FILMED = true;
 export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
 /** ms a page waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */
 export const MAN_MS = 2500;
+/** On a laptop he is waited for longer: the page says he is on the way, a workout is still being set up, and after an update his files come down afresh. At 2.5 s a whole workout was watched with the drawn man in his place (Dec 30). */
+export const waitsFor = (quality) => (sizeOf(quality) === 'laptop' ? 9000 : MAN_MS);
 const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun = {};
 /** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
 const fetched = (size, late) => Promise.all([import('./film-man.js'), import('./film-man-file.js')]).then(([m]) => m.loadMan(size, undefined, late)).catch(() => null);

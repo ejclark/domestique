@@ -13,7 +13,7 @@ import { hasLoop } from '../lift-loop.js';
 import { HOW } from '../lifter3d/how/index.js';
 import { isSetup, setupCards } from './card.js';
 import { howUrl } from './how-pics.js';
-import { partsOf } from './part-film.js';
+import { avoids } from './part-film.js';
 import { moveFor } from './technique.js';
 import { teachingFor } from './teaching/index.js';
 import { momentOf, stillAt } from './tips.js';
@@ -32,6 +32,6 @@ export function showsOf(id) {
     { kind: 'rep', film: turning ?? film('rep'), say: cues.map((c) => c.say), when: cues.map((c) => momentOf(move, c)), stills: cues.map((c) => howUrl(id, stillAt(move, c))) },
     into && { kind: 'in', film: film('in'), still: into, say: [way.say] },
     film('close') && { kind: 'close', film: 'close', say: ['Close up'] },
-    wrong && { kind: 'wrong', film: null, still: wrong, say: [partsOf(id, { rounds: () => null, lesson: () => null }).avoid] },
+    wrong && { kind: 'wrong', film: null, still: wrong, say: [avoids(id)] },
   ].filter(Boolean);
 }

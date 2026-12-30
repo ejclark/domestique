@@ -91,11 +91,11 @@ export function reach(a, target, pole, l1, l2, maxBend = 150) {
  *   blades: { back, up } degrees the shoulder blades are drawn back and lifted (both sides),
  *   arms: { L, R: { wrist: [x,y,z] | fn(shoulder), pole: direction, handle: direction | null, level: 0..1, curl: 0..1, hand: turn? } },
  *   legs: { L, R: { ankle: [x,y,z], pole: direction, foot: turn } },
- * }
- * @returns {{ bones: {p: number[], q: number[]}[], joints: object, grip: object, off: object }}
+ * } An arm or a leg may bring its own `hinge(told, bend, along, on)`: which way the joint's axis lies (lifts/hinge.js); left out, it is the plane of its three joints.
+ * @returns {{ bones: {p: number[], q: number[]}[], joints: object, grip: object, off: object, hinge: object }}
  */
 export function solve(rig, pose) {
-  const out = rig.bones.map(() => null), J = {}, off = {}, grip = {};
+  const out = rig.bones.map(() => null), J = {}, off = {}, grip = {}, hinge = {};
   const put = (name, p, q) => { out[rig.at[name]] = { p, q }; return out[rig.at[name]]; };
   /** Hang a bone off the one above it, turned by q. */
   const hang = (name, q) => { const b = rig.bones[rig.at[name]], up = out[rig.at[b.parent]]; return put(name, add(up.p, turn(up.q, sub(b.head, rig.head(b.parent)))), q); };
@@ -114,7 +114,7 @@ export function solve(rig, pose) {
     hang(`pelvis.${s}`, pelvis);
     const hip = add(out[rig.at[`pelvis.${s}`]].p, turn(pelvis, sub(rig.head(`upperleg01.${s}`), rig.head(`pelvis.${s}`))));
     const Kn = reach(hip, want.ankle, want.pole, leg.l1, leg.l2);
-    const thigh = align(leg.u, leg.n, sub(Kn.mid, hip), Kn.n), shin = align(leg.f, leg.n, sub(Kn.end, Kn.mid), Kn.n);
+    const kneeN = want.hinge?.(Kn.n, Kn.bend, sub(Kn.mid, hip), pelvis) ?? Kn.n, thigh = align(leg.u, leg.n, sub(Kn.mid, hip), kneeN), shin = align(leg.f, leg.n, sub(Kn.end, Kn.mid), kneeN);
     const loose = qmul(swing(turn(pelvis, leg.u), sub(Kn.mid, hip)), pelvis);
     put(`upperleg01.${s}`, hip, slerp(loose, thigh, 0.5)); hang(`upperleg02.${s}`, thigh);
     put(`lowerleg01.${s}`, Kn.mid, shin); hang(`lowerleg02.${s}`, slerp(shin, want.foot, 0.12));
@@ -133,7 +133,7 @@ export function solve(rig, pose) {
     const wrist = typeof a.wrist === 'function' ? a.wrist(S, arm) : a.wrist;
     const E = reach(S, wrist, typeof a.pole === 'function' ? a.pole(S, arm) : a.pole, arm.l1, arm.l2);
     const u = sub(E.mid, S), f = unit(sub(E.end, E.mid));
-    const upper = align(arm.u, arm.n, u, E.n), fore = align(arm.f, arm.n, f, E.n);
+    const elbowN = a.hinge?.(E.n, E.bend, u, chest) ?? E.n, upper = align(arm.u, arm.n, u, elbowN), fore = align(arm.f, arm.n, f, elbowN);
     // the hand: straight on from the forearm, its row of knuckles along the handle
     let H = a.hand?.point ? align(hand.point, hand.palm, a.hand.point, a.hand.palm) : a.hand ?? fore;
     if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.bar, hand.point, h, point); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.bar, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
@@ -162,13 +162,14 @@ export function solve(rig, pose) {
         put(name, add(up.p, turn(up.q, sub(b2.head, from))), q);
       }
     }
+    hinge[s] = { knee: kneeN, elbow: elbowN };
     J[s] = { shoulder: S, elbow: E.mid, wrist: E.end, hip, knee: Kn.mid, ankle: Kn.end };
     grip[s] = { at: add(E.end, turn(H, hand.hold)), axis: turn(H, hand.bar), q: H };
     off[s] = { wrist: E.miss, ankle: Kn.miss, elbowBend: E.bend, kneeBend: Kn.bend, wristBend: between(turn(H, hand.point), f) };
   }
   J.hips = pose.hips; J.neck = out[rig.at.neck01].p; J.head = out[rig.at.head].p;
   J.crown = add(J.head, turn(headQ, [0, CROWN, 0]));
-  return { bones: out, joints: J, grip, off };
+  return { bones: out, joints: J, grip, off, hinge };
 }
 /** Head joint to the top of the head, metres. */
 export const CROWN = 0.165;
