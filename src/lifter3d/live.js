@@ -15,7 +15,7 @@
  *     round: a moment of the lift's slow rounds (rounds.js at()), in place of look: { cam: [from, to], go, step, share, blades }; on: seconds into his way onto the bench instead
  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
  */
-import { theBody } from './body.js';
+import { theBody, turn } from './body.js';
 import { paintings } from './painting.js';
 import { makeStage, fit } from './stage.js';
 import { liftFor } from './lift.js';
@@ -88,9 +88,6 @@ export function lensOf(w, room) {
  * @param {number[][]} near the points it shows @param {number[]} top his crown @param {number[]} room what is left free, shares [left, right, under, over]
  */
 export const underWords = (near, top, room) => (room[3] > 0.15 && top[1] > Math.max(...near.map((p) => p[1])) + 0.1 ? [...near, [top[0], top[1] + 0.08, top[2]]] : near);
-/** Let the page do what waits: a tap, the count, a word. */
-const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
-
 /**
  * How long a picture takes when they follow each other, ms: draw them all, then wait for the graphics card once. Waiting after every single one
  * costs a phone several times the picture itself (it draws in tiles, and rests between), and would turn away a phone that keeps up with ease.

@@ -2,6 +2,11 @@
 
 /* Your progress. Lime = on target, amber = not, cyan = the plan still to come, light = said without a judgment. */
 .st-pg .st-sub { font-size: 14px; margin: 4px 0; }
+/* Until the saved workouts are read: that one line, and nothing that would be pushed down. Measuring needs none of them. */
+.st-pg-wait { display: none; margin: 24px 0; color: var(--muted); }
+.st-pg[data-reading] > :not(.st-sheet-bar, .st-pg-form) { display: none; }
+.st-pg[data-reading] > .st-pg-wait { display: block; }
+.st-pg[data-reading]:has(> .st-pg-form:not([hidden])) > .st-pg-wait { display: none; }
 .st-lift .st-pg h2 { margin: 22px 0 4px; }
 .st-pg-verdict { display: grid; gap: 4px 24px; margin: 4px 0 0; }
 .st-pg-verdict p { margin: 0; font: 600 17px/1.35 var(--font-text); color: var(--text); }

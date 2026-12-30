@@ -7,4 +7,4 @@
 
 The head and the pores are credited in the app: plan settings, by "Your lifter" (`CREDIT` in `../who.js`).
 
-`phone/` and `laptop/`: `man.bin` is gzip (`film-man-file.js` reads it, `man.json` says where each part is), and pictures for color, relief, shade and the iris.
+`phone/` and `laptop/`: `shape.bin` is gzip (`film-man-file.js` reads it, `shape.json` says where each part is), and pictures for color, relief, shade and the iris.
