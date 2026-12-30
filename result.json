@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/loops.mjs",
+  "--only",
+  "row-angles",
+  "--frames",
+  "0-85",
+  "--man",
+  "film",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 0
+}
