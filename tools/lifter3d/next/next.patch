@@ -1,3 +1,23 @@
+diff --git a/docs/adr/0114-a-lift-in-a-loop-is-a-film.md b/docs/adr/0114-a-lift-in-a-loop-is-a-film.md
+index b037c3c..94bfaef 100644
+--- a/docs/adr/0114-a-lift-in-a-loop-is-a-film.md
++++ b/docs/adr/0114-a-lift-in-a-loop-is-a-film.md
+@@ -67,4 +67,14 @@ where he stands still, and comes back out. It takes the place of the rep and of
+ - What it costs: a film for each outfit of a lift, 0.32 to 0.47 MB, filmed again whenever his pose changes, and on these pages somebody who sees the screen no longer reads the cues beside the rep.
+ - **The mistake is one mistake.** Filmed beside a good rep, a pose shows everything else it does: the curl also leaned back, the raise also shrugged, and the row twisted without the chest coming up, which is what its sheet measures. A test holds the rest of him to the good rep.
+ - **A lift filmed from two sides keeps that film** (the row): right beside wrong comes first, the film that goes round him, with its own words, is the small one next to it.
+-- On seven lifts: Romanian deadlift, bench press, leg extension; close grip press, one-arm row, hammer curl, lateral raise. The rest need their mistake as a real pose first.
++- First on seven lifts; the rest needed their mistake as a real pose first.
++
++## Added Dec 30, later: on every lift, and the lift itself from the front and the side
++- **All 48 lifts have their pair.** Each mistake and its range come from the lift's technique sheet; the six lifts without one (floor presses, push-up, overhead presses) have theirs, with sources, in `tools/lifter3d/how/pair-checks.js`.
++  `mistakes.mjs` lists what a wrong pose changes besides its mistake, and a test holds every other measure of him to the good rep. Three mistakes became other ones, because a picture could not show the old one: the overhead extension arches off the
++  pad (elbows out can't pass the sheet's number on this body), the pull-apart bends the elbows (its sheet has no number for a shrug), the bodyweight squat caves its knees in (heels are the goblet squat's).
++- **The lift's own film goes round him** (the owner's pick): a rep from the front, then one from the side, in one loop, nothing drawn on it (`loops.mjs` TURNING). It takes the place of the film from one side on the how-to page and stands second, after the pair, with the lift's tips under it.
++- **Not where the front hides the lift:** the wall before a calf raise, the post before a face pull, the machine before a leg extension, his own knees or legs where he lies on his back or front (leg curl, hip thrusts, glute bridge, dead bug, reverse crunch, floor presses), his body before the working arm (kickback). Those keep the rep from their own side, with their tips.
++- **The tips came back.** On the first seven lifts the pair had taken the rep's place and its tips with it; now every page has the lift itself one tap away, and its tips are there.
++- **What it costs:** a pair is 0.3 to 0.5 MB and a film that goes round him about 1.1 MB, for each outfit. Nothing is fetched until its picture is opened.
++- **How they are made:** `loops.mjs` and `how.mjs --pairs` on GitHub's machines, one lift a job, about 14 minutes for both outfits.
 diff --git a/docs/lessons/a-perfect-result-read-as-the-worst.md b/docs/lessons/a-perfect-result-read-as-the-worst.md
 new file mode 100644
 index 0000000..200b20f
@@ -9,6 +29,19 @@ index 0000000..200b20f
 +Nine jobs filmed for twenty minutes and kept nothing: "the round doesn't close", seam 1.457. The first and the last picture were the same to the eye and to the pixel. The tool had printed 1.45748e-05, and the check read digits and a dot, so it dropped the e-05: the closer to perfect a film was, the more likely it was refused. Every film before had been a little worse, so nobody met it. The nine jobs also threw away what had gone well, because putting the films together stood after the check that stopped.
 +
 +Rule: a check that reads a number out of another tool's words is tried on a perfect case as well as a bad one (a picture against itself), and a long job hands back what went well even when another part fails.
+diff --git a/src/lift-loop.js b/src/lift-loop.js
+index d501870..be1d8f5 100644
+--- a/src/lift-loop.js
++++ b/src/lift-loop.js
+@@ -33,6 +33,8 @@ const ALL = { ...LOOPS, ...CLOSE, ...REPS, ...PAIRS, ...WAYS };
+ export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
+   [lift, view, plain && 'plain'].filter(Boolean).join('-');
+ export const hasLoop = (lift, o = {}) => Boolean(ALL[loopKey({ lift, ...o })]);
++/** Do words stand on the film itself? Then the page puts none under it. */
++export const saysItself = (lift, o = {}) => ALL[loopKey({ lift, ...o })]?.words.length > 0;
+ /** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
+ export const file = (key, end) => new URL((REPS[key] ?? PAIRS[key] ?? WAYS[key]) ? `./lifter3d/${WAYS[key] && end === 'mp4' ? 'way-in' : 'how'}/${wears() === 'bare' && end !== 'json' ? 'bare/' : ''}${ALL[key][end]}.${end}` : CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
+ 
 diff --git a/src/lifter3d/leg-lifts.js b/src/lifter3d/leg-lifts.js
 index c1e544a..cf30845 100644
 --- a/src/lifter3d/leg-lifts.js
@@ -965,6 +998,49 @@ index 05ecbff..2f08102 100644
    ] },
    'db-hip-thrust': { home: { round: 44, up: 8 }, stops: [
      { at: 1, near: (good) => onShins(good).concat([-0.34, 0.34].map((z) => add(good.joints.L.ankle, [0, 0.2, z]))), view: { round: -84, up: 6 }, step: 'Shins stand upright', mark: shins },
+diff --git a/src/strength/how-show.js b/src/strength/how-show.js
+index f5c205e..b7806d4 100644
+--- a/src/strength/how-show.js
++++ b/src/strength/how-show.js
+@@ -3,14 +3,15 @@
+  * lift; words are only what it can't show, and they come from the lift's own sourced cues (teaching/), so there is nothing to write for a new lift.
+  *
+  *   showsOf(id) -> [{ kind, film, still, say, when }]
+- *     rep    the lift going round, from the moment the page opens; say: the cues to watch for, one at a time (tips.js), and when: the second of the clip each is seen at, or null
+- *     pair   the rep right and wrong at the same time, in place of rep and wrong, on a lift that has it; a film that goes round him from two sides stays beside it, with its own words: it shows what one side can't. No words under it (picked Dec 29); hears: what is said to who can't see it, its cues too
++ *     pair   the rep right and wrong at the same time, on a lift that has it: first, in place of wrong. No words under it (picked Dec 29); hears: what is said to who can't see it, its cues too
++ *     rep    the lift going round, first where there is no pair: a rep from the front and one from the side in one film, or from its own side where the front hides it (tools/lifter3d/loops.mjs TURNING).
++ *            say: the cues to watch for, one at a time (tips.js), unless words stand on the film itself; when: the second of the clip each is seen at, or null
+  *     in     the way in, on a lift where that has to be learned (teaching `also` at a set-up step) and there is a picture of it
+  *     close  the rep from close by
+  *     wrong  the one mistake to avoid; a lift with no picture of it has the cue against it in its rep
+  *   film: a view of <lift-loop>, or null: a still picture (still: its address)
+  */
+-import { hasLoop } from '../lift-loop.js';
++import { hasLoop, saysItself } from '../lift-loop.js';
+ import { HOW } from '../lifter3d/how/index.js';
+ import { farCard, isSetup, setupCards } from './card.js';
+ import { howUrl } from './how-pics.js';
+@@ -27,14 +28,13 @@ function wayIn(id, at) {
+ 
+ /** @param {string} id a lift */
+ export function showsOf(id) {
+-  const film = (view) => (hasLoop(id, { view }) ? view : null), { stills, taught } = teachingFor(id), turning = film('angles'), move = moveFor(id), told = taught.filter((c) => c.role !== 'breath'), cues = turning ? [] : told; // a round from two sides has its words on it
+-  const way = stills.find((s) => !s.role && isSetup(s.at)), into = way && wayIn(id, way.at), wrong = howUrl(id, 'mistake');
+-  const pair = HOW[id]?.pair;
+-  if (pair) return [{ kind: 'pair', film: 'pair', still: howUrl(id, farCard(move)), hears: [`Right and wrong together. The mistake: ${avoids(id)}`, ...told.map((c) => c.say)], say: [], when: [], stills: null }, turning && { kind: 'rep', film: turning, say: [], when: [] }, into && { kind: 'in', film: film('in'), still: into, say: [way.say] }].filter(Boolean);
++  const film = (view) => (hasLoop(id, { view }) ? view : null), { stills, taught } = teachingFor(id), turning = film('angles'), move = moveFor(id), told = taught.filter((c) => c.role !== 'breath'), cues = turning && saysItself(id, { view: turning }) ? [] : told;
++  const way = stills.find((s) => !s.role && isSetup(s.at)), into = way && wayIn(id, way.at), wrong = howUrl(id, 'mistake'), pair = HOW[id]?.pair, round = turning ?? film('rep');
+   return [
+-    { kind: 'rep', film: turning ?? film('rep'), say: cues.map((c) => c.say), when: cues.map((c) => momentOf(move, c)), stills: cues.map((c) => howUrl(id, stillAt(move, c))) },
++    pair && { kind: 'pair', film: 'pair', still: howUrl(id, farCard(move)), hears: [`Right and wrong together. The mistake: ${avoids(id)}`, ...told.map((c) => c.say)], say: [], when: [], stills: null },
++    { kind: 'rep', film: round, say: cues.map((c) => c.say), when: cues.map((c) => momentOf(move, c, round)), stills: cues.length ? cues.map((c) => howUrl(id, stillAt(move, c))) : null },
+     into && { kind: 'in', film: film('in'), still: into, say: [way.say] },
+     film('close') && { kind: 'close', film: 'close', say: ['Close up'] },
+-    wrong && { kind: 'wrong', film: null, still: wrong, say: [avoids(id)] },
++    wrong && !pair && { kind: 'wrong', film: null, still: wrong, say: [avoids(id)] },
+   ].filter(Boolean);
+ }
 diff --git a/src/strength/part-film.js b/src/strength/part-film.js
 index c5c3a7b..58a2f07 100644
 --- a/src/strength/part-film.js
@@ -978,6 +1054,152 @@ index c5c3a7b..58a2f07 100644
  
  const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
  
+diff --git a/src/strength/render.js b/src/strength/render.js
+index 9077e5b..c4b50dc 100644
+--- a/src/strength/render.js
++++ b/src/strength/render.js
+@@ -28,7 +28,7 @@ import { settingsScreen, weekScreen } from './week-view.js';
+ import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
+ 
+ /** A how-to page's pictures in words (toText). */
+-const SHOWN = { rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
++const SHOWN = { pair: 'right beside wrong', rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
+ export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
+ export const RIR_HINT = 'Most people guess about one rep low.';
+ /** The switches in Plan settings that are about the workout itself: what each does. */
+@@ -493,7 +493,7 @@ export function toText(vm, { open = [] } = {}) {
+   } else if (vm.screen === 'tech') {
+     push(`# ${vm.title} [Close]`);
+     if (vm.bench) push(vm.bench);
+-    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.say.length ? `: ${x.say.join('. ')}` : ''}`));
++    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.hears ? `: ${x.hears[0]}` : x.say.length ? `: ${x.say.join('. ')}` : ''}`));
+     push('[Big button] Back to the workout');
+   } else if (vm.screen === 'gear') {
+     push(`# ${vm.title} [Close]`);
+diff --git a/src/strength/tips.js b/src/strength/tips.js
+index acb8945..92c7f97 100644
+--- a/src/strength/tips.js
++++ b/src/strength/tips.js
+@@ -3,7 +3,7 @@
+  * second one. Dots say how many there are and which this is; a swipe over the clip or the words, a tap on the words or an arrow, or the arrow keys bring the next.
+  *
+  *   tipsOf(says)                     { node, to(i), step(by), swipe(on), at }: node goes under the clip; one tip alone has no dots and no arrows
+- *   momentOf(move, { at, say })      when in the clip that tip can be seen, in seconds from its start, or null: it holds all the way, or is the movement itself
++ *   momentOf(move, { at, say }, view)   when in the clip that tip can be seen, in seconds from its start, or null: it holds all the way, or is the movement itself
+  */
+ import { holdAt } from './teaching/index.js';
+ import { farCard } from './card.js';
+@@ -12,11 +12,14 @@ import { farCard } from './card.js';
+ const SEEN_AT = { 'Finish over your shoulders': 'start', 'Heel sinks below the plate': 'start', 'Stop before your elbows lock': 'start', 'Weight stays off your head': 'far' };
+ /** How long he stands still at each end of the rep in the clips (card.js repPhase). */
+ const STAND = 0.5;
++/** Seconds a round that goes from his front to his side stands before its first rep (tools/lifter3d/angles.js BEFORE). */
++export const BEFORE = 0.15;
+ 
+-/** @param {{at: string|number, say: string}} tip @returns {number|null} */
+-export function momentOf(move, { at, say }) {
++/** @param {{at: string|number, say: string}} tip @param {string} [view] the clip's: 'angles' begins while he stands, and after a rep the camera is on its way @returns {number|null} */
++export function momentOf(move, { at, say }, view = 'rep') {
+   const seen = SEEN_AT[say] ?? at; if (seen !== 'start' && seen !== 'far') return null;
+   const { down, up } = move.tempo, [go, back] = move.starts === 'bottom' ? [up, down] : [down, up];
++  if (view === 'angles') return holdAt(seen).t ? BEFORE + go + STAND / 2 : 0;
+   return holdAt(seen).t ? go + STAND / 2 : go + STAND + back + STAND / 2;
+ }
+ /** The still that shows it, where nothing moves. */
+diff --git a/test/acceptance/clip-teaches.test.js b/test/acceptance/clip-teaches.test.js
+index da38492..9aedb6a 100644
+--- a/test/acceptance/clip-teaches.test.js
++++ b/test/acceptance/clip-teaches.test.js
+@@ -11,6 +11,9 @@ import { open } from '../strength/address-bar.js';
+ import { MOVES, moveFor } from '../../src/strength/technique.js';
+ import { showsOf } from '../../src/strength/how-show.js';
+ import { teachingFor } from '../../src/strength/teaching/index.js';
++import { BEFORE } from '../../src/strength/tips.js';
++import { BEFORE as STARTS } from '../../tools/lifter3d/angles.js';
++import { HOW } from '../../src/lifter3d/how/index.js';
+ import { file } from '../../src/lift-loop.js';
+ import { setWears } from '../../src/strength/wears.js';
+ import { benchFor } from '../../src/strength/bench-set.js';
+@@ -26,12 +29,13 @@ test('Q: how does the incline press go? He is moving when the page opens, and th
+   storage.clear(); await open(mock, '#how-incline-press');
+   const [first] = page().children, loops = find((e) => e.tagName === 'LIFT-LOOP');
+   assert.equal(loops.length, 1, 'one thing moves'); assert.ok(first.all().includes(loops[0]));
+-  assert.deepEqual([loops[0].attrs.lift, loops[0].attrs.view], ['incline-press', 'rep']);
++  assert.deepEqual([loops[0].attrs.lift, loops[0].attrs.view], ['incline-press', 'pair']);
+ });
+ const said = () => find((e) => e.dataset.side === 'here').map((e) => e.textContent).join(), arrow = (by) => find((e) => e.dataset.by === String(by))[0], dots = () => find((e) => e.dataset.on).map((e) => e.dataset.on);
+ const drag = (from, to, up = 0) => { const big = page().children[0], fire = (t, e) => big.listeners[t].forEach((f) => f(e)); fire('pointerdown', { clientX: from, clientY: 300 }); fire('pointerup', { clientX: to, clientY: 300 + up }); };
+-test('Q: is there more than one tip? Two dots and an arrow say so, and it stays until I move it', () => {
+-  assert.equal(said(), 'Shoulders back and down'); assert.deepEqual(dots(), ['true', 'false']); assert.deepEqual([arrow(-1).disabled, arrow(1).disabled], [true, false]);
++const theLift = () => find((e) => e.tagName === 'BUTTON' && e.dataset.kind === 'rep')[0].click();
++test('Q: is there more than one tip? With the lift itself, a tap away: two dots and an arrow say so, and it stays until I move it', () => {
++  theLift(); assert.equal(said(), 'Shoulders back and down'); assert.deepEqual(dots(), ['true', 'false']); assert.deepEqual([arrow(-1).disabled, arrow(1).disabled], [true, false]);
+   mock.timers.tick(60_000); assert.equal(said(), 'Shoulders back and down', 'a minute later, the same tip');
+   arrow(1).click(); assert.equal(said(), 'Finish over your shoulders'); assert.deepEqual(dots(), ['false', 'true']); assert.deepEqual([arrow(-1).disabled, arrow(1).disabled], [false, true]);
+ });
+@@ -41,22 +45,20 @@ test('Q: can I swipe it? Over the clip too, both ways; a scroll, a tap or a swip
+   const words = find((e) => e.className === 'st-show-say')[0]; words.click(); assert.equal(said(), 'Shoulders back and down'); words.click(); assert.equal(said(), 'Finish over your shoulders'); words.click();
+ });
+ test('Q: when in the lift does a tip count? He stands there a beat longer: at the turn of a squat, at the top of a press; one that holds all the way has no moment', () => {
+-  const when = (id) => showsOf(id)[0].when;
+-  assert.deepEqual(when('goblet-squat'), [2.25, null]); assert.deepEqual(when('leg-curl'), [null, 1.25]); assert.deepEqual(when('ez-rdl'), [null, 2.25]); assert.deepEqual(when('incline-press'), [3.75, 3.75]);
+-  const loop = find((e) => e.tagName === 'LIFT-LOOP')[0]; assert.equal(loop.waitAt, 3.75);
++  const when = (id) => showsOf(id).find((s) => s.kind === 'rep').when; assert.equal(BEFORE, STARTS, 'a film that goes round him begins that long before the rep');
++  assert.deepEqual(when('goblet-squat'), [2.4, null]); assert.deepEqual(when('leg-curl'), [null, 1.25]); assert.deepEqual(when('ez-rdl'), [null, 2.4]); assert.deepEqual(when('incline-press'), [0, 0], 'the camera leaves after a rep: he stands there as the round begins');
++  const loop = find((e) => e.tagName === 'LIFT-LOOP')[0]; assert.equal(loop.waitAt, 0);
+ });
+-test('one tip alone, as under the mistake, has no dots and no arrows', async () => {
+-  find((e) => e.dataset.kind === 'wrong')[0].click(); assert.equal(said(), 'Elbows flaring out'); assert.equal(dots().length, 0); assert.equal(arrow(1), undefined); await open(mock, '#how-db-squat'); await open(mock, '#how-incline-press');
++test('one tip alone, as under the way in, has no dots and no arrows', async () => {
++  await open(mock, '#how-db-bench'); find((e) => e.dataset.kind === 'in')[0].click(); assert.ok(said()); assert.equal(dots().length, 0); assert.equal(arrow(1), undefined);
+ });
+-test('Q: what must I not do? The mistake stands beside it as a picture; a tap makes it the big one, and the rep the small one', () => {
+-  const wrong = () => find((e) => e.dataset.kind === 'wrong')[0];
+-  assert.equal(wrong().tagName, 'BUTTON'); assert.ok(wrong().all().some((e) => /incline-press-mistake\.webp$/.test(e.src ?? '')));
+-  wrong().click(); assert.equal(page().children[0].dataset.kind, 'wrong'); assert.equal(find((e) => e.tagName === 'LIFT-LOOP').length, 0, 'a mistake never goes round');
+-  const back = find((e) => e.dataset.kind === 'rep')[0]; assert.equal(back.tagName, 'BUTTON'); back.click(); assert.equal(page().children[0].dataset.kind, 'rep');
++test('Q: what must I not do, on a lift that was never filmed wrong? The mistake stands beside the rep as a picture, with its words', () => {
++  const { pair } = HOW['incline-press']; delete HOW['incline-press'].pair; const shows = showsOf('incline-press'); HOW['incline-press'].pair = pair;
++  assert.deepEqual([shows[0].kind, shows.at(-1).kind, shows.at(-1).film, shows.at(-1).say], ['rep', 'wrong', null, ['Elbows flaring out']]); assert.match(shows.at(-1).still, /incline-press-mistake\.webp$/);
+ });
+ test('Q: what is the difference between right and wrong? Both go round together, in step, and there is no third picture and no words for what they show', async () => {
+-  const paired = ids.filter((id) => showsOf(id)[0].kind === 'pair'); assert.deepEqual(paired.sort(), ['close-press', 'db-bench', 'hammer-curl', 'lateral-raise', 'leg-extension', 'rdl', 'row']);
+-  for (const id of paired) {
++  for (const id of ids) {
++    assert.deepEqual(showsOf(id).slice(0, 2).map((s) => s.kind), ['pair', 'rep'], id);
+     await open(mock, `#how-${id}`); const loops = find((e) => e.tagName === 'LIFT-LOOP'), [both] = showsOf(id); assert.deepEqual(loops.map((l) => [l.attrs.lift, l.attrs.view, l.waitAt]), [[id, 'pair', 0]], 'he stands where they differ most, the start of the film');
+     assert.equal(find((e) => e.dataset.kind === 'wrong').length, 0, id); assert.match(page().children[0].attrs['aria-label'], /Right and wrong together\. The mistake: \w+/, 'said to who can\'t see it');
+     assert.equal(find((e) => e.className === 'st-show-say' && !e.textContent.includes('Knees')).length, 0, `${id}: no words under it`); for (const c of teachingFor(id).taught.filter((x) => x.role !== 'breath')) assert.ok(page().children[0].attrs['aria-label'].includes(c.say), `${id}: "${c.say}" is still said to who can't see it`);
+@@ -68,7 +70,7 @@ test('Q: the row is seen from two sides. Do I still get both, now that right and
+   small('rep').click(); assert.deepEqual(find((e) => e.tagName === 'LIFT-LOOP').map((l) => l.attrs.view), ['angles']); assert.equal(name(small('pair')), 'Right and wrong');
+ });
+ test('Q: how do I get onto the bench with two dumbbells? He does it, in the tank and bare, and a phone can afford it', () => {
+-  assert.deepEqual(showsOf('db-bench').map((s) => [s.kind, s.film]), [['pair', 'pair'], ['in', 'in']]);
++  assert.deepEqual(showsOf('db-bench').map((s) => [s.kind, s.film]), [['pair', 'pair'], ['rep', 'angles'], ['in', 'in']]);
+   for (const top of ['tank', 'bare']) { setWears(top); const f = file('db-bench-in', 'mp4'); assert.equal(/\/bare\//.test(f), top === 'bare'); assert.ok(statSync(new URL(f)).size < 800_000); } setWears(null);
+ });
+ test('every lift: it moves, it has something to watch for, and no list of steps', async () => {
+diff --git a/test/acceptance/strength.test.js b/test/acceptance/strength.test.js
+index 47f92bd..813cc85 100644
+--- a/test/acceptance/strength.test.js
++++ b/test/acceptance/strength.test.js
+@@ -116,12 +116,12 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
+   assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
+ });
+ 
+-test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the way in is a picture beside him', () => {
+-  has('tech', /^# Split squat \[Close\]$/m, /^Big: the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
++test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the lift from two sides and the way in are pictures beside it', () => {
++  has('tech', /^# Split squat \[Close\]$/m, /^Big: right beside wrong, moving/m, /^\[Small picture, a tap makes it big\] the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
+ });
+ 
+-test('T2 "What should I avoid on it?" The mistake is a picture with its name', () => {
+-  has('tech', /^\[Small picture, a tap makes it big\] the mistake to avoid: Chest folding forward$/m);
++test('T2 "What should I avoid on it?" He does it beside himself doing it right, and it has its name', () => {
++  has('tech', /^Big: right beside wrong, moving: Right and wrong together\. The mistake: Chest folding over$/m);
+ });
+ 
+ test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {
 diff --git a/test/lift-loop.test.js b/test/lift-loop.test.js
 index 3d51acc..2759c64 100644
 --- a/test/lift-loop.test.js
@@ -1190,6 +1412,19 @@ index 2675e3c..a72089b 100644
    const out = resolve(opt('--out', 'out')), clip = opt('--clip', null), only = opt('--only', null); mkdirSync(out, { recursive: true });
    const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
    for (const size of opt('--size', clip ? 'phone' : 'phone,360x640,side,laptop,tv').split(',')) {
+diff --git a/tools/e2e/lift-tips.mjs b/tools/e2e/lift-tips.mjs
+index e872307..cddd33d 100644
+--- a/tools/e2e/lift-tips.mjs
++++ b/tools/e2e/lift-tips.mjs
+@@ -19,6 +19,8 @@ export const liftTipsScenario = {
+     const look = () => p.evaluate(LOOK), finger = await p.evaluate(`matchMedia('(pointer: coarse)').matches`);
+     await p.go(`${base}strength.html#how-ez-rdl`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
+     await p.waitFor(`document.querySelector('#tech lift-loop')?.dataset.state === 'plays' && document.querySelector('#tech lift-loop').film?.currentTime > 0`, 'the clip');
++    // right beside wrong is first and has no words: the lift itself, with its tips, is a tap away
++    await p.tap('.st-show-small[data-kind="rep"]'); await p.waitFor(`document.querySelector('.st-show-big').dataset.kind === 'rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime > 0`, 'the lift itself');
+     const swipe = async (by) => {
+       const { clip: [l, t, r, b] } = await look(), y = (t + b) / 2, x = (l + r) / 2, at = (i) => ({ x: x + (by * i) / 6, y });
+       for (let i = 0; i <= 6; i += 1) {
 diff --git a/tools/lifter3d/how.mjs b/tools/lifter3d/how.mjs
 index 24244ad..4824346 100644
 --- a/tools/lifter3d/how.mjs
