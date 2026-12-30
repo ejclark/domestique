@@ -1,0 +1,5 @@
+FAIL  from the live version, mid-ride  47287 ms  the live version, 65cc0ff: the newer version was never offered; 26 did not load, first 404 http://127.0.0.1:45291/b/
+FAIL  from the live version, mid-workout  280001 ms  no end after 280 s; 2 did not load, first 404 http://127.0.0.1:35865/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":289748,"results":[{"name":"from the live version, mid-ride","device":"pixel6","ok":false,"ms":47287,"why":"the live version, 65cc0ff: the newer version was never offered; 26 did not load, first 404 http://127.0.0.1:45291/b/","errors":[]},{"name":"from the live version, mid-workout","device":"pixel6","ok":false,"ms":280001,"why":"no end after 280 s; 2 did not load, first 404 http://127.0.0.1:35865/favicon.ico","errors":[]}]}
+(node:2447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
