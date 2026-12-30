@@ -1684,7 +1684,7 @@ const lastSet = () => run.session.log.findLast((r) => r.kind === 'work') ?? null
  */
 function weightNow(v, question, ask = null) {
   const rest = v.phase === 'rest';
-  if (run.demo || question || ask || !(rest || v.phase === 'ready' || (v.phase === 'set' && optionsAt !== null)) || (rest && v.asking && run.lessons?.on(run.film))) return null;
+  if (run.demo || run.follows || question || ask || !(rest || v.phase === 'ready' || (v.phase === 'set' && optionsAt !== null)) || (rest && v.asking && run.lessons?.on(run.film))) return null;
   const next = comingAim(run.session, run.kit, pickLoad), row = lastSet();
   const aim = next ?? (rest ? loadAim(run.session, row, run.kit, (lb) => pickLoad(row.ex, lb)) : null);
   return aim && { aim, after: !next };
