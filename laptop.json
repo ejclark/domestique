@@ -1,0 +1,5995 @@
+{
+ "size": "laptop",
+ "rows": [
+  {
+   "step": {
+    "js": "location.href='strength.html?day=l4b'; 1",
+    "wait": 0.1
+   },
+   "got": 1,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Viewing | Hips and core | about 37 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Hip thrust | 25 | lb | legs | 4 × 8-12 | one dumbbell | One-leg calf raise | 20 | lb | legs | 2 × 10-15 each side | Reverse lunge | 10 | lb | legs | 3 × 8-12 each side | each hand | Reverse crunch | no weight | core | 3 × 8-15 | Single-leg RDL | 15 | lb | legs | 3 × 10-12 each side | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 0
+  },
+  {
+   "step": {
+    "js": "(async()=>{for (let i=0;i<150;i++){ if(document.documentElement.dataset.ready==='strength' && window.rehearsal) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } return location.href})()",
+    "wait": 2,
+    "pic": "day"
+   },
+   "got": "https://ejclark.github.io/domestique/strength.html",
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Viewing | Hips and core | about 37 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Hip thrust | 25 | lb | legs | 4 × 8-12 | one dumbbell | One-leg calf raise | 20 | lb | legs | 2 × 10-15 each side | Reverse lunge | 10 | lb | legs | 3 × 8-12 each side | each hand | Reverse crunch | no weight | core | 3 × 8-15 | Single-leg RDL | 15 | lb | legs | 3 × 10-12 each side | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 2,
+   "pic": "laptop-01-day.png"
+  },
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 6
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Hips and core.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 9
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 6
+   },
+   "coach": [
+    "0.0 s: First up, hip thrust, one dumbbell, 12.5 pounds. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | 6:48 | Done by 7:26 | End workout | Say “ready” | Hip thrust | 8 | reps | 12.5 | lb | dumbbell | bench flat | How to do it | Swap this lift | Skip this lift | − | Lighter | 25 | lb | 12.5 to warm up | + | Heavier | Say | ready | start | wait | more time | back | undo the last thing | I'm ready",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 15
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 8,
+     "lift": "",
+     "waited": 162
+    }
+   ],
+   "coach": [
+    "-187.6 s: No Claude key, so I run the sets and write down what you say.",
+    "-35.6 s: 8 reps. Say done. Follow my count.",
+    "-29.3 s: Go.",
+    "-25.8 s: 1.",
+    "-21.8 s: 2.",
+    "-17.8 s: 3.",
+    "-13.8 s: 4.",
+    "-9.8 s: 5.",
+    "-5.8 s: 6.",
+    "-1.8 s: 7.",
+    "-0.1 s: Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:51 | Done by 7:28 | End workout | Rest | 0:43 | Hip thrust | Warm-up 2 of 2 | 5 | reps | 17.5 | lb | dumbbell | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 215
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:52 | Done by 7:28 | End workout | Rest | 0:39 | Hip thrust | Warm-up 2 of 2 | 5 | reps | 17.5 | lb | dumbbell | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 219
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "-0.0 s: That was a warm-up, so it isn't counted."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:52 | Done by 7:28 | End workout | Rest | 0:35 | Hip thrust | Warm-up 2 of 2 | 5 | reps | 17.5 | lb | dumbbell | That was a warm-up, so it isn't counted.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 223
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [
+    "-0.1 s: Dial one to 17.5. Dial both ends in the cradle. Shake it: no plate moves."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:52 | Done by 7:28 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 0:31 | Hip thrust | Warm-up 2 of 2 | 5 | reps | 17.5 | lb | dumbbell | That was a warm-up, so it isn't counted.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 226
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-1"
+   },
+   "got": {
+    "lift": "db-hip-thrust",
+    "at": 3.7,
+    "src": "93ac58ce-fd74-4a10-85bb-ac19ff2838c5",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:52 | Done by 7:28 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 0:30 | Hip thrust | Warm-up 2 of 2 | 5 | reps | 17.5 | lb | dumbbell | That was a warm-up, so it isn't counted.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 227,
+   "pic": "laptop-02-rest-1.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 5,
+     "lift": "",
+     "waited": 19
+    }
+   ],
+   "coach": [
+    "-26.1 s: 5 reps.",
+    "-20.9 s: Go.",
+    "-17.4 s: 1.",
+    "-13.3 s: 2.",
+    "-9.3 s: 3.",
+    "-5.3 s: 4.",
+    "-1.4 s: 5. (CUT OFF)",
+    "-0.1 s: Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:52 | Done by 7:26 | End workout | Rest | 0:43 | Hip thrust | set 1 of 4 | 10 | reps | 25 | lb | dumbbell",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 275
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:53 | Done by 7:26 | End workout | Rest | 0:39 | Hip thrust | set 1 of 4 | 10 | reps | 25 | lb | dumbbell | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 278
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "-0.1 s: That was a warm-up, so it isn't counted."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:53 | Done by 7:26 | End workout | Rest | 0:35 | Hip thrust | set 1 of 4 | 10 | reps | 25 | lb | dumbbell | That was a warm-up, so it isn't counted.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 282
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [
+    "0.1 s: Dial one to 25. Dial both ends in the cradle. Shake it: no plate moves."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:53 | Done by 7:26 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 0:31 | Hip thrust | set 1 of 4 | 10 | reps | 25 | lb | dumbbell | That was a warm-up, so it isn't counted.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 286
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-2"
+   },
+   "got": {
+    "lift": "db-hip-thrust",
+    "at": 3.7,
+    "src": "c5053ad3-25a2-4312-a363-4613334f0241",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:53 | Done by 7:26 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 0:30 | Hip thrust | set 1 of 4 | 10 | reps | 25 | lb | dumbbell | That was a warm-up, so it isn't counted.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 287,
+   "pic": "laptop-03-rest-2.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 19
+    }
+   ],
+   "coach": [
+    "-42.0 s: 10 reps. Leave 2 or 3 in the tank.",
+    "-35.0 s: Go.",
+    "-31.5 s: 1.",
+    "-27.5 s: 2.",
+    "-23.5 s: 3.",
+    "-19.5 s: 4.",
+    "-15.5 s: 5.",
+    "-11.5 s: 6.",
+    "-7.5 s: 7.",
+    "-3.5 s: 8.",
+    "-0.3 s: Logged.",
+    "0.5 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:54 | Done by 7:26 | End workout | Rest | 0:13 | One-leg calf raise | set 1 of 2 | 13 | reps | each side | 20 | lb | dumbbell | Last set: all 10? | Yes, all 10 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 350
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 6:54 | Done by 7:26 | End workout | Say “ready” | One-leg calf raise | set 1 of 2 | 13 | reps | each side | 20 | lb | dumbbell",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 354
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.0 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 6:54 | Done by 7:26 | End workout | Say “ready” | One-leg calf raise | set 1 of 2 | 13 | reps | each side | 20 | lb | dumbbell",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 358
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 6:54 | Done by 7:26 | End workout | Breathe out as you lift | As high as you can | Heel sinks below the plate | Avoid: knee bending | Say “ready” | One-leg calf raise | set 1 of 2 | 13 | reps | each side | 20 | lb | dumbbell | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 362
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-3"
+   },
+   "got": {
+    "lift": "calf-raise",
+    "at": 3.7,
+    "src": "d82e50c4-aecf-42c9-beed-2df5b71d254a",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 6:54 | Done by 7:26 | End workout | Breathe out as you lift | As high as you can | Heel sinks below the plate | Avoid: knee bending | Say “ready” | One-leg calf raise | set 1 of 2 | 13 | reps | each side | 20 | lb | dumbbell | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 363,
+   "pic": "laptop-04-rest-3.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 0
+    }
+   ],
+   "coach": [
+    "-51.5 s: Now one-leg calf raise, one dumbbell, 20 pounds. Dial both ends in the cradle. Shake it: no plate moves. 13 reps each side. Leave 2 or 3 in the tank.",
+    "-0.2 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:23 | End workout | Rest | 1:13 | Hip thrust | set 2 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise | 13 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 417
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:23 | End workout | Rest | 1:09 | Hip thrust | set 2 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise | 13 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 421
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: One-leg calf raise, 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:23 | End workout | Rest | 1:05 | Hip thrust | set 2 of 4 | 10 | reps | 25 | lb | dumbbell",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 425
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:23 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 1:01 | Hip thrust | set 2 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 429
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-4"
+   },
+   "got": {
+    "lift": "db-hip-thrust",
+    "at": 3.7,
+    "src": "ccb7a52b-ad51-47c0-94fe-ba7ad0bdea67",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:23 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 1:01 | Hip thrust | set 2 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 430,
+   "pic": "laptop-05-rest-4.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 48
+    }
+   ],
+   "coach": [
+    "-85.1 s: Then hip thrust. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-51.9 s: Hip thrust. 10 reps at 25.",
+    "-41.9 s: Sit down, weight on your hips. I'll count you in. Say wait if you need longer.",
+    "-30.1 s: Go.",
+    "-26.6 s: 1.",
+    "-22.6 s: 2.",
+    "-18.6 s: 3.",
+    "-14.6 s: 4.",
+    "-10.6 s: 5.",
+    "-6.6 s: 6.",
+    "-2.6 s: 7.",
+    "-0.1 s: Logged.",
+    "0.6 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:57 | Done by 7:23 | End workout | Rest | 0:13 | One-leg calf raise | set 2 of 2 | 13 | reps | each side | 20 | lb | dumbbell | Last set: all 10? | Yes, all 10 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 4,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 522
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:57 | Done by 7:23 | End workout | Get set | 0:09 | One-leg calf raise | set 2 of 2 | 13 | reps | each side | 20 | lb | dumbbell | Hip thrust | 10 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 4,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 526
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:57 | Done by 7:23 | End workout | Rest | 0:11 | One-leg calf raise | set 2 of 2 | 13 | reps | each side | 20 | lb | dumbbell | 2 left.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 4,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 530
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:57 | Done by 7:23 | End workout | Get set | Breathe out as you lift | As high as you can | Heel sinks below the plate | Avoid: knee bending | 0:07 | One-leg calf raise | set 2 of 2 | 13 | reps | each side | 20 | lb | dumbbell | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 4,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 534
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-5"
+   },
+   "got": {
+    "lift": "calf-raise",
+    "at": 3.7,
+    "src": "95eff585-724b-4663-b23a-3ccf07be2728",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:57 | Done by 7:23 | End workout | Get set | Breathe out as you lift | As high as you can | Heel sinks below the plate | Avoid: knee bending | 0:06 | One-leg calf raise | set 2 of 2 | 13 | reps | each side | 20 | lb | dumbbell | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 4,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 535,
+   "pic": "laptop-06-rest-5.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 21
+    }
+   ],
+   "coach": [
+    "-67.6 s: Now one-leg calf raise, 13 reps each side. Up as high as you can onto the ball of your foot. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-0.1 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:58 | Done by 7:23 | End workout | Rest | 1:13 | Hip thrust | set 3 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise | 13 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 610
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:58 | Done by 7:23 | End workout | Rest | 1:09 | Hip thrust | set 3 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise | 13 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 614
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.0 s: One-leg calf raise, 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:58 | Done by 7:23 | End workout | Rest | 1:05 | Hip thrust | set 3 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise, 2 left.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 618
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:58 | Done by 7:23 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 1:01 | Hip thrust | set 3 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 622
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-6"
+   },
+   "got": {
+    "lift": "db-hip-thrust",
+    "at": 3.7,
+    "src": "82ef451b-4e03-4770-8d57-7f6c05195364",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:58 | Done by 7:23 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 1:00 | Hip thrust | set 3 of 4 | 10 | reps | 25 | lb | dumbbell | One-leg calf raise, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 623,
+   "pic": "laptop-07-rest-6.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 48
+    }
+   ],
+   "coach": [
+    "-85.3 s: Then hip thrust. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-52.0 s: Hip thrust. 10 reps at 25.",
+    "-42.0 s: Sit down, weight on your hips. I'll count you in. Say wait if you need longer.",
+    "-30.3 s: Go.",
+    "-26.8 s: 1.",
+    "-22.8 s: 2.",
+    "-18.8 s: 3.",
+    "-14.8 s: 4.",
+    "-10.8 s: 5.",
+    "-6.8 s: 6.",
+    "-2.8 s: 7.",
+    "-0.3 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:00 | Done by 7:23 | End workout | Rest | 1:13 | Hip thrust | set 4 of 4 | 10 | reps | 25 | lb | dumbbell | 10 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 6,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 715
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:00 | Done by 7:23 | End workout | Rest | 1:09 | Hip thrust | set 4 of 4 | 10 | reps | 25 | lb | dumbbell | 10 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 6,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 719
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:00 | Done by 7:23 | End workout | Rest | 1:05 | Hip thrust | set 4 of 4 | 10 | reps | 25 | lb | dumbbell | 10 reps",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 6,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 723
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:00 | Done by 7:23 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 1:01 | Hip thrust | set 4 of 4 | 10 | reps | 25 | lb | dumbbell | 2 left. | 10 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 6,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 727
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-7"
+   },
+   "got": {
+    "lift": "db-hip-thrust",
+    "at": 3.7,
+    "src": "2c4fed59-bf04-41e7-a085-7124ab065b96",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:00 | Done by 7:23 | End workout | Rest | Bench edge under shoulder blades | Breathe out as you push | Stop flat like a table | Avoid: low back arching | 1:00 | Hip thrust | set 4 of 4 | 10 | reps | 25 | lb | dumbbell | 2 left. | 10 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 6,
+     "of": 17,
+     "next": "work db-hip-thrust 10 25",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 727,
+   "pic": "laptop-08-rest-7.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 48
+    }
+   ],
+   "coach": [
+    "-51.6 s: Same again. 10 reps. Last set.",
+    "-41.6 s: Sit down, weight on your hips. I'll count you in. Say wait if you need longer.",
+    "-29.9 s: Go.",
+    "-26.4 s: 1.",
+    "-22.4 s: 2.",
+    "-18.4 s: 3.",
+    "-14.4 s: 4.",
+    "-10.4 s: 5.",
+    "-6.4 s: 6.",
+    "-2.4 s: 7.",
+    "-0.1 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:02 | Done by 7:23 | End workout | Rest | 1:13 | Reverse lunge | set 1 of 3 | 10 | reps | each side | 10 | lb | each hand | Hip thrust | 10 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 820
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:02 | Done by 7:23 | End workout | Rest | 1:09 | Reverse lunge | set 1 of 3 | 10 | reps | each side | 10 | lb | each hand | Hip thrust | 10 reps | How many more could you have done? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 823
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:02 | Done by 7:23 | End workout | Rest | 1:05 | Reverse lunge | set 1 of 3 | 10 | reps | each side | 10 | lb | each hand",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 828
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:02 | Done by 7:23 | End workout | Rest | Knee just above the floor | Breathe out as you stand | Push through your front heel | Avoid: front heel lifting | 1:01 | Reverse lunge | set 1 of 3 | 10 | reps | each side | 10 | lb | each hand",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 832
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-8"
+   },
+   "got": {
+    "lift": "reverse-lunge",
+    "at": 3.7,
+    "src": "76be1659-0b90-4653-bfd3-49b0822d7e84",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:02 | Done by 7:23 | End workout | Rest | Knee just above the floor | Breathe out as you stand | Push through your front heel | Avoid: front heel lifting | 1:00 | Reverse lunge | set 1 of 3 | 10 | reps | each side | 10 | lb | each hand",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 832,
+   "pic": "laptop-09-rest-8.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 49
+    }
+   ],
+   "coach": [
+    "-86.1 s: Reverse lunge next. Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs.",
+    "-42.1 s: 10 reps each side. Leave 2 or 3 in the tank.",
+    "-0.1 s: Put both back in their cradles."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:03 | Done by 7:21 | End workout | Rest | 0:13 | Reverse crunch | set 1 of 3 | 12 | reps | No weight | Last set: all 10? | Yes, all 10 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 8,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 926
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 7:03 | Done by 7:21 | End workout | Say “ready” | Reverse crunch | set 1 of 3 | 12 | reps | No weight",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 8,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 929
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "-0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 7:03 | Done by 7:21 | End workout | Say “ready” | Reverse crunch | set 1 of 3 | 12 | reps | No weight | 2 left.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 8,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 934
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 7:03 | Done by 7:21 | End workout | Breathe out as you curl | Hips curl off the floor | Lower slowly without swinging | Avoid: hips staying down | Say “ready” | Reverse crunch | set 1 of 3 | 12 | reps | No weight | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 8,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 937
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-9"
+   },
+   "got": {
+    "lift": "reverse-crunch",
+    "at": 3.7,
+    "src": "6f8b0f24-add8-4584-94a6-94fd517d5845",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 7:04 | Done by 7:21 | End workout | Breathe out as you curl | Hips curl off the floor | Lower slowly without swinging | Avoid: hips staying down | Say “ready” | Reverse crunch | set 1 of 3 | 12 | reps | No weight | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 8,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 938,
+   "pic": "laptop-10-rest-9.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 12,
+     "lift": "",
+     "waited": 1
+    }
+   ],
+   "coach": [
+    "-48.5 s: Now reverse crunch. 12 reps. Leave 2 or 3 in the tank.",
+    "-40.2 s: Go.",
+    "-36.7 s: 1.",
+    "-32.7 s: 2.",
+    "-28.7 s: 3.",
+    "-24.7 s: 4.",
+    "-20.7 s: 5.",
+    "-16.7 s: 6.",
+    "-12.7 s: 7.",
+    "-8.7 s: 8.",
+    "-4.7 s: 9.",
+    "-0.7 s: 10.",
+    "0.0 s: Rest 75.",
+    "1.3 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:04 | Done by 7:21 | End workout | Rest | 1:13 | Reverse lunge | set 2 of 3 | 10 | reps | each side | 10 | lb | each hand | Last set: all 12? | Yes, all 12 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 989
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:04 | Done by 7:21 | End workout | Rest | 1:09 | Reverse lunge | set 2 of 3 | 10 | reps | each side | 10 | lb | each hand | Palms face your legs. | Reverse crunch | 12 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 993
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: Reverse crunch, 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:04 | Done by 7:21 | End workout | Rest | 1:05 | Reverse lunge | set 2 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch, 2 left.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 998
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:05 | Done by 7:21 | End workout | Rest | Knee just above the floor | Breathe out as you stand | Push through your front heel | Avoid: front heel lifting | 1:01 | Reverse lunge | set 2 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1001
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-10"
+   },
+   "got": {
+    "lift": "reverse-lunge",
+    "at": 3.7,
+    "src": "9992bb82-6d84-4708-b62e-f123d22d4ccf",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:05 | Done by 7:21 | End workout | Rest | Knee just above the floor | Breathe out as you stand | Push through your front heel | Avoid: front heel lifting | 1:00 | Reverse lunge | set 2 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1002,
+   "pic": "laptop-11-rest-10.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 50
+    }
+   ],
+   "coach": [
+    "-87.2 s: Then reverse lunge.",
+    "-52.0 s: Reverse lunge. 10 reps each side at 10.",
+    "-0.2 s: Put both back in their cradles."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:06 | Done by 7:21 | End workout | Rest | 0:23 | Reverse crunch | set 2 of 3 | 12 | reps | No weight | Last set: all 10? | Yes, all 10 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1096
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:06 | Done by 7:21 | End workout | Get set | 0:19 | Reverse crunch | set 2 of 3 | 12 | reps | No weight | Reverse lunge | 10 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1100
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:06 | Done by 7:21 | End workout | Rest | 0:21 | Reverse crunch | set 2 of 3 | 12 | reps | No weight | Reverse lunge | 10 reps",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1104
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:06 | Done by 7:21 | End workout | Get set | Breathe out as you curl | Hips curl off the floor | Lower slowly without swinging | Avoid: hips staying down | 0:17 | Reverse crunch | set 2 of 3 | 12 | reps | No weight | 2 left. | Reverse lunge | 10 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1108
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-11"
+   },
+   "got": {
+    "lift": "reverse-crunch",
+    "at": 3.7,
+    "src": "96fc82a9-daed-43ff-a94d-64ed4857822d",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:06 | Done by 7:21 | End workout | Get set | Breathe out as you curl | Hips curl off the floor | Lower slowly without swinging | Avoid: hips staying down | 0:16 | Reverse crunch | set 2 of 3 | 12 | reps | No weight | 2 left. | Reverse lunge | 10 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1109,
+   "pic": "laptop-12-rest-11.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 12,
+     "lift": "",
+     "waited": 15
+    }
+   ],
+   "coach": [
+    "-58.7 s: Now reverse crunch, 12 reps. Curl your hips up off the floor, knees toward your chest.",
+    "-48.2 s: I'll count you in.",
+    "-38.5 s: Go.",
+    "-35.0 s: 1.",
+    "-31.0 s: 2.",
+    "-27.0 s: 3.",
+    "-23.0 s: 4.",
+    "-19.0 s: 5.",
+    "-15.0 s: 6.",
+    "-11.0 s: 7.",
+    "-7.0 s: 8.",
+    "-3.0 s: 9.",
+    "-0.2 s: Rest 75.",
+    "1.0 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:07 | Done by 7:21 | End workout | Rest | 1:13 | Reverse lunge | set 3 of 3 | 10 | reps | each side | 10 | lb | each hand | Last set: all 12? | Yes, all 12 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 11,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1175
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:08 | Done by 7:21 | End workout | Rest | 1:09 | Reverse lunge | set 3 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch | 12 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 11,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1179
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: Reverse crunch, 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:08 | Done by 7:21 | End workout | Rest | 1:05 | Reverse lunge | set 3 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch, 2 left.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 11,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1183
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:08 | Done by 7:21 | End workout | Rest | Knee just above the floor | Breathe out as you stand | Push through your front heel | Avoid: front heel lifting | 1:01 | Reverse lunge | set 3 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 11,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1187
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-12"
+   },
+   "got": {
+    "lift": "reverse-lunge",
+    "at": 3.7,
+    "src": "9efc91f5-f993-4dc7-9fa3-635d51050db5",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:08 | Done by 7:21 | End workout | Rest | Knee just above the floor | Breathe out as you stand | Push through your front heel | Avoid: front heel lifting | 1:00 | Reverse lunge | set 3 of 3 | 10 | reps | each side | 10 | lb | each hand | Reverse crunch, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 11,
+     "of": 17,
+     "next": "work reverse-lunge 10 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1187,
+   "pic": "laptop-13-rest-12.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 51
+    }
+   ],
+   "coach": [
+    "-87.2 s: Then reverse lunge.",
+    "-51.9 s: Reverse lunge. 10 reps each side at 10. Last set.",
+    "-0.2 s: Put both back in their cradles."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:09 | Done by 7:21 | End workout | Rest | 0:23 | Reverse crunch | set 3 of 3 | 12 | reps | No weight | Last set: all 10? | Yes, all 10 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 12,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1282
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:09 | Done by 7:21 | End workout | Get set | 0:19 | Reverse crunch | set 3 of 3 | 12 | reps | No weight | Reverse lunge | 10 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 12,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1286
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:09 | Done by 7:21 | End workout | Rest | 0:21 | Reverse crunch | set 3 of 3 | 12 | reps | No weight",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 12,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1290
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:09 | Done by 7:21 | End workout | Get set | Breathe out as you curl | Hips curl off the floor | Lower slowly without swinging | Avoid: hips staying down | 0:17 | Reverse crunch | set 3 of 3 | 12 | reps | No weight | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 12,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1294
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-13"
+   },
+   "got": {
+    "lift": "reverse-crunch",
+    "at": 3.7,
+    "src": "b5937964-9ed0-4757-b764-47200cd31609",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:09 | Done by 7:21 | End workout | Get set | Breathe out as you curl | Hips curl off the floor | Lower slowly without swinging | Avoid: hips staying down | 0:16 | Reverse crunch | set 3 of 3 | 12 | reps | No weight | 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 12,
+     "of": 17,
+     "next": "work reverse-crunch 12 0",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1294,
+   "pic": "laptop-14-rest-13.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 12,
+     "lift": "",
+     "waited": 16
+    }
+   ],
+   "coach": [
+    "-58.8 s: Now reverse crunch, 12 reps. Hips about a fist off the floor, knees over your chest.",
+    "-48.3 s: I'll count you in.",
+    "-38.3 s: Go.",
+    "-34.8 s: 1.",
+    "-30.8 s: 2.",
+    "-26.8 s: 3.",
+    "-22.8 s: 4.",
+    "-18.8 s: 5.",
+    "-14.8 s: 6.",
+    "-10.8 s: 7.",
+    "-6.8 s: 8.",
+    "-2.8 s: 9.",
+    "-0.1 s: Rest 75.",
+    "1.2 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:11 | Done by 7:21 | End workout | Rest | 1:13 | Single-leg RDL | set 1 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Last set: all 12? | Yes, all 12 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 13,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1360
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:11 | Done by 7:21 | End workout | Rest | 1:09 | Single-leg RDL | set 1 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Reverse crunch | 12 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 13,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1364
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "-0.0 s: Reverse crunch, 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:11 | Done by 7:21 | End workout | Rest | 1:05 | Single-leg RDL | set 1 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Reverse crunch, 2 left.",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 13,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1368
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:11 | Done by 7:21 | End workout | Rest | Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back | 1:01 | Single-leg RDL | set 1 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Reverse crunch, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 13,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1372
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-14"
+   },
+   "got": {
+    "lift": "sl-rdl",
+    "at": 3.7,
+    "src": "3158534f-7e49-4211-a227-e65b11e844ff",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:11 | Done by 7:21 | End workout | Rest | Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back | 1:00 | Single-leg RDL | set 1 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Reverse crunch, 2 left.",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 13,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1373,
+   "pic": "laptop-15-rest-14.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 49
+    }
+   ],
+   "coach": [
+    "-89.1 s: Single-leg R D L next. Get one fixed 15. One dumbbell in the hand opposite your standing leg. Palm faces you.",
+    "-45.1 s: 11 reps each side. Leave 2 or 3 in the tank.",
+    "-0.3 s: Rest 90.",
+    "0.9 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:12 | Done by 7:19 | End workout | Rest | 1:28 | Single-leg RDL | set 2 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Last set: all 11? | Yes, all 11 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 14,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1469
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:12 | Done by 7:19 | End workout | Rest | 1:24 | Single-leg RDL | set 2 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 11 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 14,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1473
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "-0.0 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:12 | Done by 7:19 | End workout | Rest | 1:20 | Single-leg RDL | set 2 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 2 left. | 11 reps",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 14,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1477
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:13 | Done by 7:19 | End workout | Rest | Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back | 1:16 | Single-leg RDL | set 2 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 2 left. | 11 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 14,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1481
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-15"
+   },
+   "got": {
+    "lift": "sl-rdl",
+    "at": 3.7,
+    "src": "f88df2a8-f8c8-4afe-86e9-909943f90000",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:13 | Done by 7:19 | End workout | Rest | Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back | 1:15 | Single-leg RDL | set 2 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 2 left. | 11 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 14,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1482,
+   "pic": "laptop-16-rest-15.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 62
+    }
+   ],
+   "coach": [
+    "-54.8 s: Same again. 11 reps each side.",
+    "-0.3 s: Rest 90.",
+    "1.0 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:14 | Done by 7:19 | End workout | Rest | 1:28 | Single-leg RDL | set 3 of 3 | 11 | reps | each side | 15 | lb | dumbbell | Last set: all 11? | Yes, all 11 | No, fewer",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 15,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1592
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:14 | Done by 7:19 | End workout | Rest | 1:24 | Single-leg RDL | set 3 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 11 reps",
+    "bar": "Got “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 15,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1596
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "-0.0 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:15 | Done by 7:19 | End workout | Rest | 1:20 | Single-leg RDL | set 3 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 2 left. | 11 reps",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 15,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1600
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:15 | Done by 7:19 | End workout | Rest | Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back | 1:16 | Single-leg RDL | set 3 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 2 left. | 11 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 15,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1604
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-16"
+   },
+   "got": {
+    "lift": "sl-rdl",
+    "at": 3.7,
+    "src": "0ba83af6-22d7-41db-bf72-118154264622",
+    "halves": [
+     [
+      "right",
+      863,
+      326,
+      1156,
+      843
+     ],
+     [
+      "wrong",
+      1170,
+      326,
+      1463,
+      843
+     ]
+    ],
+    "lines": true,
+    "page": [
+     1512,
+     860,
+     860,
+     1512
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 7:15 | Done by 7:19 | End workout | Rest | Push your hips back | Stop before your back rounds | Breathe out as you stand | Avoid: rounding your back | 1:15 | Single-leg RDL | set 3 of 3 | 11 | reps | each side | 15 | lb | dumbbell | 2 left. | 11 reps",
+    "bar": "Got “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 15,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1604,
+   "pic": "laptop-17-rest-16.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "Single-leg RDL",
+     "waited": 63
+    }
+   ],
+   "coach": [
+    "-54.7 s: Same again. 11 reps each side. Last set.",
+    "-0.2 s: Last set done."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 15 of 15 sets · 25:38 | End workout | Last set done | Single-leg RDL | 11 | 15 lb dumbbell | 11 reps each side | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | − | 11 | reps | + | − | 15 | lb | +",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 16,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1715
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 15 of 15 sets · 25:42 | End workout | Last set done | Single-leg RDL | 11 | 15 lb dumbbell | 11 reps each side | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | − | 11 | reps | + | − | 15 | lb | +",
+    "bar": "Heard “yes”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 16,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1718
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: 2 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 15 of 15 sets · 25:46 | End workout | Last set done | Single-leg RDL | 11 | 15 lb dumbbell | 11 reps each side",
+    "bar": "Got “two left”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 16,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1723
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 15 of 15 sets · 25:50 | End workout | Last set done | Single-leg RDL | 11 | 15 lb dumbbell | 11 reps each side",
+    "bar": "Heard “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 16,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1726
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-17"
+   },
+   "got": {
+    "hidden": true,
+    "li": false,
+    "words": ""
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 15 of 15 sets · 25:51 | End workout | Last set done | Single-leg RDL | 11 | 15 lb dumbbell | 11 reps each side",
+    "bar": "Heard “what should I avoid”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 16,
+     "of": 17,
+     "next": "work sl-rdl 11 15",
+     "log": [
+      "db-hip-thrust 8 12.5 left null",
+      "db-hip-thrust 5 17.5 left null",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "calf-raise 13 20 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "db-hip-thrust 10 25 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "reverse-lunge 10 10 left 2",
+      "reverse-crunch 12 0 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2",
+      "sl-rdl 11 15 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1728,
+   "pic": "laptop-18-rest-17.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [],
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1731
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1734
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1739
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1742
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-18"
+   },
+   "got": {
+    "hidden": true,
+    "li": false,
+    "words": ""
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1744,
+   "pic": "laptop-19-rest-18.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [],
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1744
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1748
+  },
+  {
+   "step": {
+    "say": "two left",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1752
+  },
+  {
+   "step": {
+    "say": "what should I avoid",
+    "wait": 2
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1756
+  },
+  {
+   "step": {
+    "js": "(async()=>{const li=[...document.querySelectorAll('#steps li')].find(x=>/^Avoid/.test(x.innerText.trim())); li?.click(); for (let i=0;i<150;i++){ if(document.querySelector('#pair-over lift-loop')?.film?.currentTime>0 && document.querySelector('#pair-over lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } if(document.querySelector('#pair-over').hidden) return {hidden:true, li:!!li, words:document.getElementById('steps')?.innerText}; const l=document.querySelector('#pair-over lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=3.7; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#pair-over .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "rest-19"
+   },
+   "got": {
+    "hidden": true,
+    "li": false,
+    "words": ""
+   },
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:17 | Hips and core done | 15 sets in 26 minutes | Hip thrust | One-leg | calf raise | Reverse lunge | Reverse crunch | Single-leg | RDL | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Incline press, curls | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "calf-raise 13 20 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "db-hip-thrust 10 25 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "reverse-lunge 10 10 left 2",
+     "reverse-crunch 12 0 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2",
+     "sl-rdl 11 15 left 2"
+    ],
+    "lifts": "{\"db-hip-thrust\":{\"weight\":25,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-lunge\":{\"weight\":10,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"reverse-crunch\":{\"weight\":0,\"reps\":13,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"sl-rdl\":{\"weight\":15,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1757,
+   "pic": "laptop-20-rest-19.png"
+  }
+ ],
+ "errors": []
+}
