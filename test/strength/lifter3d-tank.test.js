@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { body } from '../../tools/lifter3d/measure.mjs';
-import { layers, under } from '../../src/lifter3d/tank-file.js';
+import { layers, shares } from '../../src/lifter3d/tank-file.js';
+import { MAY, wears } from '../../tools/lifter3d/tank/wears.mjs';
 import { TANK, TOPS, outfit } from '../../src/lifter3d/outfits.js';
 import { makeBody, COLOR } from '../../src/lifter3d/lifter.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
@@ -10,30 +11,16 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { MOVED } from '../../src/strength/in3d.js';
 
 const LIFTS = await loadLifts(MOVED), { off, edge } = body.tank, skinIndex = body.index.slice(0, body.info.parts.skin), { cloth, skin } = layers(skinIndex, edge, body.pos);
-/** Points of skin that are still drawn though cloth lies over them, clear of the sewn edge itself. */
-const band = [...new Set(skin)].filter((i) => edge[i] > 0.002 && edge[i] < under(body.pos, i));
-/** Every bone's turn and move for a pose, twelve numbers each. */
-const bonesOf = (solved) => solved.bones.map(({ p, q: [x, y, z, w] }, i) => { const h = body.info.bones[i].head, r = [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]; return [0, 1, 2].flatMap((k) => { const [a, b, c] = r.slice(k * 3, k * 3 + 3); return [a, b, c, p[k] - a * h[0] - b * h[1] - c * h[2]]; }); });
-const all = [...new Set([...cloth])];
-/** Skin and cloth in a pose. */
-function posed(solved) {
-  const M = bonesOf(solved), S = new Float32Array(edge.length * 3), C = new Float32Array(edge.length * 3);
-  for (const i of all) {
-    const m = new Float64Array(12); for (let k = 0; k < 4; k++) { const w = body.how[i * 4 + k] / 255; if (w) M[body.who[i * 4 + k]].forEach((v, j) => { m[j] += v * w; }); }
-    for (let k = 0; k < 3; k++) { let s = m[k * 4 + 3], c = s; for (let a = 0; a < 3; a++) { s += m[k * 4 + a] * body.pos[i * 3 + a]; c += m[k * 4 + a] * (body.pos[i * 3 + a] + off[i * 3 + a]); } S[i * 3 + k] = s; C[i * 3 + k] = c; }
-  }
-  return { S, C };
-}
-const normals = (P) => { const N = new Float32Array(P.length); for (let t = 0; t < cloth.length; t += 3) { const [a, b, c] = [cloth[t] * 3, cloth[t + 1] * 3, cloth[t + 2] * 3], u = [0, 1, 2].map((k) => P[b + k] - P[a + k]), v = [0, 1, 2].map((k) => P[c + k] - P[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const p of [a, b, c]) for (let k = 0; k < 3; k++) N[p + k] += n[k]; } return N; };
-/** How many points of drawn skin stand outside the cloth over them. Where the skin itself is folded away (an armpit pressed shut) nothing of it can be seen. */
-function through(solved) {
-  const { S, C } = posed(solved), nc = normals(C), ns = normals(S);
-  return band.filter((i) => { const side = (N) => { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; return [0, 1, 2].reduce((t, k) => t + ((C[i * 3 + k] - S[i * 3 + k]) * N[i * 3 + k]) / l, 0); }; return side(nc) < 0 && side(ns) > 0; }).length;
-}
+const all = [...new Set([...cloth])], short = (list) => list.filter((x) => !x.ok).map((x) => `${x.id} ${Math.round(x.least * 100)}% ${Math.round(x.sinks * 1000)} ${Math.round(x.off * 1000)} mm`);
 
-test('no skin comes through the tank, at 13 moments of every lift', () => {
-  const worst = Object.fromEntries(MOVED.map((id) => { const show = perform(LIFTS[id], body); return [id, Math.max(...Array.from({ length: 13 }, (_, i) => through(show.by(i / 12, 0.3))))]; }));
-  const bad = Object.entries(worst).filter(([, n]) => n > 0); assert.deepEqual(bad, [], `of ${band.length} points that could`);
+test('"why is his strap gone?" in every lift both straps stay one band from chest to back, on him and not in him', async () => { const list = await wears({ moments: 5, near: 4 }); assert.equal(list.length, MOVED.length); assert.deepEqual(short(list), []); });
+test('that check catches the shirt it was made for: with the skin\'s own shares the strap shrinks to half overhead', async () => {
+  const [ohp, triceps, curl] = await wears({ ids: ['ohp', 'triceps', 'split-squat'], own: false, moments: 5, near: 4 }); assert.ok(!ohp.ok && ohp.least < 0.6, `${ohp.least}`); assert.ok(!triceps.ok && triceps.sinks > MAY.sinks); assert.ok(curl.ok, 'arms down it always sat well');
+});
+test('its shares stay whole, leave the arm out, and end where the skin\'s own begin', () => {
+  const cut = shares(body, cloth), arm = body.info.bones.map((b) => /^(cap|upperarm|delt|trap|neck)/.test(b.name));
+  for (const i of all) { let sum = 0; for (let k = 0; k < 4; k++) { sum += cut.how[i * 4 + k]; if (body.pos[i * 3 + 1] > 1.2) assert.ok(!(arm[cut.who[i * 4 + k]] && cut.how[i * 4 + k]), `point ${i} goes with the arm`); } assert.equal(sum, body.how.slice(i * 4, i * 4 + 4).reduce((a, b) => a + b, 0) === 255 || body.pos[i * 3 + 1] > 1.15 ? 255 : sum); }
+  const low = all.filter((i) => body.pos[i * 3 + 1] < 1.15); assert.ok(low.length > 100); for (const i of low) assert.deepEqual([...cut.who.slice(i * 4, i * 4 + 4)], [...body.who.slice(i * 4, i * 4 + 4)]);
 });
 test('the cloth stands clear of the skin at rest, closer than a hand is thick', () => {
   for (const i of all) if (edge[i] > 0) { const d = Math.hypot(off[i * 3], off[i * 3 + 1], off[i * 3 + 2]); assert.ok(d > 0.0025 && d < 0.045, `${i}: ${d}`); }
