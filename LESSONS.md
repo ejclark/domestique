@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; buttons look it; know a line's job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238]
+- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; short loads; limits: why? [83, 84, 137, 148, 239]
+- Bank before/after; short loads; limit: why? [83, 84, 137, 148, 240]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -1011,6 +1011,10 @@ Rule: a replacement in someone else's text is checked for having happened; looki
 Tests, critics and the browser walk all pressed the weight by its class name, so none of them had to find it. The owner did, and couldn't: a dotted line in the color of the row lines was all there was.
 Rule: a control stands there as a control before anything is tapped, and someone told nothing is asked what they would do. Plain code holds the look he named: test/lessons/a-faint-line-is-no-button.js.
 
-## 239. The lifter went live at twice the size he needed (Dec 29, ADR 0123)
+## 239. The marks were right from the front and from the side, and wrong on the way between (Dec 29, the marks in light)
+Every picture of the line beside the row came from one of its two views. A walk that turned him in the middle of a rep showed the words of the front cut off at the edge, and a camera from between the two hung the line beside his other arm.
+Rule: a mark is drawn only from where it is read, and its words fade with that view; look at each mark from between its views too.
+
+## 240. The lifter went live at twice the size he needed (Dec 29, ADR 0123)
 The performance reader woke for a list of files made before he existed, and the one size limit that did stop the release was tripled by the one who was releasing. A limit only knows a number somebody chose.
 Rule: when a limit is hit, find out what fills it before touching it; a check covers every kind of file and refuses one it doesn't know. Plain code does both: tools/weight/check.mjs.
