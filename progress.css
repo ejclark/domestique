@@ -2,6 +2,11 @@
 
 /* Your progress. Lime = on target, amber = not, cyan = the plan still to come, light = said without a judgment. */
 .st-pg .st-sub { font-size: 14px; margin: 4px 0; }
+/* Until the saved workouts are read: that one line, and nothing that would be pushed down. Measuring needs none of them. */
+.st-pg-wait { display: none; margin: 24px 0; color: var(--muted); }
+.st-pg[data-reading] > :not(.st-sheet-bar, .st-pg-form) { display: none; }
+.st-pg[data-reading] > .st-pg-wait { display: block; }
+.st-pg[data-reading]:has(> .st-pg-form:not([hidden])) > .st-pg-wait { display: none; }
 .st-lift .st-pg h2 { margin: 22px 0 4px; }
 .st-pg-verdict { display: grid; gap: 4px 24px; margin: 4px 0 0; }
 .st-pg-verdict p { margin: 0; font: 600 17px/1.35 var(--font-text); color: var(--text); }
@@ -25,7 +30,7 @@
 
 /* A lift or a tape spot on one line: its name, how it went, where it is now */
 .st-pg-list { list-style: none; margin: 6px 0 0; padding: 0; }
-.st-pg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; min-height: 40px; border-top: 1px solid var(--rule); }
+.st-pg-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; align-items: center; box-sizing: border-box; min-height: 40px; padding: 5px 0; border-top: 1px solid var(--rule); }
 .st-pg-name { font: 700 16px/1.2 var(--font-num); color: var(--strong); }
 .st-pg-when { font: 600 13px/1.2 var(--font-text); color: var(--muted); }
 .st-pg-now { min-width: 98px; text-align: right; font: 600 14px/1.2 var(--font-num); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -37,9 +42,6 @@
 .st-pg-list li[data-state="up"] :is(.st-pg-now b) { color: var(--ok); }
 .st-pg-list li[data-state="up"] .st-pg-rise :is(path, circle) { stroke: var(--ok); }
 .st-pg-list li[data-state="up"] .st-pg-rise circle { fill: var(--ok); }
-.st-pg-list li[data-state="stuck"] .st-pg-now b { color: var(--warn); }
-.st-pg-list li[data-state="stuck"] .st-pg-rise :is(path, circle) { stroke: var(--warn); }
-.st-pg-list li[data-state="stuck"] .st-pg-rise circle { fill: var(--warn); }
 
 .st-pg-energy { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 10px 0 4px; border-bottom: 1px solid var(--rule); }
 .st-pg-energy i { flex: 0 1 14px; border-radius: 3px 3px 0 0; background: var(--strong); height: 20%; }

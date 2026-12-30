@@ -46,20 +46,20 @@ What gets easier, what gets harder, what to watch.
 | [0007](0007-shared-base-product-lines.md) | Shared base plus product lines, in one app | accepted |
 | [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
-| [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | accepted |
+| [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | superseded by 0117 |
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
 | [0012](0012-start-screen-first-question.md) | The start screen asks one question first, then the setup on one screen | accepted |
 | [0013](0013-technique-pictures.md) | Lift technique pictures: one engine, one file per lift, picture first | accepted |
 | [0014](0014-pwa-or-native-shell.md) | Stay a web app now (it covers the owner's Pixel 6); a thin native shell only when evidence asks | proposed |
 | [0015](0015-severity-candidates-and-heldout-rotation.md) | One rider's severity 3 is a candidate until confirmed; held-out sets rotate every two rounds | accepted |
-| [0016](0016-deploy-stall-watch.md) | Watch for deploys that stall | accepted |
+| [0016](0016-deploy-stall-watch.md) | Watch for deploys that stall | superseded by 0117 |
 | [0017](0017-expert-review-lenses.md) | Expert reviewers as lenses: a file router, one skill, checklists on demand | accepted |
 | [0018](0018-dual-audience.md) | Dual audience: agents read first, people still traverse | accepted |
 | [0019](0019-shared-push-clean-checkout.md) | One shared push that tests a clean checkout | accepted |
 | [0020](0020-evals-layer.md) | Evals: behavior cases (Given / When / Then) scored over many samples | accepted |
-| [0021](0021-board-moves-on-events.md) | The project board moves on GitHub events | accepted |
+| [0021](0021-board-moves-on-events.md) | The project board moves on GitHub events | superseded by 0117 |
 | [0022](0022-shadcn-ideas-not-stack.md) | Take shadcn/ui's ideas (token jobs, shown composition), not its React stack | accepted |
-| [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | accepted |
+| [0023](0023-efficiency-budgets-self-correct.md) | Efficiency budgets file their own breaches and ratchet tighter | superseded by 0117 |
 | [0024](0024-union-merged-ledgers-id-check.md) | Union-merged ledgers, checked for id clashes after every rebase | accepted |
 | [0025](0025-view-charters.md) | Each ride view answers one question, written as a charter | accepted |
 | [0026](0026-start-by-intent.md) | The start screen opens by intent: Ride, Demo, Build & test | superseded by 0055 |
@@ -84,7 +84,7 @@ What gets easier, what gets harder, what to watch.
 | [0050](0050-dial-shares-the-gauge-riders-own-view.md) | One shared gauge in every ride view, and riders have a view of their own on a group ride | accepted |
 | [0051](0051-pages-update-themselves-on-return.md) | A page picks up a newer version when you come back to it, never during a ride or a lift | accepted |
 | [0052](0052-an-open-workout-survives-a-closed-page.md) | A closed page loses no part of a workout: lifts wait to be resumed, rides go back to their interval | accepted |
-| [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, a ride's worth in one issue, through a small relay to a public list, checked by plain code before it can start a build | accepted; builds proposed |
+| [0053](0053-riders-feedback.md) | Riders' feedback: one line, read back, a ride's worth in one issue, through a small relay to a public list, checked by plain code before it can start a build | replaced by 0120 |
 | [0054](0054-short-questions-mid-ride.md) | A few short questions during a trainer ride, asked and graded on the phone | accepted |
 | [0055](0055-start-screen-one-path-and-a-menu.md) | The start screen is one path (preflight, workout, go); everything else is a page behind a menu | accepted |
 | [0056](0056-hush-the-coach.md) | Hush: one tap or "quiet" and the coach says nothing; two lines still get through; practice rides start hushed | accepted |
@@ -127,4 +127,28 @@ What gets easier, what gets harder, what to watch.
 | [0104](0104-the-laptop-signs-in-through-the-public-page.md) | Lifts from the owner's laptop reach the phone: it signs in once through a small window of the public page, and copies by way of its own server | proposed, in draft |
 | [0099](0099-the-finish-is-your-own-climb.md) | The end of a workout is his own climb since day one, a step a workout, and what went up most; then how hard it was, 1 to 10, which is only kept | proposed, in draft |
 | [0103](0103-a-browser-is-asked-for-on-github.md) | A browser is asked for on GitHub, and a held draft may go up unread | accepted |
+| [0105](0105-the-browser-run-goes-out-in-parts.md) | The gate goes out in parts, a machine each: the browser run in three, the tests in three | accepted |
+| [0107](0107-the-steps-are-the-control.md) | A lift's steps are the way to see it again; the how-to page is gone from a workout | accepted |
+| [0106](0106-one-frame-for-a-whole-workout.md) | One frame for a whole workout on a big screen: nothing changes places, and he stays at the end | accepted |
+| [0100](0100-you-talk-to-the-coach-as-to-a-trainer.md) | You talk to the lifting coach as to a trainer, with no name first: the words, the moment and the other talk in the room say who a line is for, and in doubt it asks "Was that for me?" | proposed, in draft |
+| [0107](0107-every-lifting-screen-has-an-address.md) | Every lifting screen has an address; a whole workout is one of them, and Back leaves it on | accepted, in draft |
+| [0108](0108-four-words-set-the-pace.md) | Four words set the pace of a workout: ready, wait, back, note; the microphone shows what it heard | proposed, in draft |
+| [0109](0109-a-workout-in-two-or-three-goes.md) | A workout stays open until the day is over: what is left is offered again, each go is saved on its own and read as one, and leftovers go without a word | accepted to build, in draft |
+| [0110](0110-a-held-draft-does-not-fail.md) | A draft that only owes a critics' reading passes under another name than the check a merge asks for; a look that says no is an answer | accepted |
+| [0111](0111-the-garage-has-its-own-colors-and-one-hand.md) | The lifting pages have their own colors by job, green paint for finished, and one brush that draws every mark, icon and line | accepted to build, in draft |
+| [0113](0113-checks-sit-on-a-bench-before-they-go.md) | Checks that caught nothing on lifting sit on a bench, off by default, and come back when a miss shows they would have caught it; a repeated complaint is fixed or asked | accepted, look again Jan 24 |
+| [0114](0114-a-lift-in-a-loop-is-a-film.md) | A lift that goes round for ever is one shared part, played from a film of the 3D lifter, not from the live 3D | accepted to build, in draft |
+| [0115](0115-clothes-are-a-layer-on-the-skin.md) | The lifter's tank is numbers on the skin's own points and bones, its look is data, and tank or bare is one choice kept on the phone | accepted to build |
+| [0116](0116-what-you-call-out-mid-lift-is-kept.md) | What a lifter calls out in a workout goes by itself to their private account in the home online, on no list; what is about their body stays on the device | accepted; the server first, then the page |
+| [0117](0117-no-process-somebody-has-to-keep-alive.md) | No process that somebody has to keep alive: a check blocks the release or it goes; a finding ends the same day as a draft or an issue | accepted |
+| [0118](0118-a-pause-needs-no-reason.md) | The lifting coach moves the workout by voice and nothing else: pause works at any point and never asks why | accepted |
+| [0120](0120-what-you-say-stays-with-the-ride-or-workout.md) | What you say to either coach stays with that ride or workout, in the private account: no word first, no public list, the coach's own record is what waits | accepted; live only on a yes of its own |
+| [0119](0119-a-hearing-test-for-the-phone.md) | A three-minute hearing test: can a phone turn lifting words into commands by itself, with music on? A trial page that goes once answered | accepted |
+| [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
+| [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
+| [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | accepted |
+| [0125](0125-a-lesson-is-a-file-of-its-own.md) | A new lesson is a file of its own, so that two pull requests never clash over the last line of LESSONS.md | accepted |
+| [0126](0126-the-same-files-are-tested-once.md) | A merge that leaves main with the very files its pull request passed `test` with ships at once; anything else is tested again on main | accepted |
+| [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
+| [0127](0127-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | accepted |

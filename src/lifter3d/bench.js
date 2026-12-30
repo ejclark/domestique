@@ -7,7 +7,8 @@ import { rad } from './maths.js';
 /** The same notches as strength/gear-draw.js, copied: importing them from there downloads 60 files (a test keeps the two alike). */
 export const BACK_NOTCHES = [0, 15, 30, 45, 60, 75, 85];
 export const SEAT_NOTCHES = [-15, 0, 10, 20];
-export const BENCH = { top: 0.424, long: 1.295, wide: 0.299, foot: 0.658, back: 0.914, seat: 0.33, gap: 0.04, thick: 0.062 };
+/** All sizes of the bench, so that another bench is another set of these. feet: where its two feet stand, along it and high, the head end's first: read off photographs. */
+export const BENCH = { top: 0.424, long: 1.295, wide: 0.299, foot: 0.658, back: 0.914, seat: 0.33, gap: 0.04, thick: 0.062, feet: { back: [0.8, 0.052], seat: [-0.222, 0.05] } };
 const nearest = (list, d) => list.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a));
 /** The notch each part sits in for the angles a lift asks for. */
 export const notched = ({ incline = 0, seat = 0 } = {}) => ({ back: nearest(BACK_NOTCHES, incline), seat: nearest(SEAT_NOTCHES, seat) });

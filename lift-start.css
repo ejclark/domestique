@@ -19,6 +19,11 @@
 /* Nothing left to do today: Start would begin the next one early, so it steps back */
 .st-lift button.st-primary.st-early { min-height: 56px; font-size: 20px; background: transparent; color: var(--strong); border: 2px solid var(--rule); }
 
+/* Until everything behind it is there Start is a quiet word in its own place (strength.html, the boot guard) */
+.st-lift button#start:disabled { background: transparent; color: var(--muted); border: 2px solid var(--rule); opacity: 1; cursor: default; }
+.st-boot { margin: 10px 0 0; color: var(--strong); font: 600 17px/1.4 var(--font-text); border-left: 3px solid var(--warn); padding-left: 12px; }
+:root[data-boot-failed] :is(#pick > :not(.st-now), .st-now > :not(#boot-failed, #start)) { display: none; }
+
 /* Two ways to look round first */
 .st-looks:has(> [hidden] ~ [hidden]) { display: none; }
 
@@ -28,23 +33,31 @@
 .st-how-line b { color: var(--strong); font: 700 18px/1.3 var(--font-text); display: block; }
 .st-plan { list-style: none; padding: 0; margin: 0; }
 .st-plan > li { display: grid; border-top: 1px solid var(--rule); }
-.st-lift .st-lift-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 128px; padding: 8px 0; text-align: left; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; }
+.st-lift .st-lift-card { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 132px; padding: 8px 0; text-align: left; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; }
 .st-tile-pic { position: relative; align-self: stretch; }
 .st-tile-pic :is(svg, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .st-still { object-fit: cover; border-radius: 10px; } /* the 3D lifter standing still (stills.js), in his own dark room */
 .st-tile-pic svg > rect:first-child { fill: none; stroke: none; }
 .st-tile-pic.st-ph { display: grid; place-items: center; color: var(--muted); font: 700 14px var(--font-text); text-align: center; }
 .st-tile-words { display: grid; gap: 3px; justify-items: start; min-width: 0; }
-.st-tile-name { color: var(--strong); font: 700 18px/1.15 var(--font-num); }
+.st-tile-name { color: var(--strong); font: 700 22px/1.12 var(--font-num); letter-spacing: -0.01em; text-wrap: balance; }
 .st-tile-name b { font: inherit; }
+.st-whole { white-space: nowrap; }
 .st-ptag { margin-right: 7px; color: var(--mark-cyan); }
 .st-tile-dose { white-space: nowrap; }
-.st-tile-dose b { color: var(--strong); font: 700 26px/1.1 var(--font-num); letter-spacing: -0.02em; }
-.st-tile-dose span { margin-left: 7px; color: var(--text); font: 600 15px var(--font-text); }
-.st-tile-load { --tall: 26px; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+.st-tile-dose { color: var(--muted); font: 600 15px/1.25 var(--font-num); }
+.st-tile-dose b { font: inherit; }
+.st-tile-dose span { margin-left: 5px; }
+.st-tile-load { --tall: 28px; color: var(--text); font: 600 16px/1.3 var(--font-text); }
+/* The whole tile is one button, under what is drawn; its weight has buttons of its own, over it (strength.css .st-lbs) */
+.st-lift .st-lift-card > .st-tile-go { position: absolute; inset: 0; z-index: 1; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: none; }
+.st-tile-words > .st-lbs { z-index: 2; width: 100%; max-width: 236px; margin: 1px 0; }
+.st-tile-gear { --tall: 18px; display: inline-block; margin: 0 7px 0 1px; vertical-align: -4px; }
+.st-tile-words > .st-lbs-ask { position: relative; z-index: 2; }
 .st-tile-load svg { overflow: visible; }
 .st-lift-card .st-note { margin: 0; color: var(--warn); font: 600 14px/1.25 var(--font-text); }
 .st-lift-card .st-note.st-went-up { color: var(--ok); }
+.st-lift-card .st-note.st-lbs-was { color: var(--text); }
 
 /* ---------- the rest: four rows, then what is read once ---------- */
 .st-rows { margin-top: 10px; border-top: 1px solid var(--rule); }
@@ -95,13 +108,17 @@
   .st-plan > li:has(> .st-lift-card ~ .st-lift-card) { grid-column: 1 / -1; grid-template-columns: subgrid; }
   .st-lift .st-lift-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; min-height: 80px; padding: var(--pad, 4px) 0; }
   .st-tile-words { gap: calc(var(--pad, 3px) - 1px); }
-  .st-tile-name { font-size: var(--name, 14.5px); }
-  .st-tile-dose b { font-size: var(--dose, 23px); }
-  .st-tile-dose span { margin-left: 5px; font-size: 12.5px; }
+  .st-tile-name { font-size: var(--name, 17px); }
+  .st-tile-dose { font-size: 13px; }
+  .st-tile-words > .st-lbs { --step: 36px; --high: 38px; --lb: 19px; max-width: 176px; }
+  .st-tile-words .st-lbs-n { grid-template: "n go" 20px "lb go" 13px / auto auto; justify-items: center; row-gap: 0; font-size: 11.5px; } /* the unit under its number */
+  .st-tile-words .st-lbs-n > span { grid-area: lb; }
+  .st-tile-words .st-lbs-n::after { grid-area: go; align-self: center; }
+  .st-tile-gear { --tall: 14px; margin: 0 5px 0 0; vertical-align: -3px; }
   .st-tile-load { --tall: var(--pic, 24px); font-size: 14px; line-height: 1.15; }
   .st-lift-card .st-note { font-size: 12.5px; line-height: 1.15; }
   /* Four pairs still stand on one screen */
-  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 13.5px; --dose: 20px; --pic: 22px; }
+  .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 16px; --pic: 22px; }
 
   /* Side by side, three or four of them (progress.css may leave one out), a line between */
   .st-rows { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 0; overflow: hidden; }
@@ -113,8 +130,10 @@
 }
 /* A phone on its side: the same places, and the lifts take the room they need */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  #pick > .st-now > #buddy-row[data-tone="on"] { display: none; } /* said only when something is wrong; Plan settings has the switch */
   .st-lift #pick:not([hidden], [data-open="true"]) { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); column-gap: 22px; }
   .st-lift .st-today-lifts > .st-plan { min-height: 0; column-gap: 12px; }
   .st-lift .st-lift-card { grid-template-columns: 76px minmax(0, 1fr); }
+  .st-tile-dose span { margin-left: 3px; }
   .st-done-by { font-size: 14px; }
 }

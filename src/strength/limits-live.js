@@ -29,20 +29,25 @@ const FACT = {
 };
 /** Two easy sets at the end, offered once a workout: when they keep a weight, or after two hard sets. */
 const MORE = 'Got more in you?';
-const offer = (word, ears) => (ears ? `${MORE} Say ${word} for two sets at the end.` : MORE);
 const lowerFirst = (t) => t[0].toLowerCase() + t.slice(1);
 const upper = (t) => t[0].toUpperCase() + t.slice(1);
 
 /** The weight we suggest: a step up, back from a set that was heavier, or the same again. */
 const wayOf = (o) => (o.back && o.safe <= o.from ? 'back' : o.safe > o.now ? 'up' : 'stay');
 
+/** The end of the line, which the buttons under it say again: the first thing to go where there is no room (lift-phone-rest.css). */
+export function limitChoice(o, theirCall = THEIR_CALL, ears = true) {
+  if (o.to == null) return o.extra && ears ? `Say ${o.extra.word} for two sets at the end.` : '';
+  return `${{ up: 'Take', back: 'Go back to', stay: 'Stay at' }[wayOf(o)]} ${o.safeSay}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`;
+}
+
 /** The whole line, the same on the screen as out loud. @param {object} o the open question @param {boolean} [ears] someone listens; with buttons only, what to say is left out */
 export function limitLine(o, theirCall = THEIR_CALL, ears = true) {
-  const more = o.extra ? offer(o.extra.word, ears) : '';
-  if (o.why === 'more') return more;
-  if (o.to == null) return [FACT.hard(o), 'Now stop with 1 or 2 left.', more].filter(Boolean).join(' ');
-  const keep = `${{ up: 'Take', back: 'Go back to', stay: 'Stay at' }[wayOf(o)]} ${o.safeSay}`;
-  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), `${keep}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`].filter(Boolean).join(' ');
+  const choice = limitChoice(o, theirCall, ears);
+  const more = o.extra ? MORE : '';
+  if (o.why === 'more') return [more, choice].filter(Boolean).join(' ');
+  if (o.to == null) return [FACT.hard(o), 'Now stop with 1 or 2 left.', more, choice].filter(Boolean).join(' ');
+  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), choice].filter(Boolean).join(' ');
 }
 
 /** The answers as buttons: the first is ours. */
@@ -57,6 +62,7 @@ export function limitAnswer(text, o) {
   const t = normal(text);
   const put = parseHeard(text); // "no, make it fifteen": another weight, so not an answer to this one
   if (put?.fix && ['weight', 'used', 'log'].includes(put.type) && ![o.to, o.safe, o.now].includes(put.weight)) return null;
+  if (/^((please|ok|okay|coach|no|oh) )*(go back|back|back up|take (it|that) back|scratch that|undo( (it|that))?|cancel( (it|that))?|forget it)( please| coach)*$/.test(t)) return o.to != null && wayOf(o) === 'back' && /\bgo back\b/.test(t) ? 'safe' : 'no'; // the question is the last thing, not the set before it
   const no = /^(no|nah|nope|never ?mind|leave it|im good|skip it)\b/.test(t);
   if (/\b(what|why|how|which)\b/.test(t)) return null; // "core? what core?"
   if (o.extra && !no && /\b(calves|calfs?|calf raises|core|crunch(es)?|abs)\b/.test(t)) return 'safe';
@@ -140,6 +146,7 @@ export class Limits {
     const say = (w) => (w == null ? '' : EXERCISES[q.ex].load === 'band' ? loadSay({ load: 'band', weight: w }, this.kit) : String(w));
     const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(this.history.past[q.area]) : '', extra: q.to == null ? this.extra() : null };
     o.line = limitLine(o, this.theirCall, this.ears);
+    o.choice = limitChoice(o, this.theirCall, this.ears);
     o.buttons = limitButtons(o, this.theirCall);
     o.at = this.session.i;
     this.open = o;
@@ -190,9 +197,10 @@ export class Limits {
 
   /** One of the weights offered after a set was tapped. @returns {string|null} the question it opens */
   pick(row, weight) {
-    const take = (lb) => { takeLoad(this.session, row, lb); this.session.chosen = row.ex; };
+    if (weight > row.weight && this.ahead(row.ex)?.asIs) return null; // held light for what hurts: no tap gets round it (next-load.js loadAim offers none)
+    const take = (lb) => { takeLoad(this.session, row, lb, this.kit); this.session.chosen = row.ex; };
     const up = weight > row.weight ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
-    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? up : null, apply: take });
+    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? { ...up, code: up.code ?? 'plan' } : null, apply: take }); // a light day has no code of its own: asked as by voice
     if (!line) take(weight);
     return line || null;
   }
@@ -209,7 +217,7 @@ export class Limits {
     this.note.took = took;
     if (took === 'anyway') {
       const said = o.apply(o.to);
-      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Stop with 1 or 2 left.`;
+      return `${said || `${o.lift ? `${o.lift}: ` : ''}${o.toSay} next.`} Leave 1 or 2 in the tank.`;
     }
     if (o.to == null) return (took === 'safe' && o.extra && this.add(o.extra)) || 'Okay.';
     const up = took === 'safe' && wayOf(o) === 'up';
@@ -237,6 +245,6 @@ export class Limits {
   /** For the screen: the open question, not over a set that began after it. */
   view() {
     const { session: s, open: o } = this;
-    return o && (s.phase !== 'set' || s.i === o.at) ? { line: o.line, buttons: o.buttons } : null;
+    return o && (s.phase !== 'set' || s.i === o.at) ? { line: o.line, choice: o.choice, buttons: o.buttons } : null;
   }
 }

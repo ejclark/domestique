@@ -27,11 +27,11 @@ export const STEPS_MIN_HELD = STEPS_MIN - ROW_H[0] - GAP;
 const ZONES_OF = { power: POWER_ZONES.length, hr: HR_ZONES.length };
 
 /**
- * @param {{steps: object, lead: object, other: object, cells: object[], h: number, held?: boolean, fast?: object|null}} o
+ * @param {{steps: object, lead: object, other: object, cells: object[], h: number, riding?: number, held?: boolean, fast?: object|null}} o
  *   steps: stackModel; lead: the coached number's cluster, other: the other one's (powerCluster, hrCluster); cells:
- *   coreStrip, without what no sensor gives; held: paused, so nothing is asked; fast: a speed worth showing
+ *   coreStrip, without what no sensor gives; riding: the height without the Paused sign; held: paused, so nothing is asked; fast: a speed worth showing
  */
-export function overviewStepsSvg({ steps, lead, other, cells, h, held = false, fast = null }) {
+export function overviewStepsSvg({ steps, lead, other, cells, h, riding = h, held = false, fast = null }) {
   const cell = (k) => cells.find((c) => c.key === k);
   const [mine, theirs, rpm] = [cell(lead.kind), cell(other.kind), cell('rpm')];
   const foot = theirs ? FOOT_H + BELOW : 0;
@@ -40,7 +40,7 @@ export function overviewStepsSvg({ steps, lead, other, cells, h, held = false, f
   const p = [
     `<g data-effort="true"><rect class="cl-hit" x="0" y="0" width="${W}" height="${f1(h - foot)}"/>`,
     wideCell(mine, lead, ZONES_OF[lead.kind], { y: 0, h: LEAD_H, size: 84 }, { pair: pairOf(lead), nudge: true, held }),
-    stackSvg(steps, { x: 20, y: LEAD_H + PAD, w: W - 40, h: h - LEAD_H - foot - 2 * PAD }),
+    stackSvg(steps, { x: 20, y: LEAD_H + PAD, w: W - 40, h: h - LEAD_H - foot - 2 * PAD, riding: riding - LEAD_H - foot - 2 * PAD }),
     '</g>',
   ];
   if (theirs) p.push(wideCell(theirs, other, ZONES_OF[other.kind], { y: h - foot, h: FOOT_H, size: 60 }, { pair: pairOf(other), fast, held, names: false }));

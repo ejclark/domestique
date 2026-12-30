@@ -1,0 +1,151 @@
+/* One frame for a whole workout on a laptop or a TV (docs/strength.md, "One frame"): get set, set, rest and the end keep one place for each
+   thing, so only what is lit changes and nobody has to find anything again. A screen that swaps its parts has to be watched,
+   and a lifter has no eyes to spare. Sizes are the 864 by 491 drawing's (strength-wide.css). Phones keep their own layout.
+     the big number, top left      seconds left, or reps done; over it what it counts, under it one quiet line
+     the bar beside it             the same number, drawn
+     beside the bar                the lift that is next, or how many reps are to go; its weight and reps under it. In a set the name is small, over the number
+     left, under them              words: how to start, one cue, how to end it
+     right                         the lifter, in one box from set to end (--fr-him-*). in3d.js reads where it is and frames him in it */
+.st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-weights, #sum-under, #sum-copy { display: none; }
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  body.st-lift {
+    --fr-on: 1;
+    --fr-big: 68px;            /* the number and the name, on one baseline */
+    --fr-word: 18px;           /* over them */
+    --fr-small: 18px;          /* under them */
+    --fr-columns: 32px 164px 152px 17px minmax(0, 1fr);            /* with the page's own 16: number at 48, bar 212 to 364, name at 381 */
+    --fr-rows: 50px 26px 64px 38px minmax(0, 1fr) 40px;             /* bar, word, number, small, words, foot */
+    --fr-him-left: 100px;      /* from the name's left edge: 481 to 848 across */
+    --fr-him-from: 5;          /* the row he begins in: under the name */
+  }
+  /* A lift he stands up in, with a name short enough to stand beside: all the height is his (frame.js standsTall) */
+  #live[data-tall="true"] { --fr-him-from: 2; }
+
+  /* ---------- the set ---------- */
+  body.st-lift #live[data-screen="set"]:not([hidden]) { display: grid; column-gap: 0; row-gap: 0; grid-template-columns: var(--fr-columns); grid-template-rows: var(--fr-rows);
+    grid-template-areas: "bar bar bar bar bar" ". word word word over" ". num line . name" ". small small small what" ". say say say say" ". opts done done done"; }
+  body.st-lift #live[data-screen="set"] > .st-stage { grid-area: var(--fr-him-from) / 5 / -1 / 6; margin: 0 0 0 var(--fr-him-left); }
+  body.st-lift #live[data-screen="set"] > .st-label { grid-area: word; align-self: end; font-size: var(--fr-word); }
+  body.st-lift #live[data-screen="set"] > .st-target { grid-area: num; align-self: center; }
+  body.st-lift #live[data-screen="set"] > .st-target .st-n { font-size: var(--fr-big); line-height: 0.95; }
+  body.st-lift #live[data-screen="set"] > .st-target .st-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* how many stands beside it, and on the bar */
+  body.st-lift #live[data-screen="set"] > .st-set-line { grid-area: line; width: 152px; align-self: center; }
+  /* where a rest has the next lift's name, a set has how many are to go: second to the reps done, and the name is over those (strength-set.css) */
+  #live[data-screen="set"] > .st-set-togo { display: block; grid-area: name; align-self: center; margin: 0; white-space: nowrap; color: var(--text); font: 700 40px/1 var(--font-num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .st-set-last { left: -164px; top: 48px; width: auto; text-align: left; font-size: var(--fr-small); }
+  #live:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { grid-area: what; display: flex; gap: 0 24px; margin: 0; align-items: center; color: var(--strong); font: 700 22.5px/38px var(--font-text); white-space: nowrap; }
+  #live[data-tall="true"]:is([data-screen="set"], [data-screen="checkin"]) > .st-set-what:not([hidden]) { display: block; height: 0; font-size: 20px; line-height: 27px; padding-top: 5px; } /* beside him there is no width for one line: they stack */
+  #live[data-tall="true"] > .st-set-what > span { display: block; }
+  /* the one place for words */
+  #live[data-screen="set"] > .st-count-in, body.st-lift #live[data-screen="set"] > .st-set-say, #live[data-screen="set"] > .st-set-cue { grid-area: say; justify-self: start; align-self: start; margin: 56px 0 0; max-width: 430px; line-height: 1.2; text-align: left; translate: none; }
+  #live[data-screen="set"] > .st-count-in { margin-top: 46px; }
+  #live[data-screen="set"] > .st-steps-3:not([hidden]) { grid-area: say; justify-self: start; align-self: start; margin: 136px 0 0; width: 430px; text-align: left; } /* "show me" before the first rep: it had no place of its own and stood over the count */
+  #live[data-screen="set"] > .st-set-cue:not([hidden]) { display: block; margin-top: 136px; color: var(--muted); font: 700 24px/1.2 var(--font-text); }
+  #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue, #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
+  body.st-lift #live[data-screen="set"] > .st-steps-3 li { text-align: left; font-size: 24px; line-height: 1.2; }
+  #live[data-screen="set"] > .st-shown { display: none; }
+  /* its moment in the rep: the words light where they stand, and a ring closes on the spot they name (src/strength/set-ring.js). Nothing moves, comes or goes */
+  #live[data-cued="true"] > .st-set-cue:not([hidden]) { color: color-mix(in srgb, var(--cue) calc(100% * var(--lit, 0)), var(--muted)); }
+  #live[data-screen="set"][data-cued="true"] { position: relative; }
+  #live[data-screen="set"][data-cued="true"] > .st-wire { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* when it ends stands where it always does */
+  body.st-lift #live[data-screen="set"]:not([data-options="true"]) > .st-bar > .st-time { position: static; width: 236px; height: auto; overflow: visible; clip-path: none; }
+  #live[data-screen="set"] > .st-bar #progress { display: none; }
+  /* touched: two buttons at the foot, on the words' side, and what Options opens over them. Never over him */
+  body.st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; width: 148px; min-height: 0; }
+  body.st-lift #live[data-screen="set"] > .st-done { grid-area: done; width: 210px; min-height: 52px; justify-self: start; }
+  body.st-lift #live[data-screen="set"] > :is(.st-count-ctl, .st-lift-ctl) { grid-area: say; align-self: end; justify-self: start; width: 358px; margin: 0 0 20px; grid-template-columns: 1fr 1fr; }
+  body.st-lift #live[data-screen="set"] > .st-count-ctl { margin-bottom: 72px; }
+  body.st-lift #live[data-screen="set"][data-buttons="true"] > .st-set-say { font-size: 24px; line-height: 1.2; }
+  #live[data-screen="set"] > #voice-note { grid-area: say; justify-self: start; align-self: end; max-width: 360px; margin: 0 0 24px; } /* clear of "Set done", which is taller than its row */
+  #live[data-screen="set"][data-options="true"] > #voice-note { display: none; } /* a touch woke it, and its place is the options' */
+
+  /* ---------- the rest and what stands before the first set have their own sheet (lift-rest.css); it reads --fr-him-* for his box ---------- */
+  #live#live:is([data-screen="rest"], [data-screen="ready"]) > :is(.st-next, .st-label, .st-clock, .st-rest-line, .st-kept, .st-exercise, .st-target) { z-index: 1; } /* his room is drawn over the whole frame */
+
+  /* ---------- the last set is in, and its one question is up: the set's own places, the answers where the words were ---------- */
+  body.st-lift #live[data-screen="checkin"]:not([hidden]) { display: grid; column-gap: 0; row-gap: 0; grid-template-columns: var(--fr-columns); grid-template-rows: var(--fr-rows);
+    grid-template-areas: "bar bar bar bar bar" ". word word word over" ". num line . name" ". small small small what" ". say say say say" ". opts opts opts opts"; }
+  body.st-lift #live[data-screen="checkin"] > .st-stage { grid-area: var(--fr-him-from) / 5 / -1 / 6; margin: 0 0 0 var(--fr-him-left); animation: none; }
+  body.st-lift #live[data-screen="checkin"] > .st-bar { grid-area: bar; }
+  body.st-lift #live[data-screen="checkin"] > .st-label { grid-area: word; align-self: end; margin: 0; color: var(--ok); font: 600 var(--fr-word)/1.2 var(--font-text); letter-spacing: 0; }
+  #live[data-screen="checkin"] > .st-label::after { display: none; }
+  body.st-lift #live[data-screen="checkin"] > .st-target { grid-area: num; align-self: center; display: block; border: 0; }
+  body.st-lift #live[data-screen="checkin"] > .st-target > .st-cell { padding: 0; }
+  body.st-lift #live[data-screen="checkin"] > .st-target .st-n { color: var(--ok); font: 700 var(--fr-big)/0.95 var(--font-num); letter-spacing: -0.04em; }
+  body.st-lift #live[data-screen="checkin"] > .st-target :is(.st-u, .st-per, .st-cell ~ *) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body.st-lift #live[data-screen="checkin"] > .st-exercise { grid-area: name; align-self: center; margin: 0; white-space: nowrap; font: 700 min(var(--fr-big), 467px / (var(--n, 11) * 0.575))/0.95 var(--font-num); letter-spacing: -0.03em; }
+  body.st-lift #live[data-screen="checkin"] > .st-ask { grid-area: say; align-self: start; width: 330px; margin: 52px 0 0; }
+  #live[data-screen="checkin"] > .st-ask :is(.st-past-row, .st-logged) { display: none; }
+  #live[data-screen="checkin"][data-hands="free"]:not([data-options="true"]) > .st-ask .st-fix { display: none; } /* a word puts the number right; a touch brings the buttons */
+  body.st-lift #live[data-screen="checkin"] > .st-lift-ctl { display: none; }
+
+  #live > .st-stage::after { display: none; } /* the floor is in his room; a line under it cuts his feet off */
+  /* He never leaves: no fade between a rest and its set, no dimming when the reps are done, and "Go" stands with the words */
+  body.st-lift #live[data-screen="set"] .st-stage { animation: none; }
+  #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 1; }
+  .st-goflash { inset: auto auto auto 48px; top: 226px; place-content: start; justify-items: start; background: none; color: var(--ok); pointer-events: none; }
+  .st-goflash b { font-size: 120px; }
+  .st-goflash span { padding: 0; font-size: 24px; }
+
+  /* ---------- the end: the first screen is the same frame, the words left and what was lifted where the lifter was (lift-recap.css); the rest of the page is under it ---------- */
+  body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) { --head: 50px; position: relative; display: block; max-width: none; min-height: 0; height: calc(100 * var(--dvh)); padding: 8px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  body.st-lift:has(#summary[data-scene="true"]:not([hidden])), html:has(#summary[data-scene="true"]:not([hidden])) { overflow: hidden; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) { position: relative; display: grid; column-gap: 0; align-items: start; height: 100%; overflow: hidden auto; scrollbar-width: none; --shown: calc(100 * var(--dvh) - 18px);
+    grid-template-columns: var(--fr-columns); grid-template-rows: 50px 26px 64px 38px calc(var(--shown) - 230px) 52px; grid-auto-rows: auto; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > * { grid-column: 2 / -1; z-index: 1; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > :is(.st-end-line, #sum-under, #sum-copy:not([hidden])) { display: block; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-bar { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; height: var(--head); }
+  .st-lift .st-end-bar .st-marks .st-mark[data-at="next"] { scale: none; border: 1px solid var(--muted); opacity: 0.6; } /* nothing is next: it is over */
+  .st-end-bar > p { width: 236px; margin: 0; color: var(--muted); font: 700 20px/1 var(--font-num); }
+  .st-lift .st-end-bar > .st-track { flex: 1; margin: 0 342px 0 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title { position: static; grid-area: 2 / 2 / 4 / 5; width: var(--left); align-self: end; margin: 0; color: var(--strong); font: 700 min(44px, var(--left) / ((var(--letters, 13) + 2) * 0.57))/1.05 var(--font-num); letter-spacing: -0.03em; text-wrap: balance; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::before { content: ''; display: inline-block; width: 0.86em; height: 0.8em; margin-right: 0.2em; vertical-align: -0.04em; background: var(--ok); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::after { display: none; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line { grid-area: 4 / 2 / 5 / 5; width: var(--left); margin: 6px 0 0; font-size: 22px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line[data-long="true"] { margin-top: 10px; font-size: 16px; line-height: 1.2; } /* two lines end where the question under it begins, with room for its own two and for the bars, on the lowest window */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next { grid-area: 5 / 2 / 6 / 5; justify-self: start; max-width: var(--left); align-self: start; justify-items: start; margin: 20px 0 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next b { font-size: 21px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { grid-area: 5 / 2 / 6 / 5; align-self: end; justify-self: start; display: block; width: 330px; margin: 0 0 18px; }
+  /* a set that never got its count: asked where what comes next stands, and that is back once it is answered */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 5; align-self: start; justify-self: start; display: block; width: var(--left); margin: 12px 0 0; }
+  #summary[data-scene="true"] > .st-open > .st-open-say { margin: 2px 0 6px; font-size: 15px; line-height: 1.2; }
+  .st-lift #summary[data-scene="true"] > .st-open h2 { font-size: 20px; }
+  #summary[data-scene="true"] > .st-open .st-open-row { gap: 4px; }
+  .st-lift #summary[data-scene="true"] > .st-open .st-open-row button { min-height: 44px; padding: 0; }
+  .st-lift #summary[data-scene="true"] > .st-open .st-open-row button[data-word="true"] { font-size: 14px; }
+  #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-hard > .st-hard-said { display: none; } /* one line at a time: how many it was comes first */
+  #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next, #summary[data-scene="true"]:has(> .st-open:not([hidden])) > #sum-still { display: none; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 22px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { display: inline; margin-left: 6px; color: var(--mark-cyan); font: 600 18px/1.2 var(--font-text); }
+  /* one line when a question or next time's weights stand right above it: a second one ran into them */
+  body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard h2:has(> small) { font-size: 20px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { font-size: 14px; white-space: nowrap; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 120px; min-height: 50px; margin: 0; align-self: end; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 2 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0 0 0 128px; padding: 4px 10px; font-size: 16px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 2 / 7 / 6; justify-self: start; align-self: end; width: 118px; min-height: 50px; margin: 0 0 0 128px; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 254px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))) > #sum-weights { display: flex; align-items: flex-end; min-height: 38.4px; grid-area: 5 / 2 / 6 / 5; align-self: start; margin: 83px 0 0; color: var(--text); font: 600 16px/1.2 var(--font-text); } /* on two lines it grows upwards, off the question under it */
+  #summary[data-scene="true"] > #sum-not-said:not(:empty) ~ #sum-weights { visibility: hidden; }
+  /* "Don't count this workout" (not-counted.js), quiet, in the corner that "End workout" had; what it did stands where the question was */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not:not([hidden]) { position: static; grid-area: 1 / 5 / 2 / 6; z-index: 2; justify-self: end; align-self: center; width: 104px; min-height: 44px; margin: 0; padding: 0 4px; border-color: transparent; background: none; color: var(--text); font: 600 14px/1.2 var(--font-text); text-wrap: balance; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not-said { grid-area: 5 / 2 / 6 / 5; align-self: end; justify-self: start; max-width: var(--left); margin: 0 0 18px; font-size: 18px; text-align: left; }
+  body.st-lift #summary[data-scene="true"][data-not="false"]:not([hidden]) > #sum-not-said { align-self: start; margin: 92px 0 0; font-size: 16px; } /* it counts again: the question is back in its place */
+  #summary[data-scene="true"][data-not="false"] > .st-open:not([hidden]) ~ #sum-not-said { position: absolute; clip-path: inset(50%); }
+  body.st-lift #summary[data-scene="true"][data-not="true"]:not([hidden]) > #sum-under { display: none; } /* no lift moves next time */
+  /* under the first screen, in the order they are read */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-climb { grid-row: 7; margin-top: 40px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-more { grid-row: 8; display: block; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #watch-sum { grid-row: 9; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #buddy-report { grid-row: 10; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-progress { grid-row: 11; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-saved { grid-row: 12; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > p[data-only] { grid-row: 13; }
+  /* ended too early to count: that it is still to do says what comes next */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-still { grid-area: 5 / 2 / 6 / 5; margin: 20px 0 0; max-width: var(--left); font-size: 20px; }
+  #summary[data-scene="true"] > #sum-still:not(:empty) ~ .st-on-next { display: none; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-saved[data-failed="true"] { order: 0; grid-area: 5 / 2 / 6 / 5; align-self: center; max-width: var(--left); }
+  /* the microphone, where it was all along */
+  body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) > .st-buddy { position: absolute; z-index: 2; top: 8px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; border-top: 0; }
+  body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) > .st-buddy:not([data-state="trouble"]) .st-buddy-text { visibility: hidden; }
+}

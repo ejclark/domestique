@@ -7,16 +7,20 @@
  *   "got eight" / "only did 7"               reps done
  *   "ready"                                  set up for the next lift
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
- *   "more time" / "hold on"                  30 s more rest
+ *   "wait" / "more time" / "hold on"         30 s more rest
+ *   "back" / "undo"                          the last thing taken back (step-back.js)
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none
+ *   "side view" / "from the front" / "closer"            the 3D lifter from another side (look-round.js)
  *   "closer to failure" / "leave more in the tank"   how close every set goes, from here on
  *   "what's the next weight down"           that weight, and the reps to shoot for
  *   "make it 20 pounds" / "I'm going to lift 25" / "going with thirty"   that weight for the sets to come (same rules)
+ *   "five pounds lighter" / "take a rep off"   the plus and the minus on the screen (by-steps.js)
  *   "I used 25"                              the weight the last set was really done with
  *   "I did 8 of 10" / "could only do eight"  reps done: the first number
  *   "let's do 10"                            pounds or reps? the buddy asks (unclear)
  *   "count" / "start over" / "stop counting"   the count from the top / off (count.js); "slower" / "faster"
+ *   "step two" / "what should I avoid" / "show me that again"   that line of the lift's list, shown (part-film.js)
  *   "fix last set" / "options"               what the rest's own buttons open
  *   "show me" / "I know this one"            the lift's stills / no more teaching on it
  *   "shorter rests" / "drop the last lift" / "keep going"   the ways out when behind (pace.js)
@@ -25,6 +29,8 @@
  *   "what's next" / "how much weight"        say the next set again
  */
 import { normal } from '../talk.js';
+import { viewIn } from './look-round.js';
+import { poundsBy, repsBy } from './by-steps.js';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -43,7 +49,7 @@ const LEFT = [
 /** Number words as digits, up to ninety nine, for lines about a weight: "twenty five" is 25, "seventeen and a half" is "17 5". */
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
-const digits = (t) => t
+export const digits = (t) => t
   .replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1ys') // "forties": the forty pounders
   .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
@@ -74,7 +80,7 @@ const HANDS = /\b(each|a|per|both|either) hands?\b/;
 const EACH = /\b(each|apiece|(a|per|both) (sides?|arm))\b/;
 const FORTIES = /\b\d{1,3}( 5)?s\b/;
 /** The weight a set was really done with. */
-const USED = new RegExp(`${LEAD}(?:that was|i used|used|i was (?:at|using|lifting)|i lifted|i did|i had|went with|i went with|i started at) ${LB}${TAIL}`);
+const USED = new RegExp(`${LEAD}(?:that was|(?:that|this|the|my)(?: last)? set was(?: with)?|i did (?:it|that|that one|them|those) with|i used|used|i was (?:at|using|lifting)|i lifted|i did|i had|went with|i went with|i started at) ${LB}${TAIL}`);
 /** No set in the program is longer than this, so a bigger number is not taken for reps unless it says reps. */
 export const MOST_REPS = 20;
 
@@ -105,7 +111,8 @@ function weightIn(t) {
   let m = d.match(DOING);
   if (m) return m[2] || m[3] || lb(m) > MOST_REPS ? { type: 'weight', weight: lb(m) } : { type: 'unclear', n: lb(m) };
   m = d.match(USED);
-  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d))) return { type: 'used', weight: lb(m) };
+  if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d) || (lb(m) > MOST_REPS && /\b(it|that|one|them|those|set was) with\b/.test(d)))) return { type: 'used', weight: lb(m) };
+  if (m && lb(m) >= 10 && /\b(it|that|one|them|those|set was) with\b/.test(d)) return { type: 'unclear', n: lb(m) }; // twelve of them, or the twelves
   m = d.match(BARE);
   if (!m) return null;
   if (HANDS.test(d)) return { type: 'weight', weight: lb(m), bare: true, each: true };
@@ -121,6 +128,7 @@ const REPS_DONE = [
   new RegExp(`${LEAD}(?:${DID} )?(\\d{1,2}) (?:out )?of (?:the )?\\d{1,2}${THERE}`),
   new RegExp(`${LEAD}${DID} (?:all )?(\\d{1,2})${THERE}`),
   new RegExp(`${LEAD}all (\\d{1,2})${THERE}`),
+  new RegExp(`${LEAD}(?:change|fix|correct) (?:the |my )?(?:reps?|count)(?: to| at)? (\\d{1,2})$`),
   /^(?:ok |okay |alright |yeah |yep |and )*that(?:s| is| was| makes)(?: only| just| about)? ([5-9]|[1-9]\d)(?: reps?)?(?: done)?$/, // "that's 12"; under 5 it may be what was left
 ];
 /** What may come before the count: "done, ...", "I was shooting for 10 and ...". */
@@ -134,6 +142,8 @@ const EMPTY = /^(that was |it was |that )?(a )?zero$|\bcouldnt (do|get|have done
 const PLENTY = /\b(plenty|loads|lots|a lot|tons|a bunch) (more|left|in)\b|^(plenty|loads|a lot|lots|a bunch|tons)$/;
 const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stopped|failed|ended|out) (?:with|at)) (?:only |just |about )?#(?: reps?)?(?: (?:with|and) .*)?$'), re('\\b# reps?\\b')];
 
+/** "I did it with one": how many dumbbells, no reps and no weight. */
+export const HOW_MANY_BELLS = /^(i )?did (it|that|them|those) with (a|one|two)( dumbbells?| of them)?$/;
 /** Reps done in a line, 1 to 50, or null. "got two left" is about the tank, not the set. */
 function repsIn(t) {
   if (PLAN.test(t.replace(BEFORE, ''))) return null;
@@ -166,40 +176,50 @@ function leftIn(t) {
 
 const SHORT = [
   ['countoff', /^(stop counting|(the )?count(ing|er)? off|no (more )?count(ing)?|(please )?dont count|turn (the )?count(ing|er)? off|turn off the count(er)?)$/],
-  ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again|now)|from (the top|zero)|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
+  ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again|now)|from (the top|zero)|(re)?start (the |my )?count( over| again)?|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
   ['faster', /^((go |a bit |a little |count )*faster( please)?|speed (it )?up|(youre |its |thats )?too slow)$/],
   ['more-on-it', /^(tell me more|more about (it|this|that|this lift)|why)$/],
-  ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do i do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
-  ['fixset', /^(fix|change|correct) (the |my |that )?last set$/],
-  ['options', /^((show |open |close )?(the )?options|close)$/],
+  ['step1', /^(show me |go (back )?to |back to |play )?((step|number|part) (one|1)|(the )?first (step|one|part))( again)?$/],
+  ['step2', /^(show me |go (back )?to |back to |play )?((step|number|part) (two|to|too|2)|(the )?second (step|one|part))( again)?$/],
+  ['step3', /^(show me |go (back )?to |back to |play )?((step|number|part) (three|3)|(the )?(third|last) (step|part))( again)?$/],
+  ['avoid', /^((and )?what (should|must|do|shouldnt|cant) i (avoid|not do|watch( out)? for|look out for)|what to avoid|avoid|(show me |whats )?(the )?mistake( to avoid)?|show me (what to avoid|the wrong way))$/],
+  ['that', /^(show me (that|it|this|that one)( one)? again|show (that|it) again|(that|once more|one more time) again|(play|do) (that|it) again|once more)$/],
+  ['show', /^(show me( how( to do (it|this))?| again| the lift| slowly)?|how do (i|you) do (it|this|that)( (lift|one))?|how to do it|what does it look like)$/],
+  ['fixset', /^(fix|change|correct|edit) (the |my |that )?(last )?set$|^(that|the last) set (was|is) wrong$|^(thats|that is) (wrong|not right)$/],
+  ['options', /^((show |open |close )?(me )?(the |my )?(options|buttons|menu)|what are my options|close)$/],
+  ['words', /^(so |and |ok |okay )?((show me )?(what (else )?)?(can|do|could|should) i say( to you| here| now)?|what are (the|my) (words|commands)|(show me )?(the |my )?commands)$/],
   ['gotit', /^((ok|okay|yeah|yep) )?(i )?got it( now)?$|^skip (the )?(pictures|steps|teaching|clip|video|how to)$/],
   ['known', /^i (already )?(know|got) (this|that) (one|lift)$|^i (already )?know (how to do )?(it|this)$/],
   ['shortrests', /^((take |lets do |do )?(the )?short(er)? rests?|rest less|cut the rests?|shorten the rests?)$/],
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
-  ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^(next|different) (lift|exercise)$/],
+  ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^next (lift|exercise)$/],
+  ['swap', /^(please |can we |lets |ill |i will )*(swap|switch)( (it|this|that|lifts?|the lift|exercises?|squats?|to|for|back)| the other( one)?| (the |a )?(goblet|dumbbell)( squats?)?| out)*( please)?$|^(do |give me |i want )?(the |a )?((other|different) (one|lift|exercise|squat)|another (lift|exercise|squat|one instead))( instead)?$|^(can i do |do |give me )?something else( instead)?$|^((lets |can we |can i )?do )(a )?different one$|^change (the |this )?(exercise|lift)$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
-  ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment))?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
+  ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(one|another|a) (more )?minute( more)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment)| (for )?(30|thirty)( s| sec| seconds)?)?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
   ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
   ['resume', /^(im |i am |its |its all |all |yeah |yes |no )*(ok|okay|fine|good|alright|carry on|keep going|resume|continue)( now)?$|^(resume|continue|carry on|keep going)( the workout)?$/],
-  ['ready', /^(?!set$)(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go)( to go| now)?$/],
+  ['ready', /^(?!set$)(ok |okay |alright |yeah |yes |and |im |i am |all )*(ready|set|set up|good to go|lets go|lets do it|go|start( the( next)? set| my set| it)?|begin)( to go| now)?$/],
+  ['nextset', /^(start |on to |go to )?(the )?next set$/],
   ['repeat', /^((can|could) you )?(say (that|it) again|repeat( that| it)?|come again)( please)?$|^what (did you (just )?say|was that)$|^i (didnt|did not|couldnt) (catch|hear|get|read) (that|it|you)$/],
   ['again', /^(how (do|should|am) i (supposed to |meant to )?hold (it|them|this|these|the (dumbbells?|weights?|bar))( again)?|whats (next|the next (set|lift|one)|the weight|my weight|up next)|what is next|what (weight|lift)( is it| now| next)?|how (many reps|much weight|heavy)( is it| again| now)?|what am i (doing|lifting)( next| now)?)$/],
+  ['timeleft', /^(so )?(how (much )?long(er)?( is| have i got| do i have| until i (go|start))?( left| to go)?( now)?|how much (time|rest)( is| have i got| do i have)?( left| to go)?|time left|when do i (go|start)( again)?)$/],
   ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
-  ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?)$/],
+  ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?|(reduce|decrease) the weight|(turn|bring|take) the weight down|take (some|a little|a bit of)( of the)? weight off|take some off|less weight)$/],
   ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],
-  ['closer', /^((go|push|take) (me |it )?)?closer( to failure)?$|^push me harder$/],
+  ['closer', /^((go|push|take) (me |it )?)?closer to failure$|^push me (harder|closer)$/],
   ['further', /^((stop|stay) )?(further|farther) from failure$|^(leave|keep) more in the tank$/],
   ['same', /^((the |my )?(same|usual)( (weight|one|ones|thing|again))?( (as|like) (last time|before|always|usual|ever))?|(like|as) last time|(what|whatever) i (did|used|had) last time)( please| again)?$/],
-  ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up)$/],
+  ['heavier', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too (light|easy)|(go |lets go |a bit )?heavier( please)?|(bump|move) (it|the weight) up|(turn|bring) the weight up|(raise|increase) the weight)$/],
   ['finish', /^(end|finish|stop) (the |my |this )?workout$|^(im )?done for (today|the day|tonight)$|^(lets )?call it( a (day|night))?$/],
   ['quiet', /^(be )?(quiet|silent)$|^(hush|shush|shut up)$|^(stop talking|no more questions|less talking)$/],
   ['chat', /^(talk to me|you can talk( again)?|unmute)$/],
-  ['undo', /^(undo( that)?|go back|(im |i am |i was )?not done( yet)?|(i )?wasnt done|back to (the |my |that )?set|undo skip|bring it back)$/],
+  ['back', /^(ok |okay |oops |no |please )*((go |take me |one step |a step |step )?back( (one|a) step| up| one)?|undo( (that|it))?|(take|bring) (that|it) back)( please)?$|^(go )?back (a|to the last|to the previous) (set|step|one|screen)$|^previous( (one|set|step|screen))?$|^last screen$|^(i )?(pressed|said|hit) the wrong (thing|one|button)$/],
+  ['undo', /^((im |i am |i was )?not done( yet)?|(i )?wasnt done|back to (the |my |that )?set|undo skip)$/],
   ['pounds', /^(in |its |the |i mean )*(pounds?|lbs?|weight)$/],
   ['reps', /^(its |the |i mean )*reps?$/],
-  ['yes', /^(yes|yeah|yep|yup|sure|do it|please|please do|yes please|go ahead)$/],
-  ['no', /^(no|nope|nah|dont|no thanks|leave it)$/],
+  ['yes', /^(yes|yeah|yep|yup|sure|do it|please|please do|yes please|go ahead|(yes |yeah |yep |ok |okay )?(end|finish) it( here| now)?)$/],
+  ['no', /^(no|nope|nah|dont|no thanks|leave it|no wait|never ?mind|cancel)$/],
 ];
 
 /** How people take back a number they just said. */
@@ -222,7 +242,14 @@ function parseLine(text) {
   const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
   if (!t) return null;
   const words = t.split(' ').length;
+  const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
+  if (view) return { type: 'view', view };
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
+  const by = words <= 9 ? repsBy(t) : null;
+  if (by) return { type: 'repsby', by };
+  const lb = words <= 11 ? poundsBy(digits(t)) : null;
+  if (lb) return { type: 'poundsby', by: lb };
+  if (HOW_MANY_BELLS.test(t)) return null;
   const w = words <= 14 ? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
@@ -273,6 +300,33 @@ export function usualIn(text) {
   });
   return Object.keys(out).length ? out : null;
 }
+/** Only a lift, its pounds left out: "bench press". @param {string} text @returns {string|null} */
+export function liftOnly(text) {
+  const t = normal(text).replace(/^((the|my|a|uh|um|so|for|on|like|maybe|i|do|usually) )+/, '').replace(/ (please|i guess|i think|mostly)$/, '');
+  return CALLED.find(([, r]) => new RegExp(`^(?:${r})$`).test(t))?.[0] ?? null;
+}
+/** The question wasn't clear to them. */
+export const askedBack = (text) => /^(what|huh|sorry|pardon|(sorry )?what (do you mean|was that|is that|did you say|was the question|is the question|are you asking)( by that)?|(i )?(dont|didnt|do not) (understand|get (it|that)|follow)|like what|for what|of what|usually lift( what| for what)?)$/.test(normal(text));
+
+/** Nobody has more than this left after a set (our own number). */
+const MOST_MORE = 12;
+const MANY = /^(a lot|lots|lots more|plenty|tons|a ton|way more|a bunch|many|quite a few|a lot more|plenty more)( more)?( left)?$/;
+const FILL = '(?:maybe|about|probably|at least|like|around|uh|um|well|yeah|oh|easily|another|i think|id say|i guess|i could have done|i couldve done|could have done|couldve done|i had|had|i could do|say)';
+const HOW_MUCH = new RegExp(`^(?:${FILL} )*(\\d{1,2})(?: (?:to|or|maybe|through) (\\d{1,2}))?((?: (?:more|left|reps?|easy|easily|at least|in the tank|probably|maybe|i think|or so|for sure))*)$`);
+/**
+ * How many more they could have done, answered to that question: "five to ten more" is in between. named: "more" or "left" is in it.
+ * @param {string} text @returns {{n: number, named: boolean}|null}
+ */
+export function moreLeft(text) {
+  const t = digits(normal(String(text ?? '').replace(/(\d)\s*[-–]\s*(\d)/g, '$1 to $2')));
+  if (MANY.test(t)) return { n: 6, named: true };
+  const m = t.match(HOW_MUCH);
+  if (!m || (/\breps?\b/.test(m[3]) && !/\b(more|left|tank)\b/.test(m[3]))) return null; // "eight reps" is how many they did
+  const [a, b] = [Number(m[1]), m[2] ? Number(m[2]) : null];
+  if (a > MOST_MORE) return null; // "fifteen" may be a weight: asked
+  return { n: b !== null && b > a ? Math.floor((a + b) / 2) : a, named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t) };
+}
+
 /** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
 export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
 /** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
@@ -280,9 +334,3 @@ export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (al
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));
 
-/** Is this feedback for the people who build the app? Says so plainly: "feedback", "file an issue", "note this". */
-const FEEDBACK = /\bfeedback\b|\b(feature|bug) (request|idea|report)\b|\b(file|log|open|make|create|raise|add|take|write) (this |that |me |up )?(as )?(a |an )?(note|issue|bug|ticket|feature)\b|\b(log|note|write|jot|record) (this|that|it) (down|for)\b|\bfor (the|your) (report|developers?|diagnostics)\b/;
-export const isFeedback = (text) => FEEDBACK.test(normal(text));
-
-/** The end of a piece of feedback, said out loud. */
-export const isFeedbackEnd = (text) => /\b(thats (it|all|the feedback|my feedback)|end (of )?feedback|feedback over|done with (the |my )?feedback|over and out)$/.test(normal(text));

@@ -27,7 +27,7 @@ and at least 48 px tall (sweaty-hand S1).
 Cost: devices run side by side in one Chrome, so `--device all` took
 10.2-11.5 s against 9.5-10.4 s for the Pixel 6 alone (Dec 19, cold Chrome;
 the demo ride is still the long pole). The gate runs the Pixel 6 only;
-nightly runs `all` locally and the Pixel 6 against the live site, there without the paths a stand-in answers
+`--device all` and `--url <live site>` are run by hand; the live site is asked without the paths a stand-in answers
 (`liveToo` in `run.mjs`: the made-up Claude, intervals.icu, microphone and home); the run names what it left out.
 Headless Chrome, a fresh empty profile per scenario and device, six pages at a time
 (~30 s; all sixteen at once was slower, and on a busy machine pages took over 15 s to open). No packages: `tools/e2e/run.mjs`
@@ -43,9 +43,8 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | icu refused (mock) | a turned-down key says so in words |
 | talk (mock) | no strip without a key, and the mic icon says off; with one, save and test, tap a question, ask one aloud, go on after a pause with no second tap; nothing reaches api.anthropic.com, no key or words in the log; the report copies with the words, never the key, and two taps delete it |
 | open mic (mock) | a ride with no sensors and open mic on: a question is heard and answered with no tap, and no reading is made up; the summary offers the report |
-| coach asks first (mock) | a quiet rider with no sensors is asked one free question (trainer or road, ADR 0054), its answers come up in the same strip by themselves, and a tapped one is heeded with no call; "feedback" is written down, costs one small call, waits on the phone for a look and lands in the report |
-| newcomer sends feedback (mock) | an invite link says what joining means and leaves the address bar; a typed line goes to a stand-in for the relay exactly as shown, and comes back; Talk with the coach leads to the key box and its steps |
-| a whole ride of feedback, one send (mock) | five made-up comments after a ride: a cross drops one and Undo returns it, "drop number five" and a spoken comment change the list, and two taps open one filled-in GitHub page (noted, never opened) with all of them |
+| coach asks first (mock) | a quiet rider with no sensors is asked one free question (trainer or road, ADR 0054), its answers come up in the same strip by themselves, and a tapped one is heeded with no call; a remark with no word first is in the coach's record, and leaves no phone that isn't signed in |
+| a newcomer finds the way to the coach (mock) | the first tap on Talk with the coach is answered before the build's name has come; it leads to the key box and its steps |
 | hush the coach (mock) | a real ride: one tap, then 14 minutes off target with nothing said; near max heart rate exactly one line aloud; "talk to me" and "quiet" work; the report says which. A practice ride with no key: silent for a minute, and a way to hear it |
 | laps by voice (mock) | no lap button on the ride screen; "lap every ten minutes" is said back, kept and shown in Settings, "undo that" puts the old rule back, no call to Claude; with no mic, Mark lap and its undo work in Adjust |
 | an open ride waits | a page closed mid-ride 45 minutes ago: the app opens on it, Start can't be tapped over it, Discard and Undo work, a double tap on Discard starts nothing, Save ride keeps it once (the ride was lost before ADR 0046) |
@@ -54,11 +53,13 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | stop, resume, done | the finish screen fits the phone; Resume carries the same ride on; stopped twice it is one ride in Past rides |
 | the Lab, in Settings and on the ride | a phone left on the Lab stop opens on Overview with what it had on; the workout asks whether to start where the last one ended, and the watts follow; Menu, Settings, Experiments, one opened, switched on, and the phone's Back lands there again; on every ride view the beaker stands beside the name and the name is in the same spot with it on and off, a tap opens what is on, Back on the screen or the phone shuts it, a quick choice stands right above Pause, and Pause never moves; all off, no beaker (ADR 0068) |
 | ride bar, every view | on every view of a group ride, by finger: one wide Pause and no Finish, a tap splits it into Resume and Finish in the same place, nothing lies over them, a brush, a slide off or a second finger on Finish does nothing, a hold ends the ride; then by key; the ± opens the step's target clear above Pause, +2 moves it, and it tucks away |
-| paused, every view | `tools/e2e/paused.mjs`: the sign stands on the bar and counts from the tap, the time on the bar waits, no view says on target, push or ease with the legs still turning; whatever a finger reached while riding it still reaches in the same place, the ± still moves the target, a new version and waiting feedback stand above the sign on the screen; pedaling ends the pause and counts |
+| paused, every view | `tools/e2e/paused.mjs`: the sign stands on the bar and counts from the tap, the time on the bar waits, no view says on target, push or ease with the legs still turning; whatever a finger reached while riding it still reaches in the same place, the ± still moves the target, a new version stands above the sign on the screen; pedaling ends the pause and counts |
+| the browser killed right after a word | `tools/e2e/killed.mjs`: a workout and a ride, every process of the browser killed a second after a line; the page opened again has it |
 | today page | `today.html`: asks for the usual week, leads with the lift, fits the phone on its own, steps back out by the back gesture, opens the lifting page, and keeps nothing but the week |
 | front door | The base address is the list of apps, for a new phone and a known one; every app leads back to it ("All apps"); the demo ride starts from its tile, ends on the way back; the example day ticks the ride and leads on to the lift; nothing of the example is kept |
 | lifts from the laptop, on the phone | `tools/e2e/lifts-across.mjs`: a practice offers no way online; the laptop's start screen has Sign in in sight and over nothing; a try is unticked; Google in the small window; the lift is on the phone once and sets its weight, the try isn't; no internet is said and the lift goes later; a full phone's list catches up; one thrown away leaves both; signing out leaves the phone signed in |
 | signed in, back where it began | `tools/e2e/return.mjs`: Sign in pressed on the front door, Lifting, a picked day of it, Past rides and a phone's workout end: once in, the browser is on that same page and the same spot, in sight, says Signed in; the account page opened by itself stays |
+| a workout left halfway | `tools/e2e/lift-visits.mjs`: Lifting opened from the front door, by a bookmark and after a refresh lands on what is left, with no other screen before it; Later starts nothing and holds until the page is opened again; ended for good, it is gone |
 | the big screen | the page left open on the TV, on the laptop's own server: a card by hand is up at once, a round that comes by itself waits, held means held, a made-up reaction keeps its words and what was on over a reload, a mock-up follows, and an address from outside is refused |
 | dinner game | `dinner.html` played whole by two on one phone: every picture fits the phone, a never-food is gone from the recipe and the list, the hand-over survives a closed page, "Find it near me" is a map search with no place in it, and a test round leaves the real picks alone |
 | a new version | the site built twice with the deploy script, the second time under the open page: a practice ride and a lift are left alone, the button comes into sight when the ride ends, and coming back updates the ride page (an open ride still waiting), the lifting page and Today |
@@ -68,9 +69,8 @@ Chrome it prints `e2e skipped: ...` and exits 0 (set `CHROME=/path`).
 | coach strip keeps every view clear (three rides) | every view, with the strip away and with answers up, Pause in the same place both times, alone and on a practice group ride, at the full 915 px, the moment Chrome's address bar leaves 813, and once redrawn there: the coach's strip is 64 px at the foot, Pause and Stop are all on the screen, and nothing runs under the strip or into anything else |
 
 Where it runs: in the gate, on every pull request and before every deploy
-(`--require`: no Chrome is a failure there, not a skip; ADR 0049); nightly
-(`.github/workflows/nightly-ux.yml`, job `e2e`, both devices and the live
-site); and from any session with Chrome. A scenario waits for something on the
+(`--require`: no Chrome is a failure there, not a skip; ADR 0049), and by hand
+through `node tools/look/ask.mjs e2e`. A scenario waits for something on the
 page (the ride clock moving), never a fixed time, taps with `p.tap` (Chrome
 treats it as a finger's), and sets up the moment it checks. One that fails now and then is a bug report: don't loosen or retry it.
 
@@ -125,7 +125,7 @@ Yes, modestly. Creating it is the owner's step (an account is his to open).
 1. Mock mode already covers the app's whole read path; a test account adds
    what fixtures can't: real CORS from a browser page, real auth refusals,
    rate limits, and new fields intervals.icu adds before we model them.
-2. Its key could live in repo secrets for nightly e2e against the real API
+2. Its key could live in repo secrets for an e2e run against the real API
    (`?mock` off), without ever touching his own rides or health data.
 3. We could seed it with known rides (FIT uploads) and assert exact FTP
    dates, curve values and Strava-copy counts end to end.

@@ -1,0 +1,151 @@
+{
+ "id": "K-66",
+ "page": "ride.html",
+ "at": "2026-12-26",
+ "findings": [
+  {
+   "by": "looks",
+   "moment": "BEST, end of interval 1, 12:42 to 13:55",
+   "what": "The heart climbs to 188 of a guessed maximum of 190 in the first of five intervals and the coach never mentions it: it only calls the interval on target and sends the rider back to the same watts.",
+   "hurts": "stops",
+   "seen": "still there since K-31",
+   "was": 1
+  },
+  {
+   "by": "bones",
+   "moment": "BONES 8, 02.png",
+   "what": "A ride started without sensors is not kept, although no ride may ever be lost, so afterwards there is no place where it can be found.",
+   "hurts": "stops",
+   "seen": "still there since K-31",
+   "was": 2
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 12:42 to 13:55",
+   "what": "Heart rate climbs from 183 to 188 in the first interval and the coach never mentions it, while in ride 3 it calls 177 near a max of 190 and orders the rider down.",
+   "hurts": "stops",
+   "seen": "still there since K-31",
+   "was": 3
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3, 10:43, 14:05, 17:24 and 22:46",
+   "what": "43 seconds into an interval set at 190 to 210 watts the coach orders about 150 watts, and never says for how long or when to go back up.",
+   "hurts": "stops",
+   "seen": "still there since K-31",
+   "was": 4
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3, 26:07 and 26:23",
+   "what": "Two different limits come 16 seconds apart, first under 210 watts, then about 150, although heart rate was already 178 at the first one.",
+   "costs": "they don't know which order holds, with heart rate at 181",
+   "hurts": "slows",
+   "seen": "Ease under 210 watts. / Heart rate 181, still near your max. Ease to about 150 watts."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3, 26:23 to 29:50",
+   "what": "The rider is told to ease to about 150 watts, is still at 220 watts and heart rate 176 over three minutes later, and hears nothing more about it.",
+   "costs": "an order that isn't followed up sounds as if it didn't matter",
+   "hurts": "slows",
+   "seen": "silence"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3, 18:00 and 30:00",
+   "what": "The coach calls the interval on target after ordering the rider down to about 150 watts during it.",
+   "costs": "they learn to ignore the heart rate order",
+   "hurts": "slows",
+   "seen": "That one averaged 193 watts, on target."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 8:31",
+   "what": "The coach announces efforts of 3 to 8 minutes when every interval today is 3 minutes, and does not say when they start.",
+   "costs": "they expect longer efforts and hold back, or get ready two minutes early",
+   "hurts": "slows",
+   "seen": "Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 1:31",
+   "what": "After an unanswered question the coach guesses that a call has the microphone, with nothing to do about it.",
+   "costs": "they look for a fault on the phone while riding",
+   "hurts": "slows",
+   "seen": "I heard no answer. A call may have the microphone."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 0:47",
+   "what": "Sixteen seconds into the ride the coach asks a set-up question that should have been settled before the start.",
+   "costs": "they have to answer the app instead of settling in",
+   "hurts": "slows",
+   "seen": "Are you on the trainer, or out on the road?"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 14:39",
+   "what": "Forty seconds into the first rest, the coach asks an open question about the app itself.",
+   "costs": "thinking and talking while they need their breath",
+   "hurts": "slows",
+   "seen": "What do you wish you could see or hear from me right now?"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 5, 0:00",
+   "what": "The coach says to keep heart rate at 133 to 151 when it is 81, with no word about building up to it.",
+   "costs": "they push hard from cold to reach the number",
+   "hurts": "slows",
+   "seen": "Rolling. Keep your heart rate 133 to 151."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 2, 12:05, 18:06 and 24:07",
+   "what": "The rider is told to push a little without a number to get back to, and power keeps dropping or stays down each time.",
+   "costs": "they can't tell how much is enough",
+   "hurts": "slows",
+   "seen": "You're fading. Push a little."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 2, 9:50, 15:50 and 21:50",
+   "what": "The target is given as a bare score without saying that it means effort.",
+   "costs": "they wonder what 6 to 7 is, ten seconds before a hard start",
+   "hurts": "slows",
+   "seen": "Then 6 to 7 out of 10, for 3 minutes."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 6:31",
+   "what": "The coach asks about a class while the rider is on target and should hear nothing.",
+   "costs": "a needless interruption that asks for an answer",
+   "hurts": "small",
+   "seen": "Can you hear the class and me at the same time?"
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 17:19",
+   "what": "The closing line calls a ride that reached heart rate 188 moderate, and points at the numbers instead of the save step that is left.",
+   "costs": "a verdict that doesn't match what they felt",
+   "hurts": "small",
+   "seen": "Ride done. Moderate ride. Check the numbers on screen."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3, 31:37",
+   "what": "The same order comes for the third time in 97 seconds, without saying how, for a rider 11 watts over in a rest.",
+   "costs": "it turns into nagging and gets tuned out",
+   "hurts": "small",
+   "seen": "Ease under 110 watts."
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, rides 1 to 4, first line",
+   "what": "The first line runs through the workout's name and then the warm-up, up to five numbers in one breath, and only the last part is to do now.",
+   "costs": "the warm-up target gets lost",
+   "hurts": "small",
+   "seen": "Rolling. 5 × 3 min VO2. Warm-up. 10 minutes at 112 to 150 watts."
+  }
+ ]
+}

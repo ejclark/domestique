@@ -15,7 +15,7 @@ import { ASKED, torn } from './torn.js';
 /** Lifts that lean on a part they don't train: the shoulder under a press, the lower back in a hinge or a squat with a weight held. */
 const LEANS = {
   shoulders: ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'push-up', 'triceps', 'skull-crusher'],
-  back: ['rdl', 'ez-rdl', 'sl-rdl', 'goblet-squat', 'ez-hip-thrust', 'db-hip-thrust', 'split-squat', 'reverse-lunge', 'reverse-crunch'],
+  back: ['rdl', 'ez-rdl', 'sl-rdl', 'goblet-squat', 'db-squat', 'ez-hip-thrust', 'db-hip-thrust', 'split-squat', 'reverse-lunge', 'reverse-crunch'],
   chest: ['close-press', 'seated-ohp', 'ohp', 'ez-ohp'],
 };
 /** What people call each part, joints with the lifts that load them. */
@@ -42,6 +42,9 @@ export const sayHurt = (t) => areaIn(t) !== null && (PAIN.test(t) || ASKED.test(
 export const plainHurt = (text) => { const t = normal(text); return t.split(' ').length <= 4 && (/^(no|nope|nah|yes|yeah|yep|(only )?with weight|any ?time|just tired)$/.test(t) || (areaIn(t) !== null && !t.replace(PART, ' ').replace(FILL, ' ').trim())); };
 /** In great shape, and says so. @param {string} t */
 export const sayGreat = (t) => !PAIN.test(t.replace(/\b(no|not any|without|zero) (pains?|aches?|soreness)\b/g, '').replace(/\b(nothing|dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad)\b/g, '')) && /\b(no|nope|nah|nothing|great|good|awesome|amazing|fantastic|perfect|fresh|strong|unstoppable|never better|fine|ready|lets go|lets do (it|this)|(dont|doesnt|not)( \w+)? (hurts?|hurting|sore|bad))\b/.test(t) && !/\bnot (ready|yet|sure)\b|\b(dont|not) (really )?(know|sure)\b/.test(t);
+
+/** "It's only tired muscle", "I'm fine": the question answered with a no. */
+export const isJustTired = (text) => /\b(just|only) (the )?(tired|sore|muscle|muscles|burn|burning|fatigue|a burn|a cramp)\b|\b(its|im|i am|its all|that was) (fine|ok|okay|good|alright|nothing)\b|^(no|nope|nah)\b|\bnot (sharp|a joint|in (a|the) joint)\b/.test(normal(text));
 
 const uses = (ex, a) => EXERCISES[ex].muscles.some((m) => AREAS[a].muscles.includes(m)) || Boolean(LEANS[a]?.includes(ex));
 const helps = (ex, a) => EXERCISES[ex].also.some((m) => AREAS[a].muscles.includes(m));
@@ -70,7 +73,7 @@ export function dayWith(workout, hurts, kit) {
     if (!use && !on.some(([a]) => helps(it.ex, a))) return [it];
     const weight = use || on.some(([a, how]) => how !== 'load' && helps(it.ex, a)) ? lighter(it, kit) : it.weight;
     if (weight !== it.weight) less.push(name);
-    return [{ ...it, weight, light: true, asIs: true }];
+    return [{ ...it, weight, light: true, asIs: it.light ? 'light' : true }]; // 'light': the plan had it light already, so that much may be told (HUSH in home/sync.js)
   });
   return { workout: { ...workout, items }, out, less };
 }

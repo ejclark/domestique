@@ -33,14 +33,14 @@ import { add, sub, len, lerp, lerp2, joints, body, worn, FLOOR, THICK } from './
 import { gripOf } from './grips.js';
 import { gearIn, GEAR } from './rig.js';
 import { tween } from './tween.js';
-import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, startLine, toSvg, esc, tempoLine, PIC } from './card.js';
+import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, toSvg, esc, PIC } from './card.js';
 
 /** Seconds a step takes (eased) and the hold at each end of the loop. */
 export const STEP_S = 1.5;
 export const END_HOLD = 0.6;
 
 /** Is this key part of getting set (a Set up step, or a leadin.js step before it)? Its kit and hold are the Set up card's. */
-export const isLead = (key) => typeof key === 'string' && key.startsWith('lead-');
+const isLead = (key) => typeof key === 'string' && key.startsWith('lead-');
 const kitKey = (key) => (isSetup(key) || isLead(key) ? 'setup' : key);
 
 const sameView = (move, keys) => keys.every((k) => cardOf(move, k)?.view !== 'front');
@@ -61,14 +61,6 @@ export function wayIn(move) {
   keys = keys.filter((k) => !cardOf(move, k).still);
   keys = keys.filter((k, i) => i === keys.length - 1 || !samePose(poseOf(move, k), poseOf(move, keys[i + 1])));
   return keys.length >= 2 ? keys : null;
-}
-
-/** Does tapping this card play the way-in loop (forward: a Set up card; back: the Finish card)? */
-export function wayCard(move, id) {
-  const keys = wayIn(move);
-  if (!keys) return null;
-  if (isSetup(id) || isLead(id)) return 'in';
-  return id === 'finish' && move.cards.finish ? 'out' : null;
 }
 
 /**
@@ -237,9 +229,9 @@ function thingAt(t, i, u, j) {
 /**
  * A loop frame as primitives, drawn like the rep loop's frames (card.js
  * scene mode 'demo': a 200 x 200 picture, no title, words or cues).
- * at: 0..n over wayIn's keys. start: the weight in words, under the floor.
+ * at: 0..n over wayIn's keys.
  */
-export function wayScene(move, at, { start = null } = {}) {
+export function wayScene(move, at) {
   const { j, items, still, key } = wayFrame(move, at);
   const held = (side) => items.filter((t) => t.hand === side).flatMap((t) => t.prims);
   const f = body(j, { load: { near: held('near'), far: held('far') }, ...gripOf(move.id) });
@@ -249,9 +241,7 @@ export function wayScene(move, at, { start = null } = {}) {
     ...f.farArm, ...pick(true, false), ...f.farLeg, ...pick(true, true), ...f.trunk, ...f.nearLeg,
     ...pick(false, false), ...f.nearArm, ...pick(false, true),
   ];
-  const out = [...cardFrame(PIC), ...scaled(move, worn() ? P.map(worn().mark) : P)];
-  if (start) out.push(startLine(start));
-  return out;
+  return [...cardFrame(PIC), ...scaled(move, worn() ? P.map(worn().mark) : P)];
 }
 
 /** The same moment without the lifter: the place and every weight in it (passage.js draws the body on its own). */
@@ -289,13 +279,7 @@ export function wayFrame(move, at) {
 }
 
 /** A loop frame as an SVG element string (the rep loop's frame size and class). */
-export function waySvg(move, at, { box = `0 0 ${PIC} ${PIC}`, ...opts } = {}) {
+export function waySvg(move, at, { box = `0 0 ${PIC} ${PIC}` } = {}) {
   const label = `${move.name}: ${(move.cards.setup.title ?? 'set up').toLowerCase()}, moving`;
-  return `<svg class="st-fig" viewBox="${box}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${wayScene(move, at, opts).map(toSvg).join('')}</svg>`;
-}
-
-/** The sheet's line under the lift's name (the page and its text twin, render.js techView, share it). */
-export function sheetMeta(move) {
-  const way = wayIn(move) ? `tap 0 to see the ${(move.cards.setup.title ?? 'set up').toLowerCase()}, 1, 2 or 3 to see the rep` : 'tap 1, 2 or 3 to see it move';
-  return `${tempoLine(move)}. Swipe the pictures left to right; ${way}.`;
+  return `<svg class="st-fig" data-drawn="1" viewBox="${box}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${wayScene(move, at).map(toSvg).join('')}</svg>`;
 }

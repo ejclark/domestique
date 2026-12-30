@@ -9,6 +9,7 @@ import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
 import { KEY } from '../../src/strength/store.js';
 import { readBody } from '../../src/strength/body-log.js';
+import { stepsOf } from '../../src/strength/teach.js';
 
 const said = [];
 let current = null;
@@ -60,12 +61,12 @@ test('the start screen says the buddy is on and what a tap does; the switch is r
 
 test('Start opens the mic, shows the first lift to set up, and waits for "ready"', async () => {
   startWell(mock);
-  await advance(19000);
+  await advance(24000);
   assert.equal(recs.length, 1);
   assert.equal(said[0], 'Day A.');
-  assert.match(said[1], /First up, split squat, 5 pounds each hand\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
+  assert.match(said[1], /First up, split squat, 5 pounds each hand\. Dial both ends in the cradle\. Shake it: no plate moves\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Bad day? Say “go easy”', 'said once, before the first set');
+  assert.equal(text('buddy-state'), 'Say “ready” “wait” “back”', 'the words that always work, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
@@ -77,7 +78,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
 
 test('the taps still work beside the voice, and the clock stands still for a lift that needs setting up', async () => {
   /** A heavier warm-up waits for "I'm ready"; with rest left that only says the weights are set, and the button then skips the rest. */
-  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Skip rest') { await advance(750); $('skip').click(); } };
+  const on = async () => { $('done').click(); await advance(750); $('skip').click(); if (text('skip') === 'Ready') { await advance(750); $('skip').click(); } };
   await advance(9000);
   await on(); // warm-up 1
   await advance(9000);
@@ -107,10 +108,9 @@ test('between sets it asks Claude with the saved key, only at Anthropic, and nev
   assert.equal(said.at(-1), 'Two left is the plan.');
 });
 
-test('feedback is written down whole on screen, then in the report under the summary', async () => {
+test('every word is in the record, and in the report under the summary', async () => {
   await advance(6000);
-  await say('feedback the picture has the elbow bent the wrong way');
-  assert.match(text('buddy-state'), /^Writing it all down · 10 words$/);
+  await say('the picture has the elbow bent the wrong way');
   await advance(6000);
   $('finish').click(); $('finish').click();
   assert.equal($('summary').hidden, false);
@@ -127,8 +127,8 @@ test('feedback is written down whole on screen, then in the report under the sum
   assert.equal($('buddy-bar').hidden, true);
   assert.equal(recs.at(-1).aborted, true, 'the microphone is off');
   const [w] = JSON.parse(storage.get(BUDDY_LOG));
-  assert.deepEqual(w.feedback.map((f) => f.text), ['feedback the picture has the elbow bent the wrong way', 'and I want music under it']);
-  assert.match(text('buddy-report'), /2 pieces of feedback from your last workout, whole\./);
+  for (const said of ['the picture has the elbow bent the wrong way', 'and I want music under it']) assert.ok(w.lines.some(([, type, d]) => type === 'heard' && d.text === said), said);
+  assert.match(text('buddy-report'), /Everything said in your last workout\./);
   assert.equal($('buddy-reports').hidden, false, 'and on the start screen');
   assert.ok(html.indexOf('id="again"') < html.indexOf('id="buddy-report"') && html.indexOf('id="buddy-report"') < html.indexOf('id="sum-more"'), 'under the way out, never folded away');
 });
@@ -150,4 +150,55 @@ test('Show me never opens the microphone', async () => {
   $('show').click();
   await advance(3000);
   assert.equal(recs.length, 1);
+});
+
+test('a set done early, and End workout pressed before "did you get them all?" is answered: it puts no number down by itself, and the last screen asks', async () => {
+  $('again').click();
+  $('listen').checked = true;
+  $('listen').change();
+  startWell(mock);
+  await advance(19000);
+  await say('ready');
+  for (let n = 0; n < 12 && !/^Set 1 of/.test(text('label')); n += 1) { $('done').click(); await advance(1000); if ($('live').dataset.screen === 'rest') { $('skip').click(); await advance(1000); if ($('live').dataset.screen === 'rest') $('skip').click(); await advance(1500); } }
+  assert.match(text('label'), /^Set 1 of/);
+  await advance(30000);
+  await say('done');
+  const from = said.length;
+  $('finish').click();
+  $('finish').click();
+  await advance(30000);
+  assert.equal($('summary').hidden, false);
+  assert.doesNotMatch(said.slice(from).join(' '), /I'll (keep|put) \d+ reps/);
+  assert.equal($('sum-open').hidden, false, 'it asks how many that was');
+});
+
+test('Q: I take two minutes to get ready for a new lift. Is how deep to go still there to read?', async () => {
+  $('again').click();
+  startWell(mock);
+  const lit = () => $('steps').children.filter((li) => li.dataset.on === 'true').map((li) => li.textContent);
+  for (let n = 0; n < 40 && !lit().length; n += 1) await advance(500);
+  for (let n = 0; n < 80; n += 1) { await advance(1000); assert.equal(lit().length, 1, `second ${n}: one line at a time, never none`); }
+  assert.ok(stepsOf('split-squat').includes(lit()[0]));
+  for (let n = 0; n < 30; n += 1) { await advance(1000); assert.deepEqual(lit(), ['Knee just above the floor']); }
+  assert.equal(text('done'), "I'm ready");
+  $('finish').click(); $('finish').click();
+});
+
+test('signed out where they were signed in before: said beside the coach before the workout, and gone with the coach or the switch off (ADR 0116)', () => {
+  const shows = () => { $('buddy-row').click(); $('buddy-row').click(); return !$('notes-out').hidden; }; // drawn anew, the coach as it was
+  $('listen').checked = true;
+  $('listen').change();
+  assert.equal(shows(), false, 'a stranger isn’t told');
+  storage.set('domestique:home-was', 'x');
+  assert.equal(shows(), true);
+  $('buddy-row').click();
+  assert.equal($('notes-out').hidden, true);
+  $('buddy-row').click();
+  $('sends').checked = false;
+  $('sends').change();
+  assert.equal($('notes-out').hidden, true);
+  $('sends').checked = true;
+  $('sends').change();
+  assert.equal($('notes-out').hidden, false);
+  storage.delete('domestique:home-was');
 });

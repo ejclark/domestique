@@ -11,6 +11,7 @@
 import { DEFAULT_KIT } from './library.js';
 import { DEFAULT_DAYS, SPLITS } from './program.js';
 import { dayAt, startOf } from './week-plan.js';
+import { whole } from './visits.js';
 import { K } from '../saved.js';
 
 export const KEY = K.strength;
@@ -22,10 +23,12 @@ export function memoryStorage() {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 
-const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, stopTold: false, watch: null, watched: null,
+const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null,
   count: true, known: {}, // the figure counts along (count.js); when a lift's teaching was last sent away, for that day only (teach.js)
   // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
   planAt: null, was: null, misses: [],
+  top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.js)
+  letGo: null, // the workout they ended for good with lifts left (visits.js)
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.js); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.js effortOf)
   ease: null }); // the lighter first weeks (build-up.js): null until they choose, so the page's own default holds
@@ -105,29 +108,36 @@ export class StrengthStore {
     return this.data.lifts;
   }
 
-  /** Merge per-lift numbers (from progression.liftUpdates or an edit). */
-  setLifts(updates) {
+  /** Merge per-lift numbers set by hand. When is kept beside them (hand), so that a workout from before then, arriving later, leaves them (settle.js). */
+  setLifts(updates, now = Date.now()) {
     this.edit((d) => {
       mergeLifts(d, updates);
+      byHand(d, Object.keys(updates), now);
       for (const [ex, v] of Object.entries(updates)) if (d.usual?.weights[ex] && v.weight) d.usual.weights[ex] = v.weight; // the newest word on it
     });
   }
 
-  /** What they say they usually lift, lb by lift; none of them known is an answer too, and it isn't asked again. */
-  setUsual(weights, now = Date.now()) {
-    this.edit((d) => { d.usual = { at: now, weights }; });
+  /** What they say they usually lift, lb by lift; none of them known is an answer too, and it isn't asked again. @param {object} [said] the ones they said just now: only those are newer than a weight set by hand */
+  setUsual(weights, now = Date.now(), said = weights) {
+    this.edit((d) => {
+      d.usual = { at: now, weights };
+      for (const ex of Object.keys(said)) if (d.lifts[ex]) delete d.lifts[ex].own; // said later than set by hand: the newest word on it
+    });
   }
 
   /** Back to the program's starting numbers for these lifts. */
-  resetLifts(exIds) {
-    this.edit((d) => { for (const ex of exIds) delete d.lifts[ex]; });
+  resetLifts(exIds, now = Date.now()) {
+    this.edit((d) => {
+      for (const ex of exIds) delete d.lifts[ex];
+      byHand(d, exIds, now);
+    });
   }
 
   /** Days per week, phase, short day, supersets, the day being looked at, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
       if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'stopTold', 'watch', 'watched', 'ease', 'count', 'known', 'effort']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'top']) if (p[k] !== undefined) d[k] = p[k];
       if (p.pick !== undefined) d.pickAt = now;
       if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
     });
@@ -160,10 +170,13 @@ export class StrengthStore {
     }, { again: false });
   }
 
+  /** What the plan and the progress count: a workout in two goes is one (visits.js). By a workout's own time, look in `data.sessions`. */
   get sessions() {
-    return this.data.sessions;
+    return whole(this.data.sessions);
   }
 }
+
+const byHand = (data, exIds, at) => { data.hand = { ...data.hand, ...Object.fromEntries(exIds.map((ex) => [ex, at])) }; };
 
 /** @param {object} data @param {object} updates per-lift numbers, laid over what each lift has */
 export function mergeLifts(data, updates) {

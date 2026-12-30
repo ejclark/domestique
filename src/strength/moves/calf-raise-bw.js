@@ -43,10 +43,8 @@ export default {
   muscles: [],
   starts: 'bottom',
   tempo: { down: 2, up: 1 },
-  setup: 'Lay a 45 lb plate flat. Balls of both feet on it, close together, heels off the edge. Fingertips on a wall.',
   depth: 'up as high as you can onto the balls of your feet',
   up: 'rise as high as you can onto the balls of your feet and squeeze your calves.',
-  down: 'lower your heels below the edge of the plate.',
   mistake: { fault: 'Knees bend to push up', fix: 'knees straight, rise slowly', parts: ['knee'] },
   supports: [PLATE],
   sources: [],
@@ -55,26 +53,19 @@ export default {
   cards: {
     setup: {
       pose: low,
-      cues: [{ word: 'Plate flat,\nheels off it', part: 'foot', at: [128, 138] }, { word: 'Stand\ntall', part: 'chest', at: [140, 60] }],
     },
     start: {
       pose: low,
-      say: 'Heels below the plate, knees straight, standing tall.',
-      cues: [{ word: 'Heels\nlow', part: 'heel', at: [20, 148] }, { word: 'Knees\nstraight', part: 'knee', at: [140, 110] }],
       extra: (j) => [...lime(j), ...heelLens([4, 76], j)],
     },
     top: {
       pose: up,
       depthAt: { x0: 70, x1: 99, y: ankleAt(HIGH)[1] },
-      cues: [{ word: 'Up high,\nsqueeze', part: 'heel', at: [8, 64] }, { word: 'Balls of\nfeet', part: 'foot', at: [136, 150] }],
-      arrows: [{ a: [60, 172], b: [60, 126], label: 'up\n1 s', at: [24, 140] }],
       extra: lime,
     },
     down: {
       pose: halfway,
       ghost: 'top',
-      cues: [{ word: 'Lower\nslowly', part: 'heel', at: [8, 64] }, { word: 'Knees\nstraight', part: 'knee', at: [140, 110] }],
-      arrows: [{ a: [60, 126], b: [60, 172], label: 'down\n2 s', at: [16, 142] }],
       extra: lime,
     },
     mistake: {

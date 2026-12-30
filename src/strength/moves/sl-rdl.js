@@ -21,8 +21,8 @@ import { HINGE } from './rdl.js';
 
 // the kickstand (fix list r7): the back foot's toes touch the floor just behind the standing heel
 // (heel up, toes at x 91, the standing heel at 97) and stay there while the hips hinge, never a
-// lunge-length stride. The figure faces right, so the near (standing) leg is the lifter's right and
-// the dumbbell is in the left hand.
+// lunge-length stride. The first side is the 3D lifter's: standing on the left foot, the
+// dumbbell in the right hand (test/strength/which-side.test.js); this flat figure can't show which is which.
 const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
 // the far arm hangs long with the dumbbell against the leg; the free near hand rests on the standing thigh,
@@ -45,15 +45,10 @@ export default {
   short: 'Single-leg RDL',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  // r8: these words now lead Get in 1 (before the cradle), so they preview where the reps start
-  setup: 'The reps start on your right foot, dumbbell in the left hand. Back toes by your standing heel, as a kickstand only.',
   // the hard stop first, the dumbbell RDL's words (fix list r7)
   depth: 'stop at a strong stretch behind your standing thigh, or your hand is just below the knee, whichever is first',
   up: 'drive the standing hip forward, squeeze the glute and stand tall.',
-  perSide: 'All reps standing on your right foot. Then put both feet down, pass it to your right hand and stand on your left foot.',
-  finish: 'Both feet down, pass it to the other hand. After the last side, bend your knees to set it down. Never drop it: it breaks the dials.',
   mistake: { fault: 'Back rounds to reach down', fix: 'proud chest, long spine, stop higher', parts: ['back'] },
-  tooHeavy: 'hips open or back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   supports: [],
   sources: [],
   kit: () => [],
@@ -67,25 +62,16 @@ export default {
       frames: [
         { pose: twoFeet, say: 'Out of its cradle, set it beside your feet', hold: () => ({ near: [], far: [] }),
           extra: () => fromCradle([125, 173], { n: 1, x0: 152, w: 40, label: 'cradle' }) },
-        { pose: pick, say: 'Both knees bent, back flat, pick it up', hold: (j) => ({ near: bell(j), far: [] }),
-          cues: [{ word: 'Back\nflat', part: 'back', at: [30, 60] }, { word: 'Knees\nbend', part: 'knee', at: [148, 134] }] },
-        { pose: start, say: 'Stand on your right foot',
-          cues: [{ word: 'Dumbbell in\nopposite hand', part: 'hands', side: 'far', at: [118, 92] }, { word: 'Back toes\ntouch, no lift', part: 'foot', side: 'far', at: [8, 128] }] },
+        { pose: pick, say: 'Both knees bent, back flat, pick it up', hold: (j) => ({ near: bell(j), far: [] }) },
+        { pose: start, say: 'Stand on your left foot' },
       ],
     },
     start: {
       pose: start,
-      say: 'Wobbly? Fingertips on a wall. Weight on the standing heel. Stop with 2-3 good reps left.',
-      cues: [{ word: 'Weight on\nthis heel', part: 'heel', at: [128, 156] }, { word: 'Small knee\nbend,\nkeep it', part: 'knee', at: [128, 110] }],
-      arrows: [{ a: [80, 88], b: [36, 88], label: 'hips back\n2 s', at: [30, 62] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 90, x1: 134, y: 148 },
-      cues: [
-        { word: 'Back toes\nstay down', part: 'foot', side: 'far', at: [6, 140] },
-        { word: 'Hips square', part: 'hips', at: [112, 166] },
-      ],
       // hips level from above; see your own back (fix list r7): plain words across the top (no phone
       // drawing here: the kickstand cue needs the room the stand would take)
       extra: (j) => [...hipsFromAbove(140, 100), ...flatEdge(j), ...planWords([6, 41], PHONE_WORDS)],
@@ -93,19 +79,10 @@ export default {
     up: {
       pose: pose(mid.hip, mid.lean, null, { head: mid.head }),
       ghost: 'bottom',
-      cues: [{ word: 'Squeeze\nglute', part: 'glutes', at: [8, 120] }, { word: 'Stand tall', part: 'shoulder', at: [8, 52] }],
-      arrows: [
-        { a: [40, 104], b: [74, 104], label: 'hips\nforward', at: [8, 84] },
-        { a: [182, 124], b: [182, 70], label: 'stand tall\n1 s', at: [196, 50], anchor: 'end' },
-      ],
     },
     finish: {
       pose: pick,
       title: 'Switch, then set down',
-      cues: [
-        { word: 'Knees bend', part: 'knee', at: [8, 150] },
-        { word: 'Back flat', part: 'back', at: [96, 50] },
-      ],
     },
     mistake: {
       pose: pose([86, 108], 52, [116, 150], { upper: 106, head: 26 }),

@@ -10,12 +10,13 @@ import { RepCount, getInSec } from '../../src/strength/count.js';
 import { HurtAsk } from '../../src/strength/hurt-ask.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { memoryStorage } from '../../src/strength/store.js';
+import { readBody } from '../../src/strength/body-log.js';
 import { overWord } from '../../src/strength/buddy-ui.js';
 
 const S = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 2, low: 10, high: 15, reps: 12, weight: 8 }] };
 /** Named, as on the laptop, one whole set in and a quarter minute into the rest. */
 async function rested(o = {}) {
-  const g = gym({ workout: S, named: true, key: null, ...o });
+  const g = gym({ workout: S, room: true, key: null, ...o });
   await g.wait(16);
   await g.say('coach ready');
   await g.wait(60);
@@ -51,12 +52,33 @@ test('Q: I said a number, it was wrong, and I put it right. Which one is kept?',
 });
 
 test('Q: "Anything hurting?" I think for twelve seconds and say no. Does it go on?', async () => {
-  const g = gym({ workout: S, named: true, key: null, hurt: new HurtAsk({ storage: memoryStorage(), workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) }) });
+  const g = gym({ workout: S, room: true, key: null, hurt: new HurtAsk({ storage: memoryStorage(), workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) }) });
   await g.wait(20);
   assert.match(g.all(), /Anything hurting/);
   await g.say('no');
   await g.wait(6);
   assert.match(g.all(), /ready/i, 'nothing else could be meant while that question stands alone on the screen');
+});
+
+test('Q: "Anything hurting?" and all I say is "ready". Does it hear me, and does it ever write down that nothing hurts?', async () => {
+  const asked = async (...lines) => {
+    const storage = memoryStorage();
+    const hurt = new HurtAsk({ storage, workout: S, kit: DEFAULT_KIT, onClose: ({ go }) => g.b.hurtDone(go) });
+    const g = gym({ workout: S, room: true, key: null, hurt });
+    await g.wait(20);
+    for (const l of lines) { await g.say(l); await g.wait(6); }
+    return { open: hurt.open, kept: readBody(storage).hurt.length, said: g.all() };
+  };
+  const once = await asked('ready');
+  assert.deepEqual([once.open, once.kept], [true, 0]);
+  assert.match(once.said, /One thing first\. Anything hurting\? Say no, or where\./, 'asked once more');
+  const twice = await asked('ready', "I'm ready");
+  assert.deepEqual([twice.open, twice.kept], [false, 0], 'on we go, and the question stays open: no answer is kept');
+  const no = await asked('ready', 'no');
+  assert.deepEqual([no.open, no.kept], [false, 1], 'a no is an answer');
+  const where = await asked('ready', 'my shoulder', 'ready');
+  assert.equal(where.open, true, 'a part was named: when it hurts is asked until it is said');
+  for (const other of ['are you ready to go', 'is dinner ready']) assert.deepEqual((({ open, said }) => [open, /One thing first/.test(said)])(await asked(other)), [true, false], 'said to somebody else');
 });
 
 test('Q: I say pause. Does everything wait, and go on from there when I say so?', async () => {
@@ -73,7 +95,7 @@ test('Q: I say pause. Does everything wait, and go on from there when I say so?'
 });
 
 test('Q: I warmed up and said "that was easy". Is the answer about the lift I am on?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ex: 'bodyweight-squat', sets: 1, low: 10, high: 15, reps: 13, weight: 0 }, { ...S.items[0], weight: 40, warm: 12 }] }, warmup: true, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ex: 'bodyweight-squat', sets: 1, low: 10, high: 15, reps: 13, weight: 0 }, { ...S.items[0], weight: 40, warm: 12 }] }, warmup: true, room: true, key: null });
   await g.wait(16);
   for (let n = 0; n < 9 && g.session.log.at(-1)?.kind !== 'warmup'; n += 1) { await g.say(g.session.phase === 'set' ? 'coach done' : 'coach ready'); await g.wait(g.session.phase === 'set' ? 60 : 20); }
   await g.say('coach, that was easy');
@@ -83,9 +105,9 @@ test('Q: I warmed up and said "that was easy". Is the answer about the lift I am
   assert.equal(g.session.log[0].rir, null, 'and it is not written on the squat');
 });
 
-test('Q: I stopped at 3 of 10 and never answered. What is written down?', async () => {
+test('Q: The count says 3 of 10 and I never answered. Are the reps I did taken away?', async () => {
   const kept = async (got, line = null, late = null) => {
-    const g = gym({ workout: S, named: true, key: null });
+    const g = gym({ workout: S, room: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => got });
     await g.wait(16);
     await g.say('coach ready');
@@ -95,18 +117,46 @@ test('Q: I stopped at 3 of 10 and never answered. What is written down?', async 
     if (line) await g.say(line);
     await g.wait(30);
     if (late) { await g.say(late); await g.wait(4); }
-    return [g.session.log[0].reps, /Did you get them all/.test(g.all()), /I'll put 3 reps for that set\./.test(g.all())];
+    return [g.session.log[0].reps, g.session.log[0].unsure ?? false, /Did you get them all/.test(g.all()), /I'll put/.test(g.all())];
   };
-  assert.deepEqual(await kept(3), [3, true, true], 'asked, no answer: what the count saw, and it says so');
-  assert.deepEqual(await kept(7), [10, true, false], 'close to the whole set may be someone faster than the count');
-  assert.deepEqual(await kept(3, 'yes'), [10, true, false], 'their word goes');
-  assert.deepEqual(await kept(3, 'coach, no, four'), [4, true, false]);
-  assert.deepEqual(await kept(3, null, 'coach, I got 8'), [8, true, true], 'said after the number was put down, it still puts it right');
+  for (const got of [2, 3, 7]) assert.deepEqual(await kept(got), [10, true, true, false], `the count saw ${got}: someone faster than it did all ten, so "10?" until somebody has said`);
+  assert.deepEqual(await kept(3, 'yes'), [10, false, true, false], 'their word goes');
+  assert.deepEqual(await kept(3, 'coach, no, four'), [4, false, true, false]);
+  assert.deepEqual(await kept(3, null, 'coach, I got 8'), [8, false, true, false], 'said later, it still puts it right');
+});
+
+test('Q: I stopped at 7 of 10, or it lost count, and I never answered. Is 10 kept behind my back?', async () => {
+  const kept = async (got, { line = null, late = null, end = false } = {}) => {
+    const g = gym({ workout: S, room: true, key: null });
+    Object.assign(g.session, { getIn: () => 10, reached: () => got });
+    await g.wait(16);
+    await g.say('coach ready');
+    await g.wait(25);
+    await g.say('coach done');
+    await g.wait(4);
+    if (line) await g.say(line);
+    if (end) { await g.say("coach, I'm done for the day"); await g.wait(3); await g.say('yes'); }
+    await g.wait(30);
+    if (late) { await g.say(late); await g.wait(4); }
+    return { row: g.session.log[0], all: g.all() };
+  };
+  for (const got of [7, 5, 0]) {
+    const { row, all } = await kept(got);
+    assert.deepEqual([row.reps, row.unsure], [10, true], `the count saw ${got}: 10 stays up as a question, "10?", until somebody has said`);
+    assert.doesNotMatch(all, /I'll (keep|put) 10/, 'and it is not called done');
+    assert.doesNotMatch(all, /How many more could you|How many were left|How hard was that/, 'and no second question about that set on top of it');
+  }
+  const yes = await kept(7, { line: 'yes' });
+  assert.deepEqual([yes.row.reps, yes.row.unsure], [10, undefined], 'answered: nothing left to ask');
+  const late = await kept(7, { late: 'coach, I got 8' });
+  assert.deepEqual([late.row.reps, late.row.unsure], [8, undefined], 'and it can still be put right');
+  const ended = await kept(7, { end: true });
+  assert.deepEqual([ended.row.reps, ended.row.unsure], [10, true], `ending the workout before the answer hides nothing: ${ended.all.slice(-300)}`);
 });
 
 test('Q: It asks how many I got. Is my number written down, or does the next lift talk over it?', async () => {
   const stopped = async ({ sec, got = 1, lifts = 20 }) => {
-    const g = gym({ workout: S, named: true, key: null });
+    const g = gym({ workout: S, room: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => got });
     for (const step of g.session.steps) step.restSec = sec;
     await g.wait(16);
@@ -135,8 +185,8 @@ test('Q: It asks how many I got. Is my number written down, or does the next lif
 });
 
 test('Q: I am faster than the count, and "did you get them all?" gets "three left". Is that kept as 4 of 10?', async () => {
-  const kept = async (guess, line = null) => {
-    const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess }] }, named: true, key: null });
+  const kept = async (line = null) => {
+    const g = gym({ workout: S, room: true, key: null });
     Object.assign(g.session, { getIn: () => 10, reached: () => 4 });
     await g.wait(16);
     await g.say('coach ready');
@@ -151,10 +201,9 @@ test('Q: I am faster than the count, and "did you get them all?" gets "three lef
     const { reps, rir } = g.session.log[0];
     return [reps, rir, g.all().match(/Did you get them all/g).length];
   };
-  assert.deepEqual(await kept(false, 'yes'), [10, 3, 2], 'that was no answer to the question, so it asks once more');
-  assert.deepEqual(await kept(false, 'no, four'), [4, 3, 2]);
-  assert.deepEqual(await kept(false), [10, 3, 2], 'still silent: what was left is said of a set that was finished');
-  assert.deepEqual(await kept(true), [4, 3, 2], 'at a guessed weight I may have stopped there: the count’s own, said aloud');
+  assert.deepEqual(await kept('yes'), [10, 3, 2], 'that was no answer to the question, so it asks once more');
+  assert.deepEqual(await kept('no, four'), [4, 3, 2]);
+  assert.deepEqual(await kept(), [10, 3, 2], 'still silent: what was left is said of a set that was finished');
 });
 
 test('Q: I am faster than the count. Does it doubt every set?', () => {
@@ -183,20 +232,20 @@ test('Q: I say pause at rep 4. When I carry on, am I still on 4?', () => {
   assert.equal(early.view(62000).left, 8, 'still getting in: the same seconds as before');
 });
 
-test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet, keep my note, and give me the same set back?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet, keep what I said, and give me the same set back?', async () => {
+  const g = gym({ workout: S, room: true, key: null });
   await g.wait(16);
   await g.say('coach ready');
   await g.wait(20);
   await g.say('coach, pause the workout');
   await g.wait(5);
-  assert.match(g.last(), /^Paused\. Say “coach, carry on”\.$/);
+  assert.match(g.last(), /^Paused\. Say carry on\.$/);
   const n = g.spoken.length;
   await g.wait(600);
   assert.equal(g.spoken.length, n, 'not a word for ten minutes');
-  await g.say('coach, feedback, the text is too small');
+  await g.say('coach, the text is too small');
   await g.wait(12);
-  assert.equal(g.session.asked, true, 'a note is no reason to go on');
+  assert.equal(g.session.asked, true, 'a remark is no reason to go on');
   await g.say('coach, ready');
   await g.wait(2);
   assert.deepEqual([g.session.phase, g.session.asked, g.session.log.length], ['set', false, 0]);
@@ -207,7 +256,7 @@ test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet
 });
 
 test('Q: I pause after the last set, or before the first. Does it end, or start, without me?', async () => {
-  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], sets: 1 }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], sets: 1 }] }, room: true, key: null });
   await g.wait(16);
   await g.say('coach, pause');
   await g.wait(30);
@@ -226,7 +275,7 @@ test('Q: I pause after the last set, or before the first. Does it end, or start,
 
 test('Q: "Did you get them all?" "No." Then I ask something else and forget the number. Is 10 kept all the same?', async () => {
   const stopped = async (after) => {
-    const g = gym({ workout: S, named: true });
+    const g = gym({ workout: S, room: true });
     g.session.getIn = (x) => getInSec(x.ex);
     await g.wait(16);
     await g.say('coach ready');
@@ -266,43 +315,22 @@ test('Q: I got all my squats, faster than the count, and said yes twice. Then I 
   assert.deepEqual([asked(6), asked(6), asked(6)], [true, true, true], 'another lift: it asks again');
 });
 
-test('Q: I am faster than the count and said yes on one lift. On the next I say nothing. Are reps I did taken away?', () => {
-  const lift = (ex) => [1, 2].map((set) => ({ kind: 'work', ex, name: ex, load: 'each', set, of: 2, reps: 10, weight: 20, low: 8, high: 12, rir: [2, 3], restSec: 90 }));
-  const bench = (sec, yes = true) => {
-    const s = new Session([...lift('goblet-squat'), ...lift('db-bench')]);
-    Object.assign(s, { getIn: () => 5, reached: () => 4 });
-    s.start(0);
-    s.done(25_000);
-    s.sure(yes);
-    s.go(100_000);
-    s.done(125_000);
-    s.sure(yes);
-    s.go(200_000);
-    s.done(200_000 + sec * 1000);
-    assert.equal(s.quick, true, 'it still asks: another lift');
-    return s.couldBeAll();
-  };
-  assert.equal(bench(24), true, 'as fast as the sets I said yes to: silence takes nothing away');
-  assert.equal(bench(15), false, 'far shorter than those: I stopped, and the count says where');
-  assert.equal(bench(24, false), false, 'never said yes: nobody knows how fast I am');
-});
-
 test('Q: I finished and forgot how to say so. Does the screen tell me the words?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+  const g = gym({ workout: S, room: true, key: null });
   await g.wait(16);
   await g.say('coach ready');
   assert.equal(overWord(g.b.view()), '', 'not while I lift');
   await g.wait(60);
   g.b.countedOut();
   await g.wait(8);
-  assert.equal(overWord(g.b.view()), 'Say “coach, done”');
+  assert.equal(overWord(g.b.view()), 'Say “done”');
   await g.say('coach done');
   await g.wait(1);
   assert.equal(overWord(g.b.view()), '', 'and it goes with the set');
 });
 
 test('Q: The coach asks "Did you get them all?" Does the screen ask me something else at the same time?', async () => {
-  const g = gym({ workout: S, named: true, key: null });
+  const g = gym({ workout: S, room: true, key: null });
   Object.assign(g.session, { getIn: () => 10, reached: () => 4 });
   await g.wait(16);
   await g.say('coach ready');
@@ -318,7 +346,7 @@ test('Q: The coach asks "Did you get them all?" Does the screen ask me something
 
 /** A guessed 10 on the easy day: done after `lifts` seconds, the count at `got`. */
 async function stoppedShort({ lifts, got }) {
-  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess: true }] }, named: true, key: null });
+  const g = gym({ workout: { name: 'S', items: [{ ...S.items[0], guess: true }] }, room: true, key: null });
   Object.assign(g.session, { getIn: () => 10, reached: () => got });
   Object.assign(g.session.steps[0], { assume: true, guess: true });
   await g.wait(16);
@@ -417,7 +445,7 @@ test('Q: "End the workout here?" I am about to answer. Does it ask me something 
   await g.say('yes');
   await g.wait(2);
   assert.equal(g.session.phase, 'done');
-  assert.equal(g.session.log.at(-1).reps, 3, 'and a set it counted to 3 is not kept as 10 because I left');
+  assert.deepEqual([g.session.log.at(-1).reps, g.session.log.at(-1).unsure], [10, true], 'and a set it counted to 3 is not called done because I left: the last screen asks');
 });
 
 test('Q: "End the workout here?" I say no. Does that no touch the set I just did?', async () => {

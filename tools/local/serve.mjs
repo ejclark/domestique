@@ -11,13 +11,14 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { watch } from 'node:fs';
+import { readFileSync, watch } from 'node:fs';
 import { readFile, realpath } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { keepAwake } from './awake.mjs';
 import { createClaude, planEnv } from './claude.mjs';
 import { createKeeper } from './keep.mjs';
 import { coachReady } from './ready.mjs';
@@ -31,8 +32,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const MAX_BODY = 2_000_000; // a page's lifts, all of them
 /** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0104). Google knows no other address of ours. */
 export const DOOR = 'https://ejclark.github.io/domestique/devices.html#laptop';
-/** What goes on to the home online, by method: the list, one lift, and signing out here. Never a ride, a new sign-in, feedback or the account. */
-const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/ };
+/** What goes on to the home online, by method: the list, one lift, signing out here, and a note about the app (ADR 0116). Never a ride, a new sign-in or the account. */
+const ONWARD = { GET: /^\/(since\/\d{1,15}|row\/lift\/[\w-]{1,40})$/, PUT: /^\/row\/lift\/[\w-]{1,40}$/, DELETE: /^\/signin$/, POST: /^\/note$/ };
 const HOLD_MS = 25_000;
 
 /** What the page may load: the app's own files and nothing hidden. @returns {string|null} the path from the root */
@@ -46,6 +47,11 @@ export function appPath(url) {
   if (p === '/sw.js') return null; // a page from a cache would outlive this server
   return parts.join('/');
 }
+
+/** This program as it is on the disk now. A running one keeps the code it began with, so after an update the two can differ. */
+const OWN = ['serve.mjs', 'keep.mjs', 'claude.mjs', 'awake.mjs'].map((f) => new URL(`./${f}`, import.meta.url));
+const ownCode = () => OWN.map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n');
+const BEGAN = ownCode();
 
 const text = (v, max) => typeof v === 'string' && v.length <= max;
 /** A turn, and only a turn: the page sends words, never a prompt, a model or a setting. @returns {import('../../src/strength/mind.js').Turn|null} */
@@ -61,10 +67,11 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  * @param {{root?: string, port?: number, ask: ((turn: object) => Promise<object>)|null, keeper: {save: (o: object) => Promise<object>}, mark?: string, practice?: boolean, home?: {url: string, door: string, get?: typeof fetch}|null, say?: (s: string) => void}} o
  *   practice: an address of its own that starts empty each time the server does, and no files
  *
+ *   behind: an update changed this program since it was started, and the page says so (page.js)
  *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
-export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {} }) {
+export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
   const waiting = new Set();
@@ -119,10 +126,15 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       if ((n += c.length) <= MAX_BODY) sent.push(c); // read to its end either way, so that the answer arrives
     }
     if (n > MAX_BODY) return json(res, 413, { error: 'too big' });
+    if (req.method === 'POST') { // a private note and nothing else: no page here has anything for the public list
+      let op;
+      try { ({ op } = JSON.parse(Buffer.concat(sent).toString('utf8'))); } catch { /* not a note */ }
+      if (op !== 'keep') return json(res, 403, { error: 'request' });
+    }
     const headers = Object.fromEntries(['x-changed', 'x-gone'].filter((k) => req.headers[k]).map((k) => [k, req.headers[k]]));
     let back, bytes;
     try {
-      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(req.method === 'PUT' && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
+      back = await (online.get ?? fetch)(online.url + path, { method: req.method, headers: { ...headers, authorization }, ...(['PUT', 'POST'].includes(req.method) && { body: Buffer.concat(sent) }), signal: AbortSignal.timeout(15_000), redirect: 'error' });
       bytes = Buffer.from(await back.arrayBuffer());
     } catch {
       return json(res, 502, { error: 'no answer' }); // no internet: the lift stays here, and the page tries again
@@ -150,7 +162,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     if (path === 'strength.html') {
       // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
       const fresh = practice ? `<script>if (localStorage.getItem('practice') !== '${mark}') { localStorage.clear(); sessionStorage.clear(); indexedDB.deleteDatabase('domestique-lifts'); localStorage.setItem('practice', '${mark}'); }</script><meta name="local-practice" content="yes">` : '';
-      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}">${where}<script>addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script></head>`; // first in line, so page.js can load the page again with no "Leave site?" on the screen
+      const add = `${fresh}${ask ? `<meta name="coach-laptop" content="${mark}">` : ''}<meta name="local-mark" content="${mark}" data-version="${version}"${behind() ? ' data-behind' : ''}>${where}<script>addEventListener('beforeunload', (e) => { if (globalThis.localReload) e.stopImmediatePropagation(); });</script><script type="module" src="/local/page.js"></script></head>`; // first in line, so page.js can load the page again with no "Leave site?" on the screen
       data = data.toString('utf8').replace('</head>', () => add);
     }
     res.writeHead(200, { 'content-type': TYPES[extname(path)], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'x-frame-options': 'DENY' });
@@ -274,6 +286,16 @@ async function main(argv) {
     begin();
   });
   const branch = has('--follow') ? await follow(ROOT, () => Date.now() - seen < 60_000) : null;
+  if (branch && ownCode() !== BEGAN && !process.env.GYM_AGAIN) { // the update that just came in changed this program: start over on it, before the page opens
+    claude?.close();
+    claude = null;
+    local.server.closeAllConnections();
+    await new Promise((ok) => { local.server.close(ok); });
+    const again = spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, GYM_AGAIN: '1' } });
+    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => again.kill(sig));
+    return void again.on('exit', (code) => process.exit(code ?? 0));
+  }
+  keepAwake(); // after any starting over, so there is only ever one
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
   const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);

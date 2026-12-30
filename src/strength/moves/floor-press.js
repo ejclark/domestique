@@ -39,10 +39,8 @@ export default {
   short: 'Floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the floor, knees bent, dumbbells standing on your thighs. Lie back with them tucked at your chest, then press them up.',
   depth: 'upper arms rest on the floor; pause a beat there',
   up: 'press up to straight arms, the dumbbells over your shoulders.',
-  finish: 'Lower the dumbbells to your chest, then roll up to sitting with them on your thighs. Never drop them out to the sides.',
   mistake: { fault: 'Elbows bounce off floor', fix: 'touch lightly, pause, press', parts: ['elbow'] },
   supports: [],
   sources: [],
@@ -60,27 +58,18 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders. Lower over 2 s, elbows about 45° from your body.',
-      cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
-      arrows: [{ a: [152, 100], b: [152, 146], label: 'down\n2 s', at: [160, 116] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 72, x1: 112, y: 148.5 },
-      inset: { above: 45, wrong: 90, at: [124, 34], label: 'elbows ~45°' },
-      cues: [{ word: 'Upper arm\non the floor', part: 'elbow', at: [6, 92] }, { word: 'Wrist over\nelbow', part: 'hands', at: [6, 50] }],
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Press to\nstraight arms', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
-      arrows: [{ a: [152, 148], b: [152, 102], label: 'up\n1 s', at: [160, 120] }],
     },
     finish: {
       pose: onChest,
       title: 'Finish safely',
-      cues: [{ word: 'Dumbbells\nto chest', part: 'hands', at: [6, 50] }, { word: 'Knees\nbent', part: 'knee', at: [6, 104] }],
-      arrows: [{ a: [150, 140], b: [100, 92], bow: 14, label: 'roll up\nto sit', at: [128, 70] }],
     },
     mistake: {
       pose: bottom,

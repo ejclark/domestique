@@ -67,7 +67,7 @@ test('Q: "Why is it short?" One line says so, and Plan settings has the way to a
   assert.ok(toText(v).includes(v.buildUp));
   assert.match(programView(see(7, fullWeek(0))).buildUp, /^Week 2 of 2/);
   for (const s of [see(14, [...fullWeek(0), ...fullWeek(1)]), see(0, [], { ease: false }), see(0, [], { days: 3 }), see(0, [], { pick: BONUS, pickAt: at(0) })]) assert.equal(programView(s).buildUp, '');
-  assert.match(programView(see(0, [], { was: 3 })).note.sub, /39 to 42 min each/, 'the plan is told at its full length');
+  assert.doesNotMatch(programView(see(0, [], { was: 3 })).note.sub, /min|Monday|Tuesday/, 'the note beside a lighter week, or one begun on a Tuesday, says nothing that this week isn\'t (he read "38 to 42 min" over a page that said 28)');
   assert.match(programView(see(0)).weekly, /biceps 7/, 'the sets of this week, not of the plan to come');
 });
 
@@ -87,15 +87,18 @@ test('Q: "Does an easy day hold me down?" What was light on purpose opens at tha
   assert.equal(item(s, 'u4a', 'hammer-curl').weight, 8, 'its nearest lift says so');
   const later = see(3, [easy, did('u4a', 0, { lifts: [{ ex: 'row' }] })], { lifts });
   assert.equal(item(later, 'u4a', 'row').guess, false, 'lifted on a day of the plan: its own number');
+  const own = see(0, [easy], { lifts: { ...lifts, row: { weight: 12.5, guess: false, own: true } }, usual: { at: 0, weights: { row: 40 } } });
+  const row = programView(own).today.groups.flatMap((g) => g.lifts).find((l) => l.id === 'row');
+  assert.deepEqual([row.load.weight, /light on your easy day/.test(row.note)], [12.5, false], 'a weight they set themselves on the list stands, lighter than what they usually lift or not');
   assert.doesNotMatch(toText(programView(see(0, [easy], { lifts: { ...lifts, row: kept(25) } }))), /light on your easy day/, 'went up by itself: nothing to explain');
   assert.deepEqual(lifts.row, kept(15), 'what is saved is not touched');
 });
 
 test('Q: "I just lifted. Now what?" The evening of an easy day before the plan starts says done, and offers no more', () => {
   const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21) }));
-  assert.deepEqual([v.today.rest.word, v.today.rest.next], ['Done', 'Next: Upper 1 on Monday, about 28 min.']);
+  assert.deepEqual([v.today.rest.word, v.today.rest.next], ['Done', 'Next: Bench and rows on Monday, about 27 min.']);
   assert.equal(v.bonus.offer, false);
-  assert.match(v.today.header, /^Next: Monday · Upper 1/);
+  assert.match(v.today.header, /^Next: Monday · Bench and rows/);
   const next = programView(see(-3, [did(EASY, -4)]));
   assert.deepEqual([next.today.rest.word, next.bonus.offer], ['Rest day', true]);
 });
@@ -131,8 +134,8 @@ test('Q: "Both of these feel light." One of the arm lifts goes up in a day, by t
 
 test('finding first weights for the big lifts is not held to one a day', () => {
   const x = session('l4a');
-  const squat = setOf(x, 'split-squat');
-  x.raised.add('split-squat');
+  const squat = setOf(x, 'db-squat');
+  x.raised.add('db-squat');
   assert.ok(squat);
   const curl = setOf(x, 'leg-curl');
   assert.ok(mayGoUp(x, curl, kit, x.raised, true).to > curl.weight, 'their own ask, on a guess');

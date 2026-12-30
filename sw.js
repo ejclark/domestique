@@ -19,7 +19,7 @@ self.addEventListener('activate', (e) =>
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json')) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json') || url.pathname.includes('/voice/')) return; // the hearing test's 60 MB aren't kept (ADR 0119)
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {

@@ -38,13 +38,13 @@ test('every session event the page plays has a line or a sound', () => {
   assert.equal(speechFor({ type: 'go' }).chime, 'lift', 'its own sound: rest is over, heard from the bench');
   assert.equal(speechFor({ type: 'set-long', step }).chime, 'heads');
   assert.equal(speechFor({ type: 'go' }).say, 'Go.');
-  assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Stop with 0 or 1 left/);
+  assert.match(speechFor({ type: 'set-start', step }).say, /^Curl\. Set 2 of 3, 8 reps at 25 pounds\. Leave 0 or 1 in the tank/);
   assert.equal(speechFor({ type: 'nope' }), null);
 });
 
 test('P-41: how close to stop is said once a lift, and again only when it is closer than ever (direct and dry, Dec 24)', () => {
-  assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 3] } }).say, 'Go. Stop with 1 to 3 left.');
-  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Stop with 0 or 1 left.');
+  assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
+  assert.equal(speechFor({ type: 'go', step }).say, 'Go. Leave 0 or 1 in the tank.');
   assert.equal(speechFor({ type: 'go', step: { ...step, rir: [1, 3] } }).say, 'Go.');
   assert.equal(speechFor({ type: 'go', step: { ...step, set: 1, rir: [1, 2], assume: true } }).say, 'Go.', 'where they always stop');
   assert.equal(speechFor({ type: 'go', step: { kind: 'warmup', reps: 10 } }).say, 'Go.');
@@ -81,18 +81,14 @@ test('wrap-up line', () => {
   assert.equal(finishLine({ setsDone: 4, minutes: 1, upCount: 0 }), '4 sets in 1 minute. Same weights next time, a rep more.');
 });
 
-test('P-197: picture start lines spell out the EZ-bar total and the plates on each peg', async () => {
+test('P-197: start lines spell out the EZ-bar total and the plates on each peg', async () => {
   const { startText } = await import('../../src/strength/words.js');
-  const { startLine } = await import('../../src/strength/card.js');
   assert.equal(startText({ load: 'ez', weight: 30 }), 'Start: about 30 lb total (20 lb bar + 5 each side)', 'beginners read "30 lb on the EZ bar" as plates only');
   assert.equal(startText({ load: 'ez', weight: 20 }), 'Start: about 20 lb total (empty 20 lb bar)');
   assert.equal(startText({ load: 'ez', weight: 85 }), 'Start: about 85 lb total (20 lb bar + 25+5+2.5 each side)');
   assert.equal(startText({ load: 'plates', weight: 10 }), 'Start: 5 lb on each peg');
   assert.equal(startText({ load: 'plates', weight: 0 }), 'Start: 0 lb of plates');
   assert.equal(startText({ load: 'each', weight: 15 }), 'Start: 15 lb each hand');
-  const long = startLine(startText({ load: 'ez', weight: 85 }));
-  assert.ok(long.size < 11 && long.size * 0.6 * 44 <= 184, 'a long line shrinks to fit the 200-wide card');
-  assert.equal(startLine('Start: 15 lb each hand').size, 11);
 });
 
 test('P-197: a saved kit without a plates list still gets plate words', async () => {
@@ -101,11 +97,7 @@ test('P-197: a saved kit without a plates list still gets plate words', async ()
   assert.equal(startText({ load: 'plates', weight: 10 }, {}), 'Start: 5 lb on each peg');
 });
 
-test('round 4: a move can name its own too-heavy sign; the face pull waits for a door anchor', async () => {
-  const { safety, LOAD_RULE } = await import('../../src/strength/card.js');
-  const base = { bail: 'press' };
-  assert.equal(safety(base, 'mistake'), `Too heavy? ${LOAD_RULE}`);
-  assert.equal(safety({ ...base, tooHeavy: 'elbows flare or the dumbbells wobble: 2.5 lb lighter.' }, 'mistake'), 'Too heavy? elbows flare or the dumbbells wobble: 2.5 lb lighter.');
+test('round 4: the face pull waits for a door anchor', async () => {
   const { resolveDay } = await import('../../src/strength/program.js');
   const { DEFAULT_KIT } = await import('../../src/strength/library.js');
   const b = resolveDay('f3b', { kit: DEFAULT_KIT }).items.map((i) => i.ex);
@@ -113,30 +105,11 @@ test('round 4: a move can name its own too-heavy sign; the face pull waits for a
   assert.ok(resolveDay('f3b', { kit: { ...DEFAULT_KIT, anchor: true } }).items.some((i) => i.ex === 'face-pull'));
 });
 
-test('round 4 engine: own too-heavy line without a bail flag; a long EZ start splits onto the caption', async () => {
-  const { safety, capLines, CAP_LINES, SAFE_LINES, splitStart, scene, firstSetup } = await import('../../src/strength/card.js');
-  const { MOVES } = await import('../../src/strength/technique.js');
-  const m = { tooHeavy: 'hips lift: fewer plates on the pegs.' };
-  assert.equal(safety(m, 'mistake'), 'Too heavy? hips lift: fewer plates on the pegs.');
-  assert.equal(safety(m, 'start'), '');
-  assert.equal(capLines(m), CAP_LINES + SAFE_LINES);
-  assert.deepEqual(splitStart('Start: 50 lb total (20 lb bar + 10+5 each side)'), { total: 'Start: 50 lb total', plates: '20 lb bar + 10+5 each side' });
-  assert.equal(splitStart('Start: 15 lb each hand'), null);
-  const texts = scene(MOVES['ez-curl'], firstSetup(MOVES['ez-curl']), { start: 'Start: 30 lb total (20 lb bar + 5 each side)' }).filter((p) => p.k === 'text');
-  const startP = texts.find((p) => p.lead === 'Start:');
-  const plates = texts.find((p) => p.lead === 'Plates:');
-  if (plates) { assert.equal(startP.s.trim(), '30 lb total'); assert.equal(startP.size, 11); assert.match(plates.s, /20 lb bar \+ 5 each side/); }
-  else assert.match(startP.s, /20 lb bar/, 'no room in the caption: the whole line, shrunk');
-});
-
-test('round 10: the start line carries the plan\'s sets and reps; EZ plates still split onto the caption', async () => {
+test('round 10: the start line carries the plan\'s sets and reps', async () => {
   const { withReps } = await import('../../src/strength/render.js');
-  const { splitStart } = await import('../../src/strength/card.js');
   assert.equal(withReps('Start: 15 lb each hand', '3 × 8-12 each side'), 'Start: 15 lb each hand · 3 × 8-12 each side');
   const ez = withReps('Start: 30 lb total (20 lb bar + 5 each side)', '3 × 10-12');
   assert.equal(ez, 'Start: 30 lb total · 3 × 10-12 (20 lb bar + 5 each side)');
-  assert.deepEqual(splitStart(ez), { total: 'Start: 30 lb total', reps: '3 × 10-12', plates: '20 lb bar + 5 each side' });
-  assert.deepEqual(splitStart('Start: 15 lb each hand · 3 × 8-12 each side'), { total: 'Start: 15 lb each hand', reps: '3 × 8-12 each side' });
 });
 
 test('Q: "8 becomes 20 and only a number moves." Every change of weight or gear is a step for the hands, true to what is in them', () => {
@@ -146,9 +119,9 @@ test('Q: "8 becomes 20 and only a number moves." Every change of weight or gear 
   assert.equal(gearStep(null, each(8), kit), 'Get the fixed pair of 8s.');
   assert.equal(gearStep(each(8), each(20), kit), 'Put the 8s down. Dial both dumbbells to 20 lb.');
   assert.equal(gearStep(each(20), each(20), kit), '');
-  assert.equal(gearStep(each(20), one(15), kit), 'Put both back in their cradles. Dial one dumbbell to 15 lb.');
-  assert.equal(gearStep(one(15), each(15), kit), 'Get the second dumbbell and dial it to 15 lb too.', 'the other one still says 20');
-  assert.equal(gearStep(each(15), each(8), kit), 'Put both back in their cradles. Get the fixed pair of 8s.');
+  assert.equal(gearStep(each(20), one(17.5), kit), 'Put both back in their cradles. Dial one dumbbell to 17.5 lb.');
+  assert.equal(gearStep(one(17.5), each(17.5), kit), 'Get the second dumbbell and dial it to 17.5 lb too.', 'the other one still says 20');
+  assert.equal(gearStep(each(17.5), each(8), kit), 'Put both back in their cradles. Get the fixed pair of 8s.');
   assert.equal(gearStep(each(8), { load: 'body', weight: 0 }, kit), 'Put the 8s down.');
-  assert.match(gearStep(each(20), { load: 'ez', weight: 40 }, kit), /^Put both back in their cradles\. Load the bar: 20 lb empty bar \+ 10 each side\.$/);
+  assert.match(gearStep(each(20), { load: 'ez', weight: 40 }, kit), /^Put both back in their cradles\. Load the bar on the floor: 20 lb empty bar \+ 10 each side\.$/);
 });

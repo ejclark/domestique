@@ -116,13 +116,13 @@ export function gearStep(from, next, kit = DEFAULT_KIT) {
     return `${down} ${up}`.trim();
   }
   if (next.load === 'band') return `${down} Get the ${BANDS[next.weight] ?? 'band'}.`.trim();
-  if (next.load === 'ez') return `${down} Load the bar: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
+  if (next.load === 'ez') return `${down} Load the bar on the floor: ${barPlates(next.weight, kit).replace(/^(\d+ lb )bar/, '$1empty bar')}.`.trim();
   const how = loadHow(next, kit);
   return `${down} ${how ? `Load ${how}.` : ''}`.trim();
 }
 
-/** After new numbers on the dials, before anything is lifted. What the plates do when a dial isn't home is in the owner's manual (sources.js dumbbell-steps). */
-export const LOCK_LINE = 'Check the plates are locked.';
+/** After new numbers on the dials, before anything is lifted: how it is turned, and how to tell that it holds (gear.js says the same; sources.js dumbbell-steps). */
+export const LOCK_LINE = 'Dial both ends in the cradle. Shake it: no plate moves.';
 /**
  * Have the adjustable dumbbells new numbers on them for this set? Read from what was lifted: a fixed pair, a bar or a band in between
  * leaves them as they stood, and before the first lift nobody knows how that is.
@@ -197,7 +197,7 @@ const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes`
  * @returns {{say?: string, p: 'step'|'choice'|'info', chime?: string, buzz?: string}|null}
  */
 /** How close to stop, said once a lift, and again when a set goes to the limit; not where they always stop. */
-const closeText = (step) => (step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.` : step.kind === 'work' && !step.assume && (step.set === 1 || step.rir[0] === 0) ? `Stop with ${step.rir[0]} ${step.rir[1] - step.rir[0] > 1 ? 'to' : 'or'} ${step.rir[1]} left.` : '');
+const closeText = (step) => (step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.` : step.kind === 'work' && !step.assume && (step.set === 1 || step.rir[0] === 0) ? `Leave ${step.rir[0]} ${step.rir[1] - step.rir[0] > 1 ? 'to' : 'or'} ${step.rir[1]} in the tank.` : '');
 export function speechFor(ev) {
   switch (ev.type) {
     case 'set-start':
@@ -224,6 +224,12 @@ export function speechFor(ev) {
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
     case 'undone':
       return { say: 'Back to the set.', p: 'step', buzz: 'tap' };
+    case 'rest-back':
+      return { say: 'Back to the rest.', p: 'step', buzz: 'tap' };
+    case 'ready-back':
+      return { say: 'Back to the start.', p: 'step', buzz: 'tap' };
+    case 'put-back':
+      return { say: 'Undone.', p: 'step', buzz: 'tap' };
     case 'lift-back':
       return { say: `${ev.next.name} is back.`, p: 'step', buzz: 'tap' };
     case 'rest-added':
@@ -253,8 +259,9 @@ export function nextText(n, ex) {
   }
   if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
   if (n.action === 'hold') {
-    return `Same weight next time (${w(n.weight)}), aim for ${n.reps} reps${n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
+    return `${n.back ? `Back to ${w(n.weight)} next time` : `Same weight next time (${w(n.weight)})`}, aim for ${n.reps} reps${n.why === 'unsure' ? ': one set never got its count' : n.held && n.why === 'too-close' ? '. You got the reps, with less left than planned. Do that once more and it goes up' : n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
   }
+  if (n.why === 'set') return 'Next time’s weight was set earlier today'; // begun in an earlier go (visits.js)
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
 

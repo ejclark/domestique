@@ -8,10 +8,10 @@ import { changedAt, changeTime } from '../saved.js';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const adds = (more, row) => Object.keys(more).some((k) => k !== 'changed' && !same(more[k], row[k]));
 
-/** What a row holds beyond the summary. @param {{items: object[]}} workout @param {object} lifts the numbers for next time @param {import('./session.js').Session} [session] none for a day marked done by hand */
-export function liftDetail(workout, lifts, session) {
+/** What a row holds beyond the summary. @param {{items: object[]}} workout @param {object} lifts the numbers for next time @param {import('./session.js').Session} [session] none for a day marked done by hand @param {object} [before] every lift's numbers as it ended: what goes back if it is left out (settle.js) */
+export function liftDetail(workout, lifts, session, before = null) {
   const weights = Object.fromEntries(workout.items.map(({ ex }) => [ex, lifts[ex]]).filter(([, v]) => v));
-  return { items: workout.items, weights, ...(session && { log: session.log, ...(session.taught && { taught: session.taught }), end: session.endedAt, awayMs: session.awayMs, ...(session.limits?.length && { limits: session.limits }) }) };
+  return { items: workout.items, weights, ...(before && { was: Object.fromEntries(Object.keys(weights).map((ex) => [ex, before[ex] ?? null])) }), ...(session && { log: session.log, ...(session.taught && { taught: session.taught }), end: session.endedAt, awayMs: session.awayMs, ...(session.limits?.length && { limits: session.limits }) }) };
 }
 
 /**
@@ -23,6 +23,7 @@ export function liftDetail(workout, lifts, session) {
  */
 async function follow(store, rows, lift, row) {
   const when = lift.changed ?? lift.at;
+  if (row?.partOf && !lift.partOf) store.edit((d) => { const s = d.sessions.find((x) => x.at === lift.at); if (s) s.partOf = row.partOf; }); // a version from before the goes (visits.js) made this list
   if (!row) await rows.put({ ...lift, id: lift.at }, { changed: when });
   else if (adds(lift, row) && when >= changedAt(row)) {
     const changed = when > changedAt(row) ? when : changeTime(when);
@@ -51,7 +52,7 @@ export const keepLift = (store, rows, lift) => inTurn(async () => {
   if (!rows) return false;
   try {
     await follow(store, rows, lift, await rows.get(lift.at));
-    if (store.sessions.some((s) => s.at === lift.at)) done(store, lift.at);
+    if (store.data.sessions.some((s) => s.at === lift.at)) done(store, lift.at);
     return true;
   } catch {
     return false; // full or blocked: the value has the lift
@@ -67,7 +68,7 @@ export const takeIn = (store, rows) => inTurn(async () => {
   if (!rows) return 0;
   try {
     const had = new Map((await rows.all()).map((r) => [r.id, r]));
-    for (const s of [...store.sessions]) {
+    for (const s of [...store.data.sessions]) {
       if (!s.at) continue;
       await follow(store, rows, { ...store.data.forRows?.find((x) => x.at === s.at), ...s }, had.get(s.at) ?? (await rows.get(s.at)));
       done(store, s.at);

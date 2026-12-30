@@ -1,31 +1,29 @@
 /**
  * Which numbers to put the bench on (Eric, Dec 25: "tell me which number to put it on"). Any adjustable bench: the back pad in
- * degrees from flat, the seat in notches up from flat. The settings are the ones each lift's picture is drawn with
- * (moves/); a lift that is not here needs no bench. Said and shown before a lift, and only when it is not how the bench stands.
+ * degrees from flat, the seat in degrees up from flat (under 0: down). The settings are the technique sheets' own table
+ * (technique-sheets/benches.js), which every drawing and the 3D lifter are held to; a lift that is not here needs no bench. Said and shown before a lift, and only when it is not how the bench stands.
  *
  *   benchChange(steps, i) -> { back, seat, say, was } | null   for the set steps[i]: was null when nothing has used the bench yet
  */
 import { toSvg } from './card.js';
+import { BENCHES } from './technique-sheets/benches.js';
 
-const FLAT = [0, 0];
-const SETTINGS = {
-  'db-bench': FLAT, row: FLAT, 'close-press': FLAT, kickback: FLAT, 'skull-crusher': FLAT, 'leg-curl': FLAT, 'preacher-curl': FLAT,
-  'db-hip-thrust': FLAT, 'ez-hip-thrust': FLAT, 'rfe-split-squat': FLAT, 'rfe-1half': FLAT,
-  'cs-row': [45, 0], 'rear-delt-fly': [45, 0], 'incline-press': [30, 1], 'incline-curl': [60, 0],
-  'seated-ohp': [85, 1], triceps: [75, 1], 'leg-extension': [85, 0],
-};
-const SEAT_DEG = [0, 10, 20];
+const FLAT = { back: 0, seat: 0 };
+const SETTINGS = { ...BENCHES, 'db-hip-thrust': FLAT, 'ez-hip-thrust': FLAT }; // the bench stands behind them: no sheet measures it
 
 /** @param {string} ex @returns {{back: number, seat: number}|null} */
-export const benchFor = (ex) => (SETTINGS[ex] ? { back: SETTINGS[ex][0], seat: SETTINGS[ex][1] } : null);
+export const benchFor = (ex) => (SETTINGS[ex] ? { back: SETTINGS[ex].back, seat: SETTINGS[ex].seat } : null);
 
 /** What moves, and the number on the bench it goes to: "Back to 30. Seat to 10.", so nobody counts notches. */
 function words(to, was) {
   if (!to.back && !to.seat) return 'Bench flat.';
   const back = was?.back === to.back ? '' : `Back to ${to.back}`;
-  const seat = was?.seat === to.seat ? '' : `Seat to ${SEAT_DEG[to.seat]}`;
+  const seat = was?.seat === to.seat ? '' : to.seat < 0 ? `Seat down ${-to.seat}` : `Seat to ${to.seat}`;
   return `${[back, seat].filter(Boolean).join('. ')}.`;
 }
+
+/** The same for a page that shows the lift alone: '' when it is flat, or no bench is used: that a picture shows. @param {string} ex */
+export function benchSays(ex) { const to = benchFor(ex); return to && (to.back || to.seat) ? words(to, null) : ''; }
 
 /** @param {{ex: string}[]} steps the workout's sets @param {number} i */
 export function benchChange(steps, i) {
@@ -49,7 +47,7 @@ export function benchSvg({ back, seat, was }) {
     { k: 'line', pts: [[26, FLOOR_Y - 3], [92, FLOOR_Y - 3]], w: 4, c: 'kit' }, { k: 'line', pts: [HINGE, [HINGE[0], FLOOR_Y - 3]], w: 4, c: 'kit' },
     ...(back > 5 ? [{ k: 'line', pts: [tip(back, 30, 1), [88, FLOOR_Y - 3]], w: 3, c: 'kit' }] : [{ k: 'line', pts: [[88, HINGE[1]], [88, FLOOR_Y - 3]], w: 4, c: 'kit' }]),
     ...(was && was.back !== back ? [{ ...pad(was.back, 52, 1, 'rule', 2), dash: [4, 4] }] : []),
-    pad(SEAT_DEG[seat], 34, -1, was && was.seat === seat ? 'kit' : 'cyan'),
+    pad(seat, 34, -1, was && was.seat === seat ? 'kit' : 'cyan'),
     pad(back, 54, 1, was && was.back === back ? 'kit' : 'cyan'),
     ...(back ? [{ k: 'text', at: [at[0] - 8, at[1] - 5], s: `${back}°`, size: 21, c: 'cyan', anchor: 'end', weight: 700 }] : []), // flat: the line under it is the word
   ];

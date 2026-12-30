@@ -8,7 +8,7 @@
  *   why     what it does to them, at most ten words, no anatomy
  *           It is up while the body does it right, so it says what right does: words about the mistake there made readers doubt the picture
  *   look    where the eye should be when it is put right, a part of the figure: a ring there. Never in the mistake
- *   risk    the joint it puts at risk, for the red spot: a part of the figure, or 'low back'. None: it only makes the lift weaker
+ *   risk    the joint it puts at risk, for the cross: a part of the figure, or 'low back'. None: it only makes the lift weaker
  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
  *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }

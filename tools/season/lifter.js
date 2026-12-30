@@ -12,12 +12,12 @@ import { numbers } from './numbers.js';
  * What a lift moves besides the number on it, in that lift's own unit: the lifter on the legs, an arm on a raise, a shin and the
  * bar of the leg attachment (guesses for a made-up 170 lb body; NUMBERS.body scales them all).
  */
-const BODY = { 'leg-extension': 15, 'leg-curl': 15, 'lateral-raise': 4, 'lean-lateral-raise': 4, 'rear-delt-fly': 4, curl: 2, 'hammer-curl': 2, 'incline-curl': 2, triceps: 4, kickback: 2, 'db-bench': 4, 'incline-press': 4, 'close-press': 4, 'floor-press': 4, 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
+const BODY = { 'leg-extension': 15, 'leg-curl': 15, 'lateral-raise': 4, 'lean-lateral-raise': 4, 'rear-delt-fly': 4, curl: 2, 'hammer-curl': 2, 'incline-curl': 2, triceps: 4, kickback: 2, 'db-bench': 4, 'incline-press': 4, 'close-press': 4, 'floor-press': 4, 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, 'db-squat': 55, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
 /** A lift the program swaps in: how strong they are on it beside a lift they already do (guesses; NUMBERS.alike scales them). */
 const LIKE = {
   'lean-lateral-raise': ['lateral-raise', 0.85], kickback: ['triceps', 0.5], 'skull-crusher': ['triceps', 2], 'incline-curl': ['curl', 0.85],
   'ez-curl': ['hammer-curl', 2], 'ez-row': ['row', 2], 'ez-floor-press': ['db-bench', 2.1], 'ez-rdl': ['rdl', 2.1], 'ez-hip-thrust': ['db-hip-thrust', 1.4],
-  'rfe-split-squat': ['split-squat', 0.8], 'rfe-1half': ['split-squat', 0.65], 'rear-delt-fly': ['lateral-raise', 1],
+  'split-squat': ['db-squat', 0.75], 'rfe-split-squat': ['split-squat', 0.8], 'rfe-1half': ['split-squat', 0.65], 'rear-delt-fly': ['lateral-raise', 1],
 };
 /** Bands as a load. A guess. */
 const BAND = [0, 1, 1.6, 2.4];

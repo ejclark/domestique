@@ -8,6 +8,7 @@
  */
 import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
+import { drawOnly } from './home/follow.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -15,11 +16,11 @@ export const GRACE_MS = 700;
 export const justNow = (at, now = Date.now()) => now >= at && now - at < GRACE_MS;
 
 /**
- * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, notes?: number, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
- *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it; notes: feedback from the ride the rider hasn't decided on;
+ * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
+ *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it;
  *   asked: what the coach's questions showed (quiz-lines.js)
  */
-export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, notes = 0, asked = [], lead = 'hr', timeZone }) {
+export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, asked = [], lead = 'hr', timeZone }) {
   const hrs = samples.filter((s) => !s.held && s.hr > 0).map((s) => s.hr);
   const read = hrs.length > 0 || samples.some((s) => s.watts > 0);
   const load = sum.tss ?? sum.hrLoad?.value ?? null;
@@ -28,7 +29,7 @@ export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked =
   const power = Number.isFinite(sum.avgW) && [`${sum.avgW} W`, 'avg power'];
   const heart = hrs.length > 0 && [`${Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length)} bpm`, 'avg heart rate'];
   return {
-    read, waited, talked, copied, notes, asked: asked ?? [],
+    read, waited, talked, copied, asked: asked ?? [],
     status: copied ? 'Copied. Now paste it where you want to send it.' : !read ? 'No sensor sent a reading' : waited ? 'Left open' : 'Stopped',
     title: waited ? `${dayLabel(at, timeZone, { weekday: true })}, ${clockLabel(at, timeZone)}` : sum.title ?? 'Your ride',
     time: sum.moving,
@@ -44,7 +45,7 @@ export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked =
 }
 
 /** What each button does, in its own word, so no line has to explain them. With no reading there is nothing to save or discard: Done only leaves. */
-const WORDS = { done: 'Save ride', copy: 'Copy report', resume: 'Resume', discard: 'Discard', story: 'How it went', notes: 'Your feedback' };
+const WORDS = { done: 'Save ride', copy: 'Copy report', resume: 'Resume', discard: 'Discard', story: 'How it went' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The ride's shape: one bar a slice, power (or heart rate) over its own top. */
@@ -57,14 +58,15 @@ function shapeSvg({ bars, by }) {
 
 /** @param {ReturnType<typeof finishModel>} m */
 export function finishHtml(m) {
-  const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${a === 'done' && !m.read ? 'Done' : WORDS[a]}${a === 'notes' ? ` (${m.notes})` : ''}</button>`;
-  const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.notes > 0 && 'notes', m.talked && 'copy'].filter((a) => a && a !== m.main);
+  const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${a === 'done' && !m.read ? 'Done' : WORDS[a]}</button>`;
+  const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
   return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
     <h2 class="fin-title">${esc(m.title)}</h2>
     <p class="fin-time"><b>${m.time}</b><span>riding time</span></p>
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
     ${m.asked.length ? `<p class="fin-asked">${esc(m.asked.join(' '))}</p>` : ''}
+    ${m.read ? '<p class="fin-only" data-only hidden>Rides are kept on this device only. <a href="devices.html">Sign in to keep a copy</a></p>' : ''}
     <div class="fin-acts">${act(m.main, 'fin-main')}
     <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
 }
@@ -84,11 +86,11 @@ export function noteHtml(what, time) {
 }
 
 /**
- * The screen and the line on the page. body[data-finish] is "card" (the screen alone), "story" (the whole summary under it) or "notes" (the ride's feedback under it).
- * @param {{onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>, onNotes?: () => void}} o
+ * The screen and the line on the page. body[data-finish] is "card" (the screen alone) or "story" (the whole summary under it).
+ * @param {{onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy, onNotes = () => {} }) {
+export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }) {
   const $ = (id) => document.getElementById(id);
   const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input
@@ -97,6 +99,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   const draw = () => {
     const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
+    drawOnly(); // whether anybody copies it
     if (had) box.querySelector(`[data-finish-act="${had}"]`)?.focus(); // a redraw keeps a keyboard or screen-reader user where they were
   };
   const view = (v) => {
@@ -131,10 +134,6 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
       leftAt = Date.now();
     },
     story,
-    notes: () => {
-      view('notes');
-      onNotes();
-    },
     copy: async () => {
       const ok = await onCopy();
       if (!shown) return;
@@ -173,12 +172,6 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     say(what, time) {
       note.innerHTML = noteHtml(what, time);
       note.hidden = false;
-    },
-    /** Feedback was sent, dropped or added below: its button keeps count. @param {number} n */
-    waiting(n) {
-      if (!shown || (shown.notes ?? 0) === n) return;
-      shown = { ...shown, notes: n };
-      draw();
     },
     close,
     /** Discard from elsewhere on the page: the button at the end of the summary. */

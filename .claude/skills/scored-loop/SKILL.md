@@ -22,10 +22,8 @@ instrument for the question, and AI-rider bias controls: skill `ux-research`.
   one blind-rider per entry, `prompt` verbatim →
   `round.mjs report --out <dir> --commit <sha>` (`report.md`, dry
   `findings-draft.jsonl`; a flagged Independence check means rerun that
-  batch with `--panel 0`) → review the drafts and append them yourself (the
-  tool never does) → `report ... --log --tokens T` (scores, rounds, cost).
-  Log riders' good ideas with `tools/loop/spark.mjs --source rider|expert`;
-  also `npm run audit` and `node tools/replay/run.mjs --all --md`. Details:
+  batch with `--panel 0`) → review the drafts → `report ... --log --tokens T` (scores, rounds, cost).
+  Also `npm run audit` and `node tools/replay/run.mjs --all --md`. Details:
   `docs/ux-eval.md` "Running a blind round".
 
 ## Blind riders
@@ -43,16 +41,14 @@ instrument for the question, and AI-rider bias controls: skill `ux-research`.
 For each fail or ease under 6: what the rider concluded, why the screen led
 there, Nielsen severity (0 none, 1 cosmetic, 2 minor, 3 major, 4 catastrophe;
 judge frequency x impact x persistence), the owning stream by files. Severity
-3-4 blocks shipping; file it on the owner's issue.
+3-4 blocks shipping: fix it in a draft, or open a GitHub issue.
 
-**Severity rule.** A severity 3 that one rider found goes in
-`metrics/findings.jsonl` as `status: "candidate"`; it counts toward the bar
+**Severity rule.** A severity 3 that one rider found is a
+candidate; it counts toward the bar
 only once a second rider (another persona, or the same persona in a later
-round) or a reviewer (the sensei, a judge) confirms it: append the same id
-with `status: "open"` and `confirmed_by`. A held-out blind miss, or two
+round) or a reviewer (the sensei, a judge) confirms it. A held-out blind miss, or two
 riders in the same round, is open from the start; so is any severity 4.
-Each round, re-test open candidates: confirm, lower the severity, or mark
-them `wontfix` with why. `npm run loop` lists candidates apart.
+Re-test it in the same round's second pass, or let it go.
 
 ## Sensei review (system level, after the numbers)
 One reviewer who did not build the change reads the before/after screens and
@@ -71,4 +67,4 @@ Verdict: keep, keep with fixes (list), or revert. Record it in the round's
 ## Close the round
 Keep only changes whose tasks hold or rise against the previous score.
 Update `/mnt/project-files/domestique/task-split.md` if you own W1, a
-`LESSONS.md` entry per miss, and the stream log line.
+lesson per miss (`docs/lessons/<name>.md`).

@@ -3,7 +3,7 @@
  * While he is there the camera goes round to each step (../lifter3d/tour.js, handed over by in3d.js, so a page without 3D loads none of it). If he goes in
  * the middle of it, svg(t) is the flat figure at the same moment of the rep.
  *
- *   film3d(ex, o) -> a film with steps: the words of each step, solid(t): what in3d.js paint draws; or null: use film.js
+ *   film3d(ex, o) -> a film with steps: the words of each step it shows, all: of each it could, solid(t): what in3d.js paint draws; or null: use film.js
  */
 import { lessonOf } from './in3d.js';
 import { repSec } from './count.js';
@@ -23,17 +23,18 @@ export function film3d(ex, { level = 1, hidden = false, room = Infinity, from = 
   if (hidden || level > (same ? 1 : 2)) return null;
   const left = room - (from ? OVER_SEC : 0);
   const tour = ask(ex, { room: left - REPS_AFTER_SEC, brief: same ? 0 : left, one: same || level === 2 });
-  return tour && filmed(ex, tour, from ? OVER_SEC : 0);
+  const all = tour && ask(ex, {})?.steps; // a short rest shows the one that matters most; the list beside him has them all
+  return tour && filmed(ex, tour, from ? OVER_SEC : 0, all ?? tour.steps);
 }
 
-function filmed(ex, tour, over) {
+function filmed(ex, tour, over, all) {
   const move = moveFor(ex), sec = over + tour.sec;
   const at = (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : tour.at(Math.max(0, t - over)).k);
   return {
-    ex, sec, rep: repSec(ex), steps: tour.steps, at,
+    ex, sec, rep: repSec(ex), steps: tour.steps, all, at,
     ...(over && { over: (t) => t < over }),
     step: (t) => (t < over || t >= sec ? -1 : tour.at(t - over).step),
-    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over),
+    without: (t) => filmed(ex, tour.without(Math.max(0, t - over)), over, all),
     solid: (t) => { if (t >= sec) return { sec: t - sec }; const m = tour.at(Math.max(0, t - over)); return { k: m.k, back: m.back, look: m }; },
     svg: (t) => cardSvg(move, at(t), { mode: 'demo', clean: true, sec: t, phase: at, box: repBox(move) }),
   };

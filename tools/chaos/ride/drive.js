@@ -73,7 +73,7 @@ export async function drive({ ride, truth: T }) {
       if (is) { T.paused = true; T.legs = false; }
     },
     legs: () => { T.legs = false; },
-    replan: (t) => { document.querySelector(`[data-plan="${t.of}"]`)?.click(); T.plan = t.of; Object.assign(T, { idx: 0, into: 0, done: !PLANS[t.of].steps.length, stepAt: T.sec, stepSlack: 6, aimAt: w.now() }); },
+    replan: (t) => { document.querySelector(`[data-plan="${t.of}"]`)?.click(); T.plan = t.of; Object.assign(T, { reps: {}, idx: 0, into: 0, done: !PLANS[t.of].steps.length, stepAt: T.sec, stepSlack: 6, aimAt: w.now() }); },
     effort: (t) => { T.aimAt = w.now(); document.querySelector(t.of > 0 ? '#effort-up' : '#effort-down')?.click(); },
   };
   const end = {
@@ -116,6 +116,10 @@ export async function drive({ ride, truth: T }) {
         T.started.push(t.id);
         T.on.push({ ...t, until: t.kind === 'lock' && t.of === 'asleep' ? T.sec + 2 : T.sec + t.sec, ended: false });
         log.push([T.sec, 'trouble', `${t.kind}${t.of === null ? '' : `:${t.of}`} ${t.sec}s`]);
+        if (t.kind === 'reload' && t.of === 'paused' && !T.paused && !await press('#pause', 60)) { // a few seconds into a pause
+          for (let i = 0; i < 4; i++) { await w.run(1000); T.sec += 1; T.held += 1; }
+          T.paused = true;
+        }
         if (t.kind === 'reload' || t.kind === 'tab') return { end: t.kind, t, truth: T, found, log };
         await begin[t.kind]?.(t);
       }
@@ -163,6 +167,7 @@ export async function drive({ ride, truth: T }) {
     if (T.still === 6) { T.stepSlack += 6; }
     const moves = !T.paused && T.still < 6;
     if (moves && !T.done) {
+      if (steps()[T.idx].kind === 'work' && fed.length) { const s = ((T.reps ??= {})[T.idx] ??= { w: 0, n: 0 }); s.w += fed.at(-1).v; s.n += 1; }
       T.into += 1;
       if (T.into >= steps()[T.idx].sec) { T.into = 0; T.idx += 1; T.stepAt = T.sec; if (T.idx >= steps().length) T.done = true; }
     }
@@ -193,6 +198,7 @@ export async function drive({ ride, truth: T }) {
       const over = steps().slice(T.idx).reduce((a, s) => a + s.sec, 0) - T.into < T.stepSlack; // a clock set forward ends the workout early
       const off = gone ? (over ? 0 : Infinity) : !stack || wantName.test(name) ? left - real : nearEdge ? 0 : Infinity;
       offStep = Math.abs(off) > T.stepSlack ? offStep + 1 : 0;
+      if (T.follow && stack && name && wantName.test(name) && Math.abs(off) <= T.stepSlack) { T.into = Math.max(0, T.into - off); T.follow = false; } // back on the page, he rides to its clock, not to the one in his head
       if (offStep > 3) { fail('step-wrong', gone ? 'the workout is gone from the screen' : `the screen says ${name}, ${left} s left; it should be ${steps()[T.idx].kind}, ${real} s left`); T.stepSlack = 1e9; }
       void total;
       /* RULE target-wrong: the target on the screen is the one last said */
@@ -229,7 +235,8 @@ export async function drive({ ride, truth: T }) {
         const sign = seen(document.querySelector(`.gear-lost [data-gear="${k}"]`)) || seen(document.querySelector(`#platform-note [data-note="${k}"]`)) || e.dataset.lost === 'true';
         if (!sign) fail('no-sign', `${k} has sent nothing for ${Math.round(dark[k])} s and nothing on the screen says so`);
       }
-      unshown[k] = n === null && healthy[k] > 12 && lately.some((x) => x > 0) ? unshown[k] + 1 : 0;
+      // legs that stopped read "--", by design: only a sensor that sends a number right now, second after second, is one left out
+      unshown[k] = n === null && healthy[k] > 12 && lately.at(-1) > 0 ? unshown[k] + 1 : 0;
       if (unshown[k] > 3) fail('not-back', `${k} has read well for ${healthy[k]} s and the screen shows "${e.textContent}"`);
       const s = c.sensors[k];
       T.near[k] = s.inRange && !s.hang && !s.live && T.had[k] ? (T.near[k] ?? 0) + 1 : 0;

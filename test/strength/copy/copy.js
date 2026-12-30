@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { MOVES } from '../../../src/strength/technique.js';
-import { PIC, farCard, firstHalf, jointsOf, repPhase, scene } from '../../../src/strength/card.js';
+import { PIC, farCard, jointsOf, repPhase, scene } from '../../../src/strength/card.js';
 import { STAND, angledView } from '../../../src/strength/angled.js';
 import { STANCES, stanceJoints, stancePanel } from '../../../src/strength/ink-stance.js';
 import { gripOf } from '../../../src/strength/grips.js';
@@ -18,7 +18,7 @@ const mute = (prims) => prims.filter((p) => p.k !== 'text');
 
 /** Four moments of the rep, in seconds of the loop: start, most of the way, the far end, coming back. */
 export function moments(move) {
-  const out = firstHalf(move), back = move.tempo.down + move.tempo.up - out;
+  const out = move.starts === 'bottom' ? move.tempo.up : move.tempo.down, back = move.tempo.down + move.tempo.up - out;
   return [0.2, out * 0.75, out + 0.25, out + 0.5 + back * 0.45];
 }
 

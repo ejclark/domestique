@@ -7,9 +7,10 @@ import { slab } from './shapes.js';
 import { upright } from './dial-bell.js';
 import { oneWeight } from './weight.js';
 import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
-import { backdrop, makeFloor, makeLights } from './light.js';
+import { backdrop, makeFloor, makeLights, onSkin, PLAINLY } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
 import { BASE, COLOR, makeBody, paint } from './lifter.js';
+import { FILM, outfit as dress } from './outfits.js';
 
 export { fit } from './views.js';
 
@@ -17,8 +18,8 @@ export { MUSCLES } from './muscles.js';
 export { COLOR, makeBody } from './lifter.js';
 
 /** The same body as a flat blue shadow of where he was. Its nearest skin only, so it never shows its own insides. */
-function makeGhost(body) {
-  const g = makeBody(body), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
+function makeGhost(body, pictures) {
+  const g = makeBody(body, { pictures }), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
   for (const m of [flat, first]) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: 6, polygonOffsetUnits: 600 }); // where the two bodies share a place, the real one is in front
   const twins = [];
   g.group.traverse((m) => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = false; m.material = flat; m.renderOrder = 6; twins.push(m); });
@@ -39,20 +40,26 @@ function makeMarks() {
 }
 
 /** How hard the picture works, by machine: shadow map size, smoothed edges, dots a point of screen. */
-export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.25 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
+export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.5, floor: 1024 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
 /**
- * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY.
+ * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY. pictures: his skin's, if painting.js has them ready.
+ * outfit: what he wears from the start, a name in outfits.js (`tank`, `bare`) or data like it; the app passes what they chose (strength/wears.js).
  * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb, bells: 'round' or 'dial' }) puts the gear out.
  */
-export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, keep = quality === 'film' || quality === 'draft' } = {}) {
+export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, pictures = null, outfit = 'plain', keep = quality === 'film' || quality === 'draft' } = {}) {
   const q = QUALITY[quality], L = typeof look === 'string' ? LOOKS[look] : look; Object.assign(COLOR, BASE, L.body);
   const r = new T.WebGLRenderer({ canvas, antialias: q.smooth, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); r.setPixelRatio(ratio); r.setSize(width, height, false);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
   const scene = new T.Scene(); scene.background = backdrop(L.back);
-  const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth }); scene.add(floor);
+  const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth, dots: q.floor }); scene.add(floor);
+  const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
-  const lifter = makeBody(body, { bend: q.bend }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
-  const ghost = makeGhost(body), marks = makeMarks(); scene.add(ghost.group, marks.group);
+  const lifter = makeBody(body, { bend: q.bend, pictures, outfit }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
+  let man = null, worn = outfit; const wearAsDrawn = lifter.wear; lifter.wear = (want) => { worn = want; wearAsDrawn(man ? { ...dress(want), ...FILM } : want); };
+  const grownAsDrawn = lifter.grown; lifter.grown = (want) => { grownAsDrawn(want); man?.grown(); };
+  /** The film man takes the drawn one's place, on the same bones (film-man.js): files from loadMan(). null: the drawn one again, and so it is where he can't be made. @returns the film man or null */
+  const be = (files) => { if (man) { man.off(); man = null; } if (files) try { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } catch { lifter.meshes.skin.visible = true; } lifter.wear(worn); return man; };
+  const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
   const set = (want = {}) => {
     if (want.bench !== undefined) { bench.visible = !!want.bench; if (want.bench) { const { at = [0, 0], turn: way = 0 } = want.bench; bench.userData.set(want.bench); bench.position.set(at[0], 0, at[1]); bench.rotation.y = (way * Math.PI) / 180; } }
@@ -61,7 +68,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     weight.set(want);
     // what always stands in the same place: the ends of the bench
     const out = (x, z) => { const t = bench.rotation.y, c = Math.cos(t), n = Math.sin(t); return [bench.position.x + x * c + z * n, bench.position.z - x * n + z * c]; }, across = [Math.sin(bench.rotation.y), Math.cos(bench.rotation.y)];
-    still = bench.visible ? [{ at: out(-0.222, 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(0.8, 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
+    still = bench.visible ? [{ at: out(BENCH.feet.seat[0], 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(BENCH.feet.back[0], 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
   };
   set({ bench: {} });
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
@@ -78,7 +85,8 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     for (const m of [marks.under.head, marks.under.hips, ...marks.soles]) m.material.opacity = touch * 0.95;
     if (touch && solved) { const j = solved.joints; marks.under.head.position.set(j.crown[0] - 0.1, BENCH.top + 0.006, 0); marks.under.hips.position.set(j.hips[0] + 0.01, BENCH.top + 0.006, 0); SIDES.forEach((s, i) => { const a = j[s].ankle; marks.soles[i].position.set(a[0] - 0.066, 0.006, a[2] + sign(s) * 0.017); marks.soles[i].rotation.y = sign(s) * 0.24; }); }
     for (const m of [marks.seat, marks.under.head, marks.under.hips, ...marks.soles]) m.visible = m.material.opacity > 0.01;
-    ghost.group.visible = (shade?.show ?? 0) > 0.01; if (ghost.group.visible) { ghost.pose(shade.solved); ghost.flat.opacity = shade.show * 0.42; }
+    const back = (shade?.show ?? 0) > 0.01; if (back && !ghost) { ghost = makeGhost(body, pictures); scene.add(ghost.group); }
+    if (ghost) ghost.group.visible = back; if (back) { ghost.pose(shade.solved); ghost.flat.opacity = shade.show * 0.42; }
     lifter.hurt.value = sore?.show ?? 0; if (sore) lifter.sore.value.set(...sore.at);
   };
   let turned = false;
@@ -86,18 +94,21 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const mirrored = (yes) => { if (turned !== yes) bench.userData.mirrored?.(yes); turned = yes; };
   /** The canvas has another size from now on. */
   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
-  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of their green to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. */
-  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null } = {}) => {
+  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
+  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null } = {}) => {
     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
-    lifter.pose(solved);
+    lifter.pose(solved); man?.pose();
     for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
-    cam.fov = fov; cam.aspect = vw / vh; cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
+    cam.fov = fov; if (lens) cam.setViewOffset(lens.full, vh, lens.from, 0, vw, vh); else { cam.view = null; cam.aspect = vw / vh; } cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);
+    { const now = onSkin(L, sub(from, to)), even = usual.map((v, i) => v / now[i]); all.forEach((l, i) => { const [c, ground] = own[i]; l.color.setRGB(c.r * even[0], c.g * even[1], c.b * even[2]); if (ground) l.groundColor.setRGB(ground.r * even[0], ground.g * even[1], ground.b * even[2]); }); }
     cam.updateMatrixWorld(); const high = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion).toArray(); for (const b of weight.all) upright(b.children[0], high, turned);
-    r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
+    man?.look(cam, vh * ratio); r.setScissorTest(!!view); r.setViewport(vx, vy, vw, vh); r.setScissor(vx, vy, vw, vh); r.render(scene, cam);
   };
   /** Where a point in the room is on the canvas of the last picture, in shares of its width and height from the top left. */
   const spot = new T.Vector3(), project = (p) => { spot.set(...p).project(cam); return [(spot.x + 1) / 2, (1 - spot.y) / 2]; };
-  return { renderer: r, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
+  /** Everything's programs made ready for the graphics card, off the page's own thread where the card can: the first picture would stand still for it. */
+  const warm = () => Promise.race([r.compileAsync(scene, cam), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {});
+  return { renderer: r, warm, be, scene, lifter, bench, bells, wear, bell: weight.bell, words: weight.words, side: weight.side, project, floor, draw, size, mirrored, mark, set, key, lights: all };
 }

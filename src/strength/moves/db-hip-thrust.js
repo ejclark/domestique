@@ -13,15 +13,13 @@
 import { add, dumbbell } from '../figure.js';
 import { ghostPose, towel, cloth, kitNote } from '../figure-legs.js';
 import { dbEnd } from '../figure-pulls.js'; // six-sided, as on every other lift: a round one reads as a plate
-import { thrust, onHips, ends, repCards, benchKit, ARCHED, BENCH, standing, benchAbove } from './ez-hip-thrust.js';
+import { thrust, onHips, ends, repCards, benchKit, ARCHED, standing, benchAbove } from './ez-hip-thrust.js';
 
 const { top, low } = ends(16); // hands on the dumbbell's end plates
 const cardsOf = repCards({ top, low });
 // sitting on the floor, back to the bench, the dumbbell on the thighs just behind the knees
 const ON_THIGHS = [90, 135];
 const sitting = (hands) => thrust(Object.assign([62, 168], { thighs: true }), -10, hands, { head: 5 });
-// set-up step 1: lifted from the floor onto the thighs, about to roll up onto the towel on the hips
-const sitThighs = sitting(add(ON_THIGHS, [-9, 3]));
 /** A dumbbell end ghosted on the floor beside the hip: where it starts (and ends). */
 const onFloor = (at) => dbEnd(at, { r: 11 }).map((p) => ({ ...p, c: p.c === 'panel' ? 'panel' : 'ghost', stroke: p.stroke ? 'ghost' : undefined }));
 const FLOOR_SPOT = [100, 171];
@@ -49,12 +47,8 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Hands on the plates at each end, not the dials.',
-  depth: 'knees, hips and shoulders in one line, no higher',
+  depth: 'knees, hips and shoulders in one line, no higher. Chin tucked, eyes forward',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
-  down: 'lower your hips until they are just above the floor, upper back still on the bench.',
-  finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, roll it down onto your thighs, sit up, set it beside you.',
-  tooHeavy: 'your low back arches or you can\'t reach a straight line: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   mistake: { fault: 'Low back arches', fix: 'ribs down; stop flat like a table', parts: ['back'] },
   supports: [],
   sources: [],
@@ -75,21 +69,17 @@ export default {
         { pose: byBench, still: true, say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
         { pose: shaking, still: true, say: 'Shake-test the dial: plates must not move', hold: (j) => ({ near: dumbbell(add(j.near.wrist, [0, 3])), far: [] }), extra: () => shakeMarks(add(SHAKE, [0, 3])) },
         { pose: sitFloor, say: 'Sit, back to the bench, dumbbell beside you', hold: () => ({ near: dbEnd(BESIDE, { r: 11, faint: true }), far: [] }) },
-        { pose: sitLap, say: 'Folded towel on your hips, roll it on', hold: () => ({ near: [...lapTowel(), ...dbEnd(LAP, { r: 11 })], far: [] }), behind: () => onFloor(FLOOR_SPOT), extra: () => kitNote([110, 104], ['folded', 'towel'], [93, 148]), arrows: [{ a: [118, 170], b: [96, 152], bow: 8 }] },
+        { pose: sitLap, say: 'Folded towel on your hips, roll it on', hold: () => ({ near: [...lapTowel(), ...dbEnd(LAP, { r: 11 })], far: [] }), behind: () => onFloor(FLOOR_SPOT), extra: () => kitNote([110, 104], ['folded', 'towel'], [93, 148]) },
         { pose: low, say: 'Pad edge just under your shoulder blades' },
       ],
     },
     ...cardsOf,
     start: {
       ...cardsOf.start,
-      say: 'Hips down, towel under the dumbbell, hands on the end plates. Feet hip-width, shins upright at the top.',
-      cues: [...cardsOf.start.cues, { word: 'Hands on\nend plates', part: 'hands', at: [96, 104] }],
     },
     finish: {
       pose: sitting(add(ON_THIGHS, [-9, 3])),
       title: 'Set it down',
-      cues: [{ word: 'Hips on the floor', part: 'hips', at: [70, 195] }, { word: 'Roll it onto\nthighs', part: 'hands', at: [112, 84] }],
-      arrows: [{ a: [118, 140], b: [118, 166], label: 'then\nfloor', at: [150, 156] }],
     },
     mistake: {
       behind: () => ghostPose(top), // the flat top behind the fault

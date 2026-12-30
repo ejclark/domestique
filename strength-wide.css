@@ -16,7 +16,7 @@
   .st-lift #live > .st-track { grid-area: auto; position: absolute; top: 19px; left: 252px; right: 120px; margin: 0; }
   .st-lift #live > .st-bar:has(> .st-tag:not([hidden])) ~ .st-track { left: 340px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 358px; }
-  .st-lift main:has(> #live:not([hidden])) > .st-buddy { position: absolute; z-index: 1; top: 8px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; gap: 10px; border-top: 0; }
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy { position: absolute; z-index: 2; /* over the empty bar, or a click on the microphone lands there */ top: 8px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; gap: 10px; border-top: 0; }
   .st-lift main > .st-buddy .st-buddy-text { text-align: right; }
   .st-lift main > .st-buddy .st-buddy-text b { font-size: 13px; line-height: 1.2; font-weight: 600; text-wrap: balance; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .st-lift main:has(> #live:not([hidden])) > .st-buddy .st-buddy-text span { display: none; } /* what is said between them is in the rest, by the clock; never over a set */
@@ -47,8 +47,9 @@
   #live[data-screen="rest"][data-buttons="true"] .st-demo-fig:not(:has(> .st-3d)) { clip-path: inset(-10px 0); }
   #live[data-screen="rest"] .st-foot { grid-column: 1 / -1; }
   #live[data-screen="rest"] .st-foot[data-long="line"] { font-size: 21px; }
-  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; }
-  #live[data-screen="rest"]:is([data-buttons="true"], :has(> .st-can-say:not([hidden]))) .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
+  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* two lines fill the last row: the tails of the lower one ran out of the page */
+  #live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 2; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; }
+  #live[data-screen="rest"]:has(> .st-can-say:not([hidden])) .st-foot { visibility: hidden; } /* the words they asked for lie over its place */
   #live[data-screen="rest"] > .st-ask { grid-area: said; align-self: start; margin: 10px 0 0; padding: 0; border: 0; }
   #live[data-screen="rest"] > #rest-ctl { grid-area: act; align-self: end; margin: 0; padding: 0; gap: 6px; grid-template-columns: minmax(0, 1fr); }
   #live[data-screen="rest"] > #rest-ctl > #options { order: 1; }
@@ -96,10 +97,23 @@
 
   /* "How to do it": every card whole, side by side */
   .st-lift .st-sheet-bar h1 { font-size: 20px; }
-  .st-lift[data-sheet] #tech-meta { display: none; }
   .st-lift .st-tech-cards { grid-auto-columns: calc((100 * var(--dvh) - 84px) * 0.727); }
   .st-lift .st-sheet-foot { position: static; }
-  .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */
+}
+/* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him: at the foot they were found late.
+   All rest long, so that he never moves aside for them. A phone on its side has no room: there the foot line says it */
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
+  #live[data-screen="rest"][data-beside="true"]:not([hidden]) { column-gap: 12px; grid-template-columns: 186px 151px minmax(0, 1fr) 200px;
+    grid-template-areas: "bar bar bar bar" "label steps stage next" "clock steps stage next" "line steps stage next" "said steps stage next" "act steps stage pick" "act foot foot pick"; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3:not([hidden]) { grid-area: steps; position: static; width: auto; height: auto; overflow: visible; clip-path: none; align-self: center; margin: 0; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] { flex-direction: column; justify-content: center; align-items: stretch; gap: 18px; white-space: normal; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li { position: relative; padding-left: 19px; font-size: 17px; line-height: 1.2; text-wrap: balance; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; line-height: inherit; margin: 0; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone]:not([data-tone=""], [data-list="true"]) li { font-size: 20px; text-align: left; }
+  .st-lift #live[data-screen="rest"][data-beside="true"] > .st-steps-3[data-tone="wrong"] li::before { color: var(--warn); }
+  #live[data-screen="rest"][data-beside="true"][data-buttons="true"] .st-foot { grid-column: 2 / 4; }
+  .st-lift #live[data-screen="rest"][data-beside="true"][data-felt="true"] > .st-steps-3 { visibility: hidden; }
+  .st-lift #live[data-screen="rest"][data-beside="true"][data-felt="true"] > .st-ask-box { grid-area: 7 / 1 / -1 / 4; }
 }
 /* Chrome with every bar out leaves the least */
 /* A phone on its side: the same places, with less height to put them in */
@@ -110,13 +124,17 @@
   #live[data-screen="rest"] > .st-can-say { grid-template-columns: auto auto; gap: 7px 12px; padding: 9px 10px; font-size: 13px; }
   .st-can-say .st-key { grid-column: 1 / -1; }
   .st-steps-3 li { font-size: 19px; }
+  /* no room for three steps and, under the weight, how to hold it: the foot line says them one at a time, as it always did here */
+  .st-lift #live[data-screen="rest"] > .st-steps-3[data-list="true"], #live[data-screen="rest"] .st-hold { display: none; }
+  #live[data-screen="rest"] .st-foot[data-aside="true"]:not([hidden]) { display: block; }
   #live[data-screen="rest"]:not([hidden]) { grid-template-columns: 190px minmax(0, 1fr) 190px; grid-template-rows: var(--head) auto auto auto minmax(0, 1fr) auto 28px; }
   #live[data-screen="rest"] > .st-label { margin-top: 0; }
   #live[data-screen="rest"] .st-next { margin-top: 4px; }
   #live[data-screen="rest"] .st-clock { font-size: 68px; margin: 0 0 2px; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 30px; }
   #live[data-screen="rest"] .st-rest-line { height: 9px; }
-  #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; }
+  #live[data-screen="rest"] .st-foot { font-size: 17px; line-height: 28px; translate: 0 -3px; }
+  #live[data-screen="rest"][data-buttons="true"] .st-foot { font-size: 15.5px; line-height: 16px; translate: 0 -4px; } /* beside the buttons a line takes two: the page's end cut the lower one. In the middle, so it stays where it stood without them */
   #live[data-screen="rest"] .st-next-name { font-size: 18px; }
   #live[data-screen="rest"] .st-next-set.st-warm { font-size: 13px; }
   #live[data-screen="rest"] .st-next-target { gap: 4px; margin-top: 4px; }
@@ -138,9 +156,9 @@
   #live[data-screen="rest"] > #rest-ctl > #options { grid-column: 1 / -1; }
   .st-lift #live[data-screen="rest"] > .st-kept { margin-top: 2px; gap: 1px; }
   #live[data-screen="rest"][data-buttons="true"] > .st-shown, #live[data-screen="rest"][data-buttons="true"] .st-fix-word, #live[data-screen="rest"][data-options="true"] > .st-kept { display: none; }
-  .st-lift #live[data-screen="rest"] .st-loads:not(.st-offer) { grid-auto-flow: column; gap: 6px; }
-  .st-lift #live[data-screen="rest"] .st-loads:not(.st-offer) button { padding: 2px; }
-  #live[data-screen="rest"] .st-loads:not(.st-offer) .st-aim:last-child { display: none; }
+  #live[data-screen="rest"] .st-load-pick > .st-lbs { --high: 44px; --lb: 20px; grid-template-columns: 52px minmax(0, 1fr) 52px; }
+  #live[data-screen="rest"] .st-load-pick .st-lbs small { display: none; }
+  #live[data-screen="rest"] .st-load-pick .st-lbs-n { padding-bottom: 0; }
   #live[data-screen="rest"] > .st-shown { grid-area: act; font-size: 18px; } /* no room for it over the floor */
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHeard, isFeedback, isFeedbackEnd } from '../../src/strength/heard.js';
+import { parseHeard } from '../../src/strength/heard.js';
 
 const all = (lines, want) => { for (const t of lines) assert.deepEqual(parseHeard(t), want, t); };
 
@@ -48,19 +48,13 @@ test('rest, set-up and weight', () => {
 test('a weight by name, and taking back a "done"', () => {
   all(['make it 20', 'make it 20 pounds', 'drop it to 20 pounds', 'change the weight to 20', "let's go down to 20"], { type: 'weight', weight: 20 });
   all(['make it 22.5 pounds', 'make it 22 and a half'], { type: 'weight', weight: 22.5 });
-  all(['undo', "I wasn't done", 'go back'], { type: 'undo' });
+  all(["I wasn't done", 'back to the set'], { type: 'undo' });
+  all(['back', 'go back', 'undo', 'take that back', 'one step back'], { type: 'back' });
 });
 
 test('talk is talk: it goes to the buddy whole, never half-read as a command', () => {
   for (const t of ['', null, 'hello there', 'my wife got two more tickets for the show on Friday', 'I skipped lunch so this feels rough', "it's good but my grip was going", 'the next time we do this I want the weight sooner', 'that felt heavier than last week but my form was fine']) assert.equal(parseHeard(t), null, String(t));
   assert.deepEqual(parseHeard('7'), { type: 'number', n: 7 });
-});
-
-test('feedback for the builders is recognised by its plain words, and ends when they say so', () => {
-  for (const t of ['feedback', 'I have some feedback', 'file an issue', 'can you log this as a feature request', 'make a note', 'write that down', 'note this for the report', 'bug report']) assert.equal(isFeedback(t), true, t);
-  for (const t of ['two left', 'that was heavy', 'I made nine', 'note the time']) assert.equal(isFeedback(t), false, t);
-  assert.equal(isFeedbackEnd("and that's it"), true);
-  assert.equal(isFeedbackEnd('that is the thing'), false);
 });
 
 test('"I did 8 of 10": the first number is the reps done, however it is put', () => {

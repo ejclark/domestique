@@ -4,9 +4,11 @@
  * lost 11 of 34 lines, his feedback among them. Here only the buddy's own words go; whatever is left is theirs.
  */
 import { normal } from '../talk.js';
+import { speechMs } from '../director.js';
 
-/** How long after a line its words can still turn up in the microphone. */
+/** How long after a line has begun its words can still turn up in the microphone; for a line that takes about as long to say, a little after its end: that is where it says "coach, ready". */
 export const KEEP_MS = 12000;
+const PAST_END_MS = 3000;
 /** This many of the buddy's words in a row are an echo; fewer may be a coincidence. */
 const RUN = 4;
 
@@ -20,7 +22,7 @@ export class Echo {
   /** @param {string} text a line the buddy starts to say */
   said(text) {
     const t = this.now();
-    this.lines = [...this.lines.filter((l) => t - l.at < KEEP_MS), { at: t, words: normal(text).split(' ') }];
+    this.lines = [...this.lines.filter((l) => t < l.until), { at: t, until: t + Math.max(KEEP_MS, speechMs(text) + PAST_END_MS), words: normal(text).split(' ') }];
   }
 
   /**
@@ -37,7 +39,14 @@ export class Echo {
   /** Did it say these very words, in a row, in the last few seconds? @param {string} text */
   lately(text) {
     const w = normal(text);
-    return this.lines.some((l) => this.now() - l.at < KEEP_MS && ` ${l.words.join(' ')} `.includes(` ${w} `));
+    return this.lines.some((l) => this.now() < l.until && ` ${l.words.join(' ')} `.includes(` ${w} `));
+  }
+
+  /** Seconds from the end of its own line to its words coming back: how far behind the microphone's words are, measured with a voice whose time is known. Null: not its line, or still being said. @param {string} text */
+  since(text) {
+    const w = normal(text), l = this.lines.findLast((x) => x.words.join(' ').endsWith(w));
+    const s = l ? (this.now() - l.at - speechMs(l.words.join(' '))) / 1000 : -1;
+    return s > 0 ? Math.round(s * 10) / 10 : null;
   }
 
   /**
@@ -58,7 +67,7 @@ export class Echo {
    */
   strip(text, { over = false } = {}) {
     const t = this.now();
-    const lines = this.lines.filter((l) => t - l.at < KEEP_MS);
+    const lines = this.lines.filter((l) => t < l.until);
     const raw = String(text ?? '').trim().split(/\s+/).filter(Boolean);
     if (!lines.length || !raw.length) return raw.join(' ');
     const w = raw.map((x) => normal(x));

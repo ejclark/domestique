@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="family.css">
+  <link rel="stylesheet" href="night.css">
+  <link rel="stylesheet" href="night-ride.css">
   <link rel="stylesheet" href="distill.css">
   <link rel="stylesheet" href="flair.css">
   <link rel="stylesheet" href="start.css">
@@ -53,7 +55,6 @@
   <link rel="stylesheet" href="effort-pop.css">
   <link rel="stylesheet" href="gear.css">
   <link rel="stylesheet" href="lab-mode.css">
-  <link rel="stylesheet" href="send.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="paused.css">
@@ -92,6 +93,7 @@
   <script type="module" src="src/theme.js"></script>
   <script type="module" src="src/start-steps.js"></script>
   <script type="module" src="src/start-pages.js"></script>
+  <script type="module" src="src/night-ride.js"></script>
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/show.js"></script>
   <script type="module" src="src/apps/from.js"></script><!-- the way back to the front door, only when opened from it -->
@@ -135,17 +137,19 @@
   </div>
 
   <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
-  <!-- Paused with feedback waiting: what would go, and one tap to send it (src/send-ui.js) -->
-  <section id="pause-notes" class="pause-notes" aria-label="Your feedback" hidden></section>
   <p id="warn" class="warn" hidden></p>
   <!-- What became of the last ride, with the one tap that may be wanted next (src/finish.js) -->
   <section id="ride-note" class="ride-note" role="status" hidden></section>
 
-  <!-- Opened from an invite link (src/send-ui.js): what joining means, before anything is kept -->
-  <section id="invite-note" class="invite-note setup-only" role="status" hidden></section>
 
   <!-- One open ride (src/finish.js): what Stop opens, and what the app opens on while a ride waits -->
   <section id="finish" class="finish" aria-label="Your ride" hidden></section>
+
+  <!-- Scenery before a ride, by night only: the page is whole without it (night-ride.css). src/night-ride.js lets it move for a moment -->
+  <div class="night-ride" aria-hidden="true"><picture>
+    <source media="(min-width: 700px)" srcset="icons/night-ride/wide.webp">
+    <img src="icons/night-ride/phone.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
+  </picture></div>
 
   <!-- Brand: the name with the Echelon inline, four riders as slanted bars,
        the lead lit. They rotate like a paceline, faster once every sensor is live. -->
@@ -388,7 +392,6 @@
     <section id="summary" class="panel summary" data-in="ride" hidden>
       <h2 id="sum-title">Last ride</h2>
       <div id="sum-story" class="sm"></div>
-      <a id="sum-notes" class="sum-notes" href="#feedback" hidden></a>
       <!-- the rest of the summary, one tap away (round 11: the top answers the question in about seven numbers) -->
       <details id="sum-more" class="sm-more">
         <summary>More about this ride: zones, averages, each effort</summary>
@@ -420,29 +423,11 @@
       <div id="sum-talk" class="talk-report" hidden></div>
     </section>
 
-    <!-- Feedback on its way out (src/send-ui.js, ADR 0053): typed here or said on a ride, always as the line that would go -->
-    <details id="send-box" class="settings send-box" data-in="feedback">
-      <summary>Send feedback <b id="send-count" class="send-count" hidden></b></summary>
-      <p class="hint">What was wrong, missing or annoying? Drop what you don't want, then send the rest together. Mid-ride, start with “feedback”.</p>
-      <ol id="send-list" class="send-list" aria-label="Your feedback, not sent yet"></ol>
-      <div class="send-add">
-        <textarea id="send-text" rows="1" aria-label="Add a comment" placeholder="Add: the beeps are too loud"></textarea>
-        <button id="send-mic" class="send-side" type="button" aria-label="Say it" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0M12 17.5V21m-3 0h6"/></svg></button>
-      </div>
-      <div class="send-acts">
-        <p id="send-said" class="hint" role="status"></p>
-        <div class="send-row"><button id="send-go" class="send-go" type="button">Send</button><button id="send-share" type="button" hidden>Share it instead</button></div>
-      </div>
-      <p id="send-where" class="hint"></p>
-      <label id="send-auto-row" hidden><input id="send-auto" type="checkbox"> Send as I ride. The coach says the line back, and you have 20 seconds to say “scrap that”.</label>
-      <ul id="send-gone" class="send-gone" aria-label="Feedback that left this phone"></ul>
-      <button id="send-leave" class="linkish" type="button" hidden>Forget the invite link</button>
-    </details>
-
     <!-- Past rides: every real ride, kept on this phone (history.js) -->
     <details class="settings history-box" data-in="past">
       <summary>Past rides</summary>
       <p id="history-empty" class="hint">Each ride lands here when you tap Save ride. Demo rides aren't kept.</p>
+      <p id="history-unread" class="history-trend history-gap" hidden></p>
       <p id="history-gap" class="history-trend history-gap" hidden></p>
       <p id="history-trend" class="history-trend" hidden></p>
       <ol id="history" class="history"></ol>
@@ -476,7 +461,8 @@
     </details>
 
     <!-- Why Domestique: its own row (round 11: no tester found it inside More) -->
-    <details id="why" class="settings why" data-in="why"><summary>Why Domestique</summary><div id="why-body"></div></details>
+    <details id="why" class="settings why" data-in="why"><summary>Why Domestique</summary><div id="why-body"></div>
+      <p class="why-pics"><a href="https://github.com/ejclark/domestique/blob/main/docs/night-riders.md">Picture credits</a>: the people whose work is in the night riders' picture</p></details>
 
     <details class="settings" data-in="build">
       <summary>Samples and checks</summary>
@@ -503,6 +489,7 @@
       <p class="hint">The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate.</p>
       <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
       <p class="hint">Saved on this phone as soon as you leave the box, like every number here. No save button.</p>
+      <p data-only class="hint" hidden><b>They are on this phone only.</b> <a href="devices.html">Sign in to keep a copy</a></p>
       <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
       <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
       </details>
@@ -599,6 +586,8 @@
         <div class="icu-row"><button id="talk-save">Save and test</button> <button id="talk-test" hidden>Test the connection</button> <button id="talk-forget" hidden>Remove key</button></div>
         <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
         <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
+        <label><input id="talk-keep" type="checkbox"> Keep what I say with the ride, in my account</label>
+        <p class="hint">Only when you’re signed in, and never public. Whoever builds this app reads it there. It holds whatever the mic took for you, other people too. What sounds like it’s about your body stays on this phone, but some may slip through.</p>
         <div class="icu-row"><button id="talk-check">Listening check</button></div>
         <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing.</p>
         <p id="talk-check-state" class="hint" role="status" hidden></p>

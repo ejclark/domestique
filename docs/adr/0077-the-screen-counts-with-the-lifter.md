@@ -14,11 +14,18 @@ long to scroll and wordy, at the moment it is needed most.
 - **One finish time** (`pace.js`), worked out from the figure's pace, the rests and the changes, then from this lifter's own.
   Well behind, it says so once and offers shorter rests, dropping the last lift, or neither. It never shortens a rest itself.
   The minutes on the start screen come from the same sum, so a day reads longer than it did; which lifts are in it is unchanged.
+- **A rest begins with a landing** (Dec 26, `land.js`): 20 seconds after a hard set and 10 after a warm-up the coach says only what to put down. What it
+  said then comes after, in the same order; in a rest too short for that, the lift is named as the figure gets in. Safety, what hurts, answers and
+  "Did you get them all?" after a set that ended too soon never wait. On a made-up first bench day the words in the first 15 seconds of the rests fell
+  from 271 to 100, 65 of them that one question. The seconds are ours, not a study's. With buttons only, the short "Rest 60" is as it was.
+- **The plan learns between workouts** (Dec 25, `ownPace`). A finished workout keeps `spent`: its planned minutes, the middle set, rest and change of
+  lift past the plan, and the long stops. The last screen shows planned beside real and says where the rest went. Once two workouts are kept, the
+  last three set the pace of the next plan. Long stops are told, never planned for. One workout alone changes nothing: it can be odd.
 - **One countdown before a set they only have to repeat** (Dec 25, `session.js` getInRest): the last seconds of the rest are the get-in, so "Rest 90" ends on
   the first rep. A new weight or another lift keeps the whole rest, for the dials and the bench. The other way, a second countdown after 0:00, had a
   rehearsed lifter hold the weights up for 15 s, and cost the easy day two minutes.
 - **The end of a side or a set says what to do with the weights** (`put-down.js`, `out-of-sight.js` sayAfter): how they come down after a press on the back, and
-  which arm is next, with 20 s to walk round. The figure does the first and is mirrored for the second.
+  which arm is next, with 5 s to change over (20 until Dec 27: it stopped a set he could have gone on with). The figure does the first and is mirrored for the second.
 - **One lifter who never leaves the screen** (Dec 25, `film.js`, `passage.js`). Stills that jumped, changed size and raced after a stall read as
   a glitch, and a cut from a lying figure to a standing one said nothing. A rest is now one film: a look at the lift just done, up, over to the
   next place, into it, one slow rep with each point lit as it passes, then clean reps, quietly counted beside the figure (`7/10`), to the end of
@@ -42,7 +49,9 @@ long to scroll and wordy, at the moment it is needed most.
   bench) and the foot line aside. What is seldom wanted is behind Options. The weight is drawn as the dumbbells (`load-ui.js`), and the bench only
   when it has to move, with "flat" or its angle on it (`bench-set.js`).
 - **A rest has two sides, one tag each: Rest on the left, Next on the right, and the lifter between them** with that column to
-  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`):
+  itself, so no lift reaches over a number. **One line of text at a time.** Everything shares the foot line (`restFoot`), and since Dec 26
+  the three short steps of a lift still being learnt left it: at the foot of a TV they took a while to find, so they stand left of the lifter
+  who shows them (upright on a phone, together on that line); how to hold it stands under its weight:
   a guideline, while a ring is on the part of the body it is about (`cue-tag.js`), how to hold it, an answer, a question. While something is said there the
   figure waits at its guideline, so no question ever stands beside a cue or the last seconds. A question names the last set, says how to answer, and
   may go unanswered; reps are asked about only when a set came too soon for them, or has no number to stop at.
@@ -67,6 +76,12 @@ long to scroll and wordy, at the moment it is needed most.
   so each set keeps `by`, 'count' or 'own', and the rule for the next weight must not compare the two.
 - `tools/e2e/lift-screens.mjs` opens every kind of moment at seven sizes and fails on a word too many, cut off or covered.
   One of its two lifters uses the buttons; the other touches nothing after Start and says every step.
+
+- **When a set starts (Dec 30).** One rule: with something to set up (a lift not done yet today, or a new weight on the dials) it waits for "ready";
+  everything else starts at 0 on the one clock of the rest, with the getting in on that clock. Said, "ready" means in place: five seconds to the first
+  rep. Pressed, it keeps the time to get in, because the button is at the screen. "Go" while they get in is now. Nothing said moves a count that runs, but
+  "wait", "stop", a rep number, "slower" and "start over"; a remark doesn't hold the rest either, unless Claude is in the talk. Every number is said, also
+  over their talk. Before, a spoken "ready" was followed by up to fifteen seconds, "go" began them again, and "ready" with rest left was asked for twice.
 
 ## Consequences
 - Each thing is on the screen once: `next-pics`, the arms-out line and the repeated cue are gone.

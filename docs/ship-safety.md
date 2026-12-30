@@ -6,8 +6,10 @@ breaks. Confidence in the process, not a frozen demo build.
 
 ## The path of a push (`.github/workflows/deploy.yml`)
 1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
-   job `e2e`) run side by side on a machine each (ADR 0049); the job `ship`
-   starts only when both pass. A pull request runs the same two.
+   job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
+   starts only when both pass. A pull request runs the same two. A merge that
+   leaves main with the very files its pull request passed `test` with isn't
+   tested again and ships at once (job `same`, `tools/ci/tested.mjs`, ADR 0126).
 2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
    with the commit; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
@@ -29,8 +31,7 @@ short hold on the ship queue instead of a full ship. The Plan step
 so a code push cancelled in the queue or reverted by the smoke still ships
 with the next push of any kind. Any doubt (live version unreadable, compare
 failed, not a fast-forward) deploys. Rollbacks and drills always deploy.
-`metrics/ci.jsonl` marks these runs `docs_only` with no push-to-live, and
-`pulse.html` shows new metrics rows after the next code ship. Why:
+Why:
 `docs/adr/0009-docs-only-pushes-skip-deploy.md`.
 
 A running push always finishes (tests, smoke and revert) before the next
@@ -38,26 +39,32 @@ starts; only the newest waiting push runs next, carrying every commit before it.
 
 ## From draft to live (ADR 0048)
 1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
-   pull request as a draft. Its check `test` runs on every push; a draft can't
-   merge. A page no critic has read yet goes up with `--draft`, held; its check
-   stays red until the reading is recorded (`docs/look.md`, ADR 0103).
+   pull request as a draft. The whole gate runs on every push; a draft can't
+   merge. A page no critic has read yet goes up with `--draft`. If that is all
+   it owes, its run passes and its last check is called "held, something is
+   owed", not `test`: no failure, no mail, and nothing can merge it (ADR 0110).
+   A red `test` on a draft means that something is broken.
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
-3. **Ready**: finish everything but the last commit (the close-out rows), then,
-   without a pause:
+3. **Ready**: does it take other drafts in? `node tools/ci/inside.mjs <n>` names
+   them; put `Closes #12` for each in the text, not set as code (GitHub closes
+   it with the merge, one event, no comment) or `Stays open: #12, why`. One
+   that a join took in and lost: bring its work back, or say `Left out: #12,
+   why` (ADR 0124). A draft that hasn't said is held, not `test`. Finish
+   everything but the last commit (the close-out rows), then, without a pause:
    ```sh
    gh api -X POST repos/ejclark/domestique/pulls/<n>/ccr/ready_for_review
    node tools/ci/push.mjs                    # the close-out commit, with main merged in
    gh api -X PUT repos/ejclark/domestique/pulls/<n>/ccr/auto_merge -f merge_method=merge
    ```
-   In that order, because GitHub takes auto-merge only while something is still
+   Marking it ready runs the whole gate on it again, now strictly: a reading
+   still owed is red, so record it before. In that order, because GitHub takes auto-merge only while something is still
    to pass. Already green with nothing left to push? Tell the owner, who
    presses Merge. A push after the merge never reaches main.
 4. GitHub merges once `test` is green, and the merge is the push that starts the
    ship above. Whoever marked it ready follows it until it is live. If GitHub
    calls it conflicted no check starts and it waits: run
-   `node tools/ci/push.mjs`. The stall watch fails on a ready pull request that
-   has sat for 30 minutes.
+   `node tools/ci/push.mjs`.
 5. **Main red after a merge** (two changes that clash): the live site stays on
    the last good build, and every release after it fails too until a new pull
    request fixes or reverts it.
@@ -77,12 +84,10 @@ Disabled; press Revert on the pull request that brought in ADR 0048; when
 push tool never pushes main, and with the rule off a red pull request can be
 merged by hand.
 
-## Stall watch
-`.github/workflows/stall-watch.yml` checks every 15 minutes that no site
-change on main has waited more than 30 minutes to go live (`tools/ci/stall.mjs`,
-ADR 0016). A failed watch run is the alert. To clear a stall: look at the
-newest test-and-deploy run; cancel it if it hangs, then re-run the head of
-main (Actions, test-and-deploy, Run workflow with no sha). Log the incident.
+## When a release hangs
+Whoever releases sees it land: the run is watched to its end, and `version.json` on the site says what is live. To clear a stall: look at
+the newest test-and-deploy run; cancel it if it hangs, then re-run the head of main (Actions, test-and-deploy, Run workflow with no sha).
+The watch that ran every 15 minutes never caught one and went on Dec 29 (ADR 0117).
 
 ## Roll back by hand (one step)
 ```
@@ -99,9 +104,7 @@ smoke on purpose and proves the revert. It leaves the previous green build
 live until the next push (or `tools/rollback.sh <head sha>`).
 
 ## Measures
-- `node tools/metrics/pull.mjs` appends settled runs to `metrics/ci.jsonl`
-  (push-to-live, verified, red minutes, smoke, reverts, step seconds); read
-  it before planning. Schema: `metrics/README.md`.
+- GitHub keeps every run with its times; each job has a limit, and a job over it stops the release.
 - Baseline (Dec 19, 13:00-15:00, two jobs, 20 pushes): push-to-live
   median 37 s, p90 53 s, no live check. After (one job, 13 pushes):
   push-to-live median 32 s, p90 38 s; push-to-verified (smoke passed)

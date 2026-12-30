@@ -12,7 +12,7 @@ export const appsScenario = {
       await p.waitFor(`document.body.dataset.riding === 'true' || document.querySelector('.fr-over:not([hidden]) [data-from="start"]')`, 'the ride, or its start button');
       if (await p.evaluate(`document.body.dataset.riding !== 'true'`)) await p.tap('.fr-over [data-from="start"]');
       await p.waitFor(`document.body.dataset.riding === 'true' && /how hard you push/.test(${text('#show-note')})`, 'the ride, with its numbers explained');
-      await p.waitFor(`document.querySelector('.cl-dial')?.getClientRects().length`, 'the gauge the tile showed');
+      await p.waitFor(`document.querySelector('.cl-dial')?.getClientRects().length`, 'the gauge');
       await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`); // hold Stop
       await p.waitFor(`document.querySelector('.fr-over:not([hidden]) a.fr-go')`, 'what comes next');
       const left = await p.evaluate(`new Promise((ok) => setTimeout(() => ok({ search: location.search, view: localStorage.getItem('ride-coach:view'), up: !document.querySelector('.fr-over').hidden }), 400))`);
@@ -29,6 +29,12 @@ export const appsScenario = {
     const lead = await p.evaluate(`(() => { const of = (s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height, type: parseFloat(getComputedStyle(e).fontSize), href: e.closest('a').getAttribute('href') }; };
       return { ride: of('.ap-big .ap-go'), demo: of('.ap-big .ap-demo'), screen: innerHeight }; })()`);
     if (lead.ride.href !== 'ride.html' || lead.ride.bottom > lead.demo.top || lead.ride.h <= lead.demo.h || lead.ride.type <= lead.demo.type || lead.demo.h < 48 || lead.demo.bottom > lead.screen) throw new Error(`the demo outranks riding, or is out of reach: ${JSON.stringify(lead)}`);
+    // every app whole on a Pixel's first screen, and on a short one, under the night picture (Eric's front door, Dec 27)
+    for (const height of [815, 732]) {
+      await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height, deviceScaleFactor: 2, mobile: true });
+      const cut = await p.evaluate(`(() => { const r = document.documentElement; const was = r.dataset.theme; r.dataset.theme = 'night'; const out = [...document.querySelectorAll('#apps .ap-tile')].slice(0, 4).map((e) => Math.round(innerHeight - e.getBoundingClientRect().bottom)); r.dataset.theme = was; return out; })()`);
+      if (cut.length < 4 || cut.some((left) => left < 0)) throw new Error(`412x${height}: a door is cut off, room left under each: ${cut}`);
+    }
     for (const spot of ['.ap-big .ap-go', '.ap-big .ap-pic']) { // the button, and the tile around it
       await p.tap(spot);
       await p.waitFor(`${at('ride.html')} && !location.search && document.body.dataset.entry && document.querySelector('.fr-home')`, 'their own ride page');
@@ -41,7 +47,7 @@ export const appsScenario = {
     await p.tap('.ap-big .ap-demo');
     await ride();
     await p.waitFor(`${at('')} && document.querySelector('.ap-pair')`, 'the apps again');
-    await p.tap('.ap-pair [href$="from=tour"]');
+    await p.tap('.ap-example');
     await p.waitFor(`/^Ride now/.test(${text('.td-top')})`, 'the example day, with the ride leading');
     await p.tap('a.td-go');
     await ride();
@@ -52,7 +58,7 @@ export const appsScenario = {
     await p.waitFor(at('today.html'), 'the example day again');
     await p.tap('.fr-home');
     await p.waitFor(`${at('')} && document.querySelector('.ap-pair')`, 'the apps once more');
-    await p.tap('.ap-pair [href="today.html"]');
+    await p.tap('.ap-pair');
     await p.waitFor(`${at('today.html')} && !location.search && !document.body.dataset.example && document.querySelector('.td-links a')`, 'their own Today, from its tile');
     await p.tap('.td-links a');
     await p.waitFor(`${at('ride.html')} && document.body.dataset.entry`, 'the ride page they asked for');

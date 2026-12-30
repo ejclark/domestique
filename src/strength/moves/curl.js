@@ -26,18 +26,13 @@ export default {
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
   grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
-  setup: 'Pick them up with palms facing your legs: knees bent, back flat. Stand up, then turn your palms forward.',
   depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',
-  up: 'curl both arms together until the dumbbells are near your shoulders. Elbows at your sides, body still.',
-  down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
-  finish: 'After the last rep, bend your knees, back flat, and set them beside your feet. Never drop them: it breaks the dials.',
+  up: 'curl both arms until the dumbbells are near your shoulders. Elbows at your sides, wrists straight, body still.',
   // r5: the fix is the body cue; the exact lighter step is the Too heavy line under it
   mistake: { fault: 'Swinging with your back', fix: 'stand still, elbows at your sides', parts: ['back'] },
-  tooHeavy: 'you lean back or swing to get them up. Go 2.5 lb lighter: back in their cradles, turn the dials.',
   supports: [],
   sources: [],
   kit: () => [],
-  fixedKit: () => floorDbs(),
   hold: (j, card) => (onFloor(card) ? { near: dbFlat(j), far: dbFlat(j, 'far') } : { near: dbInHand(j, 'near', { yaw: PALMS_UP }), far: dbInHand(j, 'far', { yaw: PALMS_UP }) }),
   cards: {
     setup: {
@@ -52,53 +47,27 @@ export default {
         {
           pose: pick,
           say: 'Squat down, palms facing your legs. Stand tall, then turn your palms forward',
-          cues: [
-            { word: 'Back flat', part: 'back', at: [112, 50] },
-            { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
-          ],
         },
       ],
     },
     start: {
       pose: bottom,
-      say: 'Arms straight at your sides, palms forward, elbows by your ribs. Both arms work together.',
-      cues: [
-        { word: 'Arms\nstraight', part: 'hands', at: [132, 120] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
-        { word: 'Stand\ntall', part: 'chest', at: [6, 46] },
-      ],
       extra: (j) => [...lime(j), ...gripInset(118, 34, 'forward', 'palms forward')],
     },
     top: {
       pose: top,
       ghost: 'start',
       depthAt: { x0: 130, x1: 162, y: 54 },
-      cues: [
-        { word: 'Elbows at\nyour sides', part: 'elbow', at: [6, 92] },
-        { word: 'Body\nstill', part: 'hips', at: [6, 140] },
-        { word: 'Wrists\nstraight', part: 'hands', at: [130, 140] },
-      ],
-      arrows: [{ a: [150, 122], b: [162, 70], bow: 16, label: 'up\n1 s', at: [170, 98] }],
       extra: lime,
     },
     down: {
       pose: standSide(curlHand(22, { upperDeg: 0 }), { farOff: [-2, 0] }),
       ghost: 'top',
-      cues: [
-        { word: 'Slow, all\nthe way', part: 'hands', at: [128, 140] },
-        { word: 'No lean\nback', part: 'back', at: [6, 110] },
-      ],
-      arrows: [{ a: [150, 58], b: [140, 112], bow: -18, label: 'down\n2 s', at: [160, 82] }],
       extra: lime,
     },
     finish: {
       title: 'Set them down',
       pose: pick,
-      cues: [
-        { word: 'Back flat', part: 'back', at: [112, 50] },
-        { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
-        { word: 'Beside\nyour feet', part: 'hands', at: [138, 140] }, // r7: on the floor, where they were picked up
-      ],
     },
     mistake: {
       // torso thrown back, hips pushed forward to heave the weight up

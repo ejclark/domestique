@@ -1,0 +1,5 @@
+/* A rep from the front and then from the side, in the lesson (position-ui.js, src/lifter3d/way-in/two-sides.js). */
+/* the lesson: which side he is seen from, in the corner over his picture; gone while the camera goes round */
+.st-pos-fig[data-view]::after { content: attr(data-view); position: absolute; left: 10px; top: 6px; color: var(--strong); font: 600 16px/1.3 var(--font-text); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.st-pos-fig[data-seen="true"]::after { opacity: 1; }
+@media (orientation: landscape), (min-width: 600px) { .st-pos-fig[data-view]::after { left: 14%; top: 26px; font-size: 20px; } }

@@ -1,9 +1,11 @@
 /**
  * Where the home online is (ADR 0067), or null while there is none: then no page mentions it, nothing is loaded and nothing
  * leaves the phone. Both are public by nature: every visitor's browser is told the address and the Google client ID.
- * notes: the server has its key for the feedback list, so a ride's feedback can go through it (send-note.js).
  * laptop: where the lifting app runs on the owner's own machine, the one address the window devices.html#laptop hands a sign-in to (laptop.js).
  * A test puts its own in place before the page's scripts run, and so does the laptop's own server (tools/local/serve.mjs): its home goes through
  * that server, `door` is the public window to sign in by, `kinds` what is copied there and `place` what the device is called.
  */
-export const WHERE = globalThis.domestiqueHome ?? { home: 'https://domestique-home.ejclark.workers.dev', google: '732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com', notes: true, laptop: 'http://localhost:8765' };
+const PUBLIC = { home: 'https://domestique-home.ejclark.workers.dev', google: '732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com', laptop: 'http://localhost:8765' };
+/** A page of the laptop's own server, or of its practice, that nobody told where its home is: that server was started before it knew one. Google signs nobody in there (origin_mismatch, Dec 27). */
+export const whereFor = (host, told) => told ?? (/^(localhost|127\.0\.0\.1):876[56]$/.test(host ?? '') ? { home: null, startAgain: true } : PUBLIC);
+export const WHERE = whereFor(globalThis.location?.host, globalThis.domestiqueHome);

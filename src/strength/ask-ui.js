@@ -2,13 +2,13 @@
  * One question at a time on the workout's screen, over whatever the moment shows. Before the first set it is the whole screen, and
  * everything the coach asks out loud is on it, big, with what can be said back: what hurts (hurt-ask.js), beside a body to point at,
  * then what they usually lift, a picture a lift, filling in as it is heard. In a workout it is a raise that is a lot (limits-live.js):
- * a line and its buttons. And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
+ * a line and its buttons, and so is anything else the coach asks in a rest (buddy-asks.js). And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
  */
 import { typedLimit } from './limits.js';
 import { AREAS } from './areas.js';
 import { BOX, areaAt, bodySvg } from './body-map.js';
 import { shortName } from './buddy-words.js';
-import { cardSvg, repBox } from './card.js';
+import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { usualIn } from './heard.js';
 import { HEARD_NOTE, JOINTS, NOTE } from './hurt-ask.js';
@@ -25,8 +25,8 @@ const button = (label, className, fn) => {
   return b;
 };
 
-/** "Say “coach, no” or “coach, my shoulder”": answers that work, as they have to be said here. @param {string[]} words */
-const sayThis = (words, name) => (words.length ? `Say ${words.map((w) => `“${name}${w}”`).join(' or ')}` : '');
+/** "Say “no” or “my shoulder”": answers that work. @param {string[]} words */
+export const sayThis = (words) => (words.length ? `Say ${words.map((w) => `“${w}”`).join(' or ')}` : '');
 
 /** The body, front and back, what hurts lit; a tap on it names the part, as its button does. */
 function body(sore, on, onPick) {
@@ -69,7 +69,7 @@ function liftTile(r, onPick) {
   const move = moveFor(r.ex);
   const tile = make('label', 'st-ask-tile');
   const pic = make('span', 'st-ask-pic');
-  pic.innerHTML = move ? cardSvg(move, 1, { mode: 'demo', clean: true, box: repBox(move) }) : '';
+  pic.innerHTML = move ? stillPic(move) : '';
   pic.setAttribute('aria-hidden', 'true');
   const lb = make('b', '');
   const pick = make('select', '');
@@ -137,7 +137,9 @@ export function askBox(host, { onPick, onWipe }) {
     const box = make('div', 'st-ask-ways');
     box.dataset.n = String(q.buttons.length);
     box.append(...q.buttons.map(([id, label], k) => button(label, k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
-    return [make('p', 'st-ask-line', q.line), box];
+    const line = make('p', 'st-ask-line', q.choice ? q.line.slice(0, -q.choice.length) : q.line);
+    if (q.choice) line.append(make('span', 'st-ask-choice', q.choice)); // what the buttons say again: a phone's rest has no room for it
+    return [line, ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
   }
   return (q) => {
     host.hidden = !q;
@@ -169,9 +171,8 @@ const USUAL_LINE = 'What do you usually lift for 10 reps, in each hand?';
  * @param {{view?: object|null, hears?: boolean}} [coach] who asks out loud: what it is hearing (Buddy.view), and whether its microphone works
  */
 export function questionOf({ hurt = null, limits = null, picks = {}, kit = null, session = null }, { view = null, hears = false } = {}) {
-  const name = view?.named ? 'coach, ' : '';
   const h = hurt?.view();
-  const say = (words) => (!view ? '' : hears ? sayThis(words, name) : 'Tap your answer');
+  const say = (words) => (!view ? '' : hears ? sayThis(words) : 'Tap your answer');
   if (h && hurt.inRest) return { line: h.title, buttons: h.options, plain: true }; // where they felt a lift, asked in a rest (lesson/felt.js): a line and its answers, like the limits
   if (h) {
     const point = h.options.some(([id]) => AREAS[id]);
@@ -181,11 +182,14 @@ export function questionOf({ hurt = null, limits = null, picks = {}, kit = null,
   if (view?.usual && session?.phase === 'ready') {
     const told = { ...view.usual.told, ...picks };
     const any = Object.keys(told).length > 0; // one is in: another, or on to the first lift
-    return { first: true, kind: 'usual', line: USUAL_LINE, say: any ? (hears ? `Got it. Say another lift, or “${name}that’s all”` : 'Pick another, or start') : say(['bench press 40', 'not sure']),
+    return { first: true, kind: 'usual', line: USUAL_LINE, say: any ? (hears ? `Got it. Say another lift, or “that’s all”` : 'Pick another, or start') : say(['bench press 40', 'not sure']),
       lifts: usualRows(kit).map((r) => ({ ...r, name: heard(r.ex), on: null })), buttons: [['usual', any ? 'That’s all, start' : 'Not sure, start light']], main: any ? 'usual' : null,
       hearing: view.hearing, told };
   }
-  return limits?.view() ?? null;
+  const l = limits?.view() ?? null;
+  if (l || !view?.ask) return l;
+  const { line, words, free, buttons } = view.ask; // what the coach has just asked out loud (buddy-asks.js)
+  return { kind: 'coach', plain: true, line, say: `${say(words)}${free ? ', or nothing' : ''}`, buttons: buttons.map(([id, label]) => [`coach:${id}`, label]) };
 }
 
 /**

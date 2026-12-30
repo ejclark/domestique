@@ -8,7 +8,7 @@ const DAY = 86400000;
 const NOW = new Date(2030, 0, 7, 12).getTime(); // a Monday
 const row = (o = {}) => ({ ex: 'row', kind: 'work', weight: 20, reps: 8, rir: 3, ...o });
 const work = (ex, sets) => Array(sets).fill({ ex, kind: 'work' });
-const day = (ago, lifts, o = {}) => ({ at: NOW - ago, dayId: 'u4a', name: 'Upper 1', setsDone: 4, setsPlanned: 4, lifts, ...o });
+const day = (ago, lifts, o = {}) => ({ at: NOW - ago, dayId: 'u4a', name: 'Bench and rows', setsDone: 4, setsPlanned: 4, lifts, ...o });
 const lift = (o = {}) => ({ ex: 'row', name: 'One-arm dumbbell row', sets: '10, 10 at 20 lb', done: 2, ...o });
 
 test('a step is earned with 4 or more left at the low end, or when the reps would still fit; never with under 2 left', () => {

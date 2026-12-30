@@ -5,8 +5,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { atTheDoor, check, filesOf, fingerprint, links, receipts } from '../tools/critic/gate.mjs';
-import { alike, changed, closest, glances, modeFor, needed, readAnswer, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
+import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
+import { alike, changed, closest, glances, LIFT_LIKE, modeFor, needed, readAnswer, saidAlike, sawTheControl, settles, signature, stills, stoodAlike, tally } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -33,7 +33,19 @@ const judged = { id: 'K-1', page: 'lift.html', kind: 'full', stops: [] };
 const reasons = (root) => check(root).map((r) => r.why);
 
 test('at the door (CI, the push tool) no judged page ships without a critic having looked at this very version', { skip: !atTheDoor() && 'only where something ships: CI, or tools/ci/push.mjs' }, () => {
-  assert.deepEqual(check(ROOT).map((r) => r.why), [], 'node tools/critic/critic.mjs says what to do');
+  assert.deepEqual(stops(check(ROOT)).map((r) => r.why), [], 'node tools/critic/critic.mjs says what to do');
+});
+
+test('a held draft may owe a reading and nothing else: only the pages the workflow names wait, and with none named all of it stops (ADR 0110)', () => {
+  const bad = [{ page: 'a.html', unread: true, why: 'unread' }, { page: 'b.html', unread: true, why: 'unread too' }, { page: 'a.html', why: 'a stop nobody answered' }, { page: 'new.html', why: 'a new page no critic knows' }];
+  assert.deepEqual(owed(bad), ['a.html', 'b.html']);
+  assert.deepEqual(stops(bad, {}), bad, 'not a draft, main, or by hand');
+  assert.deepEqual(stops(bad, { CRITIC_OWED: '' }), bad);
+  assert.deepEqual(stops(bad, { CRITIC_OWED: 'a.html b.html' }).map((r) => r.why), ['a stop nobody answered', 'a new page no critic knows']);
+  assert.deepEqual(stops(bad, { CRITIC_OWED: 'a.html' }).map((r) => r.why), ['unread too', 'a stop nobody answered', 'a new page no critic knows'], 'a page it did not name still stops');
+  const s = site();
+  assert.deepEqual([owed(check(s.root)), stops(check(s.root), { CRITIC_OWED: owed(check(s.root)).join(' ') })], [['lift.html'], []]);
+  s.done();
 });
 
 test('every page of the site has a row in the coverage list, and every row a page', () => {
@@ -201,6 +213,30 @@ test('two walks of the same ride show the same: clocks and live watts aside, and
   assert.equal(alike(was, walk('2:58', 224, '212–240 W', '0:11  ON SCREEN NOW (new): Start ride')), false, 'one that stayed');
 });
 
+test('two walks of the same lifting page show the same: a clock and a flash aside, every word and number counts', () => {
+  const lift = LIFT_LIKE;
+  const walk = (kg = '20 lb', more = '', at = '0:58') => `0:10  ON SCREEN NOW: Bench press | ${kg} | Rest | ${at} | 9 min early\n0:12  IT SAYS: Ready at ${at}?\n${more}`;
+  assert.equal(alike(walk(), walk('20 lb', '', '0:57').replace('9 min', '10 min'), lift), true, 'the clock');
+  assert.equal(alike(walk(), walk('25 lb'), lift), false, 'on the ride that is a live number; here it is his weight');
+  assert.equal(alike(walk(), walk('20 lb', '0:11  ON SCREEN NOW (new): Waiting\n0:12  GONE AGAIN: "Waiting" after 0.5 s'), lift), true, 'a flash');
+  assert.equal(alike(walk(), walk('20 lb', '0:11  ON SCREEN NOW (new): Waiting\n0:12  GONE AGAIN: "Waiting" after 1.3 s'), lift), false, 'long enough to be read');
+  assert.equal(saidAlike(walk(), walk('20 lb', '', '0:57')), true);
+  assert.equal(saidAlike(walk(), walk('20 lb', '0:14  IT SAYS: Does anything hurt?')), false, 'a new spoken line');
+  assert.equal(saidAlike(walk('20 lb', '0:14  IT SAYS: Go.\n0:15  IT SAYS: Go.'), walk('20 lb', '0:14  IT SAYS: Go.')), false, 'said once instead of twice');
+});
+
+test('a line gone before it can be read is a change', () => {
+  const walk = (s) => `0:10  GONE AGAIN: "Down to your chest" after ${s} s`;
+  assert.equal(stoodAlike(walk('12'), walk('12.8')), true);
+  assert.equal(stoodAlike(walk('12'), walk('4')), false);
+});
+
+test('nothing changed is never said of what no picture shows: the 3D lifter owes a reader', () => {
+  const was = { walk: 'w', looks: 'l' }, rows = [{ id: 'K-1', page: 'p', kind: 'full', ...was, unseen: 'a' }];
+  assert.equal(modeFor(rows, 'p', { walk: 'later', looks: 'l', unseen: 'a' }, false, () => true).kind, 'same');
+  assert.equal(modeFor(rows, 'p', { walk: 'later', looks: 'l', unseen: 'b' }, false, () => true).kind, 'recheck');
+});
+
 test('a point about the talk is settled by who reads the talk, and stands when nobody does', () => {
   const stops = [{ n: 1, by: 'bones', moment: 'the end' }, { n: 2, by: 'talk', moment: 'ride 3' }, { n: 3, moment: 'TALK, ride 1' }];
   const n = (l) => l.map((s) => s.n);
@@ -228,4 +264,10 @@ test('the progress screen is on the walk now that the start page leads to it', (
   assert.equal(pages['strength.html'].unwalked['progress-sheet'], undefined);
   assert.match(readFileSync(join(ROOT, 'tools/critic/scripts.mjs'), 'utf8'), /tap\('progress-row'\)/);
   assert.doesNotMatch(readFileSync(join(ROOT, 'progress.css'), 'utf8'), /#progress-row[^{]*\{ display: none/);
+});
+
+test('two branches gave two readings the same number: after the merge both still count, and the answers stay with the one that was read', () => {
+  const rows = [{ id: 'K-9', page: 'ride.html', kind: 'recheck', fingerprint: 'a', stops: [{ n: 1 }] }, { id: 'K-9', stop: 1, answer: 'settled' }, { id: 'K-9', page: 'strength.html', kind: 'same', of: 'K-1', fingerprint: 'b' }];
+  const got = receipts(rows.map((r) => JSON.stringify(r)).join('\n'));
+  assert.deepEqual(got.map((r) => [r.page, r.fingerprint, r.answers[1]]), [['ride.html', 'a', 'settled'], ['strength.html', 'b', undefined]]);
 });

@@ -32,14 +32,12 @@ const sitting = {
 
 export default {
   id: 'ez-floor-press',
-  bail: 'press',
+  bail: 'bar',
   short: 'EZ floor press',
   muscles: ['chest'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the floor; lift the bar onto your thighs (small plates won\'t roll). Hands just past shoulder-width.',
   depth: 'upper arms rest on the floor; pause a beat there',
   up: 'press to straight arms, the bar over your shoulders, wrists straight.',
-  finish: 'Lower the bar to your chest, then roll up to sitting with it on your thighs, and lift it off to the floor.',
   mistake: { fault: 'Wrists bend back', fix: 'knuckles up, wrists straight', parts: ['hands'] },
   supports: [],
   sources: [],
@@ -55,28 +53,19 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Arms straight, bar over your shoulders. Lower it over 2 s to your lower chest, elbows about 45° from your body.',
-      cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [94, 44] }, { word: 'Feet\nflat', part: 'foot', at: [6, 106] }],
       behind: () => grip(),
-      arrows: [{ a: [156, 98], b: [156, 144], label: 'down\n2 s', at: [162, 114] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 68, x1: 114, y: 148.5 },
-      inset: { above: 45, wrong: 90, at: [124, 34], label: 'elbows ~45°' },
-      cues: [{ word: 'Upper arm\non the floor', part: 'elbow', at: [6, 96] }, { word: 'Wrist over\nelbow', part: 'hands', at: [6, 50] }],
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Press to\nstraight arms', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [6, 104] }],
-      arrows: [{ a: [156, 146], b: [156, 100], label: 'up\n1 s', at: [162, 116] }],
     },
     finish: {
       pose: onChest,
       title: 'Finish safely',
-      cues: [{ word: 'Bar to\nchest', part: 'hands', at: [6, 50] }, { word: 'Knees\nbent', part: 'knee', at: [6, 104] }],
-      arrows: [{ a: [150, 140], b: [100, 92], bow: 14, label: 'roll up\nto sit', at: [128, 70] }],
     },
     mistake: {
       // the bar sits behind the wrist, bending it back toward the head

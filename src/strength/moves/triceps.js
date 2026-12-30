@@ -67,12 +67,9 @@ export default {
   tempo: { down: 2, up: 1 },
   // r8: no weight number here (the start line owns it); the setup words lead Get in 1, so they stay short
   bench: 'Bench: back to 75. Seat to 10.',
-  setup: 'Back to 75, seat to 10. Use a fixed dumbbell: its ends can\'t slide.',
   // r8: riders feared lowering behind the head: how far is theirs to choose, up to forearms level
   depth: 'only as far as feels easy; forearms about level is the deepest, less is fine',
   up: 'only the forearms move; elbows stay pointing up. Stop while you could still do 2-3 more good reps.',
-  finish: 'Bend your elbows and bring it down in front to your chest, then onto your thigh.',
-  tooHeavy: 'elbows flare or your back arches: use the fixed 5 lb dumbbell.', // the start is the 8 lb fixed one
   mistake: { fault: 'Elbows flare out wide', fix: 'elbows point up, shoulder-width', parts: [] },
   supports: [SEAT],
   sources: [],
@@ -89,37 +86,24 @@ export default {
       pose: blend(atChest, start, 0.5),
       ghost: 'start',
       frames: [
-        { pose: onThigh, say: 'Stand it on end on your thigh', hold: () => ({ near: [], far: [] }), extra: (j) => standing(j),
-          cues: [{ word: 'On end,\non your thigh', part: 'hands', at: [4, 64] }, { word: 'Back on\nthe pad', part: 'back', at: [140, 124] }] },
-        { pose: atChest, say: 'Lift it to your chest; both hands cup the top plate', hold: bare, extra: shown,
-          cues: [{ word: 'Cup the\ntop plate', part: 'hands', at: [4, 64] }, { word: 'Back on\nthe pad', part: 'back', at: [140, 124] }],
-          arrows: [{ a: [62, 132], b: [66, 108], bow: -3, label: '', at: [0, 0] }] },
-        { pose: blend(atChest, start, 0.5), say: 'Press it straight up in front of your face', hold: bare, extra: shown,
-          cues: [{ word: 'In front\nof your face', part: 'hands', at: [4, 120] }, { word: 'Back on\nthe pad', part: 'back', at: [140, 124] }],
-          arrows: [{ a: [72, 92], b: [72, 40], label: 'press\nup', at: [6, 56] }] },
+        { pose: onThigh, say: 'Stand it on end on your thigh', hold: () => ({ near: [], far: [] }), extra: (j) => standing(j) },
+        { pose: atChest, say: 'Lift it to your chest; both hands cup the top plate', hold: bare, extra: shown },
+        { pose: blend(atChest, start, 0.5), say: 'Press it straight up in front of your face', hold: bare, extra: shown },
       ],
     },
     start: {
       pose: start,
-      say: 'Both hands cup the top plate, thumbs around the handle. Ribs down; lower it behind your head over 2 s.',
-      cues: [{ word: 'Arms\nstraight up', part: 'elbow', at: [6, 116] }, { word: 'Ribs down', part: 'chest', at: [6, 146] }],
-      arrows: [{ a: [150, 46], b: [150, 94], label: 'down\n2 s', at: [160, 60] }],
       // the move's scale shrinks extra marks toward (100, floor): placed so the panel lands at (4, 34) on the card
       extra: lime(tri, () => cupGrip(100 - 96 / 0.88, 182 - 148 / 0.88)),
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 104, x1: 150, y: 55 },
-      // r8: riders feared the neck: elbows by the ears, the dumbbell behind the head
-      cues: [{ word: 'Elbows by ears,\ndon\'t flare', part: 'elbow', at: [6, 52] }, { word: 'Behind head,\nnot near neck', part: 'hands', at: [130, 112] }],
       extra: lime(tri),
     },
     up: {
       pose: half,
       ghost: 'bottom',
-      // r8: "only the elbows move" read backwards: the forearms move, the elbows stay up
-      cues: [{ word: 'Forearms move,\nelbows stay up', part: 'elbow', at: [6, 52] }, { word: 'Back on\nthe pad', part: 'back', at: [132, 128] }],
-      arrows: [{ a: [168, 96], b: [168, 48], label: 'up\n1 s', at: [176, 64] }],
       extra: lime(tri),
     },
     finish: {
@@ -129,8 +113,6 @@ export default {
       ghost: 'start',
       hold: bare,
       extra: shown,
-      cues: [{ word: 'Elbows bend,\nit comes down', part: 'elbow', at: [96, 46] }, { word: 'Back on\nthe pad', part: 'back', at: [140, 124] }],
-      arrows: [{ a: [64, 44], b: [64, 92], label: '1 to\nchest', at: [6, 60] }, { a: [62, 106], b: [58, 130], label: '2 onto\nthigh', at: [6, 116] }],
     },
     mistake: {
       // the fault shows from the front, so the side view stays right and an inset

@@ -1,15 +1,14 @@
 # Lessons
 
+**New lessons don't go in here** (ADR 0125): each is a file of its own, `docs/lessons/<name>.md`,
+so that two pull requests never clash. `node tools/kit/lessons.mjs --rules` prints these rules and the new ones.
+
 Read the Rules below at the start of every session: short rules grouped by
 theme, each ending in the ids of the entries it comes from ([4, 10]). Open
 an entry when its rule bears on your work. Each round: write the rider's
 question and its answer key as a failing test in
 `test/acceptance/<stream>.test.js` first, build until it passes, then check
-it on the live page. Add every miss as one numbered entry (what happened,
-then the rule that would have caught it; `node tools/kit/lessons.mjs --check`
-prints the next id), then put its rule under the matching theme: append the
-id to a line that already says the same thing, else add a short line ending
-in its id. The check fails if an entry goes uncited, a cite names no entry,
+it on the live page. The check fails if an entry goes uncited, a cite names no entry,
 or the index passes 5,000 bytes (merge lines, don't grow it). `--archive`
 moves entries older than a week to docs/lessons-archive.md, ids kept, so the
 rules still cite them. Merge an entry into an older one when they teach the
@@ -23,52 +22,52 @@ and the page audit (`npm run audit`) are our fast loop.
 
 ## Rules ([n] = entry ids)
 ### Numbers and sources
-- Quote what a source says a number means, in its scope, from its table, never memory; test thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
-- A number breaking its own definition says what that means; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161]
-- A default says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39]
-- Know why a source leads; settle the key first [68, 89]
+- Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
+- A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 220]
+- A default (gear, plan) says so; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
+- Know why a source leads [68, 89]
 ### Tests and checks
-- Test the shortest real case, both modes live, his window, server and day, cold, done wrong [4, 10, 159, 162, 170]
-- Pin numbers and timing edges both sides, file formats field by field; pin odd timing [11, 13, 14]
-- Test the outcome or every writer of a field; find a screen line by what it is, not index [21, 52]
+- Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
+- Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
+- Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
-- Flaky = a bug: force it; slow: profile, await; teardown waits [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edge cases hold only that; phone bugs by phone; clips count scrollers; wake by event, dialogs; a check refuses [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183]
-- Mutate after logic edits; survivors first; no timeout wrapper; git diff; alone [11, 18, 54, 120]
-- Logic (screen lines too): pure functions, tested both modes, given values; load()/main() read [28, 79]
+- Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
+- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
+- Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
+- Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words (what, how much, when), belong, are found; know a line's job, then cut; eyes land on the live instruction, one view; Pause, names stay; daily use leads [9, 25, 30, 125, 142, 143, 146, 168, 185]
+- Marks answer in words; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241, 245]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
-- Promise only what a default ride does; tryouts name gaps [19, 97, 99]
+- Promise only what a default ride does; tryouts name gaps [19, 97, 99, 246]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
-- One reload, then say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176]
+- One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, strangers; heard = to its end [101, 103, 115, 128, 184]
-- A longer line fits its time or moves to screen (rerun replays); an ignored act-now line returns in 30 s [47, 53]
-### Data and readers
-- Compute a judgment or number once for every reader [31, 44, 51]
-- New input, word, view, page, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180]
-- Trace a new state or ledger to its readers; saved = read back; rehearse whole, cut short: voices, mute; one word saves an undone set [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166]
-- Ledger tools pick paths with ??; sparks lead with subject [75, 77]
-### Git and push
-- Gate a push on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating a file; after mutating or stash pop, git status; fan-out scratch: /tmp/<variant>/; public repo: invented data [48, 61, 77, 78, 110]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop"; orders hold amid talk [101, 103, 115, 128, 184, 205, 206, 227, 230, 243]
+- A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
+### Data, readers
+- Compute a judgment once for all [31, 44, 51, 188]
+- New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
+- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows, random weeks [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234, 247]
+- Ledger tools take paths by ??; spark: subject first [75, 77]
+### Git, push
+- Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
+- ls before creating; git status after mutate; live = files today; scratch /tmp/<v>/; public: listed words; secrets: gate [48, 61, 77, 78, 110, 195, 242]
 ### Riders and evals
-- Run the full method (key, riders, heuristics) every few features; re-test changed screens + a drift sample; held-out rounds stay full [23, 24, 86, 145]
+- Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
-- Blind riders read all: opaque names, hidden keys; walk the first run with no sensors on iPhone [29, 38]
-- Judge a drawn view by its picture: a fresh reader, one plain question; text prompts draw what the page does [88, 107, 144, 151]
-- A task sets its actionable state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
+- Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
+- Judge pictures: new reader, plain ask, likeness; draw what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231, 240]
+- A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
-- Several personas an agent, one solo a round; stuck designs: sketch first (real chrome reserved), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside its kin; ship the sketch, tested against it [85, 90, 91, 92, 93, 94, 133]
+- Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
-- Before redrawing a picture, grep every way it's drawn and fixed CSS sizes [58, 67, 178]
+- Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; what roles load: context.mjs [83, 84, 137, 148]
-- Script a step done twice; derived renders run after first paint [66, 74]
+- Bank before, after, slow; short loads [83, 84, 137, 148, 244]
+- Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
 - **1. Hold time mix-up (Dec 18):** the zone chip read Coggan's typical effort lengths as "can hold". Rule: quote what the source says a number means, and test the label against the source's own words.
@@ -124,6 +123,7 @@ Step 3 read `$('mode')`, an id that doesn't exist, so it always said "FTP" even 
 
 ## 29. No route for the rider without the gear (Dec 19, W3 first run)
 With nothing connected, or on a phone without Bluetooth, step 1 gave a count or "Needs Chrome on Android", never the way to see a ride at all (Simulate, one tap away). Rule: walk the first run as a rider with no sensors and an iPhone, not only as one who has both.
+
 ## 30. A shape or a dash with no words is a riddle mid-ride (Dec 19, W2 rounds 1-3)
 Heuristic walkthrough of Focus, not yet blind-checked: the next step showed as an unlabelled dashed box, a missing power meter as a huge "--" over an empty bar on the top row, and the uncoached heart-rate row as a bare "below guide". Each asks the rider to work out what it means. Rule: every mark that answers a rider question carries its answer in words (what, how much, when), the coached row sits on top, and a cue on a metric the rider shouldn't act on says which metric to follow.
 
@@ -162,8 +162,10 @@ The replay rider's heart rate is 95 + 0.42 W plus up to 18-25 bpm of drift, so a
 
 ## 42. The renderer showed a screen the page never drew (Dec 19, W3 start, F-23/F-41/F-33)
 The blind-rider start screen stacked all three setup steps at once, while the page showed one step at a time and hid Start until step 3; it also dropped the cards' load the page showed. So "Start without power" was asked about on a screen where the rider could see the pedal row, which the page never allowed, and "no load on the cards" was a renderer gap. Rule: the screen builder renders the page's state for the task (which parts show, in which order), and a new page word lands in screens.mjs in the same push; read both side by side before trusting a finding about layout.
+
 ## 43. A variant name became a layout class (Dec 19, parts)
 Pieces tagged their outer element `pt-${variant}`, so a variant called "grid" or "bento" picked up the inner grid's layout rules and squeezed everything into half the width; it took a screenshot to see it. Rule: name a piece's own classes with a prefix no layout class uses (`pt-c-`, `pt-s-`, `pt-view-`), and test that no outer element carries a layout class.
+
 ## 44. Two judges of one step drifted after the workout ended (Dec 19, live8)
 After the last step the watch line judged a heart rate near max as a steady ride (no step) while the coach still held the cool-down's "easing" effort, so the replay heard "stay under 255 watts" over a screen that showed no near-max state. The replay's line-vs-screen check caught it once the screen carried the near-max state. Rule: every input a shared judgment reads (here the step's effort) changes in the same place for every reader, including the plan finishing, and the replay screen carries every state a spoken line can refer to.
 
@@ -211,6 +213,7 @@ The bail line made flagged moves' cards three caption lines taller, and the PNG 
 
 ## 59. Spark ids collided on a rebase (Dec 19, kit)
 I logged ten sparks, then pulled: another builder had appended P-150..P-152 meanwhile, so `metrics/findings.jsonl` conflicted and my ids clashed (the audit doc and commit message named them too). Rule: log sparks and findings after the last `git pull --rebase`, right before the push; on a findings conflict keep main's lines, rerun `spark.mjs` for yours (never renumber by hand), and grep docs and the message for the old ids.
+
 ## 60. A new file nobody staged (Dec 19, parts state words)
 `git commit -a` stages changes to tracked files only. The vocabulary commit imported a brand-new src/state-words.js that stayed untracked, so every local test passed (the file was on disk) while main could not load it; the deploy gate held the site. Run the tests on a clean checkout (`git worktree add /tmp/clean HEAD`) or refuse to push with untracked files under src/, test/ and tools/.
 
@@ -562,6 +565,7 @@ Leaving a ride that a finger has touched, Chrome asks "leave this page?", and he
 
 ## 142. Every check passed and he still couldn't find it (Dec 22, screen logic)
 The Lab went live with a plain preference filed as an experiment, and sign-in with a door that never said "sign in". No check asked whether a thing belongs where it is or can be found. Ten candidate rules, tried blind on screens as they were when the owner found a problem, caught 5 of his 11; a fresh reader with no rules caught 4, and both missed the preference. "Could two people both be right with opposite choices?" then caught it blind, and a goal told without the place caught the sign-in. Rule: a screen that gains an item walks the lens `information-architecture`; a new page gets a fresh reader and a goal in `tools/loop/doors.mjs`. Our browser check had missed the sign-in too, because it opened `devices.html` by its address: a check of a feature starts at the front door and taps its way there. Still missed by all: what belongs together sitting far apart, and a part that moves when another appears.
+Again, Dec 30: a new way to change a weight between sets passed its tests, a browser walk and a reading, and on the live page it wasn't there: it came only after a question that wasn't put. Every test had answered it first. Walk to a new control with only the presses the page asks for.
 
 ## 143. A mark that came and went pushed the name it stood over (Dec 23, Lab in Settings)
 The beaker got its own line above the view's name, so the name sat lower than it had without one; every check passed, because each looked at one state. Eric saw it in the first picture. Rule: a mark that comes and goes takes no room of its own, and its check measures what is beside it with the mark on and off, on every view, the longest name first. (An absolutely placed mark keeps the spot it would have had in the line only as inline-block; as a block it jumps to the edge.)
@@ -665,6 +669,7 @@ The laptop coach passed every check, and he hit ten things in twenty minutes: a 
 before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
 sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
 Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.
+
 ## 160. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
 Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
 page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
@@ -794,3 +799,266 @@ test passed. The first browser walk looked for its words and found them. Rule: a
 The night named ten new breaks. Riding each again with the app's own notes beside it left three real faults behind four of them; in six the rule was wrong (a note standing
 where the step was read as a new step, zero watts as no reading). Beside them, a check that "timed out" was a ride the account page really missed. Rule: before a fix, play the
 break with what the app itself wrote down; mend a wrong rule by what it should have asked, never by asking less, and put each old bug back to see that it still goes off.
+
+## 187. A third button hid the tip (Dec 26, the four-day plan)
+"Swap this lift" joined a row of two on the get-ready screen, wrapped to a second row, and the shorter figure pushed the squat's one tip off the
+phone. Every test passed: each piece was right alone. A walk of the live page and the new one side by side (`tools/critic/walk.mjs --root`) showed
+it as one line, "GONE". Rule: after adding anything to a screen, walk old and new, and read what is gone, not only what is new.
+
+## 188. The bench number nobody held to the bench (Dec 26, the leg lifts)
+The words and the small drawing said back pad 85 for the leg extension and flat for the leg curl; the how-to, the big drawing and the 3D man all had one 15 degree slope. Four of
+the five agreed because a test read them against one table; the fifth had a table of its own. Rule: a fact shown in several places is read from one table, and the test walks every place.
+
+## 189. The next lift was the one he couldn't fail (Dec 26, the steps up when a weight runs out)
+A bench press that outgrew the dumbbells led to a bar over the chest, for somebody with no rack and nobody there. The ladder was judged by how much weight the next lift
+holds, never by what happens when its last rep stops halfway. A paper plan for later found it, not a test. Rule: a step the app takes for you is tried at its worst moment,
+alone, before it goes on the ladder; what isn't named safe is refused.
+
+## 190. The close-up nobody could open (Dec 26, the coach's questions and the goblet hold)
+A close-up of the goblet grip was drawn, tested and called done, on a card the app never shows; the moving figure still had a fist round the handle. Two of the coach's
+questions were only heard. All of it passed, because the tests read the parts and not the screen. Rule: a picture or a question is done when a walk through the running app
+has it on the screen, from the way a person gets there; a test goes through a whole workout and fails on any question that is only heard.
+
+## 191. The ten nobody did (Dec 26, a set stopped early)
+A set stopped at five asked how many it was, got no answer and was saved as ten; the next weight went up on it. A default written over a missing answer looks like the answer
+to everything that reads it: 14 places did. Two of the coach's own shortcuts then cleared the mark again ("two left", a yes to an earlier quick set). Rule: what nobody said is kept
+as a question on the record itself, every reader of the record is listed and checked, and only the person's own word takes it off.
+
+## 192. Every joint was right and the shoulders still dropped (Dec 26, Eric on the curl)
+Checks held each lift's own pose to its numbers, but what he watches is that pose with a bracing laid over it, and that layer tipped the shoulder blades with the effort: 3.4 cm down as the weight waited
+at the top, then up again, in nearly every lift. The curl's own file was clean, so was every test. Rule: measure the finished body through a whole rep, all layers on, and let a part move only for a reason the weight gives.
+
+## 193. Three quarters understood, until somebody else wrote the lines (Dec 26, talking to the coach without its name)
+The plain words for "done" and "ready" were written beside the lines that tested them: 75% taken at the first try. On lines written apart, 44%. Nine hundred more lines, again written
+apart, brought the unseen ones level. Then two fresh reviewers, each writing and running their own lines, found eight faults apiece that none of it had shown, the second as many as the first. The rehearsal had faults of its own: a lifter who did one side of a two-sided set, so honest sets looked cut short.
+The words for pain had never been scored at all: one in three ways of saying it was noticed, on the live version too. Rule: what people say, pain first, is scored on lines the builder has never read, counts only; when old and new are compared, both get the same lines, and a surprising miss is first checked in the rehearsal.
+
+## 194. "How am I doing" was read as "what's next" (Dec 26, plain questions to the lifting coach)
+A wider pattern for "what's next" also caught "how am I doing", the very question it was meant to leave alone, and read the next set out. All 3,816 tests passed, and the score went up: answered is answered.
+Rule: after widening a pattern, count what it takes from its neighbours as well as what it gains; and wordings written by its builder gained 17 points on seen lines, none on new ones, where weights learned from lines gained 19.
+
+## 195. The filter judged a line's first words, and the next line walked in behind them (Dec 26, what goes to Claude)
+Lines about money and family were left out by their words, but only where a new thought began. An open one took any line that followed: "how much is it", then an account number, and both went. The count of calls that reached Claude didn't show it; playing private lines close behind harmless ones did.
+Rule: what must never leave is a hard rule at the last door, over the whole message (newest words, earlier talk, asides), and is tested by reading what was sent.
+
+## 196. A stuck weight was noticed every time, because nothing was being lifted (Dec 26, the coach without its name joins the laptop)
+The score for pain and stuck weights jumped to 100% after a merge that hadn't touched them. The coach's first line had grown to 20 seconds; the pretend lifter said "ready" into it at 16, it was taken for the coach's own voice, and every line was scored before a set had begun.
+Rule: a tool that puts somebody in a place checks that he got there, and says so instead of scoring; a number that gets better by itself is looked into like one that got worse.
+
+## 197. A new version came in and forgot what was still open (Dec 26, 1,160 made-up workouts)
+Keeping a workout through a page load kept what was settled: the sets, the weights, the clock. It dropped what was pending: "did you get them all?" after a set stopped short, so ten reps were
+saved for four, and that he had said "pause", so the next set began in an empty room. Every test loaded the page at rest. Rule: what survives a page load includes each open question and each
+promise; load the page again at every state, the ones that wait for him first.
+
+## 198. "He looks like he's sunburned", then two skin colors (Dec 26 and 27, Eric on the lifter)
+Muscles washed in red read as sore, and the back's patches as a face. The next version lit the muscle and darkened the rest of him: worse, two skin colors on one man. Four fresh viewers in a row had said it ("a paler man", "two different
+skins") and each time only "did they find the muscle?" was counted. Rule: a figure is first asked what a stranger could take it for, and an answer about skin, race, injury or body stops the version, however well it does its job. A person's skin is never a gauge.
+
+## 199. Our checks drew his knee another way than his screen did (Dec 27, Eric's bent knee)
+Eric saw a hard ring and a deep notch behind the lifter's bent knee. His laptop's graphics card bends the skin itself; our pictures and films bend it in the page, and only the card's way turned the swelling twice, so every picture we judged was free of the ring. Rule: when a picture has two ways of being drawn, one check draws both and compares; judge the one he sees.
+
+## 200. Only one state of the switch was ever measured (Dec 27, Eric's phone)
+Tapping the microphone off made the lifter jump 74 px, 187 with a question up. The checks looked at every screen with the microphone working, and at one screen without it; the rule "a touch moves nothing" was tested for a touch, not for
+the switch. The same walk found a click on the laptop's microphone landing on an empty bar over it. Rule: a control that changes what is on the screen is flipped in every screen, and what is there both times must stand still and be reachable.
+
+## 201. A workout taken out gave back the wrong weight (Dec 27, before it shipped)
+Leaving a lift out put its weights back to the last workout's, and a weight set by hand since then was lost; the rows held only what each workout left, not what it found. Its test then sat two folders deep, where `npm test` doesn't look, and the count of tests gave that away. Rule: what can be taken back keeps what was there before it, and its test starts from a number set by hand.
+
+## 202. The page's biggest words lost their last letter (Dec 27, on a picture, before it shipped)
+"Lifting about 18% more" was drawn at one size wherever he stood, so on one day in four it ran off the edge or over his head; two checks looked at the finish on days 1, 24 and 60, and only at where the button was. Rule: words drawn into a picture get the room they have, by letters counted and measured, and a browser reads every word on the page for cut edges over the whole run of days, one, two and three digits.
+
+## 203. The arm change was given the time it takes to get in from nothing (Dec 27, his first lift in the whole app)
+Between the right arm and the left the count waited 20 seconds, our own number for putting it down, walking round and kneeling. He changes hands in a second or two, so a set was cut in two and the pace went. A test held the 20 as a floor, so no check could find it too long. Rule: a wait we made up has a ceiling as well as a floor, says whose number it is, and is measured in the first real workout.
+
+## 204. The gear the app assumed was never read back to him (Dec 27, his first lift)
+The kit had fixed pairs of 3, 5 and 8 lb; his are 8 and 15. He found out holding the wrong ones, mid workout. Rule: gear a plan leans on is shown to its owner, piece by piece, before the first workout that needs it.
+
+## 205. The coach's own line hid his "stop" (Dec 27, found while testing "back" and "wait")
+The coach said "Stop with 2 or 3 left." His "stop", said over it, was dropped as the coach's echo. Rule: the coach never speaks a word that must always work when the lifter says it.
+
+## 206. The microphone heard him and the app never said what it did with it (Dec 27, his first whole workout)
+Lines it took for talk in the room were left alone in silence: "I was completely blind to that". Rule: anything that listens shows three states, each its own look: nothing heard, heard and left alone, heard and done.
+
+Again Dec 30: with no key every line nothing understood got "Got it.", 72 times in one workout, four of them to a weight that never changed. Rule: a word
+that says "done" is said only by the code that did it; a line nobody understood gets the number it asked about, what does work, or silence. And a command said
+in two breaths, or in the middle of a sentence, is still a command: test it in pieces.
+
+## 207. Every way led forward (Dec 27, his first whole workout)
+A tap by mistake had its own small undo in one state and none in the others. Rule: anything the user does in a run can be taken back by one control in one place, and what was logged is put aside, never lost.
+
+## 208. Two saves under one id would have lost half a workout (Dec 27, before it was built)
+A plan joined a workout's second go into the first one's saved row. The copy online keeps the newest of an id and never merges, so a second device whose copy was late wiped a whole go; a fresh critic ran it and showed it. Rule: what two devices can both write gets a row each and a pointer to its first; joining is done by whoever reads. Later the same day a second reader found eight more: each reader of the old shape (list, rows, older version, page closed halfway) needed the pointer, and four of them lost it. Grep every reader before the first push, not after.
+
+## 209. The green patches came off the 3D lifter and stayed on the flat one (Dec 27, seen in our own hand-over picture)
+"No color on a working muscle" was applied to the 3D body and its check draws that body only. The flat figure, which stands in while 3D loads, kept its green; tests even
+demanded it, and the picture handed over showed it. Rule: a rule about the lifter goes to every way he is drawn (3D, flat, from the feet), and a test that demands the old look is part of the old look.
+
+## 210. Three pictures side by side read as one story (Dec 27, he read it so)
+A picture for him showed two stops of one day and, third, a Sunday with three lifts moved to Monday, all of them faded. He counted on five done by then and took the third for a mistake; "Not now, next is Day B" left him unsure whether it skips ahead. Rule: pictures in a row are one story in order, and the odd case stands apart with its name; a button says what it does here, never what comes after it.
+
+## 211. We asked him to choose between two pages that looked the same (Dec 27, Eric: "I don't see the difference")
+A was today's split of the finish page and B gave the lifts three fifths; the room went into gaps, the pictures stayed the same size, and we knew where to look. Rule: before a comparison goes
+to him, a fresh viewer gets both for five seconds and says what is different. If they can't, there is nothing to choose; and room that is won goes to the thing that matters, not to the space round it.
+
+## 212. The day after a lift, the page asked if he was back after a break (Dec 27, a rehearsal of the Monday found it)
+One rule, "half its sets", answered two questions: is the day done, and has he lifted lately. A workout put down after two lifts was right for the first and wrong for the second, so the next
+morning opened on an easy day with the same lifts. Rule: a rule that answers a second question gets its own test for that question; and rehearse the day after, not only the day.
+
+## 213. The news came while another screen was up (Dec 26, lifts from the laptop; 187 on main)
+A lift that reached the phone during a workout's finish was saved and listed, but the start screen had only listened while it was showing, so it came back with old weights. The
+walk had tried a closed phone and a full one, never one in use. Rule: a screen that listens for news reads again as it comes back, and a walk lets the news come on every screen.
+
+## 214. A line that touched one thing too many read as a menu row (Dec 27, a fresh viewer)
+The line to the elbow in light also ran up to the clock, because the older line did. A fresh viewer took the box it made for a chosen row and the lamp at its end for a button; the one in air had no end anybody could find. Rule: a pointer joins two things
+and nothing else, and its end is a ring round the spot. And after a repair, ask again before saying what viewers think: the second two put another version first for speed.
+
+## 215. The tool gave the old answer for us (Dec 27, an audit of the lifting checks)
+A critic said the lifting page doesn't name the lift just before a set. Two rechecks found it still there, our own tool copied the first answer onto both, and the owner
+then couldn't tell which lift he was on. 52 of 83 answers on that page were for a point already answered. Rule: an answer in words holds for the release it was given for;
+the same point after that is fixed or asked once, never repeated.
+
+## 216. "Should I stop?" hid the pain (Dec 27, a fresh reader of the first big release)
+Made for a room with other people in it, the ear for pain learned what isn't the lifter's: a question, a "we", "my wife", "no more". On the phone, where every line is theirs, "my knee hurts, should I stop" then no longer
+stopped the set, as it did on the public site. Every test had a line with pain or one to ignore, never both in one, and a second reader broke the first repair. Rule: what learns to ignore keeps the older, plainer ear beside it, and what that one hears is asked about at least.
+
+## 217. The count looked calm because nobody fed it (Dec 27, an audit of his remarks)
+The tool that starts a fix at the third remark had no new row for four days, while he made 94. It printed the old list as if it were today's.
+Rule: a count that people feed says how old its newest row is, and warns when that is too long ago.
+
+## 218. The picture he said yes to was missing on half the phones (Dec 27, the front door)
+The front door's night picture showed only when the phone was set to dark, and every picture shown for the yes was taken in dark mode. Nobody said that a phone set to light would get the plain page.
+Rule: a look is shown for a yes in light and in dark mode, on the sizes people hold, or the yes covers less than he thinks.
+
+## 219. Asked for loops to teach with, we made loops to decorate with (Dec 27)
+Loops were asked for right after a day of front-to-side technique clips. We built one angle a loop and offered them for the start screen. What was meant was one loop that shows the lift
+from both sides. Two hours and five films later we knew.
+Rule: before building a format, say back in one line what it lets the rider see or do; the format alone (loop, card, page) isn't the job.
+
+## 220. "Not on track" was waiting for week three (Dec 27, before it reached anyone)
+The progress page looked fair on the day it was looked at: "Too soon to tell". Run forward day by day with made-up lifters, it told somebody with every workout done "Not on track" at a lift's fourth
+same weight, in week three. Rule: a page that judges is run forward to its last day, with somebody who does everything right, before it goes live.
+
+## 221. The list of sentences lost each time somebody new talked (Dec 27, four readers)
+Three times the words for pain were widened with what the last reader had said, and the next reader's 50 or 110 lines lost a quarter to a half again. The rule now is that one word is enough, and only what is known to be harmless is let go.
+The answers had the same hole: asked whether something hurt, 41 of the same 110 lines counted as silence and the count went on.
+Rule: where a miss costs more than a question, list what is harmless, not what is dangerous; and score it on lines from somebody who has seen neither. The same goes for the answer to that question.
+
+## 222. The new picture made everything on it look old (Dec 27, the owner, an hour after release)
+The front door got a film-quality night while its tiles kept a flat dial, a line drawing and a checked cloth. Every check passed, since each asked about the picture or the tiles, never both.
+Rule: when one part of a screen gets much better, look at the whole screen and list what now looks left behind, before release; say it with the release if it waits.
+
+## 223. The list was the new lifter and one tap further was the old one (Dec 27)
+Every list, set and rest had moved to the 3D lifter, and the how-to page behind each lift still had the flat drawings: a note in the code said why, and nobody told the one who opens it.
+He met two different men a tap apart. No check could see it, since each page was right by itself.
+Rule: when a look replaces another, walk one tap past every screen that changed, list where the old one can still appear, and add a check that fails there. A part kept old on purpose goes on that list, said out loud.
+
+## 224. All 48 lifts passed, and overhead the tank was a boat neck (Dec 28, the lifter's tank)
+A test moved him through every lift and found no skin through the cloth, and clay pictures of the standing pose looked right. The first drawn sheet showed what neither asked: with the arms overhead the armholes rode up like sleeves, and the edge ran in steps, because points just past it were saved as "far outside".
+Rule: a test for one fault says nothing about how it looks. Draw what is worn at the far end of every lift, and look at an overhead one at full size, before calling the cut done.
+
+## 225. The push-up lost his head, and every check was green (Dec 28, the how-to pages)
+Filming the bare set measured the crop again out of the bare pictures, twelve of which were framed as before a later fix, so the tank's page cut him off at the neck. The pictures' names hold what he does, not how the camera is framed, and "nothing is cut off" looked at the page, not into the picture.
+Rule: a number two sets share is measured in one named set, and after new pictures the pages of the odd ones (lying, reaching up) are looked at again, not the ones that were fine.
+
+## 226. A promised second go never came, because two rules met (Dec 27, the season replayed)
+A new weight that fell a rep or two short was to get a second go. Another rule lowers the weight by itself after a short set, so the next workout only saw the lighter one and took the raise back: over half of the raises lost. Each rule had a passing test; no test had both.
+Rule: when a rule reads what a set or a day ended on, test it with every other rule that can change that ending.
+And a limit in a check needs its source: "about 35 minutes" was our own comment, and it called fine workouts a fault for three days.
+
+## 227. New words for the buttons, tried only where they should work (Dec 28)
+Every button of a workout got the words people use, and 300 lines did what they should. An independent reader said ordinary ones: "one down" took weight off, "one less next time" rewrote the set just done, and "next set" walked past the wait after a call for help.
+Rule: a new spoken word ships with the lines beside it that must do nothing, and every word that can begin a set goes through one list that the safety wait reads (room.js STARTS).
+
+## 228. The right answer to the only question asked (Dec 26, a before and after of the lifter)
+A new light darkened the body and left the working muscle pale. Its reader was asked whether the muscle could be found, said yes, and the picture went to the owner with a harmful likeness in it.
+Rule: a look at a picture starts with what a stranger could mistake it for and whom it could offend. One line in the look that happens anyway; the owner wants no process around it.
+
+## 229. The picture that stood somewhere else for a second (Dec 29, night riders)
+A picture behind the page took its place from a word that a script writes later, so it stood 118 px too high for a second and dropped. Every still was taken after that and looked right; timing the page with and without it showed the jump. The first timing was wrong too: the side without the part lacked a script, and the page loaded itself again.
+Rule: a part placed by a state that a script sets stays away until the state is there; open the page with and without a new part and compare what moved, and check that the side without it is still the same page.
+
+## 230. The way out of a wait was in the coach's own words, and it was deaf to them (Dec 28)
+After a call for help the coach says "Say I'm fine first". Said right back, that was taken for its own voice out of the speaker, so the next set could not be begun by voice. The test for that wait said ten wrong words to it and never the right one.
+Rule: a test of a wait says the words that end it as well, at once, exactly as the coach has just taught them.
+Then a new reader said it in other words: "that was me" held nothing, "yeah, I failed the last one" held everything. What an answer means comes from the question it answers, not from its first word.
+
+Again Dec 30: the word it waited for, said twice or with "I said" in front, was noise, and "Through?" took no yes. Rule: when the coach waits for one word,
+try it said twice, said crossly, said as "I already said it", as the recogniser misspells it, and as the plain yes to its own question; and then try every one of
+them at a moment when it isn't due, and in a song.
+
+## 231. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
+With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.
+Rule: what stands in for something is walked through like the real thing, every step of it, and its words promise only what it can show.
+
+## 232. Each cry for help was tested where it was found, and four others still let the set begin (Dec 29, help holds)
+"Help" and "I'm stuck" held the next set in a rest on the phone. A dropped weight, a faint, a hurt shoulder and the laptop did not: "ready" said twice began the set. Each had tests, none of them went on to say "ready".
+Rule: a promise of safety is tested as a grid, every line at every moment on both sizes, up to the act it must prevent.
+Then the owner asked where it all came from: nobody had ever asked for it. It was our own idea on day one, and every miss since had been mended by adding more, 3,500 lines by the end (ADR 0118). "Pause" already did what was needed.
+Rule: when a part needs its third repair, find whose ask it is before mending it. No ask: say so and offer to take it out.
+
+## 233. My own walk said a remark was safe that was gone (Dec 29, what is called out mid-lift)
+The made-up page that "loaded again" kept its old self running, which wrote the lost words back, so the old version passed the case it should have failed. The before-run on the old version looked too good, and that gave it away.
+Rule: a rehearsal of a closed page silences the old page first, and each fault it is for is seen to fail on the version that has it.
+Then a filter, blanks and a yes for songs were built so that the words could go on a public list. The owner's answer was a private place, and all three went. When a way out needs a guard after a guard, ask first whether it has to be that way out.
+
+## 234. The made-up reader heard whatever the screen said, so it couldn't notice a word nobody had listened to (Dec 29, hearing test)
+The test page passed start to verdict twice, once with the real reader, while its first word was judged on the seconds before it: the microphone had been saving them up. A fresh reader found it in the code.
+The same page counted a song the phone never heard as a song withstood.
+Rule: a stand-in that can't fail proves nothing about the part it stands in for. Check the timing too, and let a test say "not tried" where it learned nothing.
+
+## 235. I looked at 48 lifts and called the shirt fixed; its strap was sinking into the shoulder (Dec 29, the tank)
+The owner saw it in the first picture he opened. I had made cloth draw over skin, which hid the tear and left the cause: the strap turned with the arm. The sheet showed each lift 2 cm high, and the
+test measured only skin under the middle of the cloth, so both agreed with me.
+Rule: a patch that hides a fault isn't the fix; ask what moves wrong. Then measure the thing he would point at, in every pose, and see the measure fail on the version he saw.
+
+## 236. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
+The walk through every lifting address went through about:blank between two loads. Once a clip had been fetched, the test's Chrome never came back from there, and the gate ran out of time without a word. Five ways a person has of leaving never did it.
+Rule: a walk moves between pages the way a person does, and each of its steps says its name, so a wait that never ends points at itself.
+
+## 237. The light under his skin was gone in the app, and every picture still looked fine (Dec 29, the film man)
+Our lines are put into three.js's own text by looking for a sentence in it. The app's three.js words one of them differently, so nothing was found, nothing was put in, and nothing was said.
+I had looked at 48 lifts and called the skin good. A test that asks "did each of our lines land?" found it on its first run.
+Rule: a replacement in someone else's text is checked for having happened; looking at the result only shows what is there.
+
+## 238. A weight could be tapped for two days and nothing showed it (Dec 29, weights on the day's list)
+Tests, critics and the browser walk all pressed the weight by its class name, so none of them had to find it. The owner did, and couldn't: a dotted line in the color of the row lines was all there was.
+Rule: a control stands there as a control before anything is tapped, and someone told nothing is asked what they would do. Plain code holds the look he named: test/lessons/a-faint-line-is-no-button.js.
+
+## 239. The marks were right from the front and from the side, and wrong on the way between (Dec 29, the marks in light)
+Every picture of the line beside the row came from one of its two views. A walk that turned him in the middle of a rep showed the words of the front cut off at the edge, and a camera from between the two hung the line beside his other arm.
+Rule: a mark is drawn only from where it is read, and its words fade with that view; look at each mark from between its views too.
+
+## 240. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
+The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
+Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
+
+## 241. Everything passed, and in the browser the pictures were cut, then gone (Dec 29, the lifts first)
+A page of 1,200 green tests had its first look in a real browser only after it was whole. An older sheet's square shape won over the new frame, a phone turned on its side kept the upright tiles, the large film never played because less than half of it fits its frame, and the way out of "can't chat" had gone with a row nobody listed.
+Rule: a new layout is looked at in a real browser before its second part is built, at each size and turned from one to another; and what the old page said and offered is listed by hand, each line with where it went.
+
+## 242. "Already in" by git's word, and gone from the app (Dec 29, sorting the open drafts)
+32 drafts were called live because their lines had stood on main at some time. In one, two fixes had been merged on Dec 27 and thrown away by a later join that took the other side whole; git still counts them as in, so merging the draft again would bring nothing.
+Rule: whether work is live is read from today's files, line by line, and a fix that git says is merged is put back as a patch, not as a merge.
+
+## 243. "Pause" was lost while the coach was answering (Dec 30, breaking Lifting on purpose)
+Every spoken order had a test, each said into silence. Two seconds after "two left", as the answer came in, the same words were taken for more talk: pause, back, the reps, the pounds. The fix for each order alone had been right.
+Rule: a spoken order is tested in the moments around other talk too: just after an answer, while it thinks, while it speaks, and as the screen changes.
+The same workouts: a set the count had under half done, its question unanswered, was written down as the count's number, so ten real reps became two. An estimate never replaces a number nobody has denied; it stays a question until somebody says.
+
+## 244. The smaller file made the stand-in slower (Dec 30, the film man's file)
+Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
+file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
+
+## 245. Back worked, and landed at the top of the page (Dec 30, Eric mid workout)
+Every way back had a test, and each asked which screen was up, none where on it. Only the week and the settings kept the spot, each in code of their own; the lifts' own how-to, the one opened most, had none.
+Rule: a test of a way back checks that what was tapped stands where it stood, from far down the page; and what one screen needs on the way back lives with the addresses, not with the screen.
+
+## 246. "Synced just now", beside another workout than his phone had (Dec 29, one address, two plans)
+The copying of plans had been built, tested on thousands of made-up weeks and left as a draft for three days, waiting on a reading. Meanwhile the badge spoke for all his data and copied a part of it, and a
+browser with nothing of its own showed the plan everybody starts with as if it were his. He met both in front of the TV, about to lift.
+Rule: a status word covers everything he would think it covers, or names what is left out; what an app makes up for somebody unknown says so on the screen; and a finished draft that fixes his data goes out that day.
+
+## 247. Seventeen tests passed and a stranger's random weeks lost eight numbers (Dec 26, numbers kept online)
+Each test of the copying walked one path its builder had thought of. A reader who hadn't built it drove three made-up devices through 2,100 random weeks with three plain rules (never lost unasked, never asked
+twice, all the same in the end) and found eight; on Dec 29 the same run found a ninth in a rule added that evening, and a reader six more it couldn't see: a new phone, one workout into the starter plan, wiped the real one everywhere. Rule: what merges state from several places gets a random run with rules a rider would state,
+again after each change to it.

@@ -5,7 +5,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { brief, setup } from '../../tools/kit/brief.mjs';
-import { close, fixedRows, logLine } from '../../tools/kit/close.mjs';
+import { close } from '../../tools/kit/close.mjs';
+
+// The briefs printed here must never land in the real log of what briefs carried (loop/briefs.jsonl).
+process.env.LOOP_PRIVATE_DIR = mkdtempSync(join(tmpdir(), 'kit-loop-'));
+process.on('exit', () => rmSync(process.env.LOOP_PRIVATE_DIR, { recursive: true, force: true }));
 
 const b = brief({ task: 'Make the summary say watts.', name: 'p999', findings: ['F-1', 'P-2'], files: 'tools/x/*', noSrc: true });
 
@@ -15,10 +19,10 @@ test('the brief carries every rule an orchestrator used to type', () => {
     setup('p999'),
     'git -c user.name=Claude -c user.email=noreply@anthropic.com commit',
     '`Co-Authored-By` trailer your session gives you',
-    'node tools/ci/push.mjs', 'Rules index at the top of LESSONS.md',
+    'node tools/ci/push.mjs', 'node tools/kit/lessons.mjs --rules',
     'node tools/loop/reviewers.mjs --show',
-    'node tools/kit/close.mjs --sha <sha> --findings F-1,P-2 --stream kit',
-    'node tools/loop/spark.mjs', 'Edit only tools/x/*', 'never src/',
+    'node tools/kit/close.mjs --sha <sha>`', 'or a GitHub issue, never a list',
+    'Edit only tools/x/*', 'never src/',
     'Never open rider answers', 'held-out banks', 'mcp__hearthbot__', 'Final message (under 200 words)',
   ]) assert.ok(b.includes(must), `missing: ${must}`);
   assert.ok(b.includes('ADR 0003'), 'public-repo rule by default');
@@ -41,44 +45,13 @@ test('the brief stays short, and its options change only their lines', () => {
   assert.throws(() => brief({ task: 't', name: 'Bad Name' }), /--name/);
 });
 
-test('close appends one fixed row per finding, rerun-safe, plus the stream line and walked reviews', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'close-'));
-  try {
-    const ledger = join(dir, 'findings.jsonl');
-    const reviews = join(dir, 'reviews.jsonl');
-    writeFileSync(ledger, '{"id":"F-1","kind":"problem","status":"open"}\n');
-    const now = new Date('2026-12-20T03:04:05.678Z');
-    const f = { sha: 'abc1234', findings: 'F-1,P-2', stream: 'kit', note: 'brief generator', walked: 'architect', ledger, reviews, 'log-dir': dir };
-    const out = close(f, now);
-    const rows = readFileSync(ledger, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-    assert.deepEqual(rows.slice(1), [
-      { id: 'F-1', at: '2026-12-20', status: 'fixed', sha: 'abc1234', note: 'brief generator' },
-      { id: 'P-2', at: '2026-12-20', status: 'fixed', sha: 'abc1234', note: 'brief generator' },
-    ]);
-    assert.equal(readFileSync(join(dir, 'kit.log'), 'utf8'), '2026-12-20T03:04:05Z abc1234 phase=exploit skills=review brief generator\n');
-    const rv = JSON.parse(readFileSync(reviews, 'utf8'));
-    assert.equal(rv.lens, 'architect'); assert.equal(rv.sha, 'abc1234'); assert.equal(rv.verdict, 'pass');
-    assert.ok(out.some((l) => /appended 2 fixed row/.test(l)));
-    close({ ...f, walked: undefined }, now);
-    assert.equal(readFileSync(ledger, 'utf8').trim().split('\n').length, 3, 'a rerun adds no duplicate rows');
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('close refuses bad input before writing anything', () => {
-  assert.throws(() => fixedRows(['F-1'], 'not-a-sha', []), /--sha/);
-  assert.throws(() => fixedRows(['fix it'], 'abc1234', []), /not a finding id/);
-  assert.throws(() => logLine({ sha: 'abc1234', phase: 'maybe', what: 'x' }), /--phase/);
-  assert.throws(() => close({ sha: 'abc1234', findings: 'F-1', walked: 'nolens', ledger: '/nonexistent/x', 'log-dir': '/nonexistent' }), /unknown lens/);
-});
-
-test('the CLI reads its flags, a dry run writes nothing, and the lens list follows the sha', async () => {
+test('close wants a sha, and names the lenses that sha needs; nothing is written down anywhere', async () => {
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const root = fileURLToPath(new URL('../../', import.meta.url));
+  assert.throws(() => close({ sha: 'not-a-sha' }), /--sha/);
   const dir = mkdtempSync(join(tmpdir(), 'close-cli-'));
   try {
-    const ledger = join(dir, 'f.jsonl');
-    writeFileSync(ledger, '');
     // A history of its own: two commits that touch tools/ci/push.mjs, which routes to the systems lens. This repo's newest one
     // could be any size (PR 28's merge of main was 472 lines he loads, and close-out rightly held it), and CI has no history at all.
     const repo = join(dir, 'repo');
@@ -89,25 +62,16 @@ test('the CLI reads its flags, a dry run writes nothing, and the lens list follo
     for (const n of [1, 2]) { writeFileSync(join(repo, 'tools', 'ci', 'push.mjs'), `export const n = ${n};\n`); git('add', '.'); git('commit', '-q', '-m', `push ${n}`); }
     const sha = git('rev-parse', '--short=7', 'HEAD');
     const env = { ...process.env, GIT_DIR: join(repo, '.git') }; // close.mjs reads its commits from there
-    const run = (...a) => execFileSync('node', ['tools/kit/close.mjs', '--sha', sha, '--findings', 'F-9', '--ledger', ledger, '--reviews', join(dir, 'r.jsonl'), '--done', join(dir, 'done.jsonl'), '--log-dir', dir, ...a], { cwd: root, env }).toString();
-    const dry = run('--dry');
-    assert.match(dry, /would append 1 fixed row\(s\): F-9/);
-    assert.match(dry, /stream log not written/);
-    assert.match(dry, /- systems \(walk it yourself\)/);
-    assert.match(dry, /not walked yet: .*systems/);
-    assert.equal(readFileSync(ledger, 'utf8'), '', 'dry run wrote no row');
-    const wet = run('--walked', 'systems', '--phase', 'explore');
-    assert.match(wet, /appended 1 fixed row/);
-    assert.doesNotMatch(wet, /not walked yet: [^\n]*systems/, 'the walked lens is not');
-    assert.match(readFileSync(join(dir, 'kit.log'), 'utf8'), / phase=explore skills=review F-9 fixed\n$/);
-    assert.match(run(), /stream kit already has/, 'a rerun adds no second stream line');
+    const said = execFileSync('node', ['tools/kit/close.mjs', '--sha', sha, '--done', join(dir, 'done.jsonl')], { cwd: root, env }).toString();
+    assert.match(said, /- systems \(walk it yourself\)/);
+    assert.ok(!existsSync(join(dir, 'done.jsonl')), 'nothing he would notice, so nothing to ask');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the brief CLI passes every flag through', async () => {
   const { execFileSync } = await import('node:child_process');
-  const out = execFileSync('node', ['tools/kit/brief.mjs', '--task', 'Fix the chime.', '--name', 'chime', '--findings', 'F-7', '--files', 'tools/a/*', '--no-src', '--private-ok', '--stream', 'W7', '--push-by', '9 PM'], { cwd: new URL('../../', import.meta.url) }).toString();
-  for (const must of ['Task (F-7; name chime): Fix the chime.', '/tmp/chime', 'Edit only tools/a/*', 'never src/', 'may read the private project folder', '--stream W7', 'before 9 PM']) assert.ok(out.includes(must), `missing: ${must}`);
+  const out = execFileSync('node', ['tools/kit/brief.mjs', '--task', 'Fix the chime.', '--name', 'chime', '--findings', 'F-7', '--files', 'tools/a/*', '--no-src', '--private-ok', '--push-by', '9 PM'], { cwd: new URL('../../', import.meta.url) }).toString();
+  for (const must of ['Task (F-7; name chime): Fix the chime.', '/tmp/chime', 'Edit only tools/a/*', 'never src/', 'may read the private project folder', 'before 9 PM']) assert.ok(out.includes(must), `missing: ${must}`);
   assert.throws(() => execFileSync('node', ['tools/kit/brief.mjs', '--name', 'x'], { cwd: new URL('../../', import.meta.url), stdio: 'pipe' }), /--task/);
 });
 

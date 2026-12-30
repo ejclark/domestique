@@ -29,7 +29,7 @@ const setsOf = (log, ex) => (log ?? []).filter((l) => l.kind === 'work' && l.ex 
 export function lastTime(rows, { ex, set }, { light = false, tempo = false, by = null, before = Infinity } = {}) {
   const row = (rows ?? []).filter((r) => !r.discarded && r.at < before && setsOf(r.log, ex).length && isLight(r.dayId, itemOf(r.items, ex)) === light).toSorted((a, b) => b.at - a.at)[0];
   const did = setsOf(row?.log, ex).find((l) => l.set === set);
-  if (!did || !(did.reps > 0) || Boolean(itemOf(row.items, ex)?.tempo) !== tempo || (by && did.by && did.by !== by)) return null;
+  if (!did || did.unsure || !(did.reps > 0) || Boolean(itemOf(row.items, ex)?.tempo) !== tempo || (by && did.by && did.by !== by)) return null;
   return { weight: did.weight, reps: did.reps, at: row.at };
 }
 
@@ -66,7 +66,7 @@ export function lastLine(step, last) {
 export function againstLast(rows, log, { at, dayId = null, items = [] }) {
   return [...new Set(log.filter((l) => l.kind === 'work').map((l) => l.ex))].flatMap((ex) => {
     const item = itemOf(items, ex);
-    const pairs = setsOf(log, ex).flatMap((l) => {
+    const pairs = setsOf(log, ex).filter((l) => !l.unsure).flatMap((l) => {
       const last = lastTime(rows, l, { light: isLight(dayId, item), tempo: Boolean(item?.tempo), by: l.by, before: at });
       return last ? [{ ex, set: l.set, did: { weight: l.weight, reps: l.reps }, last, beat: beats(l, last) }] : [];
     });

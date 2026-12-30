@@ -30,8 +30,9 @@ const type = (day, arm, chest) => { $('tape-day').value = day; $('tape-arm').val
 test('the start screen has the row with the count, and it opens the screen alone', async () => {
   assert.equal(text('progress-sub'), '11 of 30 workouts Â· lifts, tape');
   $('progress-row').click();
+  assert.deepEqual([$('progress-sheet').hidden, $('progress-sheet').dataset.reading], [false, 'true'], 'open at once, and it says that the saved workouts are being read: never half a page that jumps');
   await settle();
-  assert.equal($('progress-sheet').hidden, false);
+  assert.deepEqual([$('progress-sheet').hidden, $('progress-sheet').dataset.reading], [false, undefined], 'all of it at once');
   assert.equal($('pick').hidden, true);
   assert.match(text('progress-body'), /^On track1 workout missed/);
   assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
@@ -80,10 +81,11 @@ test('a plan too small for the goal says so beside a button that opens the planâ
   const change = $('progress-work').all().find((e) => e.tagName === 'BUTTON');
   assert.match(text('progress-work'), /days a week you end on \d+\. 30 takes 4 days\.Change the plan$/);
   change.click();
-  assert.deepEqual([$('progress-sheet').hidden, $('pick').hidden, $('settings-panel').hidden], [true, false, false]);
+  assert.deepEqual([$('progress-sheet').hidden, $('pick').hidden, $('settings-panel').hidden], [true, true, false], 'the settings alone');
   $('days').children[four].click();
-  $('progress-row').click();
+  $('settings-close').click();
   await settle();
+  assert.deepEqual([$('progress-sheet').hidden, $('settings-panel').hidden], [false, true], 'and back to what the change was for');
 });
 
 test('Close goes back to the start screen; the button after a workout opens it too; it never opens over a workout', async () => {

@@ -26,7 +26,7 @@ test('lift numbers, kit, settings and sessions survive a reload; reset drops a l
   st.setLifts({ 'db-bench': { guess: false } });
   st.setKit({ ezBar: 25, legcurl: true });
   st.setPrefs({ days: 4, phase: 'lean', short: true });
-  st.addSession({ dayId: 'u4a', name: 'Upper 1', minutes: 38 });
+  st.addSession({ dayId: 'u4a', name: 'Bench and rows', minutes: 38 });
   const again = new StrengthStore(mem, 0);
   assert.deepEqual(again.lifts['db-bench'], { weight: 45, reps: 8, guess: false });
   assert.equal(again.kit.ezBar, 25);

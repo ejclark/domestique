@@ -18,7 +18,6 @@ import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
 import { angledView, angledSvg, ANGLED_H, STAND } from '../../src/strength/angled.js';
 import { camera } from '../../src/strength/solid.js';
-import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
 
@@ -92,7 +91,7 @@ test('every lift, card and way in draws whole in ink, light enough to redraw eac
 test('every lift says how it is held, in its own words, and its close-up shows that', () => {
   for (const m of all) {
     assert.ok(GRIPS[m.id], `${m.id} has no grip`);
-    const own = JSON.stringify([m.setup, m.up, m.cards.start.say]);
+    const own = JSON.stringify([m.grip, m.up]);
     const { grip } = gripOf(m.id);
     if (/palms? (forward|up)\b/i.test(own)) assert.ok(grip === 'up' || gripOf(m.id).press === 'front', `${m.id}: ${grip}`);
     if (/palms? (down|facing you)\b/i.test(own)) assert.equal(grip, 'down', m.id);
@@ -113,30 +112,6 @@ test('the words beside the ink pictures are the teaching’s own, and the hand d
     if (/forward|away/i.test(words)) assert.ok(told.grip === 'up' || told.press === 'front', m.id);
   }
   for (const id of ['bodyweight-squat', 'goblet-squat']) assert.equal(feetWords(id), teachingFor(id).cues[0].say, id);
-});
-
-test('an arrow’s words step off what is drawn, and hardly move where there is room', () => {
-  const shaft = [{ k: 'line', pts: [[100, 60], [100, 100]], w: 6 }];
-  const box = [110, 70, 30, 27];
-  assert.ok(Math.hypot(...placeWords(box, shaft, []).map((v, i) => v - box[i])) < 5, 'room enough: it hardly moves');
-  const wall = [{ k: 'line', pts: [[125, 20], [125, 170]], w: 8 }];
-  const [x] = placeWords(box, shaft, wall);
-  assert.ok(x >= 125 + 4 || x + 30 <= 125 - 4, `still on the wall, at ${x}`);
-});
-
-test('on a still, an arrow’s words are inside the frame, every lift', () => {
-  for (const look of ['flat', 'ink']) {
-    setLook(look);
-    for (const m of all) for (const card of cardsOf(m)) {
-      const P = scene(m, card, { mode: 'thumb' });
-      for (const w of P.filter((p) => p.k === 'text' && p.c === 'cyan' && p.size === 15)) {
-        const [x, y] = w.at;
-        const wide = w.s.length * 15 * 0.62;
-        assert.ok(x >= 5 && x + wide <= 195 && y <= 180, `${m.id} ${card}: "${w.s}" runs off the picture`);
-      }
-    }
-  }
-  setLook('flat');
 });
 
 test('the close-up shows only when asked for: before the set, never over a rep', () => inInk(() => {
@@ -189,36 +164,18 @@ test('the bench press opens its elbows: the technique sheet’s points, both vie
   }
 });
 
-test('from the feet: the same arm as the side view, arms and weights whole in the frame, and the chest is as green as its load', () => {
+test('from the feet: the same arm as the side view, and arms and weights whole in the frame', () => {
   const m = MOVES['db-bench'];
   const phase = (s) => Math.min(Math.max(1 - s, 0), 1); // one second up, then held
-  const lit = (sec, more = {}, at = phase) => angledView(m, at(sec), { sec, phase, ...more }).filter((p) => p.c === 'work' && p.k === 'poly').map((p) => p.o);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
     const prims = inInk(() => angledView(m, t, { sec: 0.5, phase }));
     // only the legs and the bench run out of the picture, at the bottom
     for (const p of prims.filter((q) => q.c !== 'rule')) for (const [x, y] of p.pts ?? []) assert.ok(x > 1 && x < 199 && y > 1 && (y < ANGLED_H - 1 || ['body', 'far', 'bg', 'panel'].includes(p.c)), `${t}: ${p.k} ${p.c} at ${x},${y}`);
     assert.doesNotMatch(angledSvg(m, t), /NaN|undefined/);
   }
-  // the shoulders and arms stay off the chest: nothing drawn later covers the middle of either chest muscle
-  const inside = ([x, y], P) => { let hit = false; P.forEach(([x1, y1], i) => { const [x2, y2] = P.at(i - 1); if ((y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) hit = !hit; }); return hit; };
-  for (let t = 0; t <= 1; t += 0.1) {
-    const prims = angledView(m, t);
-    for (const chest of prims.filter((p) => p.k === 'poly' && p.c === 'work')) {
-      const mid = [0, 1].map((k) => chest.pts.reduce((a, p) => a + p[k], 0) / chest.pts.length);
-      assert.ok(!prims.slice(prims.indexOf(chest) + 1).some((p) => p.k === 'poly' && p.c !== 'work' && inside(mid, p.pts)), `${t.toFixed(1)}: the chest is covered`);
-    }
-  }
   // the marks turn lime where the weight has arrived, and nowhere else
   const marks = (t) => angledView(m, t).filter((p) => p.k === 'line' && p.c !== 'rule').map((p) => p.c);
   assert.deepEqual([marks(0), marks(1)], [['cyan', 'cyan'], ['lime', 'lime']]);
-  // the load follows the arm: it builds through the whole lowering, is greatest at the bottom and early in the push, and never goes out
-  const glows = Array.from({ length: 31 }, (_, i) => Math.max(...lit(i / 10, { phase: (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)) }, (s) => (s < 2 ? s / 2 : Math.max(3 - s, 0)))));
-  for (let i = 3; i <= 20; i++) assert.ok(glows[i] > glows[i - 1], `lowering, ${i / 10} s: brighter than just before`);
-  assert.ok(Math.max(...glows.slice(18, 25)) > 0.9 && Math.max(...glows) === Math.max(...glows.slice(18, 25)), 'brightest around the bottom');
-  assert.ok(glows[30] < 0.45 && glows[30] > 0.3, 'dim at the top, never off');
-  assert.ok(glows.every((g, i) => i === 0 || Math.abs(g - glows[i - 1]) < 0.16), 'and it never jumps');
-  // no flash: a thirtieth of a second never changes it by much
-  for (let s = 0; s < 3; s += 1 / 30) assert.ok(Math.abs(Math.max(...lit(s)) - Math.max(...lit(s + 1 / 30))) < 0.06, `a jump at ${s}`);
   assert.equal(angledSvg(MOVES.curl, 0.5), '', 'a lift that has not asked for it has none');
   // the shorts have one straight waistband, never two humps
   const band = angledView(m, 0).filter((p) => p.c === 'kit' && p.k === 'poly' && Math.max(...p.pts.map(([x]) => x)) - Math.min(...p.pts.map(([x]) => x)) > 24).at(-1);

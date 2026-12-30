@@ -1,62 +1,26 @@
 ---
 name: retro
-description: Self-improvement step for the Domestique agent kit. Reads metrics/, stream logs, git history and LESSONS.md, finds waste in how agents work (repeated steps, growing briefs, unused skills, rework after merges, explore work stuck unpromoted), and makes or proposes upgrades, including tightening the kit for stronger models. Use at the end of each round, every ~5 pushes on a stream, or when a round felt slow.
+description: Take waste out of the Domestique agent kit - growing briefs, unused skills, repeated steps, rework, a release check that got slow. Use when a round felt slow, a brief or skill got long, or the owner says the process is in the way. It takes away before it adds.
 ---
 
 # Retro
 
-Outcome: the next round is cheaper or better than this one, and the kit
-itself gets shorter as models get stronger. Judge efficiency on **exploit**
-work only; explore work is judged on whether it proved the capability.
+Outcome: the kit is shorter or the release check catches more, and nothing new has to be kept alive (ADR 0117).
 
 ## 1. Measure (2 min)
-`node .claude/kit-check.mjs --days 7` prints brief sizes and growth, skill
-use from stream logs, rework, phase tags and tried vs shipped, with findings.
-Then read `metrics/rounds.jsonl`, `variants.jsonl`, `ci.jsonl` (schema in
-`metrics/README.md`) for the measures in `docs/agent-kit.md`.
+`node .claude/kit-check.mjs --days 7`: brief sizes and growth, rework, phase tags, structural commits with no ADR. How long the release
+check takes and what stopped it: GitHub's own runs of `test-and-deploy`.
 
-## 2. Checklist (answer each in one line; "fine" is allowed)
-- [ ] **Repeated step**: did every round do the same manual step (same
-      commands, same file reads, same fix)? Script it or fold it into a tool.
-- [ ] **Brief growth**: did CLAUDE.md, a skill or a brief grow? Every added line
-      must have prevented a real miss. Move detail down a level (CLAUDE.md to
-      skill, skill to doc) or cut it.
-- [ ] **Unused skill**: a skill never named in logs, or loaded and ignored?
-      Sharpen its description, merge it, or delete it.
-- [ ] **Rework**: reverts, "Fix" commits, red pushes, or a LESSONS entry after a
-      merge? For each: which check would have caught it before push? Add the
-      check (test, audit rule, replay score), not more prose.
-- [ ] **Slow loop**: push-to-live or a measurement round slower than last
-      week? Find the longest wait and attack it (W1 owns tooling).
-- [ ] **Fan-out yield**: tried vs shipped. All first variants winning = too
-      narrow or soft judge; nothing ever shipping = variants not different or
-      the bar unclear.
-- [ ] **Phase drift**: explore work shipped and repeated twice, still tagged
-      explore? Promote it and start measuring its cost. Exploit work burning
-      more than last time? Find why.
-- [ ] **Score health**: any task rising while a sibling task fell, or a sensei
-      veto? Possible score-gaming; check the task bank still measures jobs.
-- [ ] **Stronger model**: which steps tell the agent *how* when an outcome would
-      do? Which warnings guard against mistakes no recent run made? Replace
-      procedure with the outcome and the check that proves it; delete
-      warnings with no miss in the last ~20 rounds (LESSONS keeps the history).
-- [ ] **Loop board** (`node tools/loop/loops.mjs`): any loop flat over 3
-      snapshots? Change how it decides or retire it. Slipping? Fix lane.
-      At target? Raise the target. An area learning by hand? Propose a loop.
-- [ ] **Stale evals** (`node .claude/skills/evals/scripts/stale.mjs`): any BROKEN or
-      overdue? Fix the row or run it (skill `evals`).
-- [ ] **Owner time**: did we ask the owner anything the check-in rule didn't
-      require? Did he have to re-brief anyone? Fix the doc that was missing.
+## 2. Ask of each piece
+- **Would somebody have to keep it alive?** Then it goes into the release check, where it blocks, or it goes.
+- **What did it catch?** Nothing in 20 tries: take it out, or put it on the bench (`tools/loop/bench.mjs`).
+- **Does it still catch what it was built for?** Put the fault back and see (`tools/chaos/ride/fixed.mjs --plants`,
+  `tools/layout/screen-checks.mjs --planted`, `tools/evals/plant.mjs`).
+- **Brief growth**: every added line must have prevented a real miss. Move detail down a level or cut it.
+- **Rework**: which check would have caught it before the push? A test, not more prose.
+- **Stronger model**: where a step says *how* and an outcome would do, state the outcome and the check that proves it.
+- **Owner time**: did he have to say anything twice?
 
 ## 3. Act
-- Small, safe fixes to files you own: make them now, `Phase: exploit`,
-  commit subject starting "Kit:".
-- Changes to another stream's files or to the owner-facing process: comment
-  on that stream's issue, or file an idea in `docs/ideas.md` (O-n id).
-- Merge duplicate LESSONS entries, and Rules lines that say the same thing
-  (keep every cited id); the index stays under 5,000 bytes (`lessons.mjs --check`).
-
-## 4. Record
-Append one row to `metrics/rounds.jsonl` with `kind: "retro"` (per its README),
-the kit-check numbers before and after, and the actions taken. One line in
-your stream log with `skills=retro`.
+Small and safe: a draft now, commit subject starting "Kit:". Anything else that is real: a GitHub issue. The rest is let go, the same day.
+Merge LESSONS rules that say the same thing (keep every cited id); the index stays under 5,000 bytes (`lessons.mjs --check`). Rules in `docs/lessons/` that say the same become one file.

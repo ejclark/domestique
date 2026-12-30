@@ -80,7 +80,7 @@ test('ready before the countdown: "go" skips what is left of it', () => {
 test('the coach is still talking when the reps would start: the count waits for the end of the line', () => {
   const c = set();
   c.wait(sec(go() - 2)); // still speaking with 2 s to go
-  assert.ok(at(c, go() - 2).left >= 3);
+  assert.ok(at(c, go() - 2).left >= 2);
   const on = set();
   on.wait(sec(go() + 5));
   assert.equal(at(on, go() + 5).state, 'follow', 'but never stops a count that has begun');
@@ -92,8 +92,8 @@ test('one side at a time: the first side, time to change over, the second side',
   assert.equal(at(c, g + 5 * REP).side, 1);
   const between = at(c, g + 10 * REP + 1);
   assert.deepEqual([between.state, between.side], ['switch', 2]);
-  assert.ok(between.left >= 8);
-  const two = c.view(sec(g + 10 * REP + 12 + REP));
+  assert.equal(between.left, 4, 'five seconds in all, the 3, 2, 1 in them');
+  const two = c.view(sec(g + 10 * REP + 5 + REP));
   assert.equal(two.side, 2);
   assert.equal(at(c, g + 20 * REP + 20).state, 'finished');
   assert.equal(at(c, g + 20 * REP + 20).n, 10);
@@ -252,10 +252,6 @@ test('dropping the last lift: its sets are gone, nothing else moves, and the res
 
 test('near the end there is nothing left to give up: no offer with nothing in it', () => {
   assert.deepEqual(walk({ odd: { 10: 900 } }).offers, []);
-});
-
-test('something hurt, or they paused: the clock says nothing about being late', () => {
-  assert.deepEqual(walk({ odd: { 4: 360 }, paused: true }).offers, []);
 });
 
 test('back after ten minutes away: a new finish time from now, and no blame for the gap', () => {

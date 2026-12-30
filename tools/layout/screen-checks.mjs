@@ -15,6 +15,7 @@
  *   node tools/layout/screen-checks.mjs            # today's screens, three at a time
  *   node tools/layout/screen-checks.mjs --json     # {pass, seconds, results: [{id, findings}]}
  *   node tools/layout/screen-checks.mjs --shots <folder>    # and a picture of each
+ *   node tools/layout/screen-checks.mjs --planted  # Pause on Overview as it is, then with each fault of PLANTED: only those may fail
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,6 +38,8 @@ export const LIMITS = {
   covered: 3,
   /** How soon after a tap or a word to look for the first sign of it, ms: under this it feels like an answer; a sign may be gone a second later. */
   answer: 300,
+  /** What the Paused sign takes from the foot of the drawing: 72 and the 8 over it (paused.css), the picture Eric said yes to on Dec 25. */
+  sign: 80,
 };
 
 /** In-page: window.__screen() returns the snapshot; it also remembers the control last tapped. */
@@ -60,7 +63,7 @@ export const PROBE = `(() => {
       for (const o of document.elementsFromPoint(b.l + (b.r - b.l) * fx, b.t + (b.b - b.t) * fy)) {
         if (o === e || o.contains(e) || e.contains(o)) break;
         if (o instanceof SVGElement) continue;
-        const s = getComputedStyle(o);
+        const s = getComputedStyle(o); if (s.opacity === '0') continue; /* a phone's own list, clear, over the number it changes */
         if (alpha(s.backgroundColor) > 0.6 || /gradient|url/.test(s.backgroundImage)) { hits++; by.set(o, (by.get(o) ?? 0) + 1); break; }
       } }
     if (!hits) return null;
@@ -73,7 +76,7 @@ export const PROBE = `(() => {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const own = new Map();
     while (walk.nextNode()) { const t = walk.currentNode; const e = t.parentElement; if (t.data.trim() && !/^(SCRIPT|STYLE|TITLE|DESC|OPTION|NOSCRIPT|TEMPLATE)$/i.test(e.tagName)) own.set(e, [...(own.get(e) ?? []), t]); }
     for (const [e, nodes] of own) {
-      if (!seen(e)) continue;
+      if (!seen(e) || getComputedStyle(e).clipPath === 'inset(50%)') continue; /* words for a screen reader cover nothing and are covered by nothing */
       const range = document.createRange(); range.setStart(nodes[0], 0); range.setEnd(nodes.at(-1), nodes.at(-1).data.length);
       const r = range.getBoundingClientRect(); if (r.width < 1) continue; const shown = cut(e, r); const b = shown ?? { l: r.left, t: r.top, r: r.right, b: r.bottom }; /* scrolled out of its box: kept, as off screen */
       const s = getComputedStyle(e); const svg = e instanceof SVGElement; const m = svg ? e.getScreenCTM() : null;
@@ -181,6 +184,25 @@ export function sameScreen(a, b) {
 const shift = (a, b, dy) => { const xs = [b.l - a.l, b.r - a.r, (b.l + b.r - a.l - a.r) / 2]; const ys = [b.t - a.t, b.b - a.b].map((v) => v + (a.pinned ? 0 : dy)); const least = (v) => v.reduce((p, q) => (Math.abs(q) < Math.abs(p) ? q : p)); return { x: least(xs), y: least(ys) }; };
 
 /**
+ * The one move that Pause is meant to make: Overview's last group of numbers (the heart, or the watts on a ride coached by heart
+ * rate) goes up by the sign's own height, all of it together. The group is every word from the lower of the two labels down to the
+ * bar. One of them left behind, gone, or at any other distance, and none of it is excused; its number goes along, whatever it reads. @returns {Set<number>} the parts it excuses
+ */
+export function raisedBySign(a, b) {
+  const sign = (s) => s.texts.some((t) => t.on && !t.svg && t.say === 'Paused');
+  const label = a.texts.filter((t) => t.on && t.svg && /^(heart|power)\b/i.test(t.say)).sort((p, q) => q.t - p.t)[0];
+  const bar = a.controls.find((c) => c.on && /^pause\b/i.test(c.name));
+  if (sign(a) || !sign(b) || !label || !bar || a.y !== b.y) return new Set();
+  const last = a.texts.filter((t) => t.on && t.svg && steady(t) && t.t >= label.t - 1 && t.b <= bar.t);
+  const now = new Map(pairs(a.texts.filter((t) => t.on), b.texts.filter((t) => t.on), (t) => plain(t.say)).map(([p, q]) => [p.uid, q])); // by its words where the drawing was made anew
+  const rose = (p) => { const q = now.get(p.uid); return q?.say === p.say && Math.max(Math.abs(q.t - p.t + LIMITS.sign), Math.abs(q.b - p.b + LIMITS.sign), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
+  const big = footNumber(a); const up = big && now.get(big.uid);
+  return new Set(last.every(rose) && (!big || (up && Math.abs(up.t - big.t + LIMITS.sign) <= 1)) ? [...last, ...(big ? [big] : [])].map((p) => p.uid) : []);
+}
+/** The big number at the foot of Overview: judged with the words, so that its label can't be left without it. */
+const footNumber = (s) => s.texts.filter((t) => t.on && t.svg && !t.ctl && NUMBER.test(t.say) && t.size >= 40).sort((p, q) => q.t - p.t)[0];
+
+/**
  * moves: a part on screen before and after the change has shifted, or lies under what appeared. `drift` is a snapshot
  * taken a moment before `a` with nothing done: what moves by itself (a rider's dot and its number) is left out.
  */
@@ -194,12 +216,16 @@ export function judgeMoves(a, b, drift = a, limit = LIMITS.moved) {
   const buttons = pairs(a.controls.filter((c) => c.on), b.controls.filter((c) => c.on), (c) => plain(c.name)).filter(([p]) => !jumpy.has(p.uid)).map(([p, q]) => ({ p, q, m: moved(p, q, dy), name: p.name })).filter((x) => x.m);
   // a tap that unfolds something in place pushes what is below it down; before and after a ride that is how a list opens
   const tap = b.tapped && b.controls.find((c) => c.uid === b.tapped.uid); const unfolds = (x) => tap && !riding(a) && x.p.t >= tap.b - 1 && x.m.y > 0 && Math.abs(x.m.x) <= limit;
+  const meant = raisedBySign(a, b);
   const byFeel = /\b(pause|stop|resume|lap)\b/i;
   say('button', buttons.filter((x) => !unfolds(x) && (same || byFeel.test(x.name))));
+  const left = a.controls.find((c) => c.on && byFeel.test(c.name) && b.controls.some((d) => d.uid === c.uid && !d.on));
+  if (left && riding(a)) out.push({ check: 'moves', sure: 'high', what: `button ${quote(left.name)} moved out of sight`, where: at(left), value: 1 });
   if (!same) say('on another view, button', buttons.filter((x) => !byFeel.test(x.name)), 'low');
-  const texts = pairs(a.texts.filter((t) => t.on && !t.ctl && (t.head || steady(t))), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p]) => !jumpy.has(p.uid) && same);
+  const big = b.texts.some((t) => t.on && t.say === 'Paused') ? footNumber(a) : null;
+  const texts = pairs(a.texts.filter((t) => t.on && !t.ctl && (t.head || steady(t) || t === big)), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p]) => !jumpy.has(p.uid) && same);
   const inside = pairs(a.texts.filter((t) => t.on && t.ctl && steady(t)), b.texts.filter((t) => t.on), (t) => plain(t.say)).filter(([p, q]) => p.uid === q.uid && p.say === q.say && !buttons.some((x) => x.p.uid === p.ctl));
-  say('heading or label', [...texts, ...inside].map(([p, q]) => ({ p, q, m: moved(p, q, dy), name: p.say })).filter((x) => x.m && !unfolds(x)));
+  say('heading or label', [...texts, ...inside].map(([p, q]) => ({ p, q, m: moved(p, q, dy), name: p.say })).filter((x) => x.m && !unfolds(x) && !meant.has(x.p.uid)));
   const was = new Set([...a.texts, ...a.controls].filter((x) => x.under?.hits >= LIMITS.covered).map((x) => x.uid));
   const hidden = [...b.texts, ...b.controls].filter((x) => x.on && x.under?.hits >= LIMITS.covered && x.under.share < 0.5 && !was.has(x.uid) && [...a.texts, ...a.controls].some((y) => y.uid === x.uid || (y.say && y.say === x.say)) && !(b.tall > b.h + 1 && x.under.pinned));
   if (hidden.length && !b.dialogs.length) out.push({ check: 'covers', sure: 'high', what: `${quote(hidden[0].under.by)} lies over ${hidden.slice(0, 4).map((x) => quote(x.say ?? x.name)).join(', ')}`, where: at(hidden[0]), value: hidden.length });
@@ -306,7 +332,7 @@ export const WALKS = [
   { page: 'ride.html', seed: 'none', stops: [{ id: 'first visit' }] },
   { page: 'index.html', seed: 'none', stops: [{ id: 'front door' }] },
   { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting page' }, { id: 'lifting, body map', go: '#body-row', change: true }, { id: 'lifting, an area', go: '#body-back', change: true }] },
-  { page: 'strength.html', seed: 'none', stops: [{ id: 'what do you usually lift', go: '#start', change: true }, { id: 'lifting, anything hurting', go: '#usual-light', change: true }, { id: 'lifting, get ready', go: '#ask-box button', wait: 1000, change: true }, { id: 'lifting, first set', go: '#done', change: true }, { id: 'lifting, set done', go: '#done', change: true }] },
+  { page: 'strength.html', seed: 'none', stops: [{ id: 'lifting, anything hurting', go: '#start', change: true }, { id: 'lifting, what you usually lift', go: '#ask-box .st-ask-ways button', change: true }, { id: 'lifting, get ready', go: '#ask-box .st-ask-ways button', wait: 1000, change: true }, { id: 'lifting, first set', go: '#done', change: true }, { id: 'lifting, set done', go: '#done', change: true }] },
   { page: 'today.html', seed: 'none', stops: [{ id: 'today' }] },
   { page: 'dinner.html', seed: 'none', stops: [{ id: 'dinner' }] },
 ];
@@ -316,11 +342,31 @@ export const KNOWN = [
   { id: 'dial', check: 'near', what: /^now and next/ },
   { id: 'sensors found quiet', check: 'moves', what: /"Zero the pedals"|"Unclip, hold/ },
   { id: 'lifting page', check: 'first', what: /"Start Day A"/ },
-  { id: 'lifting, first set', check: 'moves', what: /"reps"/ },
+  // seen Dec 25: the words sink 7 px in their button as the body turns round; the buttons stay. The lifting jobs own the sheet (body.css)
+  { id: 'lifting, an area', check: 'moves', what: /"Back muscles" moved 7 px/ },
+  // there before Dec 29, when this walk first got past the questions to a real set and its rest (issue 203)
+  { id: 'lifting, set done', check: 'moves', what: /"Options" moved 5 px/ },
 ];
+/** Faults put into Pause on Overview, to show that what is excused there (raisedBySign) excuses nothing else. */
+export const PLANTED = {
+  'the sign 20 px taller': 'body[data-paused="true"] { --sign: 92px !important; }',
+  "the last group's label left behind": 'body[data-paused="true"] #cluster-view svg > .ov-k { transform: translateY(80px); }',
+  'the first group moved as well': 'body[data-paused="true"] #cluster-view [data-effort] .ov-k { transform: translateY(20px); }',
+  'Pause raised as well': 'body[data-paused="true"] #pause { transform: translateY(-80px); }',
+  'the button back in its old corner': 'body[data-paused="false"] #effort-tap { top: 0 !important; left: auto !important; right: 0 !important; margin: 0 !important; }',
+};
+/** Pause on Overview, coached by power and by heart rate, as it is and with each planted fault. */
+export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', ''], ...Object.entries(PLANTED)].map(([what, css]) => ({ ride, stops: [
+  { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
+  { id: `${ride}: ${what}`, go: '#pause', change: true }] })));
+/** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
+export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
+
 /** The findings that are faults and not on the known list. */
 export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === 'high' && !known.some((k) => k.id === r.id && k.check === f.check && k.what.test(f.what)));
 
+/** A button may take this long to come, seconds of the page's own clock: the way into a set counts down. */
+const UNTIL_THERE = 60;
 /** One walk: open its page, then each stop. @returns {Promise<Array<{id: string, findings: object[]}>>} */
 async function walk(cdp, base, w, stills, shots) {
   const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
@@ -336,9 +382,11 @@ async function walk(cdp, base, w, stills, shots) {
     const out = []; let last = null;
     for (const s of w.stops) {
       const wait = s.wait ?? 1500; let drift = null; const findings = [];
+      const tap = s.go && !/[('"]/.test(s.go) ? `Boolean(document.querySelector(${JSON.stringify(s.go)})?.checkVisibility())` : null;
+      for (let sec = 0; tap && sec < UNTIL_THERE && !(await p.evaluate(tap)); sec++) { await p.evaluate(`window.__px.advance(1000, 50).then(() => true)`); last = null; } // a countdown runs first
       if (s.change && !s.go) drift = last; // only time passes: whatever moves then is what we ask about
       else if (s.change) { drift = last ?? await snap(p); await p.evaluate(`window.__px.advance(${wait}, 50).then(() => true)`); last = await snap(p); }
-      if (s.go) await p.evaluate(/[('"]/.test(s.go) ? `(() => { ${s.go}; return true; })()` : `(document.querySelector(${JSON.stringify(s.go)}).click(), true)`);
+      if (s.go) await p.evaluate(/[('"]/.test(s.go) ? `(() => { ${s.go}; return true; })()` : `(() => { const e = document.querySelector(${JSON.stringify(s.go)}); if (!e?.checkVisibility()) throw new Error(${JSON.stringify(`${s.id}: ${s.go} is not on the screen, so nobody could tap it: mend the walk`)}); e.click(); return true; })()`);
       await p.evaluate(`window.__px.advance(${LIMITS.answer}, 50).then(() => true)`);
       const soon = s.change ? await snap(p) : null;
       await p.evaluate(`window.__px.advance(${wait - LIMITS.answer}, 50).then(() => true)`);
@@ -371,12 +419,15 @@ export const elsewhere = (s) => ({ ...s, texts: s.texts.map((t) => ({ ...t, uid:
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const at = process.argv.indexOf('--shots'); const shots = at > 0 ? process.argv[at + 1] : null; if (shots) mkdirSync(shots, { recursive: true });
-  const r = await screens({ shots });
+  const planted = process.argv.includes('--planted');
+  const r = await screens({ shots, ...(planted ? { walks: PLANTED_WALKS } : {}) });
   if (r.skipped) console.log(`screen checks skipped: ${r.skipped}`);
   else if (process.argv.includes('--json')) console.log(JSON.stringify(r));
   else {
     for (const x of r.results) console.log(`${fresh(x).length ? 'NEW ' : x.findings.length ? 'look' : 'ok  '} ${x.id}${x.findings.map((f) => `\n     ${f.check} (${f.sure}): ${f.what}, ${f.where}`).join('')}`);
     console.log(`${r.results.length} screens in ${r.seconds} s`);
-    process.exitCode = r.pass ? 0 : 1;
+    const missed = planted ? plantedMisses(r.results) : [];
+    if (planted) console.log(missed.length ? `wrong: ${missed.join('; ')}` : 'every planted fault was seen, and Pause as it is passes');
+    process.exitCode = (planted ? !missed.length : r.pass) ? 0 : 1;
   }
 }

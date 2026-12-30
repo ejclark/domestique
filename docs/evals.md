@@ -90,13 +90,13 @@ That part rests on software-testing research and practitioners, so it is the lea
 | R-3 | regression | headline and glance name the same call; no NaN or undefined | property | 300 histories |
 | R-4 | regression | under 14 HRV readings: no call, and it says why | property | 50 thin histories |
 | D-1 | regression | level in 85-105%, raise at most 2% a ride, easing never blocked, kept raise needs 2 strong | property | 500 random rides |
-| A-1..A-6 | capability (A-6 regression) | Phase trailer, Refs #, subject rules, ADR on structural, spark within an hour, green pushes | code over git and `metrics/ci.jsonl` | every commit since each rule appeared |
 | J (judge.mjs, parked) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
 | C-1 | regression | a sheet or dialog closed by Done/Close, backdrop, Escape or Back records exactly that reason, once, with ms open | code over the fake DOM | 7 wired paths |
 | C-2 | capability (known gap) | Adjust closes on Escape with reason escape, focus back on the effort bar | code over the fake DOM | 1 |
 | C-3 | capability (known gap) | closing Adjust returns focus to the effort bar | code over the fake DOM | 2 |
 | C-4 | regression | each way a voice line leaves records its reason (finished, replaced, stale, skipped, timeout, error, cleared) | code, scripted speaker | 8 paths |
 | C-5 | regression | every line said leaves once, with a valid reason; spoken lines identical with recording on, off or throwing | code, seeded speaker | 200 scripts |
+| L-1 | regression | in a room with others, a TV and its own voice, the lifting coach takes his lines and leaves the rest (ADR 0100) | code, scripted lifter: `tools/rehearse/room.mjs`, 24 workouts in `npm test`, 160 by hand; pain, stuck and stop words by themselves: `tools/rehearse/danger.mjs`; plain questions: `tools/rehearse/questions.mjs` | 4 rooms, speakers on or off |
 
 Keys aren't written from the rule they check (that would be circular).
 Readiness and difficulty use relations and properties; the voice uses the

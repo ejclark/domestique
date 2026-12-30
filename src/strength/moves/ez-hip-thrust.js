@@ -61,24 +61,18 @@ const ON_THIGHS = [90, 135];
 const sitThighs = thrust(Object.assign([62, 168], { thighs: true }), -10, add(ON_THIGHS, [-9, 3]), { head: 5 });
 /** The fault: the ribs and belly pushed up past the line from shoulders to knees, so the low back arches over; shoulders still on the pad. */
 export const ARCHED = thrust([84, 133], -75, [86, 118], { upper: -108, head: 6 });
-/** Shared rep cards (start low, top flat, down) for a load's two ends, with the load's own cue words. */
+/** Shared rep cards (start low, top flat, down) for a load's two ends. */
 export const repCards = ({ top, low }) => ({
   start: {
     pose: low,
-    say: 'Hips down, bench edge just under your shoulder blades. Feet hip-width, set so your shins are upright at the top.',
-    cues: [{ word: 'Pad edge\nunder\nshoulder\nblades', part: 'shoulder', at: [6, 44] }, { word: 'Feet: shins\nupright on top', part: 'foot', at: [96, 60] }],
   },
   top: {
     pose: top,
     depthAt: { x0: 34, x1: 136, y: 116 },
-    cues: [{ word: 'Chin tucked,\neyes forward', part: 'head', at: [6, 44] }, { word: 'Ribs down,\ntuck tailbone', part: 'chest', at: [6, 73] }, { word: 'Squeeze\nglutes', part: 'glutes', at: [106, 44] }],
-    arrows: [{ a: [170, 104], b: [170, 56], label: 'up\n1 s', at: [194, 72], anchor: 'end' }],
   },
   down: {
     pose: tween(top, low, 0.45),
     ghost: 'top',
-    cues: [{ word: 'Back pivots\non the edge', part: 'shoulder', at: [6, 62] }, { word: 'Heels\ndown', part: 'heel', at: [150, 140] }],
-    arrows: [{ a: [150, 56], b: [150, 104], label: 'down\n2 s', at: [194, 70], anchor: 'end' }],
   },
 });
 
@@ -88,12 +82,8 @@ export default {
   starts: 'bottom',
   muscles: ['glutes', 'hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'After dumbbell hip thrusts feel easy. Rest the bar\'s middle on a thick hip pad.',
-  depth: 'knees, hips and shoulders in one line, no higher',
+  depth: 'knees, hips and shoulders in one line, no higher. Shins upright, chin tucked, eyes forward',
   up: 'drive through your heels until knees, hips and shoulders line up, no higher. Ribs down, tailbone tucked.',
-  down: 'lower your hips until they are just above the floor, upper back still on the bench.',
-  finish: 'Stop while you could still do 2-3 more good reps. Hips to the floor, bar onto your thighs, then to the floor beside you.',
-  tooHeavy: 'your low back arches or you can\'t reach a straight line: take off the 10s and use the empty 20 lb bar.',
   mistake: { fault: 'Low back arches', fix: 'ribs down; stop at a straight line', parts: ['back'] },
   supports: [],
   sources: [],
@@ -106,21 +96,14 @@ export default {
       frames: [
         // round 7: in order, one step a card: the bench to the wall first, then the bar on, then the back
         { pose: standing(92), still: true, say: 'Bench flat (0°), long side against a wall', hold: () => ({ near: [], far: [] }), extra: () => benchAbove(120, 36) },
-        { pose: sitThighs, say: 'Clips on. Sit, bar on thighs, slide to hips', arrows: [{ a: [108, 128], b: [104, 158], bow: 0 }] },
+        { pose: sitThighs, say: 'Clips on. Sit, bar on thighs, slide to hips' },
         { pose: low, say: 'Shoulder blades on the pad edge' },
       ],
     },
     ...repCards({ top, low }),
-    start: {
-      ...repCards({ top, low }).start,
-      say: 'Pad edge just under your shoulder blades, hands just outside your hips. Bar\'s straight middle over your hip bones.',
-      cues: [...repCards({ top, low }).start.cues, { word: 'Hands just\noutside hips', part: 'hands', at: [96, 104] }],
-    },
     finish: {
       pose: down,
       title: 'Set it down',
-      cues: [{ word: 'Hips on the floor', part: 'hips', at: [70, 195] }, { word: 'Bar onto\nthighs', part: 'hands', at: [118, 92] }],
-      arrows: [{ a: [108, 120], b: [166, 170], bow: -16, label: 'then\nfloor', at: [196, 136], anchor: 'end' }],
     },
     mistake: {
       behind: () => ghostPose(top), // the flat, shins-upright top behind the fault

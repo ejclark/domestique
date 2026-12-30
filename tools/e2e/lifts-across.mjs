@@ -11,6 +11,7 @@ import { before } from './home.mjs';
 import { findChrome, launch, Cdp } from './run.mjs';
 import { MAC_LAPTOP } from './devices.mjs';
 import { TAP_MS } from '../../src/home/page.js';
+import { K } from '../../src/saved.js';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -20,10 +21,10 @@ const WAY = `(document.querySelector('[data-home] a')?.innerText ?? '').replace(
 const LISTED = `import('./src/saved.js').then(({ K, phone }) => (JSON.parse(phone.getItem(K.strength))?.sessions ?? []).map((s) => s.at))`;
 const WEIGHT = `import('./src/saved.js').then(({ K, phone }) => JSON.parse(phone.getItem(K.strength)).lifts['db-bench']?.weight)`;
 /** A finished lift, kept the way the lifting page keeps it. */
-const lifted = (at, name, weight, setsDone, dayId = 'u4a') => `Promise.all([import('./src/strength/store.js'), import('./src/strength/lift-rows.js'), import('./src/saved.js')]).then(async ([{ StrengthStore }, { keepLift }, { phone, records }]) => {
+const lifted = (at, name, weight, setsDone, dayId = 'u4a', ex = 'db-bench') => `Promise.all([import('./src/strength/store.js'), import('./src/strength/lift-rows.js'), import('./src/saved.js')]).then(async ([{ StrengthStore }, { keepLift }, { phone, records }]) => {
   const store = new StrengthStore(phone);
   const sum = { at: ${at}, dayId: '${dayId}', name: ${JSON.stringify(name)}, coached: true, minutes: 41, setsDone: ${setsDone}, setsPlanned: 13, reps: 100, upCount: 0, lifts: [] };
-  const more = { items: [{ ex: 'db-bench', sets: 3, reps: [8, 10] }], weights: { 'db-bench': { weight: ${weight} } }, log: [{ ex: 'db-bench', reps: 10, weight: ${weight}, at: ${at} + 60000 }], end: ${at} + 2460000, awayMs: 0 };
+  const more = { items: [{ ex: '${ex}', sets: 3, reps: [8, 10] }], weights: { '${ex}': { weight: ${weight}, guess: false } }, log: [{ ex: '${ex}', reps: 10, weight: ${weight}, at: ${at} + 60000 }], end: ${at} + 2460000, awayMs: 0 };
   store.addSession(sum, more.weights, more);
   return keepLift(store, records('lift'), { ...sum, ...more });
 })`;
@@ -126,7 +127,7 @@ export const liftsAcrossScenario = {
         await shot(lap, `${name}-back`);
         for (let i = 0; i < 30 && (await small.open()); i += 1) await sleep(100);
         must(!(await small.open()), 'the small window stayed open');
-        await lap.waitFor(`/^Signed in Synced/.test(${WAY})`, 'the lift to be copied, said on the same spot');
+        await lap.waitFor(`/^Signed in Past workouts synced/.test(${WAY})`, 'the lift to be copied, said on the same spot');
       };
       await pick('partner', '3-small-window-wrong');
       must(online('partner').join() === `lift ${monday}`, 'the wrong pick copied something else');
@@ -164,14 +165,15 @@ export const liftsAcrossScenario = {
       await shot(lap, '6-laptop-no-internet');
       net.on = true;
       await lap.go(`${at}strength.html?later`);
-      await lap.waitFor(`/^Signed in Synced/.test(${WAY})`, 'it to go by itself');
+      await lap.waitFor(`/^Signed in Past workouts synced/.test(${WAY})`, 'it to go by itself');
       await shot(lap, '7-laptop-synced');
       // and it comes while the phone has no room for its list: the next open puts it in
+      const { identifier } = await phone.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const { setItem } = Storage.prototype; Storage.prototype.setItem = function (k, v) { if (k === ${JSON.stringify(K.strength)}) throw new DOMException('full', 'QuotaExceededError'); return setItem.call(this, k, v); }; }` }); // from its first moment: the copy comes at once
       await phone.go(`${site.base}strength.html?full`);
       await phone.waitFor(READY, 'the phone');
-      await phone.evaluate(`import('./src/saved.js').then(({ K }) => { const { setItem } = Storage.prototype; Storage.prototype.setItem = function (k, v) { if (k === K.strength) throw new DOMException('full', 'QuotaExceededError'); return setItem.call(this, k, v); }; })`);
       await phone.waitFor(`import('./src/saved.js').then(({ records }) => records('lift').ids()).then((l) => l.length === 2)`, 'the lift itself on a full phone');
       must((await phone.evaluate(LISTED)).length === 1, 'the phone was not full');
+      await phone.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await phone.go(`${site.base}strength.html?later`);
       await phone.waitFor(`${LISTED}.then((l) => l.length === 2)`, 'the second lift on the phone, with nothing tapped');
       must((await phone.evaluate(LISTED)).join() === `${later},${monday}`, 'the phone has them twice, or in the wrong order');
@@ -183,6 +185,41 @@ export const liftsAcrossScenario = {
       await phone.go(`${site.base}strength.html?gone`);
       await phone.waitFor(`${LISTED}.then((l) => l.length === 1)`, 'the lift to leave the phone’s list');
       await phone.waitFor(`${WEIGHT}.then((w) => w === 30)`, 'its weight to go back');
+
+      // one comes while the phone shows the workout it just finished: back on the start screen it counts, without opening the page again
+      await phone.go(`${site.base}strength.html?day=easy`);
+      await phone.waitFor(READY, 'the phone');
+      if (await phone.evaluate(`document.getElementById('buddy-row').dataset.tone !== 'off'`)) await phone.tap('#buddy-row'); // by taps
+      await phone.tap('#start');
+      await phone.waitFor(`!document.getElementById('usual').hidden || !document.getElementById('ask-box').hidden`, 'the first question');
+      if (await phone.evaluate(`!document.getElementById('usual').hidden`)) await phone.tap('#usual-light');
+      await phone.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
+      await sleep(TAP_MS);
+      await phone.tap('#ask-box button');
+      await phone.waitFor(`document.getElementById('live').dataset.screen === 'set' || document.getElementById('done').textContent === 'I’m ready' || document.getElementById('done').textContent === "I'm ready"`, 'the first lift on the phone');
+      if (await phone.evaluate(`document.getElementById('live').dataset.screen !== 'set'`)) await phone.evaluate(`document.getElementById('done').click()`);
+      await phone.waitFor(`document.getElementById('live').dataset.screen === 'set'`, 'the first set on the phone');
+      const meanwhile = Date.now() - 60_000;
+      await lap.evaluate(lifted(meanwhile, 'Leg day', 25, 13, 'u4a', 'split-squat'));
+      for (let i = 0; i < 100 && !online().includes(`lift ${meanwhile}`); i += 1) await sleep(100);
+      must(online().includes(`lift ${meanwhile}`), 'the laptop’s next lift is not online');
+      await sleep(2000); // a Done right after Go is taken for a slip
+      await phone.tap('#done');
+      await phone.waitFor(`document.getElementById('live').dataset.screen === 'rest'`, 'the phone’s rest');
+      await phone.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
+      await phone.waitFor(`!document.getElementById('summary').hidden`, 'the phone’s finish');
+      await phone.waitFor(`${LISTED}.then((l) => l.includes(${meanwhile}))`, 'the laptop’s lift, while the finish shows');
+      must(!(await phone.evaluate(`document.getElementById('summary').hidden`)), 'the finish was taken away');
+      await shot(phone, '8-phone-finish');
+      const START = `['today-title', 'today-did', 'today-next', 'week-sub', 'plan', 'strip', 'day-week'].map((id) => document.getElementById(id).textContent).join(' | ').replace(/\\s+/g, ' ')`;
+      await phone.evaluate(`document.getElementById('again').click()`);
+      const seenNow = await phone.evaluate(START);
+      await shot(phone, '9-phone-back');
+      await phone.go(`${site.base}strength.html?opened`);
+      await phone.waitFor(`${READY} && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone, opened again, what is left read'); // until then it shows nothing, and its title isn't settled
+      const seenAfter = await phone.evaluate(START);
+      const from = [...seenNow].findIndex((c, i) => c !== seenAfter[i]), near = (t) => t.slice(Math.max(0, from - 60), from + 90); // the gate's log keeps 400 letters
+      must(seenNow === seenAfter, `the start screen missed the lift that came during the finish: "${near(seenNow)}", and opened again "${near(seenAfter)}"`);
 
       await lap.go(`${at}devices.html`);
       await lap.waitFor(`document.querySelector('[data-do="out"]')`, 'the way to sign out');

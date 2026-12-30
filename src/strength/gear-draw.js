@@ -2,9 +2,8 @@
  * The drawings of the "Your gear" cards (gear.js): one picture a kit
  * piece, in the technique cards' style and 200-unit view box, built only
  * from the shared primitives (figure.js) and the legs group's lever and
- * bench helpers. No figure here except the two small ones on the leg
- * attachment's positions card (the leg extension and leg curl move files'
- * own start poses, scaled down with mini()). Each function returns the
+ * bench helpers. No drawn figure: the leg attachment's
+ * two ways are pictures of the 3D lifter on it. Each function returns the
  * picture's primitives; labels (named parts with leaders) are added by
  * gear.js, so their boxes sit on top.
  *
@@ -15,8 +14,7 @@
 import { FLOOR, add, rad, curve, arrow, ezFront } from './figure.js';
 import { handle } from './figure-legs.js';
 import { legBench, legLever, leverAt, onSlope } from './leg-bench.js';
-import { mini } from './figure-presses.js';
-import { moveFor } from './technique.js';
+import { howUrl } from './how-pics.js';
 
 const KIT_W = 2.6;
 const txt = (at, s, { size = 10, c = 'sub', anchor = 'middle', weight = 800 } = {}) => ({ k: 'text', at, s, size, c, anchor, weight });
@@ -114,8 +112,8 @@ function fixedDb(cx, cy, k) {
   return [{ k: 'cap', a: [cx - half, cy], b: [cx + half, cy], w: 5, c: 'kit' }, ...head(cx - half - hw), ...head(cx + half + hw)];
 }
 
-/** The three fixed pairs, light to heavy, each named by its weight (the number is cast on the end). */
-const LIGHTS = [[3, 0.8, 62], [5, 1, 106], [8, 1.25, 158]];
+/** The fixed pairs, light to heavy, each named by its weight (the number is cast on the end). */
+const LIGHTS = [[8, 1, 78], [15, 1.4, 142]];
 
 export function lightCard() {
   const P = [];
@@ -188,24 +186,20 @@ export function legCard() {
 
 // ---- 4 the leg attachment: extension (sit) vs curl (face down) ---------------
 
-/** The two small figures, posed as their own move files' Start cards. */
+/** The two ways, each with him on it: the first picture of the lift's own how-to page (how-pics.js), beside where the roller goes. */
 export function positionsCard() {
-  const ext = moveFor('leg-extension');
-  const curl = moveFor('leg-curl');
-  const P = [];
-  if (ext) {
-    const pose = ext.cards.start.pose;
-    P.push(...mini(pose, { box: { x: 6, y: 36, w: 188, h: 72 }, k: 0.48, from: [100, FLOOR], to: [150, 104], kit: (j) => ext.kit(j, 'start'), hold: (j) => ext.hold(j, 'start'), n: 'A', say: 'Extension: sit' }));
-  }
-  if (curl) {
-    const pose = curl.cards.start.pose;
-    P.push(...mini(pose, { box: { x: 6, y: 112, w: 188, h: 70 }, k: 0.5, from: [100, FLOOR], to: [58, 178], kit: (j) => curl.kit(j, 'start'), hold: (j) => curl.hold(j, 'start'), n: 'B', say: 'Curl: face down' }));
-  }
   const words = (x, y, lines) => lines.map((s, i) => txt([x, y + i * 12], s, { size: 10, c: 'text', anchor: 'start' }));
-  P.push(...words(14, 66, ['on the high end,', 'lower roller on', 'the front of', 'your shins']));
-  // r7: the curl's roller sits just above the heels (on the lower calf), as the leg curl's cards say
-  P.push(...words(114, 134, ['head low, the', 'upper roller', 'just above', 'your heels']));
-  return P;
+  const way = (ex, n, say, y, h, x, told) => [
+    { k: 'rect', x: 6, y, w: 188, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+    { k: 'image', href: howUrl(ex, 'start'), x, y: y + 2, w: h - 4, h: h - 4 },
+    { k: 'circle', at: [15, y + 9], r: 6.5, c: 'cyan' }, txt([15, y + 12.5], n, { size: 9, c: 'ink', anchor: 'middle', weight: 800 }), txt([25, y + 12.5], say, { size: 9, c: 'text', anchor: 'start', weight: 800 }),
+    ...words(14, y + 30, told),
+  ];
+  return [
+    ...way('leg-extension', 'A', 'Extension: sit', 36, 72, 122, ['on the high end,', 'lower roller on', 'the front of', 'your shins']),
+    // the curl's roller sits just above the heels (on the lower calf), as the leg curl's cards say
+    ...way('leg-curl', 'B', 'Curl: face down', 112, 70, 124, ['head low, the', 'upper roller', 'just above', 'your heels']),
+  ];
 }
 
 // ---- 5 the EZ bar --------------------------------------------------------------

@@ -1,0 +1,187 @@
+/**
+ * Someone new opens the lifting page and most of its starting weights are wrong for them. They see how to change one, change it a little
+ * or a lot, and it stays. Eric, Dec 29: "The option to change weights is not apparent in the ui"; "A new user to the app is going to
+ * have to adjust weights". The whole page, on a phone with nothing saved; what is seen of it: tools/e2e/lift-weights.mjs. Made-up numbers.
+ */
+import { mock, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { KEY } from '../../src/strength/store.js';
+import { byId, nothingHurts, storage } from '../strength/page-dom.js';
+import { tileWeight } from '../../src/strength/tile-weight.js';
+import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
+import { loadAim } from '../../src/strength/next-load.js';
+import { gym } from '../strength/buddy-gym.js';
+import { EASY, resolveDay } from '../../src/strength/program.js';
+import { numbersOf } from '../../src/strength/build-up.js';
+import { StrengthStore } from '../../src/strength/store.js';
+import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
+
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-01-05T10:00:00') });
+await import('../../src/strength/main.js');
+const saved = () => JSON.parse(storage.get(KEY)).lifts;
+const cards = () => byId.plan.all().filter((e) => e.className === 'st-lift-card');
+const card = (name) => cards().find((c) => c.all().some((e) => e.className === 'st-tile-name' && e.textContent.includes(name)));
+/** What can be pressed on a lift, as it stands. */
+const on = (name) => {
+  const all = card(name).all(), b = (label) => all.find((e) => e.tagName === 'BUTTON' && e.attrs['aria-label']?.startsWith(label));
+  return { less: b('Lighter'), more: b('Heavier'), pick: all.find((e) => e.tagName === 'SELECT'), number: all.find((e) => e.className === 'st-lbs-n')?.children[0].textContent, note: all.find((e) => e.className.includes('st-note'))?.textContent ?? '', dose: all.find((e) => e.className === 'st-tile-dose')?.textContent };
+};
+
+test('Q: "Can I change that?" Every weight has its − and + standing there before anything is tapped, and sets and reps stay beside it', () => {
+  const weighted = cards().filter((c) => !/no weight|medium|light band|heavy/.test(c.textContent));
+  assert.ok(weighted.length >= 6);
+  for (const c of weighted) {
+    assert.deepEqual(c.all().filter((e) => e.tagName === 'BUTTON' && /^(Lighter|Heavier)/.test(e.attrs['aria-label'] ?? '')).map((e) => e.textContent), ['−', '+'], c.textContent);
+    assert.equal(c.all().filter((e) => e.tagName === 'SELECT').length, 1);
+    assert.match(c.all().find((e) => e.className === 'st-tile-dose').textContent, /^\d × \d+/);
+  }
+});
+
+test('Q: "25 felt too light." A little more is one tap, and what it was stands beside it; the way back is one tap too, and a guess is a guess again', () => {
+  assert.equal(on('Bench press').number, '20');
+  on('Bench press').more.click();
+  assert.deepEqual([on('Bench press').number, on('Bench press').note, on('Bench press').dose], ['22.5', 'was 20', '3 × 10']);
+  assert.deepEqual([saved()['db-bench'].weight, saved()['db-bench'].guess], [22.5, false], 'kept at once');
+  on('Bench press').less.click();
+  assert.deepEqual([on('Bench press').number, on('Bench press').note, saved()['db-bench'].guess], ['20', '', true], 'a tap by mistake costs nothing');
+});
+
+test('Q: "I press 50s." However far, it is one pick from what the kit can set, with no question for someone we know nothing about', () => {
+  const { pick } = on('Bench press');
+  assert.deepEqual([pick.children[0].textContent, pick.children.at(-1).textContent], ['5 lb', '52.5 lb']);
+  pick.value = '50'; pick.change();
+  assert.deepEqual([on('Bench press').number, on('Bench press').note, saved()['db-bench'].weight], ['50', 'was 20', 50]);
+  assert.equal(on('One-arm row').number, '20', 'the others stay');
+});
+
+test('Q: "Does it stick?" The workout begins at that weight', () => {
+  byId.start.click();
+  mock.timers.tick(1000);
+  const light = byId['ask-box'].all().find((e) => e.tagName === 'BUTTON' && /start|not now/i.test(e.textContent));
+  if (light) { light.click(); mock.timers.tick(1000); }
+  byId['usual-light']?.click?.(); mock.timers.tick(1000);
+  nothingHurts(mock); mock.timers.tick(1000);
+  const items = JSON.parse(storage.get(KEY)).lifts;
+  assert.equal(items['db-bench'].weight, 50, 'Start asks what they usually lift, and leaves what they set');
+});
+
+test('Q: "That was light. Where do I change it?" After a set the weight stands in the rest with its − and +, without saying first how many more there were, and a tap on it is the next set', () => {
+  const work = () => byId.live.dataset.screen === 'rest' && byId['set-was'].textContent.includes('50 lb');
+  for (let n = 0; n < 40 && !work(); n += 1) { (byId.live.dataset.screen === 'rest' ? byId.skip : byId.done).click(); mock.timers.tick(1000); if (byId.live.dataset.screen === 'set') mock.timers.tick(30000); }
+  assert.ok(work(), `the first set at the weight they set: ${byId['set-was'].textContent}`);
+  assert.equal(byId.ask.hidden, true, 'nothing was asked: the weight is no guess');
+  const pick = byId['load-pick'], ways = () => pick.all().filter((e) => e.tagName === 'BUTTON');
+  assert.deepEqual([pick.hidden, ...ways().map((b) => b.attrs['aria-label'])], [false, 'Lighter: bench press', 'Heavier: bench press']);
+  ways()[0].click(); mock.timers.tick(1000);
+  assert.match(pick.textContent, /after this.*45lb each/, 'also with the other lift of the pair in between');
+});
+
+test('A big step for someone who has lifted it is named before it is taken: + again or the button takes it, and it is asked once, not at every step after', () => {
+  const it = { ex: 'row', weight: 20, sets: 3, low: 8, high: 12, reps: 10, last: 'hold' }, kept = [];
+  const w = tileWeight({ save: (ex, lb) => { it.weight = lb; kept.push(lb); }, draw: () => {} });
+  const of = () => w.of(it, { kit, history: () => ({ best: { row: 20 } }) });
+  of().set(50); assert.deepEqual([kept, of().ask?.line, of().ask?.yes], [[], '50 is a big step', 'Use 50'], 'the number stays until they say so');
+  of().ask.take(); assert.deepEqual([kept, of().ask, of().was], [[50], null, 'was 20']);
+  of().up(); assert.deepEqual([kept, of().ask], [[50, 52.5], null], 'the next step is a small one from there');
+  of().set(20); assert.equal(of().was, '');
+  of().set(50); of().set(20); assert.equal(of().ask, null, 'picked the old one: the question is gone');
+  w.forget(); assert.equal(of().was, '');
+});
+
+/** Someone new does the first bench set at the app's guess with plenty left, then says what they really press. */
+async function firstBench(say) {
+  const workout = resolveDay(EASY, { kit }), g = gym({ workout, warmup: false, key: null }), s = g.session;
+  for (let n = 0; n < 60 && !(s.phase === 'rest' && s.log.at(-1)?.ex === 'db-bench' && s.log.at(-1).rir != null); n += 1) {
+    if (s.phase === 'ready') await g.say('ready');
+    else if (s.phase === 'set') { await g.wait(20); await g.say('done'); } else if (s.pending !== null) { await g.wait(3); await g.say('four left'); } else await g.say('ready');
+    await g.wait(1);
+  }
+  const row = s.log.at(-1);
+  assert.deepEqual([row.ex, row.weight], ['db-bench', 20]);
+  await say(g, row);
+  await g.wait(3);
+  return { s, workout, left: s.steps.slice(s.i + 1).filter((x) => x.ex === 'db-bench').map((x) => x.weight) };
+}
+
+test('Q: "Way too light!" After one set, 50 is one pick for every set that is left, the same as saying it, and it is where next time starts', async () => {
+  const byTap = await firstBench((g, row) => loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb)).set(50));
+  const byVoice = await firstBench((g) => g.say('make it 50'));
+  assert.ok(byTap.left.length >= 1 && byTap.left.every((w) => w === 50), byTap.left.join());
+  assert.deepEqual(byTap.left, byVoice.left, 'by voice and by tap');
+  const { s, workout } = byTap;
+  s.log.push(...byTap.left.map((weight, k) => ({ kind: 'work', ex: 'db-bench', set: k + 2, reps: 10, weight, rir: 2, load: 'each' })));
+  const next = resolveDay(EASY, { kit, lifts: liftUpdates(workout, nextForWorkout(workout, s.log, kit)) }).items.find((i) => i.ex === 'db-bench');
+  assert.ok(next.weight >= 50, `the next workout starts at ${next.weight}`);
+});
+
+test('Q: "I set 45. Why does it say 30?" What they set is what stands there, on every day, also the light one, whatever they said they usually lift', () => {
+  const kept = new Map(), store = new StrengthStore({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) });
+  store.setUsual({ row: 40, 'db-bench': 50 });
+  const at = (day, ex) => resolveDay(day, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === ex);
+  assert.ok(at(EASY, 'row').weight < 40, 'light on purpose until they say otherwise');
+  for (const ex of ['row', 'db-bench']) for (const lb of [45, 30, 12.5]) {
+    const w = tileWeight({ save: (id, weight, guess) => store.setLifts({ [id]: { weight, guess, own: !guess } }), draw: () => {} });
+    const aim = () => w.of(at(EASY, ex), { kit, history: () => ({ best: {} }) });
+    aim().set(lb); aim().ask?.take();
+    assert.deepEqual([EASY, 'f3a', 'u4a'].map((day) => at(day, ex).weight), [lb, lb, lb], `${ex} at ${lb}`);
+  }
+  store.setUsual({ row: 40 });
+  assert.equal(at('f3a', 'row').weight, 40, 'said again later: the newest word');
+});
+
+test('Q: "It hurts, so it is light today. Can I still raise it by mistake?" No tap gets past what the voice holds: no step, not on the list, and a pick does nothing', async () => {
+  const held = await firstBench(async (g, row) => {
+    g.session.steps = g.session.steps.map((x) => (x.ex === 'db-bench' ? { ...x, light: true, asIs: true } : x));
+    const aim = loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb));
+    assert.deepEqual([aim.up, aim.weights.at(-1)], [null, 20]);
+    aim.set(30); g.limits.pick(row, 30);
+    aim.down(); loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb)).set(20); // lighter is always theirs, and so is the way back
+  });
+  assert.ok(held.left.length >= 1 && held.left.every((w) => w === 20), held.left.join());
+});
+
+test('Q: "It is a light day and I want more." A pick asks what the voice asks', async () => {
+  const lightly = (g) => { g.session.steps = g.session.steps.map((x) => (x.ex === 'db-bench' ? { ...x, light: true, guess: false } : x)); };
+  let tap = null, voice = null;
+  await firstBench((g, row) => { lightly(g); tap = g.limits.pick(row, 22.5); });
+  await firstBench(async (g) => { lightly(g); await g.say('make it 22 and a half'); voice = g.limits.open?.line ?? null; });
+  assert.ok(voice, 'the voice asks'); assert.equal(tap, voice);
+});
+
+test('Q: "I said 4 more. Why can\'t I press +?" On a light day too + is there, and asks what the voice asks; answered or not, before the answer or after', async () => {
+  const seen = [];
+  for (const rir of [4, null]) await firstBench((g, row) => {
+    g.session.steps = g.session.steps.map((x) => (x.ex === 'db-bench' ? { ...x, light: true, guess: false } : x));
+    row.rir = rir;
+    const aim = () => loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb));
+    aim().up(); seen.push([g.limits.open?.line, aim().weight]);
+    g.limits.take('anyway'); seen.push(aim().weight);
+    if (rir == null) { row.rir = 4; g.limits.follow(row); seen.push(aim().weight); }
+  });
+  assert.match(seen[0][0], /next time/); assert.deepEqual(seen, [[seen[0][0], 20], 22.5, [seen[0][0], 20], 22.5, 22.5], 'and an answer after it leaves what they picked');
+});
+
+test('At the end of the gear there is no step further, and picking what already stands there changes nothing', async () => {
+  await firstBench((g, row) => {
+    const took = [], aim = () => loadAim(g.session, row, kit, (lb) => { took.push(lb); g.limits.pick(row, lb); });
+    aim().set(5); assert.deepEqual([aim().down, typeof aim().up], [null, 'function']);
+    aim().set(5); assert.deepEqual(took, [5]);
+    aim().set(aim().weights.at(-1)); assert.equal(aim().up, null);
+  });
+});
+
+test('Q: "50, and how many?" A jump aims for the low end of the plan, never for one rep, by tap as by voice', async () => {
+  const reps = (g) => g.session.steps.slice(g.session.i + 1).find((x) => x.ex === 'db-bench' && x.kind === 'work');
+  let tap, shown, voice;
+  await firstBench((g, row) => { const aim = () => loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb)); aim().set(50); tap = reps(g); shown = aim().reps; });
+  await firstBench(async (g) => { await g.say('make it 50'); voice = reps(g); });
+  assert.deepEqual([tap.weight, tap.reps], [voice.weight, voice.reps]);
+  assert.equal(shown, tap.reps, 'the number under it is the one it goes for'); assert.ok(tap.reps >= 6);
+});
+
+test('Q: "I only told it my bench. Why did the row change?" Telling one lift leaves what they set for another', () => {
+  const store = new StrengthStore({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+  store.setUsual({ row: 40 }); store.setLifts({ row: { weight: 45, guess: false, own: true } });
+  store.setUsual({ row: 40, 'db-bench': 50 }, 1, { 'db-bench': 50 });
+  assert.equal(resolveDay(EASY, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === 'row').weight, 45);
+});

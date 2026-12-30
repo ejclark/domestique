@@ -14,7 +14,7 @@ people in at the public address only, and the home online answers browsers from 
   `postMessage` to `http://localhost:8765` and to no other address, and keeps nothing. No answer from there within 5 s: the sign-in is given back.
   The laptop has a sign-in of its own, so signing out there leaves the phone alone.
 - **Then the copying we have, unchanged** (`sync.js`), by way of the laptop's own server: `/local/home/` passes on the list, one lift and signing out. Never a ride, a new
-  sign-in, feedback or deleting the account. Only for the page it served (`sec-fetch-site: same-origin`) and only with a sign-in.
+  sign-in or deleting the account; a note about the app since ADR 0116. Only for the page it served (`sec-fetch-site: same-origin`) and only with a sign-in.
 - **It asks which account before it copies.** The window reads the address off Google's card and asks "Is that the account on your phone?". Until he says yes the home is asked nothing,
   and another can be picked right there. The laptop's page keeps saying where its lifts go.
 - **A wrong pick can be taken back** (`src/home/another.js`): lifts done on the laptop are marked gone in that account and stay on the laptop; lifts that came from it leave the laptop and stay there
@@ -29,6 +29,10 @@ people in at the public address only, and the home online answers browsers from 
 - **The list and the rows are settled after every round** (`settleLifts`): a lift that came to a full phone, or as the page closed, joins the list and sets its weights at the next.
 - **"Delete it" on a workout still open also marks the row** a full phone had already kept of it, so settling can't bring it back.
 
+- **A page on this machine that was told no way in has none** (`whereFor` in `src/home/where.js`). Until the laptop's program is started again it hands out the new pages without the
+  window's address, and the page then showed Google's own button, which Google refuses there (origin_mismatch, Dec 27). It now says to start it again. Whatever a sign-in comes to, the page says the
+  workouts are safe on the laptop. `tools/rehearse/laptop-sign-in.mjs` walks it with the real window and the real Google, up to the box for an address.
+
 ## Options weighed
 - Let Google and the home answer localhost: a change to his Google settings and to the server for everybody.
 - Pick the saved files on the public page, or one tap to hand lifts over after each workout: something to remember every time, and a forgotten one isn't on the phone.
@@ -41,3 +45,13 @@ people in at the public address only, and the home online answers browsers from 
 - A second reader went over it before it was put up: no lift lost or doubled, six slips in the list and the next weights. Each has its test.
 - Out of a wrong account he has to be signed in to it. One taken off the invite list meanwhile can't be, and the laptop's lifts then stay with it.
 - Not tried: the real Google in that window. The stand-in can't show it.
+
+## Any lift, any time: "Don't count this workout" (Dec 27, 2026)
+Eric looks at the app by lifting in it, and those looks moved his weights. He asked for one button at the end, with a real workout as the default, and gave its words.
+- **One button on the finish page, no question.** Untouched, the workout counts. The same button stands where a workout the page closed on is reopened, and by
+  each of the last five under Your progress, both ways. Out loud: "don't count this workout", at the end only, never asked for.
+- **It is this leaving out, with a mark** (`notCounted`, `src/strength/not-counted.js`, where all its words are). Why isn't asked: a look at the app or a bad day, and nothing may read
+  a reason into it. The sets stay in the row. What was said stays in the report, marked, and up to five of those are kept beside the last three workouts.
+- **Weights go back to what they were, also ones set by hand.** Each row now keeps what every lift stood at before it (`was`); without it the last workout's weight came back.
+  It stays on the device.
+- **Online only the word that it is gone goes, as today.** Keeping such a lift online needs a kind of its own: an older page that met the whole row under `lift` would count it.

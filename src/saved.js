@@ -12,19 +12,21 @@ import { bringUp, formOf } from './form.js';
 export { K, kindOf, mayTravel };
 
 /** The browser's own store, looked up at each call: tests put one in place late, and a blocked one throws where it is used, not where it is named. */
-const shelf = (name) => ({
+const shelf = (name, told = []) => ({
   getItem: (k) => globalThis[name]?.getItem(k) ?? null,
   setItem: (k, v) => {
     if (!globalThis[name]) throw new Error(`no ${name} here`);
+    const news = told.includes(k) && globalThis[name].getItem(k) !== v;
     globalThis[name].setItem(k, v);
+    if (news) globalThis.dispatchEvent?.(new CustomEvent('domestique:set'));
   },
   removeItem: (k) => globalThis[name]?.removeItem(k),
   key: (i) => globalThis[name]?.key(i) ?? null,
   get length() { return globalThis[name]?.length ?? 0; },
 });
 
-/** What stays on the phone until it is taken out. */
-export const phone = shelf('localStorage');
+/** What stays on the phone until it is taken out. A change to the rider's numbers or lifting setup is told to whoever copies them (home/follow.js). */
+export const phone = shelf('localStorage', [K.coach, K.comeback, K.weight, K.strength]);
 /** What goes when the tab closes. */
 export const tab = shelf('sessionStorage');
 
@@ -56,7 +58,7 @@ export function memoryRows() {
 }
 
 /** Rows in the phone's IndexedDB. @param {{db: string, store: string}} at @param {IDBFactory} [idb] */
-export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
+export function idbRows({ db: name, store, durability = 'default' }, idb = globalThis.indexedDB) {
   const open = () =>
     new Promise((ok, fail) => {
       const req = idb.open(name, 1);
@@ -68,7 +70,7 @@ export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
     const db = await open();
     try {
       return await new Promise((ok, fail) => {
-        const tx = db.transaction(store, mode);
+        const tx = db.transaction(store, mode, { durability });
         const req = fn(tx.objectStore(store));
         tx.oncomplete = () => ok(req?.result ?? null);
         tx.onerror = tx.onabort = () => fail(tx.error); // a full store can abort at the commit, with no error event
@@ -84,6 +86,14 @@ export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
     ids: () => run('readonly', (s) => s.getAllKeys()),
     remove: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
   };
+}
+
+/**
+ * Lines said to a coach, on the disk the moment they are heard (words-safe.js): the browser writes localStorage out in its own time, up to half a minute later, and loses it if it is killed
+ * before (ADR 0120). A copy in passing, not a record: a line leaves it once it has gone, or after a day. Null where the browser keeps none.
+ */
+export function saidRows() {
+  try { return globalThis.indexedDB ? idbRows({ db: 'domestique-said', store: 'said', durability: 'strict' }) : null; } catch { return null; }
 }
 
 /**
@@ -109,27 +119,8 @@ export function records(kind, { rows, now = Date.now } = {}) {
     ids: kept.ids,
     get,
     all,
-    /**
-     * Every row that can be read. The browser fails the whole list for one that can't: then each is read by itself. Whoever writes a row
-     * because it isn't in here must look at `unread` first. @returns {Promise<{rows: object[], unread: number}>} unread: how many are there and can't be read
-     */
-    async readable() {
-      try {
-        return { rows: await all(), unread: 0 };
-      } catch {
-        const got = [];
-        let unread = 0;
-        for (const id of await kept.ids()) {
-          try {
-            const row = await get(id);
-            if (row) got.push(row);
-          } catch {
-            unread += 1;
-          }
-        }
-        return { rows: got, unread };
-      }
-    },
+    /** readable(), below. */
+    readable: () => readable({ all, ids: kept.ids, get }),
     /** @param {{id: number}} row @param {{changed?: number, came?: boolean}} [o] changed: when it did, for a row that comes from elsewhere; came: it is the home's own copy, so it needn't go back @returns {Promise<object>} the row as kept */
     async put(row, { changed, came = false } = {}) {
       const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };
@@ -138,4 +129,27 @@ export function records(kind, { rows, now = Date.now } = {}) {
       return marked;
     },
   };
+}
+
+/**
+ * Every row that can be read. The browser fails the whole list for one that can't: then each is read by itself. Whoever writes a row
+ * because it isn't in here must look at `unread` first. @param {{all: Function, ids: Function, get: Function}} rows records() or what is under it
+ * @returns {Promise<{rows: object[], unread: number}>} unread: how many are there and can't be read
+ */
+export async function readable({ all, ids, get }) {
+  try {
+    return { rows: await all(), unread: 0 };
+  } catch {
+    const rows = [];
+    let unread = 0;
+    for (const id of await ids()) {
+      try {
+        const row = await get(id);
+        if (row) rows.push(row);
+      } catch {
+        unread += 1;
+      }
+    }
+    return { rows, unread };
+  }
 }

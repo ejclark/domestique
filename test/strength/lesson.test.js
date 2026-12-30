@@ -88,15 +88,14 @@ test('Five cues, word for word: the ones the readers read', () => {
   assert.deepEqual(ON.slice(0, 5).map((ex) => mainLesson(ex).right), ['Stop flat like a table', 'Step back long, front heel down', 'Hips back, stop before back rounds', 'Hips curl off the floor', 'Knee straight, then rise high']);
 });
 
-test('red is one small spot on the joint at risk, only in the mistake; a ring only ever means "like this"', () => {
+test('no color lands on the body, right or wrong: the mistake has a cross; a ring only ever means "like this"', () => {
   for (const ex of ON) {
     const film = lessonFilm(mainLesson(ex));
     for (let t = 0; t < film.sec + 4; t += 0.1) {
       const svg = film.svg(t);
       const tone = film.line(t)?.tone ?? null;
       const red = (svg.match(/var\(--bad/g) ?? []).length;
-      if (tone === 'right' || tone === 'why') assert.equal(red, 0, `${ex} at ${t.toFixed(1)}`);
-      if (tone === 'wrong') assert.ok(red <= (mainLesson(ex).risk ? 1 : 0), `${ex}: ${red} red marks`);
+      assert.equal(red, 0, `${ex} at ${t.toFixed(1)}`);
       if (tone === 'wrong') assert.doesNotMatch(svg.slice(svg.lastIndexOf('</g>')), /fill="none" stroke="var\(--(mark-)?cyan/, `${ex}: a ring in the mistake`);
     }
     if (!mainLesson(ex).wrong) continue;

@@ -1,0 +1,46 @@
+/**
+ * The weight of a lift, changed where it stands on the day's list: − and + a step with what the kit can set, or a tap on the number for
+ * all of them. Eric, Dec 27: on that list the weight matters more than the reps, "because I might actually be adjusting that"; Dec 29:
+ * "The option to change weights is not apparent in the ui". So the control always stands there; nothing has to be opened first.
+ * What it was stays beside it until Start: a tap by mistake is seen, and undone. A big step is named before it is taken (ADR 0081).
+ */
+import { EXERCISES, nextWeight, prevWeight, weightsFor } from './library.js';
+import { typedLimit } from './limits.js';
+
+/** @param {{save: (ex: string, lb: number, guess: boolean) => void, draw: () => void}} o save keeps the weight, and draws */
+export function tileWeight({ save, draw }) {
+  const first = new Map(); // ex: the lift as it stood before its first change, so many small steps are still one big one
+  const agreed = new Map(); // ex: the big step they said yes to, which the next one is measured from
+  let asked = null; // { ex, lb }
+  return {
+    /** A workout begins: what stood here before is over. */
+    forget() { first.clear(); agreed.clear(); asked = null; },
+    /** @param {object} it the day's item @param {{kit: object, history: () => object}} o @returns {object|null} what liftTile takes as aim; null: nothing to set */
+    of(it, { kit, history }) {
+      const ex = EXERCISES[it.ex];
+      if (['body', 'band'].includes(ex.load) || it.swappedFrom) return null; // a stand-in's weight comes from the lift it stands in for (library.js fitKit)
+      const was = first.get(it.ex), big = asked?.ex === it.ex ? asked.lb : null;
+      const to = (lb) => {
+        if (lb === it.weight && big == null) return;
+        asked = null;
+        if (lb === it.weight) return draw(); // they left it as it is
+        const from = was ?? { ...it };
+        if (lb > it.weight && lb !== big && typedLimit(it.ex, lb, { was: agreed.get(it.ex) ?? from, history: history(), kit })) { asked = { ex: it.ex, lb }; return draw(); }
+        if (lb === big) agreed.set(it.ex, { ...from, weight: lb });
+        first.set(it.ex, from);
+        save(it.ex, lb, lb === from.weight && Boolean(from.guess)); // back where it was: a guess again, if it was one
+      };
+      const [up, down] = [nextWeight(ex, kit, it.weight), prevWeight(ex, kit, it.weight)];
+      return {
+        id: it.ex,
+        weights: [...new Set([...weightsFor(ex, kit), it.weight])].sort((a, b) => a - b),
+        unit: ex.load === 'each' ? 'lb each' : 'lb',
+        set: to,
+        up: up == null ? null : () => to(up),
+        down: down < it.weight ? () => to(down) : null,
+        was: was && was.weight !== it.weight ? `was ${was.weight}` : '',
+        ask: big == null ? null : { line: `${big} is a big step`, yes: `Use ${big}`, take: () => to(big) },
+      };
+    },
+  };
+}

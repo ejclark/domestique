@@ -56,11 +56,11 @@ export const homeCutScenario = (serve) => ({
     const h = await serveHome(new URL(site.url).origin);
     const home = await relay(`${h.url}/`);
     const browser = await launch(findChrome());
-    const online = () => h.db.prepare('SELECT kind, id FROM rows WHERE length(body) > 0 ORDER BY id').all();
+    const online = () => h.db.prepare(`SELECT kind, id FROM rows WHERE length(body) > 0 AND kind != 'set' ORDER BY id`).all();
     const ids = (kind) => online().filter((r) => r.kind === kind).map((r) => Number(r.id));
     try {
       const cdp = await Cdp.open(browser.ws);
-      const source = before({ home: home.url.slice(0, -1), google: 'trial-client', notes: true }, h.card('rider@example.com'));
+      const source = before({ home: home.url.slice(0, -1), google: 'trial-client' }, h.card('rider@example.com'));
       const as = async (page) => { await page.send('Page.addScriptToEvaluateOnNewDocument', { source }); return page; };
       const T = Date.now() - 9 * 86400000;
       const save = (page, rides, lifts = []) => page.evaluate(`import('./src/saved.js').then(async ({ records }) => {
@@ -94,7 +94,7 @@ export const homeCutScenario = (serve) => ({
       await p.go(`${site.url}devices.html?new`);
       await until(() => online().length === 6, 'this version to send the sixth');
       await p.waitFor(COPIED, 'this version to say it is copied');
-      check(home.count(/^PUT/) === 1, `the update sent ${home.count(/^PUT/)} rows where one was missing`);
+      check(home.count(/^PUT \/row\/(ride|lift)\//) === 1, `the update sent ${home.count(/^PUT \/row\/(ride|lift)\//)} rides and lifts where one was missing`);
       check((await p.evaluate(rows('ride'))).length === 4 && (await p.evaluate(rows('lift'))).length === 2, 'the update changed what is on the phone');
 
       // the signal goes with one ride there, one whose answer never comes back, and one still here

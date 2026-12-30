@@ -2,6 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-19
+- Since Dec 28: no page shows these drawings any more. The 3D lifter stands wherever one was (`src/strength/how-pics.js`, `stills.js`), a step with no picture has its words alone, and
+  `test/strength/no-drawing.test.js` keeps it so. The drawings stay as what a lift's steps, words and timing are measured by.
 
 ## Context
 The owner, new to lifting, said text alone doesn't teach him how to move and

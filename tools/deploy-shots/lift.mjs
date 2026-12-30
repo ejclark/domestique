@@ -5,7 +5,7 @@
  * buddy can be photographed in each of its states. Made-up numbers only.
  *
  * lift-today (the whole start screen), lift-body (the body map, back picked), lift-ready (set up, waiting for "ready"), lift-set, lift-rest (a check-in open),
- * lift-feedback (the buddy taking a note down), lift-next (answered: what's next), lift-bar (a loaded bar),
+ * lift-remark (something said about the app, in a rest), lift-next (answered: what's next), lift-bar (a loaded bar),
  * lift-last (the last check-in), lift-done (the summary), lift-watch (the watch's reps came in, one set to check), lift-taps and lift-taps-rest (the buddy off).
  * Then every set and rest of each day is walked with the buddy on: a screen that scrolls, or a lift drawn too small to
  * read, fails lift-taps with the lift's name, so a longer name or line can't push Done off the phone unseen.
@@ -16,7 +16,7 @@ import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up watch file
 
-export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-feedback', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
+export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-remark', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
 export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: { bench: 20 } }, startAt: Date.UTC(2026, 11, 14, 14) }) });
@@ -55,8 +55,9 @@ const MIN_REST_FIG = 60;
 const FITS = `{ const look = ${LOOK}; if (/^(set|rest)/.test(look.screen) && look.words.length > ${MOST_WORDS}) (window.__tight ??= []).push(look.lift + ', ' + look.screen + ': ' + look.words.length + ' words: ' + look.words.join(' '));
   const live = $('live'); const fig = seen('demo-fig') ? $('demo-fig').clientHeight : ${MIN_FIG};
   const page = document.documentElement.scrollHeight - innerHeight; // what the page adds under the workout counts too (lesson 152)
-  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
-    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight, page) + ' px over, ' + (live.scrollWidth - live.clientWidth) + ' px wide, picture ' + fig + ' px)'); }`;
+  const strip = $('buddy-bar'), room = strip && !strip.hidden && getComputedStyle($('done')).position === 'absolute' ? strip.getBoundingClientRect().bottom - live.getBoundingClientRect().bottom : 0; // on a phone the buttons stand in the microphone's strip, under the workout (lift-strip.css)
+  if ($('track') && !live.hidden && (page > 1 || scrollY > 0 || live.scrollHeight > live.clientHeight + room + 1 || live.scrollWidth > live.clientWidth + 1 || fig < (/rest|checkin/.test(live.dataset.screen) ? ${MIN_REST_FIG} : ${MIN_FIG})))
+    (window.__tight ??= []).push(($('exercise').textContent || $('next').textContent) + ' ' + $('label').textContent + ' (' + Math.max(live.scrollHeight - live.clientHeight - room, page) + ' px over, ' + (live.scrollWidth - live.clientWidth) + ' px wide, picture ' + fig + ' px)'); }`;
 
 /** The phone on its side: its 412 px less Android's status bar (28) and Chrome's address bar (56). */
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
@@ -69,6 +70,9 @@ async function open(t, base, metrics = { ...VIEWPORT, height: PAGE_HEIGHT }) {
   await t.evaluate('window.__px.hold()');
   return true;
 }
+
+/** Is it asking what hurts? "Ready" is no answer to that. */
+const HURTS = "/Anything hurting/.test(document.getElementById('ask-box')?.textContent ?? '')";
 
 /** The workout talked through with the buddy. */
 export async function liftJob(t, base) {
@@ -85,6 +89,7 @@ export async function liftJob(t, base) {
   await t.evaluate("document.getElementById('start').click()");
   await wait(20000);
   out['lift-ready'] = await t.shot();
+  if (await t.evaluate(HURTS)) await hear('no', 12000);
   await hear('ready', 2500);
   await t.evaluate(TO(`/^Set 2 of 3/.test(${LABEL}) && ${ROW}`));
   await wait(12000);
@@ -92,9 +97,8 @@ export async function liftJob(t, base) {
   await t.evaluate("document.getElementById('done').click()");
   await wait(21000);
   out['lift-rest'] = await t.shot();
-  await hear('feedback the picture on the row', 700, false);
-  await hear('feedback the picture on the row has the bench a bit too low for me', 2000);
-  out['lift-feedback'] = await t.shot();
+  await hear('the picture on the row has the bench a bit too low for me', 2000);
+  out['lift-remark'] = await t.shot();
   await wait(6000);
   await t.evaluate("(document.getElementById('set-was')?.click(), document.getElementById('rir-row').children[2].click())"); // the question opens on a tap (ADR 0077)
   await wait(1500);
@@ -136,16 +140,18 @@ export async function liftTapsJob(t, base) {
   await t.evaluate("(document.getElementById('done').click(), window.__px.advance(20000))");
   out['lift-taps-rest'] = await t.shot();
   const tight = [];
-  const days = ['Easy day', 'Day A', 'Day B', 'Day C', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus'];
-  for (const [day, side] of [...days.map((d) => [d]), ...['Easy day', 'Day A', 'Upper 1', 'Lower 1', 'Upper 2', 'Lower 2', 'Bonus'].map((d) => [d, SIDEWAYS])]) {
+  const days = ['Easy day', 'Day A', 'Day B', 'Day C', 'Bench and rows', 'Thighs and calves', 'Incline and curls', 'Hips and core', 'Bonus'];
+  for (const [day, side] of [...days.map((d) => [d]), ...['Easy day', 'Day A', 'Bench and rows', 'Thighs and calves', 'Incline and curls', 'Hips and core', 'Bonus'].map((d) => [d, SIDEWAYS])]) {
     await open(t, base, side);
-    if (/^(Upper|Lower) /.test(day) && !(await t.evaluate("([...document.querySelectorAll('#days button')].find((b) => b.textContent.startsWith('4'))?.click(), !!document.getElementById('strip'))"))) continue; // a checkout from before the four short days
+    await t.evaluate("(document.getElementById('open-lift')?.hidden === false && (document.getElementById('open-drop').click(), document.getElementById('sure-go').click()), true)"); // the one photographed before it was left open: Start is only for somebody with none
+    if (/ and /.test(day) && !(await t.evaluate("([...document.querySelectorAll('#days button')].find((b) => b.textContent.startsWith('4'))?.click(), !!document.getElementById('strip'))"))) continue; // a checkout from before the four short days
     if (!(await t.evaluate(`[...document.querySelectorAll('#week button')].some((b) => b.textContent.includes('${day}'))`))) continue;
     await t.evaluate(`(async () => {
       [...document.querySelectorAll('#week button')].find((b) => b.textContent.includes('${day}')).click();
       document.getElementById('buddy-row')?.click(); // on
       document.getElementById('start').click();
       await __px.advance(20000);
+      if (${HURTS}) { __hear('no'); await __px.advance(12000); }
       __hear('ready');
       await __px.advance(2500);
     })()`);

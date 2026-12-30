@@ -384,7 +384,7 @@ test('the lines say what happened, when, and that nothing is lost', () => {
   assert.match(roundLine({ did: 'later' }), /on this device stays here/);
   const out = pageHtml({ where, me: null, at: '', mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
   assert.match(out, /1 ride and 2 lifts/);
-  assert.match(out, /what you say to the coach/);
+  assert.match(out, /What you say to the coach/);
   assert.match(out, /could technically read it/);
 });
 
@@ -429,7 +429,7 @@ test('"Am I signed in?" First thing on the page; a copy that worked needs no but
   assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
 });
 
-/** Eric, Dec 26: "It gives the illusion that I'm already signed in". Google's button showed his name while he wasn't. */
+/** Dec 26: Google's button showed the name of someone who wasn't signed in, and the page read as signed in. */
 test('"Am I signed in here?" Signed out, the page says no and that nothing is copied, before Google’s button, which names nobody', () => {
   const html = page({ me: null });
   assert.ok(html.indexOf('You’re not signed in') < html.indexOf('Nothing is being copied') && html.indexOf('Nothing is being copied') < html.indexOf('dv-google'));
@@ -505,4 +505,16 @@ test('a release with no usable invite list stops at once, saying so, with a fail
     assert.doesNotMatch(stderr + stdout, /sam-pretend/);
   }
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/home.yml', import.meta.url), 'utf8'), /-z "\$HOME_INVITED"/, 'a missing list is a failed run, not a quiet skip');
+});
+
+// Eric, Dec 29: signed in, "synced just now", and the laptop showed another workout than his phone.
+test('"Is all my data in there?" It says synced where all he sets goes; the laptop\u2019s own page, which copies lifts alone, says what doesn\u2019t', () => {
+  const now = T + 60_000, mark = { at: T, only: 0 }, me = { person: 1, email: 'rider@example.com' };
+  const page = (where) => pageHtml({ where, me, mark, counts: { ride: 1, lift: 1 }, said: '', at: '', now });
+  assert.match(homeWay({ home: HOME }, me, mark, null, now).note, /^Synced/);
+  assert.match(page({ home: HOME }), /Copied too:<\/b> your lifting plan, days, weights and equipment/);
+  assert.match(page({ home: HOME }), /Stays here:.*body or health.*still open.*ride screens, sensors and dinner picks/, 'and what stays is named');
+  const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
+  assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
+  assert.match(page(own).replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
 });

@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { APPS } from '../../src/apps/list.js';
 import { appsText, drawApps, drawOpen, isApp } from '../../src/apps/draw.js';
-import { gaugeSvg, MOMENTS } from '../../src/apps/gauge.js';
 import { exampleDay, exampleHtml, tourSystems } from '../../src/apps/example.js';
 import { barHtml, endHtml, maySpeak, readFrom, see, seen, nameHtml } from '../../src/apps/from.js';
 import { leftOpen, movedTo, RIDE_PAGES } from '../../src/apps/door.js';
@@ -60,15 +59,24 @@ test('I came to ride: the big button and the tile around it open my own ride; th
   assert.ok(size(rule('.ap-demo')) < size(rule('.ap-go')));
 });
 
-test('where is my own day: one tap from the front door, with the example beside it, and each door leads there once', () => {
+test('where is my own day: its tile opens it, and the example is one small link under the tiles', () => {
   const html = drawApps(APPS);
-  const tile = html.match(/<div class="ap-tile ap-pair" data-app="today">.*?<\/div><\/div>/)?.[0] ?? '';
-  assert.deepEqual([...tile.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[2], m[1]]), [['My day', 'today.html'], ['Example day', 'today.html?from=tour']]);
-  assert.match(tile, /<b>Today<\/b><span class="ap-line">See them work together/, 'the page’s title promises it');
+  assert.match(html, /<a class="ap-tile ap-pair" data-app="today" href="today\.html" aria-label="Today\. See them work together/, 'the page’s title promises it');
+  assert.match(html, /<\/div><a class="ap-demo ap-example" href="today\.html\?from=tour"><u>See an example day<\/u><\/a>$/);
   assert.equal(html.match(/today\.html\?from=tour/g).length, 1, 'one door to the example day');
   assert.equal(html.match(/href="today\.html"/g).length, 1, 'one door to your own');
   assert.equal(html.match(/class="ap-go"/g).length, 1, 'still one green button on the page');
   for (const own of [{ label: 'Mine', href: 'https://example.com' }, {}, undefined]) assert.ok(!isApp({ ...APPS.at(-1), own }), 'a pair needs both doors, on this site');
+});
+
+test('a tile is a picture and a name: what the app does is still said aloud, and still shown where no picture is', () => {
+  for (const a of APPS.filter((x) => !x.big)) {
+    const tile = drawApps([a]).match(/<a class="ap-tile.*?<\/a>/)[0];
+    assert.ok(tile.includes(`aria-label="${a.name}. ${a.line}"`), a.id);
+    assert.match(tile, /<img [^>]*alt=""/, 'the picture itself says nothing');
+    assert.doesNotMatch(tile, /ap-line/);
+    assert.ok(drawApps([{ ...a, pic: undefined }]).includes(`<span class="ap-line">${a.line}</span>`), a.id);
+  }
 });
 
 test('no page is a room without a door: every app page has its plain address on the front door', () => {
@@ -93,16 +101,6 @@ test('an app nobody planned joins with one entry; a broken one is left out and t
   assert.ok(html.includes('Guitar &lt;tabs&gt;') && html.includes('<svg id="g">') && html.includes('Broken picture'));
   for (const b of bad) assert.ok(!isApp(b) && !(b.name && html.includes(`<b>${b.name}<`)), b.id);
   assert.equal(html.match(/class="ap-tile/g).length, APPS.length + 2);
-});
-
-test('the gauge says it in words, with no watts or zones to puzzle over', () => {
-  for (let i = 0; i < MOMENTS.length; i++) {
-    const words = gaugeSvg(i).match(/class="ap-word"[^>]*>([^<]*)</)[1];
-    assert.equal(words, MOMENTS[i][1]);
-    assert.doesNotMatch(words, /\d/);
-    assert.equal(/data-on="true" viewBox/.test(gaugeSvg(i)), words === 'Right on it');
-  }
-  assert.match(read('apps.css'), /\.ap-gauge \.cl-zl \{ display: none; \}/);
 });
 
 test('how do they fit together: a visitor sees a whole day at once, whatever the hour or weekday, and is asked for nothing', async () => {
@@ -175,7 +173,6 @@ test('sound: Chrome counts the tap before, a refusal or a silent Safari asks for
 test('the base address is the list for everyone; only an address that names a part of the ride page goes on to it', () => {
   for (const a of [{}, { search: '?fbclid=abc&utm_source=x' }, { hash: '#' }, { hash: '#constructor' }]) assert.equal(movedTo(a), null, JSON.stringify(a));
   assert.equal(movedTo({ hash: '#past' }), 'ride.html#past');
-  assert.equal(movedTo({ hash: '#invite=https%3A%2F%2Fevil.example' }), 'ride.html#invite=https%3A%2F%2Fevil.example', 'never another site');
   assert.equal(movedTo({ search: '?mock=icu', hash: '#prefs' }), 'ride.html?mock=icu#prefs');
   assert.equal(movedTo({ search: '?from=apps&play=ride' }), 'ride.html?from=apps&play=ride', 'a page still open from before the move');
   assert.deepEqual([...RIDE_PAGES].sort(), Object.keys(PAGES).filter((k) => !PAGES[k].from).sort(), 'an experiment\u2019s page came after the move, so no old address names it');

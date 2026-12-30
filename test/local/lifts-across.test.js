@@ -12,13 +12,14 @@ import { asker, signedIn, sync } from '../../src/home/sync.js';
 import { homeWay } from '../../src/home/follow.js';
 import { pageHtml, takeCard } from '../../src/home/page.js';
 import { handOver, signInByWindow } from '../../src/home/laptop.js';
-import { WHERE } from '../../src/home/where.js';
+import { WHERE, whereFor } from '../../src/home/where.js';
 import { tagged, useAnother } from '../../src/home/another.js';
 import { cardEmail } from '../../src/home/signin.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
 import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
-import { DOOR, PORT, createLocal } from '../../tools/local/serve.mjs';
+import { DOOR, PORT, PRACTICE_PORT, createLocal } from '../../tools/local/serve.mjs';
+import { freePort } from './free-port.js';
 
 const T = Date.parse('2026-12-28T15:00:00Z');
 const DAY = 86400000;
@@ -37,7 +38,7 @@ async function laptop(h, o = {}) {
   // The server has to know its port beforehand, and the other test files open ports at the same time: a taken one is passed over.
   let port, local;
   for (let i = 0; !local; i += 1) {
-    port = 20000 + Math.floor(Math.random() * 12000);
+    port = await freePort();
     const one = make(port);
     await one.listen().then(() => { local = one; }, (e) => { if (e.code !== 'EADDRINUSE' || i > 20) throw e; });
   }
@@ -282,7 +283,7 @@ test('"Who else could get in through my laptop?" Only its own page, only with a 
   for (const [why, path, o] of [
     ['another site', '/since/0', { headers: { 'sec-fetch-site': 'cross-site' } }], ['another port here', '/since/0', { headers: { 'sec-fetch-site': 'same-site' } }], ['typed in', '/since/0', { headers: { 'sec-fetch-site': 'none' } }],
     ['no sign-in', '/since/0', { headers: { authorization: '' } }], ['the account', '/me', { method: 'DELETE' }], ['a ride', '/row/ride/7', {}], ['a new sign-in', '/signin', { method: 'POST', body: '{}' }],
-    ['feedback', '/note', { method: 'POST', body: '{}' }], ['elsewhere', '/row/lift/..%2f..', {}], ['a method', '/row/lift/7', { method: 'DELETE' }],
+    ['feedback from another site', '/note', { method: 'POST', body: '{}', headers: { 'sec-fetch-site': 'cross-site' } }], ['elsewhere', '/row/lift/..%2f..', {}], ['a method', '/row/lift/7', { method: 'DELETE' }],
   ]) assert.ok([403, 404, 405].includes(await status(path, o)), why);
   assert.deepEqual(l.net.asked, [], 'none of it was passed on');
   assert.equal(await status('/row/lift/7', { method: 'PUT', body: 'x'.repeat(2_000_001), headers: { 'x-changed': '5' } }), 413);
@@ -305,6 +306,20 @@ test('"And a practice?" It has no way online, on any page, nor has any other add
     }
   assert.deepEqual(real.net.asked, []);
   assert.equal(WHERE.laptop, `http://localhost:${PORT}`, 'the public page answers the real address only');
+});
+
+test('"Google said no on my laptop." A page there that was told no way in never shows Google’s own button: it says what to do, and that nothing is lost', () => {
+  for (const host of [`localhost:${PORT}`, `127.0.0.1:${PORT}`, `localhost:${PRACTICE_PORT}`]) {
+    const where = whereFor(host, undefined);
+    assert.deepEqual([where.home, where.google], [null, undefined], host);
+    const out = pageHtml({ where, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' });
+    assert.match(out, /press Control and C, then start it again/);
+    assert.match(out, /Your workouts are safe on this laptop\./);
+    assert.doesNotMatch(out, /dv-google/);
+  }
+  assert.equal(whereFor('ejclark.github.io', undefined).home, WHERE.home);
+  assert.equal(whereFor(`localhost:${PORT}`, LAPTOP), LAPTOP);
+  assert.equal(whereFor(`localhost.example.com:${PORT}`, undefined).google, WHERE.google);
 });
 
 /** Two windows that can send each other messages as browsers do: only to the address named, and signed with where they come from. */
@@ -520,4 +535,21 @@ test('One I did since and never copied, and one I threw away here: the first goe
   await lap.go(); await mine.go(); await theirs.go();
   assert.deepEqual(mine.listed(), [T + DAY, T]);
   assert.deepEqual(theirs.listed(), [T - 5 * DAY]);
+});
+
+test('a note about the app goes through as it was said, and a ride or a new sign-in still does not (ADR 0116)', async () => {
+  const h = home({ invited: 'lifter@example.com' });
+  const l = await laptop(h);
+  const { token } = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card('lifter@example.com') }) })).json();
+  const headers = { authorization: `Bearer ${token}` };
+  const note = { op: 'keep', id: 'lift-1000-1', text: 'the rest is too long', last: 1000 };
+  const post = (path, more = {}) => l.get(`${l.at}${path}`, { method: 'POST', headers, body: JSON.stringify(note), ...more });
+  assert.deepEqual(await (await post('/note')).json(), { ok: true });
+  assert.deepEqual(await (await post('/note')).json(), { ok: true }); // asked again: the same one
+  assert.deepEqual(h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body).text), ['the rest is too long']);
+  assert.equal((await post('/note', { body: JSON.stringify({ op: 'add', id: 'ride-note-1', line: 'Bigger text' }) })).status, 403, 'nothing for the public list');
+  assert.equal((await post('/note', { body: 'null' })).status, 403);
+  assert.equal((await post('/signin')).status, 404);
+  assert.equal((await post('/note', { headers: {} })).status, 403);
+  assert.equal((await post('/note', { headers: { ...headers, 'sec-fetch-site': 'cross-site' } })).status, 403);
 });

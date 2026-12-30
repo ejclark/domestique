@@ -6,9 +6,24 @@ import { nextForWorkout } from './progression.js';
 import { nextText, weightText } from './words.js';
 import { wentPast } from './limits.js';
 
+/** Said when a workout ran this many minutes past its plan. */
+const OVER_MIN = 5;
+/**
+ * Where the extra time went, in minutes that add up to it: their pace in sets, rests and changes, and what was neither. '' when near the plan.
+ * @param {{minutes: number, spent?: ReturnType<import('./pace.js').Pace['spent']>}} sum
+ */
+export function spentLine({ minutes, spent }) {
+  const over = spent?.planned ? minutes - spent.planned : 0;
+  if (over < OVER_MIN) return '';
+  const stops = Math.min(over, Math.round(spent.stops / 60));
+  const of = [['slower sets', spent.set], ['longer rests', spent.rest], ['setting up the next lift', spent.change]].filter(([, k]) => k.n * k.each >= 60).map(([w]) => w);
+  const parts = [over - stops > 0 && of.length && `${over - stops} in ${of.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, stops > 0 && `${stops} in long stops`].filter(Boolean);
+  return `${over} min over the plan${parts.length ? `: ${parts.join(', ')}` : ''}.`;
+}
+
 /** "3 × 12, 12, 11 at 35 lb dumbbell" for one lift's logged sets. */
 function setsText(rows, ex) {
-  const reps = rows.map((r) => r.reps).join(', ');
+  const reps = rows.map((r) => `${r.reps}${r.unsure ? '?' : ''}`).join(', ');
   const ws = [...new Set(rows.map((r) => r.weight))];
   const at = ex.load === 'body' ? 'bodyweight' : ws.map((w) => weightText({ load: ex.load, weight: w })).join(' / ');
   return `${rows.length} × ${reps} ${ex.load === 'band' ? 'with the' : 'at'} ${at}`;
@@ -25,6 +40,7 @@ export function nextMark(n, ex, rows, planned = rows.length) {
   if (n.action === 'up') return { to: 'up', word: load(n.weight) };
   if (n.action === 'max') return { reps: { to: 'more', word: `up to ${n.high} reps` }, tempo: { to: 'up', word: 'slower down' }, harder: { to: 'up', word: 'harder lift' }, set: { to: 'up', word: '1 more set' } }[n.stage] ?? { to: 'same', word: 'same' };
   if (n.why === 'missed') return { to: 'down', word: load(n.weight) };
+  if (n.back) return { to: 'same', word: load(n.weight) };
   if (n.action !== 'hold') return { to: 'same', word: 'your usual' };
   const more = n.reps - Math.min(...rows.filter((r) => r.weight === n.from).map((r) => r.reps));
   return more > 0 && rows.length >= planned ? { to: 'more', word: `${more} rep${more === 1 ? '' : 's'}` } : { to: 'same', word: 'same' }; // sets left undone: no more is asked before they are done
@@ -53,11 +69,11 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
     const rows = work.filter((l) => l.ex === it.ex);
     const rirs = rows.map((r) => r.rir).filter((r) => r != null);
     return {
-      ex: it.ex, name: ex.name, done: rows.length, planned: it.sets,
+      ex: it.ex, name: ex.name, done: rows.length, planned: it.sets, low: it.low,
       sets: rows.length ? setsText(rows, ex) : 'not done',
       rir: rirs.length ? rirs.join(', ') : null,
       ...(rows.length && ex.load !== 'body' && { top: Math.max(...rows.map((r) => r.weight)), past: wentPast(rows, it, kit) }),
-      reps: rows.map((r) => r.reps), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows, it.sets),
+      reps: rows.map((r) => r.reps), unsure: rows.map((r) => Boolean(r.unsure)), last: rows.at(-1) ? { load: ex.load, weight: rows.at(-1).weight } : null, mark: nextMark(next[k], ex, rows, it.sets),
       next: next[k], nextText: nextText(next[k], { ...ex, high: it.high }),
     };
   });

@@ -6,7 +6,7 @@
  *   node tools/look/ask.mjs critic [--page ride.html]                         the walk, then the critics' prompts (or a free receipt)
  *   node tools/look/ask.mjs e2e [--device all] [--only "a whole lift"]        the browser run, or part of it
  *   node tools/look/ask.mjs states --size phone,laptop,tv [--walk weeks-in] [--only progress]      lifting screens, with a made-up lifter
- *   node tools/look/ask.mjs shots --at today.html --size phone,1512x860 [--seed tools/x/seed.json]  any page
+ *   node tools/look/ask.mjs shots --at today.html --size phone,1512x860 [--seed tools/look/night.json]  any page (that seed: by night)
  *   node tools/look/ask.mjs run tools/rehearse/laptop.mjs --out "{out}"        any tool of ours that needs a browser
  *   node tools/look/ask.mjs fetch <key>                                       a look asked for before
  *   ... --camera                                                              the tool of --from's branch looks at --ref's page: before and after with one camera
@@ -38,7 +38,7 @@ export function askFor([kind, ...rest], pages = {}) {
     const page = rest.includes('--page') ? rest[rest.indexOf('--page') + 1] : 'strength.html';
     const s = pages[page];
     if (!s?.walk) throw new Error(`${page} has no walk (tools/critic/screens.json)`);
-    return { page, ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', s.walk, ...(s.size ? ['--size', s.size] : []), ...(s.laptop ? ['--laptop'] : [])] };
+    return { page, ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', s.walk, ...(s.size ? ['--size', s.size] : []), ...(s.laptop ? ['--laptop'] : []), ...(rest.includes('--solid') ? ['--solid'] : [])] };
   }
   if (kind === 'e2e') return { ask: ['tools/e2e/run.mjs', '--require', ...rest] };
   if (kind === 'states') return { ask: ['tools/critic/states.mjs', '--out', '{out}', ...rest] };

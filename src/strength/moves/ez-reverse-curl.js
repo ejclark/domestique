@@ -25,13 +25,9 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Clips on. Stand close to the bench end, bend your knees, back flat, grab the outer angles palms down, stand tall.',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright, knuckles up, wrists straight. Elbows close to your sides.',
-  down: 'lower slowly until your arms are straight. Stop the set while you could still do 2-3 more good reps.',
-  finish: 'Bar to your thighs. Step close to the bench end, bend your knees, back flat, bar close, and set it back on the pad.',
   mistake: { fault: 'Wrists bend down', fix: 'wrists straight; bending? Remove one plate pair', parts: ['hands'] },
-  tooHeavy: 'your wrists bend down or you lean back: one pair of plates lighter.',
   supports: [],
   sources: [],
   kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
@@ -41,51 +37,26 @@ export default {
     setup: {
       // one full-size picture (r4): the pick-up is the step to see; the Start card is standing tall
       pose: pick,
-      cues: [
-        { word: 'Bar close', part: 'hands', at: [142, 112] },
-        { word: 'Back flat', part: 'back', at: [118, 46] },
-        { word: 'Knees\nbent', part: 'knee', at: [6, 140] },
-      ],
       extra: () => clipsPanel(6, 34),
     },
     start: {
       pose: bottom,
-      say: 'Arms straight, bar resting at your thighs, palms down, wrists straight, elbows close to your ribs.',
-      cues: [
-        { word: 'Arms\nstraight', part: 'hands', at: [138, 126] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
-      ],
       extra: (j) => [...lime(j), ...gripPanel()],
     },
     top: {
       pose: top,
       ghost: 'start',
       depthAt: { x0: 132, x1: 164, y: 54 },
-      cues: [
-        { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
-        { word: 'Wrists\nstraight', part: 'hands', at: [128, 148] },
-      ],
-      arrows: [{ a: [152, 124], b: [164, 78], bow: 16, label: 'up\n1 s', at: [170, 104] }],
       extra: lime,
     },
     down: {
       pose: standSide(curlHand(22), { farOff: [-2, 0] }),
       ghost: 'top',
-      cues: [
-        { word: 'Slow, all\nthe way', part: 'hands', at: [130, 142] },
-        { word: 'No lean\nback', part: 'back', at: [6, 110] },
-      ],
-      arrows: [{ a: [146, 60], b: [140, 106], bow: -14, label: 'down\n2 s', at: [160, 82] }],
       extra: lime,
     },
     finish: {
       title: 'Set it down',
       pose: pick,
-      cues: [
-        { word: 'Back\nflat', part: 'back', at: [6, 60] },
-        { word: 'Bend the\nknees', part: 'knee', at: [6, 130] },
-        { word: 'Bar back on\nthe pad', part: 'hands', at: [112, 100] },
-      ],
     },
     mistake: {
       // halfway up, the knuckles drop: the wrist bends and the bar sags

@@ -11,7 +11,7 @@ export default {
   pose(k, { push, body }) {
     const a = AHEAD + mix(8, 113, k);
     return onBar(body.rig, {
-      hips: [-0.187, 0.54, 0], pelvis: facing(-9), chest: facing(-11.5 + 0.8 * push), head: facing(-6 + push), blades: { back: -16, up: 2 + 1.5 * push },
+      hips: [-0.187, 0.54, 0], pelvis: facing(-9), chest: facing(-11.5 + 0.8 * push), head: facing(-6 + push), blades: { back: -16, up: 2 },
       legs: Object.fromEntries(SIDES.map((s) => [s, legTo(s, flat(s, -0.6, 0.2, 14), { up: 0.5, apart: 0.25 })])),
     }, { upper: (s) => swung(s, AHEAD, 1), fore: swung('L', a, 0), flex: swung('L', a + 90, 0), cock: 8 });
   },

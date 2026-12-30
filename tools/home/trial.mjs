@@ -23,7 +23,7 @@ const google = madeUpGoogle();
 const keys = createServer((_, res) => res.end(JSON.stringify(google.keys))).listen(0, '127.0.0.1');
 await new Promise((ok) => keys.once('listening', ok));
 execSync(`${WRANGLER} d1 migrations apply DB --local`, { cwd: dir, env, stdio: 'pipe' });
-const vars = { INVITED: 'rider@example.com', GOOGLE_CLIENT: CLIENT, GITHUB_KEY: 'made-up', KEYS_URL: `http://127.0.0.1:${keys.address().port}` };
+const vars = { INVITED: 'rider@example.com', GOOGLE_CLIENT: CLIENT, KEYS_URL: `http://127.0.0.1:${keys.address().port}` };
 const server = spawn(`${WRANGLER} dev --local --ip 127.0.0.1 --port ${PORT} ${Object.entries(vars).map(([k, v]) => `--var ${k}:${v}`).join(' ')}`, { cwd: dir, env, shell: true, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 for (const s of [server.stdout, server.stderr]) s.on('data', (d) => { log += d; });
@@ -45,10 +45,14 @@ try {
   assert.deepEqual(await (await ask('/since/0')).json(), [{ kind: 'ride', id: '5', changed: 9, seq: 1, gone: null }]);
   assert.deepEqual(await unpack(new Uint8Array(await (await ask('/row/ride/5')).arrayBuffer())), ride);
   assert.equal((await fetch(`${HOME}/since/0`)).status, 401);
-  // notes: only what never reaches GitHub is tried here
+  const kit = async (was, changed) => (await ask(`/row/set/kit?was=${was}`, { method: 'PUT', headers: { 'x-changed': String(changed) }, body: await pack({ id: 'kit', set: { changed } }) })).json();
+  assert.deepEqual([await kit(0, 5), await kit(0, 9), await kit(5, 7), await kit(5, 9)], [{ kept: true }, { kept: false }, { kept: true }, { kept: false }], 'kept only by a device that saw what is there');
+  assert.equal((await unpack(new Uint8Array(await (await ask('/row/set/kit')).arrayBuffer()))).set.changed, 7);
   const note = async (m) => (await ask('/note', { method: 'POST', body: JSON.stringify(m) })).json();
   assert.deepEqual(await note({ op: 'add', id: 'x', line: 'Bigger text' }), { ok: false, why: 'bad' });
   assert.deepEqual(await note({ op: 'back', id: 'note-id-1' }), { ok: false, why: 'bad' });
+  // a private one is kept here (ADR 0116): the whole of it takes the place of its first half, and the other way round it doesn't
+  for (const [text, last] of [['the clock', 1], ['the clock is hard to read', 3], ['the clock is', 2]]) assert.deepEqual(await note({ op: 'keep', id: 'lift-1-1', text, last }), { ok: true });
   await ask('/me', { method: 'DELETE' });
   await assert.rejects(ask('/since/0'), /signed out/);
   console.log('ok: the server holds in Cloudflare’s own runtime');

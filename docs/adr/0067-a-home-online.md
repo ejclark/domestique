@@ -17,6 +17,9 @@ GitHub, places near a visitor and posting to Strava each need somewhere online a
   opened there. Each person's changes carry a running number, so a device asks "what is new since 41?" and no clock decides what is news.
   Of two copies the newer `changed` wins, as ADR 0065 says.
 - **What goes is a list, field by field** (`TRAVELS` in `src/home/sync.js`). What was said to the coach isn't on it, nor any key.
+  Since Dec 26 `HUSH` beside it also takes out what only pain or feeling unwell leaves: why a set was cut short (it then looks like any set with fewer reps, with the same fields), that a lift
+  was held light for it, the question on a ride, and the words the voice said. Copies sent before that are replaced once; reps, weights, dates and readings in them stay as they were.
+  Known: on a sore day lighter weights go up as ordinary lift data. No field or label says why, but beside the numbers for next time, which stay as they were, somebody could guess.
 - **Google sign-in and an invite list.** The server checks Google's signature itself; the emails that may enter are a secret, read at
   every request. Google's script loads on `devices.html` only. The device keeps a token of ours, the server only its fingerprint.
 - **Off by one line.** `src/home/where.js` holds the address and the Google client ID. While it says null, no page mentions a home and nothing leaves the phone.
@@ -38,9 +41,9 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 - **"Delete my account…" opens a screen of its own**: what goes, what stays, the way to discard one ride, and Keep first. Taps in its first 0.7 s don't count.
 - **One switch, "Copy online"**, for a rider who wants rides on the phone only (`domestique:home-off`, this device). Off, nothing new goes or comes; what is online stays.
 - Signed out, with rides or lifts on the device or an account before, the door says "Nothing is copied", not "By invite" (Dec 26: he had been signed out for days and hadn't seen it). Other open tabs follow at once.
-- **Signing in ends where it began** (Dec 26: it left him on the account page with a small link back). The way in carries its page's address (`src/home/return.js`, only our own three pages), and that spot then says "Signed in" and how copying goes. Opened by itself, the account page stays. On Lifting the way in stands beside the app's name on every screen size, not at the page's foot, so whoever comes back sees it and Start at once. A lift's end screen has no address: it is still there only if the browser kept the page.
 - **Signed in or not is a shape, a title and a sentence at the top of "You"**, before Google's button. That button is kept under 200 px wide: wider, Google writes the name and address of an
   account that was here before on it, and he read that as signed in (Dec 26).
+- **Signing in ends where it began** (Dec 26: it left him on the account page with a small link back). The way in carries its page's address (`src/home/return.js`, only our own three pages), and that spot then says "Signed in" and how copying goes. Opened by itself, the account page stays. A lift's end screen has no address: it is still there only if the browser kept the page.
 - Weighed: asking after each ride whether to copy it. A question every time, for an answer that rarely changes.
 - Known gap: with copying off or signed out for over a week, a ride discarded meanwhile stays online until it is discarded again.
 - A second security look (Dec 25, 2026) added: a row still on its way when its person deletes everything isn't kept; someone off the invite
@@ -57,6 +60,6 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 ## Consequences
 - Whoever runs the account, and Cloudflare, could read the copies; the page says so before anyone signs in.
 - Deleting removes a person's rows, devices and email at once; Cloudflare's go-back copies run out in 7 days on the free plan.
-- Settings, personal bests with no ride behind them, dinner and the kit don't travel yet.
+- Personal bests with no ride behind them, dinner and most settings don't travel yet. The numbers, kit, working weights and lifting plan do: ADR 0127.
 - Every page under ejclark.github.io shares one browser storage, so another project there could read the sign-in, as it could the coach's key today. An address of our own would end that.
 - A database change may only add. The server must answer the site version before and after it.

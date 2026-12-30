@@ -46,11 +46,11 @@ export function easeDay(workout, week) {
   return { ...workout, items: workout.items.map((it, k) => ({ ...it, sets: Math.min(it.sets, Math.max(LEAST, it.sets - less(it, k))) })) };
 }
 
-/** Lifts an easy day keeps light, and that no other day has seen yet: their saved weight says what was light, not what is right. */
+/** Lifts an easy day keeps light, and that no other day has seen yet: their saved weight says what was light, not what is right. One they set themselves is right. */
 function carried(lifts, sessions) {
   const seen = (easy) => new Set(sessions.filter((s) => (s.dayId === EASY) === easy).flatMap((s) => (s.lifts ?? []).map((l) => l.ex)));
   const [light, real] = [seen(true), seen(false)];
-  const held = DAYS[EASY].items.filter((it) => it.light && lifts[it.ex] && light.has(it.ex) && !real.has(it.ex));
+  const held = DAYS[EASY].items.filter((it) => it.light && lifts[it.ex] && !lifts[it.ex].own && light.has(it.ex) && !real.has(it.ex));
   return held.length ? { ...lifts, ...Object.fromEntries(held.map(({ ex }) => [ex, { ...lifts[ex], guess: true, wasLight: true }])) } : lifts;
 }
 
@@ -65,6 +65,9 @@ function toldBy({ usual, lifts, sessions }) {
   const now = Object.entries(told).map(([ex, w]) => [ex, since.has(ex) ? lifts[ex]?.weight ?? w : w]);
   return { told: Object.fromEntries(now), fresh: Object.fromEntries(now.filter(([ex]) => !since.has(ex))) };
 }
+
+/** What is known of their weights, as a day is filled in with it (program.js withNumbers). */
+export const numbersOf = (s) => ({ lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
 
 /** How close to failure they train, as they chose it, or as someone who knows their own weights does; null: a new lifter's 2 to 3 (library.js RIR). */
 export const effortOf = ({ effort, usual }) => effort ?? (Object.keys(usual?.weights ?? {}).length ? KNOWS_EFFORT : null);
@@ -81,7 +84,7 @@ const opens = (it, s) => it.sets > 1 && !it.light && !it.guess && Boolean(s.lift
 
 /** A day as it is to be done now. @param {string} id @param {{days: number, kit: object, lifts: object, sessions: object[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null}} s */
 export function dayPlan(id, s) {
-  const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
+  const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, ...numbersOf(s) });
   const effort = effortOf(s);
   const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
   const eased = isEased(s) ? easeDay(at, buildWeek(s)) : at;

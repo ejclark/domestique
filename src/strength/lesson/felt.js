@@ -12,7 +12,6 @@ import { HurtAsk } from '../hurt-ask.js';
 import { AREAS } from '../areas.js';
 import { areaIn, dayWith, plainHurt } from '../hurt.js';
 import { EXERCISES } from '../library.js';
-import { torn } from '../torn.js';
 import { liftName } from '../buddy-words.js';
 import { mainLesson } from './index.js';
 import { CRAMP, LESSONS } from './lines.js';
@@ -36,7 +35,7 @@ export function spotIn(ex, text) {
   const hits = (LESSONS[ex]?.felt ?? []).map((f) => ({ f, by: t.match(f.words)?.[0].length ?? 0 })).filter((x) => x.by);
   return hits.length ? hits.reduce((a, b) => (b.by > a.by ? b : a)).f : null;
 }
-const UNSURE_WORDS = /^(not sure|no idea|dont know|i dont know|nowhere|everywhere|all over|hard to say|im not sure|skip|skip it|pass)$/;
+const UNSURE_WORDS = /^(no|nope|no thanks|nothing|none|not sure|no idea|dont know|i dont know|nowhere|everywhere|all over|hard to say|im not sure|skip|skip it|pass)$/;
 
 export class FeltAsk {
   /**
@@ -136,7 +135,6 @@ export class FeltAsk {
   /** Is this line an answer to it? If not, it means what it always means. */
   mine(text) {
     const t = normal(text);
-    if (torn(text)) return false; // a pop is no answer: it stops the workout (buddy-hurt.js)
     if (this.pain) return plainHurt(text) || t.split(' ').length <= 5;
     if (UNSURE_WORDS.test(t)) return true;
     const spot = spotIn(this.ex, text);

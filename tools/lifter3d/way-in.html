@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>way in</title><style>html,body{margin:0;background:#04070e;height:100%;overflow:hidden}canvas{position:absolute;left:0;top:0;width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas><canvas id="m"></canvas>
+<script type="module">
+// ?rest: as the rest before the first set shows it, the running workout's own lifter (live.js), his way in and then the slow rounds: ?rest&lift=db-bench&lb=25&outfit=tank
+if (new URLSearchParams(location.search).has('rest')) await import('./way-in-rest.js'); else await import('./way-in-scene.js');
+</script>

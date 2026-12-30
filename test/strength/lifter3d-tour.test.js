@@ -103,15 +103,13 @@ test('a word keeps off him, off the edge, and off the column of words on a wide 
 /** Steps in words of our own: which check on the technique sheet they come from. The rest are the lift's own cue, or the sheet's own words, as they stand there. */
 const OURS = {
   'db-bench': { 'Elbows halfway out': 'armToTorso' }, 'incline-press': { 'Elbows halfway out': 'armToTorso' }, 'bodyweight-squat': { 'Knees over your toes': 'kneeOverFoot' },
-  row: { 'Back flat as the bench': 'backBend', 'Chest faces the floor': 'torsoLean' }, 'goblet-squat': { 'Keep your chest up': 'torsoLean' },
+  row: { 'Back flat as the bench': 'backBend', 'Chest faces the floor': 'torsoLean' }, 'goblet-squat': { 'Keep your chest up': 'torsoLean' }, 'db-squat': { 'Knees over your toes': 'kneeOverFoot' },
   'split-squat': { 'Chest tall, hips straight down': 'torsoLean' }, rdl: { 'Back stays flat': 'backBend', 'Shins stay upright': 'shinLean' },
   'calf-raise': { 'Ankle straight over your toes': 'handleSideways', 'Knee stays straight': 'kneeBend' },
 };
-/** No technique sheet on main yet; its cue and checks are written (ace-squat, squat-assessment) and wait on the technique job's branch. */
-const NO_SHEET = ['db-squat'];
 test('every step comes from the lift\'s technique sheet or its own cues', () => {
   const plain = (x) => JSON.stringify(x ?? '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ');
-  for (const id of TAUGHT.filter((x) => !NO_SHEET.includes(x))) {
+  for (const id of TAUGHT) {
     const words = plain([SHEETS[id], teachingFor(id), moveFor(id).mistake]);
     for (const { step } of TOURS[id].stops) { const check = OURS[id]?.[step]; assert.ok(check ? SHEETS[id].checks.some((c) => c.measure === check) : words.includes(plain(step).trim()), `${id}: "${step}" is nowhere on its sheet`); }
   }

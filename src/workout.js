@@ -37,7 +37,7 @@ import { missAfter, missSpoken } from './missed.js';
 import { effortWords, hrPlanNote } from './instructions.js';
 import { fading, FADE_LEFT_MS, FADING_SAID, headsUpName, roomLeft, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
-import { knownPlace, putBack } from './ride-place.js';
+import { finishedWork, knownPlace, putBack } from './ride-place.js';
 import { K } from './saved.js';
 
 export { hrPlanNote }; // where the rider picks a plan, by heart rate
@@ -229,14 +229,7 @@ export class Workout {
 
   /** Average watts of each finished work interval, in order (to race next time; last-time.js). */
   intervalAverages() {
-    if (!this.plan || !this.log) return [];
-    const out = [];
-    this.plan.steps.forEach((step, i) => {
-      if (step.kind !== 'work' || (!this.plan.done && i >= this.plan.idx)) return;
-      const w = this.log.avg(i).watts;
-      if (Number.isFinite(w)) out.push(Math.round(w));
-    });
-    return out;
+    return this.plan && this.log ? finishedWork(this.plan, this.log).map((d) => d.watts) : [];
   }
 
   /**
@@ -246,14 +239,7 @@ export class Workout {
    * @returns {{watts: number, band: [number, number]}[]}
    */
   intervalChecks(ftp) {
-    if (!this.plan || !this.log) return [];
-    const out = [];
-    this.plan.steps.forEach((step, i) => {
-      if (step.kind !== 'work' || (!this.plan.done && i >= this.plan.idx)) return;
-      const w = this.log.avg(i).watts;
-      if (Number.isFinite(w)) out.push({ watts: Math.round(w), band: bandOf(step, 'power', ftp) });
-    });
-    return out;
+    return this.plan && this.log ? finishedWork(this.plan, this.log).map(({ step, watts }) => ({ watts, band: bandOf(step, 'power', ftp) })) : [];
   }
 
   /** The workout's closing report (doneLine), from the intervals finished. */
@@ -433,13 +419,12 @@ export class Workout {
     return { pts: this.log.points(prev), at: step.ms - this.plan.left() };
   }
 
-  /** The interval's own target in words, "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
+  /** The interval's target as the screen has it, his own changes in it, in words: "190 to 210 watts"; '' in a rest, and once the next step has been named: then that one is the news. */
   target() {
     const step = this.plan && !this.plan.done && !this.warned ? this.plan.current() : null;
     if (step?.kind !== 'work') return '';
-    const { mode, anchors } = this.coach;
-    const [lo, hi] = bandOf(step, mode, anchors[mode]);
-    return mode === 'hr' ? `under ${hi} beats` : `${lo} to ${hi} watts`;
+    const { mode, low, high } = this.coach;
+    return mode === 'hr' ? `under ${high} beats` : `${low} to ${high} watts`;
   }
 
   /** Target watts for the demo rider to follow, or null with no plan. */

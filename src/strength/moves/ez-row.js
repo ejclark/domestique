@@ -28,13 +28,9 @@ export default {
   muscles: [], // painted through hold (figure-pulls.js): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
-  setup: 'Later lift: start with the chest-supported row instead. Clips on. Outer bends, palms down. Bend your knees to lift it.',
   depth: 'bar to your belly button, elbows past your sides, chest still at 45°',
   up: 'pull the bar to your belly button, elbows back past your sides. Shoulders down, no shrug.',
-  down: 'arms get long again, bar at the knees, back still flat.',
-  finish: 'Stand tall, step to the bench end, bend your knees and set the bar on the pad. Back tired? Do the chest-supported row.',
   mistake: { fault: 'Torso swings up to lift it', fix: 'hold the lean, or one pair lighter', parts: ['hips'] },
-  tooHeavy: 'the torso swings up to lift it: take off the 5s, 40 lb total.',
   supports: [],
   sources: [],
   kit: (j, card) => (card === 'setup' || card === 'finish' ? padEnd() : []),
@@ -42,44 +38,25 @@ export default {
   cards: {
     setup: {
       pose: pickup, // taking the bar off the pad end: the knees bend, the bar stays close
-      cues: [{ word: 'Bar close', part: 'hands', at: [134, 104] }, { word: 'Knees bend,\nback flat', part: 'knee', at: [8, 150] }],
       extra: () => ezClipsPanel(4, 34, 'palms down'),
     },
     start: {
       pose: hang,
-      say: 'Stand tall, step back, then hinge to about 45°, back flat, knees soft. Stop while you could still do 2-3 more good reps.',
-      cues: [
-        { word: 'Chest at 45°,\nback flat', part: 'back', at: [8, 50] },
-        { word: 'Bar by\nyour knees', part: 'hands', at: [140, 106] },
-        { word: 'Knees\nsoft', part: 'knee', at: [148, 160] },
-      ],
     },
     top: {
       pose: top,
       verb: 'row',
       ghost: 'start',
       depthAt: { x0: 74, x1: 110, y: 100 },
-      cues: [
-        { word: 'Bar to belly\nbutton', part: 'hands', at: [128, 136] },
-        { word: 'Elbows\nback', part: 'elbow', at: [8, 56] },
-        { word: 'Shoulders\ndown', part: 'shoulder', at: [130, 46] },
-      ],
-      arrows: [{ a: [176, 120], b: [176, 72], label: 'row\n1 s', at: [162, 90], anchor: 'end' }],
     },
     down: {
       pose: blend(top, hang, 0.5),
       verb: 'lower',
       ghost: 'top',
-      cues: [{ word: 'Chest\nstays low', part: 'chest', at: [124, 160] }, { word: 'Hips stay\nback', part: 'hips', at: [8, 140] }],
-      arrows: [{ a: [176, 72], b: [176, 120], label: 'lower\n2 s', at: [162, 104], anchor: 'end' }],
     },
     finish: {
       pose: pickup,
       title: 'Put it back',
-      cues: [
-        { word: 'Knees bend', part: 'knee', at: [8, 150] },
-        { word: 'Back flat,\nchest up', part: 'back', at: [8, 60] },
-      ],
     },
     mistake: {
       // the hips snap forward and the chest rises to swing the bar; ghost: the lean to hold

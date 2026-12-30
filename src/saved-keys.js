@@ -52,9 +52,10 @@ const LIST = {
   glanceWords: ['ride-coach:glance-words', 'device', 'what to do in words on Loop'],
   openMic: ['ride-coach:open-mic', 'device', 'listening switched off'],
   showRestore: ['ride-coach:show-restore', 'device', 'the setting to put back after "Show me"'],
-  sendAuto: ['ride-coach:send-as-i-ride', 'device', 'notes go out as they are said'],
-  sendNotes: ['ride-coach:send-notes', 'device', 'notes waiting to go out'],
+  sendAuto: ['ride-coach:send-as-i-ride', 'device', 'left by older versions: feedback went on the public list as it was said'],
+  sendNotes: ['ride-coach:send-notes', 'device', 'left by older versions: feedback that waited to be sent'],
   homeMark: ['domestique:home-mark', 'device', 'which rides and lifts the home online has'],
+  homeSets: ['domestique:home-sets', 'device', 'numbers and lifting setup as last agreed with the home online, and what they were before'],
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
@@ -62,12 +63,14 @@ const LIST = {
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
   icu: ['ride-coach:icu', 'key', 'the rider’s intervals.icu key'],
   homeSignIn: ['domestique:home-sign-in', 'key', 'this device’s sign-in to the home online'],
-  invite: ['ride-coach:invite', 'key', 'the invite that lets notes be sent'],
+  invite: ['ride-coach:invite', 'key', 'left by older versions: an invite to send feedback'],
   // lifting, dinner. Kit, program, weights and the last lifts share one value, so it stays here as it is; each lift is a row too
-  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],
+  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts; what of it goes online is named in home/sets-fit.js'],
   liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
   liftHere: ['domestique:strength:here', 'scratch', 'the lift under way is on in this tab (this tab)'],
+  liftDone: ['domestique:strength:done', 'scratch', 'the workout just finished, for its summary after a refresh (this tab)'],
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
+  liftSend: ['domestique:strength:send-notes', 'device', '"off" when what is said on a ride or in a workout is not to go to the account'],
   liftBody: ['domestique:strength:body', 'device', 'energy after each workout, tape readings and what hurt before one, on this phone only'],
   dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],
   dinnerTest: ['domestique:dinner-test', 'scratch', 'a practice round of the dinner game'],
@@ -79,7 +82,7 @@ const LIST = {
   voiceErrors: ['ride-coach:voice-errors', 'scratch', 'the last voice errors'],
   tour: ['domestique:tour', 'scratch', 'stops of the tour opened (this tab)'],
   updatedTo: ['domestique:updated-to', 'scratch', 'the version this page last tried (this tab)'],
-  bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html)'],
+  bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html and strength.html)'],
 };
 
 /** The name each is saved under. One that `starts` a name takes the rest after it: K.device + 'hr'. */

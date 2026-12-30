@@ -1,6 +1,6 @@
 /** The light drawn over the picture while the camera waits at a spot: thin lines on the thing that is named, and its name beside it. Plain canvas, so it stays sharp at any size. */
-export const LIGHT = '#5fd4ff'; // the plan's color: what to do, never how well it went
-export const TONE = { good: '#35e06a', bad: '#ff4a42', plan: LIGHT };
+export const LIGHT = '#ffffff'; // white, --cue in the garage (theme.css): what to do, never how well it went
+export const TONE = { good: '#6bcb5e', bad: '#ff5a76', plan: LIGHT };
 
 /**
  * project: a point in the room -> where it is on the canvas, in shares. mark: see spots.js. show: 0..1, the lines grow and the words come up.
@@ -14,7 +14,7 @@ export function drawMark(x, W, H, project, mark, line, show, body = [], { stay =
   for (const { pts, tone } of mark?.fills ?? []) { x.save(); x.globalAlpha = 0.42 * show; x.fillStyle = TONE[tone]; x.beginPath(); pts.map(on).forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.fill(); x.restore(); }
   if (mark?.faint) { x.save(); x.globalAlpha = 0.5 * show; x.strokeStyle = '#dfe7f5'; for (const [a, b] of mark.faint) stroke(on(a), on(b), 2.5); x.restore(); }
   for (const [a, b] of mark?.bright ?? []) stroke(on(a), on(b), 6);
-  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.globalAlpha *= 0.26; x.fill(); x.globalAlpha = Math.min(show * 1.6, 1); }
+  for (const pts of mark?.slices ?? []) { const p = pts.slice(0, Math.max(3, Math.ceil(pts.length * show))).map(on); x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.lineWidth = 4 * k; x.stroke(); } // the angle as a line: a filled one would color the body under it
   for (const [a, b] of mark?.lines ?? []) stroke(on(a), on(b), 5);
   x.setLineDash([0.1, 14 * k]); for (const [a, b] of mark?.holds ?? []) stroke(on(a), on(b), 7); x.setLineDash([]); // round dots
   if (mark?.edges?.length) { x.save(); x.strokeStyle = TONE.bad; x.setLineDash([16 * k, 13 * k]); for (const [a, b] of mark.edges) stroke(on(a), on(b), 6); x.restore(); } // dashes: where too far begins to be seen without the red

@@ -29,6 +29,21 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
   return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
 }
 
+/** A cross where it goes wrong, in no color of its own: a light one with a dark edge. show: 0..1 */
+export function drawCross(x, [a, b], r, show) {
+  x.save(); x.globalAlpha = clamp(show); x.lineCap = 'round';
+  for (const [c, w] of [['#04070e', 0.75], ['#f2f7ff', 0.32]]) { x.strokeStyle = c; x.lineWidth = r * w; x.beginPath(); for (const s of [1, -1]) { x.moveTo(a - r, b - r * s); x.lineTo(a + r, b + r * s); } x.stroke(); }
+  x.restore();
+}
+
+/** The white of the words beside a mark: --cue in the garage (theme.css). */
+const SAID = '#ffffff';
+/** A few words beside a mark (drawn.js), white with a dark edge. under: below the point, in its middle; else to the right of it. The other arm's picture is turned round, words and all, so there they are drawn the other way first. */
+export function drawSaid(x, W, H, project, { at, text, show, under = false, font, mirrored = false }) {
+  const [a, b] = project(at), size = Math.max(13, Math.min(H / 26, W / 34)); x.save(); x.globalAlpha = clamp(show); x.translate(a * W, b * H); if (mirrored) x.scale(-1, 1);
+  x.font = `700 ${size}px ${font}`; x.textAlign = under ? 'center' : mirrored ? 'right' : 'left'; x.textBaseline = under ? 'top' : 'middle'; x.lineJoin = 'round'; x.lineWidth = size * 0.28; x.strokeStyle = '#04070e'; x.strokeText(text, 0, under ? size * 0.35 : 0); x.fillStyle = SAID; x.fillText(text, 0, under ? size * 0.35 : 0); x.restore();
+}
+
 /**
  * @param {CanvasRenderingContext2D} x @param {number} W @param {number} H
  * @param {(p: number[]) => number[]} project a point in the room, to shares of the picture
@@ -37,8 +52,8 @@ export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], fle
 export function drawStop(x, W, H, project, { mark, show, drift, ok = '', wrong = '', cross, body, by = cross, limbs = null, font, sides }) {
   if (show < 0.01) return;
   const on = (p) => { const [a, b] = project(p); return [a * W, b * H]; }, k = Math.min(H / 720, W / 760), bad = drift > TURNS;
-  // the line is there from the first moment to the last; only its good range and the red beyond it, never the small signs (one layer first)
-  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], edges: [], signs: [] }, null, show);
+  // the line is there from the first moment to the last, and a red one where too far begins; never the small signs (one layer first), and nothing filled in: no color lands on his body
+  drawMark(x, W, H, project, { ...mark, label: null, words: null, faint: [], fills: [], edges: bad ? mark?.edges ?? [] : [], signs: [] }, null, show);
   x.save(); x.globalAlpha = show * clamp((drift - TURNS) * 4); x.lineCap = 'round';
   if (x.globalAlpha > 0.01) for (const p of cross) { const [a, b] = on(p), r = 26 * k; for (const [c, w] of [['#04070e', 21], ['#f2f7ff', 15], [BAD, 10]]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); x.moveTo(a - r, b - r); x.lineTo(a + r, b + r); x.moveTo(a + r, b - r); x.lineTo(a - r, b + r); x.stroke(); } }
   const word = bad ? wrong : `✓ ${ok}`.trim(), size = 34 * k, o = show * (wrong ? wordAt(drift) : 1);

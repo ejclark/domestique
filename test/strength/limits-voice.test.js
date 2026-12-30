@@ -36,6 +36,17 @@ test('"40 anyway" counts whenever it is said, over the coach or right after it',
   }
 });
 
+test('Q: It asks whether my raise is too much, and I say go back. Is the question gone, and my last set left alone?', async () => {
+  for (const line of ['go back', 'back', 'undo', 'undo that', 'forget it', 'no', 'please go back', 'okay go back', 'take it back', 'scratch that', 'coach go back']) {
+    const g = await resting();
+    const was = [weightOf(g, 'row'), g.session.log.length];
+    await g.say('make it 40'); await g.wait(6);
+    assert.ok(g.limits.open);
+    await g.say(line); await g.wait(4);
+    assert.deepEqual([g.session.phase, g.limits.open?.to != null, weightOf(g, 'row'), g.session.log.length], ['rest', false, ...was], `${line}: ${g.last()}`);
+  }
+});
+
 test('the coach hearing its own line back answers nothing', async () => {
   for (const echo of ['40 is a big jump from 20', 'or say 40 anyway', 'say 40 anyway', 'take 22 5 or say 40 anyway']) {
     const g = await resting({ left: 3 });
@@ -53,7 +64,7 @@ test('it names the lift when the screen shows another, and measures from what wa
   g.session.adjust({ weight: 40 });
   g.tap(() => g.limits.follow(g.session.log.at(-1)));
   assert.equal(g.limits.open.line, 'Bench press: 40 is a big jump from 20. Go back to 20, or say 40 anyway.');
-  assert.match(g.limits.take('anyway'), /^Bench press: 40 next\. Stop with 1 or 2 left\.$/);
+  assert.match(g.limits.take('anyway'), /^Bench press: 40 next\. Leave 1 or 2 in the tank\.$/);
 });
 
 test('the offer of easy sets comes after the weight is settled, once, and a question is not a yes', async () => {
@@ -93,7 +104,7 @@ test('a weight for a lift they name, in the words people use; what is not unders
   await g.wait(9);
   await g.say('bump it up 5 pounds');
   await g.wait(3);
-  assert.match(g.last(), /Say 35 on the row to change it\.$/);
+  assert.equal(weightOf(g, 'row'), 35, 'five more than it is: understood since Dec 28');
 });
 
 test('it never sends them under what the day planned, and names a hard part of the body once a workout', async () => {
@@ -117,7 +128,7 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
     const workout = resolveDay('u4a', { kit });
     let g;
     const hurt = new HurtAsk({ storage: memoryStorage(), workout, kit, now: 1e6, onClose: ({ go }) => g.b.hurtDone(go) });
-    g = gym({ key: null, workout, superset: true, named: true, hurt });
+    g = gym({ key: null, workout, superset: true, room: true, hurt });
     await g.wait(8);
     return { g, hurt };
   };

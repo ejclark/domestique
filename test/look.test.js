@@ -1,15 +1,17 @@
 /** A browser for any job, on GitHub's machine (tools/look, ADR 0103): what may be asked, what is kept, and that an unread page can go up but never out. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { askProblem, keyOf, keyProblem, mayKeep, stale } from '../tools/look/look.mjs';
 import { askFor, split } from '../tools/look/ask.mjs';
 import { look } from '../tools/look/run.mjs';
 import { keepLook, pick } from '../tools/look/keep.mjs';
 import { deviceOf, pictureName } from '../tools/look/shots.mjs';
+import { middle, table } from '../tools/look/opens.mjs';
 import { takeWalk } from '../tools/critic/critic.mjs';
 import { unreadOnly, unreadProblem } from '../tools/ci/push.mjs';
 
@@ -47,12 +49,19 @@ test('a run that fails says so, in the same place as one that passes', () => {
   writeFileSync(join(root, 'tools/bad.mjs'), "console.error('no'); process.exit(3);");
   const go = (ask) => { const out = join(temp(), 'out'); const r = look({ ask, root, out }); return { r, log: readFileSync(join(out, 'log.txt'), 'utf8'), out }; };
   const ok = go(['tools/ok.mjs', '{out}']);
+  writeFileSync(join(root, 'tools/long.mjs'), 'setInterval(() => {}, 1000);');
   assert.equal(ok.r.code, 0);
   assert.equal(readFileSync(join(ok.out, 'a.txt'), 'utf8'), 'seen');
   const bad = go(['tools/bad.mjs']);
   assert.deepEqual([bad.r.code, bad.log], [3, 'no\n']);
   assert.match(go(['tools/none.mjs']).log, /isn't in the commit/);
   assert.equal(JSON.parse(readFileSync(join(bad.out, 'result.json'), 'utf8')).code, 3);
+  // red on GitHub, which mails the owner, only when nobody got an answer
+  const long = look({ ask: ['tools/long.mjs'], root, out: join(temp(), 'out'), ms: 300 });
+  assert.deepEqual([ok.r.ran, bad.r.ran, go(['tools/none.mjs']).r.ran, go(['npm']).r.ran, long.ran, long.code], [true, true, false, false, false, 124]);
+  const onGitHub = (words) => spawnSync(process.execPath, [fileURLToPath(new URL('../tools/look/run.mjs', import.meta.url)), '--root', root, '--out', join(temp(), 'out')], { encoding: 'utf8', env: { ...process.env, ASK: words } });
+  assert.deepEqual([JSON.stringify(['tools/ok.mjs', '{out}']), JSON.stringify(['tools/bad.mjs']), JSON.stringify(['tools/none.mjs']), 'not json'].map((w) => onGitHub(w).status), [0, 0, 1, 1]);
+  assert.match(onGitHub(JSON.stringify(['tools/bad.mjs'])).stdout, /::notice title=It said no \(3\)::/);
   const ours = temp(), out = join(temp(), 'out');
   mkdirSync(join(ours, 'tools'));
   writeFileSync(join(ours, 'tools/new.mjs'), 'console.log(process.argv[2]);');
@@ -115,7 +124,7 @@ test('a page nobody has read may go up only while nothing can release it', () =>
   assert.match(unreadProblem(null), /didn't say/, 'not knowing is a no');
 });
 
-test('the gate on GitHub is as it was: a check there holds the reading, and nothing merges without that check', () => {
+test('a check on GitHub holds the reading, and nothing merges without that check (test/ship/gate.test.js has the draft that owes one)', () => {
   const yml = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
   assert.match(yml, /timeout 300 npm test/);
   assert.doesNotMatch(yml, /CRITIC_GATE|--draft/);
@@ -139,4 +148,12 @@ test('a size by name or by number; a picture is named after its page and size', 
   assert.deepEqual([deviceOf('1512x860').metrics.width, deviceOf('tv').metrics.width], [1512, 1920]);
   assert.throws(() => deviceOf('big'), /no size/);
   assert.equal(pictureName('strength.html#progress', 'tv'), 'strength-progress.tv.png');
+});
+
+test('with a part and without it: one slow load can\'t carry a side, and the sides never mix', () => {
+  assert.equal(middle([900, 100, 120]), 120);
+  assert.equal(middle([4, 1, 3, 2]), 2);
+  const load = (side, first, shift = 0) => ({ size: 'phone', side, first, shift });
+  assert.deepEqual(table([load('with', 100), load('without', 90), load('without', 5000), load('with', 110, 0.2), load('with', 9000), load('without', 95)]),
+    { 'phone with': { first: 110, shift: 0 }, 'phone without': { first: 95, shift: 0 } });
 });

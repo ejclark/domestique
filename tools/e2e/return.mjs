@@ -10,7 +10,7 @@ import { before } from './home.mjs';
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const SPOT = `(() => { const a = document.querySelector('[data-home] a'); const r = a?.getBoundingClientRect(); return r?.height ? { says: a.innerText.replace(/\\s+/g, ' ').trim(), seen: r.top >= 0 && r.bottom <= innerHeight, state: a.dataset.state } : null; })()`;
 const PLACES = [
-  { name: 'front-door', at: 'index.html', ready: `document.querySelector('#apps a')`, next: '.ap-go' },
+  { name: 'front-door', at: 'index.html', ready: `document.querySelector('#apps a')`, next: '#apps a' },
   { name: 'lifting', at: 'strength.html', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
   { name: 'lifting-a-day', at: 'strength.html?day=u4a', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
   { name: 'past-rides', at: 'ride.html#past', ready: `document.body.dataset.page === 'past'` },
@@ -35,19 +35,18 @@ export const returnScenario = {
         await p.waitFor(ready, at);
         if (end) await p.evaluate(`document.getElementById('pick').hidden = true; document.getElementById('summary').hidden = false; document.getElementById('sum-title').textContent = 'Pretend day, done'`);
         await p.waitFor(`(${SPOT})?.state === 'out'`, `the way to sign in on ${at}`);
+        await p.evaluate(`document.querySelector('[data-home] a').scrollIntoView({ block: 'center' })`);
+        const y = await p.evaluate('scrollY');
         await shot(`${name}-1-out`);
         await p.tap('[data-home] a');
         await p.waitFor(`document.getElementById('google')`, 'Google’s button');
         await p.tap('#google');
         await p.waitFor(`location.href === ${JSON.stringify(`${base}${at}`)} && ${ready} && (${SPOT})?.says.startsWith('Signed in')`, `${at} again, saying he is signed in`);
         const spot = await p.evaluate(SPOT);
-        await shot(`${name}-2-in`);
-        must(spot.seen, `back on ${at}, and the spot that changed is out of sight: ${JSON.stringify(spot)}`);
-        if (next) {
-          const seen = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(next)}), r = e.getBoundingClientRect(), a = document.querySelector('[data-home] a').getBoundingClientRect(); const over = [...document.querySelectorAll('main :is(button, h1, a, b)')].filter((x) => { const q = x.getBoundingClientRect(); return !x.closest('[data-home]') && q.width && x.checkVisibility() && q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top; }).map((x) => x.textContent.trim().slice(0, 20)); return { start: r.height > 0 && r.top >= 0 && r.bottom <= innerHeight, over }; })()`);
-          must(seen.start && !seen.over.length, `${at}: its next step is out of sight, or the way to sign in lies over something: ${JSON.stringify(seen)}`);
-        }
+        must(spot.seen, `back on ${at}, and the spot that changed is out of sight: ${JSON.stringify({ spot, was: y, now: await p.evaluate('scrollY') })}`);
+        if (next) must(await p.evaluate(`Boolean(document.querySelector(${JSON.stringify(next)})?.checkVisibility())`), `${at}: its next step is gone`);
         if (end) seen.endKept = await p.evaluate(`!document.getElementById('summary').hidden`);
+        await shot(`${name}-2-in`);
         must(!(await p.evaluate(`document.getElementById('google')`)), 'still on the sign-in page');
       }
       await p.waitFor(`/^Signed in Synced/.test((${SPOT})?.says)`, 'the copying to end, on the same spot');

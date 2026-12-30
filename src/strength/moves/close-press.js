@@ -33,10 +33,8 @@ export default {
   short: 'Close-grip press',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Sit on the end, dumbbells on thighs. Lie back; one knee at a time drives each to your chest. Press up, palms facing.',
   depth: 'dumbbells beside your lower chest, elbows close to your ribs',
   up: 'press up to straight arms over your shoulders, dumbbells close together.',
-  finish: 'Lower the dumbbells to your chest, then rock up and set them on your thighs. Never drop them out to the sides.',
   mistake: { fault: 'Elbows flare out', fix: 'elbows close to your ribs', parts: [] },
   supports: [BENCH, ...feetUp(drive)], // the knee-drive step lifts one foot
   sources: [],
@@ -51,34 +49,26 @@ export default {
       pose: seated,
       frames: [
         { pose: seated, say: 'Sit, dumbbells on thighs' },
-        { pose: drive, say: 'Lie back; one knee at a time drives each up', arrows: [{ a: [100, 78], b: [120, 54], bow: -6 }] },
+        { pose: drive, say: 'Lie back; one knee at a time drives each up' },
       ],
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders. Lower over 2 s to your lower chest, elbows close to your ribs.',
-      cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
-      arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
       extra: lime(triceps),
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: bottom.arms.near.wrist[0] - 20, x1: bottom.arms.near.wrist[0] + 20, y: bottom.arms.near.wrist[1] },
-      cues: [{ word: 'Elbows close\nto ribs', part: 'elbow', at: [20, 66] }, { word: 'Palms\nfacing', part: 'hands', at: [130, 56] }],
       extra: lime(triceps),
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Elbows\nstay close', part: 'elbow', at: [6, 46] }, { word: 'Feet\nflat', part: 'foot', at: [56, 160] }],
-      arrows: [{ a: [152, 104], b: [152, 56], label: 'up\n1 s', at: [160, 76] }],
       extra: lime(triceps),
     },
     finish: {
       pose: lying([108, 112]),
       title: 'Finish safely',
-      cues: [{ word: 'Dumbbells\nto chest', part: 'hands', at: [6, 50] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
-      arrows: [{ a: [150, 104], b: [100, 54], bow: 16, label: 'rock up\nto sit', at: [124, 46] }],
     },
     mistake: {
       // flared elbows only show from above: an inset over the side view

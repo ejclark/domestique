@@ -4,6 +4,9 @@
  */
 import { SHORTER, SWITCHES } from './render.js';
 import { el } from './week-ui.js';
+import { dress } from './in3d.js';
+import { credit } from './credit.js';
+import { CREDIT, filmed } from '../lifter3d/who.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,12 +21,15 @@ function choices(host, items, onPick) {
   }));
 }
 
+/** What the lifter on the screen wears. */
+const TOP = [['tank', 'In a tank', 'dressed for a gym'], ['bare', 'Bare', 'every muscle shows']];
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 
 /** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o @returns {{draw: (vm: object) => void, opened: () => void}} */
 export function wireSettings({ store, onChange }) {
   const say = (id, name, line) => $(`${id}-line`).replaceChildren(el('b', { textContent: name }), el('span', { textContent: line }));
   for (const [id, [name, line]] of Object.entries(SWITCHES)) say(id, name, line);
+  $('top-credit').innerHTML = filmed() ? CREDIT.map(credit).join('<br>') : ''; // whose work he is made with: here, by the choice of him, since he is on every page
   let was = null; // the plan as the screen was opened on it
   /** Back to the number they had: their week goes on where it was. A look at another number is not a new plan. */
   function setDays(n) {
@@ -37,6 +43,7 @@ export function wireSettings({ store, onChange }) {
     $('settings-counts').textContent = s.counts;
     choices($('days'), s.days.map((d) => ({ label: d.label, notes: [d.note, d.minutes], on: d.on, value: d.n })), setDays);
     choices($('phase'), vm.phases.map((p) => ({ label: p.name, notes: [GOAL[p.id]], on: p.on, value: p.id })), (id) => { store.setPrefs({ phase: id }); onChange(); });
+    choices($('top'), TOP.map(([value, label, note]) => ({ label, notes: [note], on: value === (store.data.top ?? 'tank'), value })), (top) => { store.setPrefs({ top }); dress(top); onChange(); });
     $('phase-line').textContent = vm.phaseLine;
     say('short', SHORTER, s.short);
     say('superset', 'Supersets', s.superset);

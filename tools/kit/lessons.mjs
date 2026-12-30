@@ -8,10 +8,15 @@
  * keep the story; entries older than a week move to docs/lessons-archive.md,
  * ids and all, while the rule lines citing them stay.
  *
- *   node tools/kit/lessons.mjs --check                 every entry cited by a rule line (exit 1 if not); prints the next id
+ * A new lesson is a file of its own, docs/lessons/<name>.md (ADR 0125): "# What went wrong (Dec 30, where)", what happened, and one line
+ * "Rule: ...". Its name is its id. Nobody edits a shared line for it, so two pull requests that each learned something never clash.
+ * LESSONS.md keeps the numbered ones and takes no more.
+ *
+ *   node tools/kit/lessons.mjs --rules                 every rule, the index and the new files' own: read this before your first edit
+ *   node tools/kit/lessons.mjs --check                 every numbered entry cited by a rule line, every new file with its rule (exit 1 if not)
  *   node tools/kit/lessons.mjs --archive [--days 7] [--now 2026-12-27]
  *   node tools/kit/lessons.mjs --list                  one line a lesson, to pick from before briefing a builder
- *   node tools/kit/lessons.mjs --show 33,64,40         those lessons as a block to paste into the brief
+ *   node tools/kit/lessons.mjs --show 33,64,pause-lost  those lessons as a block to paste into the brief
  *
  * Before you hand a job out, read --list against its text and put the (at most
  * three) lessons it is likeliest to repeat into the brief with --show. A
@@ -25,15 +30,21 @@
  * one rule line, every cite names an entry, and the index stays under
  * INDEX_MAX bytes (merge lines rather than grow it).
  * A "## Performance" section banks what cut cost or time: each entry carries
- * "delta: <before> → <after>" with numbers (the performance loop, docs/loop.md).
+ * "delta: <before> → <after>" with numbers (a performance lesson).
  * Pure parts (parse, entryDate, check, archive) take text; main() reads files.
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const LESSONS = `${ROOT}LESSONS.md`;
 export const ARCHIVE = `${ROOT}docs/lessons-archive.md`;
+/** Where a new lesson goes, a file each. */
+export const OWN = `${ROOT}docs/lessons`;
+/** The last number LESSONS.md takes: a few past the newest, for the pull requests that were open when it closed (Dec 30). */
+export const LAST = 250;
+/** Bytes a new lesson's rule may have: all of them are read before the first edit. */
+export const RULE_MAX = 300;
 export const ARCHIVE_HEAD = '# Lessons archive\n\nEntries from LESSONS.md older than a week (tools/kit/lessons.mjs --archive). Rule lines in the Rules index at the top of LESSONS.md still cite them by id; this file keeps the story behind each one.\n';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -96,6 +107,26 @@ export const entryId = (e) => { const m = e.title.match(/^(\d+)\.\s/); return m 
 /** The entry ids a rule line cites: its trailing "[4, 10]", or []. */
 export const citations = (rule) => { const m = rule.match(/\[(\d+(?:,\s*\d+)*)\]\s*$/); return m ? m[1].split(',').map(Number) : []; };
 
+/** A new lesson from its file. @param {string} name without .md @param {string} text */
+export function own(name, text) {
+  const title = text.match(/^# (.+)$/m)?.[1].trim() ?? '';
+  return { name, title, rule: text.match(/^Rule: (.+)$/m)?.[1].trim() ?? '', text: text.replace(/^# (.+)$/m, '## $1'), bullet: false };
+}
+
+/** The new lessons on disk, by name. @returns {ReturnType<typeof own>[]} */
+export const ownOnes = (dir = OWN) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => own(f.slice(0, -3), readFileSync(`${dir}/${f}`, 'utf8'))) : []);
+
+/** What is wrong with a new lesson's file, in words, or ''. */
+export function wrongWith(e) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(e.name) || /^\d+$/.test(e.name)) return 'its name is small letters and hyphens, a few words of what went wrong';
+  if (!e.title) return 'its first line is "# What went wrong (Dec 30, where)"';
+  if (!e.rule) return 'one line starts with "Rule: "';
+  return Buffer.byteLength(e.rule) > RULE_MAX ? `its rule is over ${RULE_MAX} bytes: say it shorter` : '';
+}
+
+/** Every rule to read before the first edit: the index, then the new files' own. */
+export const rulesOf = (lessonsText, news = []) => `${parse(lessonsText).rulesText.trimEnd()}\n${news.length ? `\n### New (docs/lessons/, a file each)\n${news.map((e) => `- ${e.rule} [${e.name}]`).join('\n')}\n` : ''}`;
+
 /** One past the highest entry id in LESSONS.md and the archive. */
 export const nextId = (lessonsText, archiveText = '') => Math.max(0, ...[...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map(entryId).filter((n) => n !== null)) + 1;
 
@@ -105,12 +136,15 @@ export const nextId = (lessonsText, archiveText = '') => Math.max(0, ...[...entr
  * stays under INDEX_MAX bytes, and every Performance lesson has a delta.
  * @returns {{ok: boolean, rules: number, entries: number, next: number, message: string}}
  */
-export function check(lessonsText, archiveText = '') {
+export function check(lessonsText, archiveText = '', news = []) {
   const p = parse(lessonsText);
   const all = [...entriesOf(p), ...entriesOf(parse(archiveText))];
   const n = all.length, next = nextId(lessonsText, archiveText);
   const res = (ok, message) => ({ ok, rules: p.rules?.length ?? 0, entries: n, next, message });
   if (!p.rules) return res(false, 'LESSONS.md has no "## Rules" index at the top');
+  const bad = news.map((e) => [e.name, wrongWith(e)]).filter(([, w]) => w);
+  if (bad.length) return res(false, bad.map(([name, w]) => `docs/lessons/${name}.md: ${w}`).join('; '));
+  if (next - 1 > LAST) return res(false, `LESSONS.md takes no more entries (the last is ${LAST}): a new lesson is a file of its own, docs/lessons/<name>.md, with "# What went wrong (Dec 30, where)", what happened, and one line "Rule: ...". Take ${next - 1} out of LESSONS.md and its index`);
   const fix = `add the entry with the next id (${next}), then its rule under the matching theme in the Rules index, merged into a line that already says it (append the id to its [..]) or as a new line ending [${next}]`;
   const noid = all.filter((e) => entryId(e) === null).map((e) => e.title);
   if (noid.length) return res(false, `Lessons with no id (title must start "N. "): ${noid.join('; ')}. Number them from the next id ${next}`);
@@ -128,7 +162,7 @@ export function check(lessonsText, archiveText = '') {
   if (size > INDEX_MAX) return res(false, `Rules index is ${size.toLocaleString('en-US')} bytes, over ${INDEX_MAX.toLocaleString('en-US')}: merge lines that say the same thing (keep every id) rather than adding lines`);
   const nodelta = missingDeltas(p);
   if (nodelta.length) return res(false, `Performance lessons need a measured "delta: <before> → <after>" line: ${nodelta.join('; ')}`);
-  return res(true, `${n} lessons, all cited by ${p.rules.length} rule lines; next id ${next}`);
+  return res(true, `${n} lessons, all cited by ${p.rules.length} rule lines${news.length ? `, and ${news.length} in a file of their own` : ''}; a new one goes in docs/lessons/<name>.md`);
 }
 
 /**
@@ -163,37 +197,41 @@ export function oneLine(e) {
   const title = e.title.replace(/^\d+\.\s*/, '').replace(/\s*\((?:[A-Z][a-z]{2} \d|[^)]*\b[A-Z][a-z]{2} \d{1,2}\b)[^)]*\)/, '').replace(/[.:]$/, '');
   const told = flat.replace(/^- \*\*.+?\*\*\s*/, '').replace(`## ${e.title}`, '').trim();
   const rule = told.match(/\bRule: (.+?[.!?])(?= [A-Z(]|$)/)?.[1] ?? told.match(/^.+?[.!?](?= [A-Z(]|$)/)?.[0] ?? told;
-  return `${entryId(e)}. ${title}. ${rule[0]?.toUpperCase() ?? ''}${rule.slice(1)}`;
+  return `${e.name ?? entryId(e)}. ${title}. ${rule[0]?.toUpperCase() ?? ''}${rule.slice(1)}`;
 }
 
 /** Every lesson on one line, by id. @returns {string} */
-export const listed = (lessonsText, archiveText = '') => [...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))]
-  .filter((e) => entryId(e) !== null).sort((a, b) => entryId(a) - entryId(b)).map(oneLine).join('\n');
+export const listed = (lessonsText, archiveText = '', news = []) => [...[...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))]
+  .filter((e) => entryId(e) !== null).sort((a, b) => entryId(a) - entryId(b)), ...news].map(oneLine).join('\n');
 
 /** At most this many lessons go in a brief: a long list reads like the index the builder already has. */
 export const BRIEF_MAX = 3;
 
-/** The picked lessons as a block for a builder's brief. @param {number[]} ids @returns {string} */
-export function forBrief(ids, lessonsText, archiveText = '') {
+/** The picked lessons as a block for a builder's brief. @param {(number|string)[]} ids a number, or a new one's name @returns {string} */
+export function forBrief(ids, lessonsText, archiveText = '', news = []) {
   if (!ids.length || ids.length > BRIEF_MAX) throw new Error(`Name 1 to ${BRIEF_MAX} lessons, e.g. --show 33,64,40`);
-  const all = new Map([...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map((e) => [entryId(e), e]));
+  const all = new Map([...[...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map((e) => [entryId(e), e]), ...news.map((e) => [e.name, e])]);
   const gone = ids.filter((id) => !all.has(id));
   if (gone.length) throw new Error(`No lesson ${gone.join(', ')}`);
   return ['Past misses closest to this job:', ...ids.map((id) => `- LESSONS ${oneLine(all.get(id))}`)].join('\n');
 }
 
+/** "33,pause-lost" as ids. @param {string} s @returns {(number|string)[]} */
+export const idsIn = (s) => s.split(',').map((x) => x.trim()).filter(Boolean).map((x) => (/^\d+$/.test(x) ? Number(x) : x));
+
 function main(argv) {
   const opt = (k) => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : null);
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
-  if (argv.includes('--list')) return console.log(listed(read(LESSONS), read(ARCHIVE)));
-  if (argv.includes('--show')) return console.log(forBrief((opt('show') ?? '').split(',').filter((x) => x.trim()).map(Number), read(LESSONS), read(ARCHIVE)));
+  if (argv.includes('--rules')) return console.log(rulesOf(read(LESSONS), ownOnes()));
+  if (argv.includes('--list')) return console.log(listed(read(LESSONS), read(ARCHIVE), ownOnes()));
+  if (argv.includes('--show')) return console.log(forBrief(idsIn(opt('show') ?? ''), read(LESSONS), read(ARCHIVE), ownOnes()));
   if (argv.includes('--archive')) {
     const now = opt('now') ? new Date(`${opt('now')}T23:59:59Z`) : new Date();
     const r = archive(read(LESSONS), read(ARCHIVE), { days: Number(opt('days') ?? 7), now });
     if (r.moved.length) { writeFileSync(LESSONS, r.lessons); writeFileSync(ARCHIVE, r.archive); }
     console.log(r.moved.length ? `Moved ${r.moved.length} entries to docs/lessons-archive.md: ${r.moved.join('; ')}` : 'No entry older than the cutoff; nothing moved');
   }
-  const c = check(read(LESSONS), read(ARCHIVE));
+  const c = check(read(LESSONS), read(ARCHIVE), ownOnes());
   console.log(c.message);
   if (!c.ok) process.exitCode = 1;
 }

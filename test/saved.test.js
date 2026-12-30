@@ -18,7 +18,9 @@ const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/
 
 const STORAGE = /\b(localStorage|sessionStorage|indexedDB|openDatabase|cookieStore)\b|document\.cookie|\bcaches\s*\.|\.getDirectory\(/;
 /** Not saved names: what the page's parts call out to each other. */
-const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came', 'domestique:round']);
+/** Pages with a guard of their own that runs before any module, and so before saved.js. */
+const GUARDED = ['ride.html', 'strength.html'];
+const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came', 'domestique:round', 'domestique:set']);
 /** What a file does around the door, in words; none is what we want. */
 function around(src) {
   const s = bare(src);
@@ -29,7 +31,7 @@ function around(src) {
 test('no file saves or reads around src/saved.js, or spells a saved name itself', () => {
   for (const f of [...code, ...pages]) {
     if (f === 'src/saved.js' || f === 'src/saved-keys.js') continue;
-    const s = f === 'ride.html' ? read(f).replace(/<script id="boot-guard">[\s\S]*?<\/script>/, '') : read(f); // it runs before any module
+    const s = GUARDED.includes(f) ? read(f).replace(/<script id="boot-guard">[\s\S]*?<\/script>/, '') : read(f); // it runs before any module
     assert.deepEqual(around(s), [], `${f}: use phone, tab or records() from src/saved.js, and a name from its list`);
     if (!f.includes('/vendor/') && /\bK\.\w/.test(bare(s))) assert.match(s, /import \{[^}]*\bK\b[^}]*\} from '[./]+saved\.js'/, `${f}: a merge left its import of K behind`);
   }
@@ -43,7 +45,7 @@ test('Settings has the switch for words on the glance views, off by default, sav
 test('the check sees each way round', () => {
   for (const s of ["localStorage.setItem('a', 1)", 'globalThis.sessionStorage', 'indexedDB.open(x)', "document.cookie = 'a=b'", "put('ride-coach:new', 1)", 'get(`domestique:x:${id}`)']) assert.notDeepEqual(around(s), [], s);
   assert.deepEqual(around("// localStorage\n/* 'ride-coach:x' */ addEventListener('domestique:booted', go);"), []);
-  assert.match(read('ride.html'), new RegExp(`id="boot-guard">[\\s\\S]*'${K.bootRetry}'`), 'the page guard’s own name is on the list');
+  for (const f of GUARDED) assert.match(read(f), new RegExp(`id="boot-guard">[\\s\\S]*'${K.bootRetry}'`), 'the page guard’s own name is on the list');
 });
 
 test('the names a phone already holds never change, and none is there twice', () => {

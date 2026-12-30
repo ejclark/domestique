@@ -26,8 +26,7 @@ import { brush, press, path, edged, solid, grain } from './ink-brush.js';
 import { headband, wake } from './ink-cloth.js';
 import { hand } from './ink-hands.js';
 import { placeCloseup } from './ink-closeups.js';
-import { frontInk, facing, frontShape } from './ink-front.js';
-import { sideMuscle } from './ink-muscle.js';
+import { frontInk, facing } from './ink-front.js';
 
 /** A limb's shapes as one body: near limbs with one night edge round the whole, far ones and ghosts plain. No joint has an edge of its own. */
 const whole = (parts, tone) => (tone === 'body' ? solid(parts, tone) : parts.map((p) => path(p, tone)));
@@ -88,13 +87,13 @@ function side(j, { tone = 'body', ...told } = {}) {
   }
   const m = told.motion ?? { sec: 0, at: () => j };
   const band = headband(m.at, m.sec, told);
-  const stroke = told.motion && !told.band && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
-  const held = told.load?.near?.some((p) => p[GEAR]?.cup); // hugged to the chest, drawn after the trunk: its stroke goes under it, or it shows through the weight like a fault
+  const held = told.load?.near?.some((p) => p[GEAR]?.cup); // hugged to the chest it only moves with him: a stroke there reads as a smudge on the plate
+  const stroke = told.motion && !told.band && !held && told.load?.near?.length ? wake((s) => m.at(s).near.wrist, m.sec) : [];
   return {
     farArm: armInk(j, 'far', 'far', told),
     farLeg: [...legInk(j, 'far', 'far'), ...band.behind],
-    trunk: [...torso(j), ...band.over, ...(held ? stroke : [])],
-    nearLeg: [...legInk(j, 'near', 'body'), ...(held ? [] : stroke)],
+    trunk: [...torso(j), ...band.over],
+    nearLeg: [...legInk(j, 'near', 'body'), ...stroke],
     nearArm: armInk(j, 'near', 'body', told),
   };
 }
@@ -102,8 +101,8 @@ function side(j, { tone = 'body', ...told } = {}) {
 /** The lime marks a move draws on its working muscles, brushed: same place, same size. A short one stays a round cap. */
 const mark = (p) => (p.k === 'cap' && p.c === 'lime' && len(sub(p.b, p.a)) > p.w * 1.2 ? path(brush(smooth([p.a, [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2], p.b], 5), press(p.w * 1.15, 0.45, 0.2)), 'lime') : p);
 
-/** A working muscle, whole (ink-muscle.js; from the front, ink-front.js). */
-const muscle = (j, name, c, side) => (j.view === 'front' || name === 'side-delts' ? frontShape(j, name, c) : sideMuscle(j, name, c, side));
+/** A working muscle wears nothing: he has one even tone, at work or not (ADR 0096, his rule for every figure). The moves still name their muscles, and here they go no further. */
+const muscle = () => [];
 
 /**
  * How a dumbbell's handle lies. The moves draw one that points partly at you

@@ -16,20 +16,19 @@
  * ignores that, so a pull request it calls conflicted often only needs this run
  * again. After each merge tools/ci/ledgers.mjs checks them: every row parses,
  * each file ends with a newline, one first row per finding id, unique round
- * keys. A P-n the builder's commits claim that main claimed meanwhile is
- * renumbered to the next free id and committed; any other clash refuses.
+ * keys; a clash refuses.
  *
  *   node tools/ci/push.mjs          merge main in, clean-test, push this branch
  *   node tools/ci/push.mjs --dry    everything but the push
  *   node tools/ci/push.mjs --draft  a held draft whose page no critic has read yet: it goes up so that GitHub can walk it (tools/look, ADR 0103).
- *                                   Only that one point waits; its check on GitHub is red, and it can't merge, until the reading is recorded.
+ *                                   Only that one point waits: GitHub runs everything else and calls it held, and it can't merge until the reading is recorded (ADR 0110).
  */
 import { execFileSync, execSync } from 'node:child_process';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { check, readLedgers, renumber } from './ledgers.mjs';
+import { check, readLedgers } from './ledgers.mjs';
 import { check as unjudged } from '../critic/gate.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
@@ -97,7 +96,8 @@ export function mergeMain(root) {
   }
 }
 
-const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
+// room for what a full test run prints: at 1 MB, Node's own limit, a green run was called red (Dec 27: 4,333 tests, 206 bytes over)
+const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6, ...opts });
 
 /**
  * Run npm test on a clean copy of HEAD, one commit deep like CI's checkout,
@@ -110,7 +110,7 @@ function cleanTest(root, unread) {
   const head = sh('git rev-parse HEAD', { cwd: root }).trim();
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', ...(unread && { CI: '' }) } });
+    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', CRITIC_OWED: '', ...(unread && { CI: '' }) } });
     const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
     const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
     // the deploy gate fails under the floor too (P-319); say so here, before the queue
@@ -119,6 +119,11 @@ function cleanTest(root, unread) {
   } finally {
     rmSync(dirname(dir), { recursive: true, force: true });
   }
+}
+/** Each failing test with what it says of why: its name alone left a test that fails now and then without a cause (Dec 26). @param {string} out what npm test printed */
+export function whyRed(out) {
+  const blocks = out.split(/\n(?=\s*(?:not )?ok \d+ )/).filter((b) => /^\s*not ok \d+ /.test(b) && !/^.*# TODO/.test(b.split('\n')[0]));
+  return blocks.slice(0, 6).map((b) => b.split('\n').slice(0, 24).join('\n')).join('\n') || out.split('\n').slice(-20).join('\n');
 }
 const dirname = (p) => p.replace(/\/[^/]+$/, '');
 
@@ -153,30 +158,8 @@ function hygiene(root) {
   return [...out, ...ledgerGuard(root)];
 }
 
-/** Lines a diff adds (`+` lines, not the `+++` header). */
-export const addedLines = (diff) => diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
-
-/**
- * The union-merge check after main comes in (ledgers.mjs, ADR 0024): renumber the
- * builder's own clashing P-n rows and commit that, then return what is
- * still wrong (unparseable rows, missing final newlines, refused id clashes,
- * round keys logged twice).
- */
-function ledgerGuard(root) {
-  const first = check(readLedgers(root));
-  if (!first.clashes.length) return first.problems;
-  const file = join(root, 'metrics', 'findings.jsonl');
-  const mine = new Set(addedLines(sh('git diff --unified=0 origin/main...HEAD -- metrics/findings.jsonl', { cwd: root })));
-  const r = renumber(readFileSync(file, 'utf8'), mine, first.clashes);
-  if (r.renamed.length) {
-    writeFileSync(file, r.text);
-    const what = r.renamed.map((x) => `${x.from} → ${x.to}`).join(', ');
-    sh('git add metrics/findings.jsonl', { cwd: root });
-    sh(`git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "Renumber sparks that clashed with main: ${what}" -m "Union merge kept main's rows and ours under the same ids (ADR 0024); ours move to the next free ids." -m "Phase: exploit"`, { cwd: root });
-    console.log(`renumbered your clashing spark ids: ${what} (cite the new ids from here on)`);
-  }
-  return check(readLedgers(root)).problems;
-}
+/** What is wrong with the ledgers after main came in by union merge (ledgers.mjs, ADR 0024). */
+const ledgerGuard = (root) => check(readLedgers(root)).problems;
 
 function main({ dry, draft }) {
   const root = sh('git rev-parse --show-toplevel').trim();
@@ -214,7 +197,8 @@ function main({ dry, draft }) {
   try {
     console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
   } catch (e) {
-    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${String(e.stdout || e.message).split('\n').filter((l) => /not ok|Error|Cannot find/.test(l)).slice(0, 12).join('\n')}`);
+    const all = String(e.stdout || e.message);
+    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${whyRed(all)}`);
     return 1;
   }
   try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).
@@ -231,7 +215,7 @@ function main({ dry, draft }) {
     console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
     return 1;
   }
-  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. Its check is red until the critics have read it. Next: node tools/look/ask.mjs critic`);
+  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. GitHub calls it held, and it can't merge, until the critics have read it. Next: node tools/look/ask.mjs critic`);
   else console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
   return 0;
 }

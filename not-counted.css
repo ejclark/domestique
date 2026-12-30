@@ -1,0 +1,30 @@
+/* "Don't count this workout" (src/strength/not-counted.js): on the finish page, on a workout still open, and by the last ones under Your progress. */
+.st-not-said { grid-column: 1 / -1; margin: 6px 0 0; font: 600 17px/1.35 var(--font-text); text-align: center; text-wrap: balance; }
+.st-not-said:empty { display: none; }
+#summary[data-not="true"] > .st-saved:not([data-failed="true"]) { display: none; } /* the line above says what is kept */
+
+/* While it counts, the button stands at the top, by the workout's name: seen without scrolling, and far from Done, where the thumb is */
+.st-lift #summary { position: relative; }
+.st-lift #summary[data-not="false"] > #sum-not { position: absolute; z-index: 1; top: 0; right: 0; width: auto; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 14px; color: var(--text); font: 600 15px/1.2 var(--font-text); }
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift #summary[data-not="false"] > #sum-not { top: -8px; min-height: 36px; border-radius: 12px; font-size: 14px; }
+}
+/* A phone on its side is full with the day's pictures: "Count it" stays in that same spot, or it is below the edge */
+@media (orientation: landscape) and (max-height: 420px) {
+  .st-lift #summary[data-not="true"] > #sum-not { position: absolute; z-index: 1; top: -8px; right: 0; width: auto; min-height: 36px; margin: 0; padding: 0 14px; border-radius: 12px; font-size: 14px; }
+}
+@media (orientation: portrait) and (max-width: 599px) {
+  .st-lift #summary[data-not="false"]:has(> #sum-not:not([hidden])) > #sum-title { box-sizing: border-box; min-height: 58px; padding-right: 206px; font-size: 21px; line-height: 1.15; text-wrap: balance; }
+}
+
+/* The ways out of an open workout: the two that don't count it side by side when nothing is left to do, else beside End */
+.st-lift .st-ways:has(> #open-go[hidden]):has(> #open-not:not([hidden])) > #open-drop { grid-column: auto; }
+.st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) > #open-drop { grid-column: 1 / -1; }
+@media (min-width: 600px) { /* no third row where the picture stands beside them: the set would go under it */
+  .st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) { grid-template-columns: repeat(3, 1fr); }
+  .st-lift .st-ways:has(> #open-go:not([hidden])):has(> #open-not:not([hidden])) > #open-drop { grid-column: auto; }
+}
+
+#progress-last .st-pg-list li { padding: 6px 0; }
+#progress-last .st-sub { display: block; margin: 0; }
+#progress-last button { min-height: 44px; padding: 0 14px; font-size: 16px; }

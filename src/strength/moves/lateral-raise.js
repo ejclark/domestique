@@ -1,7 +1,7 @@
 /**
  * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
  * the arms move out to the sides, which a side view can't show). Set up is
- * where the light fixed dumbbells sit (beside your feet), then two steps:
+ * where the light dumbbells sit (beside your feet), then two steps:
  * squat down to them, knees bent and back flat (side view, figure-g4.js; fix list
  * r7), then stand tall with soft knees (front view); the Finish card sets
  * them back the same way
@@ -36,7 +36,7 @@ const AHEAD = Math.round((Math.acos(Math.hypot(HANDS[0] - 115, HANDS[1] - 52) / 
 const top = both(HANDS, 0); // arms level, hands about 20° in front (bend 0 draws them shortened), a little below the elbows (r4)
 const pick = dbFloorPick(); // r7: off the floor beside your feet, squatting, as its own step
 const F = 'front';
-// light fixed dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
+// light dumbbells are small: a small plate face from the front, so the elbow reads above the hand.
 // The front plate is nearer you than the fist that holds the handle, so the full cards draw it again
 // on top of the hand (plates), and so does the looping rep (hold's over).
 const small = (p) => dbEnd(p, { size: 0.85 });
@@ -48,17 +48,10 @@ export default {
   starts: 'bottom',
   muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
-  // r7: name the dumbbell (riders didn't know which); the floor pick-up is its own step.
-  // r8 (coach): where they are comes first; these words lead Get in 1, then pick up, then stand.
-  // No weight number: the start line owns it.
-  setup: 'The light fixed dumbbells sit on the floor beside your feet.',
   depth: 'raise until your elbows reach shoulder height, hands just below them, a little in front of you',
   up: 'both arms out and a little forward, elbows leading, thumbs level or slightly up.',
-  down: 'lower slowly to your thighs. Stop while you could still do 2-3 more good reps.',
-  finish: 'After the last rep, bend your knees, back flat, and set the dumbbells on the floor beside your feet.',
   // r5: the fix is the body cue; the Too heavy line names the lighter pair from the 5 lb first-session start
   mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop at shoulder height', parts: ['shoulder'] },
-  tooHeavy: 'you shrug, swing or can\'t reach shoulder height. Use the fixed 3 lb dumbbells.',
   ahead: AHEAD, // the small view from above (planeInset) is drawn from this
   supports: [],
   sources: [],
@@ -74,10 +67,6 @@ export default {
         {
           pose: pick,
           say: 'Squat down, back flat, pick them up',
-          cues: [
-            { word: 'Back flat', part: 'back', at: [112, 50] },
-            { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
-          ],
         },
         { view: F, pose: sides, say: 'Stand tall, knees soft, dumbbells at your thighs', extra: plates }, // full size: the plates over the hands, as on Start
       ],
@@ -85,45 +74,23 @@ export default {
     start: {
       view: F,
       pose: sides,
-      say: 'Dumbbells at the sides of your thighs, palms in, knees soft. Unlock the elbows a touch; keep that small bend.',
-      cues: [
-        { word: 'Shoulders\naway from\nyour ears', part: 'shoulder', at: [130, 70] },
-        { word: 'Palms in,\nby your\nthighs', part: 'hands', side: 'far', at: [4, 64] },
-      ],
       extra: plates,
     },
     top: {
       view: F,
       pose: top,
       depthAt: { x0: 20, x1: 180, y: 50 },
-      cues: [
-        // r5 (coach): "a bit forward" on the main figure too, not only in the inset; the kept
-        // elbow bend moves to the Down card's cue
-        { word: 'Hands a bit\nin front', part: 'hands', side: 'far', at: [6, 86] },
-        { word: 'Lead with\nthe elbows', part: 'elbow', at: [128, 86] },
-      ],
-      arrows: [{ a: [52, 168], b: [30, 118], bow: -12, label: 'up\n1 s', at: [8, 140] }],
       extra: (j) => [...plates(j), ...planeInset(126, 106, AHEAD)],
     },
     down: {
       view: F,
       pose: both(at(50)),
       ghost: 'top',
-      cues: [
-        { word: 'Keep the\nsmall bend', part: 'elbow', at: [132, 100] },
-        { word: 'Body\nstill', part: 'hips', side: 'far', at: [6, 150] },
-      ],
-      arrows: [{ a: [172, 124], b: [166, 166], bow: -8, label: 'down\n2 s', at: [138, 148] }],
       extra: plates,
     },
     finish: {
       title: 'Set them down',
       pose: pick,
-      cues: [
-        { word: 'Back flat', part: 'back', at: [112, 50] },
-        { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
-        { word: 'Beside\nyour feet', part: 'hands', at: [138, 140] }, // r7: on the floor, where they were picked up
-      ],
     },
     mistake: {
       // hands past shoulder height, shoulders hunched up toward the ears

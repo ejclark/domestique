@@ -10,8 +10,7 @@ import { AREAS } from './areas.js';
 import { normal } from '../talk.js';
 import { dayAt, longDay } from './week-plan.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
-import { isJustTired } from './buddy-safety.js';
-import { areaIn, dayWith, sayGreat, sayHurt } from './hurt.js';
+import { areaIn, dayWith, isJustTired, sayGreat, sayHurt, plainHurt } from './hurt.js';
 import { torn } from './torn.js';
 import { liftName } from './buddy-words.js';
 import { BANDS, EXERCISES } from './library.js';
@@ -40,7 +39,7 @@ export const JOINTS = { back: 'upper, lower', shoulders: 'neck', chest: 'ribs', 
 /** The parts as answers. One already told stays where it was: naming it again changes the answer. @type {[string, string][]} */
 const PARTS = Object.keys(AREAS).map((a) => [a, AREAS[a].name]);
 const YES = /^(yes|yeah|yep|yup|a bit|a little|kind of|kinda|sort of|it does|sure)\b/;
-const NO = /^(no|nope|nah|nothing|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
+const NO = /^(no|nope|nah|nothing|nowhere( else)?|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
 /** When it hurts, as people say it: any time it moves, or not until there is a weight on it. The second goes first: "it doesn't hurt to move" is no all clear. */
 const STILL_MOVES = /^(?!.*\b(even|when (i|im|i am) (dont|not))\b).*\b(not|dont|doesnt|isnt|arent|never)\b.*\bmov(e|es|ing)\b/;
 const MOVES = /\b(any ?time|always|constantly|all the time|mov(e|es|ing)|even)\b/;
@@ -56,6 +55,8 @@ function steps(ex, from, to) {
 const freshOf = (storage, now) => readBody(storage).hurt.findLast((h) => now - h.at < FRESH_MS && h.at <= now) ?? null;
 /** The parts that hurt today, for a workout picked up again. */
 export const soreNow = (storage, now) => Object.keys(freshOf(storage, now)?.where ?? {});
+/** A lift that comes into the day later, with what hurts today taken into account; null when it isn't for today. */
+export const fitLift = (storage, item, kit, now) => dayWith({ items: [item] }, freshOf(storage, now)?.where ?? {}, kit).workout.items[0] ?? null;
 
 export class HurtAsk {
   /**
@@ -69,6 +70,7 @@ export class HurtAsk {
     this.area = null;
     this.asked = 0; // times a line wasn't understood in one place
     this.said = '';
+    this.hurried = false; // "ready" was all they said, once
     this.torn = false; // they told of a pop or the like, and not yet where
     const fresh = freshOf(storage, now);
     this.at = now;
@@ -202,8 +204,31 @@ export class HurtAsk {
     return '';
   }
 
+  /**
+   * "Ready" is no answer to "anything hurting?", and is never kept as one (Dec 27): it is asked once more, and after a second "ready" the
+   * workout goes on with the question open. A part they have named is asked about until they say: it isn't dropped for a "ready". After
+   * "anywhere else?" what hurts is known, and "ready" means nowhere else.
+   */
+  eager() {
+    if (this.step === 'more') return this.close(true);
+    if (this.step !== 'ask') return this.line();
+    if (!this.hurried) {
+      this.hurried = true;
+      return 'One thing first. Anything hurting? Say no, or where.';
+    }
+    this.step = null;
+    this.onClose({ go: true, off: false });
+    return '';
+  }
+
   /** Delete every answer kept, today's too; what today's changed stays for this workout. */
   wipe() { return clearHurt(this.storage); }
+
+  /** Without the coach's name: only an answer, and its own buttons' words only on their own question. Said by somebody else at another, "it doesn't hurt" is no all clear. @param {string} text */
+  plain(text) {
+    const own = { move: /^(any ?time i move (it|them)|(it|they) (doesnt|dont) hurt)$/, where: /^nowhere else$/, more: /^nowhere else$/ }[this.step];
+    return Boolean(own?.test(normal(text))) || plainHurt(text);
+  }
 
   /**
    * A line heard while the question is open. Nothing said here goes on to anyone.
@@ -218,7 +243,7 @@ export class HurtAsk {
       return where ? this.tap(where) : this.line();
     }
     const a = sayHurt(t) || (this.step === 'where' && t.split(' ').length <= 3) ? areaIn(t) : null;
-    if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.close(true);
+    if (/^(im |i am |ok |okay )*(ready|lets go|go|start)$/.test(t)) return this.eager();
     if (this.step === 'move' && STILL_MOVES.test(t)) return this.tap('no');
     if (!a && this.step !== 'where' && sayGreat(t) && !(this.step === 'move' && /^(no|nope|nah)$|\b(only|just)\b/.test(t))) return this.step === 'move' ? this.tap('not') : this.close(/\b(ready|lets go|lets do (it|this))\b/.test(t));
     if (this.step === 'move') {

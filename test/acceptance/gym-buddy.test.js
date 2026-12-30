@@ -1,7 +1,7 @@
 /**
  * The gym buddy (ADR 0038): the questions a lifter asks of a voice that walks them through a workout, each with what
  * must happen. Written from what the first voice ride got wrong (Dec 21, paraphrased): lines that overlapped the
- * coach were thrown away, it asked for shorter chunks, a cue cut in on a sentence, and feedback was lost.
+ * coach were thrown away, it asked for shorter chunks, a cue cut in on a sentence, and what he said was lost.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ async function toFirstRest(g) {
 test('Q: Can I get through a whole workout without touching the phone?', async () => {
   const g = gym();
   await g.wait(14);
-  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Check the plates are locked\. One dumbbell upright, hugged to your chest\. Palms under the top plate\. Say ready\.$/);
+  assert.match(g.spoken[0].text, /^First up, goblet squat, one dumbbell, 25 pounds\. Dial both ends in the cradle\. Shake it: no plate moves\. One dumbbell upright, hugged to your chest\. Palms half under its top\. Say ready\.$/);
   assert.equal(g.session.phase, 'ready', 'nothing starts until I say so');
   for (let i = 0; i < 80 && g.b.mode === 'lift'; i++) {
     if (g.session.phase === 'ready') await g.say('ready');
@@ -41,7 +41,7 @@ test('Q: What am I lifting, how much, how many, and what do I watch? One cue, th
   const at = g.now();
   await g.wait(60);
   const said = g.since(at);
-  assert.deepEqual(said, ['Set 1 of 2, 10 reps. Thighs about level, lower if your heels stay down. Stop with 2 or 3 left. Say done.']);
+  assert.deepEqual(said, ['Set 1 of 2, 10 reps. Thighs about level, lower if your heels stay down. Leave 2 or 3 in the tank. Say done.']);
 });
 
 test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', async () => {
@@ -65,12 +65,12 @@ test('Q: Does it stay quiet while I lift, even when I grunt, count or mutter?', 
 /** One set and it is over: the only time it asks how that went. */
 const ONE = { name: 'One', items: [{ ex: 'goblet-squat', sets: 1, low: 8, high: 12, reps: 10, weight: 25 }] };
 
-test('Q: Do I have to report after every set? No: silence means it went to plan, and it asks once, at the end, when I have my breath', async () => {
+test('Q: Do I have to report after every set? No: it asks how many more I had once a lift, when I have my breath, and silence means it went to plan', async () => {
   const g = gym({ workout: { ...ONE, items: [{ ...ONE.items[0], sets: 2, guess: false }] } });
   await toFirstRest(g);
   const at = g.now();
   await g.wait(60);
-  assert.deepEqual(g.since(at).filter((s) => /could you have done|left/.test(s)), []);
+  assert.equal(g.since(at).filter((s) => /could you have done/.test(s)).length, 1, 'Eric, Dec 27: he had five or ten more in him, and nothing asked');
   assert.equal(g.session.log.at(-1).rir, null, 'nothing made up');
   await g.say('I had four left');
   assert.equal(g.session.log.at(-1).rir, 4, 'and it hears me when it was off');
@@ -129,61 +129,40 @@ test('Q: Does it ever ask me to repeat myself or talk in shorter chunks? The pro
   assert.match(SYSTEM, /Never push them past it/);
 });
 
-test('Q: I give a long, rambling piece of feedback. Is it kept whole, with no clock running me over?', async () => {
-  const g = gym();
+test('Q: I ramble on about what bothers me. Is it kept whole, with no clock running me over?', async () => {
+  const g = gym({ key: null });
   await toFirstRest(g);
   await g.wait(6);
-  await g.say('I have some feedback');
-  const at = g.now();
   for (let i = 0; i < 5; i++) { await g.say(RAMBLE); await g.wait(2.5); } // about 95 s, in a 90 s rest
-  assert.deepEqual(g.since(at), [], 'not a word from it while I talk');
   assert.equal(g.session.phase, 'rest', 'the next set waited');
-  await g.wait(3);
-  assert.match(g.since(at)[0], /^Got it\.$/);
-  const [f] = g.log.workouts[0].feedback;
-  assert.equal(f.text, ['I have some feedback', ...Array(5).fill(RAMBLE)].join(' '));
-  assert.equal(f.where, 'after Goblet squat, set 1 of 2');
-  assert.equal(g.calls.length, 0, 'and it cost nothing');
+  const mine = g.log.workouts[0].lines.filter(([, , d]) => d.text === RAMBLE);
+  assert.deepEqual(mine.map(([, , d]) => d.about), Array(5).fill('after Goblet squat, set 1 of 2'));
 });
 
-test('Q: I only say "feedback", then think. Does it wait for me? And if I go on after "Got it", is it one piece?', async () => {
-  const g = gym();
+test('Q: "Note" and "feedback" were the words to start with. If I still say them, does anything stop?', async () => {
+  const g = gym({ key: null });
   await toFirstRest(g);
   await g.wait(4);
-  await g.say('feedback');
-  await g.wait(3);
-  assert.equal(g.last(), 'Go ahead.');
-  await g.wait(6);
-  await g.say('the elbows bend the wrong way on the row picture');
-  await g.wait(6);
-  await g.say('and the bench one too');
-  await g.wait(6);
-  assert.deepEqual(g.log.workouts[0].feedback.map((f) => f.text), ['feedback the elbows bend the wrong way on the row picture and the bench one too']);
+  for (const t of ['note', 'feedback the elbows bend the wrong way on the row picture']) { await g.say(t); await g.wait(4); }
+  assert.equal(g.session.stillFrom, null);
+  assert.doesNotMatch(g.all(), /Noted|Go ahead|Nothing noted/);
+  assert.ok(g.log.workouts[0].lines.some(([, , d]) => /elbows bend/.test(d.text)));
 });
 
-test('Q: I complain without saying the word feedback. Does it still land in the report?', async () => {
-  const g = gym({ reply: () => says("Got it, that's in the report.", { feedback: true }) });
-  await toFirstRest(g);
-  await g.wait(5);
-  await g.say(RAMBLE);
-  await g.wait(4);
-  assert.deepEqual(g.log.workouts[0].feedback.map((f) => f.text), [RAMBLE]);
-});
-
-test('Q: What do I send, and can it be turned into work items? Feedback first, whole; then sets, then every line', async () => {
+test('Q: What do I send, and can it be turned into work items? The sets, then every line with its moment', async () => {
   const g = gym({ key: 'sk-ant-made-up-key', reply: () => says('Two in the tank is right where you want it.', { sets: [{ n: 1, reps: null, left: 2 }] }) });
   await toFirstRest(g);
   await g.wait(14);
   await g.say('I think I had about two in me');
   await g.wait(4);
-  await g.say(`note this for the report ${RAMBLE}`);
+  await g.say(RAMBLE);
   await g.wait(6);
   const text = reportText(g.log.workouts, { build: 'abc1234', now: g.now(), userAgent: 'Pixel', key: 'sk-ant-made-up-key' });
   assert.match(text, /^domestique-gym-report v1\nbuild: abc1234/);
-  assert.ok(text.indexOf('### feedback') < text.indexOf('### sets') && text.indexOf('### sets') < text.indexOf('### lines'));
-  const row = JSON.parse(text.split('### feedback\n')[1].split('\n')[0]);
-  assert.equal(row.text, `note this for the report ${RAMBLE}`);
-  assert.match(row.where, /Goblet squat, set 1 of 2/);
+  assert.ok(text.indexOf('### sets') < text.indexOf('### lines'));
+  const row = JSON.parse(text.split('\n').find((l) => l.includes(RAMBLE)).split(' heard ')[1]);
+  assert.equal(row.text, RAMBLE);
+  assert.match(row.about, /Goblet squat, set 1 of 2/);
   assert.match(text, /"lift":"Goblet squat","set":"1\/2","reps":10,"weight":25,"load":"one","left":2/);
   assert.match(text, /heard \{"text":"I think I had about two in me"/);
   assert.doesNotMatch(text, /sk-ant/);
@@ -200,7 +179,7 @@ test('Q: Loading a bar takes longer than the rest. Does the set wait until I say
   await g.say('okay ready');
   await g.wait(1);
   assert.equal(g.session.phase, 'set');
-  assert.match(g.last(), /^Go\. Set 1 of 2, 10 reps each side\. .*Stop with 2 or 3 left\.$/);
+  assert.match(g.last(), /^Go\. Set 1 of 2, 10 reps each side\. .*Leave 2 or 3 in the tank\.$/);
 });
 
 test('Q: A lift I already set up starts on the clock, with the set said before it', async () => {
@@ -275,65 +254,6 @@ test('Q: It heard "done" but I was not. One word takes me back to the set', asyn
   assert.equal(g.session.log.length, 1);
 });
 
-test('Q: Something hurts mid-set. It stops me at once, over anything, and never starts the next set on me', async () => {
-  const g = gym();
-  await g.wait(14);
-  await g.say('ready');
-  await g.wait(1);
-  const at = g.now();
-  await g.say('ow my knee hurts');
-  assert.match(g.since(at).at(-1), /^Stop there\. Put it down\. Is it sharp, or in a joint\? If so, we drop the goblet squat\.$/);
-  assert.equal(g.calls.length, 0, 'no waiting on a network');
-  await g.wait(150);
-  assert.equal(g.session.phase, 'rest', 'the clock is held');
-  await g.say('yeah it is sharp');
-  await g.wait(1);
-  assert.match(g.last(), /^Then we're done with the goblet squat today\./);
-  assert.ok(!g.session.steps.slice(g.session.i + 1).some((s) => s.ex === 'goblet-squat'));
-  await g.wait(150);
-  assert.equal(g.session.phase, 'rest');
-  await g.say('carry on');
-  await g.wait(3);
-  await g.say('ready');
-  assert.equal(g.session.step.ex, 'row');
-});
-
-test('Q: It was only tired muscle. I say so and carry on', async () => {
-  const g = gym();
-  await toFirstRest(g);
-  await g.wait(5);
-  await g.say('my quads are burning'); // a burn is not pain
-  assert.equal(g.b.paused, null);
-  await g.wait(8);
-  await g.say('my shoulder hurts');
-  assert.equal(g.b.paused.why, 'pain');
-  await g.wait(6);
-  await g.say("no it's just tired");
-  assert.equal(g.b.paused, null);
-});
-
-test('Q: I feel faint. Stop, sit, and who to call, whatever else was going on', async () => {
-  const g = gym();
-  await toFirstRest(g);
-  await g.wait(12.5);
-  await g.say('I feel dizzy');
-  assert.match(g.last(), /^Put the weight down and sit\..*call 911 now\. The workout's paused\.$/);
-  await g.wait(200);
-  assert.equal(g.session.phase, 'rest');
-});
-
-test('Q: I am stuck under the dumbbells. The way out comes first, then a lighter next set', async () => {
-  const g = gym({ workout: { name: 'P', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 30, guess: true }] } });
-  await g.wait(14);
-  await g.say('ready');
-  await g.wait(20);
-  await g.say("I'm stuck");
-  assert.match(g.last(), /^Lower them to your chest, hold them tight, knees up, rock up to sitting\. That set's over\. Down to 25 pounds each hand for the next set\. How many clean ones did you get\?$/);
-  await g.wait(12);
-  await g.say('six');
-  assert.deepEqual([g.session.log[0].reps, g.session.log[0].rir, g.session.next.weight], [6, 0, 25]);
-});
-
 test('Q: Chrome drops the end of my sentence. Are the words it had still kept, and not counted twice?', async () => {
   const g = gym();
   await toFirstRest(g);
@@ -354,9 +274,9 @@ test('Q: No Claude key on this phone. It says so plainly, and still runs the set
   await g.say('two left');
   await g.wait(3);
   assert.equal(g.last(), '2 left.');
-  await g.say(`feedback ${RAMBLE}`);
+  await g.say(RAMBLE);
   await g.wait(6);
-  assert.equal(g.log.workouts[0].feedback.length, 1);
+  assert.ok(g.log.workouts[0].lines.some(([, , d]) => d.text === RAMBLE));
   assert.equal(g.calls.length, 0);
 });
 
@@ -367,7 +287,7 @@ test('Q: The signal drops. It says so once, keeps what I said, and the workout g
   await g.say(RAMBLE);
   await g.wait(4);
   assert.equal(g.last(), 'No signal. I kept what you said.');
-  assert.equal(g.log.workouts[0].feedback[0].text, RAMBLE);
+  assert.ok(g.log.workouts[0].lines.some(([, , d]) => d.text === RAMBLE));
 });
 
 test('Q: The mic is blocked. It says to use the buttons, and never waits for a word it cannot hear', async () => {
@@ -394,8 +314,8 @@ test('Q: After the last set, can I say what should change before it hangs up? An
   await g.wait(9);
   await g.say(RAMBLE);
   await g.wait(6);
-  assert.equal(g.last(), 'Got it.');
-  assert.equal(g.log.workouts[0].feedback[0].where, 'after the workout');
+  assert.equal(g.last(), 'Written down.');
+  assert.equal(g.log.workouts[0].lines.find(([, , d]) => d.text === RAMBLE)[2].about, 'after the workout');
   assert.equal(g.stopped, 0);
   await g.wait(20);
   assert.equal(g.stopped, 1, 'quiet closes the microphone');

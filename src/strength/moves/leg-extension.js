@@ -44,34 +44,26 @@ const cards = {
     // and the plate leave the hands half way; the two stills say it better
     loop: false,
     frames: [
-      { pose: loading, say: 'Knees bent, plate on each peg, clips on', arrows: [{ a: [76, 110], b: [90, 130], bow: 0 }] },
-      { pose: low, say: 'Sit on the high end, shins behind the lower roller', arrows: [{ a: [160, 178], b: [128, 176], bow: 0 }] },
+      { pose: loading, say: 'Knees bent, plate on each peg, clips on' },
+      { pose: low, say: 'Sit on the high end, shins behind the lower roller' },
     ],
   },
   start: {
     pose: low,
-    say: 'Sit on the high end, nothing behind you. Grip the side handles (or the pad edges), knees at the pivot, bent about 90°.',
-    cues: [{ word: 'Knee in line\nwith pivot', part: 'knee', at: [100, 44] }, { word: 'Grip the\nhandles', part: 'hands', at: [6, 150] }],
     // the roller rides on the lower shin, just above the ankle (a kit note on the roller itself)
     extra: (j) => [...pivotMark(PIVOT, 'pivot', [82, 164]), ...kitNote([196, 170], ['roller just', 'above ankle'], add(working(j).low, [6, 1]), { anchor: 'end', from: [166, 159] })],
   },
   top: {
     pose: top,
     depthAt: { x0: 172, x1: 197, y: KNEE[1] },
-    cues: [{ word: 'Squeeze\nthighs', part: 'thigh', at: [76, 150] }, { word: 'No snap\nat the top', part: 'knee', at: [126, 44] }, { word: 'Sit tall,\nhips down', part: 'hips', at: [6, 150] }],
-    arrows: [{ a: [146, 172], b: [180, 132], bow: 14, label: 'up\n1 s', at: [194, 160], anchor: 'end' }],
   },
   down: {
     pose: seat(shin(41, -54), shin(43, -54)),
     ghost: 'top',
-    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [6, 150] }, { word: 'Slow,\nunder control', part: 'shin', at: [106, 44] }, { word: 'Toes\npulled up', part: 'foot', at: [138, 160] }],
-    arrows: [{ a: [188, 104], b: [172, 148], bow: -10, label: 'down\n2 s', at: [196, 86], anchor: 'end' }],
   },
   finish: {
     pose: low,
     title: 'Get out',
-    cues: [{ word: 'Plates\nresting', part: 'shin', at: [140, 72] }, { word: 'Slide feet\nout', part: 'foot', at: [138, 146] }],
-    arrows: [{ a: [132, 176], b: [104, 176], label: '', at: [0, 0] }],
   },
   mistake: {
     // the back swings away and the hips come up off the pad to throw the weight
@@ -85,13 +77,8 @@ export default {
   starts: 'bottom',
   muscles: ['quads'],
   tempo: { down: 2, up: 1 },
-  // the same slope as the leg curl: technique-sheets/benches.js
-  setup: 'Back pad up a notch, seat down a notch: one 15° slope, high end at the pivot. That end is where you sit.',
   depth: 'legs straight, knees not snapped into lockout',
   up: 'straighten your legs and squeeze your thighs. Stop just short of snapping the knees locked.',
-  down: 'lower the pad until your knees are back at about 90°, plates not resting.',
-  finish: 'Stop while you could still do 2-3 more good reps. Lower until the plates rest, slide your feet out, stand up.',
-  tooHeavy: 'your hips lift or the weight swings: swap to 2.5 lb on each peg, then the attachment alone.',
   mistake: { fault: 'Hips lift, weight swings', fix: 'grip the handles, hips on the pad', parts: ['hips'] },
   supports: [...slopeSteps(END), ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],

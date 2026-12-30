@@ -12,7 +12,7 @@
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
  * Chrome by default (412 × 915 CSS px, DPR 2.625, touch, Android UA), the
- * MacBook Pro browser with --device mac or all (nightly only; docs/e2e.md).
+ * MacBook Pro browser with --device mac or all (by hand; docs/e2e.md).
  *
  * Scenarios (each in a fresh, empty browser profile, six at a time):
  *   first run      the start screen a new rider sees: the first question, then the setup
@@ -21,7 +21,6 @@
  *                  the fixtures, no request reaches intervals.icu, then Copy
  *                  diagnostics gives a clean blob
  *   icu refused    ?mock=icu-401: a turned-down key says so in words
- *   a whole ride of feedback   five comments, trimmed by tap and by voice, leave as one issue in two taps
  *   laps by voice  "lap every ten minutes" and "undo that" change the setting with no call; Mark lap in Adjust
  *   talk (mock)    a made-up Claude key and a stand-in for Claude and the microphone: no Talk without a key; then
  *                  save and test, ride the demo, tap Talk, and hear the reply; nothing reaches api.anthropic.com
@@ -33,9 +32,19 @@
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mjs)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
+ *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mjs, ADR 0119)
  *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
+ *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
+ *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
+ *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
+ *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mjs)
+ *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
+ *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
+ *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
+ *   any file of the lifting page lost once   it loads again by itself and Start starts; one that stays lost gets one line (lost-file.mjs)
  *   from the live version, mid-ride   a ride begun on what is live now goes on in this one (from-live.mjs, ADR 0066)
  *
  * Drives Chrome over the DevTools protocol with Node's own WebSocket: no
@@ -53,24 +62,42 @@ import { findSecrets } from '../../src/shape.js';
 import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
+import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
+import { killedScenario } from './killed.mjs';
+import { homeSetsScenario, sameWorkoutScenario } from './home-sets.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
-import { laptopScenario } from './laptop.mjs';
+import { laptopScenario, looksScenario } from './laptop.mjs';
+import { hearScenario } from '../hear/walk.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
+import { liftFrameScenario } from './lift-frame.mjs';
+import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
+import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
+import { oneSkinScenario } from './one-skin.mjs';
+import { liftPlacesScenario } from './lift-places.mjs';
+import { liftTipsScenario } from './lift-tips.mjs';
+import { liftTopScenario } from './lift-top.mjs';
+import { liftFrontScenario } from './lift-front.mjs';
+import { liftBackScenario } from './lift-back.mjs';
+import { liftWideScenario } from './lift-wide.mjs';
+import { liftPhoneRestScenario } from './lift-phone-rest.mjs';
+import { liftWeightsScenario } from './lift-weights.mjs';
+import { liftVisitsScenario } from './lift-visits.mjs';
+import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
+import { lostFileScenario } from './lost-file.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
 import { fromLiveScenario } from './from-live.mjs';
 import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
-import { pauseNotesScenario } from './pause-notes.mjs';
 import { pausedScenario } from './paused.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
@@ -133,17 +160,19 @@ function localSha(root) {
  * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
  * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
  */
-export const launch = (chrome) => start(chrome).catch(() => start(chrome));
+/** solid: with 3D, drawn by the processor. */
+export const launch = (chrome, o) => start(chrome, o).catch(() => start(chrome, o));
 
-function start(chrome) {
-  const profile = mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
-  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+/** profile: a folder of the caller's own, used again after the browser was killed and theirs to delete. */
+function start(chrome, { profile: own, solid = false } = {}) {
+  const profile = own ?? mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', ...(solid ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: Boolean(own) });
   const exited = new Promise((r) => proc.once('exit', r));
   /** Kill Chrome, wait for it to let go of the profile, then delete the profile. */
   const stop = async () => {
     proc.kill('SIGKILL');
     await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
-    try {
+    if (!own) try {
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     } catch {
       /* a temp folder left behind is harmless */
@@ -157,7 +186,7 @@ function start(chrome) {
       const m = /DevTools listening on (ws:\/\/\S+)/.exec(err);
       if (m) {
         clearTimeout(t);
-        resolve({ ws: m[1], stop });
+        resolve({ ws: m[1], stop, kill: () => { try { process.kill(-proc.pid, 'SIGKILL'); } catch { /* already gone */ } return exited; } });
       }
     });
     proc.on('exit', (code) => reject(new Error(`Chrome exited (${code}): ${err.slice(-300)}`)));
@@ -189,12 +218,12 @@ export class Cdp {
   send(method, params = {}, sessionId) {
     const id = this.next++;
     this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked: `${method} ${String(params?.expression ?? params?.url ?? '').slice(0, 90)}` }));
   }
 
-  /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser. */
-  async page(device, { beside } = {}) {
-    const browserContextId = beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
+  /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser; kept: in the browser's own profile, which outlives it. */
+  async page(device, { beside, kept } = {}) {
+    const browserContextId = kept ? undefined : beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
@@ -203,6 +232,8 @@ export class Cdp {
     const asked = new Map();
     this.listeners.push((m) => {
       if (m.sessionId !== sessionId) return;
+      // a page that crashed answers nothing more: what waits for it is told so, or the whole run waits in silence
+      if (m.method === 'Inspector.targetCrashed') { errors.push('the page crashed'); for (const [id, w] of this.pending) if (w.sessionId === sessionId) { this.pending.delete(id); w.reject(new Error('the page crashed')); } }
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
       if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
       if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);
@@ -238,6 +269,14 @@ export class Cdp {
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
       // step back that a finger's tap would leave: saving the usual week left the Today page, about once in 100 runs
       tap: (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`, { userGesture: true }),
+      /** Where a page that never answers stands: the last thing asked of it, and its script stopped as it is, or 'idle' when none runs. */
+      where: async () => {
+        const last = [...this.pending.values()].filter((w) => w.sessionId === sessionId).map((w) => w.asked).at(-1) ?? 'nothing';
+        const stopped = new Promise((ok) => { this.listeners.push((m) => m.sessionId === sessionId && m.method === 'Debugger.paused' && ok(m.params.callFrames.slice(0, 6).map((f) => `${f.functionName || '?'} ${f.url.split('/').pop()}:${f.location.lineNumber + 1}`).join(' < '))); });
+        this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
+        return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
+      },
+      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
       go: (url) => this.send('Page.navigate', { url }, sessionId),
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
@@ -348,17 +387,23 @@ const stripProblem = (height) => `(async () => {
     const parts = [...main.children].filter(stands).map((e) => ({ n: e.id || e.className, top: box(e).top, end: Math.max(box(e).bottom, ...[...e.children].filter((c) => stands(c) && c.tagName !== 'svg').map((c) => box(c).bottom)) })).sort((a, b) => a.top - b.top);
     return parts.slice(1).filter((b, k) => parts[k].end > b.top + 1).map((b, k) => 'something runs into ' + b.n).join();
   };
-  const was = [bar.dataset.strip, document.getElementById('talk-canned').innerHTML];
-  bar.dataset.strip = 'quiet';
-  await still();
-  const at = box(pause).top;
-  const away = look(false);
-  document.getElementById('talk-canned').innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
-  bar.dataset.strip = 'answers';
-  await still();
-  const up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
-  [bar.dataset.strip, document.getElementById('talk-canned').innerHTML] = was;
-  await still();
+  const canned = document.getElementById('talk-canned');
+  let away, up;
+  for (let go = 0; go < 5; go++) { // the ride goes on meanwhile: when the coach changes the strip itself in the middle of a look, that look says nothing, so look again
+    const was = [bar.dataset.strip, canned.innerHTML];
+    bar.dataset.strip = 'quiet';
+    await still();
+    const at = box(pause).top;
+    away = look(false);
+    let ours = bar.dataset.strip === 'quiet';
+    canned.innerHTML = '<button>Trainer</button><button>Road</button><button>Not now</button>';
+    bar.dataset.strip = 'answers';
+    await still();
+    up = look(true) || (Math.abs(box(pause).top - at) > 0.5 ? 'the coach moved Pause by ' + (box(pause).top - at) + ' px' : '');
+    ours = ours && bar.dataset.strip === 'answers';
+    if (ours) { [bar.dataset.strip, canned.innerHTML] = was; await still(); break; } // else the coach's own is on it now, and stays
+    if (go === 4) return 'the coach changed the strip during five looks in a row';
+  }
   return away || (up && 'with answers up: ' + up);
 })()`;
 
@@ -683,30 +728,21 @@ export const SCENARIOS = [
       await p.evaluate(`document.querySelectorAll('#talk-canned button')[1].click()`);
       await p.waitFor(`/^Eyes on the road/.test(${text('talk-said')})`, 'the road to end the questions');
       check((await p.evaluate('claudeCalls.length')) === 0, 'the answer cost a call');
-      // "feedback" is written down whole, then one small call makes it a line to say back (ADR 0053). This stand-in never answers in
-      // the form asked for, so the rider's own words wait on the phone for a look, and nothing goes anywhere
-      const calls = await p.evaluate('claudeCalls.length');
-      await p.evaluate(`window.hear('feedback the map is hard to read at night')`);
-      await p.waitFor(`/^Taking notes/.test(${text('talk-said')})`, 'the note to start');
-      await p.waitFor(`/^Got it/.test(${text('talk-said')})`, 'the note to be kept', 15000);
-      check((await p.evaluate('claudeCalls.length')) === calls + 1, 'a note cost more than its one small call');
-      const waits = JSON.parse(await p.evaluate(`localStorage.getItem('ride-coach:send-notes')`));
-      check(waits.length === 1 && waits[0].state === 'review' && /map is hard to read/.test(waits[0].line), `the note does not wait for a look: ${JSON.stringify(waits)}`);
-      check(!p.requests.some((u) => /script\.google|github\.com/.test(u)), 'a note left the phone by itself');
-      check(/"feedback",\{"n":1,"text":"feedback the map is hard to read at night"/.test(await p.evaluate(`localStorage.getItem('ride-coach:talk-log')`)), 'the note is not in the report');
+      // a remark needs no word first: it is in the record that goes to his account (ADR 0120). Signed out, as here, it goes nowhere
+      await p.evaluate(`window.hear('the map is hard to read at night')`);
+      await p.waitFor(`/"heard",\\{[^}]*"text":"the map is hard to read at night"/.test(localStorage.getItem('ride-coach:talk-log'))`, 'the remark to be in the record');
+      check(!p.requests.some((u) => /script\.google|github\.com|\/note/.test(u)), 'a remark left the phone of someone not signed in');
       return { asked };
     },
   },
   {
-    name: 'newcomer sends feedback (mock)',
+    name: 'a newcomer finds the way to the coach (mock)',
     async run(p, base, device) {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${TALK_MOCK}; (() => {
-        const claude = window.fetch; window.relayed = [];
+        const claude = window.fetch;
         window.fetch = (url, init) => {
           if (String(url).startsWith('version.json')) return new Promise((done) => setTimeout(() => done(claude(url, init)), 4000)); // a slow signal: below, taps must work before it answers
-          if (!String(url).startsWith('https://script.google.com/')) return claude(url, init);
-          const m = JSON.parse(init.body); window.relayed.push({ url, ...m });
-          return Promise.resolve(new Response(JSON.stringify({ ok: true, n: 41 })));
+          return claude(url, init);
         };
       })()` });
       // the first tap answers as soon as the page has loaded, however late the build's name comes
@@ -714,100 +750,12 @@ export const SCENARIOS = [
       await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('talk-first'))`, 'the page');
       await p.tap('#talk-first');
       await p.waitFor(`document.activeElement.id === 'key-paste'`, 'the first tap on Talk with the coach to be answered', 3000);
-      await p.evaluate('localStorage.clear()');
-      await p.go(`${base}ride.html?again#invite=AKfycbMADEUPMADEUPMADEUP.abc123def456`); // "?again" loads the page afresh
-      await p.waitFor(visible('invite-note'), 'the invite to say what joining means');
-      check(!(await p.evaluate('location.hash')) && (await p.evaluate(`localStorage.getItem('ride-coach:invite')`)) === null, 'the code stayed in the address bar, or was kept before a yes');
-      await fits(p, ['show-ride', 'setup-bike', 'talk-first'], device?.metrics.mobile);
-      await p.tap('#invite-note button');
-      // a typed line: shown with where it goes, sent as it stands, and taken back
-      await p.evaluate(`location.hash = 'feedback'`); // its own page in the menu
-      await p.waitFor(visible('send-text'), 'the feedback page');
-      check(/^FYI, this is public/.test(await p.evaluate(text('send-where'))), 'it does not say where feedback goes');
-      await p.evaluate(`document.getElementById('send-text').value = 'The beeps are  too loud, tell me at someone@example.com'`);
-      await p.tap('#send-go');
-      check(/took out what looked personal/.test(await p.evaluate(text('send-said'))) && !(await p.evaluate('relayed.length')), 'a line that was changed went out unseen');
-      check((await p.evaluate(`document.querySelector('#send-list textarea').value`)) === 'The beeps are too loud, tell me at [redacted]', 'the line shown is not the line that would go');
-      await p.tap('#send-go');
-      await p.waitFor(`/Sent, number 41/.test(${text('send-gone')})`, 'the note to be sent');
-      const [m] = await p.evaluate('relayed');
-      check(m.line === 'The beeps are too loud, tell me at [redacted]' && Object.keys(m).sort().join() === 'build,code,id,line,op,url,v', `more or less than the line went: ${JSON.stringify(m)}`);
-      await fits(p, [], device?.metrics.mobile);
-      await p.tap('#send-gone button');
-      await p.waitFor(`/Taken back/.test(${text('send-gone')})`, 'the note to be taken back');
-      // a line changed in the list goes on the first tap: real touches, since a scripted click doesn't leave the box first
-      await p.evaluate(`localStorage.setItem('ride-coach:send-notes', JSON.stringify([{ id: 'note-id-9', line: 'The map is dark', state: 'review', build: 'x' }]))`);
-      await p.evaluate(`dispatchEvent(new StorageEvent('storage', { key: 'ride-coach:send-notes' })); document.querySelector('#send-list').scrollIntoView({ block: 'center' })`);
-      const press = async (sel) => {
-        const at = await p.evaluate(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-        for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
-      };
-      await press('#send-list textarea');
-      await p.send('Input.insertText', { text: ' at night' });
-      await press('#send-go');
-      await p.waitFor('relayed.length === 3', 'one tap on Send to send a line just changed');
-      check(/at night/.test(await p.evaluate('relayed[2].line')), 'the old words went');
-      // the way to the coach leads to the key box, with the steps to get one
-      await p.tap('#page-back');
-      await p.waitFor(visible('talk-first'), 'the start screen again');
-      await p.tap('#talk-first');
+      // it leads to the key box, with the steps to get one
       await p.waitFor(`document.activeElement.id === 'key-paste'`, 'Talk with the coach to lead to the key box');
       await p.tap('#key-how');
       check(/Were you given a key/.test(await p.evaluate(text('talk'))) && (await p.evaluate(visible('key-steps'))), 'no way to get a key beside the box');
       check(!p.requests.some((u) => /script\.google|github\.com|anthropic/.test(u)), 'a real request went out');
-      return { sent: m.line };
-    },
-  },
-  {
-    name: 'a whole ride of feedback, one send (mock)',
-    async run(p, base, device) {
-      // a ride that closed on its last page, with five made-up comments; GitHub's page is only noted, never opened
-      await seedCutOff(p, 1);
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${HEAR_ONLY}; (() => {
-        window.opened = []; window.open = (url) => { window.opened.push(url); return null; };
-        if (!location.protocol.startsWith('http') || localStorage.getItem('ride-coach:send-notes')) return;
-        localStorage.setItem('ride-coach:send-notes', JSON.stringify(['The beeps are loud', 'The coach cut me off', 'The dial text is small', 'It stopped listening', 'Loved the push'].map((line, i) => ({ id: 'note-id-' + i, line, state: 'review', at: i, build: 'e2e' }))));
-      })()` });
-      await p.go(ridePage(base));
-      let taps = 0;
-      const tap = (sel) => { taps += 1; return p.tap(sel); };
-      const words = `[...document.querySelectorAll('#send-list textarea')].map((t) => t.value)`;
-      await p.waitFor(`document.readyState === 'complete' && /Your feedback \\(5\\)/.test(${text('finish')})`, 'the finish screen to offer the feedback');
-      await new Promise((r) => setTimeout(r, 750)); // sooner is the finger that held Stop (finish.js)
-      await tap('[data-finish-act="notes"]');
-      await p.waitFor(`${visible('send-go')} && ${text('send-go')} === 'Send all 5'`, 'one button for all of it');
-      await fits(p, [], device?.metrics.mobile);
-      const small = await p.evaluate(`Math.min(...[...document.querySelectorAll('#send-list button, #send-mic, #send-go')].map((b) => Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width)))`);
-      check(small >= 48, `a button here is ${small}px, under the 48 px tap target`);
-      // by tap, dropped and put back; by voice, dropped, added, and sent only on a tap
-      await p.tap('#send-list li:nth-child(5) button');
-      check((await p.evaluate(words)).length === 4 && (await p.evaluate(text('send-go'))) === 'Send all 4', 'the cross did not drop it');
-      await p.tap('#send-said button');
-      check((await p.evaluate(words))[4] === 'Loved the push', 'Undo did not put it back');
-      const hear = async (line, done, what) => {
-        await p.evaluate(`window.hear = null`);
-        if ((await p.evaluate(`document.getElementById('send-mic').getAttribute('aria-pressed')`)) !== 'true') await p.tap('#send-mic');
-        await p.waitFor(`typeof window.hear === 'function'`, 'the mic to open');
-        await p.evaluate(`window.hear(${JSON.stringify(line)})`);
-        await p.tap('#send-mic'); // done talking
-        await p.waitFor(done, what);
-      };
-      await hear('drop number five', `${words}.length === 4`, 'a spoken drop');
-      await hear('the map is dark at night', `${words}[4] === 'the map is dark at night'`, 'a spoken comment to join the list');
-      check(!(await p.evaluate('opened.length')), 'it went out before Send');
-      await p.evaluate('window.hear = null');
-      await p.tap('#send-mic');
-      await p.waitFor(`typeof window.hear === 'function'`, 'the mic to open');
-      await p.evaluate(`window.hear('send it all')`); // said, and tapped too before the phone caught up: sent once, and no comment of its own
-      await tap('#send-go');
-      const [url, ...more] = await p.evaluate('opened');
-      check(url && !more.length, `${more.length + 1} pages opened, not one`);
-      const got = new URL(url).searchParams;
-      check(got.get('template') === 'ride.yml' && got.get('feedback') === '1. The beeps are loud\n2. The coach cut me off\n3. The dial text is small\n4. It stopped listening\n5. the map is dark at night', `not the whole ride: ${got.get('feedback')}`);
-      check(taps === 2, `${taps} taps in the app to send a ride's feedback`);
-      check(/5 comments.*Opened in GitHub/s.test(await p.evaluate(text('send-gone'))) && !(await p.evaluate(words)).length && !/Your feedback/.test(await p.evaluate(text('finish'))), 'it still looks unsent');
-      check(!p.requests.some((u) => /github\.com|script\.google/.test(u)), 'a real request went out');
-      return { taps };
+      return { found: true };
     },
   },
   {
@@ -919,6 +867,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  nightRideScenario,
   pausedScenario,
   labScenario,
   {
@@ -972,15 +921,37 @@ export const SCENARIOS = [
   savedScenario,
   homeScenario,
   homeCutScenario(serve),
+  killedScenario(),
+  homeSetsScenario,
+  sameWorkoutScenario,
   todayScenario,
   appsScenario,
   laptopScenario,
+  looksScenario,
   liftsAcrossScenario,
+  hearScenario,
   returnScenario,
   bigScreenScenario,
+  liftFrameScenario,
+  ...liftMicScenarios,
+  liftStopScenario,
+  liftEndScenario,
   liftMotionScenario,
+  oneSkinScenario,
+  lifterPhoneScenario,
+  lifterSwapScenario,
   liftHandsScenario,
   liftReloadScenario,
+  liftPlacesScenario,
+  liftTipsScenario,
+  liftTopScenario,
+  liftPhoneRestScenario,
+  liftFrontScenario,
+  liftBackScenario,
+  liftWideScenario,
+  liftWeightsScenario,
+  liftVisitsScenario,
+  lostFileScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
@@ -992,7 +963,6 @@ export const SCENARIOS = [
   swapFailsScenario(serve),
   swapBareScenario(serve),
   swapDemoScenario(serve),
-  pauseNotesScenario(serve),
   sensorViewsScenario(serve),
   releaseShotsScenario, fromLiveScenario(serve),
 ];
@@ -1008,7 +978,7 @@ const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
  * ones, where every neighbor was slow too, were cut off at 200 s). It runs beside the others, so the whole run is no longer; the
  * gate itself gives them all 330 s.
  */
-const LONGEST_MS = 280000;
+const LONGEST_MS = 1000 * (Number(process.argv[process.argv.indexOf('--longest') + 1]) || 280); // --longest 60: a quicker answer while looking for what hangs
 
 /**
  * What the live site is asked too: a check that opens the address it is given, and that no stand-in answers. The updates
@@ -1026,6 +996,17 @@ const AT_ONCE_LIVE = 1;
 const LIVE_REST_MS = 60000;
 
 /**
+ * Who goes when, as places in the list: the long ones first, so the run ends when the last short one does; and one that watches time
+ * (`alone`) by itself once the others are through. Beside four of the heaviest, the moving figures were held up for a quarter of a
+ * second at a time and a right step was called a jump (Dec 27).
+ * @param {{long?: boolean, alone?: boolean}[]} list
+ */
+export function turns(list) {
+  const all = [...list.keys()];
+  return { queue: all.filter((i) => !list[i].alone).sort((a, b) => (list[b].long ? 1 : 0) - (list[a].long ? 1 : 0)), alone: all.filter((i) => list[i].alone) };
+}
+
+/**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
  */
@@ -1033,7 +1014,8 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
-  const local = url ? null : await serve();
+  const other = process.argv.indexOf('--root'); // another checkout's page, walked by this one's scenarios: does a new one fail on the version that had the fault? (ask.mjs --camera)
+  const local = url ? null : await serve(other > 0 ? process.argv[other + 1] : ROOT);
   const base = url ? (url.endsWith('/') ? url : `${url}/`) : local.url;
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
@@ -1042,16 +1024,17 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const all = url ? asked.filter(liveToo) : asked;
     const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
-    // the long ones first, so the run ends when the last short one does; the report keeps the list's order
-    const queue = [...runs.keys()].sort((a, b) => (runs[b].s.long ? 1 : 0) - (runs[a].s.long ? 1 : 0));
+    const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
+    // said as each ends: a run that is cut off at the gate's limit had nothing to show for it (Dec 28)
+    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
       try {
         // one that waits for ever says so, and where, instead of using up the gate's time in silence (lesson 134)
         let late;
-        const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}`)), LONGEST_MS); });
+        const limit = new Promise((_, no) => { late = setTimeout(async () => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}, ${await p.where().catch(() => '')}`)), LONGEST_MS); });
         const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
@@ -1068,8 +1051,9 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       return runOne({ s, d, name }, true);
     };
     await Promise.all(Array.from({ length: url ? AT_ONCE_LIVE : AT_ONCE }, async () => {
-      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = await runOne(runs[i]);
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = ended(await runOne(runs[i]));
     }));
+    for (const i of alone) results[i] = ended(await runOne(runs[i]));
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
