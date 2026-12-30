@@ -1,0 +1,10 @@
+made-up clock, as it is: 627 | late | still open: nothing (0)
+made-up clock, no film: 658 | 525 | 615 | 565
+made-up clock, pictures wait: 576 | late | still open: nothing (0)
+made-up clock, no service worker: 559 | late | still open: nothing (0)
+real clock, as it is: 617 | late | still open: nothing (0)
+real clock, no film: 543 | 510 | 534 | 568
+real clock, pictures wait: 582 | late | still open: nothing (0)
+real clock, no service worker: 586 | late | still open: nothing (0)
+(node:2448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
