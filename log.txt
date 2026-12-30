@@ -1,0 +1,71 @@
+pass  first run  2917 ms
+pass  demo ride  8927 ms
+pass  group ride sheet opens where it can be tapped  2271 ms
+pass  icu connect (mock)  2282 ms
+pass  icu refused (mock)  937 ms
+pass  wrong key box (mock)  2225 ms
+pass  talk (mock)  9861 ms
+pass  voice check (mock)  10017 ms
+pass  open mic (mock)  10303 ms
+pass  coach asks first (mock)  22361 ms
+pass  a newcomer finds the way to the coach (mock)  2216 ms
+pass  laps by voice (mock)  8613 ms
+pass  coach strip keeps every view clear (vo2, group)  20911 ms
+pass  coach strip keeps every view clear (steady, group)  22594 ms
+pass  coach strip keeps every view clear (vo2)  14959 ms
+pass  an open ride waits  7917 ms
+pass  stop, resume, done  8282 ms
+pass  ride bar, every view  18339 ms
+pass  night riders, before a ride only  7421 ms
+pass  paused, every view  19003 ms
+pass  the Lab, in Settings and on the ride  4029 ms
+pass  discard a saved ride  8643 ms
+pass  what the phone already holds  6890 ms
+pass  a ride on two devices  47483 ms
+pass  copying cut short on two devices  34396 ms
+pass  the browser killed right after a word: the word is kept  14620 ms
+pass  today page  3371 ms
+pass  front door  17697 ms
+pass  lifting from the laptop  18025 ms
+pass  new looks in a real lift, and the old ones back  19181 ms
+pass  lifts from the laptop, on the phone  56222 ms
+pass  the hearing test, start to verdict  66010 ms
+pass  signed in, back where it began  10093 ms
+pass  the big screen  6710 ms
+pass  one frame for a whole workout: nothing changes places from set to set to the end  62782 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  129047 ms
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  93136 ms  24 flips. the strip put back under those words, and this check says nothing
+pass  stop a workout now and copy the report, from a set and from a rest  9340 ms
+FAIL  the finish: every word whole, and "Don't count this workout" in view, over nothing  118046 ms  26 screens. side, day 24: "Bodyweight squat" runs 5 px out of its tile
+pass  every moving figure: never back, never a jump, on a slow computer  58814 ms
+pass  one skin on the lifter, working or not, from every side  155127 ms
+pass  the 3D lifter stands soon on a slow phone, whatever day is picked  16889 ms
+pass  the flat figure is never swapped for the 3D one while it is being read  5081 ms
+pass  no buttons while the microphone works, and back at once when it dies  15434 ms
+pass  a page that loads again in the middle of a lift goes on by itself  5065 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  26041 ms
+pass  nothing lies over anything else at the edges of a set and a rest  29248 ms
+FAIL  a workout left halfway: every way into Lifting lands on what is left  3308 ms  on a phone on its side: Split squat is 1.8 px small, One-arm row is 1.8 px small, Bench press is 1.8 px small
+pass  any file of the lifting page lost once: it comes up, and Start starts  12197 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  83622 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  94560 ms
+pass  dinner game  11128 ms
+pass  a whole lift, closed midway  70649 ms
+pass  a whole ride, closed midway  61245 ms
+pass  hush the coach (mock)  27395 ms
+pass  a new version  17807 ms
+pass  a new version mid-ride, by voice  65518 ms
+pass  a new version mid-ride that fails  62459 ms
+pass  a new version mid-ride, no sensors  21551 ms
+pass  a new version in a practice ride, by tap  29462 ms
+pass  views wait for their sensor  24924 ms
+pass  the release's workout pictures  48739 ms
+pass  from the live version, mid-ride  28338 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["mac"],"ms":412761,"results":[{"name":"first run","device":"mac","ok":true,"ms":2917,"detail":{"view":"1512x860","preflight":"No sensors? See a demo","start":"Start without sensorsclock and voice cues only, not saved"}},{"name":"demo ride","device":"mac","ok":true,"ms":8927,"detail":{"smoke":"pass"}},{"name":"group ride sheet opens where it can be tapped","device":"mac","ok":true,"ms":2271,"detail":{"note":"demo, build"}},{"name":"icu connect (mock)","device":"mac","ok":true,"ms":2282,"detail":{"head":"Connected. Read today at 12:20 AM.","calls":5,"blobBytes":3395}},{"name":"icu refused (mock)","device":"mac","ok":true,"ms":937,"detail":{"head":"Couldn't read today at 12:20 AM. intervals.icu turned the key down. Check the key and athlete ID in its Developer Settings."}},{"name":"wrong key box (mock)","device":"mac","ok":true,"ms":2225,"detail":{"refused":"A Claude key was saved here by mistake, and it may have been sent to intervals.icu. It is gone from this box now. Delete that key in the Claude Console, then paste your intervals.icu key here."}},{"name":"talk (mock)","device":"mac","ok":true,"ms":9861,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"voice check (mock)","device":"mac","ok":true,"ms":10017,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"open mic (mock)","device":"mac","ok":true,"ms":10303,"detail":{"heard":"did I go out too hard","report":48}},{"name":"coach asks first (mock)","device":"mac","ok":true,"ms":22361,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"a newcomer finds the way to the coach (mock)","device":"mac","ok":true,"ms":2216,"detail":{"found":true}},{"name":"laps by voice (mock)","device":"mac","ok":true,"ms":8613,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"mac","ok":true,"ms":20911,"detail":{"checked":9}},{"name":"coach strip keeps every view clear (steady, group)","device":"mac","ok":true,"ms":22594,"detail":{"checked":9}},{"name":"coach strip keeps every view clear (vo2)","device":"mac","ok":true,"ms":14959,"detail":{"checked":6}},{"name":"an open ride waits","device":"mac","ok":true,"ms":7917,"detail":{"note":"resume, discard, undo, save"}},{"name":"stop, resume, done","device":"mac","ok":true,"ms":8282,"detail":{"h":860,"page":860,"last":820}},{"name":"ride bar, every view","device":"mac","ok":true,"ms":18339,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}},{"name":"night riders, before a ride only","device":"mac","ok":true,"ms":7421,"detail":{"scene":false,"film":false}},{"name":"paused, every view","device":"mac","ok":true,"ms":19003,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"the Lab, in Settings and on the ride","device":"mac","ok":true,"ms":4029,"detail":{"seen":["overview","heart","pwr","power","dial","lap","data"]}},{"name":"discard a saved ride","device":"mac","ok":true,"ms":8643,"detail":{"best":320}},{"name":"what the phone already holds","device":"mac","ok":true,"ms":6890,"detail":{"lifts":3,"readings":900}},{"name":"a ride on two devices","device":"mac","ok":true,"ms":47483,"detail":{"readings":900}},{"name":"copying cut short on two devices","device":"mac","ok":true,"ms":34396,"detail":{"from":"e0190c9","rides":9,"lifts":2}},{"name":"the browser killed right after a word: the word is kept","device":"mac","ok":true,"ms":14620,"detail":[{"kind":"lift","after":1,"died":1077,"device":true,"online":false,"lost":false},{"kind":"ride","after":1,"died":1093,"device":true,"online":false,"lost":false}]},{"name":"today page","device":"mac","ok":true,"ms":3371,"detail":{"h":860,"page":860,"button":859.99365234375}},{"name":"front door","device":"mac","ok":true,"ms":17697,"detail":{"wide":-15}},{"name":"lifting from the laptop","device":"mac","ok":true,"ms":18025,"detail":{"back":"Done for now","file":"lift 2026-12-30T00-21-18 1798590078046.json"}},{"name":"new looks in a real lift, and the old ones back","device":"mac","ok":true,"ms":19181,"detail":{"file":"lift 2026-12-30T00-21-13 1798590073692.json"}},{"name":"lifts from the laptop, on the phone","device":"mac","ok":true,"ms":56222,"detail":{"lifts":2}},{"name":"the hearing test, start to verdict","device":"mac","ok":true,"ms":66010},{"name":"signed in, back where it began","device":"mac","ok":true,"ms":10093,"detail":{}},{"name":"the big screen","device":"mac","ok":true,"ms":6710,"detail":{"ms":86}},{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"mac","ok":true,"ms":62782,"detail":{"sets":646,"rests":62}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"mac","ok":true,"ms":129047,"detail":{"flips":33}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"mac","ok":false,"ms":93136,"why":"24 flips. the strip put back under those words, and this check says nothing","errors":[]},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"mac","ok":true,"ms":9340,"detail":{"ways":4}},{"name":"the finish: every word whole, and \"Don't count this workout\" in view, over nothing","device":"mac","ok":false,"ms":118046,"why":"26 screens. side, day 24: \"Bodyweight squat\" runs 5 px out of its tile","errors":[]},{"name":"every moving figure: never back, never a jump, on a slow computer","device":"mac","ok":true,"ms":58814,"detail":{"a set, from picking up to counting":"301 pictures, at most 34 ms apart, slowed 4 to 4 times","a rest between two sets":"111 pictures, at most 40 ms apart, slowed 4 to 4 times","the next lift, from standing to clean reps":"620 pictures, at most 45 ms apart, slowed 4 to 4 times"}},{"name":"one skin on the lifter, working or not, from every side","device":"mac","ok":true,"ms":155127,"detail":{"bodyweight-squat":"46,12,15","db-bench":"53,12,14","row":"50,12,15","incline-press":"52,12,14","curl":"48,12,14","push-up":"59,13,16"}},{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"mac","ok":true,"ms":16889,"detail":{"stands":"16.5 s","afterStart":"5.6 s","still":"1.1 s","kb":735}},{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"mac","ok":true,"ms":5081,"detail":{"kept":"flat","next":"3D"}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"mac","ok":true,"ms":15434,"detail":{"sizes":3}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"mac","ok":true,"ms":5065,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"mac","ok":true,"ms":26041,"detail":{"screens":10}},{"name":"nothing lies over anything else at the edges of a set and a rest","device":"mac","ok":true,"ms":29248,"detail":{"sizes":3}},{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"mac","ok":false,"ms":3308,"why":"on a phone on its side: Split squat is 1.8 px small, One-arm row is 1.8 px small, Bench press is 1.8 px small","errors":[]},{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"mac","ok":true,"ms":12197,"detail":{"files":362,"lost":12,"loadedAgain":8}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"mac","ok":true,"ms":83622,"detail":{"looked":44,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"mac","ok":true,"ms":94560,"detail":{"looked":42,"sizes":7,"most":13}},{"name":"dinner game","device":"mac","ok":true,"ms":11128,"detail":{"list":15}},{"name":"a whole lift, closed midway","device":"mac","ok":true,"ms":70649,"detail":{"sets":22,"minutes":39,"missed":[]}},{"name":"a whole ride, closed midway","device":"mac","ok":true,"ms":61245,"detail":{"minutes":49,"said":"Ride resumed. Interval 2 of 3, 4 minutes left, 190 to 210 watts. Tap power pedals and heart rate strap at the top of the screen to connect.","asked":"You answered 5 of 5 questions, 2 by tap. Your first word took 2.2 s fresh and 2.2 s mid-effort. New features: 2 worked, 1 to fix, 10 still to try."}},{"name":"hush the coach (mock)","device":"mac","ok":true,"ms":27395,"detail":{"hot":"Heart rate 180, near your max of 185. Stay under 155 watts and let it come down."}},{"name":"a new version","device":"mac","ok":true,"ms":17807,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"mac","ok":true,"ms":65518,"detail":{"minutes":52,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version mid-ride that fails","device":"mac","ok":true,"ms":62459,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version mid-ride, no sensors","device":"mac","ok":true,"ms":21551,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version in a practice ride, by tap","device":"mac","ok":true,"ms":29462,"detail":{"done":["demo-workout free at 71 s","demo free at 41 s","show-ride free at 71 s"],"sha":"ddddddd"}},{"name":"views wait for their sensor","device":"mac","ok":true,"ms":24924,"detail":{"bare":"overview,data"}},{"name":"the release's workout pictures","device":"mac","ok":true,"ms":48739,"detail":{"pictures":13}},{"name":"from the live version, mid-ride","device":"mac","ok":true,"ms":28338,"detail":{"live":"e0190c9","readings":1043,"step":"1 / 1 / 0,1,0,1,0,1,0"}}]}
+(node:2451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+home full
+home full
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+home full
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
