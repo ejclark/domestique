@@ -1,0 +1,41 @@
+incline-curl: 36 s
+incline-curl-wrong film: 389 s
+incline-curl-right film: 373 s
+1 lifts
+tools/lifter3d/how.mjs incline-curl --pairs --out /tmp/f-tank/how --outfit tank: 410 s, 0
+incline-curl-angles: 301
+tools/lifter3d/loops.mjs --only incline-curl-angles --out /tmp/f-tank/loops --outfit tank: 598 s, 0
+1 lifts
+tools/lifter3d/how.mjs incline-curl --from /tmp/f-tank/how --outfit tank: 10 s, 0
+incline-curl-angles: seam 0, a step at rest 0.0514686, a step on the move 1.96126
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 14 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
