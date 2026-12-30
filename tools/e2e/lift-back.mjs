@@ -8,7 +8,7 @@ const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** What opens a screen, and that screen's own way out. */
 const DOORS = [
-  ['the last lift', `[...document.querySelectorAll('#plan .st-tile-go')].at(-1)`, `[...document.querySelectorAll('#front-back, #tech-close')].find((b) => b.checkVisibility())`],
+  ['the last lift', `[...document.querySelectorAll('#plan .st-tile-go')].at(-1)`, `[...document.querySelectorAll('#front-back, #tech-done')].find((b) => b.checkVisibility())`],
   ['the week', `document.getElementById('week-row')`, `document.getElementById('week-close')`],
   ['settings', `document.getElementById('settings-row')`, `document.getElementById('settings-close')`],
   ['progress', `document.getElementById('progress-row')`, `document.getElementById('progress-close')`],
