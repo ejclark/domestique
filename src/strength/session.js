@@ -489,6 +489,15 @@ export class Session {
     });
   }
 
+  /** So many reps in the working sets of a lift still to come, at the weight each has. @param {string} ex @param {number} reps @param {{now?: boolean}} [o] now: the set on screen hasn't begun, so it counts too */
+  aimReps(ex, reps, { now = false } = {}) {
+    this.steps = this.steps.map((s, k) => {
+      if (k < this.i + (now ? 0 : 1) || s.ex !== ex || s.kind !== 'work') return s;
+      const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high };
+      return { ...s, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
+    });
+  }
+
   /** Another day before the first set of this one: something hurts, so lifts went or got lighter (hurt.js). */
   replan(steps) {
     if (this.phase !== 'ready' || !steps.length) return;
