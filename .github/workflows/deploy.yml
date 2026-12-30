@@ -43,13 +43,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # On main, right after a merge: did these very files pass `test` in the pull request? Then the tests below aren't run a second time and the
+  # ship starts at once (docs/adr/0125). Anything not certain is a no, and so is a run started by hand. If this job itself fails, all is tested.
+  same:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tested: ${{ steps.look.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge, and the pull request's last commit beside it
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/tested.mjs
+
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
   # The tests go out in three parts by node's own --test-shard: on one machine they took 181 to 311 s and were cut off at 300 with
   # nothing wrong (docs/adr/0105). `needs.unit` is a success only when every part was.
   unit:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     strategy:
       fail-fast: false
       matrix:
@@ -109,7 +130,8 @@ jobs:
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
   # `needs.e2e` is a success only when every part was
   e2e:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     strategy:
       fail-fast: false
       matrix:
@@ -132,7 +154,8 @@ jobs:
   # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
   # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.
   faults:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -217,11 +240,11 @@ jobs:
       - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:
-    # All passed, or it is a rollback to a commit that passed when it shipped.
+    # All passed, here or in the pull request with these very files, or it is a rollback to a commit that passed when it shipped.
     # `!cancelled()` lets a rollback through with them skipped; without it a
     # skipped job skips whatever needs it.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
-    needs: [unit, e2e, faults]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || needs.same.outputs.tested == 'yes' || (needs.unit.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
+    needs: [same, unit, e2e, faults]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

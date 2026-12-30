@@ -26,7 +26,10 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   assert.match(jobs.unit, /timeout 300 npm test/);
   assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
   for (const job of ['unit', 'e2e', 'faults']) {
-    assert.match(jobs[job], /^    if: \$\{\{ !inputs\.sha \}\}$/m, `${job} runs on every pull request, push and drill; only a rollback goes without`);
+    const rule = jobs[job].match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
+    const runs = ({ sha = '', tested = '', stopped = false } = {}) => Boolean(new Function('inputs', 'needs', 'cancelled', `return ${rule}`)({ sha }, { same: { outputs: { tested } } }, () => stopped));
+    assert.deepEqual([runs(), runs({ sha: 'abc1234' }), runs({ tested: 'yes' })], [true, false, false], `${job} runs on every pull request, push and drill; without it go only a rollback, and a merge whose very files passed in the pull request (ADR 0125)`);
+    assert.match(rule, /cancelled\(\)/, 'a status word: with the look itself failed or skipped, everything is tested');
     assert.doesNotMatch(jobs[job], /continue-on-error/, `${job} can say no`);
   }
   assert.match(jobs.test, /needs: \[unit, e2e, faults, home, inside\]/, 'the one check a pull request has to pass waits for all of them');
@@ -63,10 +66,10 @@ function shipJobs() {
 // jobs it needs; without one, a needed job that failed or was skipped skips it. The ship's rule, worked through as he'd meet it.
 test('the ship goes live only when all passed on main, and a rollback needs neither (ADR 0049)', () => {
   const { ship } = shipJobs();
-  assert.match(ship, /^    needs: \[unit, e2e, faults\]$/m);
+  assert.match(ship, /^    needs: \[same, unit, e2e, faults\]$/m);
   const rule = ship.match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
   assert.match(rule, /cancelled\(\)/, 'a status word, or a rollback is skipped with the tests it skips');
-  const goes = (unit, e2e, { faults = 'success', sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, e2e: { result: e2e }, faults: { result: faults } }, { sha }, () => stopped));
+  const goes = (unit, e2e, { faults = 'success', sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false, tested = '' } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, e2e: { result: e2e }, faults: { result: faults }, same: { outputs: { tested } } }, { sha }, () => stopped));
   assert.equal(goes('success', 'success'), true);
   for (const bad of ['failure', 'cancelled', 'skipped']) {
     assert.equal(goes(bad, 'success'), false, `tests: ${bad}`);
@@ -74,6 +77,8 @@ test('the ship goes live only when all passed on main, and a rollback needs neit
     assert.equal(goes('success', 'success', { faults: bad }), false, `an old bug that got through: ${bad}`);
   }
   assert.equal(goes('skipped', 'skipped', { faults: 'skipped', event_name: 'workflow_dispatch', sha: 'abc1234' }), true, 'a rollback');
+  assert.equal(goes('skipped', 'skipped', { faults: 'skipped', tested: 'yes' }), true, 'the very files that passed in the pull request (ADR 0125)');
+  assert.equal(goes('skipped', 'skipped', { faults: 'skipped' }), false, 'nobody tested it');
   assert.equal(goes('success', 'success', { event_name: 'workflow_dispatch' }), true, 'ship by hand, or a drill');
   assert.equal(goes('success', 'success', { event_name: 'pull_request', ref: 'refs/pull/1/merge' }), false);
   assert.equal(goes('success', 'success', { event_name: 'workflow_dispatch', ref: 'refs/heads/x' }), false);
