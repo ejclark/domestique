@@ -1,0 +1,36 @@
+[
+ {
+  "name": "strength-day-u4a.412x785.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-l4b.412x785.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-u4a.785x360.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-l4b.785x360.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-u4a.laptop.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-l4b.laptop.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-u4a.tv.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-l4b.tv.png",
+  "errors": []
+ }
+]
+(node:2453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
