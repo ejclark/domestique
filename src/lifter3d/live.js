@@ -112,10 +112,10 @@ export function calmly(beat = CALM_MS) {
 }
 
 /**
- * May what is drawn beside him be there now? Not while a step or a stop has its own line, and only where it is read from (read).
- * A plain slow rep in a rest (round.sec) has it from the set's own view too, for there the light runs with him; while he only stands and waits, the line hung beside his other arm.
+ * May what is drawn beside him be there now? Not while a stop has its own line, and only where it is read from (read).
+ * In the rounds of a rest it belongs to the plain slow rep (round.sec), from the set's own view too, for there it runs with him: while he waited the line hung beside his other arm, and while the camera swung past his front it flashed up.
  */
-export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && !(round?.step >= 0) && (read || Boolean(round?.sec != null && !turned));
+export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && (round ? round.sec != null && (read || !turned) : read);
 
 export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS } = {}) {
   const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};

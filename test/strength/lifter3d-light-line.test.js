@@ -59,7 +59,7 @@ test('turned to the side in the middle of a rep, the words of the front go: they
 });
 test('resting before the row he is shown the whole rep slowly: the light is there, from the view the set has too', async () => {
   const { mayDraw } = await import('../../src/lifter3d/live.js'), { roundsOf } = await import('../../src/lifter3d/rounds.js'), rounds = roundsOf('row'), whole = rounds.at(rounds.sec + 1);
-  assert.ok(mayDraw({ draws: true, round: whole, read: false })); assert.ok(!mayDraw({ draws: true, round: { step: 0 }, read: true }), 'a step has a line of its own'); assert.ok(!mayDraw({ draws: true, round: rounds.at(-9), read: false }), 'he waits');
+  assert.ok(mayDraw({ draws: true, round: whole, read: false })); assert.ok(!mayDraw({ draws: true, round: { step: 0 }, read: true }), 'a step has a line of its own'); assert.ok(!mayDraw({ draws: true, round: rounds.at(-9), read: false }), 'he waits'); assert.ok(!mayDraw({ draws: true, round: { step: -1, go: 0.5 }, read: true }), 'the camera swings past his front');
   assert.ok(!mayDraw({ draws: true, round: whole, turned: true, read: false }), 'turned by hand to where it is not read'); assert.ok(!mayDraw({ draws: true, read: false })); assert.ok(mayDraw({ draws: true })); assert.ok(!mayDraw({ draws: false, round: whole }));
 });
 test('one hand everywhere: he is drawn beside in light in a set, a rest, the small replay and a lesson, and there is no chalk left to come back', async () => {
