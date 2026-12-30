@@ -1,0 +1,6 @@
+bodyweight-squat film: 227 s
+db-squat film: 249 s
+reverse-lunge film: 134 s
+3 lifts
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
