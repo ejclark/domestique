@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/film-man/in-app-clip.mjs",
+  "--out",
+  "{out}",
+  "--day",
+  "f3b",
+  "--lift",
+  "seated-ohp"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 223
+}
