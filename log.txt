@@ -1,0 +1,48 @@
+ez-row: 57 s
+ez-row-wrong film: 499 s
+ez-row-right film: 472 s
+1 lifts
+tools/lifter3d/how.mjs ez-row --pairs --out /tmp/f-tank/how --outfit tank: 529 s, 0
+ez-row-angles: 301
+tools/lifter3d/loops.mjs --only ez-row-angles --out /tmp/f-tank/loops --outfit tank: 768 s, 0
+1 lifts
+tools/lifter3d/how.mjs ez-row --from /tmp/f-tank/how --outfit tank: 11 s, 0
+ez-row-angles: seam 0, a step at rest 0.115394, a step on the move 2.12393
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 17 s, 0
+ez-row: 42 s
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:4327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4328) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7001) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7002) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+spawnSync /opt/hostedtoolcache/node/22.24.0/x64/bin/node ETIMEDOUT
