@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { VERSION, cubes, hairs, solid, unfold, walk } from '../../../src/lifter3d/film-man-file.js';
+import { MARK, VERSION, cubes, hairs, solid, unfold, walk } from '../../../src/lifter3d/film-man-file.js';
 
 const WIDE = { P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 };
 /** A column as the maker's scripts write it. */
@@ -125,7 +125,8 @@ function packHairs(part, f) {
 /** @param {{ head: number, parts: object }} man every column whole @param {string[]} [unseen] parts that no picture is laid on: their places in it aren't kept */
 export function pack(man, unseen = ['white', 'dome']) {
   const f = sheaf(), parts = {}; for (const [k, p] of Object.entries(man.parts)) parts[k] = p.L ? packHairs(p, f) : packSolid(unseen.includes(k) ? { ...p, U: undefined } : p, f);
-  return { meta: { v: VERSION, head: man.head, parts }, bytes: f.bytes() };
+  const bytes = f.bytes(), id = createHash('sha256').update(`${VERSION} ${JSON.stringify(parts)}`).update(bytes).digest().subarray(0, MARK);
+  return { meta: { v: VERSION, id: id.toString('hex'), head: man.head, parts }, bytes: Buffer.concat([bytes, id]) };
 }
 
 /** A model as a set of triangles or hairs, each with all its numbers, so that the order plays no part. A triangle may begin at any of its corners. */
@@ -140,6 +141,8 @@ export function same(a, b, unseen = ['white', 'dome']) {
 }
 /** All his numbers as read, in one word: kept in shape.json, so that a changed guess in film-man-file.js that garbles the files we have fails a test. */
 export function sum({ parts }) { const h = createHash('sha256'); for (const [k, p] of Object.entries(parts)) for (const c of Object.keys(p).sort()) if (p[c].BYTES_PER_ELEMENT) h.update(`${k}.${c}`).update(new Uint8Array(p[c].buffer, p[c].byteOffset, p[c].byteLength)); return h.digest('hex'); }
+/** The pictures that lie on him, in one word. folder: phone or laptop */
+export const skins = (folder) => createHash('sha256').update(Buffer.concat([join(folder, '../pores.webp'), ...readdirSync(folder).filter((x) => /webp$/.test(x)).sort().map((x) => join(folder, x))].map((x) => readFileSync(x)))).digest('hex');
 /** gzip, by zopfli where python has it. */
 export function gzip(bytes, quick = process.env.QUICK) {
   if (!quick) try { return execFileSync('python3', ['-c', 'import sys, zopfli.gzip as z; sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read()))'], { input: bytes, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'] }); } catch { /* no zopfli here */ }
@@ -153,6 +156,7 @@ if (process.argv[1]?.endsWith('squeeze.mjs')) {
   meta.sum = sum(back);
   // who he is, whatever way he is written down: a picture made ahead has it in its name (tools/lifter3d/stills.mjs), and only another man asks for new pictures
   const pictures = [['pores.webp', join(from, '../pores.webp')], ...readdirSync(from).filter((x) => /^man\.|webp$/.test(x)).sort().map((x) => [x, join(from, x)])]; meta.of = createHash('sha256').update(Buffer.concat(pictures.map(([, x]) => readFileSync(x)))).digest('hex');
+  meta.skins = skins(from); // a picture changed without this step would leave `of` as it was: a test compares them
   const small = gzip(bytes); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'shape.bin'), small); writeFileSync(join(to, 'shape.json'), JSON.stringify(meta));
   console.log(`${readFileSync(join(from, 'man.bin')).length} -> ${small.length} bytes, the same numbers`); if (process.env.COLS) for (const [k, p] of Object.entries(meta.parts)) console.log(k, Object.entries(p).filter(([, c]) => Array.isArray(c) && c.length === 4 && typeof c[3] === 'number' && c[3] < 3).map(([c, [at, n, w, b]]) => `${c}:${gzipSync(bytes.subarray(at, at + n * w * b), { level: 9 }).length}`).join(' '));
 }

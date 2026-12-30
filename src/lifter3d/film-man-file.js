@@ -8,7 +8,9 @@
 
 /** Which way of writing it down this is. A phone may hold one of the two files from an older version: then it isn't read at all. */
 export const VERSION = 2;
-/** How long shape.bin has to be for this shape.json, bytes. */
+/** The last bytes of shape.bin say which shape.json it belongs to: two versions of him may well be as long as each other. */
+export const MARK = 8;
+/** How long shape.bin has to be for this shape.json without its mark, bytes. */
 export const long = ({ parts }) => Math.max(...Object.values(parts).flatMap((p) => Object.values(p)).filter((c) => Array.isArray(c) && c.length === 4).map(([at, n, wide, bytes]) => at + n * wide * bytes));
 
 /** Opens a column of the file: next(row, place, guess) gives the number there. Whole numbers up to 65535 (bytes 2, low bytes apart from high ones) or 255. */
@@ -116,8 +118,8 @@ export function hairs(part, open) {
 }
 
 /** The whole file as numbers. rest: lets the page breathe between two parts. @returns {{ head: number, parts: object }} a solid part: I its triangles, and P, N, Q, W, A, U for each point; the hairs: P, R, S, C for each point, L and D for each strand */
-export async function unfold({ v, head, parts }, b, rest = null) {
-  if (v !== VERSION || b.length !== long({ parts })) throw new Error('two versions of him');
+export async function unfold({ v, id, head, parts }, b, rest = null) {
+  const end = long({ parts }); if (v !== VERSION || b.length !== end + MARK || Array.from(b.subarray(end), (x) => x.toString(16).padStart(2, '0')).join('') !== id) throw new Error('two versions of him');
   const open = reader(b), out = {};
   for (const [k, p] of Object.entries(parts)) { if (p.kinds) out[k] = hairs(p, open); else { const path = walk(p, plain(open, p.I), plain(open, p.J), p.K && plain(open, p.K)); await rest?.(); out[k] = solid(p, open, path); } await rest?.(); }
   return { head, parts: out };

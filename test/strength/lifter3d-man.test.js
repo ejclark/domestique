@@ -5,10 +5,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { body } from '../../tools/lifter3d/measure.mjs';
-import { long, points, ribbons, unfold } from '../../src/lifter3d/film-man-file.js';
-import { column, pack, same, sum, whole } from '../../tools/lifter3d/film-man/squeeze.mjs';
+import { MARK, long, points, ribbons, unfold } from '../../src/lifter3d/film-man-file.js';
+import { column, pack, same, skins, sum, whole } from '../../tools/lifter3d/film-man/squeeze.mjs';
 import { loadMan, makeMan } from '../../src/lifter3d/film-man.js';
 import { filmed, tryBoth, each, calmly, FILMED } from '../../src/lifter3d/live.js';
 import { coming, early } from '../../src/lifter3d/who.js';
@@ -40,6 +41,10 @@ test('nothing is lost: his file made small gives every number back, and one that
   const p = points(back.parts.skin); assert.equal(p.length, many * 3); for (let i = 0; i < p.length; i += 97) assert.ok(Number.isFinite(p[i]));
   for (const [part, col, at] of [['skin', 'P', 5000], ['skin', 'W', 77], ['skin', 'U', 9], ['skin', 'A', 3], ['shorts', 'N', 2], ['hair', 'S', 11], ['hair', 'D', 1], ['hair', 'C', 20]]) { back.parts[part][col][at] ^= 1; assert.deepEqual(same(man, back), [part], `${part} ${col}`); back.parts[part][col][at] ^= 1; }
   back.parts.skin.I.reverse(); assert.deepEqual(same(man, back), ['skin'], 'inside out');
+});
+test('two versions of him that are as long as each other are never mixed', async () => {
+  const one = pack(pretend()), man = pretend(); man.parts.skin.P[5000] ^= 1; const two = pack(man); assert.equal(one.bytes.length, two.bytes.length);
+  await unfold(two.meta, two.bytes); await assert.rejects(unfold(two.meta, one.bytes), /two versions/); await assert.rejects(unfold({ ...one.meta, v: 1 }, one.bytes), /two versions/);
 });
 test('shapes that no body has come back too: a cube cut open for its picture, three walls on one edge, a loose piece, the same piece twice, the longest steps', async () => {
   const quad = (a, b, c, d) => [a, b, c, a, c, d], at = [], place = [], index = [], end = (v) => (v ? 65535 : 0);
@@ -108,8 +113,9 @@ test('"does my workout still start?" without his files, or with a broken one, th
 });
 test('his two files belong together, in both sizes: one left over from an older version is no film man, never a garbled one', async () => {
   const read = (f) => readFileSync(new URL(`../../src/lifter3d/man/${f}`, import.meta.url)), real = globalThis.fetch;
-  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(read(`${size}/shape.json`))), size);
-  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(read(`${size}/shape.json`)); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)'); }
+  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(read(`${size}/shape.json`))) + MARK, size);
+  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(read(`${size}/shape.json`)); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)');
+    assert.equal(skins(fileURLToPath(new URL(`../../src/lifter3d/man/${size}`, import.meta.url))), meta.skins, 'a new picture on him goes through squeeze.mjs too, or the pictures made ahead stay old'); }
   try { globalThis.createImageBitmap = async () => ({ width: 1, height: 1 });
     const from = (json) => async (url) => new Response(read(/shape\.json$/.test(url) ? json : String(url).split('/man/')[1]));
     globalThis.fetch = from('phone/shape.json'); assert.ok(await loadMan('phone')); assert.equal(await loadMan('phone', undefined, () => true), null, 'here, but too late'); globalThis.fetch = from('laptop/shape.json'); assert.equal(await loadMan('phone'), null);
