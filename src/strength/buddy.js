@@ -165,6 +165,7 @@ export class Buddy {
     this.lastSaid = null; // the kind of number they gave last ('reps', 'rir', 'weight', 'used'), for "I mean ten"
     this.wantReps = false; // a number now is how many were done
     this.fewer = false; // they said the set was cut short: a small number can be the count
+    this.denied = false; // that "no" came once the question had gone from the screen: with no number after it, the count's own goes in all the same
     this.hurried = false; // because the last set came too soon (rushed)
     this.owed = false; // and the page loaded again before that was answered
     this.lastKept = ''; // the number nobody gave, as it was said (leftAt)
@@ -338,7 +339,7 @@ export class Buddy {
       const told = r?.headed === this.session.i; // the ten-second call already gave the set
       const now = r?.due && (r.move || r.changed) ? W.nowLine(step, this.kit, r.changed) : ''; // the rest was over before they had landed: what it had to say is this
       this.queue = [];
-      if (this.hurried) this.leftAt(); // the last set's question is over with it
+      if (this.hurried || this.denied) this.leftAt(); // the last set's question is over with it
       this.rest = null;
       this.setAt = t;
       this.nudged = false;
@@ -365,7 +366,7 @@ export class Buddy {
       const down = this.handsUp(step) ? DOWN_SAY : '';
       if (down) this.rest.up = t + DOWN_MS;
       this.saidDone = true;
-      this.fewer = this.inAll = false;
+      this.fewer = this.denied = this.inAll = false;
       this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
       const said = W.downLine(step, next, this.kit);
       const { rest } = this;
@@ -397,7 +398,7 @@ export class Buddy {
       this.cutShort = this.wasShort(ev.step);
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
-      this.fewer = this.inAll = false;
+      this.fewer = this.denied = this.inAll = false;
       this.wantReps = Boolean(ev.step.open);
       const down = this.handsUp(ev.step) ? `${DOWN_SAY} ` : '';
       if (down) this.rest.up = t + DOWN_MS;
@@ -488,7 +489,6 @@ export class Buddy {
     this.hurried = true;
     this.askedAll = false;
     this.ending = 0;
-    this.guessed = Boolean(this.session.step.guess && !this.session.step.told); // nobody knows this weight yet: they may well stop short
     this.confirm = () => { this.settled(true); };
     if (this.rest?.askAt) this.rest.askAt = Math.max(this.rest.askAt, this.now() + 2 * BREATH_MS); // after this question's turn, not after the landing as well
     this.askAll();
@@ -528,18 +528,17 @@ export class Buddy {
   }
 
   /**
-   * Nobody answered "did you get them all?". Under half by the count is no slow finish: that number is kept, and said. After a
-   * "no" the plan's number is known to be wrong, so the count's own goes in however far it got; with no count nobody knows. Who
-   * told how many were left spoke of a finished set, but at a guessed weight they may have stopped there. Who has said yes today
-   * to a set done as fast is quicker than the count: silence is no reason to take reps away. Nor to call them done: the row says "10?" until somebody has said.
+   * Nobody answered "did you get them all?". Then the plan's number stays, with its question mark: "10?" until somebody has said, in the
+   * rest or once at the end, and no weight or best counts it. A lifter faster than the count did ten, and got two (Dec 30). Only after a "no"
+   * is that number known to be wrong: then the count's own goes in, and is said. With no count nobody knows.
    */
   leftAt() {
     const { got, log } = this.session;
     const row = log.at(-1);
     const { fewer } = this;
     this.settled();
-    if (!fewer && (this.session.couldBeAll() || (row.rir != null && !this.guessed))) return; // the number stays, and so does its question mark
-    if (got === null || row.toldReps || got >= row.reps || (fewer ? !got && !this.counting() : !got || got * 2 >= row.reps)) return;
+    this.denied = false;
+    if (!fewer || got === null || row.toldReps || got >= row.reps || (!got && !this.counting())) return;
     Object.assign(row, { reps: Math.max(1, got), byCount: true });
     this.log.sets(log);
     this.lastKept = `I'll put ${row.reps} rep${row.reps === 1 ? '' : 's'} for that set.`; // a bare number could be the weight, or what was left
@@ -1085,7 +1084,7 @@ export class Buddy {
     if (this.wonder) return; // one question at a time: a yes to "Was that for me?" is for that one
     if (this.whyDue && this.asksWhy(t)) return;
     if (!r || this.hush || this.ending || this.hurt?.open || this.session.stillFrom !== null || !this.canHear || this.queue.length || this.asking || this.talking(t)) return;
-    if (this.hurried && !this.owes(t) && t >= this.quickBy && t - this.wordsAt > 3000) { // no answer: what is kept is said, and no second question about that set comes on top of it
+    if ((this.hurried || this.denied) && !this.owes(t) && t >= this.quickBy && t - this.wordsAt > 3000) { // no answer: what is kept is said, and no second question about that set comes on top of it
       this.leftAt();
       r.askAt = null; // how many it was comes before how hard it was, and nobody answered that
       return;
@@ -1222,7 +1221,7 @@ export class Buddy {
   /** The workout is ending, by voice or by tap: a question about its last set gets no answer any more. Before anything is saved; the wrap-up says it. */
   closing() {
     this.lastKept = '';
-    if (this.hurried) this.leftAt();
+    if (this.hurried || this.denied) this.leftAt();
   }
 
   /**

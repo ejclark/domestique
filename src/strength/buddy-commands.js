@@ -34,6 +34,8 @@ const TWICE_MS = 2000;
 const AGAIN_MS = 3000;
 /** "Go ahead" begins a set only this near its time; earlier it may be said to someone else. */
 const SOON_MS = 15000;
+/** "Add a rep" that began in a rest can end this far into the set after it, ms. Nobody has lifted by then. */
+const SAID_IN_REST_MS = 6000;
 
 export const commands = {
   /** What they said or tapped, done, with a way back from it (step-back.js). @returns {boolean} false: it isn't a command at this moment, so it is talk */
@@ -60,7 +62,7 @@ export const commands = {
     let evs = s.back(t);
     for (let k = 0; type === 'undo' && k < 6 && !s.dropped && s.phase !== 'set' && !evs.some((e) => e.type === 'lift-back') && s.log.length; k += 1) evs = s.back(t);
     if (!evs.length) return type === 'back' && (this.leave() || (this.reply('Nothing to undo yet.', { passing: true }), true));
-    Object.assign(this, { fewer: false, inAll: false, hurried: false, wantReps: false, wantUnit: null });
+    Object.assign(this, { fewer: false, denied: false, inAll: false, hurried: false, wantReps: false, wantUnit: null });
     this.play(evs);
     this.log.add('back', { to: evs[0].type, sets: s.log.length });
     this.log.sets(s.log);
@@ -101,6 +103,7 @@ export const commands = {
       }
       else if (this.wantReps || this.openRow()) {
         this.fewer = this.wantReps = true;
+        this.denied = !this.hurried;
         this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }
@@ -274,7 +277,9 @@ export const commands = {
         return this.stepTo(Math.sign(cmd.by), Math.abs(cmd.by));
       }
       case 'repsby': {
-        const row = s.phase === 'set' || s.phase === 'ready' ? null : this.lastWork();
+        const late = s.phase === 'set' && t - s.setAt < SAID_IN_REST_MS; // the rest ran out as they said it: it still puts the last set right
+        const row = (s.phase === 'set' && !late) || s.phase === 'ready' ? null : this.lastWork();
+        if (late && row && row === s.log.at(-1)) return this.lateReps(row, cmd.by);
         return Boolean(row && row === s.log.at(-1)) && this.numbers({ reps: Math.max(1, row.reps + cmd.by) }, text);
       }
       case 'used': {
@@ -321,6 +326,15 @@ export const commands = {
       default:
         return false; // yes, no with nothing to answer
     }
+  },
+
+  /** The last set put right as the next one comes up: said in a few words, so they can get in. */
+  lateReps(row, by) {
+    const reps = Math.max(1, row.reps + by);
+    this.session.fix(this.session.log.indexOf(row), { reps });
+    this.log.sets(this.session.log);
+    this.reply(`${reps} for the last set.`, { passing: true });
+    return true;
   },
 
   /** Between a warm-up and the lift it is for. @returns {object|null} the step ahead */
