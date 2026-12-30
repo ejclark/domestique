@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/lift-pair.mjs",
+  "--clip",
+  "hammer-curl",
+  "--size",
+  "laptop",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 37
+}
