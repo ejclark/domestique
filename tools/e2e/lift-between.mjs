@@ -52,6 +52,10 @@ export const liftBetweenScenario = {
       await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
       await look('through and not said'); await say('done', 8);
       await say('go back to fifteen', 4); await look('a weight said, and the long answer');
+      await until(['held']); for (let k = 0; k < 60 && !await p.evaluate(OFFER); k += 1) await run(10); // the bench is taken, or the phone rings
+      await look('minutes behind');
+      if (!await p.evaluate(OFFER)) bad.push(`${size}: never told it is behind`);
+      await say('keep going', 3);
       for (let k = 0; k < 3; k += 1) await lift();
       await until(['set']); await run(3); await say('make it twenty', 3); await say('make it forty', 2); await look('a weight asked about in the count');
       await run(75); await look('and still there when the reps are done'); await say('no', 3); await say('done', 3);
@@ -62,10 +66,6 @@ export const liftBetweenScenario = {
       if (!mobile) { await tap('#options'); await look('the options'); await tap('#options'); }
       await p.evaluate(`history.back()`); await p.waitFor(`document.getElementById('pick').dataset.going === 'true'`, 'the first screen with the workout on it'); await run(1);
       await look('the workout still on'); await tap('#open-go', 1);
-      await until(['held', 'set'], 200); await run(420); if (await stage() === 'set') await say('done', 8); await say('two and one', 2);
-      for (let k = 0; k < 20 && !await p.evaluate(OFFER); k += 1) await run(1);
-      await look('minutes behind');
-      if (!await p.evaluate(OFFER)) bad.push(`${size}: never told it is behind`);
     }
     if (bad.length) throw new Error(`${bad.length} in ${looked} looks: ${[...new Set(bad)].join('; ')}`);
     return { looked };
