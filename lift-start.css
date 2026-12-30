@@ -130,6 +130,7 @@
 }
 /* A phone on its side: the same places, and the lifts take the room they need */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  #pick > .st-now > #buddy-row[data-tone="on"] { display: none; } /* said only when something is wrong; Plan settings has the switch */
   .st-lift #pick:not([hidden], [data-open="true"]) { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); column-gap: 22px; }
   .st-lift .st-today-lifts > .st-plan { min-height: 0; column-gap: 12px; }
   .st-lift .st-lift-card { grid-template-columns: 76px minmax(0, 1fr); }

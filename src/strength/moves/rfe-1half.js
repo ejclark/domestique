@@ -17,7 +17,7 @@ const half = blend(start, bottom, 0.5);
 export default {
   ...base,
   id: 'rfe-1half',
-  short: 'Split squat 1½',
+  short: 'Bulgarian squat 1½',
   up: 'rise halfway, sink back to the bottom, then stand all the way. That is one rep.',
   mistake: { fault: 'Second dip too shallow', fix: 'back knee near the floor twice', parts: [] },
   cards: {
