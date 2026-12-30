@@ -21,6 +21,8 @@ const hill = (x, at, reach) => 1 - smooth(0, reach, Math.abs(x - at));
 export const evened = (t, front, bent) => bent * THIGH.reduce((sum, [f, at, reach, out]) => sum + ((f === 'front') === front ? out * hill(t, at, reach) : 0), 0);
 /** How far each hip is bent, 0..1: none up to a half squat's start, all of it at a full one. */
 export const seated = (solved, s) => { const J = solved.joints[s], pelvis = solved.bones[0].q, a = turn(pelvis, [0, -1, 0]), b = unit(sub(J.knee, J.hip)); return smooth(35, 100, (Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)) * 180) / Math.PI); };
+/** How far cloth lies on one thigh, 0..1: with his hip bent, or with his thigh off upright, since cloth hangs down and not along a leg: on his back, in a bridge, on the leg behind him. */
+export const drapes = (solved, s) => { const { hip, knee } = solved.joints[s], v = sub(knee, hip); return Math.max(smooth(0, 0.6, seated(solved, s)), smooth(15, 50, (Math.acos(clamp(-v[1] / Math.hypot(...v), -1, 1)) * 180) / Math.PI)); };
 /** Parts that lie mostly under another: only their edge reaches the skin, so they take less color there. */
 const BELOW = { brachialis: 0.6 };
 /** How deep the color is at this much work: none while he only stands, a little as the fibres show, and most of it at the hard part. Never past half: what is left is his own skin. */

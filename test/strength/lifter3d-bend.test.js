@@ -9,7 +9,7 @@ import { gunzipSync } from 'node:zlib';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { facing, points, unfold } from '../../src/lifter3d/film-man-file.js';
 import { FINE, LIE, finer, fitted, lain, lie } from '../../src/lifter3d/film-man-bend.js';
-import { seated } from '../../src/lifter3d/effort.js';
+import { drapes } from '../../src/lifter3d/effort.js';
 import { crease, creaseOf } from '../../src/lifter3d/knee.js';
 import { turn } from '../../src/lifter3d/maths.js';
 import { pads, BENCH } from '../../src/lifter3d/bench.js';
@@ -29,10 +29,10 @@ const three = (a, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]], far = (a, b) => 
 /** The point of his skin nearest to where each point of the cloth lies down: it says how his skin moves there. */
 const under = (() => { const some = []; for (let j = 0; j < skin.P.length / 3; j++) if (skin.P[j * 3 + 1] > 0.6 && skin.P[j * 3 + 1] < 1.08 && Math.abs(skin.P[j * 3]) < 0.27) some.push(j); return Array.from({ length: n }, (_, i) => { const p = three(down.at, i); let best = -1, d = Infinity; for (const j of some) { const e = far(p, three(skin.P, j)); if (e < d) { d = e; best = j; } } return best; }); })();
 /** Where the card draws a point of the shorts. */
-const worn = (s, i, lies = true) => { const p = three(cloth.P, i), q = three(down.at, i), w = three(down.out, i), l = lies ? lie(down.lies[i], seated(s, p[0] > 0 ? 'L' : 'R'), p[1]) : 0; return bent(s, down, i, p.map((v, a) => v + (q[a] + w[a] * LIE.over - v) * l)); };
+const worn = (s, i, lies = true) => { const p = three(cloth.P, i), q = three(down.at, i), w = three(down.out, i), l = lies ? lie(down.lies[i], drapes(s, p[0] > 0 ? 'L' : 'R'), p[1]) : 0; return bent(s, down, i, p.map((v, a) => v + (q[a] + w[a] * LIE.over - v) * l)); };
 
-test('Q: "Do his shorts fit when he sits?" in every lift with a bent hip the hem lies on his thigh, all the way round but for the seam between his legs: it neither stands off like a pipe nor sinks into his skin', () => {
-  const gaps = (s, lies) => { let high = 0, low = 0; for (let i = 0; i < n; i++) { const p = three(cloth.P, i), side = p[0] > 0 ? 'L' : 'R'; if (seated(s, side) < LIE.full || p[1] > 0.75 || Math.abs(p[0]) < 0.03) continue; const j = under[i], q = three(down.at, i), a = bent(s, skin, j, q), b = bent(s, skin, j, q.map((v, k) => v + down.out[i * 3 + k])), c = worn(s, i, lies), g = [0, 1, 2].reduce((t, k) => t + (c[k] - a[k]) * (b[k] - a[k]), 0); high = Math.max(high, g); low = Math.min(low, g); } return [high * 1000, low * 1000]; };
+test('Q: "Do his shorts fit when he sits?" in every lift with a bent hip or a thigh off upright the hem lies on his thigh, all the way round but for the seam between his legs: it neither stands off like a pipe nor sinks into his skin', () => {
+  const gaps = (s, lies) => { let high = 0, low = 0; for (let i = 0; i < n; i++) { const p = three(cloth.P, i), side = p[0] > 0 ? 'L' : 'R'; if (drapes(s, side) < 0.98 || p[1] > 0.75 || Math.abs(p[0]) < 0.03) continue; const j = under[i], q = three(down.at, i), a = bent(s, skin, j, q), b = bent(s, skin, j, q.map((v, k) => v + down.out[i * 3 + k])), c = worn(s, i, lies), g = [0, 1, 2].reduce((t, k) => t + (c[k] - a[k]) * (b[k] - a[k]), 0); high = Math.max(high, g); low = Math.min(low, g); } return [high * 1000, low * 1000]; };
   let looked = 0; for (const [id, lift] of Object.entries(LIFTS)) { const show = perform(lift, body); for (const k of [0, 0.5, 1]) { const [high, low] = gaps(show.by(k), true); if (high) looked += 1; assert.ok(high < 12, `${id} at ${k}: ${high.toFixed(0)} mm off his thigh`); assert.ok(low > -6, `${id} at ${k}: ${(-low).toFixed(0)} mm inside his thigh`); } }
   assert.ok(looked > 20, `${looked} bent hips looked at`);
   assert.ok(gaps(perform(LIFTS['leg-extension'], body).by(0), false)[0] > 20, 'worn as they are made they gape, which is what he saw: if not, the lying down may go');

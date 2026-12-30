@@ -6,13 +6,13 @@
  */
 
 /** Metres. most: the longest edge his skin keeps where it bends, and still where it doesn't; bends: how much of the bones' hold may change along an edge, times its length; neck: how high that goes; shorts: from, to, where they cover him; round: how far a new point goes out to the curve its two ends stand on. */
-export const FINE = { most: 0.015, still: 0.04, bends: 0.0035, neck: 1.44, shorts: [0.69, 1], round: 0.75 };
-/** The cloth that lies down: over his skin, metres; full: how far his hip is bent (effort.js seated, 0..1) when it lies wholly; waist: from, to, over which height at rest it stays as it is worn. */
-export const LIE = { over: 0.004, full: 0.6, waist: [1.02, 0.96] };
+export const FINE = { most: 0.015, still: 0.04, bends: 0.0035, neck: 1.44, shorts: [0.73, 1], round: 0.75 };
+/** The cloth that lies down: over his skin, metres; waist: from, to, over which height at rest it stays as it is worn. */
+export const LIE = { over: 0.007, waist: [1.02, 0.96] };
 const glide = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-/** How much a point of the shorts lies down, 0..1. The card does the same sum (lieCode). may: from lain(); sits: his hip on that side; y: its height at rest. */
-export const lie = (may, sits, y) => may * glide(0, LIE.full, sits) * glide(...LIE.waist, y);
-export const lieCode = `float lie = mayLie * smoothstep(0.0, ${LIE.full.toFixed(2)}, position.x > 0.0 ? sits.x : sits.y) * (1.0 - smoothstep(${LIE.waist[1].toFixed(2)}, ${LIE.waist[0].toFixed(2)}, position.y));`;
+/** How much a point of the shorts lies down, 0..1. The card does the same sum (lieCode). may: from lain(); drape: his thigh's on that side (effort.js drapes); y: its height at rest. */
+export const lie = (may, drape, y) => may * drape * glide(...LIE.waist, y);
+export const lieCode = `float lie = mayLie * (position.x > 0.0 ? drape.x : drape.y) * (1.0 - smoothstep(${LIE.waist[1].toFixed(2)}, ${LIE.waist[0].toFixed(2)}, position.y));`;
 
 /** The sums below in one go, or in pieces, so a phone's page answers between two of them. */
 const whole = (sums) => { for (;;) { const { done, value } = sums.next(); if (done) return value; } };
