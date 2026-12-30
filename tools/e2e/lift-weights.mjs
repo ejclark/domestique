@@ -125,7 +125,7 @@ export const liftWeightsScenario = {
     must(await number('split-squat') === two && await number('db-bench') === '50', 'gone after a reload');
 
     // with the keys: the focus stays on + through each step
-    await p.evaluate(`${live('row+')}.focus()`);
+    await p.waitFor(`(() => { const b = ${live('row+')}; if (document.activeElement === b && window.focusHeld) return true; window.focusHeld = document.activeElement === b; b.focus(); return false; })()`, 'the focus on +'); // the page draws once more just after it opens
     const row = Number(await number('row'));
     for (let k = 0; k < 2; k += 1) await p.evaluate('document.activeElement.click()');
     must(Number(await number('row')) > row + 2.5, `twice + with the keys: ${row} to ${await number('row')}`);

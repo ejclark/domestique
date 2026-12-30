@@ -5,7 +5,7 @@
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor, nextWeight, prevWeight } from './library.js';
 import { numbersIn, MOST_REPS } from './heard.js';
-import { followSet, found, putOn, repsAt, takeLoad } from './next-load.js';
+import { followSet, found, mostOf, putOn, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
 import { wholeLine } from './plain-talk.js';
@@ -600,7 +600,7 @@ export const commands = {
     if (want > most) return `${W.loadSay({ load: step.load, weight: most }, this.kit)} is the most your gear sets. Staying at ${W.loadSay(step, this.kit)}.`;
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
-    if (to > step.weight && step.asIs) return `Staying at ${load(step.weight)}: this one stays light today.`;
+    if (to > mostOf(step)) return `Staying at ${load(step.weight)}: this one stays light today.`;
     const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     const set = (lb) => {
       putOn(s, ex, lb, this.kit);

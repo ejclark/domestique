@@ -525,8 +525,8 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
  */
 export function drawLoads(host, name, aim, after = false) {
   host.hidden = !aim;
-  show(host, aim ? JSON.stringify([name, aim.weight, aim.reps, Boolean(aim.up), after, aim.fresh, aim.warm]) : '', () => (!aim ? [] : [...(after ? [el('p', 'st-q', `${name} after this`)] : []),
-    weightWays({ name, weight: aim.weight, aim, why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
+  show(host, aim ? JSON.stringify([name, aim.weight, aim.reps, Boolean(aim.up), after, aim.fresh, aim.warm, aim.from]) : '', () => (!aim ? [] : [...(after ? [el('p', 'st-q', `${name} after this`)] : []),
+    weightWays({ name, weight: aim.weight, aim, why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.from ? 'from the next set' : aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
 }
 
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */

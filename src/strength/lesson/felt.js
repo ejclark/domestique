@@ -128,7 +128,7 @@ export class FeltAsk {
     const items = this.left();
     const { workout, out } = dayWith({ items }, { [this.area]: how }, this.kit);
     const less = workout.items.filter((it) => it.weight !== items.find((x) => x.ex === it.ex).weight);
-    const after = this.onPain({ out: items.filter((it) => !workout.items.some((x) => x.ex === it.ex)).map((it) => it.ex), less });
+    const after = this.onPain({ out: items.filter((it) => !workout.items.some((x) => x.ex === it.ex)).map((it) => it.ex), less, held: workout.items.filter((it) => it.asIs) });
     return this.end([out.length ? `${upper(list(out))}: out today.` : '', less.length ? `Lighter: ${list(less.map((it) => liftName(it).toLowerCase()))}.` : '', out.length || less.length ? '' : 'Noted.', "If it's still there tomorrow, get it looked at.", after ?? ''].filter(Boolean).join(' '));
   }
 

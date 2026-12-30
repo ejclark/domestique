@@ -9,7 +9,7 @@ import { KEY } from '../../src/strength/store.js';
 import { byId, nothingHurts, storage } from '../strength/page-dom.js';
 import { tileWeight } from '../../src/strength/tile-weight.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
-import { comingAim, loadAim } from '../../src/strength/next-load.js';
+import { comingAim, loadAim, putOn } from '../../src/strength/next-load.js';
 import { gym } from '../strength/buddy-gym.js';
 import { EASY, resolveDay } from '../../src/strength/program.js';
 import { numbersOf } from '../../src/strength/build-up.js';
@@ -71,7 +71,7 @@ test('Q: "I need 45 in each hand, and it says 10." Before the first set, and in 
   assert.deepEqual([byId.live.dataset.screen, pick.hidden, number()], ['ready', false, '10'], 'before the first set: the weight itself, though a lighter one goes first');
   assert.match(pick.textContent, /5 to warm up/);
   to(45); assert.equal(number(), '45'); assert.match(byId.target.textContent, /22\.5 lb/, 'the warm-up goes with it');
-  to(10); assert.match(byId.target.textContent, /× 5 lb/);
+  to(15); assert.match(byId.target.textContent, /× 7\.5 lb/);
   for (let n = 0; n < 60 && !(byId.live.dataset.screen === 'rest' && list()?.attrs['aria-label'].includes('one-arm row')); n += 1) { (byId.live.dataset.screen === 'rest' ? byId.skip : byId.done).click(); mock.timers.tick(1000); if (byId.live.dataset.screen === 'set') mock.timers.tick(30000); }
   assert.equal(number(), '20', "the app's guess");
   to(45); assert.equal(number(), '45', 'no question for someone we know nothing about'); assert.match(byId.next.textContent, /45 lb/, 'and what to get says so');
@@ -88,7 +88,7 @@ test('Q: "That was light. Where do I change it?" After a set the weight stands i
   const pick = byId['load-pick'], ways = () => pick.all().filter((e) => e.tagName === 'BUTTON');
   assert.deepEqual([pick.hidden, ...ways().map((b) => b.attrs['aria-label'])], [false, 'Lighter: split squat', 'Heavier: split squat']);
   ways()[0].click(); mock.timers.tick(1000);
-  assert.match(pick.textContent, /8lb each/); assert.doesNotMatch(pick.textContent, /after this/, 'it is the lift that comes: the one on the screen');
+  assert.match(pick.textContent, /12.5lb each/); assert.doesNotMatch(pick.textContent, /after this/, 'it is the lift that comes: the one on the screen');
 });
 
 test('A big step for someone who has lifted it is named before it is taken: + again or the button takes it, and it is asked once, not at every step after', () => {
@@ -202,8 +202,8 @@ test('Q: "I only told it my bench. Why did the row change?" Telling one lift lea
 });
 
 /** The coach's own workout, taken by "ready" and "done" to a moment. */
-async function until(moment) {
-  const g = gym({ workout: resolveDay('u4a', { kit }), superset: true, warmup: true, key: null }), s = g.session;
+async function until(moment, { day = 'u4a' } = {}) {
+  const g = gym({ workout: resolveDay(day, { kit }), superset: true, warmup: true, key: null }), s = g.session;
   for (let n = 0; n < 80 && !moment(s); n += 1) {
     if (s.phase === 'ready') await g.say('ready');
     else if (s.phase === 'set') { await g.wait(20); await g.say('done'); } else await g.say('ready');
@@ -233,10 +233,74 @@ test('Q: "Can I change it NOW?" At every moment of a workout, the lift that come
     assert.equal(aim().weight, 10, when);
     aim().set(45); if (g.limits.open) g.limits.take('anyway');
     assert.equal(aim().weight, 45, `${when}: 10 straight to 45`);
-    const left = s.steps.slice(['ready', 'set'].includes(s.phase) ? s.i : s.i + 1).filter((x) => x.ex === ex);
+    const left = s.steps.slice(s.phase === 'ready' ? s.i : s.i + 1).filter((x) => x.ex === ex);
     assert.ok(left.filter((x) => x.kind === 'work').every((x) => x.weight === 45), `${when}: every set still to come`);
     assert.ok(left.filter((x) => x.kind === 'warmup').every((x) => x.weight >= 20 && x.weight < 45), `${when}: and the warm-up follows: ${left.map((x) => x.weight)}`);
   }
+});
+
+/** The rest before a lift's next set, its last one rated. */
+async function rated(rir = 'two left', o = {}) {
+  const r = await until((s) => s.phase === 'rest' && s.next.kind === 'work' && s.log.at(-1).kind === 'work' && s.log.at(-1).ex === s.next.ex && s.next.load !== 'body', o);
+  await r.g.say(rir); await r.g.wait(1);
+  return r;
+}
+
+test('A tap in a set leaves that set alone, so what is written down is what was lifted, and says that it is for the next one', async () => {
+  const { s, g, aim } = await until((x) => x.phase === 'set' && x.step.kind === 'work' && x.step.load !== 'body');
+  const [ex, was] = [s.step.ex, s.step.weight];
+  assert.equal(aim().from, 'next');
+  aim().down();
+  assert.equal(s.step.weight, was);
+  assert.ok(s.steps.slice(s.i + 1).filter((x) => x.ex === ex && x.kind === 'work').every((x) => x.weight < was));
+  await g.wait(20); await g.say('done');
+  assert.equal(s.log.at(-1).weight, was);
+});
+
+test('Another weight tapped over a question about one is a no to it: its answers never put on what was left behind', async () => {
+  const { g, aim } = await until((x) => x.phase === 'ready' && coming(x).load !== 'body');
+  const was = aim().weight;
+  aim().set(was - 5); aim().set(50);
+  assert.ok(g.limits.open, 'a big jump from a number of their own');
+  aim().set(was - 10);
+  assert.deepEqual([g.limits.open, aim().weight, g.session.limits.at(-1).took], [null, was - 10, 'no']);
+});
+
+test('Down is never questioned, also after a jump they took anyway', async () => {
+  const { g, aim } = await rated();
+  aim().set(45); if (g.limits.open) g.limits.take('anyway');
+  assert.equal(aim().weight, 45);
+  aim().set(40);
+  assert.deepEqual([g.limits.open, aim().weight], [null, 40]);
+});
+
+test('A tap by mistake costs nothing: back at the weight of the day it is a guess again, and no raise is counted', async () => {
+  const { s, aim } = await until((x) => x.phase === 'ready' && coming(x).load !== 'body');
+  const was = aim().weight, { ex } = s.step, plain = () => s.steps.filter((x) => x.ex === ex && x.kind === 'work').every((x) => x.guess && !x.told);
+  aim().up(); assert.deepEqual([plain(), s.raised.has(ex)], [false, true]);
+  aim().down(); assert.deepEqual([aim().weight, plain(), s.raised.has(ex)], [was, true, false]);
+});
+
+test('In a pair the rest is about the lift that comes: "too heavy?" is only asked of the lift just done', async () => {
+  const at = async (same) => (await until((x) => x.phase === 'rest' && x.next.kind === 'work' && x.next.load !== 'body' && x.log.some((r) => r.ex === x.next.ex && r.kind === 'work') && (x.log.at(-1).ex === x.next.ex) === same)).aim().fresh;
+  assert.deepEqual([await at(true), await at(false)], [false, true]);
+});
+
+test('What starts to hurt in a workout is held light from then on: a tap goes down and back, never over it, and the voice says so', async () => {
+  const { s, g, aim } = await until((x) => x.phase === 'rest' && x.next.kind === 'work' && x.next.load !== 'body' && !x.log.some((r) => r.ex === x.next.ex));
+  const { ex, weight } = s.next, light = weight - 5;
+  s.holdLight([{ ex, weight: light }]);
+  assert.deepEqual([aim().weight, aim().up, aim().weights.at(-1)], [light, null, light]);
+  aim().down(); assert.ok(aim().weight < light); aim().set(light); assert.equal(aim().weight, light, 'a tap by mistake can be taken back');
+  assert.equal(g.limits.pickNext(ex, weight), null); assert.equal(aim().weight, light);
+  await g.say(`make it ${weight}`); assert.equal(s.next.weight, light);
+});
+
+test('A warm-up is never heavier than the sets it is for, also the fixed one of an easy day, and it comes back with the weight', () => {
+  const s = gym({ workout: resolveDay('easy', { kit }), warmup: true, key: null }).session, warm = s.steps.find((x) => x.fixed), of = () => s.steps.find((x) => x.fixed)?.weight;
+  assert.ok(warm, 'this day has one');
+  putOn(s, warm.ex, 5, kit, { tap: true }); assert.ok(of() <= 5);
+  putOn(s, warm.ex, warm.weight + 5, kit, { tap: true }); assert.equal(of(), warm.weight);
 });
 
 test('By tap it is what the voice does: the same weights, warm-ups included, before the first set', async () => {

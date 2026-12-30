@@ -7,7 +7,7 @@
 import { EXERCISES, nextWeight } from './library.js';
 import { AREAS } from './areas.js';
 import { buildSteps } from './planner.js';
-import { followSet, putOn, takeLoad } from './next-load.js';
+import { comingSet, followSet, mostOf, putOn, takeLoad } from './next-load.js';
 import { mayGoUp } from './buddy-plan.js';
 import { numbersIn, parseHeard } from './heard.js';
 import { liftName, loadSay } from './buddy-words.js';
@@ -97,8 +97,10 @@ export class Limits {
     this.planned = Object.fromEntries(workout.items.map((it) => [it.ex, it.weight]));
   }
 
-  ahead(ex) {
+  /** The set a question is about: the one under way too, for a voice; a tap is about the ones after it (next). */
+  ahead(ex, next = false) {
     const { session: s } = this;
+    if (next) return comingSet(s, ex);
     return s.steps.slice(s.phase === 'ready' || s.phase === 'set' ? s.i : s.i + 1).find((x) => x.ex === ex && x.kind === 'work') ?? null;
   }
 
@@ -113,9 +115,9 @@ export class Limits {
   }
 
   /** @returns {ReturnType<typeof tooMuch>} */
-  check(ex, to, row, code = null) {
+  check(ex, to, row, code = null, next = false) {
     const { session: s, kit, history } = this;
-    const step = this.ahead(ex);
+    const step = this.ahead(ex, next);
     if (!step || EXERCISES[ex].load === 'body') return null;
     return tooMuch({ ex, to, row, base: this.base(ex, step), back: this.base(ex, step, row) ?? 0, guess: cameFrom(step) === 'guess', up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
   }
@@ -125,12 +127,12 @@ export class Limits {
    *   no: the program's own refusal; apply: makes the change, and says it
    * @returns {string|null} the question, now open; null: nothing to say, go ahead
    */
-  ask({ ex, to, row = null, no = null, apply }) {
-    const v = this.check(ex, to, row, no?.code ?? null);
+  ask({ ex, to, row = null, no = null, next = false, apply }) {
+    const v = this.check(ex, to, row, no?.code ?? null, next);
     if (!v) return null;
-    const step = this.ahead(ex);
+    const step = this.ahead(ex, next);
     const one = nextWeight(EXERCISES[ex], this.kit, step.weight);
-    const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null) ? one : step.weight;
+    const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null, next) ? one : step.weight;
     const back = row?.weight > step.weight;
     const safe = back && !step.guess ? Math.max(sound, this.planned[ex] ?? 0) : sound; // after a set that was too heavy, back to the day's plan and not under it: that reads as a punishment
     const { session: s } = this;
@@ -195,11 +197,20 @@ export class Limits {
     return this.put({ why: 'hard', area: a, ex: row.ex, to: null, now: null, safe: null });
   }
 
+  /** Another weight is tapped over an open question about one: that is a no to it, or its answers would put on what they have left behind. */
+  drop() {
+    if (this.open?.to == null) return;
+    this.open = null;
+    this.note.took = 'no';
+  }
+
   /** One of the weights offered after a set was tapped. @returns {string|null} the question it opens */
   pick(row, weight) {
-    if (weight > row.weight && this.ahead(row.ex)?.asIs) return null; // held light for what hurts: no tap gets round it (next-load.js loadAim offers none)
+    const coming = this.ahead(row.ex);
+    if (!coming || weight > mostOf(coming)) return null; // held light for what hurts: no tap gets round it (next-load.js offers none)
+    this.drop();
     const take = (lb) => { takeLoad(this.session, row, lb, this.kit); this.session.chosen = row.ex; };
-    const up = weight > row.weight ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
+    const up = weight > Math.max(row.weight, coming.weight) ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
     const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? { ...up, code: up.code ?? 'plan' } : null, apply: take }); // a light day has no code of its own: asked as by voice
     if (!line) take(weight);
     return line || null;
@@ -207,13 +218,14 @@ export class Limits {
 
   /** The weight on the screen was tapped, at any moment: of a lift with a set done it goes by that set, else it is put on as by voice (buddy-commands.js weightTo). @returns {string|null} the question it opens */
   pickNext(ex, weight) {
-    const { session: s } = this, step = this.ahead(ex), row = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
+    const { session: s } = this, step = this.ahead(ex, true), row = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     if (!step) return null;
     if (row && s.phase === 'rest') return this.pick(row, weight);
-    if (weight > step.weight && step.asIs) return null;
-    const put = (lb) => putOn(s, ex, lb, this.kit);
+    if (weight > mostOf(step)) return null;
+    this.drop();
+    const put = (lb) => putOn(s, ex, lb, this.kit, { tap: true });
     const no = weight > step.weight && !step.guess ? mayGoUp(s, row, this.kit, s.raised) : null;
-    const line = weight > step.weight ? this.ask({ ex, to: weight, row, no: no && no.to !== weight ? { code: no.code ?? 'plan', by: no.by } : null, apply: put }) : null;
+    const line = weight > step.weight ? this.ask({ ex, to: weight, row, no: no && no.to !== weight ? { code: no.code ?? 'plan', by: no.by } : null, next: true, apply: put }) : null;
     if (!line) put(weight);
     return line;
   }

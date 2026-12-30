@@ -62,6 +62,8 @@ export const PUT_DOWN_SEC = 6;
 
 /** The time a set's reps need, both sides, at the pace the figure moves (card.js). */
 /** How many it was is known: no question is left on the row. */
+/** What the day had for a set, kept when its weight is changed: the way back to it, and the most a lift held for what hurts goes to. */
+const dayOf = (s) => s.day ?? { weight: s.weight, told: Boolean(s.told) };
 const told = (row, reps) => { Object.assign(row, { reps: Math.max(0, reps), toldReps: true }); delete row.unsure; };
 export const setMs = (step) => step.reps * (step.side ? 2 : 1) * (step.tempo ? 5000 : 4000);
 
@@ -472,7 +474,7 @@ export class Session {
     this.chosen = ex;
     this.steps = this.steps.map((s, k) => {
       if (k < from || s.ex !== ex || s.fixed) return s;
-      if (s.kind === 'work') return { ...s, weight }; // still a guess until it has been lifted: the program may still raise it
+      if (s.kind === 'work') return { ...s, weight, day: dayOf(s) }; // still a guess until it has been lifted: the program may still raise it
       return warm ? { ...s, weight: warm(s.set) } : s;
     });
   }
@@ -485,8 +487,16 @@ export class Session {
     this.steps = this.steps.map((s, k) => {
       if (k <= this.i || s.ex !== ex || s.kind !== 'work') return s;
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
-      return { ...s, weight, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
+      return { ...s, weight, day: dayOf(s), reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
+  }
+
+  /** What hurts now holds these lifts for the rest of the day, as it would have from the start (hurt.js dayWith): their weight is the most they go to. @param {{ex: string, weight: number}[]} items */
+  holdLight(items) {
+    for (const { ex, weight } of items) {
+      if (weight != null && this.steps.slice(this.i + 1).some((s) => s.ex === ex && s.kind === 'work' && s.weight !== weight)) this.setWeight(ex, weight);
+      this.steps = this.steps.map((s, k) => (k <= this.i || s.ex !== ex ? s : { ...s, light: true, asIs: s.asIs ?? true, day: undefined }));
+    }
   }
 
   /** So many reps in the working sets of a lift still to come, at the weight each has. @param {string} ex @param {number} reps @param {{now?: boolean}} [o] now: the set on screen hasn't begun, so it counts too */
