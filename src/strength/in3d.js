@@ -129,11 +129,13 @@ async function load(first) {
   Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block', maskComposite: 'intersect' });
   c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
   // all of it at once: one file asking for the next costs a phone a trip over the network each time
-  const at = '../lifter3d/', [{ makeLive }] = await Promise.all([import('../lifter3d/live.js'), import('../lifter3d/body.js').then((m) => m.theBody()), import('../lifter3d/painting.js').then((m) => m.paintings()),
+  seen.quality = handheld() ? 'phone' : 'laptop';
+  const at = '../lifter3d/', body = import('../lifter3d/body.js').then((m) => m.theBody());
+  body.then(() => import('../lifter3d/who.js')).then((m) => m.early(seen.quality)).catch(() => {}); // the film man's own files after the body, never beside it: the drawn man, who may have to stand in, waits for nothing
+  const [{ makeLive }] = await Promise.all([import('../lifter3d/live.js'), body, import('../lifter3d/painting.js').then((m) => m.paintings()),
     ...['index', 'move', 'gear', 'where', 'shades', 'family-presses', first].map((f) => import(`${at}lifts/${f}.js`))]);
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
-  seen.quality = handheld() ? 'phone' : 'laptop';
   const l = await makeLive(c, [first], { quality: seen.quality, outfit: wears(), marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
