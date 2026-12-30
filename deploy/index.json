@@ -1,5 +1,11 @@
 [
   {
+    "sha": "147b4cd",
+    "at": "2026-12-30T10:50:38.544Z",
+    "run": "52734007871",
+    "note": "Let any weight be changed at every moment of a workout; Start from main's receipts; Show the last set beside its own lift's weight only; +24 more. Look at screens: lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-done, lift-watch, lift-taps-rest."
+  },
+  {
     "sha": "5ca249a",
     "at": "2026-12-30T10:10:15.051Z",
     "run": "52727453017",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T05:56:34.613Z",
     "run": "52690219843",
     "note": "Keep a headset's music as it was while the hearing test listens. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "05cde8b",
-    "at": "2026-12-30T05:43:01.587Z",
-    "run": "52688489567",
-    "note": "Put today's lifts on the phone's first Lifting screen; Frame the first screen's lifts by their own place, and mend what the browser showed; Give each picture on Lifting's first screen its whole place; +15 more. Look at screens: strength, lift-today."
   }
 ]
