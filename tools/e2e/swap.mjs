@@ -85,8 +85,8 @@ export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap',
   pauseCounted(a, b, what);
 };
 
-/** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on */
-export async function stage(p, serve, first = repo) {
+/** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on @param {object} [world] for the made-up one */
+export async function stage(p, serve, first = repo, world = {}) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
   /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null leaves out a script that this page can't start without. */
   const release = async (sha, broken = {}, from = repo) => {
@@ -104,7 +104,7 @@ export async function stage(p, serve, first = repo) {
   // our own scripts beside the bundled site, for the made-up rider's heart and for a test that reads what was saved with the app's own reader
   cpSync(join(repo, 'src'), join(out, 'raw'), { recursive: true, filter: (f) => !/\.(mp4|webp|jpg|bin)$/.test(f) });
   const site = await serve(out);
-  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource()}\nwindow.ownScripts = 'raw';` });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource(world)}\nwindow.ownScripts = 'raw';` });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
   const s = {
     release,

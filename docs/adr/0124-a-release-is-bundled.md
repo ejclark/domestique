@@ -31,9 +31,16 @@ Scripts only, squeezed, the last 13 real releases (Dec 29). "Again": what a phon
 | Ride page, again | everything | 12 KB | 0, 72 KB | 12, 47 KB |
 | Today, start | 640 KB, 236 files | 392 KB, 236 | 256 KB, 41 | 172 KB, 50 |
 | Today, again | everything | 12 KB | 56, 80 KB | 14, 23 KB |
-| The bundling itself | 0 | 0.1 s | 0.7 s | 1.3 s |
+| The bundling itself | none | none | 0.7 s | 1.3 s |
 
-By hand wins after a release and loses every first visit, and its 360 files wait for each other in eight layers.
+On a pretend phone (GitHub's machine, four times slower, a line of 9 Mbit/s), everything the lifting page fetches, until the 3D lifter's shape is in:
+
+| | As written | Notes out by hand | esbuild | Rspack |
+|---|---|---|---|---|
+| First visit | 5443 KB, 9.8 s | 3602 KB, 4.3 s | 3372 KB, 4.0 s | 3359 KB, 3.8 s |
+| After a release that changed two lines | 4010 KB, 6.6 s | 2579 KB, 2.8 s | 201 KB, 1.8 s | 65 KB, 1.6 s |
+
+By hand wins on code after a release and loses every first visit, and its 360 files wait for each other in eight layers.
 
 ## Options weighed
 - esbuild: faster and simpler, but cuts only where pages differ, and each piece names the ones it needs, so one change renames all that lead to it.

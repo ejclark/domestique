@@ -140,11 +140,11 @@ export const fromLiveLiftScenario = (serve) => ({
   name: 'from the live version, mid-workout',
   long: true,
   async run(p) {
-    const live = await liveCheckout(), s = await stage(p, serve, live.dir), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
-    const lift = async (sets, what) => { const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); };
+    const live = await liveCheckout(), s = await stage(p, serve, live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
+    const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); };
     /** Loaded again: on with the lift by itself, or by Carry on. */
-    const back = async (what) => {
-      await p.evaluate('window.old = true; window.keepSets = window.lifterSets'); await p.send('Page.reload'); await p.waitFor(`!window.old && ${ready}`, what);
+    const back = async (what) => { // killed: a real phone asks before it leaves a workout, and nobody is here to say yes
+      p.doing = what; await p.evaluate('window.old = true'); await p.send('Page.reload'); await p.waitFor(`!window.old && ${ready}`, what);
       for (let i = 0; i < 10 && (await p.evaluate(`document.getElementById('live').hidden`)); i++) { await p.evaluate('rehearsal.run(500)'); if (i === 5) await p.tap('#start'); }
       check(!(await p.evaluate(`document.getElementById('live').hidden`)), `${what}: the workout is not on the screen`);
       return p.evaluate(OPEN);
