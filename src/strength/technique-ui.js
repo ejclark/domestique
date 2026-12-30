@@ -37,7 +37,7 @@ const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows
 
 /** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens its how-to. @param {{day: object[], aim: object|null}} o */
 export function liftCard(l, kit, { day, aim = null } = {}) {
-  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}`, ...(aim?.ask && { brief: aim.ask, up: false }) }, kit, { day, aim, onTap: () => openSheet(l.id) });
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, { day, aim, onTap: () => openSheet(l.id) });
 }
 
 /** What the page shows (how-show.js), the big one first. A small one, tapped, changes places with it. */
