@@ -64,7 +64,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
-- Fit-test strings, cards, big type; limbs reach marks; frames obey the body, read as lifts; shoot states; words measured; right by wrong; film motion; read pictures [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179, 248]
+- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before, after, slow; short loads [83, 84, 137, 148, 244]
 - Script a step done twice; derived renders after paint [66, 74]
@@ -1062,8 +1062,3 @@ Rule: a status word covers everything he would think it covers, or names what is
 Each test of the copying walked one path its builder had thought of. A reader who hadn't built it drove three made-up devices through 2,100 random weeks with three plain rules (never lost unasked, never asked
 twice, all the same in the end) and found eight; on Dec 29 the same run found a ninth in a rule added that evening, and a reader six more it couldn't see: a new phone, one workout into the starter plan, wiped the real one everywhere. Rule: what merges state from several places gets a random run with rules a rider would state,
 again after each change to it.
-
-## 248. The strongest single picture lost to two weaker ones side by side (Dec 30, lines on the how-to)
-Seventeen designs were judged one at a time: how big he is, how soon the line reads. That ranked a big lifter whose line bends red for a second above two smaller ones, right and wrong together. The owner took the pair at once: it helps him spot the difference. Half the size had counted against it, and nobody had asked what the picture is for.
-The next round leaned the same way twice more: halves on top of each other because he is bigger so, and the slice of good angles dropped twice as clutter. He took next to each other, and the slice.
-Rule: when the job is to tell two things apart, both are in view at the same moment, next to each other, in step, from one camera, and what is allowed is drawn with them; size comes after that.
