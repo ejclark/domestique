@@ -1,15 +1,14 @@
 # Lessons
 
+**New lessons don't go in here** (ADR 0125): each is a file of its own, `docs/lessons/<name>.md`,
+so that two pull requests never clash. `node tools/kit/lessons.mjs --rules` prints these rules and the new ones.
+
 Read the Rules below at the start of every session: short rules grouped by
 theme, each ending in the ids of the entries it comes from ([4, 10]). Open
 an entry when its rule bears on your work. Each round: write the rider's
 question and its answer key as a failing test in
 `test/acceptance/<stream>.test.js` first, build until it passes, then check
-it on the live page. Add every miss as one numbered entry (what happened,
-then the rule that would have caught it; `node tools/kit/lessons.mjs --check`
-prints the next id), then put its rule under the matching theme: append the
-id to a line that already says the same thing, else add a short line ending
-in its id. The check fails if an entry goes uncited, a cite names no entry,
+it on the live page. The check fails if an entry goes uncited, a cite names no entry,
 or the index passes 5,000 bytes (merge lines, don't grow it). `--archive`
 moves entries older than a week to docs/lessons-archive.md, ids kept, so the
 rules still cite them. Merge an entry into an older one when they teach the
@@ -25,7 +24,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Numbers and sources
 - Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
 - A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 220]
-- A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
+- A default (gear, plan) says so; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
@@ -39,7 +38,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Screens and copy
 - Marks answer in words; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241, 245]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
-- Promise only what a default ride does; tryouts name gaps [19, 97, 99]
+- Promise only what a default ride does; tryouts name gaps [19, 97, 99, 246]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
@@ -49,7 +48,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data, readers
 - Compute a judgment once for all [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
-- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
+- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows, random weeks [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234, 247]
 - Ledger tools take paths by ??; spark: subject first [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -880,6 +879,10 @@ The coach said "Stop with 2 or 3 left." His "stop", said over it, was dropped as
 ## 206. The microphone heard him and the app never said what it did with it (Dec 27, his first whole workout)
 Lines it took for talk in the room were left alone in silence: "I was completely blind to that". Rule: anything that listens shows three states, each its own look: nothing heard, heard and left alone, heard and done.
 
+Again Dec 30: with no key every line nothing understood got "Got it.", 72 times in one workout, four of them to a weight that never changed. Rule: a word
+that says "done" is said only by the code that did it; a line nobody understood gets the number it asked about, what does work, or silence. And a command said
+in two breaths, or in the middle of a sentence, is still a command: test it in pieces.
+
 ## 207. Every way led forward (Dec 27, his first whole workout)
 A tap by mistake had its own small undo in one state and none in the others. Rule: anything the user does in a run can be taken back by one control in one place, and what was logged is put aside, never lost.
 
@@ -979,6 +982,10 @@ After a call for help the coach says "Say I'm fine first". Said right back, that
 Rule: a test of a wait says the words that end it as well, at once, exactly as the coach has just taught them.
 Then a new reader said it in other words: "that was me" held nothing, "yeah, I failed the last one" held everything. What an answer means comes from the question it answers, not from its first word.
 
+Again Dec 30: the word it waited for, said twice or with "I said" in front, was noise, and "Through?" took no yes. Rule: when the coach waits for one word,
+try it said twice, said crossly, said as "I already said it", as the recogniser misspells it, and as the plain yes to its own question; and then try every one of
+them at a moment when it isn't due, and in a song.
+
 ## 231. The stand-in contradicted the words, and only a slow browser saw it (Dec 28, the position lesson)
 With no 3D the lesson showed one picture for all of its steps: him at the bottom with weights in his hands, beside "Kneel, hands empty". Every look at the lesson had 3D on, so the stand-in was only ever checked for being there.
 Rule: what stands in for something is walked through like the real thing, every step of it, and its words promise only what it can show.
@@ -1045,3 +1052,13 @@ file on the line it was made for and on the slowest one, and see who does the wo
 ## 245. Back worked, and landed at the top of the page (Dec 30, Eric mid workout)
 Every way back had a test, and each asked which screen was up, none where on it. Only the week and the settings kept the spot, each in code of their own; the lifts' own how-to, the one opened most, had none.
 Rule: a test of a way back checks that what was tapped stands where it stood, from far down the page; and what one screen needs on the way back lives with the addresses, not with the screen.
+
+## 246. "Synced just now", beside another workout than his phone had (Dec 29, one address, two plans)
+The copying of plans had been built, tested on thousands of made-up weeks and left as a draft for three days, waiting on a reading. Meanwhile the badge spoke for all his data and copied a part of it, and a
+browser with nothing of its own showed the plan everybody starts with as if it were his. He met both in front of the TV, about to lift.
+Rule: a status word covers everything he would think it covers, or names what is left out; what an app makes up for somebody unknown says so on the screen; and a finished draft that fixes his data goes out that day.
+
+## 247. Seventeen tests passed and a stranger's random weeks lost eight numbers (Dec 26, numbers kept online)
+Each test of the copying walked one path its builder had thought of. A reader who hadn't built it drove three made-up devices through 2,100 random weeks with three plain rules (never lost unasked, never asked
+twice, all the same in the end) and found eight; on Dec 29 the same run found a ninth in a rule added that evening, and a reader six more it couldn't see: a new phone, one workout into the starter plan, wiped the real one everywhere. Rule: what merges state from several places gets a random run with rules a rider would state,
+again after each change to it.

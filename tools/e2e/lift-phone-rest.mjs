@@ -30,11 +30,11 @@ const WALK = (rests, base) => `(async () => {
     const from = step(pEx, pW, pReps), next = step(ex, w, reps, set, of, warm), newLift = ex !== pEx, bench = newLift ? benchFor(ex) : null;
     live.dataset.screen = 'rest'; live.dataset.buttons = String(!mic); live.dataset.fix = live.dataset.into = live.dataset.soon = 'false'; live.dataset.held = String(Boolean(gate));
     $('left').textContent = 'Done by 12:24'; $('progress').textContent = '12 min behind';
-    ui.drawClock($('clock'), gate ? (mic ? 'Say “ready”' : 'Tap “ready”') : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), false); $('label').textContent = gate ? 'Stay standing' : 'Rest';
+    ui.drawClock($('clock'), gate ? (mic ? 'Say “ready”' : 'Tap “ready”') : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), false); $('label').textContent = gate ? (mic ? 'In place?' : 'Stay standing') : 'Rest';
     ui.drawNext($('next'), next, { from, kit, bench: bench ? { ...bench, say: bench.back ? 'Back to ' + bench.back + '. Seat to ' + bench.seat + '.' : 'Bench flat.' } : null, last: 'last time ' + (w ? w + ' lb × 9' : '9 reps'), hold: newLift ? ui.setupLines(from, next, false) : [] });
     ui.drawKept($('set-was'), ask ? null : { ex: pEx, name: from.name, load: from.load, weight: pW, reps: pReps }, { hears: Boolean(mic), next: ex });
     const box = $('ask-box'); box.hidden = !ask; box.dataset.kind = 'coach';
-    if (ask) box.innerHTML = '<p class="st-ask-line">Last set: ' + (ask === 'all' ? 'did you get all ' + pReps + '?' : 'how many more could you have done?') + '</p><p class="st-ask-say">Say “yes” or “I got eight”</p><div class="st-ask-ways" data-n="' + (ask === 'all' ? 2 : 5) + '">' + (ask === 'all' ? ['Yes, all ' + pReps, 'No, fewer'] : [0, 1, 2, 3, '4+']).map((x) => '<button type="button">' + x + '</button>').join('') + '</div>';
+    if (ask) box.innerHTML = '<p class="st-ask-line">Last set: ' + (ask === 'all' ? 'all ' + pReps + '?' : 'how many more could you have done?') + '</p><p class="st-ask-say">Say “yes” or “I got eight”</p><div class="st-ask-ways" data-n="' + (ask === 'all' ? 2 : 5) + '">' + (ask === 'all' ? ['Yes, all ' + pReps, 'No, fewer'] : [0, 1, 2, 3, '4+']).map((x) => '<button type="button">' + x + '</button>').join('') + '</div>';
     const all = weightsFor(EXERCISES[pEx], kit), pick = !ask && !mic && all.length > 1; // buttons up and nothing asked: the weight can be changed (drawLoads), also of a lift that comes after the other of its pair
     ui.drawLoads($('load-pick'), from.name, pick ? { id: pEx, weight: pW, reps: pReps, unit: from.load === 'each' ? 'lb each' : 'lb', weights: all, set: () => {}, up: () => {}, down: () => {} } : null, newLift); if (pick) picks += 1;
     const quiet = turn % 5 === 0, demo = turn % 7 === 0; stuck = turn % 3 === 0; turn += 1; const ear = $('buddy-bar'); ear.hidden = false; ear.dataset.state = stuck ? 'trouble' : 'listening'; ear.dataset.told = 'false'; $('buddy-state').textContent = stuck ? Object.values(TROUBLE)[turn % 5] : ''; $('buddy-words').textContent = ''; $('voice-note').hidden = !quiet; $('voice-note').textContent = 'The voice stopped. Tap any button to wake it.'; $('demo-tag').hidden = !demo;
@@ -67,7 +67,7 @@ const TAP = `(() => { const can = (e) => e && !e.closest('[hidden]') && !e.disab
 /** The microphone blocked from the start: the warning is there to read once, lies over nothing, and no later rest has it. */
 async function blocked(p, base, size, width, shot) {
   const bad = [], run = (ms) => p.evaluate(`rehearsal.run(${ms})`); let sec = 0, rests = 0, was = '', late = 0;
-  await fresh(p, base);
+  await fresh(p, base); p.doing = `${size}, the microphone blocked`;
   await p.evaluate(`rehearsal.ear.die()`);
   await p.evaluate(`document.getElementById('start').click()`);
   for (let i = 0; i < 400 && rests < 4; i += 1) {
@@ -78,6 +78,11 @@ async function blocked(p, base, size, width, shot) {
     for (const o of v.over ?? []) bad.push(`${size}, the microphone blocked, in a ${v.screen}: the warning lies over ${o}`);
     was = v.screen; if (i % 6 === 5) await p.evaluate(TAP);
   }
+  // lost in the middle of a rest instead: there it has the line under the lift's name
+  const mid = await p.evaluate(`(() => { rehearsal.held = true; document.getElementById('buddy-bar').dataset.told = 'false'; return ${LOOK}; })()`);
+  if (mid.screen === 'rest' && !mid.says) bad.push(`${size}, the microphone lost in a rest: nothing says so`);
+  for (const o of mid.over ?? []) bad.push(`${size}, the microphone lost in a rest: the warning lies over ${o}`);
+  await shot(`phone-blocked-${width}-in-a-rest`); await p.evaluate(`rehearsal.held = false`);
   if (rests < 4) bad.push(`${size}, the microphone blocked: only ${rests} rests by tap`);
   if (sec < 7 || sec > 11) bad.push(`${size}, the microphone blocked: said for ${sec} s in a workout`);
   if (late) bad.push(`${size}, the microphone blocked: said again in a later rest`);
@@ -95,11 +100,11 @@ export const liftPhoneRestScenario = {
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (w) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(w)})`), on = () => p.evaluate(`document.getElementById('live').dataset.screen`), asked = () => p.evaluate(`!document.getElementById('ask-box').hidden`);
-      await run(12000);
+      p.doing = 'the first 12 s'; await run(12000); p.doing = 'on the way to a rest';
       for (let i = 0; i < 14 && await on() !== 'set'; i += 1) { await say(await asked() ? 'no' : 'ready'); await run(3000); } // what hurts: nothing
       for (let i = 0; i < 3 && await on() === 'set'; i += 1) { await run(15000); await say('done'); await run(4000); }
       if (await on() !== 'rest' || !await p.evaluate(`Boolean(document.querySelector('.st-lift #live:not([hidden]) .st-load-say')?.getClientRects().length)`)) throw new Error(`${size}: no rest to look at, it is a ${await on()}`);
-      const got = await p.evaluate(WALK(RESTS, base));
+      p.doing = 'the walk of rests'; const got = await p.evaluate(WALK(RESTS, base));
       n += got.n; picks += got.picks; him.push(`${size} ${Math.round(100 * got.him)}%`);
       if (got.him < (height < 700 ? 0.2 : 0.33)) bad.push(`${size}: the lifter is left ${Math.round(100 * got.him)}% of the height`);
       bad.push(...got.bad.map((b) => `${size}: ${b}`));

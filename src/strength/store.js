@@ -108,10 +108,11 @@ export class StrengthStore {
     return this.data.lifts;
   }
 
-  /** Merge per-lift numbers (from progression.liftUpdates or an edit). */
-  setLifts(updates) {
+  /** Merge per-lift numbers set by hand. When is kept beside them (hand), so that a workout from before then, arriving later, leaves them (settle.js). */
+  setLifts(updates, now = Date.now()) {
     this.edit((d) => {
       mergeLifts(d, updates);
+      byHand(d, Object.keys(updates), now);
       for (const [ex, v] of Object.entries(updates)) if (d.usual?.weights[ex] && v.weight) d.usual.weights[ex] = v.weight; // the newest word on it
     });
   }
@@ -125,8 +126,11 @@ export class StrengthStore {
   }
 
   /** Back to the program's starting numbers for these lifts. */
-  resetLifts(exIds) {
-    this.edit((d) => { for (const ex of exIds) delete d.lifts[ex]; });
+  resetLifts(exIds, now = Date.now()) {
+    this.edit((d) => {
+      for (const ex of exIds) delete d.lifts[ex];
+      byHand(d, exIds, now);
+    });
   }
 
   /** Days per week, phase, short day, supersets, the day being looked at, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
@@ -171,6 +175,8 @@ export class StrengthStore {
     return whole(this.data.sessions);
   }
 }
+
+const byHand = (data, exIds, at) => { data.hand = { ...data.hand, ...Object.fromEntries(exIds.map((ex) => [ex, at])) }; };
 
 /** @param {object} data @param {object} updates per-lift numbers, laid over what each lift has */
 export function mergeLifts(data, updates) {

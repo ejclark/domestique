@@ -1,13 +1,13 @@
 /**
  * "Say ready", and the picture shows a man already lying under the weights: a fresh reader didn't know whether to say it standing or once
- * down (K-55), and the wrong guess holds both dumbbells up for fifteen seconds. The seconds after "ready" are for getting down. Numbers are made up.
+ * down (K-55). Since Dec 30 it is said from under the weights, and the count begins five seconds later: nobody holds them up for fifteen. By tap it is still pressed
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 
 const lift = (ex, weight, more) => ({ ex, sets: 2, low: 8, high: 12, reps: 10, weight, ...more });
-const told = (g) => g.spoken.filter((s) => /Stay standing\./.test(s.text)).map((s) => s.text);
+const told = (g) => g.spoken.filter((s) => /Get in place, weights up\./.test(s.text)).map((s) => s.text);
 async function through(g) {
   await g.wait(16);
   for (let i = 0; i < 60 && g.b.mode === 'lift'; i++) {
@@ -19,16 +19,16 @@ async function through(g) {
 test('Q: Do I say ready standing, or lying down with the weights up?', async () => {
   const g = gym({ workout: { name: 'S', items: [lift('db-bench', 20)] }, key: null });
   await g.wait(16);
-  assert.match(g.all(), /Stay standing\. Say ready\./);
+  assert.match(g.all(), /Get in place, weights up\. Say ready\./);
   await g.say('ready');
   assert.equal(g.session.phase, 'set', 'and the word is still taken');
 });
 
-test('Q: Do I hear that before every lift? Once a workout, at the first one that goes over me', async () => {
+test('Q: Do I hear that before every lift? Once for each that goes over me: whoever says ready there is counted in at once (Dec 30)', async () => {
   const g = gym({ workout: { name: 'S', items: [lift('curl', 8), lift('db-bench', 20), lift('incline-press', 15)] }, key: null });
   await through(g);
-  assert.equal(told(g).length, 1, told(g).join(' | '));
-  assert.doesNotMatch(g.spoken.find((s) => /Say ready\./.test(s.text)).text, /Stay standing/, 'a curl is done standing: nothing to say');
+  assert.equal(told(g).length, 2, told(g).join(' | '));
+  assert.doesNotMatch(g.spoken.find((s) => /Say ready\./.test(s.text)).text, /Get in place/, 'a curl is done standing: nothing to say');
   assert.equal(g.session.log.length, 6, 'a whole workout');
 });
 
@@ -37,8 +37,8 @@ test('Q: The warm-up is done and these are the heavy ones. Up or down, and what 
   await through(g);
   const [light, heavy, ...more] = told(g);
   assert.doesNotMatch(light, /Stuck\?/, 'the light ones teach the way up and down');
-  assert.match(heavy, /Stuck\? Weights to your chest, knees up, sit up\. Can't\? Let go, one out to each side\. Stay standing\. (Tell me|Say ready)/);
-  assert.equal(more.length, 0, 'and not again at the next press');
+  assert.match(heavy, /Stuck\? Weights to your chest, knees up, sit up\. Can't\? Let go, one out to each side\. Get in place, weights up\. (Tell me|Say ready)/);
+  assert.doesNotMatch(more.join(' '), /Stuck\?/, 'and not again at the next press');
 });
 
 test('Q: I have pressed for weeks. Do I still hear how to get out from under it? No', async () => {

@@ -18,12 +18,13 @@ export function world(opts = {}) {
   let id = 1;
   const due = new Map();
   let frames = [];
-  const add = (fn, ms, every) => {
-    due.set(id, { fn, at: t + Math.max(every ? 1 : 0, Number(ms) || 0), every: every ? Math.max(1, Number(ms) || 0) : 0 });
+  let last = null; // the timer that ran last: a run that never ends names it
+  const add = (fn, ms, every, src = fn) => {
+    due.set(id, { fn, src, at: t + Math.max(every ? 1 : 0, Number(ms) || 0), every: every ? Math.max(1, Number(ms) || 0) : 0 });
     return id++;
   };
-  window.setTimeout = (fn, ms, ...a) => add(() => fn(...a), ms, false);
-  window.setInterval = (fn, ms, ...a) => add(() => fn(...a), ms, true);
+  window.setTimeout = (fn, ms, ...a) => add(() => fn(...a), ms, false, fn);
+  window.setInterval = (fn, ms, ...a) => add(() => fn(...a), ms, true, fn);
   window.clearTimeout = window.clearInterval = (h) => void due.delete(h);
   window.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
   performance.now = () => t - t0;
@@ -42,7 +43,7 @@ export function world(opts = {}) {
     for (const [k, d] of due) if (d.at <= upTo && (!next || d.at < next[1].at)) next = [k, d];
     if (!next) { t = Math.max(t, upTo); return false; }
     const [k, d] = next;
-    t = Math.max(t, d.at);
+    t = Math.max(t, d.at); last = d.src;
     if (d.every) d.at = t + d.every;
     else due.delete(k);
     try { d.fn(); } catch (e) { err(e); }
@@ -59,7 +60,8 @@ export function world(opts = {}) {
     const end = t + ms;
     while (t < end) {
       const upTo = Math.min(end, t + 125);
-      while (step(upTo));
+      let n = 0;
+      while (step(upTo)) if ((n += 1) > 20000) throw new Error('a timer asks for no time again and again, last ' + String(last).slice(0, 300));
       paint();
       await breathe();
     }

@@ -52,7 +52,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
   assert.equal(cards().length, 5, 'three days, the easy one and the bonus');
   assert.equal($('strip').hidden, true, 'no calendar on three days');
-  assert.equal($('week-note').hidden, true);
+  assert.equal(text('note-title'), 'Starter weights, not yours yet', 'signed out, and every weight is a guess: it says so, with the way to his own');
   assert.equal($('superset').checked, true);
   assert.equal($('rules').childElementCount, 4);
   assert.match(text('weekly'), /quads 14/);

@@ -107,7 +107,7 @@ export const stopLine = (step) => (finds(step) ? `This weight's a guess. Go unti
 export const downLine = (from, next, kit) => /^Put .*?\.(?= |$)/.exec(handsSay(from, next, kit))?.[0] ?? '';
 
 /** Right after "done": what to do with the weights, and how long there is, which also says that "done" was heard. A move to the paired lift has no length worth saying. */
-export const landLine = ({ sec, down = '', said = '' }) => sentence(down, said, sec > PAIR_MOVE ? `Rest ${sec}.` : down || said ? '' : 'Got it.');
+export const landLine = ({ sec, down = '', said = '' }) => sentence(down, said, sec > PAIR_MOVE ? `Rest ${sec}.` : down || said ? '' : 'Logged.');
 
 /** The lift, and its load when that is new, for a set whose rest was over before there was time to say them. */
 export const nowLine = (step, kit, load) => `Now ${lower(liftName(step))}${step.load === 'body' || !load ? '' : `, ${loadSay(step, kit)}`}.`;
@@ -164,8 +164,8 @@ export const beatLine = ({ by, more }, { load }) => {
 
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
 const HOW = ['How many more could you have done?'];
-const HOW_TWO = ['How many were left on each?'];
-export const howLine = (n, two) => (two ? HOW_TWO : HOW)[n % (two ? HOW_TWO : HOW).length];
+/** @param {number} n @param {object|null} pair the lift of a pair just done: both are asked about, and it says whose number comes first */
+export const howLine = (n, pair) => (pair ? `${upper(lower(liftName(pair)))} first: how many were left on each?` : HOW[n % HOW.length]);
 
 /** The next set again, on request. */
 export const againLine = (step, kit, guide = null, bench = '') => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, bench, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));
@@ -178,8 +178,18 @@ export const STILL_LINE = 'Paused. Say carry on, or finish.';
 export const FIND_LINE = 'How many did you get?';
 export const foundLine = ({ reps: n, load }, kit) => `${n}. Too light. ${upper(loadSay(load, kit))} next set.`;
 
+/** Only what is true (Dec 30: "Got it" to a weight nobody changed). Kept with the workout, and that is all it does with it. */
+export const NOTED_LINE = 'Okay.';
+export const WRITTEN_LINE = 'Written down.';
+/** Numbers that went in while Claude couldn't answer: which. @param {string} note "logged 8 reps, 2 left for Row" (buddy-commands.js numbers) */
+export const loggedLine = (note) => upper(`${note.replace(/ for .*$/, '')}.`);
+/** It can't do that, and what it can. @param {string} said */
+export const cantLine = (said) => (/\bnotes?\b/i.test(said) ? "I can't file it yet. What you say is written down." : "I can't do that one. I know a weight, reps, ready, done, wait and pause.");
+/** Something is wrong with the weight or the reps, and no number came: how it stands, and what to say. */
+export const whichLine = (what, step, kit) => (what === 'reps' ? `It's ${reps(step)}. Say the number you want, like ${step.reps - 2 > 0 ? step.reps - 2 : step.reps + 2} reps.` : `${upper(liftName(step))} is at ${loadSay(step, kit)}. Say the pounds you want.`);
+
 /** Reps left, noted, when there is no Claude to answer: a few words. */
-export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : 'Got it.');
+export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : NOTED_LINE);
 
 /** A count, said back with the next set it leads to; beat: what it was against last time, in place of the count. @param {{reps: number, rir: number|null, next: object|null, beat?: string}} o */
 export const countLine = ({ reps: n, rir, next, beat = '' }, kit) => `${beat || `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}.`} ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : ''}`.trim();

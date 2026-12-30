@@ -11,6 +11,7 @@ import { nextForWorkout, liftUpdates } from '../../src/strength/progression.js';
 import { summarize, sessionLifts } from '../../src/strength/summary.js';
 
 const MON = new Date(2030, 0, 7, 7).getTime();
+const CALLED = { row: 'row', 'hammer-curl': 'curl', curl: 'curl', 'db-bench': 'bench' };
 const at = (n) => new Date(2030, 0, 7 + n, 7).getTime();
 
 /** What the lifter does with the question once it is up: nothing, or an answer said out loud. */
@@ -32,12 +33,13 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   const nth = {};
   const settle = async () => { if (limits.open) await g.say(answer); };
   const ask = async (what, row) => {
-    if (what === 'heavier') await g.say('heavier');
+    const other = row && session.next?.ex !== row.ex; // in a pair the other lift is on the screen: a weight for this one is said with its name
+    if (what === 'heavier') await g.say(other ? 'too light' : 'heavier');
     else if (what === 'tap') {
       const up = nextLoads(session, row, kit).find((l) => l.way === 'up');
       if (!up) throw new Error(`no heavier button after ${row.name}`);
       g.tap(() => limits.pick(row, up.weight));
-    } else if (what?.make) await g.say(`make it ${what.make}`);
+    } else if (what?.make) await g.say(`make it ${what.make}${other ? ` on the ${CALLED[row.ex]}` : ''}`);
     else if (what?.used) await g.say(`I used ${what.used} pounds`);
     await g.wait(1);
     await settle();

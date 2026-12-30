@@ -83,8 +83,8 @@ export function micSwitch(v, mic, now = Date.now()) {
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
 export const heldWord = (v) => (!v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
-/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{gate?: boolean}} v @param {string} [ex] the lift that comes */
-export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
+/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). By voice it is said from there. @param {{gate?: boolean, byTap?: boolean}} v @param {string} [ex] the lift that comes */
+export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? v.byTap ? UP_LINE.replace('.', '') : 'In place?' : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
@@ -92,7 +92,7 @@ export const overWord = (v) => (v?.over ? 'Say “done”' : '');
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
   if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
-  return v.waiting ? 'The clock waits while we talk.' : '';
+  return v.story ? 'It waits while you talk. Or say “ready”.' : v.waiting ? 'The clock waits while we talk.' : '';
 }
 
 /**
@@ -178,7 +178,8 @@ export function setupBuddy({ storage, voice, wanted }) {
       Recognition,
       onWords: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
       coachTalking: () => voice.active(),
-      onHeard: (text, conf, over) => buddy === mine && mine.heard(text, conf, over),
+      onHeard: (text, conf, over, when) => buddy === mine && mine.heard(text, conf, over, when),
+      brief: (text) => buddy === mine && mine.isDue(text), // the one word it waits for doesn't wait for more of them
       onState: (s) => {
         if (buddy !== mine) return;
         if (s !== mic) log.add('mic', { state: s });

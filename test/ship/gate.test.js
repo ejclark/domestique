@@ -17,10 +17,10 @@ test('the check is there by its name on every pull request: renamed or filtered,
   assert.deepEqual([types.split(', '), more], [['opened', 'synchronize', 'reopened', 'ready_for_review'], undefined], 'GitHub\'s own three and one more; no paths or branches: a check that never starts keeps a pull request waiting forever');
 });
 
-/** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
-const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
+/** What the walk's job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
+const cleared = (owed, outcome = 'success') => new Function('steps', `return ${job('reading').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ walk: { outcome, outputs: { owed: owed ?? '' } } });
 /** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
-const named = ({ owed, unit = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '', draft = false, action = 'synchronize' }) => new Function('github', 'needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ event: { action, pull_request: { draft } } }, { unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
+const named = ({ owed, unit = 'success', reading = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '', draft = false, action = 'synchronize' }) => new Function('github', 'needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ event: { action, pull_request: { draft } } }, { unit: { result: unit }, reading: { result: reading, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
 /** Does it pass? Its one step, with the results filled in. */
 const passes = (o) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
@@ -28,7 +28,7 @@ const passes = (o) => {
   return NEEDED.every((j) => (o[j] ?? 'success') === 'success');
 };
 const MERGE_ASKS_FOR = 'test';
-const NEEDED = ['unit', 'e2e', 'faults', 'home', 'inside'];
+const NEEDED = ['unit', 'reading', 'e2e', 'faults', 'home', 'inside'];
 
 test('a held draft that only owes a reading passes under another name, so no merge can ever use its green (ADR 0110)', () => {
   const held = { owed: 'strength.html ride.html' };
@@ -36,6 +36,7 @@ test('a held draft that only owes a reading passes under another name, so no mer
   assert.notEqual(named(held), MERGE_ASKS_FOR);
   assert.match(named(held), /held.*owed/, 'and the check says what it waits for');
   for (const word of ['', null]) assert.notEqual(named({ word }), MERGE_ASKS_FOR, 'the word got lost on the way (GitHub drops one that looks like a secret): held, never cleared');
+  for (const outcome of ['failure', 'cancelled', 'skipped', undefined]) assert.equal(cleared('', outcome === undefined ? null : outcome), '', `the walk ${outcome}: nobody looked`);
 });
 
 test('a draft with another one inside it that nobody spoke for is held too, and so is a run by hand, which has no text to read (ADR 0124)', () => {
@@ -85,31 +86,32 @@ test('a draft with a broken part ends on a red check: GitHub calls a part that w
     return spawnSync('bash', ['-e', '-c', step], { cwd: dir, env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, encoding: 'utf8' });
   };
   const part = (name, conclusion = 'success') => ({ name, status: conclusion ? 'completed' : 'in_progress', conclusion });
-  const nine = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'e2e (1/3)', 'e2e (2/3)', 'e2e (3/3)', 'faults', 'home', 'inside'].map((n) => part(n));
+  const all = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'reading', 'e2e (1/3)', 'e2e (2/3)', 'e2e (3/3)', 'faults', 'home', 'inside'].map((n) => part(n));
   const rest = [part('held, still a draft', null), part('ship', 'skipped')];
-  assert.equal(ends([...nine, ...rest]).status, 0, 'all passed');
+  assert.equal(ends([...all, ...rest]).status, 0, 'all passed');
   for (const how of ['failure', 'cancelled', 'timed_out']) {
-    const r = ends([...nine.with(3, part('e2e (1/3)', how)), ...rest]);
+    const r = ends([...all.with(4, part('e2e (1/3)', how)), ...rest]);
     assert.notEqual(r.status, 0, how); assert.match(r.stdout, /e2e \(1\/3\)/, 'and says which');
   }
-  assert.notEqual(ends([...nine.slice(1), ...rest]).status, 0, 'a part that is not there');
-  assert.notEqual(ends(nine, false).status, 0, 'GitHub gave no answer');
+  assert.notEqual(ends([...all.slice(1), ...rest]).status, 0, 'a part that is not there');
+  assert.notEqual(ends(all, false).status, 0, 'GitHub gave no answer');
   rmSync(dir, { recursive: true });
 });
 
-test('marked ready, read or not, nothing waits: the reading step runs for a draft alone, and what it names is all the tests let by', () => {
-  const unit = job('unit');
-  const step = unit.match(/- name: Reading a draft still owes\n([^]*?)(?=\n      - )/)[1];
-  const rule = step.match(/^        if: (.*)$/m)[1];
-  const runs = (github) => new Function('github', `return ${rule.replace('github.event.pull_request.draft', 'github.event.pull_request?.draft')}`)(github);
-  assert.equal(runs({ event: { pull_request: { draft: true } } }), true);
-  assert.equal(runs({ event: { pull_request: { draft: false } } }), false, 'ready');
-  assert.equal(runs({ event: {} }), false, 'a push to main, or by hand');
-  assert.match(step, /^        id: reading$/m);
-  assert.match(step, /owed=\$\(node tools\/critic\/gate\.mjs --owed\)\n/, 'on a line of its own, so a crash stops the job');
-  assert.match(unit, /- name: Gate\n        env:\n          CRITIC_OWED: \$\{\{ steps\.reading\.outputs\.owed \}\}\n/, 'the tests go by the words the name goes by');
+test('a page without a reading is let by in the tests alone: whether it may go is the walk\'s word, and a merge and a ship both wait for that (ADR 0129)', () => {
+  const unit = job('unit'), walk = job('reading');
+  assert.match(unit, /- name: Pages that have no reading of their own\n        id: unread\n        run: \|\n          owed=\$\(node tools\/critic\/gate\.mjs --owed\)\n/, 'on a line of its own, so a crash stops the job');
+  assert.match(unit, /- name: Gate\n        env:\n          CRITIC_OWED: \$\{\{ steps\.unread\.outputs\.owed \}\}\n/);
   assert.equal(yml.match(/CRITIC_OWED/g).length, 1);
-  assert.equal(named({}), MERGE_ASKS_FOR, 'the reading done: the check a merge asks for');
+  const rule = (name) => job(name).match(/^    if: (.*)$/m)[1];
+  assert.equal(rule('reading'), rule('unit'), 'whenever the tests run, the walk does');
+  assert.match(job('test').match(/^    needs: \[(.*)\]$/m)[1], /\breading\b/);
+  assert.match(job('ship').match(/^    needs: \[(.*)\]$/m)[1], /\breading\b/);
+  assert.doesNotMatch(walk.replace(/^    continue-on-error: \$\{\{ github\.event\.pull_request\.draft == true .*\n/m, ''), /continue-on-error|\|\| true/, 'let off for a draft alone');
+  const said = walk.match(/run: timeout \d+ node tools\/critic\/same\.mjs \$\{\{ (.*) \}\}$/m)[1];
+  const word = (github) => new Function('github', `return ${said.replace('github.event.pull_request.draft', 'github.event.pull_request?.draft')}`)(github);
+  assert.deepEqual([word({ event: { pull_request: { draft: true } } }), word({ event: { pull_request: { draft: false } } }), word({ event: {} })], ['--draft', '', ''], 'only a draft may owe one: ready, or on main, it is red');
+  assert.equal(named({}), MERGE_ASKS_FOR, 'nothing owed: the check a merge asks for');
 });
 
 test('it runs on every branch, even when a job it needs failed, because GitHub counts a skipped check as passed', () => {

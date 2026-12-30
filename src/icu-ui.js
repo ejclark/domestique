@@ -268,6 +268,7 @@ export function setupIcu({ coach, storage, onChange }) {
     });
   }
 
+  globalThis.addEventListener?.('domestique:came', render); // the numbers may have come from another device (home/follow.js)
   render();
   // kept before this box turned Claude keys down: drop it unsent, whatever it was going to read
   if (isClaudeKey(loadIcu(storage)?.key)) {

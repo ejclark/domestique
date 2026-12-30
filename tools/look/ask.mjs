@@ -14,6 +14,7 @@
  *
  * The commit has to be on GitHub: a held draft may go up unread (`node tools/ci/push.mjs --draft`). Exit 0: it ran and passed; 1: it ran and failed; 2: not done.
  */
+import { AGAIN } from '../critic/critic.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -60,7 +61,7 @@ function fetchLook(key, to) {
   return to;
 }
 
-async function main(argv) {
+async function main(argv, nth = 1) {
   const { mine, words } = split(argv);
   const { pages } = JSON.parse(readFileSync(join(ROOT, 'tools/critic/screens.json'), 'utf8'));
   const old = words[0] === 'fetch' ? words[1] : null;
@@ -90,7 +91,11 @@ async function main(argv) {
   const r = existsSync(join(to, 'result.json')) ? JSON.parse(readFileSync(join(to, 'result.json'), 'utf8')) : { code: 1 };
   const log = existsSync(join(to, 'log.txt')) ? readFileSync(join(to, 'log.txt'), 'utf8').trim() : '';
   console.log(`${r.code ? `it failed (${r.code})` : 'it passed'}, ${r.seconds ?? '?'} s. All of it: ${to}\n${log.split('\n').slice(-12).map((l) => l.slice(0, 300)).join('\n')}`);
-  if (!r.code && of) console.log(run(process.execPath, [join(ROOT, 'tools/critic/critic.mjs'), '--page', of, '--walked', to]));
+  if (!r.code && of) {
+    const said = run(process.execPath, [join(ROOT, 'tools/critic/critic.mjs'), '--page', of, '--walked', to]);
+    if (!old && nth < 5 && said.startsWith(AGAIN)) { console.log(`${said.split('\n')[0]} Asking for it.`); return main(argv, nth + 1); } // a reader costs 150,000 tokens, a walk nothing
+    console.log(said);
+  }
   return r.code ? 1 : 0;
 }
 

@@ -265,3 +265,9 @@ test('the progress screen is on the walk now that the start page leads to it', (
   assert.match(readFileSync(join(ROOT, 'tools/critic/scripts.mjs'), 'utf8'), /tap\('progress-row'\)/);
   assert.doesNotMatch(readFileSync(join(ROOT, 'progress.css'), 'utf8'), /#progress-row[^{]*\{ display: none/);
 });
+
+test('two branches gave two readings the same number: after the merge both still count, and the answers stay with the one that was read', () => {
+  const rows = [{ id: 'K-9', page: 'ride.html', kind: 'recheck', fingerprint: 'a', stops: [{ n: 1 }] }, { id: 'K-9', stop: 1, answer: 'settled' }, { id: 'K-9', page: 'strength.html', kind: 'same', of: 'K-1', fingerprint: 'b' }];
+  const got = receipts(rows.map((r) => JSON.stringify(r)).join('\n'));
+  assert.deepEqual(got.map((r) => [r.page, r.fingerprint, r.answers[1]]), [['ride.html', 'a', 'settled'], ['strength.html', 'b', undefined]]);
+});

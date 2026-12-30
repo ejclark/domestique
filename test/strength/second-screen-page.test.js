@@ -1,0 +1,70 @@
+/**
+ * The laptop's real page while the phone lifts (ADR 0128), on the test's page with the real server. "I sign out while it follows: what is on the screen?" and
+ * "Somebody else signs in on that laptop: do they see my workout?" Before: it stood still for ever, and the next person had it in front of them.
+ */
+import { mock, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { byId, storage } from './page-dom.js';
+import { KEY, memoryStorage, StrengthStore } from '../../src/strength/store.js';
+import { K } from '../../src/saved.js';
+import { WHERE } from '../../src/home/where.js';
+import { asker } from '../../src/home/sync.js';
+import { LiveOut } from '../../src/strength/second-screen.js';
+import { Pace } from '../../src/strength/pace.js';
+import { Session } from '../../src/strength/session.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { dayPlan } from '../../src/strength/build-up.js';
+import { home } from '../../tools/home/stand-in.mjs';
+
+const T = Date.UTC(2026, 11, 28, 15);
+const real = { wait: globalThis.setTimeout };
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: T }); // before the pages load: a clock of theirs left going keeps this file from ending
+document.querySelector ??= () => null; // the theme asks for its color as it loads
+await import('../../src/theme.js');
+delete document.querySelector;
+const { takeCard } = await import('../../src/home/page.js');
+const h = home();
+const signIn = async (email) => { const s = memoryStorage(); await takeCard(h.card(email), { home: WHERE.home, storage: s, get: h.fetch }); return s.getItem(K.homeSignIn); };
+const settle = () => new Promise((ok) => { real.wait(ok, 3); }); // squeezing takes real time, whatever the page's clock says
+const go = async (sec) => { for (let i = 0; i < sec * 4; i += 1) { mock.timers.tick(250); await settle(); } };
+/** The page's clock goes on until it is so, 30 s at most. */
+const until = async (so) => { for (let i = 0; i < 120 && !so(); i += 1) await go(0.25); };
+const up = () => ({ workout: !byId.live.hidden, plan: !byId.pick.hidden, says: byId.follow.hidden ? '' : byId['follow-say'].textContent });
+
+test('the workout of the phone comes up by itself, goes when they sign out, and is nobody else’s', async () => {
+  AbortSignal.timeout = () => undefined;
+  const { fetch } = globalThis;
+  globalThis.fetch = async (u, o) => (String(u.url ?? u).startsWith('data:') ? fetch(u, o) : String(u).startsWith(WHERE.home) ? h.fetch(u, o) : { ok: false });
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'test' }, configurable: true });
+  document.visibilityState = 'visible';
+  storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, usual: { at: 0, weights: {} } }));
+  storage.set(K.homeSignIn, await signIn('rider@example.com'));
+  const s = new StrengthStore(memoryStorage(), T), plan = dayPlan('u4a', { ...s.data, kit: s.kit, lifts: {}, sessions: [], now: T });
+  const w = { workout: plan, dayId: 'u4a', session: new Session(buildSteps(plan, { superset: true, kit: s.kit })), count: null };
+  const out = new LiveOut({ ask: asker(WHERE.home, JSON.parse(await signIn('rider@example.com')).token, h.fetch) });
+  await import('../../src/strength/main.js');
+  await settle();
+  await go(2);
+  w.session.start(Date.now());
+  await out.tick(w, Date.now());
+  await until(() => up().workout);
+  assert.deepEqual(up(), { workout: true, plan: false, says: 'Following your phone' });
+  const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/ [AP]M/, '');
+  assert.notEqual(byId.left.textContent, `Done by ${clock(Date.now())}`, 'done by now, with a whole workout to come (Dec 30)');
+  w.pace = new Pace(w.session.steps, Date.now() + 7 * 60000); // the phone runs late
+  await out.tick(w, Date.now());
+  await until(() => byId.left.textContent === `Done by ${clock(w.pace.shown)}`);
+  assert.equal(byId.left.textContent, `Done by ${clock(w.pace.shown)}`, 'the time the phone has');
+  const kept = storage.get(KEY);
+
+  storage.delete(K.homeSignIn); // in another tab
+  await until(() => up().plan);
+  assert.deepEqual(up(), { workout: false, plan: true, says: '' });
+
+  storage.set(K.homeSignIn, await signIn('partner@example.com'));
+  w.session.done(Date.now());
+  await out.tick(w, Date.now());
+  await go(8);
+  assert.deepEqual(up(), { workout: false, plan: true, says: '' });
+  assert.deepEqual(JSON.parse(storage.get(KEY)).lifts, JSON.parse(kept).lifts, 'it left something of the workout here');
+});

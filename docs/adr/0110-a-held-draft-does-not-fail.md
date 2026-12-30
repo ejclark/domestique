@@ -48,3 +48,5 @@ to see what fails. Each mailed the owner, who can do nothing with it: the job th
 - The thumb press (`thumb-press.yml`) lets a draft off the same way, and runs again when it is marked ready.
 - Weighed: mute the mails (the real ones go too), a filter in the mailbox (hides a broken release with the rest); both rejected.
 - Harder: the run's own mark is green on a broken draft. Read the checks, or follow.mjs, which does.
+- **A look that ran out of its 20 minutes is an answer too** (Dec 30, 11:54 AM to 12:15 PM: six films of the lifter, six mails). The job
+  that asked gets code 124 and what the tool had said. Red stays for a tool that never ran or died.

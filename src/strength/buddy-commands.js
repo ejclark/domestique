@@ -5,11 +5,12 @@
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor, nextWeight, prevWeight } from './library.js';
 import { numbersIn, MOST_REPS } from './heard.js';
-import { warmTo, warmWeight } from './planner.js';
-import { followSet, found, repsAt, takeLoad } from './next-load.js';
+import { cameFrom } from './limits.js';
+import { followSet, found, mostOf, putOn, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
 import { wholeLine } from './plain-talk.js';
+import { READY_SEC } from './session.js';
 import { askedBack, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
 import { tried } from './step-back.js';
@@ -17,6 +18,8 @@ import { tried } from './step-back.js';
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
 
+/** After "say the pounds you want" a bare number is that, for this long (ms, our own number). */
+const WHICH_MS = 20000;
 const ENDING_LINE = 'End the workout here?';
 /** A yes to it counts from this long after it began, or after it was asked where nothing is heard (ms, our own numbers). */
 const ENDING_HEARD_MS = 700;
@@ -73,12 +76,21 @@ export const commands = {
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
     if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
     else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
+    if (['number', 'unclear'].includes(cmd.type) && cmd.n >= 5 && t - this.whichAt < WHICH_MS && this.whichWhat !== 'reps') cmd = { type: 'weight', weight: cmd.n }; // "say the pounds you want"
+    if (t - this.whichAt < WHICH_MS && this.whichWhat === 'reps' && ['log', 'number'].includes(cmd.type) && cmd.rir == null) cmd = { type: 'aim', reps: cmd.reps ?? cmd.n };
+    if (cmd.was && (!this.hadIt(this.atHand().ex, cmd.weight) || this.lastWork()?.reps === cmd.weight)) cmd = { type: 'unclear', n: cmd.weight }; // "ten was fine": reps, unless ten was the weight
+    if (cmd.back && !this.hadIt(this.atHand().ex, cmd.weight)) { // "back to ten", and it never had ten: nothing changes, and it says how
+      const line = this.unchanged(text);
+      if (line) this.reply(line);
+      return Boolean(line);
+    }
+    this.whichAt = ['weight', 'aim'].includes(cmd.type) ? -Infinity : this.whichAt;
     if (cmd.type === 'number' && this.twoWays(cmd.n)) {
       this.inAll = 'soon'; // 'asked' once it has been said (buddy.js, tick)
       this.reply(W.IN_ALL_LINE, { asks: true });
       return true;
     }
-    const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
+    const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir, fix: cmd.fix };
     if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
     if (this.ending && cmd.type === 'more') cmd = { type: 'no' }; // "not yet", "hold on"
     if (this.confirm && this.ending && cmd.type === 'yes' && text && !this.saidEnding(t)) return true; // the same yes written twice, or one meant for the line before
@@ -105,6 +117,7 @@ export const commands = {
       else this.reply('Okay.');
       return true;
     }
+    if (cmd.type === 'yes' && s.phase === 'set' && this.nudged && this.through === s.i) cmd = { type: 'done' }; // "Through?" "yes"
     if (cmd.type === 'yes' && !this.room && (s.phase === 'ready' || (s.phase === 'rest' && (this.rest?.gate || s.restEnd - t < SOON_MS))) && /\bgo ahead\b/.test(normal(text))) cmd = { type: 'ready' }; // nothing was asked
     if (cmd.type === 'nextset') cmd = { type: s.phase === 'set' ? 'done' : 'ready' };
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
@@ -112,8 +125,7 @@ export const commands = {
     if (unit != null && cmd.type === 'pounds') cmd = { type: 'weight', weight: unit };
     if (unit != null && cmd.type === 'reps') {
       if (s.pending != null) return this.numbers({ reps: unit }, text);
-      this.reply('Reps. The weight stays.');
-      return true;
+      return this.does({ type: 'aim', reps: unit }, text); // "let's do 10": it was about the sets to come
     }
     if (cmd.type === 'number' && !numbers && cmd.n > 4 && s.phase !== 'set') cmd = { type: 'unclear', n: cmd.n };
     switch (cmd.type) {
@@ -144,9 +156,9 @@ export const commands = {
         if (s.phase === 'rest' && s.log.at(-1)?.kind === 'warmup' && (cmd.type === 'log' || cmd.n <= MOST_REPS)) return this.reply("That was a warm-up, so it isn't counted."), true; // never the set before it, and never a weight
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
+        if (s.phase === 'set') return this.count('go'), true; // in place: now
+        if (/\bready\b/.test(normal(text ?? '')) || (this.rest?.waiting && /\bgo\b/.test(normal(text ?? '')))) s.nextLead = READY_SEC; // the word itself, or "go" where it has asked for it ("good to go" and "start" keep the time to get in): said, so they are where they lift: one short count, the first time they say it
         if (s.phase === 'ready') this.onStart();
-        else if (s.phase === 'set') this.count('again'); // in place: 3, 2, 1
-        else if (this.setUp()) return true;
         else if (s.phase === 'rest') this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'skip':
@@ -214,7 +226,7 @@ export const commands = {
         return this.pace('keep');
       case 'lighter':
       case 'heavier': {
-        if (s.phase !== 'set' && (s.phase === 'ready' || !this.sameAhead()) && /\b(lighter|less|lower|reduce|decrease|down|off|drop|heavier|more|up|raise|increase|bump|too)\b/.test(normal(text)) && (s.phase === 'ready' || !/\btoo\b/.test(normal(text)))) return this.stepTo(cmd.type === 'heavier' ? 1 : -1); // "too heavy" is about the lift just done, and next time goes by its reps
+        if (s.phase !== 'set' && (s.phase === 'ready' || !this.sameAhead() || s.next?.ex !== this.lastWork()?.ex) && /\b(lighter|less|lower|reduce|decrease|down|off|drop|heavier|more|up|raise|increase|bump|too)\b/.test(normal(text)) && (s.phase === 'ready' || !/\btoo\b/.test(normal(text)))) return this.stepTo(cmd.type === 'heavier' ? 1 : -1); // "too heavy" is about the lift just done, and next time goes by its reps
         if (s.phase === 'ready') return false;
         const first = this.warming(); // it is about the lift ahead
         if (first && cmd.type === 'heavier') {
@@ -255,6 +267,17 @@ export const commands = {
         if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
         this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each));
         return true;
+      }
+      case 'timeleft': {
+        const left = Math.ceil(s.view(t).toGoSec);
+        if (s.phase !== 'rest' || !(left > 0)) return false;
+        this.reply(this.rest?.gate && left <= 10 ? `It waits for you. ${W.READY}` : `${left} seconds left.`, { passing: true });
+        return true;
+      }
+      case 'aim': {
+        const line = this.aimAt(cmd.reps);
+        if (line) this.reply(line);
+        return Boolean(line);
       }
       case 'poundsby': { // the plus and the minus on the screen, said (by-steps.js)
         if (s.phase === 'checkin' || s.phase === 'set') return false; // in a set "another ten pounds" is a mutter
@@ -332,7 +355,7 @@ export const commands = {
   putRight(cmd) {
     if (this.lastSaid === 'weight') return { ...cmd, type: 'weight', weight: cmd.n };
     if (this.lastSaid === 'used') return { ...cmd, type: 'used', weight: cmd.n };
-    if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n };
+    if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n, fix: true };
     return this.lastSaid ? { type: 'log', reps: cmd.n } : cmd;
   },
 
@@ -349,7 +372,7 @@ export const commands = {
     if (this.wantReps && this.askedCount && this.cutShort && !this.inAll) return { reps: n }; // over far too soon, and asked how many: one is one. Answered once, the next number is what was left (chaos seed 130098)
     if (this.wantReps && whole && s.pending !== null) return { rir: n };
     if (this.wantReps && (this.askedCount || this.fewer || n > 4)) return { reps: n };
-    return s.pending !== null && n <= 4 ? { rir: n } : null;
+    return (s.pending !== null || this.leftRows().length) && n <= 4 ? { rir: n } : null;
   },
 
   /**
@@ -464,13 +487,17 @@ export const commands = {
   },
 
   /** Numbers for the last working set. With a key they start the conversation; without, a short yes. */
-  numbers({ reps = null, rir = null }, text) {
-    const i = this.session.log.findLastIndex((r) => r.kind === 'work');
+  numbers({ reps = null, rir = null, fix = false }, text) {
+    const asked = reps == null ? (fix ? this.toldNow() : null) ?? this.owedRow() ?? null : null; // of a pair: how hard it was is about the one the question names, and put right it is the one just told
+    const i = asked ?? this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
     const owed = this.inAll === 'soon' && reps == null; // "one", "two left", and we haven't asked yet: that still comes
     if (reps == null && this.hurried && !this.fewer) this.askAll(); // "did you get them all?" "three left" is no answer to that: once more
     this.session.fix(i, { reps, rir });
+    if (rir != null) this.toldRow = i;
+    const other = rir != null ? this.leftRows() : [];
+    if (other.length) this.tank = { at: this.now(), rows: other, quiet: true, pair: true }; // of a pair: now the other one
     this.lastSaid = reps != null ? 'reps' : 'rir';
     const limit = this.limits.follow(this.session.log[i]);
     this.wantReps = (this.hurried && this.session.quick) || (reps == null && this.wantReps && !this.hurried); // how hard it was is another question than how many
@@ -495,20 +522,21 @@ export const commands = {
       this.turn = { kind: 'talk', texts: [text], notes };
       return true;
     }
-    this.reply(W.ackLine({ reps, rir }));
+    this.reply(`${other.length || asked != null && this.session.step.pair === 'B' ? `${W.liftName(row)}, ` : ''}${W.ackLine({ reps, rir })}`);
     return true;
   },
 
   /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param {number} more over 4 */
   hadMore(more) {
-    const k = this.session.log.findLastIndex((r) => r.kind === 'work');
+    const k = this.owedRow() ?? this.session.log.findLastIndex((r) => r.kind === 'work'); // of a pair, the one the question names
     this.session.fix(k, { rir: 4 });
+    this.toldRow = k;
     const row = this.session.log[k];
     row.more = more;
-    this.tank = null;
+    this.tank = this.leftRows().length ? { at: this.now(), rows: this.leftRows(), quiet: true, pair: true } : null;
     this.log.sets(this.session.log);
     const comes = this.session.steps.slice(this.session.i + 1).some((x) => x.ex === row.ex && x.kind === 'work');
-    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true })) || `${more} more. Heavier next time.`);
+    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true, row })) || `${more} more. Heavier next time.`);
   },
 
   /** Say a limit's question, if there is one. @returns {boolean} there was */
@@ -526,8 +554,7 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, sure = false, gear: withGear = true } = {}) {
-    const row = this.lastWork();
+  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, sure = false, gear: withGear = true, row = this.lastWork() } = {}) {
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
     const may = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
@@ -586,13 +613,12 @@ export const commands = {
     if (want > most) return `${W.loadSay({ load: step.load, weight: most }, this.kit)} is the most your gear sets. Staying at ${W.loadSay(step, this.kit)}.`;
     const load = (w) => W.loadSay({ load: step.load, weight: w }, this.kit);
     const to = atOrBelow(EXERCISES[ex], this.kit, want);
-    if (to > step.weight && step.asIs) return `Staying at ${load(step.weight)}: this one stays light today.`;
+    if (to > mostOf(step)) return `Staying at ${load(step.weight)}: this one stays light today.`;
     const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     const set = (lb) => {
-      if (lb > step.weight) this.raised.add(ex);
-      s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
-      s.steps = warmTo(s.steps, s.i, s.phase === 'ready', ex, lb, this.kit);
-      s.steps = s.steps.map((x) => (x.ex === ex ? { ...x, told: true } : x)); // their number from here on (limits.js cameFrom)
+      if (cameFrom(step) !== 'guess') (this.stood[ex] ??= new Set()).add(step.weight); // a guess of ours was never theirs
+      if (this.limits.open?.ex === ex) this.limits.drop(); // another weight than it asked about: that question is over
+      putOn(s, ex, lb, this.kit);
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
       if (fits && lb < just.weight) takeLoad(s, just, lb);
@@ -603,7 +629,7 @@ export const commands = {
       const warm = next.ex === ex && next.kind === 'warmup' ? ` Warm up with ${load(next.weight)}.` : '';
       return `${W.liftName(step)}, ${load(lb)}${lb === want || lb !== to ? '' : `. That's the nearest your gear sets`}.${fits && s.next.ex === ex ? ` Aim for ${s.next.reps}.` : ''}${warm}`;
     };
-    if (to > step.weight) {
+    if (to > step.weight && !this.goesBackTo(ex, to)) {
       const no = step.guess ? null : mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
       const limit = this.limits.ask({ ex, to, row: did, no: no && no.to !== to ? { code: no.code ?? 'plan', by: no.by } : null, apply: set });
       if (limit) return limit;
@@ -611,14 +637,43 @@ export const commands = {
     return set(to);
   },
 
-  /** The weight the next words are about, and its lift: the one under way, the one just done while it has sets to come, else the next. */
+  /** Has this lift stood at this weight, by the plan, by their word or by a set? A warm-up's doesn't count. */
+  hadIt(ex, lb) {
+    return this.limits.planned[ex] === lb || this.limits.history.best[ex] === lb || Boolean(this.stood[ex]?.has(lb)) || [...this.session.log, ...this.session.steps].some((x) => x.ex === ex && x.kind === 'work' && x.weight === lb);
+  },
+
+  /** Back up to a weight it stood at before is no jump, and isn't asked about: unless the last set there or above was all they had. */
+  goesBackTo(ex, to) {
+    const row = this.session.log.findLast((r) => r.ex === ex && r.kind === 'work' && r.weight >= to);
+    return Boolean(row || this.stood[ex]?.has(to)) && !(row && (row.rir === 0 || row.cut || row.reps < (this.session.steps.find((x) => x.ex === ex && x.kind === 'work')?.low ?? 0)));
+  },
+
+  /** The weight the next words are about, and its lift: the one under way, and in a rest the one that comes, which is the one on the screen (Dec 30: in a pair it was the one just done, and the wrong lift changed). */
   atHand() {
     const s = this.session;
     const now = s.phase === 'ready' || s.phase === 'set';
     const ahead = s.steps.slice(now ? s.i : s.i + 1).filter((x) => x.kind === 'work');
-    const last = this.lastWork()?.ex;
-    const ex = now ? s.step.ex : !this.rest?.gate && ahead.some((x) => x.ex === last) ? last : s.next?.ex ?? s.step.ex; // between a warm-up and set 1 it is the lift ahead
+    const ex = now ? s.step.ex : s.next?.ex ?? s.step.ex;
     return { now, ahead, ex, step: ahead.find((x) => x.ex === ex) ?? null };
+  },
+
+  /** "Make it 8 reps", "I want to do 12 reps": the sets to come of the lift at hand, whatever they are at. @param {number} n @returns {string|null} what to say; null: no set to come */
+  aimAt(n) {
+    const { ex, step } = this.atHand();
+    if (!step || n < 1 || n > 50) return null;
+    const { phase } = this.session, now = phase === 'ready';
+    this.session.aimReps(ex, n, { now });
+    this.log.add('aim', { lift: step.name, from: step.reps, to: n });
+    const left = this.session.steps.slice(this.session.i + (now ? 0 : 1)).some((x) => x.ex === ex && x.kind === 'work');
+    return left ? `${W.liftName(step)}, ${n} reps${step.side ? ' each side' : ''}${phase === 'set' ? ' from the next set' : ''}.` : "That's its last set. Say how many you got when you're done.";
+  },
+
+  /** How the lift at hand stands, and what to say to change it. @param {'weight'|'reps'} what @returns {string|null} */
+  whichLine(what) {
+    const { ex, step } = this.atHand();
+    if (!step || (what === 'weight' && ['body', 'band'].includes(EXERCISES[ex].load))) return null;
+    this.whichWhat = what;
+    return W.whichLine(what, step, this.kit);
   },
 
   /** Does the lift just done have a set to come? */
@@ -648,7 +703,7 @@ export const commands = {
     row.weight = atOrBelow(EXERCISES[row.ex], this.kit, was);
     this.log.add('weight', { lift: row.name, used: was, to: row.weight });
     this.log.sets(s.log);
-    s.chosen = null;
+    s.choose(row.ex, null);
     let limit = null;
     if (row.rir != null) limit = this.limits.follow(row);
     else if (ahead) {
@@ -681,7 +736,7 @@ export const commands = {
     const s = this.session;
     const [n, ...rest] = numbersIn(said).filter((x) => x >= 5);
     const step = s.phase === 'rest' ? s.next : null;
-    if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said))) return null;
+    if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said)) || !/\b(pounds?|lbs?|weights?|each|hands?|add|up|down|to|at|more|plus|another|extra|make|change|go|bump|take|try|use|about|\d+s)\b/.test(normal(said))) return null; // "like five", in the middle of something else
     const by = /\b(add|up|more|plus|another|extra)\b/.test(normal(said)) && n < step.weight; // "bump it up 10"
     const name = EXERCISES[step.ex].name.toLowerCase();
     const word = ['bench', 'close-grip', 'row', 'curl', 'raise', 'press', 'squat', 'lunge', 'deadlift'].find((w) => name.includes(w));

@@ -49,6 +49,9 @@
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   .st-lift #live#live:is([data-screen="ready"], [data-screen="set"]) > .st-can-say:not([hidden]) { position: absolute; display: grid; left: 32px; right: auto; bottom: 20px; background: var(--bg); }
   .st-lift #live#live[data-screen="ready"] > .st-can-say:not([hidden]) { bottom: 72px; border: 0; padding: 0; background: none; }
+  /* Over the weight and its minus and plus, never on them; the whole list, asked for, has their place too */
+  .st-lift #live#live[data-screen="ready"]:has(> .st-load-pick:not([hidden])) > .st-can-say[data-first="true"]:not([hidden]) { bottom: 140px; }
+  .st-lift #live#live[data-screen="ready"]:has(> .st-can-say:not([hidden], [data-first="true"])) > .st-load-pick { visibility: hidden; }
   .st-lift main:has(> .st-buddy[data-tell="learn"]) > #live > .st-track { visibility: visible; }
   .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-tell="learn"] .st-buddy-text { visibility: hidden; }
 }

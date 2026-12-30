@@ -21,7 +21,7 @@ method, who owns what). Routine edits to those paths: `Structural: no`.
    `ADR: NNNN` to the commit if nothing changed). If the call reverses one,
    write a new record and set the old status to `superseded by NNNN`.
 2. Otherwise copy the template in `docs/adr/README.md` to the next number,
-   `NNNN-kebab-title.md`, and add a row to its index.
+   `NNNN-kebab-title.md`, with no row in its index: `npm run info` reads the file.
 3. Facts, not hopes: cite the files, workflows, measures or quotes that
    forced the choice. One line per option weighed. Consequences name what
    gets harder.

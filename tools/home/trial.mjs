@@ -45,6 +45,9 @@ try {
   assert.deepEqual(await (await ask('/since/0')).json(), [{ kind: 'ride', id: '5', changed: 9, seq: 1, gone: null }]);
   assert.deepEqual(await unpack(new Uint8Array(await (await ask('/row/ride/5')).arrayBuffer())), ride);
   assert.equal((await fetch(`${HOME}/since/0`)).status, 401);
+  const kit = async (was, changed) => (await ask(`/row/set/kit?was=${was}`, { method: 'PUT', headers: { 'x-changed': String(changed) }, body: await pack({ id: 'kit', set: { changed } }) })).json();
+  assert.deepEqual([await kit(0, 5), await kit(0, 9), await kit(5, 7), await kit(5, 9)], [{ kept: true }, { kept: false }, { kept: true }, { kept: false }], 'kept only by a device that saw what is there');
+  assert.equal((await unpack(new Uint8Array(await (await ask('/row/set/kit')).arrayBuffer()))).set.changed, 7);
   const note = async (m) => (await ask('/note', { method: 'POST', body: JSON.stringify(m) })).json();
   assert.deepEqual(await note({ op: 'add', id: 'x', line: 'Bigger text' }), { ok: false, why: 'bad' });
   assert.deepEqual(await note({ op: 'back', id: 'note-id-1' }), { ok: false, why: 'bad' });

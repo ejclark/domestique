@@ -29,8 +29,8 @@ test('the picture counts every part and lists what each non-atom is for', () => 
 });
 
 test('the ADR index reads with its status, and a malformed row is skipped', () => {
-  const rows = adrs('| [0001](0001-a.md) | Ship safety | accepted |\n| [0014](0014-b.md) | Stay a web app | proposed |\n| 0099 | no link | accepted |');
-  assert.deepEqual(rows, [{ n: '0001', what: 'Ship safety', status: 'accepted' }, { n: '0014', what: 'Stay a web app', status: 'proposed' }]);
+  const rows = adrs('| [0001](0001-a.md) | Ship safety | accepted |\n| [0014](0014-b.md) | Stay a web app | proposed |\n| 0099 | no link | accepted |', ['# 0129 Walk it\n\n- Status: superseded by 0130\n']);
+  assert.deepEqual(rows, [{ n: '0001', what: 'Ship safety', status: 'accepted' }, { n: '0014', what: 'Stay a web app', status: 'proposed' }, { n: '0129', what: 'Walk it', status: 'superseded by 0130' }]);
   assert.ok(info().adrs.some((a) => a.n === '0022'));
 });
 
