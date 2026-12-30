@@ -76,6 +76,7 @@ import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
+import { liftTipsScenario } from './lift-tips.mjs';
 import { liftTopScenario } from './lift-top.mjs';
 import { liftWeightsScenario } from './lift-weights.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
@@ -923,6 +924,7 @@ export const SCENARIOS = [
   liftHandsScenario,
   liftReloadScenario,
   liftPlacesScenario,
+  liftTipsScenario,
   liftTopScenario,
   liftWeightsScenario,
   liftVisitsScenario,
