@@ -103,6 +103,7 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::before { content: ''; display: inline-block; width: 0.86em; height: 0.8em; margin-right: 0.2em; vertical-align: -0.04em; background: var(--ok); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::after { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line { grid-area: 4 / 2 / 5 / 5; width: var(--left); margin: 6px 0 0; font-size: 22px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line[data-long="true"] { margin-top: 5px; font-size: 16px; line-height: 1.2; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next { grid-area: 5 / 2 / 6 / 5; justify-self: start; max-width: var(--left); align-self: start; justify-items: start; margin: 20px 0 0; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next b { font-size: 21px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { grid-area: 5 / 2 / 6 / 5; align-self: end; justify-self: start; display: block; width: 330px; margin: 0 0 18px; }
