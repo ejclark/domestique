@@ -1,0 +1,5 @@
+pass  a how-to page shows right beside wrong, in step  3512 ms
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves  4032 ms
+{"ok":true,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":19408,"results":[{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":3512,"detail":{"rdl":[186,750],"db-bench":[186,550],"leg-extension":[186,722]}},{"name":"in a rest, what to avoid is right beside wrong in his place, and nothing else moves","device":"pixel6","ok":true,"ms":4032,"detail":{"half":[186,392],"stage":[380,414]}}]}
+(node:2609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
