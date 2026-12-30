@@ -52,7 +52,7 @@
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-line { margin: 0 0 3px; font-size: 17px; line-height: 20px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-choice { display: none; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
-  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways button { grid-column: span 2; min-height: 44px; padding: 4px 6px; font-size: 16px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways button { grid-column: span 2; min-height: 44px; padding: 2px 6px; font-size: 16px; line-height: 17px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways:is([data-n="2"], [data-n="4"]) button { grid-column: span 3; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways[data-n="2"] button { min-height: 50px; font-size: 18px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways[data-n="1"] button { grid-column: 1 / -1; }
