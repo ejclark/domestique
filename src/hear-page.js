@@ -104,15 +104,23 @@ async function mic(audio) {
   };
 }
 
-/** The phone's own microphone with nothing done to the sound, so that Android has no reason to call it a call; and the headset's, if there is one. */
-async function mics() {
-  const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-  const first = await navigator.mediaDevices.getUserMedia({ audio: raw }); // names show only after a yes
-  const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default');
-  first.getTracks().forEach((t) => t.stop());
-  const own = list.find((d) => /speakerphone|built-?in|internal/i.test(d.label)), headset = list.find((d) => /bluetooth|headset|headphone/i.test(d.label) && !/earpiece/i.test(d.label));
-  if (own) (await navigator.mediaDevices.getUserMedia({ audio: { ...raw, deviceId: { exact: own.deviceId } } })).getTracks().forEach((t) => t.stop()); // the first may have been the headset's, and Android keeps to call sound until another is picked
-  return { own: { ...raw, ...(own && { deviceId: { exact: own.deviceId } }) }, headset: headset ? { deviceId: { exact: headset.deviceId } } : null };
+const RAW = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, CALL = { echoCancellation: true };
+const inputs = async () => (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default');
+/** Opened as a call and closed at once: only then does Chrome tell Android to let go of the microphone it picked, and with it of the headset's call sound (media/audio/android in Chromium). */
+const letGo = async (id) => (await navigator.mediaDevices.getUserMedia({ audio: { ...CALL, ...(id && { deviceId: { exact: id } }) } })).getTracks().forEach((t) => t.stop());
+
+/**
+ * The ways to listen, likeliest first: the phone's own microphone by its two names, with nothing done to the sound, and the headset's last. The default one is never opened if it can be helped:
+ * with a headset on, Chrome takes the headset's, and that is call sound.
+ */
+async function ways() {
+  let list = await inputs();
+  if (!list.some((d) => d.label)) { await letGo(); list = await inputs(); } // names show only after a yes
+  const of = (d, name, how, audio) => d && { name, how, id: d.deviceId, audio: { ...audio, deviceId: { exact: d.deviceId } } };
+  const speaker = list.find((d) => /speakerphone|built-?in|internal/i.test(d.label)), ear = list.find((d) => /earpiece/i.test(d.label)), headset = list.find((d) => /bluetooth|headset|headphone/i.test(d.label) && d !== ear);
+  const found = [of(speaker, 'own', 'speaker', RAW), of(ear, 'own', 'earpiece', RAW), of(headset, 'headset', 'headset', CALL)].filter(Boolean);
+  if (speaker) await letGo(speaker.deviceId); // another page, or an earlier run, may have left the headset in call sound
+  return found.length ? found : [{ name: 'own', how: 'default', id: null, audio: RAW }];
 }
 
 /** How loud a line was, in dB under the loudest there is. */
@@ -122,43 +130,49 @@ const big = (small, word) => show(el('div', { className: 'say' }, el('p', { text
 /** The microphone that is open, so that whatever happens it is closed. */
 let now = null;
 const listenWith = async (which) => { await now?.close(); now = await mic(which); return now; };
-const playing = async (title, text) => { show(el('h1', { textContent: title }), el('p', { textContent: text })); await press('It’s playing'); };
+const playing = async (title, text, yes = 'It’s playing') => { show(el('h1', { textContent: title }), el('p', { textContent: text })); await press(yes); };
 
-async function music(which, title) {
-  const m = await listenWith(which);
-  show(el('h1', { textContent: title }), el('p', { textContent: 'Listen to your song for a few seconds.' }));
+/** Does the song keep its sound while the phone listens this way? @returns {Promise<boolean>} */
+async function keeps(way, n, all) {
+  const m = await listenWith(way.audio);
+  show(el('h1', { textContent: all > 1 ? `The phone is listening, way ${n} of ${all}` : 'The phone is listening now' }), el('p', { textContent: 'Listen to your song for a few seconds.' }));
   await m.listen(6);
-  main.append(el('p', { textContent: 'Is it still playing, as loud and as clear as before?' }));
-  const no = await press('Yes', 'No');
+  main.append(el('p', { textContent: 'Does it sound the same as before?' }));
+  const worse = await press('The same', 'Worse');
   await m.close();
-  await pause(600);
-  return !no;
+  await letGo(way.id);
+  await pause(1500); // a headset takes a moment to go back to music
+  return !worse;
 }
 
 /** Kept in memory while the page is open, so that starting again doesn't bring them twice. */
 let files = null;
 
 async function run() {
-  let lock = null;
+  let lock = null, found = [], result = '';
   const awake = async () => { if (document.visibilityState === 'visible') lock = await navigator.wakeLock?.request('screen').catch(() => null); };
   document.addEventListener('visibilitychange', awake); // Chrome drops it when they leave to start the song
   try {
     await awake();
     if (!files) await there();
-    const found = await mics();
+    found = await ways();
     const bar = el('progress', { max: 1, value: 0 });
     bar.setAttribute('aria-label', 'How much has come');
     show(el('h1', { textContent: 'Getting ready' }), el('p', { textContent: 'About 60 MB. Start your song now, one with words, and keep it on.' }), bar);
     files ??= await bring((share) => { bar.value = share; });
     const read = await open(files), of = pieces(new TextDecoder().decode(files['tokens.txt']));
     await read(new Float32Array(RATE).map(() => Math.random() * 1e-3)); // the first one is always slow
-    await playing('Is your song playing?', 'In your headset, as in a workout.');
+    await playing('Is your song playing?', 'In your headset, as in a workout. Nobody is listening yet, so this is how it should sound.');
 
-    const own = await music(found.own, 'The phone is listening now');
-    if (!own && found.headset) await playing('Start your song again if it stopped', 'Next the phone listens with your headset’s microphone.');
-    const headset = !own && found.headset ? await music(found.headset, 'Once more, with your headset’s microphone') : null;
-    const kept = own ? 'own' : headset ? 'headset' : null, times = [], louds = [];
-    const m = await listenWith(kept === 'headset' ? found.headset : found.own);
+    const tried = [], times = [], louds = [];
+    let kept = null;
+    for (const [i, way] of found.entries()) {
+      if (i) await playing('Is your song back to normal?', 'The phone has stopped listening. Start the song again if it stopped, and wait until it sounds as it should.', 'It’s back');
+      const good = await keeps(way, i + 1, found.length);
+      tried.push(`${way.how}: ${good ? 'the same' : 'worse'}`);
+      if (good) { kept = way; break; }
+    }
+    const m = await listenWith((kept ?? found[0]).audio);
     const line = async (moment) => { const sound = await m.listen(LINE_SEC); louds.push(level(sound)); const t = performance.now(), { lp, size } = await read(sound), said = command(lp, size, moment, of); times.push(performance.now() - t); return said; };
     show(el('h1', { textContent: 'Now say each word you see' }), el('p', { textContent: 'Twelve words, one at a time, as you would in a workout. The phone can lie where it always does, if you can read it from there.' }));
     await press('Ready');
@@ -174,21 +188,21 @@ async function run() {
     }
     const voice = Math.max(...louds.splice(0));
     if (voice < -90) throw new Error('the microphone gave only silence; another app may have it');
-    if (kept) big('Say nothing, let the song play', 'Shh');
-    let song = kept ? 0 : null; // it isn't playing
-    for (let i = 0; kept && i < SONG_LINES; i++) if ((await line(i % 2 ? 'set' : 'rest')).command) song += 1;
+    big('Say nothing, let the song play', 'Shh');
+    let song = 0;
+    for (let i = 0; i < SONG_LINES; i++) if ((await line(i % 2 ? 'set' : 'rest')).command) song += 1;
     await m.close();
 
-    const ms = times.sort((a, b) => a - b)[times.length >> 1], songLoud = kept ? Math.max(...louds) : null, v = verdict({ music: kept, words, of: SAY.length, song, songLoud, ms });
+    const ms = times.sort((a, b) => a - b)[times.length >> 1], songLoud = Math.max(...louds), v = verdict({ music: kept?.name ?? null, words, of: SAY.length, song, songLoud, ms });
     show(el('h1', { textContent: v.title }),
       el('ul', {}, ...v.rows.map((r) => { const li = el('li', {}, el('b', { textContent: `${r.name}: ` }), r.text); li.dataset.ok = r.ok ? 'yes' : 'no'; return li; })),
-      el('p', { className: 'small', textContent: `Heard: ${heard.join(', ')}. Microphone: ${m.name || 'no name'}. You ${Math.round(voice)} dB${kept ? `, the song ${Math.round(songLoud)} dB` : ''}.` }),
+      el('p', { className: 'small', textContent: `Heard: ${heard.join(', ')}. Microphone: ${m.name || 'no name'}. You ${Math.round(voice)} dB, the song ${Math.round(songLoud)} dB. Music by way of listening: ${tried.join(', ')}.` }),
       el('p', { textContent: 'Take a screenshot and send it to Claude. That’s all.' }),
       el('p', { className: 'small', textContent: 'Reader: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by the sherpa-onnx project. No sound was kept or sent.' }));
-    document.documentElement.dataset.result = v.ok ? 'yes' : 'no';
+    result = v.ok ? 'yes' : 'no';
   } catch (err) {
     console.warn('hearing test', err);
-    document.documentElement.dataset.result = 'stopped';
+    result = 'stopped';
     show(el('h1', { textContent: 'The test stopped' }),
       el('p', { textContent: err?.name === 'NotAllowedError' ? 'The phone needs your yes to use the microphone. Press the icon beside the address, allow the microphone, then start again.' : `Take a screenshot and send it to Claude. It stopped at: ${String(err?.message ?? err).slice(0, 120)}` }),
       el('button', { type: 'button', className: 'last', textContent: 'Start again', onclick: run }));
@@ -197,6 +211,8 @@ async function run() {
     lock?.release?.();
     await now?.close();
     now = null;
+    if (found[0]) await letGo(found[0].id).catch(() => {}); // the music goes back to how it was
+    document.documentElement.dataset.result = result;
   }
 }
 

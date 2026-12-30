@@ -91,7 +91,7 @@ test('a lift that moved to its harder kind is up, and its weight is compared onl
   const swapped = run('db-bench', [30, 10], [30, 10], [30, 10], [20, 10]); // three without a bench, then the bench is back
   for (const r of swapped.slice(0, 3)) for (const x of [...r.items, ...r.log]) if (x.ex === 'db-bench') x.ex = 'floor-press';
   assert.equal(liftsView(swapped, 4).lifts[0].state, 'first', 'a stall is four of the same lift');
-  assert.deepEqual([l.name, l.state, l.harder, l.first.weight], ['Rear-foot-elevated split squat', 'up', true, 30]);
+  assert.deepEqual([l.name, l.state, l.harder, l.first.weight], ['Bulgarian split squat', 'up', true, 30]);
 });
 
 test('main lifts are the split’s big loaded ones, once each, in its order', () => {

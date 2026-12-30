@@ -36,7 +36,7 @@ const tall = (() => { const p = { hip: [FRONT[0] - 2, 98], lean: 1, head: 0, leg
 
 export default {
   id: 'rfe-split-squat',
-  short: 'Split squat',
+  short: 'Bulgarian squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   depth: 'back knee just above the floor. Check: front knee over the middle of your foot is fine, front heel flat',

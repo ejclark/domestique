@@ -146,3 +146,5 @@ What gets easier, what gets harder, what to watch.
 | [0119](0119-a-hearing-test-for-the-phone.md) | A three-minute hearing test: can a phone turn lifting words into commands by itself, with music on? A trial page that goes once answered | accepted |
 | [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
 | [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
+| [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | proposed |
+| [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
