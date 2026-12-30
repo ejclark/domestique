@@ -1,5 +1,11 @@
 [
   {
+    "sha": "85e5f16",
+    "at": "2026-12-30T06:00:34.670Z",
+    "run": "52690802931",
+    "note": "Name the drafts a release takes in, so they close with it; Name a taken-in draft by its new lines, and hold its green; Do what he says at once, also while the coach is answering; +3 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "898fc5c",
     "at": "2026-12-30T05:56:34.613Z",
     "run": "52690219843",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T06:23:16.651Z",
     "run": "52463398619",
     "note": "Night riders behind the bike coach's opening page, and the scenes skill (#197). Look at screens: start (night), start-strap (night)."
-  },
-  {
-    "sha": "7ec68bb",
-    "at": "2026-12-29T05:20:18.548Z",
-    "run": "52455481772",
-    "note": "Bring in four finished changes to our own skills and tests (#184). Nothing to rate: docs/test/tooling only."
   }
 ]

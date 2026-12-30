@@ -1,29 +1,24 @@
 ok   overview (power)
 look pwr (power)
-     moves (low): on another view, button "Change this step's target" moved 70 px down, y 76
+     moves (low): on another view, button "Change this step's target" moved 267 px right, y 76
 ok   heart (power)
 look data (power)
      moves (low): on another view, button "Change this step's target" moved 70 px up, y 146
 ok   back on overview
-NEW  paused
-     moves (high): button "Change this step's target" moved 267 px left, y 76
-     moves (high): heading or label "heart" moved 80 px up, and 4 more moved, y 569
+ok   paused
 ok   overview (hr)
 look pwr (hr)
-     moves (low): on another view, button "Change this step's target" moved 70 px down, y 76
+     moves (low): on another view, button "Change this step's target" moved 253 px right, y 76
 ok   heart (hr)
 look data (hr)
      moves (low): on another view, button "Change this step's target" moved 70 px up, y 146
 ok   back on overview (hr)
-NEW  paused (hr)
-     moves (high): button "Change this step's target" moved 253 px left, y 76
-     moves (high): heading or label "rpm" moved 80 px up, and 4 more moved, y 593
+ok   paused (hr)
 ok   coach on
 ok   coach heard a question
 ok   an experiment on
 ok   experiments open
-look dial
-     near (high): now and next: "1:24" and "NEXT · IN 1:24" are 36% of the screen apart, with "225", "On target · Z5", "212" between, y 232 to 515
+ok   dial
 ok   loop
 ok   start page
 look sensors found quiet
@@ -39,16 +34,15 @@ ok   first visit
 ok   front door
 ok   lifting page
 ok   lifting, body map
-NEW  lifting, an area
+look lifting, an area
      moves (high): heading or label "Back muscles" moved 7 px down, and 2 more moved, y 172
-ok   what do you usually lift
 ok   lifting, anything hurting
-NEW  lifting, get ready
-     answers (high): nothing on screen shows that it was heard or tapped, whole screen
-NEW  lifting, first set
-     answers (high): nothing on screen shows that it was heard or tapped, whole screen
-NEW  lifting, set done
-     answers (high): nothing on screen shows that it was heard or tapped, whole screen
+ok   lifting, what you usually lift
+ok   lifting, get ready
+look lifting, first set
+     moves (low): on another view, button "I'm ready" moved 76 px down, y 622
+look lifting, set done
+     moves (high): heading or label "Options" moved 5 px right, y 725
 ok   today
 ok   dinner
-37 screens in 28 s
+37 screens in 17 s
