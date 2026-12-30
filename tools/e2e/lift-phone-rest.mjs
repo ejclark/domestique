@@ -61,7 +61,11 @@ export const liftPhoneRestScenario = {
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: true });
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
-      await p.evaluate('rehearsal.run(12000)');
+      const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (w) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(w)})`), on = () => p.evaluate(`document.getElementById('live').dataset.screen`), asked = () => p.evaluate(`!document.getElementById('ask-box').hidden`);
+      await run(12000);
+      for (let i = 0; i < 14 && await on() !== 'set'; i += 1) { await say(await asked() ? 'no' : 'ready'); await run(3000); } // what hurts: nothing
+      for (let i = 0; i < 3 && await on() === 'set'; i += 1) { await run(15000); await say('done'); await run(4000); }
+      if (await on() !== 'rest' || !await p.evaluate(`Boolean(document.querySelector('.st-lift #live:not([hidden]) .st-load-say')?.getClientRects().length)`)) throw new Error(`${size}: no rest to look at, it is a ${await on()}`);
       const got = await p.evaluate(WALK(RESTS, base));
       n += got.n; him.push(`${size} ${Math.round(100 * got.him)}%`);
       if (got.him < (height < 700 ? 0.2 : 0.35)) bad.push(`${size}: the lifter is left ${Math.round(100 * got.him)}% of the height`);

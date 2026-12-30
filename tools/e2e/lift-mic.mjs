@@ -173,6 +173,7 @@ export const liftStopScenario = {
       await run(from === 'set' ? 12000 : 3000);
       must(await on() === from, `${what}: it is a ${await on()}`);
       await shot(`${what}-1`);
+      if (await p.evaluate(`document.getElementById('ways').getClientRects().length > 0`)) await press('#ways'); // a rest on a phone held upright: both ways out are behind it (lift-phone-rest.css)
       await press('#finish'); await shot(`${what}-2`);
       const words = await p.evaluate(`document.getElementById('sure-go').textContent`);
       must(/kept$/.test(words), `${what}: ending says "${words}"`);
