@@ -141,7 +141,7 @@ test('a talkative class drops the oldest lines and says how many; full or broken
 });
 
 test('the page says what it holds before the buttons, and nothing but a tap sends it', () => {
-  for (const must of [/holds your words/, /other people's/, /ride numbers/, /only on this phone/, /only when you tap/, /key is never in it/, /saved ride keeps its part until you discard/]) assert.match(HOLDS, must);
+  for (const must of [/holds your words/, /other people's/, /ride numbers/, /stays on this phone and leaves only when you tap/, /only when you tap/, /key is never in it/, /saved ride keeps its part until you discard/]) assert.match(HOLDS, must);
   const src = ['talk-log', 'talk-report-ui'].map((f) => readFileSync(new URL(`../../src/${f}.js`, import.meta.url), 'utf8')).join('');
   assert.doesNotMatch(src, /fetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
@@ -154,7 +154,7 @@ test('the counts are right, and empty details are left out of a line', () => {
   log.add('heard', { text: 'b', act: 'claude' }); log.add('ask', {}); log.add('reply', { error: 'slow' }); log.add('button', { error: 'no-speech' });
   log.add('reply', { text: 'fine' }); log.add('spoke', { text: 'fine' }); log.add('mic', { state: 'x', error: 'not counted' });
   assert.deepEqual(log.sessions[0].lines[0][2], { text: 'a', act: 'ignore', n: 0 });
-  assert.deepEqual(tally(log.sessions[0]), { heard: 2, ignored: 1, asked: 1, spoken: 1, questions: 0, notes: 0, errors: 2 });
+  assert.deepEqual(tally(log.sessions[0]), { heard: 2, ignored: 1, asked: 1, spoken: 1, questions: 0, errors: 2 });
 });
 
 test('A ride that took an update is one report, however often it did, with what was said before it', () => {

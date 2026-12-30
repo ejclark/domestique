@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { Hush, HUSHED_START, wantsBack } from '../../src/hush.js';
 import { Director } from '../../src/director.js';
 import { understand } from '../../src/talk.js';
+import { unsent, wordsOf } from '../../src/words-out.js';
 import { wired, facts } from '../fixtures/wired.mjs';
 
 const HOT = 'Heart rate 178, near your max of 190. Ease off.';
@@ -48,25 +49,10 @@ test('hushed, a question to the coach by name is answered in writing, and it nev
   assert.equal(w.asked.length, 1); assert.equal(w.spoken.length, n);
 });
 
-test('feedback still gets written down while it is hushed, and waits for a look instead of going public unheard', async () => {
-  const { Outbox } = await import('../../src/send-note.js'); const sent = [];
-  const w = wired({ outbox: ({ now, storage }) => new Outbox({ storage, now, build: () => 'x', fetchImpl: async (...a) => { sent.push(a); return { ok: true, json: async () => ({}) }; } }) });
-  await w.wait(1000); await w.talks('quiet'); await w.wait(1500); const n = w.spoken.length;
-  await w.talks('feedback the numbers on this view are too small'); await w.wait(60000);
-  assert.match(w.lines('feedback')[0].text, /too small/); assert.equal(w.spoken.length, n); assert.equal(sent.length, 0);
-  assert.deepEqual(w.box.notes.map((x) => x.state), ['review']); assert.match(w.shown.at(-1), /Pause to look at it/);
-});
-
-test('a hush that comes after the feedback, while it is summed up or read back, keeps it from going public unheard', async () => {
-  const { Outbox, AUTO_KEY, saveInvite } = await import('../../src/send-note.js');
-  for (const wait of [7000, 9500]) { // still being summed up; being read back
-    const sent = [];
-    const w = wired({ ms: 3000, reply: () => 'SHORT: The numbers are too small ASK: none', outbox: ({ now, storage }) => { saveInvite(storage, { relay: 'AKfycbMADEUPMADEUPMADEUP', code: 'abc123def456' }); storage.setItem(AUTO_KEY, 'on'); return new Outbox({ storage, now, build: () => 'abc1234 2026', fetchImpl: async (...a) => { sent.push(a); return { ok: true, json: async () => ({ ok: true, n: 1 }) }; } }); } });
-    await w.wait(1000); await w.talks('feedback the numbers on this view are too small'); await w.wait(wait);
-    assert.ok(w.talk.filing.open && !w.talk.filing.open.heard, `${wait}: the test missed its moment`);
-    w.setHush(true, 'tap'); await w.wait(90000);
-    assert.equal(sent.length, 0, `${wait}: it went out unheard`); assert.deepEqual(w.box.notes.map((x) => x.state), ['review']);
-  }
+test('what he says while it is hushed is kept all the same, and nothing is said back', async () => {
+  const w = wired(); await w.wait(1000); await w.talks('quiet'); await w.wait(1500); const n = w.spoken.length;
+  await w.talks('the numbers on this view are too small'); await w.wait(30000);
+  assert.ok(unsent(w.log.all()[0]).some((l) => /too small/.test(wordsOf(l)))); assert.equal(w.spoken.length, n);
 });
 
 test('two things still get through: help when he feels faint, and one "ease off" each time heart rate nears max', async () => {

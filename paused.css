@@ -24,7 +24,7 @@ body[data-riding='true'][data-paused='true'][data-view='all'] .ride:has(> .talk-
 /* The coach's strip, or a quick choice, already took the room to spare above it */
 body[data-riding='true'][data-paused='true'][data-view] .ride > :is(.talk-bar:not([data-strip='quiet']), .pivot:not([hidden])) ~ .paused-sign { margin-top: 8px; }
 
-/* A newer version's offer and his waiting feedback stand on whatever is on top at the foot, so none of them hides another (update.css, send.css) */
+/* A newer version's offer stands on whatever is on top at the foot, so neither hides the other (update.css) */
 .ride > .talk-bar { anchor-name: --coach-strip; }
 .ride > .pivot { anchor-name: --quick-choice; }
 body:has(.ride > .talk-bar:not([data-strip='quiet'])) { --foot: --coach-strip; }
@@ -33,7 +33,7 @@ body[data-pivot='on']:has(.ride > .pivot:not([hidden])) { --foot: --quick-choice
    below the screen, where the offer went unseen: so there its height is counted */
 body[data-riding='true'][data-paused='true'][data-view='all'] { --clear: calc(max(10px, env(safe-area-inset-bottom)) + 76px + var(--sign) + 8px); }
 body[data-riding='true'][data-paused='true'][data-view='all']:has(.ride > .talk-bar:not([data-strip='quiet'])) { --clear: calc(max(10px, env(safe-area-inset-bottom)) + 84px + var(--sign) + var(--strip) + var(--strip-gap)); }
-body[data-riding='true'][data-paused='true'][data-view='all'] :is(#update-note, .pause-notes):not([hidden]) { bottom: var(--clear); }
+body[data-riding='true'][data-paused='true'][data-view='all'] #update-note:not([hidden]) { bottom: var(--clear); }
 
 /* 2. The ride goes still: its colours drain and it steps back, the same on every view. The heart rate
    goes grey with the rest, as in the picture Eric said yes to (Dec 25); its number still moves. */
@@ -49,7 +49,7 @@ body[data-riding='true'][data-paused='true'] :is(.ov-pm, .ov-pmt) { opacity: 0; 
 body[data-riding='true'][data-paused='true']:has(#cluster-view .ov-pm) .effort-tap { clip-path: none; pointer-events: auto; }
 /* Too short for that, Overview has the step row on top, and both small buttons stand under it, as on Power and Heart rate */
 body[data-riding='true'][data-paused='true'][data-lens='overview']:has(#cluster-view .cl-step) .ride > :is(.effort-tap, .coach-me) { top: 58px; }
-/* The target he just asked for lies over a newer version's offer and his waiting feedback for its few seconds: behind them the
+/* The target he just asked for lies over a newer version's offer for its few seconds: behind it the
    tap would do nothing he can see */
 body[data-riding='true'][data-paused='true'] .ride > .effort-bar { z-index: 22; }
 

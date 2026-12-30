@@ -20,7 +20,7 @@ const PLACES = ['ready', 'set', 'rest'];
 
 /** What a line comes to, said in that moment. @returns {Promise<'answered'|'asked'|'nothing'|'moved'>} */
 async function comesTo(gym, line, { at, loud }) {
-  const g = gym({ workout: { name: 'S', items: ITEMS }, room: true, key: 'k', replyMs: 800, reply: () => ({ text: JSON.stringify({ say: 'About even with last time.', sets: [], weight: 'same', act: 'none', feedback: false }) }) });
+  const g = gym({ workout: { name: 'S', items: ITEMS }, room: true, key: 'k', replyMs: 800, reply: () => ({ text: JSON.stringify({ say: 'About even with last time.', sets: [], weight: 'same', act: 'none' }) }) });
   await g.wait(24); // its first line is over: a "ready" into the middle of "say ready" is its own voice
   if (at !== 'ready') { await g.say('ready'); if (g.session.phase !== 'set') throw new Error('the set never began: nothing here would be measured'); await g.wait(at === 'set' ? 14 : 38); }
   if (at === 'rest') { await g.say('done'); await g.wait(9); }

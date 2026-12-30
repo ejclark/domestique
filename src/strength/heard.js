@@ -9,7 +9,6 @@
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
  *   "wait" / "more time" / "hold on"         30 s more rest
  *   "back" / "undo"                          the last thing taken back (step-back.js)
- *   "note ..."                               the clock stops and an idea is written down (note.js)
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none
  *   "side view" / "from the front" / "closer"            the 3D lifter from another side (look-round.js)
@@ -334,17 +333,3 @@ export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (al
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));
 
-/** Is this feedback for the people who build the app? Says so plainly: "feedback", "file an issue", "note this". */
-const FEEDBACK = /\bfeedback\b|\b(feature|bug) (request|idea|report)\b|\b(file|log|open|make|create|raise|add|take|write) (this |that |me |up )?(as )?(a |an )?(note|issue|bug|ticket|feature)\b|\b(log|note|write|jot|record) (this|that|it) (down|for)\b|\bfor (the|your) (report|developers?|diagnostics)\b/;
-/** "Note", at the head of a line: what follows is not about the next set (note.js). */
-const NOTE = /^(i have |some |a bit of |my |ok |okay )*feedback$|^((ok|okay|hey|so|and|coach|quick|i have|heres|here is|take|make|leave|add|new|a|an|another|one|my) )*note( (this|that|it|to self|down|for (you|claude|later|(the|my|your) (report|app))|please))*\b(?! (is|was|that i|the time))/;
-export const isNote = (text) => NOTE.test(normal(text));
-/** What came after the word, in the same breath. */
-export function noteText(text) {
-  const [head] = normal(text).match(NOTE) ?? [''];
-  return String(text).trim().split(/\s+/).slice(head.split(' ').filter(Boolean).length).join(' ').replace(/^[\s,:.–-]+/, '');
-}
-export const isFeedback = (text) => FEEDBACK.test(normal(text)) || isNote(text);
-
-/** The end of a piece of feedback, said out loud. */
-export const isFeedbackEnd = (text) => /\b(thats (it|all|the feedback|my feedback)|end (of )?feedback|feedback over|done with (the |my )?feedback|over and out)$/.test(normal(text));

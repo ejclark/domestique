@@ -18,7 +18,7 @@
   & body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--sky); transition: opacity 0.8s; }
   & body[data-riding="true"]::before, & body:has(#live:not([hidden]))::before { opacity: 0; }
   /* a foot that stays in sight hides what scrolls under it, so it wears the same sky and no strip of another dark */
-  & body:not([data-riding="true"]) :is(main.ride, .send-acts) { background: none; }
-  & body:not([data-riding="true"]) :is(main.ride, .send-acts)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sky); background-attachment: fixed; mask: linear-gradient(transparent, var(--mask) 18px); }
+  & body:not([data-riding="true"]) main.ride { background: none; }
+  & body:not([data-riding="true"]) main.ride::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sky); background-attachment: fixed; mask: linear-gradient(transparent, var(--mask) 18px); }
 }
 @media (prefers-contrast: more) { body::before { background: var(--bg) !important; } }

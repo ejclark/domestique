@@ -2,7 +2,6 @@
  * Put the home online live (ADR 0067): make its database if there is none, add what is new to it, send the server, and see it
  * answer; if it doesn't, the server of before goes back. Run by .github/workflows/home.yml, with the account's key and
  * number in the environment (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID) and HOME_INVITED: the emails that may sign in;
- * HOME_GITHUB_KEY: writes issues in this repository only, for ride feedback (without it the rest still works).
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -62,7 +61,7 @@ async function main() {
     writeFileSync(toml, withDatabase(readFileSync(toml, 'utf8'), id));
     wrangler('d1', 'migrations', 'apply', 'DB', '--remote'); // only ever adds, so the server still live goes on reading it
     const secrets = join(dir, 'secrets.json');
-    writeFileSync(secrets, JSON.stringify({ INVITED: process.env.HOME_INVITED, GITHUB_KEY: process.env.HOME_GITHUB_KEY ?? '' }));
+    writeFileSync(secrets, JSON.stringify({ INVITED: process.env.HOME_INVITED }));
     const was = (() => { try { return JSON.parse(wrangler('deployments', 'list', '--json')).length > 0; } catch { return false; } })();
     const address = addressIn(wrangler('deploy', '--secrets-file', secrets, '--var', `GOOGLE_CLIENT:${WHERE.google ?? ''}`));
     if (!address) throw new Error('deployed, but no address came back: open Workers & Pages once on Cloudflare to pick one');
@@ -70,7 +69,7 @@ async function main() {
       if (was) wrangler('rollback', '--message', 'did not answer', '--yes');
       throw new Error(`${address} did not answer${was ? '; the server of before is back' : ''}`);
     }
-    console.log(`live: ${address}\nmay sign in: ${invited} ${invited === 1 ? 'person' : 'people'}\nride feedback key: ${process.env.HOME_GITHUB_KEY ? 'set' : 'not set'}`);
+    console.log(`live: ${address}\nmay sign in: ${invited} ${invited === 1 ? 'person' : 'people'}`);
     if (WHERE.home && WHERE.home !== address) throw new Error(`the site asks ${WHERE.home}, not this address (src/home/where.js)`);
   } finally {
     rmSync(dir, { recursive: true, force: true }); // it held the invite list

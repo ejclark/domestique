@@ -6,6 +6,7 @@
  *
  * This runs in the page as text, so it can't import anything. Options come in as `opts`:
  *   echo: the microphone also hears the coach (phone speaker, no headset); getDevices: Chrome gives known sensors back;
+ *   home: the address of a made-up home online that may be asked (tools/home/stand-in.mjs);
  *   killed: the phone closes the page without a word, so nothing it saves on the way out gets saved
  */
 export function world(opts = {}) {
@@ -179,7 +180,7 @@ export function world(opts = {}) {
   const realFetch = window.fetch.bind(window);
   window.fetch = (url, init) => {
     const u = String(url?.url ?? url);
-    if (!/^https?:/.test(u) || u.startsWith(location.origin)) return realFetch(url, init);
+    if (!/^https?:/.test(u) || u.startsWith(location.origin) || (opts.home && u.startsWith(opts.home))) return realFetch(url, init);
     if (!u.startsWith('https://api.anthropic.com/')) {
       window.rehearsal.outside.push(u);
       return Promise.reject(new TypeError('offline in a rehearsal'));

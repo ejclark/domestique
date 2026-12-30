@@ -20,7 +20,7 @@
 export const WENT = [['Worked', 'worked'], ['So-so', 'friction'], ["Didn't work", 'friction']];
 
 /** Lines the coach acts on by itself, so meant for it: Claude may still find that one passed on to it was the class talking. */
-const FOR_COACH = new Set(['answer', 'setting', 'note', 'hush', 'update']);
+const FOR_COACH = new Set(['answer', 'setting', 'hush', 'update']);
 
 export const CHECKS = [
   {
@@ -58,7 +58,6 @@ export const CHECKS = [
     answers: [['No', 'worked'], ['Yes', 'friction']],
     used: (type) => type === 'start-without',
   },
-  { id: 'pause-send', v: 1, name: 'Sending feedback from a pause', it: 'sending feedback during the pause', used: (type) => type === 'notes-sent-paused' && 'tap' },
   { id: 'swap', v: 1, name: 'A new version in the middle of the ride', it: 'the update during the pause', used: (type, d) => type === 'update-taken' && d.by },
   {
     id: 'lab', v: 2, name: 'Riding with an experiment on', it: 'the experiment you have on', anyway: true, // switched on in Settings, before the ride
@@ -91,11 +90,6 @@ export const CHECKS = [
     used: (type, d) => type === 'talk:heard' && d.act === 'setting' && /lap/.test(d.why ?? '') && !/undo|left/.test(d.why) && 'voice',
     slip: (type, d, sinceMs) => type === 'lap-undone' && sinceMs < 60000,
     try: { say: 'One to try when you like. Say lap, and I mark one.', show: 'To try: say “lap”' },
-  },
-  {
-    id: 'note', v: 1, name: 'Leaving feedback by voice', it: 'leaving that feedback',
-    used: (type) => type === 'talk:feedback' && 'voice',
-    try: { say: 'One to try when you like. Say feedback, then whatever is on your mind. I write it down.', show: 'To try: say “feedback”' },
   },
   {
     id: 'ask', v: 1, name: 'Asking the coach for a number', it: 'asking me for a number',

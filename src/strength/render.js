@@ -35,7 +35,7 @@ export const RIR_HINT = 'Most people guess about one rep low.';
 export const SWITCHES = {
   count: ['Count my reps', 'The figure on the screen lifts with you and keeps the count.'],
   listen: ['Gym buddy', 'Runs your sets by voice and talks with you between them.'],
-  sends: ['Save notes about the app', 'What you say after “note” or “feedback”, or to find fault with the app, goes to your private account. Whoever builds this app reads it there. Nothing is public. What sounds like it’s about your body stays here, but some may slip through.'],
+  sends: ['Keep what I say', 'What you say to the coach is kept with your ride or workout, in your private account. Whoever builds this app reads it there. Nothing is public. What sounds like it’s about your body stays here, but some may slip through.'],
   watch: ['Garmin watch', 'Reminds you to start it. Its reps then come in by themselves, through intervals.icu.'],
 };
 /** The switch that makes every workout from now on shorter: it stays on, so its name must not sound like today's. */

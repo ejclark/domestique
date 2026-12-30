@@ -156,7 +156,6 @@ test('the sign stands on the bar, and says it once', () => {
 
 test('one lime at a time: over a pause that is Resume', () => {
   assert.match(read('ride-bar.css'), /\.pause\[aria-pressed="true"\] \{[^}]*background: var\(--go\)/);
-  assert.match(read('send.css'), /\.pause-notes \.send-go \{ background: transparent/);
 });
 
 test('the ride asks afterwards whether it could be told at a glance', () => {
