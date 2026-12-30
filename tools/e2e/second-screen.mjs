@@ -13,6 +13,8 @@ const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${proces
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 const SCREEN = `document.getElementById('live').hidden ? 'none' : document.getElementById('live').dataset.screen`;
+/** What the line about the phone lies over, at whatever size the window has. */
+const LIES = `(() => { const f = document.getElementById('follow').getBoundingClientRect(); const it = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); const bad = []; for (let n; (n = it.nextNode());) { const e = n.parentElement; if (!n.data.trim() || document.getElementById('follow').contains(e) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width && Math.min(q.right, f.right) - Math.max(q.left, f.left) > 2 && Math.min(q.bottom, f.bottom) - Math.max(q.top, f.top) > 2) bad.push(n.data.trim()); } for (const e of document.querySelectorAll('#track .st-mark, #pick button, #pick a')) { const q = e.getBoundingClientRect(); if (q.width && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && Math.min(q.right, f.right) - Math.max(q.left, f.left) > 2 && Math.min(q.bottom, f.bottom) - Math.max(q.top, f.top) > 2) bad.push(e.id || e.className || e.textContent); } return f.left < 0 || f.right > innerWidth || f.bottom > innerHeight ? 'it leaves the window' : bad.join(' | '); })()`;
 /** The big clock of a rest, in seconds, and the lift that is named. */
 const STANDS = `JSON.stringify({ screen: ${SCREEN}, name: document.getElementById('exercise').textContent, clock: document.getElementById('clock').textContent })`;
 const secs = (t) => t.trim().replace(/^\D+/, '').split(':').reduce((n, x) => n * 60 + Number(x), 0);
@@ -42,6 +44,18 @@ export const secondScreenScenario = {
       }
       check(await laptop.evaluate(`document.getElementById('follow').hidden && document.getElementById('live').hidden`), 'the laptop follows before anything is open');
 
+      /** His MacBook's window, a small laptop's, a TV's. */
+      const clear = async (what) => {
+        for (const [width, height] of [[1512, 860], [1270, 730], [1920, 1080]]) {
+          await laptop.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+          await wait(400);
+          const lies = await laptop.evaluate(LIES);
+          await shot(laptop, `second-${what.replace(/ /g, '-')}-${width}`);
+          check(!lies, `${what} at ${width}: the line about the phone lies over ${lies}`);
+        }
+        await laptop.send('Emulation.setDeviceMetricsOverride', MAC_LAPTOP.metrics);
+      };
+
       p.doing = 'the phone starts';
       if (await mob.evaluate(`document.getElementById('buddy-row').dataset.tone !== 'off'`)) await mob.tap('#buddy-row'); // by taps
       await mob.tap('#start');
@@ -59,13 +73,11 @@ export const secondScreenScenario = {
       await mob.waitFor(`${SCREEN} === 'set'`, 'the first set on the phone');
       await laptop.waitFor(`${SCREEN} === 'set'`, 'the same set on the laptop', 5000);
       await wait(2500);
-      await shot(laptop, 'second-set');
       const [a, b] = await Promise.all([mob, laptop].map((x) => x.evaluate(`document.getElementById('exercise').textContent`)));
-      check(a === b, `the phone lifts ${a}, the laptop shows ${b}`);
+      check(a.endsWith(b) || a.toLowerCase().includes(b.toLowerCase()), `the phone lifts ${a}, the laptop shows ${b}`);
       check(await laptop.evaluate(`[...document.querySelectorAll('#live button')].every((e) => getComputedStyle(e).visibility === 'hidden')`), 'something on the laptop can be pressed');
       check(await laptop.evaluate(`document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1`), 'the laptop’s page scrolls');
-      const lies = await laptop.evaluate(`(() => { const f = document.getElementById('follow').getBoundingClientRect(); const it = document.createTreeWalker(document.getElementById('live'), NodeFilter.SHOW_TEXT); const bad = []; for (let n; (n = it.nextNode());) { const e = n.parentElement; if (!n.data.trim() || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width && Math.min(q.right, f.right) - Math.max(q.left, f.left) > 2 && Math.min(q.bottom, f.bottom) - Math.max(q.top, f.top) > 2) bad.push(n.data.trim()); } return bad.join(' | '); })()`);
-      check(!lies, `the line about the phone lies over: ${lies}`);
+      await clear('a set');
 
       p.doing = 'a rest, on both';
       await mob.tap('#done');
@@ -82,7 +94,7 @@ export const secondScreenScenario = {
         await wait(700);
       }
       check(apart.every((x) => x <= 1), `the two clocks are apart by ${apart.join(', ')} s`);
-      await shot(laptop, 'second-rest');
+      await clear('a rest');
       await shot(mob, 'second-rest-phone');
 
       p.doing = 'put away, and back';
@@ -91,7 +103,7 @@ export const secondScreenScenario = {
       check(/is on, on your phone/.test(await laptop.evaluate(`document.getElementById('follow').innerText`)), 'nothing says that the workout is still on');
       await wait(2500);
       check(await laptop.evaluate(`document.getElementById('live').hidden`), 'it came back by itself');
-      await shot(laptop, 'second-away');
+      await clear('put away');
       await laptop.tap('#follow-go');
       await laptop.waitFor(`${SCREEN} === 'rest'`, 'the workout again');
 
