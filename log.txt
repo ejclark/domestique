@@ -1,0 +1,44 @@
+ez-hip-thrust: 33 s
+ez-hip-thrust-wrong film: 230 s
+ez-hip-thrust-right film: 208 s
+1 lifts
+tools/lifter3d/how.mjs ez-hip-thrust --pairs --out /tmp/f-tank/how --outfit tank: 240 s, 0
+1 lifts
+tools/lifter3d/how.mjs ez-hip-thrust --from /tmp/f-tank/how --outfit tank: 9 s, 0
+ez-hip-thrust: 23 s
+ez-hip-thrust-wrong film: 206 s
+ez-hip-thrust-right film: 192 s
+1 lifts
+tools/lifter3d/how.mjs ez-hip-thrust --pairs --out /tmp/f-bare/how --outfit bare: 214 s, 0
+1 lifts
+tools/lifter3d/how.mjs ez-hip-thrust --from /tmp/f-bare/how --outfit bare: 9 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
