@@ -1,3 +1,16 @@
+diff --git a/src/lifter3d/README.md b/src/lifter3d/README.md
+index b55dbd7b3..2508421b2 100644
+--- a/src/lifter3d/README.md
++++ b/src/lifter3d/README.md
+@@ -116,7 +116,7 @@ in the set's view, and the clean reps follow. Rules the tests hold: a lying lift
+ - `live.js` holds all of the day's lifts on one stage and draws them with `lift.js`, `stage.js` and `spots.js`, as the TV scenes do. The app's tempo is kept part by part (`warp`), so the number goes up where his rep ends. The other arm's set is the same picture mirrored, with the numbers on the weights turned back.
+ - **From which side** (Eric's rule for a set: the angle that shows the worked muscle best): `node tools/lifter3d/worked.mjs <lift>` measures how much of the muscle's light shows from every 30 degrees round him. Take the best side that still shows how the lift goes: a band, both hands and a back foot on the bench must be in sight. The view goes in `spots.js`.
+ - **Still pictures** (start page, body page): `node tools/lifter3d/stills.mjs` draws the lifts whose pose or view changed; a test fails while one is out of date.
+-- **A change to how he moves**: his pictures must be drawn with it before it is on the page. Put it up as a patch and draw through `tools/lifter3d/with.mjs`; then the change and its pictures come in together.
++- **A change to how he moves**: his pictures must be drawn with it before it is on the page. Put it up as a patch (`tools/lifter3d/next.patch`, on a branch of its own) and draw through `tools/lifter3d/with.mjs`; then the change and its pictures come in together, without the patch.
+ - **How-to pictures**: `node tools/lifter3d/how.mjs` (`--out` on GitHub's machine, `--from` here) draws every step of a lift's how-to page on him, and its rep as a film. The ways in and out and the mistakes are poses of their own in `tools/lifter3d/how/`, most of them shared parts (both dumbbells out of their stands, one, the bar, the bench); the app loads only the pictures. Three fresh readers once found the flat drawings easier to copy, because the working muscle hardly shows on him: ask again once these are seen.
+ - **Before a new lift ships**: six moments of the rep from its main view on one sheet, to a fresh reader who isn't told the lift: what is it, which muscle glows, what is wrong. The ruler passed all 48 lifts; fresh readers still named 12 (hands that held nothing, a bar inside the thighs, a shoulder caved in overhead).
+ - Does the workout notice? `node tools/lifter3d/in-app.mjs`: a whole workout for each of seven ways to fail, saved the same to the last number (3 minutes).
 diff --git a/src/lifter3d/drift.js b/src/lifter3d/drift.js
 index 13dba9b96..4694922e6 100644
 --- a/src/lifter3d/drift.js
@@ -109,28 +122,47 @@ index c6e2a4fc2..a4c170368 100644
    }
    // the lever, drawn at rest about its axle
 diff --git a/src/lifter3d/lift.js b/src/lifter3d/lift.js
-index fc52178f4..cb448e9d0 100644
+index fc52178f4..e00a6e7d1 100644
 --- a/src/lifter3d/lift.js
 +++ b/src/lifter3d/lift.js
-@@ -9,6 +9,8 @@ import { drifting, ELBOWS } from './drift.js';
+@@ -9,6 +9,9 @@ import { drifting, ELBOWS } from './drift.js';
  import { onLegPiece } from './leg-lifts.js';
  import { dialCup } from './dial-cup.js';
  import { mix, smooth } from './maths.js';
 +import { solve } from './rig.js';
 +import { steady } from './hinge.js';
++import { flatShoes } from './shoe-bend.js';
  
  const SIDES = ['L', 'R'];
  /** Everything that must stay in the picture for a solved pose: the head, hands, knees, shoes, and both ends of a dumbbell. */
-@@ -27,7 +29,8 @@ const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x =
+@@ -27,13 +30,14 @@ const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x =
  export async function liftFor(id, body, stage, kind = 'round', { even = false } = {}) {
    const bell = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
    if (id === 'db-bench') {
 -    const low = undersides(body), clock = repClock(), solved = (sec, drift = 0, blades = undefined) => settle(body.rig, lying(clock.at(sec), { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }, { blades }), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
+-    const use = (on = true) => { if (!on) return; stage.set({ bench: {} }); stage.lifter.work('chest'); stage.lifter.tense({}); }; use();
 +    const low = undersides(body), clock = repClock(), posed = (k, drift, blades) => lying(k, { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }, { blades }), kept = steady(body.rig, (k, drift) => solve(body.rig, posed(k, drift)));
 +    const solved = (sec, drift = 0, blades = undefined) => { const k = clock.at(sec); return settle(body.rig, kept(posed(k, drift, blades), k, { off: drift }), (s) => low(s) - BENCH.top).solved; }, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
-     const use = (on = true) => { if (!on) return; stage.set({ bench: {} }); stage.lifter.work('chest'); stage.lifter.tense({}); }; use();
++    const use = (on = true) => { if (!on) return; flatShoes(stage); stage.set({ bench: {} }); stage.lifter.work('chest'); stage.lifter.tense({}); }; use();
      return { use, clock: clock.at, breath: (t) => breathOf(clock.beat, t), beat: clock.beat, starts: 'top', weight: stage.words([{ kind: 'bell' }, { kind: 'bell' }]), rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s, true, bell), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t), true, bell)), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
    }
+   const [{ loadLifts }, { perform }, { makeGear, whereIs }, { edges: ends }, { pressing }] = await Promise.all(['index', 'move', 'gear', 'where', 'family-presses'].map((f) => import(`./lifts/${f}.js`)));
+   const own = onLegPiece((await loadLifts([id]))[id]), as = even && own.beat?.half ? { ...own, beat: { ...own.beat, half: null } } : own, plain = kind === 'dial' ? dialCup(as) : as, drift = drifting(id, plain, pressing), lift = drift?.lift ?? plain, show = perform(lift, body), gear = makeGear(stage, lift); stage.set({ bench: lift.bench ?? false });
+-  const use = (on = true) => { for (const { m } of gear.list) m.g.visible = on; if (!on) return; stage.set({ bench: lift.bench ?? false }); gear.works(); };
++  const use = (on = true) => { for (const { m } of gear.list) m.g.visible = on; if (!on) return; flatShoes(stage); stage.set({ bench: lift.bench ?? false }); gear.works(); };
+   const at = (sec, out) => show.at(sec % show.total, out), solved = (sec, out = 0, blades = null) => { drift?.set(out, blades); const m = drift ? at(sec) : at(sec, out); drift?.set(0); gear.put(m.solved, m.k, m); return m.solved; };
+   const steps = Array.from({ length: 400 }, (_, i) => (i / 400) * show.total), far = steps.reduce((a, t) => (show.clock.at(t).k > show.clock.at(a).k + 1e-6 ? t : a), 0);
+   const bells = (lift.gear ?? []).filter((g) => g.kind === 'bell'), one = bells.length === 1 && bells[0].hand ? bells[0].hand : null; // the only arm that holds a weight
+diff --git a/src/lifter3d/lifts/README.md b/src/lifter3d/lifts/README.md
+index 9a472b462..e8d850953 100644
+--- a/src/lifter3d/lifts/README.md
++++ b/src/lifter3d/lifts/README.md
+@@ -13,4 +13,4 @@ node tools/lifter3d/lifts/chaos.mjs --lift curl         # the lift on 200 slight
+ - He is built facing −x. A lift done facing the head end of the bench builds the same way and is turned as a whole with `spin(pose, 180)` and `faces: 'head'`.
+ - An arm that swings freely is written as two bone directions (`limb`), so joint angles are exact. An arm or foot that holds on to something is written as a point (`reachTo`, `flat`, `onBall`).
+ - A number from the technique sheets is a source's; the rest is our judgment. Each file lists both.
+-- How far a joint goes, with its source and our own allowance apart: `../limits.js`. `test/strength/lifter3d-lifts.test.js` holds every lift to all of it; known misses are named there.
++- How far a joint goes, with its source and our own allowance apart: `../limits.js`. `test/strength/lifter3d-lifts.test.js` holds every lift to all of it; known misses are named there. How fast a limb rolls, how far a joint opens sideways and whether toes and kneecap agree: `node tools/lifter3d/lifts/roll.mjs`, held by `test/strength/lifter3d-roll.test.js`. Near straight a joint keeps the way it had while bent (`../hinge.js`).
 diff --git a/src/lifter3d/lifts/cs-row.js b/src/lifter3d/lifts/cs-row.js
 index 3edec07f3..759edcd0b 100644
 --- a/src/lifter3d/lifts/cs-row.js
@@ -178,6 +210,34 @@ index 1f10919ce..bdb3b41d3 100644
      arm[s] = { ...limb(dir(u, out), fore), ...openHand(fore, way(s, Math.sin(rad(u)) * 0.35, -Math.cos(rad(u)) * 0.35, -1), 0.14), level: undefined, blade: { up: 26 * back } };
    }
    return { hips, pelvis, chest: facing(90 + 0.6 * (1 - breath)), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };
+diff --git a/src/lifter3d/lifts/gear.js b/src/lifter3d/lifts/gear.js
+index 058edfe00..2a5142ed3 100644
+--- a/src/lifter3d/lifts/gear.js
++++ b/src/lifter3d/lifts/gear.js
+@@ -23,6 +23,7 @@ import * as T from '../vendor/three.js';
+ import { makeLegPiece } from '../leg-piece.js';
+ import { COLOR } from '../stage.js';
+ import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
++import { bendShoes } from '../shoe-bend.js';
+ import { BENCH } from '../bench.js';
+ 
+ const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
+@@ -76,14 +77,7 @@ const MAKE = {
+     const g = new T.Group(), jamb = solid(new T.BoxGeometry(0.1, 2.05, 0.05), paint(0x55688f, 0.8)), wall = solid(new T.BoxGeometry(0.7, 2.05, 0.036), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.45 }));
+     wall.castShadow = false; jamb.position.set(x + 0.05, 1.025, z - 0.025); wall.position.set(x + 0.45, 1.025, z - 0.025); g.add(jamb, wall); return { g };
+   },
+-  toes: ({ height = 0 }, stage) => {
+-    const shoes = stage.lifter.group.children.filter((c) => c.isGroup), at = 0.15, soft = 0.03; // the ball of the foot, along the foot at rest
+-    const parts = shoes.map((h) => { const l = []; h.traverse((m) => { if (m.isMesh) l.push({ m, was: m.geometry.attributes.position.array.slice() }); }); return l; }), last = [0, 0];
+-    return { g: new T.Group(), put: ({ lift }) => ['L', 'R'].forEach((s, i) => {
+-      const d = lift(s, height); if (Math.abs(d - last[i]) < 0.05) return; last[i] = d;
+-      for (const { m, was } of parts[i]) { const p = m.geometry.attributes.position; for (let n = 0; n < p.count; n++) { const y = was[n * 3 + 1], z = was[n * 3 + 2], u = Math.min(Math.max((z - at + soft) / (2 * soft), 0), 1), a = (-d * Math.PI * u) / 180, r = z - at; p.array[n * 3 + 1] = u ? y * Math.cos(a) - r * Math.sin(a) : y; p.array[n * 3 + 2] = u ? at + y * Math.sin(a) + r * Math.cos(a) : z; } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
+-    }) };
+-  },
++  toes: ({ height = 0 }, stage) => ({ g: new T.Group(), put: ({ lift }) => bendShoes(stage, { L: lift('L', height), R: lift('R', height) }) }),
+   post: ({ x, y, z = 0 }) => {
+     const g = new T.Group(), pole = rod(paint(COLOR.steel, 0.4, 0.7), 24), foot = rod(paint(COLOR.steel, 0.4, 0.7), 32), loop = solid(new T.TorusGeometry(0.052, 0.0085, 10, 32), paint(0x4f9bd8, 0.45));
+     pole.userData.set([x, 0, z], [x, y + 0.35, z], 0.045); foot.userData.set([x, 0, z], [x, 0.012, z], 0.1); loop.rotation.x = Math.PI / 2; loop.position.set(x, y, z); g.add(pole, foot, loop); return { g };
 diff --git a/src/lifter3d/lifts/lean-lateral-raise.js b/src/lifter3d/lifts/lean-lateral-raise.js
 index 3f132280f..8aeddf95b 100644
 --- a/src/lifter3d/lifts/lean-lateral-raise.js
@@ -275,10 +335,46 @@ index 3a40262b1..e65d7cd2f 100644
      };
    }
 diff --git a/src/lifter3d/live.js b/src/lifter3d/live.js
-index a63638279..375247f3e 100644
+index a63638279..beeb2efdb 100644
 --- a/src/lifter3d/live.js
 +++ b/src/lifter3d/live.js
-@@ -145,7 +145,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+@@ -24,6 +24,7 @@ import { SPOTS, PLAIN, OPENS, facingOf } from './spots.js';
+ import { TOURS, tourOf } from './tour.js';
+ import { SET_SPOTS } from './set-spots.js';
+ import { lieBack } from './way-in/lie-back.js';
++import { LIFTS } from './lifts/index.js'; // empty until a lift is asked for
+ import { ELBOWS } from './drift.js';
+ import { lying, PRESS } from './poses.js';
+ import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
+@@ -32,15 +33,15 @@ import { clamp, mix, smooth } from './maths.js';
+ import { makeAround, closeTo, placeOf, lensAt, LENS, short } from './around.js';
+ import { makeHand } from './drawn.js';
+ import { LIGHTS, makeLight } from './light-line.js';
+-import { MAN_MS, coming, filmed } from './who.js';
++import { waitsFor, coming, filmed } from './who.js';
+ 
+ export { FILMED, filmed, MAN_MS } from './who.js';
+ /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
+ export const FADE = { out: 220, back: 320 };
+ /** The lifts he is shown getting into before the first set, each from the pose this workout draws it in; and where the camera stands for it. */
+-const WAY_IN = { 'db-bench': { make: (body) => lieBack(body, { id: 'db-bench', pose: (k) => lying(k, { ...PRESS, open: ELBOWS['db-bench'].good }) }), view: { round: 38, up: 14 } } };
++const WAY_IN = { 'db-bench': { make: (body) => lieBack(body, { id: 'db-bench', pose: (k) => lying(k, { ...PRESS, open: ELBOWS['db-bench'].good }) }), view: { round: 28, up: 12 }, taught: true }, 'close-press': { make: (body) => lieBack(body, LIFTS['close-press']), view: { round: 28, up: 12 } } };
+ /** Is it another moment altogether, and not the next one: from the middle of his way onto the bench to lying there, or back? Then he goes and comes, as between two lifts. */
+-export const cuts = (was, want) => { if (!was) return false; const [a, b] = [was.round, want.round].map((r) => r?.on ?? null); return a === null ? b !== null : b === null ? !was.round.landed : Math.abs(a - b) > 1; };
++export const cuts = (was, want) => { if (!was) return false; if ((was.down == null) !== (want.down == null)) return want.down == null || want.down > 0.5; const [a, b] = [was.round, want.round].map((r) => r?.on ?? null); return a === null ? b !== null : b === null ? !was.round.landed : Math.abs(a - b) > 1; };
+ /** ms the camera takes from the side a lift is learned from (spots.js OPENS) to the set's own view, and back: slower than a word's, since nobody asked. */
+ export const ROUND_MS = 1700;
+ 
+@@ -114,7 +115,7 @@ export function calmly(beat = CALM_MS) {
+  */
+ export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && (round ? round.sec != null && (read || !turned) : read);
+ 
+-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS } = {}) {
++export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = waitsFor(quality) } = {}) {
+   const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
+   const around = makeAround(), beam = makeLight(stage.scene);
+   let filmMan = Boolean(files && stage.be(files)), calm = quality === 'phone'; const beat = calmly();
+@@ -145,7 +146,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
    /** Where they have turned him to (around.js): all of him, or nearer to what the lift is about. Worked out again only when it moves. */
    const ownSeat = (id, l, { round, up, near }, at, keep = l) => {
      const key = [round.toFixed(1), up.toFixed(1), near.toFixed(3), at.width, at.height, ...at.room].join(); if (keep.own_?.key === key) return keep.own_.seat;
@@ -287,10 +383,45 @@ index a63638279..375247f3e 100644
      const toFront = LIGHTS[id]?.front ? 1 - smooth(15, 75, Math.abs(short(round, frontOf(l)))) : 0, all = toFront <= 0 ? from(false) : toFront >= 1 ? from(true) : between(from(false), from(true), toFront); // what is drawn from the front needs other room: on the way round it comes bit by bit, or the picture jumped (loops.mjs, the row)
      let seat_ = all; if (near > 0) { seat_ = between(all, frameOf(view, l.parts, at), Math.min(near, 1)); seat_.tall *= 0.72 ** Math.max(0, near - 1); }
      keep.own_ = { key, seat: seat_ }; return seat_;
+@@ -184,13 +185,13 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+     const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
+        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' || p === 'on' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);
+     const over = OPENS[on] && want.draws && !m && !r ? 1 : 0; learns = by > 0 && last?.ex === on ? clamp(learns + (over ? 1 : -1) * (by / ROUND_MS)) : over;
+-    const usual = m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at), by_itself = learns > 0 ? between(usual, seat(on, 'open', at), smooth(0, 1, learns)) : usual, asked = around.at(on, by);
++    const off = want.down != null ? wayOf(on) : null, usual = off ? between(seat(on, 'set', at), seat(on, 'on', at), smooth(0, 1.4, want.down)) : m ? between(seat(on, m.from, at), seat(on, m.to, at), m.go) : r ? between(spot(r.cam[0]), spot(r.cam[1]), r.go) : seat(on, 'set', at), by_itself = learns > 0 ? between(usual, seat(on, 'open', at), smooth(0, 1, learns)) : usual, asked = around.at(on, by);
+     const cam = camera(asked ? between(by_itself, ownSeat(on, l, asked, at), asked.go) : by_itself);
+     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
+-    const solved = r?.on != null ? wayOf(on).at(r.on).solved : l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
++    const solved = off ? off.down(want.down).solved : r?.on != null ? wayOf(on).at(r.on).solved : l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
+     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
+-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: mayDraw({ draws: want.draws, stop, round: r, turned: Boolean(asked), read: isRead(on, l, seatOf(cam).round) }), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; beam.draw(drawn.strokes, cam.from);
+-    stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }), ...(want.loop && { said: drawn.say && { text: drawn.say.text, show: drawn.say.show, at: stage.project(drawn.say.at) } }) };
++    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: mayDraw({ draws: want.draws && !off, stop, round: r, turned: Boolean(asked), read: isRead(on, l, seatOf(cam).round) }), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; beam.draw(drawn.strokes, cam.from);
++    stage.draw(solved, cam, { load: off ? 0 : l.load(sec), breath: off ? 0.5 : l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }), ...(want.loop && { said: drawn.say && { text: drawn.say.text, show: drawn.say.show, at: stage.project(drawn.say.at) } }) };
+     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
+     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
+   };
+@@ -285,6 +286,6 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null,
+   /** The lesson for a lift, as a clock (tour.js). */
+   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
+   /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
+-  const rounds = (ex, { getsOn = false, ...o } = {}) => (lifts[ex] ? roundsOf(ex, { ...o, way: (getsOn && wayOf(ex)?.total) || 0 }) : null);
++  const rounds = (ex, { getsOn = false, ...o } = {}) => (lifts[ex] ? roundsOf(ex, { ...o, way: (getsOn && WAY_IN[ex]?.taught && wayOf(ex)?.total) || 0 }) : null);
+   return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, plainer, filmed: () => filmMan, calm: (yes) => { calm = yes; beat.next(); }, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+ }
 diff --git a/src/lifter3d/poses.js b/src/lifter3d/poses.js
-index bc2765eba..b3b3b2e76 100644
+index bc2765eba..fc1083165 100644
 --- a/src/lifter3d/poses.js
 +++ b/src/lifter3d/poses.js
+@@ -12,7 +12,7 @@ export const feet = (x, out, toes = 8, y = 0.0715) => Object.fromEntries(SIDES.m
+  * The bench press: the numbers of the lift-technique sheet, at this body's own arm lengths.
+  *   open  degrees between the upper arm and the trunk at the bottom (0 along the ribs, 90 a T)
+  *   dip   degrees the elbow drops behind the back there
+- *   turn  degrees the palms are turned in
++ *   turn  degrees the palms are turned in, toward each other: the thumb's end of each dumbbell goes toward his head, the little finger's toward his feet
+  *   apart metres each hand is outside its shoulder at the top: at 6 the biggest dialed dumbbells stay 9 cm apart, at 2 they touched
+  */
+ export const PRESS = { open: 60, dip: 18, turn: 10, apart: 0.062 };
 @@ -28,7 +28,7 @@ export function pressArm(S, { l1, l2 }, k, { open, dip, apart }, axes) {
    const flat = Math.cos(o), out = Math.sqrt(Math.max(1 - flat * flat - Math.sin(d) ** 2, 0));
    const low = { a: -flat * l1, u: -Math.sin(d) * l1 + l2, s: out * l1 };
@@ -300,6 +431,15 @@ index bc2765eba..b3b3b2e76 100644
    const hand = { a: mix(top.a, low.a, slide), u: mix(top.u, low.u, k), s: mix(top.s, low.s, Math.sin((Math.PI / 2) * clamp(k)) * 0.35 + k * 0.65) };
    const r = Math.sqrt(Math.max(l1 * l1 - hand.a ** 2, 0)); // the upper arm's length seen from the feet
    const D = Math.min(Math.hypot(hand.u, hand.s), r + l2 - 1e-5), eu = hand.u / Math.hypot(hand.u, hand.s), es = hand.s / Math.hypot(hand.u, hand.s);
+@@ -48,7 +48,7 @@ export function lying(k, how = PRESS, { x = 0.1, lean = 90, breath = 0, blades =
+     arms[s] = {
+       wrist: (S, arm) => pressArm(S, arm, k, how, axes).wrist,
+       pole: (S, arm) => { const p = pressArm(S, arm, k, how, axes); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); },
+-      handle: [Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
++      handle: [-Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
+     };
+   }
+   return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 8), chest: facing(lean + 1 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.415, 0.19) };
 diff --git a/src/lifter3d/rig.js b/src/lifter3d/rig.js
 index 81433ec94..fbd2cd105 100644
 --- a/src/lifter3d/rig.js
@@ -353,23 +493,76 @@ index 81433ec94..fbd2cd105 100644
  }
  /** Head joint to the top of the head, metres. */
  export const CROWN = 0.165;
+diff --git a/src/lifter3d/rounds.js b/src/lifter3d/rounds.js
+index 94f75203a..eff6d6048 100644
+--- a/src/lifter3d/rounds.js
++++ b/src/lifter3d/rounds.js
+@@ -59,9 +59,9 @@ const hangs = ({ good }) => { const [s, w] = ['shoulder', 'wrist'].map((n) => j(
+ const gap = ({ s }) => ({ guide: [], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'wrist')]] });
+ 
+ const HEAD_UP = (up) => ({ round: 90, up });
+-/** A press on his back: from high over his feet for the shoulders and elbows, then round to his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. */
++/** A press on his back, from his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. Only the elbows are looked at from high over his feet: how far out they go can't be seen from anywhere else. */
+ const press = (up) => [
+-  { say: 'Shoulders back and down', view: HEAD_UP(up), near: fromKnees, at: 0, move: 1.7, hold: 2.6, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
++  { say: 'Shoulders back and down', view: { round: 180, up: 6 }, near: fromKnees, at: 0, move: 1.7, hold: 2.6, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
+   { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
+   { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
+ ];
+diff --git a/src/lifter3d/shoe-bend.js b/src/lifter3d/shoe-bend.js
+new file mode 100644
+index 000000000..a25ae7ad3
+--- /dev/null
++++ b/src/lifter3d/shoe-bend.js
+@@ -0,0 +1,25 @@
++/**
++ * A shoe that bends at the ball of the foot (lifts/gear.js `toes`). The shoes belong to the lifter and every lift on a stage shares them, so what they are bent to belongs to them too, not to the
++ * lift that bent them: a lift that left them bent left the next one's toes in the air, all workout long. A lift that comes on puts them flat first (lift.js use).
++ */
++/** The ball of the foot, along the foot at rest, and over how much of it on each side the sole turns, metres. */
++const BALL = 0.15, SOFT = 0.03;
++/** What each part of a shoe is at rest, taken once, before anything has bent it; and how far each shoe is bent now, degrees. */
++const rest = new WeakMap(), bent = new WeakMap();
++const shoesOf = (stage) => stage.lifter?.group?.children.filter((c) => c.isGroup) ?? [];
++
++/** Bend both shoes: { L, R } degrees, 0 flat. Nothing is touched while nothing changes. */
++export function bendShoes(stage, to) {
++  shoesOf(stage).slice(0, 2).forEach((shoe, i) => {
++    const d = to[i ? 'R' : 'L'], was = bent.get(shoe) ?? 0; if (Math.abs(d - was) < 0.05 && (d || !was)) return; bent.set(shoe, d);
++    shoe.traverse((m) => {
++      if (!m.isMesh) return; const p = m.geometry.attributes.position; if (!rest.has(p)) rest.set(p, p.array.slice()); const flat = rest.get(p);
++      for (let n = 0; n < p.count; n++) { const y = flat[n * 3 + 1], z = flat[n * 3 + 2], u = Math.min(Math.max((z - BALL + SOFT) / (2 * SOFT), 0), 1), a = (-d * Math.PI * u) / 180, r = z - BALL; p.array[n * 3 + 1] = u ? y * Math.cos(a) - r * Math.sin(a) : y; p.array[n * 3 + 2] = u ? BALL + y * Math.sin(a) + r * Math.cos(a) : z; }
++      p.needsUpdate = true; m.geometry.computeVertexNormals();
++    });
++  });
++}
++/** Both soles flat again. */
++export const flatShoes = (stage) => bendShoes(stage, { L: 0, R: 0 });
++/** How far each is bent now, degrees: [left, right]. */
++export const bends = (stage) => shoesOf(stage).slice(0, 2).map((s) => bent.get(s) ?? 0);
 diff --git a/src/lifter3d/spots.js b/src/lifter3d/spots.js
-index 6552d87cc..de2b59eab 100644
+index 6552d87cc..5b206f0fe 100644
 --- a/src/lifter3d/spots.js
 +++ b/src/lifter3d/spots.js
-@@ -102,8 +102,8 @@ const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] -
+@@ -102,13 +102,13 @@ const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] -
  const lunge = (id) => ({ main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
  
  export const SPOTS = {
 -  // from high above the foot of the bench, his head at the top: the whole chest, both elbows and both weights (Eric's rule for a set, Dec 25)
 -  'db-bench': { main: { round: 90, up: 78 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
-+  // from high above the foot of the bench, his head at the top: the whole chest, both elbows and both weights (Eric's rule for a set, Dec 25). From nearly straight over him and far off: from 78 degrees and close by, weights held over his shoulders covered his mouth, the very mistake the words warn about
-+  'db-bench': { main: { round: 90, up: 86, fov: 12 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
++  // from his side and a little from his feet: the bench, the way the weights go and where they end over him. He had lifted a whole workout without once seeing it from here (Dec 30). How far out the elbows go shows from above alone, so the pause and that one step of the rest go up there.
++  'db-bench': { main: { round: 28, up: 12 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
    'close-press': { main: { round: 62, up: 25 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
    'floor-press': { main: { round: 55, up: 25 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
    // square on to the tilted pad, so the angle is the true one
+   'incline-press': {
+-    main: { round: 90, up: 60 }, // square on to his chest, as the flat one is
++    main: { round: 28, up: 10 }, // from his side, as the flat one is
+     spots: [
+       { when: 'start', seat: () => ({ at: [0.16, 0.86, 0], round: 0, up: 3, tall: 1.95, slide: 0.42 }), say: [{ line: 'Bench 30°', mark: benchTilt({ incline: 30, seat: 10 }) }] },
+       { when: 'far', seat: above({ round: 90, up: 60, tall: 1.42, slide: 0.48 }), say: RANGE },
 diff --git a/src/lifter3d/way-in/lie-back.js b/src/lifter3d/way-in/lie-back.js
-index 91df0b85c..fa35fb51d 100644
+index 91df0b85c..4863f8149 100644
 --- a/src/lifter3d/way-in/lie-back.js
 +++ b/src/lifter3d/way-in/lie-back.js
 @@ -9,6 +9,7 @@
@@ -380,7 +573,16 @@ index 91df0b85c..fa35fb51d 100644
  import { solve } from '../rig.js';
  import { lerp, slerp, turn, len } from '../maths.js';
  import { capped } from '../lifts/move.js';
-@@ -37,7 +38,7 @@ export function lieBack(body, lift) {
+@@ -20,6 +21,8 @@ import { DIAL } from '../dial-stack.js';
+ 
+ /** Seconds a step takes. */
+ export const TIMES = [['stand', 0.5], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.1], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
++/** Seconds of the way down, after the last rep: the weights to his chest, then the knees up under them and he sits up with them on his thighs. The first is as long as the coach's own first line. */
++export const DOWN = [1.5, 3.6];
+ /** Where his ankles are while he sits at the end of the seat, along the bench and out from the middle; and his hips' middle there. */
+ const SIT = { x: -0.45, out: 0.17, hips: -0.05 };
+ /** A dumbbell stands on the thigh this far from hip to knee; over the bone by the thigh's own flesh. */
+@@ -37,7 +40,7 @@ export function lieBack(body, lift) {
    /** Let down until he touches the pad. */
    const landed = (p) => { let q = p; for (let i = 0; i < 2; i++) { const d = gap(seat.at(solve(rig, q)), [0, BENCH.top, 0], [0, 1, 0], over) + SUNK; if (Math.abs(d) < 0.0004) break; q = { ...q, hips: add(q.hips, [0, -d, 0]) }; } return q; };
    // the lift settles before its rep and holds that place (move.js once): the same here
@@ -389,7 +591,7 @@ index 91df0b85c..fa35fb51d 100644
    const arm0 = Object.fromEntries(SIDES.map((s) => [s, { ...hangs(s, { wide: 13 }) }]));
    const trunkOf = ({ pelvis, chest, head }) => ({ pelvis: facing(pelvis), chest: facing(chest), head: facing(head) });
    const stood = flat('L', SIT.x, SIT.out, 8).ankle[0];
-@@ -112,7 +113,7 @@ export function lieBack(body, lift) {
+@@ -112,7 +115,7 @@ export function lieBack(body, lift) {
    const K = { ready: () => 1, press: (u) => 1 - glide(u), top: () => 0 };
    const moment = (id, u, { breath = 1 } = {}) => {
      let p, k = null;
@@ -398,3 +600,191 @@ index 91df0b85c..fa35fb51d 100644
        const b = bodyAt[id](u), v = id === 'back' ? roll(u) : id === 'feet' ? 1 : 0; p = { ...b, blades: blades(v), arms: arm0 }; if (b.rest) p = landed(p);
        p = held(p, armsAt[id](p, u));
      }
+@@ -120,5 +123,10 @@ export function lieBack(body, lift) {
+     return { solved: { ...solved, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }, bells: Object.fromEntries(SIDES.map((s) => [s, bellOf(solved, s)])), k, step: id, u };
+   };
+   const at = (sec) => { const t = clamp(sec, 0, t0 - 1e-6), { id, from, to } = steps.find((s) => t < s.to); return moment(id, (t - from) / (to - from)); };
+-  return { lift: lift.id, at, moment, steps, total: t0 };
++  /** The way back, so many seconds after the last rep: the same way the other end first (Muscle & Strength's bench press: the knees come up to the weights, and he rocks up with them). It stays sitting. */
++  const from = (id) => steps.find((s) => s.id === id), down = (sec) => {
++    const [chest, up] = DOWN, a = clamp(sec / chest), b = clamp((sec - chest) / up); if (b <= 0) return moment('press', 1 - a);
++    return at(mix(from('feet').to - 1e-6, from('set').to - 0.01, b));
++  };
++  return { lift: lift.id, at, moment, steps, total: t0, down };
+ }
+diff --git a/src/lifter3d/who.js b/src/lifter3d/who.js
+index 5b41c408c..02fd3b133 100644
+--- a/src/lifter3d/who.js
++++ b/src/lifter3d/who.js
+@@ -8,6 +8,8 @@ export const FILMED = true;
+ export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
+ /** ms a page waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */
+ export const MAN_MS = 2500;
++/** On a laptop he is waited for longer: the page says he is on the way, a workout is still being set up, and after an update his files come down afresh. At 2.5 s a whole workout was watched with the drawn man in his place (Dec 30). */
++export const waitsFor = (quality) => (sizeOf(quality) === 'laptop' ? 9000 : MAN_MS);
+ const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun = {};
+ /** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
+ const fetched = (size, late) => Promise.all([import('./film-man.js'), import('./film-man-file.js')]).then(([m]) => m.loadMan(size, undefined, late)).catch(() => null);
+diff --git a/src/strength/main.js b/src/strength/main.js
+index c0a2d0513..4db528785 100644
+--- a/src/strength/main.js
++++ b/src/strength/main.js
+@@ -20,7 +20,7 @@ import { Session } from './session.js';
+ import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange, turned, LOCK_LINE } from './words.js';
+ import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC } from './count.js';
+ import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
+-import { putDown, putsDown, handsFull, downMs, downPress, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.js';
++import { putDown, putsDown, handsFull, downMs, downSolid, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.js';
+ import { Pace, ownPace, planSec } from './pace.js';
+ import { benchChange } from './bench-set.js';
+ import { filmFor, filmOf, countdown, repShown } from './film.js';
+@@ -1340,14 +1340,14 @@ function draw() {
+     if (id && run.down && v.phase === 'rest' && Date.now() - run.down.at < downMs(run.down.ex)) { // the way down, once, and then the rest
+       const { ex, at } = run.down;
+       const was = v.step;
+-      showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
++      showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, solid: { ex, ...inHand(was), ...downSolid(ex, sec) } }; });
+     } else if (id && film) {
+       const was = v.step; // the lift this rest walks away from
+       showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), card: f.card?.(t) ?? null, asks: f.asks, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
+     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
+       const now = run?.count?.view(at);
+       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
+-      if (out) return out;
++      if (out) return { t: out.t, solid: downSolid(id, out.t) }; // once their weights are up over them: down, as the coach says it
+       if (isWaiting(now)) return gettingIn(wayInFilm(id), now, (run.count.first - at) / 1000);
+       return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep, after: () => drawCueNow(v.step, now) } : { at: 0, ring: [] };
+     } : null, { ...inHand(v.step), mirrored: figureSide(c) === 2 });
+@@ -1734,7 +1734,7 @@ function sumOff() {
+ 
+ /** The lifter once a set is over: where the lift's last rep ends, or where the weights of a press come to. */
+ function stillAt(ex) {
+-  return putsDown(ex) ? { t: 0, solid: { k: downPress(END_SEC), back: false } } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
++  return putsDown(ex) ? { t: 0, solid: downSolid(ex, END_SEC) } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
+ }
+ /** Longer than any way of putting the weights down takes, seconds. */
+ const END_SEC = 60;
+diff --git a/src/strength/put-down.js b/src/strength/put-down.js
+index 798fd92e5..6bd837df9 100644
+--- a/src/strength/put-down.js
++++ b/src/strength/put-down.js
+@@ -54,9 +54,16 @@ export function putDown(ex, sec) {
+   return { way, down: n - way, t: sec, svg: waySvg(moveFor(ex), way, { box: outBox(moveFor(ex), sec) }) };
+ }
+ 
++/** The presses the 3D lifter sits up from, and the seconds he takes (../lifter3d/way-in/lie-back.js DOWN). */
++const SITS_UP = { 'db-bench': 5.1, 'close-press': 5.1 };
+ /** How long that takes, ms: a rest that begins with it has that much less for its film. */
+-export const downMs = (ex) => (putsDown(ex) ? ((wayIn(moveFor(ex))?.length ?? 1) - 1) * STEP_S * 1000 : 0);
+-/** The same for the 3D lifter, who can't sit up yet: 0 arms straight up, 1 the weights at his chest. */
++export const downMs = (ex) => (putsDown(ex) ? Math.max(((wayIn(moveFor(ex))?.length ?? 1) - 1) * STEP_S, SITS_UP[ex] ?? 0) * 1000 : 0);
++/**
++ * The same for the 3D lifter, what live.js draws: down, the seconds, where he sits up with them on his thighs; k for the presses he can't sit up from yet (on a tilted bench, on the floor): 0 arms straight up, 1 the weights at his chest.
++ * @param {string} ex @param {number} sec after the last rep
++ */
++export const downSolid = (ex, sec) => ({ k: downPress(sec), back: false, ...(SITS_UP[ex] && { down: Math.max(0, sec) }) });
++/** 0 arms straight up, 1 the weights at his chest. */
+ export const downPress = (sec) => ease(sec / STEP_S);
+ 
+ /** The picture's edges on the way: the rep's own close view opens to the whole lifter, so nothing jumps in size. @param {object} move @param {number} sec */
+diff --git a/tools/lifter3d/how.mjs b/tools/lifter3d/how.mjs
+index cac428031..6c3223d77 100644
+--- a/tools/lifter3d/how.mjs
++++ b/tools/lifter3d/how.mjs
+@@ -35,7 +35,7 @@ const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8' });
+ export async function namesOf(ids = MOVED, outfit = 'tank') {
+   const body = await readBody(), near = (v) => Math.round(v * 200) / 200 + 0, out = {};
+   for (const id of ids) {
+-    const all = await momentsOf(id, body), points = (s) => Object.values(s.joints).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near);
++    const all = await momentsOf(id, body), points = (s) => [...Object.values(s.joints), ...Object.values(s.hinge)].flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near);
+     const each = Object.entries(all).map(([card, m]) => [card, m.empty ? null : points(m.solved), viewOf(m, (SPOTS[id] ?? PLAIN).main), m.bench, m.gear.map((g) => g.kind), (m.stands ?? []).length]);
+     out[id] = createHash('sha256').update(JSON.stringify([each, moveFor(id).tempo, SMALL[id] ?? null, SIZE, FILM, dress(outfit), ...worn(outfit)])).digest('hex').slice(0, 12);
+   }
+diff --git a/tools/lifter3d/lifts/measure.mjs b/tools/lifter3d/lifts/measure.mjs
+index 8da433a12..da1757c29 100644
+--- a/tools/lifter3d/lifts/measure.mjs
++++ b/tools/lifter3d/lifts/measure.mjs
+@@ -17,6 +17,7 @@ import { whereIs } from '../../../src/lifter3d/lifts/where.js';
+ import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
+ import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
+ import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
++import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
+ import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
+ 
+ export const body = await readBody();
+@@ -170,7 +171,7 @@ if (process.argv[1]?.endsWith('lifts/measure.mjs')) {
+   const args = process.argv.slice(2), opt = (n) => args.includes(n), plot = args.indexOf('--plot'), ids = args.filter((a, i) => !a.startsWith('--') && (plot < 0 || i !== plot + 1));
+   const lifts = await loadLifts(ids.length ? ids : undefined); let fails = 0;
+   for (const id of ids.length ? ids : FILES) {
+-    const r = report(lifts[id]); fails += r.sheet.length + r.body.length;
++    const r = report(onLegPiece(lifts[id])); fails += r.sheet.length + r.body.length;
+     if (opt('--json')) { const { track, ...rest } = r; console.log(JSON.stringify(rest)); void track; continue; }
+     console.log(`\n${id}: ${r.sheet.length + r.body.length ? `${r.body.length} body, ${r.sheet.length} sheet misses` : 'all checks hold'}   ${JSON.stringify(r.reads)}`);
+     for (const m of r.body) console.log(`  BODY  ${m.check}: ${m.reads}, wants ${m.wants}`);
+diff --git a/tools/lifter3d/lifts/roll.mjs b/tools/lifter3d/lifts/roll.mjs
+new file mode 100644
+index 000000000..76315b322
+--- /dev/null
++++ b/tools/lifter3d/lifts/roll.mjs
+@@ -0,0 +1,48 @@
++#!/usr/bin/env node
++/**
++ * How each arm and leg bone rolls about its own length through a rep, for every lift as it is shown, right and wrong. The joint limits look at one moment;
++ * a limb that rolls quickly is wrong inside every limit, and nobody sees it in a still.
++ *   node tools/lifter3d/lifts/roll.mjs [leg-extension ...]      the worst first
++ */
++import { unit, sub, dot, deg, qmul, qinv, swing, turn } from '../../../src/lifter3d/maths.js';
++import { SIDES, solve } from '../../../src/lifter3d/rig.js';
++import { readJoints } from '../../../src/lifter3d/limits.js';
++import { perform } from '../../../src/lifter3d/lifts/move.js';
++import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
++
++const LIMBS = [['thigh', 'upperleg02', 'hip', 'knee', 'root'], ['shin', 'lowerleg01', 'knee', 'ankle'], ['upper arm', 'upperarm02', 'shoulder', 'elbow', 'spine01'], ['forearm', 'lowerarm01', 'elbow', 'wrist']];
++export const STEPS = 40;
++/**
++ * The most each may do, degrees. Ours, set over what every lift asks once its joints are steady: step, the roll in a fortieth of the rep (a face pull turns the
++ * upper arm out by design); aside, how far a joint opens off its own hinge (an elbow has a carrying angle of 5 to 15); toes, how far toes and kneecap differ (caving knees are a mistake he shows).
++ */
++export const MOST = { legStep: 1.5, armStep: 4, kneeAside: 3, elbowAside: 12, toes: 17 };
++
++/** One rep as solved poses, evenly spaced, the lift as it is shown (the leg lifts on their attachment). off: 1 its mistake. */
++export const repOf = (lift, body, off = 0) => { const show = perform(onLegPiece(lift), body); return Array.from({ length: STEPS + 1 }, (_, i) => show.by(i / STEPS, 0, 1, null, 0, off)); };
++/** The same rep with nothing steadied: each hinge read off the plane of its three joints alone, as it was until Dec 30. change(pose, solved): a fault to put in. */
++export function looseRep(lift, body, change = (p) => p) {
++  const own = onLegPiece(lift); return Array.from({ length: STEPS + 1 }, (_, i) => { const p = own.pose(i / STEPS, { push: 0, breath: 1, body, wrong: 0 }); return solve(body.rig, change(p, solve(body.rig, p))); });
++}
++/** What a rep's limbs do: [{ side, what, reads, at, most }], one row a limb and reading, the furthest it goes. */
++export function rolls(rep, body) {
++  const rows = [], Q = (x, n) => x.bones[body.rig.at[n]].q, put = (side, what, reads, at, most) => rows.push({ side, what, reads, at, most });
++  for (const s of SIDES) {
++    for (const [what, bone, from, to, on] of LIMBS) {
++      const own = (x) => (on ? qinv(Q(x, on)) : [0, 0, 0, 1]), way = (x) => turn(own(x), unit(sub(x.joints[s][to], x.joints[s][from]))), all = (x) => qmul(own(x), Q(x, `${bone}.${s}`)); let most = 0, at = 0;
++      for (let i = 1; i < rep.length; i++) { const u = way(rep[i - 1]), v = way(rep[i]), q = qmul(qmul(all(rep[i]), qinv(all(rep[i - 1]))), qinv(swing(u, v))), t = Math.abs(((2 * deg(Math.atan2(dot(q, v), q[3])) + 540) % 360) - 180); if (t > most) [most, at] = [t, i / STEPS]; }
++      put(s, `${what} rolls in one step`, most, at, /arm/.test(what) ? MOST.armStep : MOST.legStep);
++    }
++    const read = rep.map((x) => readJoints(body.rig, x)[s]), worst = (what, f, most) => { const v = read.map(f), top = Math.max(...v); put(s, what, top, v.indexOf(top) / STEPS, most); };
++    worst('knee opens sideways', (r) => r.knee.aside, MOST.kneeAside); worst('elbow opens sideways', (r) => r.elbow.aside, MOST.elbowAside); worst('toes and kneecap differ', (r) => Math.abs(r.knee.toesOut ?? 0), MOST.toes);
++  }
++  return rows;
++}
++/** Those past what they may do, the worst first. */
++export const tooFar = (rows) => rows.filter((r) => r.reads > r.most).sort((a, b) => b.reads / b.most - a.reads / a.most);
++
++if (process.argv[1]?.endsWith('lifts/roll.mjs')) {
++  const [{ readBody }, { loadLifts, FILES }] = await Promise.all([import('../body.mjs'), import('../../../src/lifter3d/lifts/index.js')]), body = await readBody(), ids = process.argv.slice(2), LIFTS = await loadLifts(ids.length ? ids : undefined);
++  const all = (ids.length ? ids : FILES).flatMap((id) => (onLegPiece(LIFTS[id]).wrong ? [0, 1] : [0]).flatMap((off) => rolls(repOf(LIFTS[id], body, off), body).map((r) => ({ id: off ? `${id}, the mistake` : id, ...r })))).sort((a, b) => b.reads / b.most - a.reads / a.most);
++  for (const r of all.slice(0, 24)) console.log(`${r.reads > r.most ? 'TOO FAR' : 'fine   '} ${r.id}: ${r.side} ${r.what} ${r.reads.toFixed(1)} at ${r.at.toFixed(2)} of the way, up to ${r.most}`);
++}
+diff --git a/tools/lifter3d/stills.mjs b/tools/lifter3d/stills.mjs
+index 3bd6b2a6f..e551466ab 100644
+--- a/tools/lifter3d/stills.mjs
++++ b/tools/lifter3d/stills.mjs
+@@ -48,7 +48,7 @@ export async function names(ids = MOVED, outfit = 'tank') {
+   const body = await readBody(), lifts = await loadLifts(ids), out = {};
+   for (const id of ids) {
+     const lift = dialCup(onLegPiece(lifts[id])), show = perform(lift, body), near = (v) => Math.round(v * 200) / 200 + 0;
+-    const at = [0, 0.5, 1].map((k) => Object.values(show.by(k).joints).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
++    const at = [0, 0.5, 1].map((k) => [show.by(k)].flatMap((s) => [...Object.values(s.joints), ...Object.values(s.hinge)]).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
+     out[id] = createHash('sha256').update(JSON.stringify([at, SPOTS[id]?.main, lift.bench ?? null, lift.gear?.map((g) => g.kind) ?? [], SMALL[id] ?? null, SIZE, ...worn(outfit)])).digest('hex').slice(0, 12);
+   }
+   return out;
