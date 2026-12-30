@@ -1,0 +1,46 @@
+styles: 74 sheets, 452184 letters of rules, different: none; pages: 10, different: none
+strength fast      live       page 2225 (2703 2225 2121)  there 9034 (9990 9034 8951)  kb 3639 (3639 3639 3639)
+strength fast      light-man  page 2190 (2139 2207 2190)  there 7049 (7225 7049 6920)  kb 2882 (2882 2882 2882)
+strength fast      now        page 1918 (1969 1762 1918)  there 6536 (6822 6536 6506)  kb 2477 (2477 2477 2477)
+ride.html fast     live       page 1499 (1654 1499 1445)  all 3403 (3999 3403 3359)  kb 696 (696 696 763)
+ride.html fast     light-man  page 1504 (1514 1504 1486)  all 3478 (3860 3478 3298)  kb 696 (696 696 696)
+ride.html fast     now        page 1261 (1269 1261 1230)  all 2908 (2908 2868 2924)  kb 432 (432 432 432)
+today.html fast    live       page 1445 (1414 1445 1458)  all 3264 (3264 3266 3259)  kb 616 (616 616 616)
+today.html fast    light-man  page 1425 (1425 1457 1414)  all 3269 (3315 3269 3250)  kb 617 (617 617 617)
+today.html fast    now        page 1206 (1254 1138 1206)  all 2897 (3007 2897 2891)  kb 392 (392 392 392)
+dinner.html fast   live       page 495 (502 495 463)  all 3091 (3078 3091 3091)  kb 1770 (1770 1770 1770)
+dinner.html fast   light-man  page 488 (488 500 479)  all 3107 (3137 3076 3107)  kb 1770 (1770 1770 1770)
+dinner.html fast   now        page 485 (515 485 444)  all 2972 (3060 2972 2915)  kb 1650 (1650 1650 1650)
+strength slow      live       page 8357 (8357 8062)  there 18962 (18962 18113)  kb 3639 (3639 3639)
+strength slow      light-man  page 8138 (8138 7913)  there 18879 (18879 18248)  kb 2882 (2882 2882)
+strength slow      now        page 6271 (6109 6271)  there 16330 (16169 16330)  kb 2477 (2477 2477)
+ride.html slow     live       page 5920 (5920 5559)  all 11782 (11782 11630)  kb 696 (696 696)
+ride.html slow     light-man  page 6046 (6046 5746)  all 11969 (11969 11565)  kb 696 (696 696)
+ride.html slow     now        page 4209 (4186 4209)  all 8766 (8720 8766)  kb 432 (432 432)
+today.html slow    live       page 5219 (5219 5199)  all 10989 (10989 10765)  kb 616 (616 616)
+today.html slow    light-man  page 5132 (5131 5132)  all 10754 (10703 10754)  kb 617 (617 617)
+today.html slow    now        page 3917 (3917 3892)  all 8294 (8242 8294)  kb 392 (392 392)
+dinner.html slow   live       page 1269 (1269 1246)  all 12851 (12851 12671)  kb 1770 (1770 1770)
+dinner.html slow   light-man  page 1398 (1278 1398)  all 12972 (12972 12924)  kb 1770 (1770 1770)
+dinner.html slow   now        page 1215 (1215 1176)  all 12241 (12241 12063)  kb 1650 (1650 1650)
+(node:2430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+(node:2430) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2430) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2430) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2430) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
