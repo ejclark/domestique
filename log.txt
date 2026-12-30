@@ -1,0 +1,8 @@
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  32117 ms
+pass  Back comes back to the spot, from every lifting screen  59597 ms
+pass  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  49004 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  38796 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  40409 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":68790,"results":[{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":32117,"detail":{"screens":10}},{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":true,"ms":59597,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,337,337,337,337,337,517,337,337,337,337,337,337]}}},{"name":"no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size","device":"pixel6","ok":true,"ms":49004,"detail":{"looked":195}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":38796,"detail":{"looked":43,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":40409,"detail":{"looked":42,"sizes":7,"most":13}}]}
+(node:2445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
