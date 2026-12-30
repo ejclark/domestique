@@ -38,6 +38,11 @@
   .st-lift #live#live[data-screen="rest"] .st-last { grid-area: past; z-index: 2; align-self: start; justify-self: end; margin: 0; color: var(--muted); font: 600 14px/20px var(--font-text); }
   .st-lift #live#live[data-screen="rest"]:has(> .st-kept:not([hidden]) .st-kept-lift) .st-last { margin-top: 20px; } /* the last set names its lift: the line is taken */
 
+  /* That the coach went quiet matters more than what was: its line has theirs. A made-up workout says so where the set stands */
+  .st-lift #live#live[data-screen="rest"] > #voice-note:not([hidden]) { grid-area: past; z-index: 2; align-self: start; justify-self: start; margin: 0; white-space: nowrap; color: var(--text); font: 600 14px/20px var(--font-text); }
+  .st-lift #live#live#live[data-screen="rest"]:has(> #voice-note:not([hidden])) :is(.st-kept, .st-last) { display: none; }
+  .st-lift #live#live#live[data-screen="rest"]:has(> .st-bar > .st-tag:not([hidden])) .st-next-set { display: none; }
+
   /* One row for all that is said or asked: the three steps, a line of words, a question with its answers. It is as high in every rest, so he never makes room
      for it: a question that is taller reaches up over the floor he stands on */
   .st-lift #live#live[data-screen="rest"] > .st-foot, .st-lift #live#live[data-screen="rest"] .st-foot, .st-lift #live#live[data-screen="rest"] > :is(.st-steps-3, .st-ask, .st-ask-box, .st-lift-ctl, .st-load-pick, .st-can-say):not([hidden]) { grid-area: said; align-self: center; margin: 0; }
