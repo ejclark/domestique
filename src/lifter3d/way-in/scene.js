@@ -81,7 +81,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   };
   const bellsOf = gear.list.filter((x) => x.g.kind === 'bell').map((x) => faded(x.m.g)); // once: every one of them is loaded by now
   /** The weights that are not in use yet: the nearer one plain, the farther one fainter behind it. */
-  const ghosts = (ink) => (ink < 0.02 ? [] : [...(waits && way.rest ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb)));
+  const ghosts = (all_) => { const ink = all_ * mix(0.3, 1, left); return (ink < 0.02 ? [] : [...(waits && way.rest ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb))); }; // faint in the rep: the light where his knee comes down lies among them
   let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,

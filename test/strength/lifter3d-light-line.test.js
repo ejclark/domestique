@@ -54,6 +54,9 @@ test('the words stand there long enough to read, from both sides', () => { for (
 test('and where nobody knows how the next second goes (the lesson, the small replay)? the light still goes before him, and none runs while he waits or holds', () => {
   for (const [ex, front] of VIEWS) { const hand = makeHand(ex, { at: placeOf(ex) }), at = headK(ex, front), one = (k, back) => { let v; for (let i = 0; i < 30; i++) v = hand.at({ k, back, by: 30, front }); return v; }; assert.ok(!dot(one(0, false)), `${ex}: he stands`); assert.ok(at(one(0.4, false)) > 0.55); assert.ok(!dot(one(1, false)), `${ex}: he holds`); }
 });
+test('turned to the side in the middle of a rep, the words of the front go: they stand where only the front is read from, and were cut off at the edge of the picture', () => {
+  const hand = makeHand('row', { at: placeOf('row') }), go = (k, front, n) => { let v; for (let i = 0; i < n; i++) v = hand.at({ k, back: false, by: 33, front }); return v; }; assert.equal(go(0.9, true, 20).say.text, 'elbow close to your ribs'); assert.ok(go(0.95, false, 3).say.show < 0.6, 'they fade'); assert.ok(!(go(0.95, false, 10).say?.show > 0)); assert.ok(go(0.95, true, 20).say.show > 0.9, 'and are there again');
+});
 test('one hand everywhere: he is drawn beside in light in a set, a rest, the small replay and a lesson, and there is no chalk left to come back', async () => {
   const { readFileSync, existsSync } = await import('node:fs'), src = (f) => new URL(`../../src/${f}`, import.meta.url); for (const f of ['lifter3d/live.js', 'lifter3d/way-in/scene.js']) assert.match(readFileSync(src(f), 'utf8'), /beam = makeLight\(stage\.scene\)/, f); for (const f of ['lifter3d/chalk.js', 'chalk-line.js']) assert.ok(!existsSync(src(f)), f);
 });

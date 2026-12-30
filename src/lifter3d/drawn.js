@@ -24,12 +24,13 @@ export function makeHand(ex, o, marks = LIGHTS[ex]) {
       const now = !on ? null : front.includes(last) && !begins && (seen || by < 1000) ? last : list[always ? 0 : reps % list.length]; last = now; // what he is shown from the front stays on while he is turned; with less motion (a second a picture) he is never turned
       for (const m of all) {
         m.show = clamp(m.show + (m === now ? by / 200 : -by / 1000 / WIPE)); if (m !== now && !m.show) { m.clear(); continue; }
-        const d = m.draw({ k, back, by, always, soon, takes }, Math.max(m.show, 0.001)); strokes.push(...d.strokes); if (d.say && (m === now || !say)) say = d.say;
+        const d = m.draw({ k, back, by, always, soon, takes }, Math.max(m.show, 0.001)); strokes.push(...d.strokes);
+        m.told = clamp((m.told ?? 0) + (front.includes(m) === (seen && front.length > 0) ? by : -by) / 200); if (d.say && m.told && (m === now || !say)) say = { ...d.say, show: d.say.show * m.told }; // its words stand where it is read from: from the other side they were cut off at the picture's edge
       }
       if (!on && !strokes.length) { reps = 0; was = null; }
       return { strokes, say };
     },
     keep: (seen = false) => (seen && front.length ? front : side).flatMap((m) => m.keep?.() ?? []),
-    clear() { reps = 0; was = null; last = null; all.forEach((m) => { m.show = 0; m.clear(); }); },
+    clear() { reps = 0; was = null; last = null; all.forEach((m) => { m.show = m.told = 0; m.clear(); }); },
   };
 }
