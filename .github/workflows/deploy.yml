@@ -138,6 +138,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Broken on purpose, a trial of pull request 238
+        run: exit 1
       - id: walk
         run: timeout 420 node tools/critic/same.mjs ${{ github.event.pull_request.draft && '--draft' || '' }}
 
