@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "v90_40|lift=leg-extension&outfit=bare&quality=laptop&main=-90,40|3.2,4.9,5.5|700x700;v90_58|lift=leg-extension&outfit=bare&quality=laptop&main=-90,58|3.2,4.9,5.5|700x700;v60_35|lift=leg-extension&outfit=bare&quality=laptop&main=-60,35|3.2,4.9,5.5|700x700;v90_75|lift=leg-extension&outfit=bare&quality=laptop&main=-90,75|3.2,4.9,5.5|700x700"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 44
+}
