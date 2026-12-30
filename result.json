@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "ez-curl,ez-reverse-curl,band-curl",
+  "--stills",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 58
+}

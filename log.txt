@@ -1,0 +1,6 @@
+ez-reverse-curl: 38 s
+ez-curl: 50 s
+band-curl: 20 s
+3 lifts
+(node:3216) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
