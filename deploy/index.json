@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9df7042",
+    "at": "2026-12-30T01:24:47.181Z",
+    "run": "52653705453",
+    "note": "Keep what you say with the ride or workout, in private (#213). Look at screens: summary, summary (night), lift-ready, lift-ready (night), lift-set, lift-set (night), lift-rest, lift-rest (night), lift-remark, lift-remark (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night)."
+  },
+  {
     "sha": "52e71f5",
     "at": "2026-12-30T00:47:56.180Z",
     "run": "52648683116",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T13:59:32.774Z",
     "run": "52309766394",
     "note": "Give a raised weight the second go it was promised (#174). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "a456f40",
-    "at": "2026-12-28T13:39:57.542Z",
-    "run": "52306449231",
-    "note": "Show the 3D lifter in his tank on every how-to page, and a rep from two sides (#172). Look at screens: strength, lift-today, lift-body, lift-set, lift-rest, lift-feedback, lift-next, lift-bar, lift-done, lift-taps, lift-taps-rest."
   }
 ]

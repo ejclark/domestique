@@ -1,0 +1,921 @@
+{
+  "before": "52e71f57f0c0fe4fdd885857355d07221bdca3a0",
+  "after": "9df70426507ad33e2bd2d9898eefb29bec39c45e",
+  "paths": 149,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/feedback/SKILL.md",
+      ".github/ISSUE_TEMPLATE/feedback.yml",
+      ".github/ISSUE_TEMPLATE/ride.yml",
+      ".github/workflows/deploy.yml",
+      ".github/workflows/feedback-scope.yml",
+      ".github/workflows/feedback.yml",
+      ".github/workflows/home.yml",
+      ".github/workflows/ride-note.yml",
+      "CLAUDE.md",
+      "docs/adr/0053-riders-feedback.md",
+      "docs/adr/0059-a-fix-that-reaches-the-bike.md",
+      "docs/adr/0116-what-you-call-out-mid-lift-is-kept.md",
+      "docs/adr/0120-what-you-say-stays-with-the-ride-or-workout.md",
+      "docs/adr/README.md",
+      "docs/e2e.md",
+      "docs/feedback.md",
+      "docs/lending-a-key.md",
+      "docs/strength.md",
+      "home/notes.js",
+      "home/server.js",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-160.json",
+      "metrics/critic/K-160.txt",
+      "metrics/critic/K-161.json",
+      "metrics/critic/K-161.txt",
+      "test/acceptance/apps.test.js",
+      "test/acceptance/checks.test.js",
+      "test/acceptance/coach-key.test.js",
+      "test/acceptance/cut-off.test.js",
+      "test/acceptance/family.test.js",
+      "test/acceptance/gym-buddy.test.js",
+      "test/acceptance/heard.test.js",
+      "test/acceptance/hush.test.js",
+      "test/acceptance/lap-voice.test.js",
+      "test/acceptance/lift-no-name.test.js",
+      "test/acceptance/lift-one-frame.test.js",
+      "test/acceptance/lift-rehearsal.test.js",
+      "test/acceptance/lift-remarks.test.js",
+      "test/acceptance/lift-visits.test.js",
+      "test/acceptance/lift-voice-words.test.js",
+      "test/acceptance/paused.test.js",
+      "test/acceptance/quiz.test.js",
+      "test/acceptance/ride-feedback.test.js",
+      "test/acceptance/rider-first.test.js",
+      "test/acceptance/send-feedback.test.js",
+      "test/acceptance/talk-report.test.js",
+      "test/acceptance/words-out.test.js",
+      "test/deploy-shots.test.js",
+      "test/fixtures/wired.mjs",
+      "test/home-notes.test.js",
+      "test/home-private-notes.test.js",
+      "test/home.test.js",
+      "test/local/laptop.test.js",
+      "test/rehearse/first-lift.test.js",
+      "test/ship/e2e.test.js",
+      "test/ship/feedback.test.js",
+      "test/ship/gate.test.js",
+      "test/strength/buddy-gym.js",
+      "test/strength/buddy-page.test.js",
+      "test/strength/finish/voice.test.js",
+      "test/strength/heard.test.js",
+      "test/strength/not-counted.test.js",
+      "tools/critic/screens.json",
+      "tools/critic/states.mjs",
+      "tools/critic/walk.mjs",
+      "tools/deploy-shots/lift.mjs",
+      "tools/deploy-shots/plan.mjs",
+      "tools/e2e/from-live.mjs",
+      "tools/e2e/home-cut.mjs",
+      "tools/e2e/home.mjs",
+      "tools/e2e/killed.mjs",
+      "tools/e2e/lift-mic.mjs",
+      "tools/e2e/pause-notes.mjs",
+      "tools/e2e/paused.mjs",
+      "tools/e2e/run.mjs",
+      "tools/e2e/times.json",
+      "tools/feedback/cases.json",
+      "tools/feedback/gate.mjs",
+      "tools/feedback/read.mjs",
+      "tools/feedback/relay.gs",
+      "tools/feedback/scope.mjs",
+      "tools/feedback/split.mjs",
+      "tools/home/deploy.mjs",
+      "tools/home/stand-in.mjs",
+      "tools/home/trial.mjs",
+      "tools/local/page.js",
+      "tools/rehearse/by-voice-words.js",
+      "tools/rehearse/first-lift.mjs",
+      "tools/rehearse/gym-lifters.js",
+      "tools/rehearse/hear.mjs",
+      "tools/rehearse/ninety.mjs",
+      "tools/rehearse/old-saves.mjs",
+      "tools/rehearse/questions.mjs",
+      "tools/rehearse/remarks.mjs",
+      "tools/rehearse/room.mjs",
+      "tools/rehearse/rough.mjs",
+      "tools/rehearse/words.mjs",
+      "tools/rehearse/world.js"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "screens": 180762,
+    "total": 182319
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": true,
+      "changed": 170781,
+      "strong": 58161,
+      "dh": 116,
+      "box": {
+        "x0": 65,
+        "y0": 4306,
+        "x1": 1015,
+        "y1": 4910
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": true,
+      "changed": 220017,
+      "strong": 56750,
+      "dh": 116,
+      "box": {
+        "x0": 65,
+        "y0": 4306,
+        "x1": 1015,
+        "y1": 4910
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-today",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-today",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-body",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-body",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "day",
+      "kept": true,
+      "changed": 24785,
+      "strong": 23216,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "night",
+      "kept": true,
+      "changed": 24785,
+      "strong": 23216,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-set",
+      "theme": "day",
+      "kept": true,
+      "changed": 24780,
+      "strong": 23216,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-set",
+      "theme": "night",
+      "kept": true,
+      "changed": 24780,
+      "strong": 23216,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "day",
+      "kept": true,
+      "changed": 25297,
+      "strong": 23423,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "night",
+      "kept": true,
+      "changed": 25297,
+      "strong": 23423,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-remark",
+      "theme": "day",
+      "kept": true,
+      "changed": 25583,
+      "strong": 23758,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-remark",
+      "theme": "night",
+      "kept": true,
+      "changed": 25583,
+      "strong": 23758,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-next",
+      "theme": "day",
+      "kept": true,
+      "changed": 25069,
+      "strong": 23400,
+      "dh": 0,
+      "box": {
+        "x0": 761,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-next",
+      "theme": "night",
+      "kept": true,
+      "changed": 25069,
+      "strong": 23400,
+      "dh": 0,
+      "box": {
+        "x0": 761,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "day",
+      "kept": true,
+      "changed": 25803,
+      "strong": 24008,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "night",
+      "kept": true,
+      "changed": 25803,
+      "strong": 24008,
+      "dh": 0,
+      "box": {
+        "x0": 667,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-last",
+      "theme": "day",
+      "kept": true,
+      "changed": 33191,
+      "strong": 29400,
+      "dh": 0,
+      "box": {
+        "x0": 67,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-last",
+      "theme": "night",
+      "kept": true,
+      "changed": 33191,
+      "strong": 29400,
+      "dh": 0,
+      "box": {
+        "x0": 67,
+        "y0": 1958,
+        "x1": 1038,
+        "y1": 2083
+      }
+    },
+    {
+      "screen": "lift-done",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-done",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps-rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "summary-day:changed",
+    "summary-night:changed",
+    "lift-ready-day:changed",
+    "lift-ready-night:changed",
+    "lift-set-day:changed",
+    "lift-set-night:changed",
+    "lift-rest-day:changed",
+    "lift-rest-night:changed",
+    "lift-remark-day:changed",
+    "lift-remark-night:changed",
+    "lift-next-day:changed",
+    "lift-next-night:changed",
+    "lift-bar-day:changed",
+    "lift-bar-night:changed",
+    "lift-last-day:changed",
+    "lift-last-night:changed"
+  ]
+}
