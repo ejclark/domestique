@@ -1,0 +1,4 @@
+FAIL  a phone's rest, lifter first: every lift and 240 messy rests keep their places  280017 ms  no end after 280 s
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":286947,"results":[{"name":"a phone's rest, lifter first: every lift and 240 messy rests keep their places","device":"pixel6","ok":false,"ms":280017,"why":"no end after 280 s","errors":[]}]}
+(node:2419) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
