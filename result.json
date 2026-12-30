@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"set\": 1}, {\"until\": \"held\", \"max\": 200}, {\"run\": 8}, {\"say\": \"make it twenty five\", \"wait\": 3, \"pic\": \"held-weight\"}, {\"run\": 3}, {\"run\": 4, \"pic\": \"held-weight-10s\"}, {\"run\": 6}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 15
+}
