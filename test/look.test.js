@@ -56,9 +56,10 @@ test('a run that fails says so, in the same place as one that passes', () => {
   assert.deepEqual([bad.r.code, bad.log], [3, 'no\n']);
   assert.match(go(['tools/none.mjs']).log, /isn't in the commit/);
   assert.equal(JSON.parse(readFileSync(join(bad.out, 'result.json'), 'utf8')).code, 3);
-  // red on GitHub, which mails the owner, only when nobody got an answer
+  // red on GitHub, which mails the owner, only when the tool never ran or died: out of time is an answer, and the job that asked gets it (ADR 0110)
+  writeFileSync(join(root, 'tools/dies.mjs'), "process.kill(process.pid, 'SIGKILL');");
   const long = look({ ask: ['tools/long.mjs'], root, out: join(temp(), 'out'), ms: 300 });
-  assert.deepEqual([ok.r.ran, bad.r.ran, go(['tools/none.mjs']).r.ran, go(['npm']).r.ran, long.ran, long.code], [true, true, false, false, false, 124]);
+  assert.deepEqual([ok.r.ran, bad.r.ran, go(['tools/none.mjs']).r.ran, go(['npm']).r.ran, go(['tools/dies.mjs']).r.ran, long.ran, long.code], [true, true, false, false, false, true, 124]);
   const onGitHub = (words) => spawnSync(process.execPath, [fileURLToPath(new URL('../tools/look/run.mjs', import.meta.url)), '--root', root, '--out', join(temp(), 'out')], { encoding: 'utf8', env: { ...process.env, ASK: words } });
   assert.deepEqual([JSON.stringify(['tools/ok.mjs', '{out}']), JSON.stringify(['tools/bad.mjs']), JSON.stringify(['tools/none.mjs']), 'not json'].map((w) => onGitHub(w).status), [0, 0, 1, 1]);
   assert.match(onGitHub(JSON.stringify(['tools/bad.mjs'])).stdout, /::notice title=It said no \(3\)::/);

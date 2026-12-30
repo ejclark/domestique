@@ -77,6 +77,7 @@ jobs:
         part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -128,6 +129,7 @@ jobs:
     if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     outputs:
       # said only when nothing is owed, so a word that gets lost on the way, or a step that never ran, means held, never cleared
       cleared: ${{ steps.walk.outcome == 'success' && steps.walk.outputs.owed == '' && 'yes' || '' }}
@@ -150,6 +152,7 @@ jobs:
         part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -170,6 +173,7 @@ jobs:
     if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -187,6 +191,7 @@ jobs:
     if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -220,6 +225,7 @@ jobs:
     if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     permissions:
       contents: read
       pull-requests: read
@@ -241,14 +247,29 @@ jobs:
   # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
   # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103).
   # A draft that passed all but what it owes (a reading, a word for a draft that goes live inside it) ends under another name. The rule on main then waits for a `test` that commit doesn't
-  # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Failed: `test`, and red.
+  # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Ready and failed: `test`, and red.
+  # While it is a draft it is never `test`, and `continue-on-error` above lets a part of it fail without failing the run: the part stays red on the
+  # pull request for the job that is building it, and nobody gets a mail. Marking it ready runs everything again with none of that.
+  # Opened again (`reopened`) it is strict too: the same commit may still carry a green `test` from when it was ready, and only a new `test` replaces it.
   test:
     if: always() && github.ref != 'refs/heads/main'
     needs: [unit, reading, e2e, faults, home, inside]
-    name: ${{ ((needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.reading.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
+    name: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' && (needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes' && 'held, still a draft' || 'held, something is owed') || ((needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.reading.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    permissions:
+      actions: read
     steps:
+      # GitHub calls a job that was let off a success, here and in `needs`. So a draft's last check asks how each part really ended, and is
+      # red when one failed: the job that is building it must never see green on something broken. No answer is red too.
+      - name: How each part of a draft really ended
+        if: github.event.pull_request.draft == true && github.event.action != 'reopened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 10 ]
       - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:

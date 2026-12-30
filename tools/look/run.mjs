@@ -4,7 +4,8 @@
  * it said and how it ended beside what it made, so a run that failed is as easy to read as one that didn't.
  *
  * "No" is an answer: a check that failed, or a page that broke, goes home to the job that asked, whose ask.mjs ends with 1 on it. So this
- * run on GitHub is red, and mails the owner, only when nobody got an answer: the tool never ran, or was cut off (ADR 0110).
+ * run on GitHub is red, and mails the owner, only when the tool never ran or its machine gave out. Cut off after 20 minutes is an answer too
+ * (124): the job that asked is told so, with all the tool had said, and only that job can ask for less at a time (ADR 0110).
  *
  * With {root} in the words, the tool is the one beside this file and {root} is the checkout it looks at: today's camera on yesterday's page.
  *
@@ -19,7 +20,7 @@ import { askProblem } from './look.mjs';
 const OURS = fileURLToPath(new URL('../../', import.meta.url));
 const MOST_MS = 20 * 60000;
 
-/** @param {{ask: string[], root: string, out: string, ms?: number}} o @returns {{code: number, seconds: number, ran: boolean}} ran: it ended by itself, whatever it said */
+/** @param {{ask: string[], root: string, out: string, ms?: number}} o @returns {{code: number, seconds: number, ran: boolean}} ran: it ended by itself, whatever it said, or used up its time */
 export function look({ ask, root, out, ours = OURS, ms = MOST_MS }) {
   mkdirSync(out, { recursive: true });
   const began = Date.now();
@@ -33,7 +34,7 @@ export function look({ ask, root, out, ours = OURS, ms = MOST_MS }) {
   const wrong = askProblem(ask) ?? (existsSync(join(from, ask[0])) ? null : `${ask[0]} isn't in the commit that is looked at`);
   if (wrong) return end(2, `${wrong}\n`);
   const r = spawnSync(process.execPath, ask.map((w) => w.replaceAll('{out}', out).replaceAll('{root}', root)), { cwd: from, encoding: 'utf8', timeout: ms, maxBuffer: 64e6 });
-  return end(r.status ?? 124, `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`, r.status !== null);
+  return end(r.status ?? 124, `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`, r.status !== null || r.error?.code === 'ETIMEDOUT');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -43,6 +44,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   try { ask = JSON.parse(process.env.ASK ?? ''); } catch { /* askProblem says it */ }
   const r = look({ ask, root: opt('--root'), out: opt('--out') });
   console.log(JSON.stringify(r));
-  if (r.ran && r.code) console.log(`::notice title=It said no (${r.code})::the job that asked has the answer; result.json and log.txt are kept with it`);
+  if (r.ran && r.code) console.log(`::notice title=${r.code === 124 ? 'Cut off, out of time' : `It said no (${r.code})`}::the job that asked has the answer; result.json and log.txt are kept with it`);
   process.exitCode = r.ran ? 0 : 1;
 }

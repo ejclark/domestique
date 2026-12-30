@@ -26,11 +26,11 @@ tools can't take the picture (not for `e2e`).
 Two jobs may ask at once: each ask has a name of its own, and a name that is taken is refused, never written over.
 
 What comes home: the tool's own files, `log.txt` (all it said) and `result.json` (how it ended, how long). Exit 0 passed, 1 failed, 2 not done.
-A look that fails is an answer: you get it here, and the run on GitHub is green. It is red only when nobody got an answer.
+A look that fails is an answer: you get it here, and the run on GitHub is green. So is one that was cut off after 20 minutes: you get code 124 and what it said until then. It is red only when the tool never ran.
 Pictures, words and numbers are kept for a week; `LEFT-OUT.txt` names what wasn't. All of it is public: made-up data only.
 
 ## From a changed page to a released one
 1. Commit, `push.mjs --draft`, open the pull request as a draft. GitHub tests all of it and calls it held: no critic has read this version.
 2. `ask.mjs critic`. It ends with the critics' prompts, or says that nothing they judge changed: then there is nothing to write down, and GitHub's own check clears the page (ADR 0129).
-3. Let the critics read, record as `docs/critics.md` says, commit the receipt, `push.mjs`. The check is then called `test`, and is green.
-4. Release as in `docs/ship-safety.md`. While it is held nothing can be released: main asks for `test`, and a held run doesn't give it (ADR 0110).
+3. Let the critics read, record as `docs/critics.md` says, commit the receipt, `push.mjs`. The draft's last check is then "held, still a draft", and green.
+4. Release as in `docs/ship-safety.md`. Marking it ready runs everything again and gives `test`, which main asks for; a draft never has it (ADR 0110).
