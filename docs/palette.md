@@ -30,9 +30,9 @@ One flat brush, held at -32 degrees, half as thick as it is broad (`src/hand.js`
 Chalk and paint are that brush with something else on it. The idea of paint for "finished": a mechanic stripes a bolt once it is tight.
 - **Icons**: `tools/palette/marks.mjs` draws them all into `marks.css`; `garage.css` says where they stand. How to add one: below.
 - **Paint**: `tools/palette/paint.mjs`, two passes. One per lift, small, off the lifter, because eight can stand on one page.
-- **Chalk line to the body**: `src/chalk-line.js`, `src/strength/rest-wire.js`. Under the words, one bend, a ring on the joint; dark edge under it; white, never green or red.
-- **Light beside the lifter** (in the clips of the how-to pages since Dec 29): `src/lifter3d/light-line.js`, warm white (#fffaf0, glow #ffe2bc), never the button's blue. A light that moves says go this way, at this pace; a light that lies still on the floor says be here. It runs behind him or beside him, never over him, and there is no arrow, no frame and no line that says no more than the words. The live lifter in a set and in the lessons still draws chalk; it changes next.
-- The world is real, and what you can't see in it is drawn by hand. Keep the two apart: don't draw the lifter, don't light the line like a lamp in his room.
+- **The line from a rest's words to the body**: `src/wire.js`, `src/strength/rest-wire.js`. Under the words, one bend, a ring on the joint; dark edge under it; white, never green or red.
+- **Light beside the lifter** (wherever he stands: a set, a rest, the small replay, a lesson, the clips): `src/lifter3d/light-line.js`, warm white (#fffaf0, glow #ffe2bc), never the button's blue. A light that moves says go this way, at this pace; a light that lies still on the floor says be here. It runs behind him or beside him, never over him, and there is no arrow, no frame and no line that says no more than the words. A dumbbell that waits on the floor is an outline of the same light.
+- The world is real, and what you can't see in it is drawn by hand. Keep the two apart: don't draw the lifter, and no light of a mark falls on him or his room.
 
 ## A new icon
 1. **Is it needed?** A word alone beats a word with a vague picture. An icon stands beside its word; only back, next, the cross and the mic stand alone, with an `aria-label`. Finished is never an icon and never a check mark: it is the paint. Look in `ICONS` first: same meaning, same mark.
