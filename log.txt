@@ -1,0 +1,3 @@
+FAIL  back to the live version, mid-workout  12172 ms  ENOENT: no such file or directory, open '/tmp/domestique-swap-NXXvfP/files.json'; 2 did not load, first 404 http://127.0.0.1:39803/favicon.ico
+(node:2924) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
