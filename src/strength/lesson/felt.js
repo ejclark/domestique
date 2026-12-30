@@ -100,7 +100,7 @@ export class FeltAsk {
     const spot = this.spots.find((f) => f.id === id);
     if (spot?.joint) return this.hurts(spot.joint);
     if (spot) saveFelt(this.storage, { at: this.at, ex: this.ex, where: spot.id });
-    return this.end(!spot ? 'Okay.' : spot.hit ? HIT : this.nextTime(spot.next.right));
+    return this.end(!spot ? 'Okay.' : spot.hit ? HIT : `${spot.normal ? 'Some of that is normal. ' : ''}${this.nextTime(spot.next.right)}`);
   }
 
   /** The lift by name: the coach may be on the next one by now. */
@@ -124,7 +124,8 @@ export class FeltAsk {
   settle() {
     const how = this.pain.hurts[this.area] === this.had ? null : this.pain.hurts[this.area];
     this.pain.step = null;
-    if (!how) return this.end(this.spots.find((f) => f.joint === this.area).again ? this.nextTime(mainLesson(this.ex).right) : 'Okay.'); // no pain there, but the lift went there
+    const { again, easy } = this.spots.find((f) => f.joint === this.area);
+    if (!how) return this.end(again || easy ? this.nextTime(easy ?? mainLesson(this.ex).right) : 'Okay.'); // no pain there, but the lift went there
     const items = this.left();
     const { workout, out } = dayWith({ items }, { [this.area]: how }, this.kit);
     const less = workout.items.filter((it) => it.weight !== items.find((x) => x.ex === it.ex).weight);
