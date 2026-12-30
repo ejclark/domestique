@@ -1,5 +1,11 @@
 [
   {
+    "sha": "898fc5c",
+    "at": "2026-12-30T05:56:34.613Z",
+    "run": "52690219843",
+    "note": "Keep a headset's music as it was while the hearing test listens. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "05cde8b",
     "at": "2026-12-30T05:43:01.587Z",
     "run": "52688489567",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T05:20:18.548Z",
     "run": "52455481772",
     "note": "Bring in four finished changes to our own skills and tests (#184). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "15e19bd",
-    "at": "2026-12-29T05:08:04.289Z",
-    "run": "52453870855",
-    "note": "Let the lost-file check wait for a file that loads late (#185). Nothing to rate: docs/test/tooling only."
   }
 ]
