@@ -31,8 +31,10 @@ export const homeSetsScenario = {
     const online = () => h.db.prepare("SELECT id, changed FROM rows WHERE kind = 'set' ORDER BY id").all();
     const ride = async (x, q = '') => { await x.go(`${base}ride.html${q}`); await x.waitFor(`document.getElementById('ftp')?.value`, 'the ride page'); };
     const lifting = async (x, q = '') => { await x.go(`${base}strength.html${q}`); await x.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page'); };
+    // from one of our pages by a link, as anyone gets there: by its address Chrome on GitHub's machines may never answer once a film has played on the lifting page (run.mjs go)
     const signIn = async (x) => {
-      await x.go(`${base}devices.html`);
+      if (await x.evaluate(`location.origin === ${JSON.stringify(origin)}`)) await x.evaluate(`setTimeout(() => location.assign('devices.html'))`, { userGesture: true });
+      else await x.go(`${base}devices.html`);
       await x.waitFor(`document.getElementById('google')`, 'Google’s button');
       await x.tap('#google');
     };
