@@ -28,7 +28,7 @@ const FAULTS = `(() => {
     if (over(title, ink(dose))) say('the sets lie over the name'); if (over(title, box(lb), 3) || over(ink(dose), box(lb), 3)) say('the weight lies over the words'); if (title.height > 44) say('three lines of name');
     for (const b of c.querySelectorAll('.st-lbs > button')) { const q = box(b); if (Math.min(q.width, q.height) < 40) say(b.textContent + ' is ' + Math.round(q.width) + ' by ' + Math.round(q.height)); }
   }
-  if (box($('front-name')).left < 0 || ink($('front-name')).right > W) bad.push('the word runs off the page');
+  if (box($('front-name')).left < 0 || ink($('front-name')).right > W) bad.push('the word runs off the page'); if (seen($('front-date')) && over(ink($('front-name')), ink($('front-date')))) bad.push('the date lies over the word');
   if (seen($('front-line')) && over(ink($('front-line')), box($('front-plan')))) bad.push('the line on top lies over Plan'); if (seen($('front-line')) && ink($('front-line')).height > 42) bad.push('the line on top takes three lines');
   if (start.bottom > H || start.top < H - 100 || start.height < 56 || over(start, mic) || mic.width < 48) bad.push('Start or the microphone is out of place');
   if (document.documentElement.scrollWidth > W) bad.push('the page is wider than the phone');

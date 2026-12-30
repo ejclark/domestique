@@ -24,7 +24,7 @@ const row = () => $('plan-row').children, tile = (ex) => $('plan').all().find((e
 test('Q: "What am I doing today?" One word, the lifts in the order they come with what is done together together, and Start says how long', () => {
   assert.equal($('front-name').textContent, 'Bench');
   assert.deepEqual($('plan').children.map((li) => li.all().filter((e) => e.className === 'st-tile-name').map((e) => e.textContent)), [['1ABench press', '1BOne-arm row'], ['2AClose-grip press', '2BHammer curl'], ['3Lateral raise']]);
-  assert.match($('start').dataset.min, /^2\d min$/);
+  assert.match($('start').dataset.min, /^2\d min$/); assert.equal($('front-date').textContent, 'Tue, Dec 29', 'the real date, no "day 1"');
   assert.equal($('plan').all().filter((e) => e.tagName === 'SELECT').length, 5, 'each with its own weight, the control the sets have');
 });
 

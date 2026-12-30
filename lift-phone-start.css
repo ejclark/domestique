@@ -23,11 +23,11 @@
     & > .st-now > #day-more { display: none; }
 
     /* ---------- the top ---------- */
-    & > .st-front { display: grid; grid-template: "line plan" 46px "name name" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
+    & > .st-front { display: grid; grid-template: "line plan" 46px "name date" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
     & > .fr-bar { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
     & > .fr-bar .fr-name { gap: 0; padding: 0; font-size: 0; }
-    & > .fr-bar .fr-home { margin: 0; width: 48px; min-height: 46px; padding-left: 6px; border: 0; background: none; box-shadow: none; }
-    &:has(> .fr-bar) > .st-front > :is(#front-back, #front-line) { padding-left: 52px; }
+    & > .fr-bar .fr-home { width: 44px; height: 44px; margin: 1px 0 0 10px; } /* a button to look at: it is the way home */
+    &:has(> .fr-bar) > .st-front > :is(#front-back, #front-line) { padding-left: 66px; }
     & > .st-front > button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 600 15px/1.15 var(--font-text); text-align: left; }
     & > .st-front > :is(#front-back, #front-line) { grid-area: line; justify-self: start; }
     & > .st-front > #front-back { color: var(--strong); font-weight: 700; font-size: 17px; }
@@ -36,6 +36,7 @@
     & > .st-front > #front-plan .st-mk { margin: 0 0 0 6px; transform: rotate(90deg); }
     & > .st-front > #front-line[data-done="true"] { color: var(--done); }
     & .st-front-name { grid-area: name; align-self: end; margin: 0; padding: 0 14px 0.06em; color: var(--strong); font: 700 var(--name)/1 var(--font-num); letter-spacing: -0.04em; white-space: nowrap; }
+    & .st-front-date { grid-area: date; align-self: end; padding: 0 16px 9px 0; color: var(--text); font: 600 15px/1 var(--font-text); white-space: nowrap; }
     & .st-front-name[data-long="true"] { font-size: min(var(--name), 11vw); }
 
     /* ---------- all lifts ---------- */

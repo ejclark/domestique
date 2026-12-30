@@ -25,7 +25,7 @@ const button = (className, label, onTap, ...kids) => {
 /** The same lift with other equipment, for a day that has both: only then does the name say which. */
 const TWINS = {
   rdl: 'Dumbbell RDL', 'ez-rdl': 'EZ-bar RDL', 'db-hip-thrust': 'Dumbbell thrust', 'ez-hip-thrust': 'EZ-bar hip thrust',
-  'rfe-split-squat': 'Bulgarian squat', 'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
+  'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
 };
 /** Two names that were too long for a tile. */
 const SHORTER = { 'cs-row': 'Supported row', 'ez-ohp': 'Overhead press' };

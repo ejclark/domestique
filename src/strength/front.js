@@ -103,10 +103,11 @@ export function mountFront({ lifts, easy, left, redraw }) {
   return {
     /** A tap on a lift: large, on a phone held upright. @returns {boolean} false: it is somebody else's tap (its how-to page) */
     tap(id) { if (!upright() || large() === id) return false; go(liftHash(id), { replace: Boolean(large()) }); return true; },
-    /** @param {{name: string, minutes: number, line: ReturnType<typeof frontLine>}} o */
-    draw({ name: called, minutes, line: says }) {
+    /** @param {{date?: string, name: string, minutes: number, line: ReturnType<typeof frontLine>}} o */
+    draw({ name: called, minutes, line: says, date = '' }) {
       line = says; $('front-plan').hidden = false; // until now it would lead nowhere
       $('front-name').textContent = bigName(called)[0]; $('front-name').dataset.long = String(bigName(called)[0].length > 8);
+      $('front-date').textContent = date;
       $('front-line').textContent = line ? `${line.say} ›` : ''; $('front-line').dataset.done = String(Boolean(line?.done));
       $('start').dataset.min = `${minutes} min`;
       const all = upright() ? lifts() : []; // nowhere else is there a row
