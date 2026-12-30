@@ -1129,21 +1129,30 @@ const litNow = (ex) => { const k = run.film.film.step(run.film.t); return run.fi
 function filmOn(sec) {
   if (run.film.film.rounds) return roundsOn(sec);
   if (run.film.film.parts) return void (run.film.t += sec);
-  if (waitsMoving(run.film, sec)) return;
-  const { line } = run.film;
-  const held = Math.min(line?.wait ?? 0, sec);
-  if (held) line.wait -= held;
-  run.film.t = run.lessons.move(run.film, sec - held);
+  const f = run.film, { line } = f;
+  if (inRep(f, sec)) return;
+  const wait = Math.min(line?.wait ?? 0, sec);
+  if (wait) line.wait -= wait;
+  const t = f.held ? f.t : run.lessons.move(f, sec - wait);
+  if (t === f.t && sec > wait && notBegun(f)) f.idle = (f.idle ?? 0) + sec;
+  else Object.assign(f, { t, idle: 0 });
 }
 
-/** A lesson that waits for a question to go: he does the lift meanwhile, at its own speed, and ends the rep he is in before it begins. Mid-lesson he stands still. */
-function waitsMoving(f, sec) {
-  const rep = repSec(run.film.film.ex ?? f.key.split('|').at(-1)), free = f.t === 0 && !f.film.over?.(0) && !standsStill();
-  if (f.held && free) return (f.idle = (f.idle ?? 0) + sec), true;
-  if (f.idle && free && f.idle % rep + sec < rep) return (f.idle += sec), true;
-  f.idle = 0;
-  return Boolean(f.held);
+/**
+ * A lesson that hasn't begun, because a question has its turn first: he does the lift meanwhile, at its own speed, and ends the rep he is in before it begins.
+ * He stood still there for half a minute, and the lift was seen last (Dec 30). Once it has begun he stands still at a line as before.
+ * @returns {boolean} true: he is in a rep, nothing else is asked until it is over
+ */
+function inRep(f, sec) {
+  if (!f.idle) return false;
+  const rep = repSec(f.key.split('|').at(-1));
+  if (f.idle % rep + sec < rep) return (f.idle += sec), true;
+  f.idle -= f.idle % rep;
+  return false;
 }
+const notBegun = (f) => !f.said && f.t < f.film.sec && !f.film.over?.(f.t) && !standsStill() && (f.film.solid?.(f.t).k ?? f.film.at(f.t)) < 0.02;
+/** Him doing the lift, seen from where the lesson has him. */
+const idling = (f) => { const { k: _, back: __, ...seen } = f.film.solid?.(f.t) ?? {}; return { ...seen, sec: f.idle }; };
 
 /** Seconds of the rest left before the next set comes on, to the millisecond. A clock they stopped stands still. */
 const leftNow = ({ session: s } = run) => s.toGo(s.asked ? s.stillFrom : Date.now());
@@ -1367,7 +1376,7 @@ function draw() {
       showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, solid: { ex, ...inHand(was), k: downPress(sec), back: false } }; });
     } else if (id && film) {
       const was = v.step; // the lift this rest walks away from
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), card: f.card?.(t) ?? null, asks: f.asks, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : f.solid ? f.solid(t) : run.film.idle ? { sec: run.film.idle } : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
+      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), card: f.card?.(t) ?? null, asks: f.asks, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : run.film.idle ? idling(run.film) : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
     } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
       const now = run?.count?.view(at);
       const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
