@@ -1,0 +1,4 @@
+FAIL  nothing lies over anything else on a laptop's first screen  25096 ms  timed out waiting for f3a at 1280; 1 did not load, first 404 http://127.0.0.1:46321/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":26007,"results":[{"name":"nothing lies over anything else on a laptop's first screen","device":"pixel6","ok":false,"ms":25096,"why":"timed out waiting for f3a at 1280; 1 did not load, first 404 http://127.0.0.1:46321/favicon.ico","errors":[]}]}
+(node:2549) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
