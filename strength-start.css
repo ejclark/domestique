@@ -51,15 +51,10 @@
     .st-day-lifts b { font: 700 19px/1.2 var(--font-num); color: var(--strong); }
     .st-day-lb, .st-day-of { margin-left: auto; }
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
-    /* The weight is a button here too (tile-weight.js); its steps take the row's right side whole */
-    .st-day-lifts li { position: relative; }
-    .st-day-lifts .st-tile-set { position: relative; min-height: 0; margin: 0 0 0 auto; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
-    .st-day-lifts .st-tile-set::after { content: ''; position: absolute; inset: -9px 0 -22px -24px; }
-    .st-day-lifts .st-tile-set > .st-day-lb { border-bottom: 2px dotted var(--rule); }
-    .st-day-lifts li.st-day-aim { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; white-space: normal; padding-block: 3px; }
-    .st-day-lifts li > .st-tile-aim { display: grid; grid-template-columns: 34px auto 34px; margin-right: -4px; }
-    .st-day-lifts .st-tile-aim .st-tile-lb { min-width: 48px; }
-    .st-day-ask { color: var(--warn); }
+    /* The weight is set here too (tile-weight.js), with the phone's own control, a size smaller */
+    .st-day-lifts .st-lbs { --step: 26px; --lb: 21px; flex: none; width: 104px; margin: -4px 0 -4px auto; align-self: center; border-radius: 10px; }
+    .st-day-lifts .st-lbs-was, .st-day-lifts .st-lbs-ask { margin: 0 0 0 auto; font: inherit; }
+    .st-day-lifts li:has(.st-lbs-ask) .st-day-sets { display: none; }
     .st-day-bench { width: 34px; margin-left: 10px; vertical-align: -3px; fill: none; stroke: var(--text); stroke-linecap: round; }
     .st-day-area { min-width: 50px; margin-right: 8px; font-weight: 700; }
     /* long names or more than five lifts: all a step smaller */
@@ -71,6 +66,7 @@
     .st-day-lifts[data-many="true"] li { padding: 5px 0; gap: 1px; }
     .st-day-lifts[data-many="true"] li b:first-child { font-size: 15px; }
     .st-day-lifts[data-many="true"] .st-day-lb b { font-size: 19px; }
+    .st-day-lifts[data-many="true"] .st-lbs { --lb: 18px; width: 94px; }
     /* A question about the week takes the right side until it is answered */
     &:has(#week-note:not([hidden]) button) > .st-day-side { display: none; }
     & #week-note:has(button) { grid-area: 1 / 3 / 12 / 4; align-self: center; }

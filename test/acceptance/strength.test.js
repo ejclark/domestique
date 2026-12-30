@@ -33,7 +33,7 @@ test('the first screen is today: header, Start, every lift with its numbers, the
 });
 
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
-  has('pick', /^# Today, \w+day · Day A · about 49 min$/m, /^Split squat, bench, row · 22 sets$/m, /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses: change them after set 1\./m);
+  has('pick', /^# Today, \w+day · Day A · about 49 min$/m, /^Split squat, bench, row · 22 sets$/m, /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses: set your own\./m);
   has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
@@ -161,7 +161,7 @@ test('Q: "I have trained for weeks. Why does it call my weights guesses?" Only a
   assert.match(see([]).today.hint, /^The weights are guesses/);
   assert.equal(see([at(all)]).today.hint, '');
   assert.doesNotMatch(toText(see([at(all)])), /a guess|guesses/i);
-  assert.equal(see([at(all.slice(1))]).today.hint, 'Change a guessed weight after set 1.');
+  assert.equal(see([at(all.slice(1))]).today.hint, '', 'its tile says so');
   assert.match(see([{ ...at(all), coached: false }]).today.hint, /guesses/, 'marked done by hand: nobody told it a weight');
   assert.equal(see([at(all)]).workout.items.some((it) => it.known), false, 'words only: the workout itself is untouched');
 });

@@ -297,6 +297,18 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-adj .st-cell:has(.st-long) { white-space: normal; line-height: 1.1; }
 .st-adj .st-n.st-long { font-size: 16px; }
 .st-lift .st-adj button { min-height: 48px; min-width: 48px; padding: 0; font-size: 22px; }
+/* A weight that can be set (lift-tile.js weightWays): filled like what else can be picked, a step on each side and the number between
+   them, under it the phone's own list. As wide as its place, never as its number: + stays under the finger from 9.5 to 100 */
+.st-lbs { position: relative; display: grid; grid-template-columns: var(--step, 46px) minmax(0, 1fr) var(--step, 46px); border-radius: 13px; background: var(--track); }
+.st-lift .st-lbs > button { min-height: var(--step, 46px); padding: 0; border: 0; border-radius: inherit; color: var(--strong); font: 700 calc(var(--lb, 26px) * 0.96)/1 var(--font-num); }
+.st-lift .st-lbs > button:active { background: var(--rule); }
+.st-lift .st-lbs > button:disabled { opacity: 0.3; }
+.st-lbs-n { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 4px; align-self: stretch; padding: 0 2px; line-height: var(--step, 46px); border-inline: 2px solid var(--bg); white-space: nowrap; color: var(--text); font-family: var(--font-text); font-size: calc(var(--lb, 26px) * 0.54); font-weight: 600; }
+.st-lbs-n > b { color: var(--strong); font: 700 var(--lb, 26px)/1 var(--font-num); }
+.st-lbs-n::after { content: ''; width: 0.36em; height: 0.36em; margin-left: 0.15em; border: solid var(--text); border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
+.st-lbs-n > select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.st-lbs-n:has(> select:focus-visible) { outline: 3px solid var(--mark-cyan); outline-offset: -1px; border-radius: 4px; }
+.st-lift .st-lbs-ask > button { min-height: 0; margin: -8px 0 -8px 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--track); color: var(--strong); font: inherit; }
 /* The reps gauge (parts), without its frame or its number: the number is the one just above it */
 .st-set-check > [data-variant="bar"] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 0; border: 0; background: none; }
 .st-set-check > [data-variant="bar"] > span:nth-child(1) { grid-area: 1 / 2; }
