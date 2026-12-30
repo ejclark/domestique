@@ -1,0 +1,3 @@
+ok   a question in other words: a reader (words, speech, pictures)
+(node:2661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
