@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { facing, points, unfold } from '../../src/lifter3d/film-man-file.js';
-import { FINE, LIE, finer, fitted, lain, lie } from '../../src/lifter3d/film-man-bend.js';
+import { FINE, finer, fitted, lain, lie, over } from '../../src/lifter3d/film-man-bend.js';
 import { drapes } from '../../src/lifter3d/effort.js';
 import { crease, creaseOf } from '../../src/lifter3d/knee.js';
 import { turn } from '../../src/lifter3d/maths.js';
@@ -29,7 +29,7 @@ const three = (a, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]], far = (a, b) => 
 /** The point of his skin nearest to where each point of the cloth lies down: it says how his skin moves there. */
 const under = (() => { const some = []; for (let j = 0; j < skin.P.length / 3; j++) if (skin.P[j * 3 + 1] > 0.6 && skin.P[j * 3 + 1] < 1.08 && Math.abs(skin.P[j * 3]) < 0.27) some.push(j); return Array.from({ length: n }, (_, i) => { const p = three(down.at, i); let best = -1, d = Infinity; for (const j of some) { const e = far(p, three(skin.P, j)); if (e < d) { d = e; best = j; } } return best; }); })();
 /** Where the card draws a point of the shorts. */
-const worn = (s, i, lies = true) => { const p = three(cloth.P, i), q = three(down.at, i), w = three(down.out, i), l = lies ? lie(down.lies[i], drapes(s, p[0] > 0 ? 'L' : 'R'), p[1]) : 0; return bent(s, down, i, p.map((v, a) => v + (q[a] + w[a] * LIE.over - v) * l)); };
+const worn = (s, i, lies = true) => { const p = three(cloth.P, i), q = three(down.at, i), w = three(down.out, i), l = lies ? lie(down.lies[i], drapes(s, p[0] > 0 ? 'L' : 'R'), p[1]) : 0; return bent(s, down, i, p.map((v, a) => v + (q[a] + w[a] * over(p[1]) - v) * l)); };
 
 test('Q: "Do his shorts fit when he sits?" in every lift with a bent hip or a thigh off upright the hem lies on his thigh, all the way round but for the seam between his legs: it neither stands off like a pipe nor sinks into his skin', () => {
   const gaps = (s, lies) => { let high = 0, low = 0; for (let i = 0; i < n; i++) { const p = three(cloth.P, i), side = p[0] > 0 ? 'L' : 'R'; if (drapes(s, side) < 0.98 || p[1] > 0.75 || Math.abs(p[0]) < 0.03) continue; const j = under[i], q = three(down.at, i), a = bent(s, skin, j, q), b = bent(s, skin, j, q.map((v, k) => v + down.out[i * 3 + k])), c = worn(s, i, lies), g = [0, 1, 2].reduce((t, k) => t + (c[k] - a[k]) * (b[k] - a[k]), 0); high = Math.max(high, g); low = Math.min(low, g); } return [high * 1000, low * 1000]; };
@@ -57,7 +57,7 @@ test('Q: "Is he on the seat or in it?" in every lift on the bench his legs sink 
 });
 test('the card lays the cloth down by the same sum as this check', () => {
   const code = readFileSync(new URL('../../src/lifter3d/film-man.js', import.meta.url), 'utf8');
-  assert.match(code, /\$\{lieCode\}/); assert.match(code, /\(onSkin \+ skinWay \* \$\{LIE\.over\.toFixed\(4\)\} - position\) \* lie/); assert.match(code, /finer\(read\(parts\.skin\), body\)/);
+  assert.match(code, /\$\{lieCode\}/); assert.match(code, /\(onSkin \+ skinWay \* \$\{overCode\} - position\) \* lie/); assert.match(code, /finer\(read\(parts\.skin\), body\)/);
 });
 test('fitted in pieces, so a phone answers meanwhile, he is the same man to the last number', async () => {
   let rests = 0; const { skin: fine, laid } = await fitted(file, cloth, body, async () => { rests++; }); assert.ok(rests > 1, 'the page gets its turns');

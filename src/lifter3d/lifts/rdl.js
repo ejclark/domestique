@@ -1,11 +1,15 @@
 /** Dumbbell Romanian deadlift: the hips go back over the heels, the back stays one flat piece, the dumbbells slide down the front of the legs. */
-import { SIDES, fold, hinged, shinsFront, rope, hug, offBell, HEAD, mix, legTo, flat, hipsAt, hipOver, SOLE } from './family-hinges.js';
+import { SIDES, fold, hinged, shinsFront, rope, hug, offBell, HEAD, facing, legTo, flat, hipsAt, hipOver, SOLE } from './family-hinges.js';
 
 const ANKLE = [0, SOLE];
-/** wrong: 0..1 into the mistake: the knees keep bending and the hips drop, so the hinge turns into a squat. */
+/** Degrees his back bends in the mistake, from his hips to between his shoulders. */
+const ROUND = 62;
+/** The mistake: his hips and knees do what they do in a good rep, and the back itself bends: the pelvis tips less, the chest and the head hang over, the shoulder blades let go. */
+const rounded = (trunk, lean, r) => ({ ...trunk, pelvis: facing(-(lean - r * 0.45)), chest: facing(-(lean + r * 0.55)), head: facing(-(lean + r * 0.75)), curve: [0.16, 0.4, 0.62, 0.84, 1], blades: { back: -4, up: 0 } });
+/** wrong: 0..1 into the mistake. */
 function pose(k, clear, push = 0, breath = 1, wrong = 0) {
-  const f = fold(k, { low: { shin: mix(-6, 26, wrong), knee: mix(25, 92, wrong), lean: mix(80, 48, wrong) } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
-  const trunk = hinged(f.lean, k, { push, breath });
+  const f = fold(k, { low: { shin: -6, knee: 25, lean: 80 } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
+  const flatBack = hinged(f.lean, k, { push, breath }), r = ROUND * wrong * Math.min(1, k * 1.25), trunk = r ? rounded(flatBack, f.lean, r) : flatBack;
   for (const s of SIDES) { arms[s] = rope(s, (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: 0.222, handle: [0.8, 0, 1], pole: [1, 0, 0.12] }); legs[s] = legTo(s, flat(s, 0, 0.125, s === 'L' ? 9 : 12)); }
   return { hips: hipsAt(hip, trunk.pelvis), ...trunk, arms, legs };
 }
@@ -14,7 +18,7 @@ export default {
   beat: { down: 2.2, turn: 0.2, up: 1.4, top: 0.45 },
   bench: null, kg: 22, gear: [{ kind: 'bell', hand: 'L', r: HEAD.r }, { kind: 'bell', hand: 'R', r: HEAD.r }], muscles: ['hamstrings', 'glutes'],
   work: (s) => { const j = s.joints; return Math.min(Math.abs(j.neck[0] - j.hips[0]) / 0.42, 1); },
-  wrong: 'His knees keep bending, so it turns into a squat.',
+  wrong: 'His back rounds to reach down.',
   pose(k, { push = 0, breath = 1, body, wrong = 0 }) {
     const clear = hug(body, 'rdl', pose, (p, s) => Math.min(offBell(p, s.grip.L), offBell(p, s.grip.R)));
     return pose(k, clear(k), push, breath, wrong);
