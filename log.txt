@@ -1,0 +1,6 @@
+(node:2454) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+phone page: TypeError: Cannot read properties of null (reading 'click') 
+side page: TypeError: Cannot read properties of null (reading 'click') 
+laptop page: TypeError: Cannot read properties of null (reading 'click') 
+tv page: TypeError: Cannot read properties of null (reading 'click') 

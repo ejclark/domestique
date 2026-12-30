@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/e2e/lift-tips.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 10
+}
