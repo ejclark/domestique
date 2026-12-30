@@ -41,6 +41,20 @@ export const TROUBLE = {
   unsupported: "This browser can't hear you. Use the buttons.",
 };
 
+/** How long what is wrong with the microphone stands in words over a set or a rest on a phone, ms. */
+const TROUBLE_MS = 9000;
+
+/**
+ * Has he had time to read it? Once a workout for each trouble: after that the microphone's own color says it, and no later rest opens with it again.
+ * @param {Map<string, number>} seen when each trouble first stood in his sight, this workout @param {string} trouble a key of TROUBLE, or any other state
+ * @param {boolean} sight a set or a rest is on the screen
+ */
+export function troubleTold(seen, trouble, sight, now) {
+  if (!TROUBLE[trouble]) return false;
+  if (sight && !seen.has(trouble)) seen.set(trouble, now);
+  return seen.has(trouble) && now - seen.get(trouble) >= TROUBLE_MS;
+}
+
 /** The line beside the microphone: words only when something is wrong or still to be learned; then the last thing heard or said. */
 export function liveLine(v, mic, now = Date.now()) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
@@ -69,8 +83,8 @@ export function micSwitch(v, mic, now = Date.now()) {
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
 export const heldWord = (v) => (!v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
-/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{gate?: boolean}} v @param {string} [ex] the lift that comes */
-export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
+/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). By voice it is said from there. @param {{gate?: boolean, byTap?: boolean}} v @param {string} [ex] the lift that comes */
+export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? v.byTap ? UP_LINE.replace('.', '') : 'In place?' : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
@@ -103,6 +117,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   let timer = null;
   let mic = 'off';
   let micOff = false; // turned off by a tap, for this workout
+  const seen = new Map(); // what was wrong with it and when that first stood on the screen, this workout
 
   /** The coach's last answer, as big as its length allows (strength-wide.css). */
   const drawAnswer = () => {
@@ -123,6 +138,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     const now = buddy.view().deaf ?? mic;
     const l = liveLine(buddy.view(), now);
     bar.dataset.state = l.state;
+    bar.dataset.told = String(troubleTold(seen, now, ['set', 'rest'].includes(buddy.session.phase), Date.now())); // lift-strip.css
     bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
     const look = micLook(buddy.view(), Date.now());
     bar.dataset.tell = l.state === 'trouble' || !l.title ? '' : look.title ? 'heard' : buddy.view().first ? 'learn' : ''; // what became of a line stays in sight in a set too (lift-mic.css)
@@ -162,7 +178,8 @@ export function setupBuddy({ storage, voice, wanted }) {
       Recognition,
       onWords: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
       coachTalking: () => voice.active(),
-      onHeard: (text, conf, over) => buddy === mine && mine.heard(text, conf, over),
+      onHeard: (text, conf, over, when) => buddy === mine && mine.heard(text, conf, over, when),
+      brief: (text) => buddy === mine && mine.isDue(text), // the one word it waits for doesn't wait for more of them
       onState: (s) => {
         if (buddy !== mine) return;
         if (s !== mic) log.add('mic', { state: s });
@@ -193,6 +210,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     if (!buddy) return;
     if (buddy.mode === 'wrap') return buddy.stop();
     micOff = !micOff;
+    seen.clear(); // they touched it: what is wrong is said again
     if (micOff) {
       ear?.stop();
       mic = 'off';
@@ -220,6 +238,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
+      seen.clear();
       log.begin({ name, build });
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.brief);

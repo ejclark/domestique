@@ -163,7 +163,7 @@ export async function look(ask) {
  * @param {ReturnType<typeof asker>} o.ask @param {Storage} o.storage @param {number} o.person
  * @param {Record<'ride'|'lift', ReturnType<typeof import('../saved.js').records>>} o.rows null where the browser keeps none
  * @param {() => boolean} o.busy a ride or a lift is on: asked before each row
- * @param {(kind: string, row: object, had: object|null) => void} [o.came] a row from another device was just saved here
+ * @param {(kind: string, row: object, had: object|null, seq: number) => void} [o.came] a row from another device was just saved here; seq: its number on the home's list
  * @returns {Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}>} part: all but what the home turned down, can't hand over,
  *   or was sent and then not seen there; sent: without those
  */
@@ -329,7 +329,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       missed = true;
       return null;
     };
-    for (const [name, { kind, id, changed, gone }] of inTurn([...holds].sort(([, a], [, b]) => a.seq - b.seq))) {
+    for (const [name, { kind, id, changed, gone, seq }] of inTurn([...holds].sort(([, a], [, b]) => a.seq - b.seq))) {
       // a version this device sent, or already took in, isn't news: one since taken off the phone must not come back
       if (!rows[kind] || unread.includes(kind) || mark.had[name] >= changed) continue;
       if (gone && partly.includes(kind) && here.has(name)) { // what it set is worked out again from the others, and one of them can't be read: later
@@ -349,7 +349,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
           if (row) { // a discard of something this device never had needs nothing
             await rows[kind].put(row, { changed, came: true });
             here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });
-            try { came(kind, row, mine); } catch { /* no room for what it sets beside it: the workout itself is here */ }
+            try { came(kind, row, mine, seq); } catch { /* no room for what it sets beside it: the workout itself is here */ }
             n.got += 1;
           }
         }

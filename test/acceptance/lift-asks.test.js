@@ -175,7 +175,7 @@ test('Q: Is there any question I only hear? Not in a whole workout, answered or 
         await g.say('done');
         await go(1);
       } else {
-        await go(k % 4 ? 40 : 12);
+        await go(k % 5 ? 55 : 12);
         if (k % 7 === 0 && g.session.phase === 'rest') { await g.say('seventeen'); await go(3); await g.say('reps'); }
         if (g.session.phase !== 'set') await g.say('ready');
       }

@@ -1,7 +1,7 @@
 /**
  * Rider weight and watts per kilo (research backlog T6). Weight is the
- * rider's to enter: there is no default, and it is kept in this phone's
- * storage only, never sent anywhere. Watts per kilo is power divided by body
+ * rider's to enter: there is no default. It is kept on this phone, and online
+ * for someone signed in (home/sets.js). Watts per kilo is power divided by body
  * weight, the usual way to compare climbing strength across riders.
  */
 
@@ -31,14 +31,14 @@ export function loadWeight(storage) {
 }
 
 /**
- * Save a weight, or clear it with an empty value.
+ * Save a weight, or clear it with an empty value: that is kept too, as a choice, so the one online doesn't come back.
  * @param {Storage} storage @param {number|null} value @param {'kg'|'lb'} unit
  * @returns {boolean} whether a weight is saved now
  */
 export function saveWeight(storage, value, unit) {
   const kg = Number.isFinite(value) ? toKg(value, unit) : null;
   if (kg === null || kg < KG_RANGE[0] || kg > KG_RANGE[1]) {
-    storage.removeItem?.(KEY);
+    if (storage.getItem(KEY) !== null) storage.setItem(KEY, JSON.stringify({ value: null, unit }));
     return false;
   }
   storage.setItem(KEY, JSON.stringify({ value, unit }));

@@ -65,12 +65,14 @@ export async function walk(p, url, { shot = async () => {}, music = true } = {})
     await answer(true);
   }
   await p.waitFor(`/say each word/.test(document.querySelector('h1')?.textContent) && document.querySelector('.two button')`, 'the words');
+  // how long the word stands is the page's own time: ours began when we noticed it, and a slow machine read 1.7 s for one that stood 2 (Dec 30, it stopped a release)
+  await p.evaluate(`(() => { const at = window.wordAt = {}; const look = () => { const now = document.querySelector('.say b')?.textContent; if (now === 'done') at.from ??= performance.now(); else if (at.from) at.to ??= performance.now(); }; new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true }); })()`);
   await p.tap('.two button');
   await p.waitFor(`document.querySelector('.say b')?.textContent === 'done'`, 'the first word');
-  const t = Date.now();
   await shot('3-say');
   await p.waitFor(`document.querySelector('.say b')?.textContent !== 'done'`, 'the end of the first word');
-  must(Date.now() - t > 1800, `the first word was gone after ${Date.now() - t} ms: it was judged on what was heard before it`);
+  const stood = Math.round(await p.evaluate('window.wordAt.to - window.wordAt.from'));
+  must(stood > 1800, `the first word was gone after ${stood} ms: it was judged on what was heard before it`);
   await p.waitFor(`document.documentElement.dataset.result`, 'the verdict', 150000);
   await shot('4-verdict');
   const got = await p.evaluate(`({ result: document.documentElement.dataset.result, text: document.getElementById('hear').innerText, asked: window.asked, open: window.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, over: document.documentElement.scrollWidth > innerWidth })`);

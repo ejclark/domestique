@@ -76,3 +76,59 @@ test('Q: Somebody beside me says "it doesn\'t hurt" while it asks what hurts. Is
   for (const line of ['my left shoulder', 'any time', 'nowhere else']) { await h.say(line); await h.wait(12); }
   assert.deepEqual([mine.step, mine.hurts], [null, { shoulders: 'move' }]);
 });
+
+test('Q: "Add a rep", and the rest runs out as I say it. Is that rep lost, or put on the set I am about to do?', async () => {
+  for (const [line, reps] of [['coach, add a rep', 11], ['coach, take a rep off', 9]]) {
+    const g = gym({ workout: WORKOUT, named: true });
+    await g.wait(16);
+    await g.say('coach ready');
+    await g.wait(75);
+    await g.say('coach done');
+    for (let n = 0; n < 400 && g.session.phase !== 'set'; n += 1) await g.wait(0.5);
+    await g.wait(1);
+    await g.say(line);
+    await g.wait(3);
+    assert.deepEqual([g.session.log.at(-1).reps, g.session.phase, g.session.step.reps], [reps, 'set', 10], `${line}: the set I did`);
+    assert.ok(g.all().includes(`${reps} for the last set.`), 'and it says which one');
+    await g.wait(20);
+    await g.say(line);
+    await g.wait(3);
+    assert.equal(g.session.log.at(-1).reps, reps, 'well into a set it is no longer about the one before');
+  }
+});
+
+/** A set of ten done in 20 s with the count at 3, and "did you get them all?" unanswered. */
+async function unanswered() {
+  const g = gym({ workout: WORKOUT, room: true, key: null });
+  Object.assign(g.session, { getIn: () => 10, reached: () => 3 });
+  await g.wait(16);
+  await g.say('coach ready');
+  await g.wait(25);
+  await g.say('coach done');
+  await g.wait(34);
+  assert.deepEqual([g.session.log[0].reps, g.session.log[0].unsure], [10, true]);
+  return g;
+}
+
+test('Q: Nobody knows how many I did, and I tap how many I had left. Are ten called certain, and does the next weight go up on them?', async () => {
+  const g = await unanswered();
+  g.session.pending = 0;
+  g.session.rir(4, g.t);
+  assert.deepEqual([g.session.log[0].rir, g.session.log[0].unsure], [4, true]);
+});
+
+test('Q: I say "no" once the question has gone, and then no number. Do the ten I denied still stand?', async () => {
+  const g = await unanswered();
+  await g.say('coach, no');
+  await g.wait(3);
+  assert.match(g.all(), /How many did you get/);
+  await g.wait(40);
+  assert.deepEqual([g.session.log[0].reps, g.session.log[0].unsure], [3, true], 'the count knows how far it got, and the last screen still asks');
+  assert.equal(g.all().match(/I'll put 3 reps for that set/g).length, 1, 'said once');
+  const told = await unanswered();
+  await told.say('coach, no');
+  await told.wait(3);
+  await told.say('coach, eight');
+  await told.wait(40);
+  assert.deepEqual([told.session.log[0].reps, told.session.log[0].unsure], [8, undefined]);
+});

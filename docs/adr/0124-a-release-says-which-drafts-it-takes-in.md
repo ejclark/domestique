@@ -1,6 +1,6 @@
 # 0124 A release says which drafts it takes in
 
-- Status: proposed (accepted when it is live and has closed one)
+- Status: accepted (its first release, #227, closed #193 with the merge)
 - Date: 2026-12-29
 - Structural: one more job a pull request has to pass
 
@@ -39,4 +39,4 @@ merges came within two hours of being opened. Closing the 32 by hand woke the ol
 dropped, one that mostly moved old lines; then the whole command with a stand-in for GitHub. Replayed on 55 releases from Dec 24 to 29 against the drafts open at each: it named 19 as taken in,
 at 90 to 100%, and none of them ever went out by itself later. Two more had been joined and lost most of their new lines (94 and 102, both in
 one join on Dec 27). One of the 19 was an experiment that nearly all came from elsewhere (166): that is what `Stays open` is for.
-Accepted once a first `Closes #N` in a release has been seen to close its draft.
+Accepted on Dec 30: `Closes #193` in #227 closed that draft a second after the merge, with no hand on it.

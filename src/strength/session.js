@@ -49,12 +49,14 @@ export const spaced = (steps) => steps.map((s, k) => {
 /** A rest gives at least this much before the getting in starts, seconds. */
 const REST_FIRST = 20;
 /** How much of a rest is the getting in: the next set's own time for it, where nothing has to be set up. @param {object|null} from @param {object|null} next @param {(step: object) => number} getIn */
-export function getInRest(from, next, getIn, sec = from?.restSec ?? 0) {
-  if (!from || !next || from.ex !== next.ex || from.weight !== next.weight || next.own) return 0; // own: nothing counts them in, so the clock runs to its end
+export function getInRest(from, next, getIn, sec = from?.restSec ?? 0, done = false) {
+  if (!from || !next || next.own || (from.ex === next.ex ? from.weight !== next.weight : !done)) return 0; // own: nothing counts them in, so the clock runs to its end; another lift only where it is `done` before: everything for it is out (the plan's minutes leave that half a minute as spare)
   const lead = getIn(next);
   return sec - lead >= REST_FIRST ? lead : 0;
 }
 
+/** From a spoken "ready" to the first rep, the 3, 2, 1 in it, seconds: whoever says it is in place, and fifteen was too long (Dec 30). Our own number; "wait" gives ten more. */
+export const READY_SEC = 5;
 /** This many reps short of the target by the page's count, and "done" gets the question. Someone faster than the count says yes twice, and is not asked again. */
 const SHORT = 2;
 /** From the last rep to "done": the weight goes down first (our own number). Too few is a rep to add; too many is a weight they never earned. */
@@ -88,11 +90,14 @@ export class Session {
     this.reopened = null; // the set the page was closed on, and opened again: how far it got nobody knows
     this.countOf = () => null; // the reps on the page's own count, for an open set nobody gave a number for
     this.getIn = () => 0; // seconds before a set's first rep, where the page counts the reps (count.js): no part of how long the reps took
+    this.waitsFor = () => false; // does this rest wait for "ready"? Then nothing of it is the getting in: that is over when they say so
+    this.joined = 0; // seconds of getting in put on the clock of a short move between two paired lifts, so that it is one clock too
+    this.nextLead = null; // they said "ready": the next set begins this soon
+    this.leadIn = null; // and this one did
     this.reached = undefined; // () => whole reps, both sides, on the page's count by now; null: it can't say
     this.got = null; // the reps the count had reached when they said done, while `quick`
     this.sures = 0; // "yes, all of them", said this often in a row on one lift: quick at squats says nothing about the bench
     this.sureOn = null;
-    this.paces = new Map(); // lift -> seconds a rep, get-in included, of the last set of it they said yes to: how fast they really are
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
@@ -117,8 +122,8 @@ export class Session {
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, setSec, setReps, restSec, restEnd } = this;
-    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got, setSec, setReps } }), ...(phase === 'rest' && { restSec, restEnd }) };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, restSec, restEnd, joined } = this;
+    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got } }), ...(phase === 'rest' && { restSec, restEnd, ...(joined && { joined }) }) };
   }
 
   /**
@@ -133,7 +138,7 @@ export class Session {
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
     s.restAt = s.aliveAt = now; // that time is counted: not once more when they carry on
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
-    if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
+    if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { joined: data.joined ?? 0, restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
     if (data.stillFrom != null && wasBrief(now, savedAt)) s.staysStill(data, now);
     return s;
   }
@@ -150,10 +155,27 @@ export class Session {
 
   /**
    * One clock before a set they only have to repeat: the last seconds of the rest are the ones to get in, so the rest it told them ends
-   * on the first rep, not on another countdown. A new weight or another lift keeps the whole rest: the dials and the bench come first.
+   * on the first rep, not on another countdown (Dec 30). A new weight or a lift not done yet keeps the whole rest: the dials and the bench
+   * come first, and where they can say so it waits for "ready".
    */
   get leadSec() {
-    return this.phase === 'rest' ? getInRest(this.step, this.next, this.getIn, this.restSec) : 0;
+    if (this.phase !== 'rest' || this.waitsFor() || !this.asBefore) return 0;
+    return this.joined || getInRest(this.step, this.next, this.getIn, this.restSec, true);
+  }
+
+  /** Was the lift ahead last done at the weight it has now? */
+  get asBefore() {
+    const { next } = this;
+    return Boolean(next) && this.log.findLast((r) => r.ex === next.ex)?.weight === next.weight;
+  }
+
+  /** The clock of a rest that begins: as long as was said, and for a short move to a lift done before, the getting in with it. */
+  restClock(sec, now) {
+    const { next, step } = this;
+    this.joined = sec > 0 && sec < REST_FIRST && next?.ex !== step.ex && next?.set > 1 && !next.own ? this.getIn(next) : 0;
+    this.restSec = sec + this.joined;
+    this.restAt = now;
+    this.restEnd = now + this.restSec * 1000;
   }
 
   /** Is this rest long enough for the ten-second call? */
@@ -192,6 +214,8 @@ export class Session {
     this.clocked = now !== null; // gone back to, or restored: how long it has taken isn't known
     this.quick = false;
     this.calledBack = 0;
+    this.leadIn = this.nextLead;
+    this.nextLead = null;
   }
 
   /** Since when has nothing happened that should have, or null: the set's reps are long done, the rest long over. */
@@ -298,8 +322,6 @@ export class Session {
     this.alive(now);
     const s = this.step;
     this.got = counted ? null : this.shortBy(s, now);
-    this.setSec = (now - this.setAt) / 1000;
-    this.setReps = s.reps * (s.side ? 2 : 1);
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
@@ -313,9 +335,7 @@ export class Session {
       return [{ type: 'ask-last', step: s }];
     }
     this.phase = 'rest';
-    this.restSec = s.restSec;
-    this.restAt = now;
-    this.restEnd = now + s.restSec * 1000;
+    this.restClock(s.restSec, now);
     this.fired = new Set();
     return [{ type: 'rest-start', step: s, next: this.next, sec: s.restSec, ask, move: this.next.ex !== s.ex }];
   }
@@ -353,7 +373,6 @@ export class Session {
       const { ex } = this.log.at(-1);
       this.sures = this.sureOn === ex ? this.sures + 1 : 1;
       this.sureOn = ex;
-      this.paces.set(ex, this.setSec / this.setReps);
     }
     this.quick = false;
   }
@@ -363,18 +382,11 @@ export class Session {
     delete this.log.at(-1)?.unsure;
   }
 
-  /** Long enough for all its reps at the speed they have said yes to today, on this lift or else the slowest one: a low count is the count being slow. */
-  couldBeAll() {
-    const pace = this.paces.get(this.log.at(-1)?.ex) ?? Math.max(...this.paces.values());
-    return this.paces.size > 0 && this.setSec >= 0.8 * pace * this.setReps;
-  }
-
-  /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
+  /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). How many it was is another question: a "10?" stays one (Dec 30). */
   rir(n, now) {
     if (this.pending == null) return [];
     this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
-    delete this.log[this.pending].unsure; // answered beside the reps it is kept as
     this.pending = null;
     if (this.phase === 'checkin') return this.finish(now);
     return [{ type: 'rir-logged', n }];
@@ -497,6 +509,15 @@ export class Session {
       if (k <= this.i || s.ex !== ex || s.kind !== 'work') return s;
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
       return { ...s, weight, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
+    });
+  }
+
+  /** So many reps in the working sets of a lift still to come, at the weight each has. @param {string} ex @param {number} reps @param {{now?: boolean}} [o] now: the set on screen hasn't begun, so it counts too */
+  aimReps(ex, reps, { now = false } = {}) {
+    this.steps = this.steps.map((s, k) => {
+      if (k < this.i + (now ? 0 : 1) || s.ex !== ex || s.kind !== 'work') return s;
+      const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high };
+      return { ...s, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
   }
 
