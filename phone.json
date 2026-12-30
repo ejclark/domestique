@@ -1,0 +1,1910 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-row'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('row')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'row'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "row-0.05"
+   },
+   "got": {
+    "rep": "row",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "One-arm dumbbell row | From the front | Right and wrong | Pick it up, knee bent | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-row"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 3,
+   "pic": "phone-01-row-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-row'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('row')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'row'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "row-0.5"
+   },
+   "got": {
+    "rep": "row",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "One-arm dumbbell row | From the front | Right and wrong | Pick it up, knee bent | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-row"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 3,
+   "pic": "phone-02-row-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-split-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('split-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'split-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "split-squat-0.05"
+   },
+   "got": {
+    "rep": "split-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Split squat | Practice the position | From the front | Right and wrong | One long step forward | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-split-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 4,
+   "pic": "phone-03-split-squat-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-split-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('split-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'split-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "split-squat-0.5"
+   },
+   "got": {
+    "rep": "split-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Split squat | Practice the position | From the front | Right and wrong | One long step forward | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-split-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 5,
+   "pic": "phone-04-split-squat-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-incline-press'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('incline-press')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'incline-press'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "incline-press-0.05"
+   },
+   "got": {
+    "rep": "incline-press",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Shoulders back and down\nFinish over your shoulders",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Incline dumbbell press | Back to 30. Seat to 10. | From the front | Shoulders back and down | Right and wrong | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-incline-press"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 5,
+   "pic": "phone-05-incline-press-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-incline-press'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('incline-press')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'incline-press'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "incline-press-0.5"
+   },
+   "got": {
+    "rep": "incline-press",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Shoulders back and down\nFinish over your shoulders",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Incline dumbbell press | Back to 30. Seat to 10. | From the front | Shoulders back and down | Right and wrong | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-incline-press"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 6,
+   "pic": "phone-06-incline-press-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-bodyweight-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('bodyweight-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'bodyweight-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "bodyweight-squat-0.05"
+   },
+   "got": {
+    "rep": "bodyweight-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Thighs level with the floor\nHeels stay on the floor",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Bodyweight squat | From the front | Thighs level with the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-bodyweight-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 7,
+   "pic": "phone-07-bodyweight-squat-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-bodyweight-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('bodyweight-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'bodyweight-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "bodyweight-squat-0.5"
+   },
+   "got": {
+    "rep": "bodyweight-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Thighs level with the floor\nHeels stay on the floor",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Bodyweight squat | From the front | Thighs level with the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-bodyweight-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 7,
+   "pic": "phone-08-bodyweight-squat-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-db-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('db-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'db-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "db-squat-0.05"
+   },
+   "got": {
+    "rep": "db-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Thighs level with the floor\nKeep your chest up",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell squat | From the front | Thighs level with the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-db-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 8,
+   "pic": "phone-09-db-squat-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-db-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('db-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'db-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "db-squat-0.5"
+   },
+   "got": {
+    "rep": "db-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Thighs level with the floor\nKeep your chest up",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell squat | From the front | Thighs level with the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-db-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 9,
+   "pic": "phone-10-db-squat-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-curl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('curl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'curl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "curl-0.05"
+   },
+   "got": {
+    "rep": "curl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Stop near your shoulders\nOnly your forearms move",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell curl | From the front | Stop near your shoulders | Right and wrong | Close up | Credits | Skin detail: “ | Infinite, 3D Head Scan | ” by Lee Perry-Smith, | CC BY 3.0 | , changed. | Finger bends: “ | Measurement of Flexion Angle of the Finger Joint during Cylinder Gripping | ” by Shimawaki and others, 2019, CC BY, changed. | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 10,
+   "pic": "phone-11-curl-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-curl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('curl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'curl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "curl-0.5"
+   },
+   "got": {
+    "rep": "curl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Stop near your shoulders\nOnly your forearms move",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell curl | From the front | Stop near your shoulders | Right and wrong | Close up | Credits | Skin detail: “ | Infinite, 3D Head Scan | ” by Lee Perry-Smith, | CC BY 3.0 | , changed. | Finger bends: “ | Measurement of Flexion Angle of the Finger Joint during Cylinder Gripping | ” by Shimawaki and others, 2019, CC BY, changed. | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 10,
+   "pic": "phone-12-curl-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-cs-row'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('cs-row')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'cs-row'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "cs-row-0.05"
+   },
+   "got": {
+    "rep": "cs-row",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Elbows back past your ribs\nChest stays on the pad",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Chest-supported row (incline bench) | Back to 45. Seat to 0. | From the front | Elbows back past your ribs | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-cs-row"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 11,
+   "pic": "phone-13-cs-row-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-cs-row'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('cs-row')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'cs-row'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "cs-row-0.5"
+   },
+   "got": {
+    "rep": "cs-row",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Elbows back past your ribs\nChest stays on the pad",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Chest-supported row (incline bench) | Back to 45. Seat to 0. | From the front | Elbows back past your ribs | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-cs-row"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 11,
+   "pic": "phone-14-cs-row-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-triceps'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('triceps')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'triceps'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "triceps-0.05"
+   },
+   "got": {
+    "rep": "triceps",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Stop with forearms level\nWeight stays off your head",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Overhead dumbbell triceps extension | Back to 75. Seat to 10. | From the front | Stop with forearms level | Right and wrong | Press up past your face | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-triceps"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 12,
+   "pic": "phone-15-triceps-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-triceps'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('triceps')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'triceps'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "triceps-0.5"
+   },
+   "got": {
+    "rep": "triceps",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Stop with forearms level\nWeight stays off your head",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Overhead dumbbell triceps extension | Back to 75. Seat to 10. | From the front | Stop with forearms level | Right and wrong | Press up past your face | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-triceps"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 13,
+   "pic": "phone-16-triceps-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-band-pull-apart'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('band-pull-apart')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'band-pull-apart'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "band-pull-apart-0.05"
+   },
+   "got": {
+    "rep": "band-pull-apart",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Keep your shoulders down\nBand touches your chest",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Band pull-apart | From the front | Keep your shoulders down | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-band-pull-apart"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 13,
+   "pic": "phone-17-band-pull-apart-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-band-pull-apart'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('band-pull-apart')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'band-pull-apart'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "band-pull-apart-0.5"
+   },
+   "got": {
+    "rep": "band-pull-apart",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Keep your shoulders down\nBand touches your chest",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Band pull-apart | From the front | Keep your shoulders down | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-band-pull-apart"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 14,
+   "pic": "phone-18-band-pull-apart-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-reverse-lunge'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('reverse-lunge')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'reverse-lunge'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "reverse-lunge-0.05"
+   },
+   "got": {
+    "rep": "reverse-lunge",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Knee just above the floor\nPush through your front heel",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Reverse lunge | From the front | Knee just above the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-reverse-lunge"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 15,
+   "pic": "phone-19-reverse-lunge-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-reverse-lunge'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('reverse-lunge')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'reverse-lunge'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "reverse-lunge-0.5"
+   },
+   "got": {
+    "rep": "reverse-lunge",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Knee just above the floor\nPush through your front heel",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Reverse lunge | From the front | Knee just above the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-reverse-lunge"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 15,
+   "pic": "phone-20-reverse-lunge-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-sl-rdl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('sl-rdl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'sl-rdl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "sl-rdl-0.05"
+   },
+   "got": {
+    "rep": "sl-rdl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Push your hips back\nStop before your back rounds",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Single-leg Romanian deadlift | From the front | Push your hips back | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-sl-rdl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 16,
+   "pic": "phone-21-sl-rdl-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-sl-rdl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('sl-rdl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'sl-rdl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "sl-rdl-0.5"
+   },
+   "got": {
+    "rep": "sl-rdl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Push your hips back\nStop before your back rounds",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Single-leg Romanian deadlift | From the front | Push your hips back | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-sl-rdl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 17,
+   "pic": "phone-22-sl-rdl-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-rdl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('rdl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'rdl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "rdl-0.05"
+   },
+   "got": {
+    "rep": "rdl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Push your hips back\nStop before your back rounds",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell Romanian deadlift | From the front | Push your hips back | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-rdl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 17,
+   "pic": "phone-23-rdl-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-rdl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('rdl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'rdl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "rdl-0.5"
+   },
+   "got": {
+    "rep": "rdl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Push your hips back\nStop before your back rounds",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell Romanian deadlift | From the front | Push your hips back | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-rdl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 18,
+   "pic": "phone-24-rdl-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-db-bench'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('db-bench')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'db-bench'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "db-bench-0.05"
+   },
+   "got": {
+    "rep": "db-bench",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Shoulders back and down\nFinish over your shoulders",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell bench press | From the front | Shoulders back and down | Right and wrong | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-db-bench"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 18,
+   "pic": "phone-25-db-bench-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-db-bench'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('db-bench')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'db-bench'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "db-bench-0.5"
+   },
+   "got": {
+    "rep": "db-bench",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Shoulders back and down\nFinish over your shoulders",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell bench press | From the front | Shoulders back and down | Right and wrong | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-db-bench"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 19,
+   "pic": "phone-26-db-bench-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-close-press'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('close-press')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'close-press'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "close-press-0.05"
+   },
+   "got": {
+    "rep": "close-press",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Tuck elbows and touch chest\nFinish over your shoulders",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Close-grip dumbbell press | From the front | Tuck elbows and touch chest | Right and wrong | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-close-press"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 19,
+   "pic": "phone-27-close-press-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-close-press'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('close-press')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'close-press'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "close-press-0.5"
+   },
+   "got": {
+    "rep": "close-press",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Tuck elbows and touch chest\nFinish over your shoulders",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Close-grip dumbbell press | From the front | Tuck elbows and touch chest | Right and wrong | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-close-press"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 20,
+   "pic": "phone-28-close-press-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-hammer-curl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('hammer-curl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'hammer-curl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "hammer-curl-0.05"
+   },
+   "got": {
+    "rep": "hammer-curl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Stop near your shoulders\nOnly your forearms move",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Hammer curl | From the front | Stop near your shoulders | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-hammer-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 20,
+   "pic": "phone-29-hammer-curl-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-hammer-curl'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('hammer-curl')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'hammer-curl'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "hammer-curl-0.5"
+   },
+   "got": {
+    "rep": "hammer-curl",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Stop near your shoulders\nOnly your forearms move",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Hammer curl | From the front | Stop near your shoulders | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-hammer-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 21,
+   "pic": "phone-30-hammer-curl-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-lateral-raise'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('lateral-raise')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'lateral-raise'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "lateral-raise-0.05"
+   },
+   "got": {
+    "rep": "lateral-raise",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Keep your shoulders down\nStop at shoulder height",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Lateral raise | From the front | Keep your shoulders down | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-lateral-raise"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 22,
+   "pic": "phone-31-lateral-raise-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-lateral-raise'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('lateral-raise')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'lateral-raise'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "lateral-raise-0.5"
+   },
+   "got": {
+    "rep": "lateral-raise",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Keep your shoulders down\nStop at shoulder height",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Lateral raise | From the front | Keep your shoulders down | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-lateral-raise"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 22,
+   "pic": "phone-32-lateral-raise-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-rfe-split-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('rfe-split-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'rfe-split-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "rfe-split-squat-0.05"
+   },
+   "got": {
+    "rep": "rfe-split-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Knee just above the floor\nPush through your front heel",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Bulgarian split squat | From the front | Knee just above the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-rfe-split-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 23,
+   "pic": "phone-33-rfe-split-squat-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-rfe-split-squat'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('rfe-split-squat')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'rfe-split-squat'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "rfe-split-squat-0.5"
+   },
+   "got": {
+    "rep": "rfe-split-squat",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Knee just above the floor\nPush through your front heel",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Bulgarian split squat | From the front | Knee just above the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-rfe-split-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 23,
+   "pic": "phone-34-rfe-split-squat-0-5.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-rfe-1half'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('rfe-1half')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'rfe-1half'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.05; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "rfe-1half-0.05"
+   },
+   "got": {
+    "rep": "rfe-1half",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Knee just above the floor\nHalfway up then down again",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Bulgarian split squat, 1½ reps | From the front | Knee just above the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-rfe-1half"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 24,
+   "pic": "phone-35-rfe-1half-0-05.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-rfe-1half'; for (let i=0;i<200;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')?.startsWith('rfe-1half')) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } document.querySelector('.st-show-small[data-kind=\"rep\"]')?.click(); for (let i=0;i<200;i++){ if(document.querySelector('.st-show-big')?.dataset.kind==='rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime>0) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('.st-show-big lift-loop'), v=l?.film; if(!v) return {none:'rfe-1half'}; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=v.duration*0.5; }); return {rep:l.getAttribute('lift'), long:Math.round(v.duration*10)/10, size:[v.videoWidth,v.videoHeight], tip:document.querySelector('.st-show-big .st-show-say')?.innerText, page:[innerWidth,document.documentElement.scrollWidth]}})()",
+    "wait": 0.2,
+    "pic": "rfe-1half-0.5"
+   },
+   "got": {
+    "rep": "rfe-1half",
+    "long": 10,
+    "size": [
+     1080,
+     1080
+    ],
+    "tip": "Knee just above the floor\nHalfway up then down again",
+    "page": [
+     412,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Bulgarian split squat, 1½ reps | From the front | Knee just above the floor | Right and wrong | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-rfe-1half"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 25,
+   "pic": "phone-36-rfe-1half-0-5.png"
+  }
+ ],
+ "errors": []
+}
