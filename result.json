@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/next.mjs",
+  "lateral-raise",
+  "--films",
+  "--side",
+  "480",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 201
+}
