@@ -33,7 +33,7 @@ export const homeSetsScenario = {
     const lifting = async (x, q = '') => { await x.go(`${base}strength.html${q}`); await x.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page'); };
     const signIn = async (x) => {
       await x.go(`${base}devices.html`);
-      await x.waitFor(`document.getElementById('google')`, 'Google’s button');
+      await x.waitFor(`document.getElementById('google')`, 'Google’s button').catch(async (err) => { throw new Error(`${err.message}, ${p.doing}; the page has: ${await x.evaluate(`document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300)`)}`); });
       await x.tap('#google');
     };
     try {

@@ -239,9 +239,13 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   let html = '';
   let tried = false;
   let saved = false; // something was saved or discarded here since the last round began
+  /** The browser's store can keep a page waiting, right after its data was cleared for one: longer than this it isn't waited for. */
+  const SLOW_MS = 2500;
   const rowsOf = async (kind, unread) => {
-    const all = await records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
-    if (all?.unread) unread();
+    const asked = records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
+    const all = await Promise.race([asked, new Promise((ok) => { setTimeout(ok, SLOW_MS, 'slow'); })]);
+    if (all === 'slow') asked.then(() => draw()); // the page and its way to sign in are there without them
+    if (all === 'slow' || all?.unread) unread();
     return all?.rows ?? [];
   };
   const kept = (rows) => rows.filter((r) => !r.discarded);
@@ -249,8 +253,8 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     const mine = turn += 1;
     let unsure; // rows this device can't read: nothing is known of them, so no tick
     const unread = () => { unsure = 1; };
-    const lifts = await rowsOf('lift', unread);
-    const here = { ride: WHERE.door ? [] : kept(await rowsOf('ride', unread)), lift: kept(lifts) };
+    const [lifts, rides] = await Promise.all([rowsOf('lift', unread), WHERE.door ? [] : rowsOf('ride', unread)]);
+    const here = { ride: kept(rides), lift: kept(lifts) };
     const counts = { ride: here.ride.length, lift: here.lift.length };
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);
