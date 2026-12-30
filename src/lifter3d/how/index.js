@@ -425,6 +425,15 @@ export const HOW = {
    "mistake": "close-press-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.46,
+    0.037,
+    0.843,
+    0.478
+   ],
+   "says": "Elbows flaring out"
+  },
   "box": [
    0.544,
    0.487,
@@ -551,15 +560,24 @@ export const HOW = {
    "mistake": "lateral-raise-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.321,
+    0.013,
+    0.923,
+    0.62
+   ],
+   "says": "Lifting too high"
+  },
   "box": [
    0.506,
-   0.514,
+   0.524,
    0.86,
-   0.931
+   0.913
   ],
   "shows": {
-   "bare": "cf9b8af8836b",
-   "tank": "847fe53c1aec"
+   "bare": "b3830fc1b59c",
+   "tank": "c1b6926d1e5e"
   }
  },
  "lean-lateral-raise": {
@@ -661,15 +679,24 @@ export const HOW = {
    "mistake": "row-mistake"
   },
   "film": false,
+  "pair": {
+   "box": [
+    0.304,
+    0.046,
+    0.999,
+    0.628
+   ],
+   "says": "Chest swinging up"
+  },
   "box": [
-   0.469,
-   0.489,
-   0.898,
-   0.931
+   0.481,
+   0.524,
+   0.798,
+   0.875
   ],
   "shows": {
-   "bare": "d45199fdc4f9",
-   "tank": "914bf9cdf2e4"
+   "bare": "3ccea9804916",
+   "tank": "ca712bb57f8a"
   }
  },
  "cs-row": {
@@ -804,15 +831,24 @@ export const HOW = {
    "mistake": "hammer-curl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.353,
+    0.046,
+    0.657,
+    0.592
+   ],
+   "says": "Elbows drifting"
+  },
   "box": [
-   0.497,
+   0.5,
    0.53,
-   0.454,
+   0.46,
    0.9
   ],
   "shows": {
-   "bare": "5343b8168c3c",
-   "tank": "af6b5944ae2b"
+   "bare": "01a7c514e18c",
+   "tank": "38c4503fc252"
   }
  },
  "incline-curl": {

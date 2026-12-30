@@ -8,6 +8,7 @@
  * What each step shows: how/scenes.js. No ids: the ones that are out of date; --all: every lift there is.
  * There is a set for each thing he can have on top (outfits.js TOPS), and a phone only fetches the one that was chosen: the tank's lie in how/, the bare ones in how/bare/.
  * A lift in PAIRS (how/pair.js) is filmed twice, right and with its one mistake, in step, into <dir>/<lift> and <dir>/<lift>-wrong (and <lift>-right, where the two are seen from another side than the lift: PAIRS seat): --from joins the two in one film, <lift>-pair, with its lines in <lift>-pair.json.
+ * A lift with a round from two sides (loops.mjs) has no film of its rep alone: nothing shows one.
  * --man film: the film man before the app shows him (who.js). --side 480: smaller films, for a quick look.
  * --outfit takes any other name in outfits.js too, for a look only.
  */
@@ -24,6 +25,7 @@ import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
 import { MOVED } from '../../src/strength/in3d.js';
+import { LOOPS } from '../../src/lifter3d/loops/index.js';
 import { SMALL, worn } from './stills.mjs';
 
 const DIR = fileURLToPath(new URL('../../src/lifter3d/how/', import.meta.url)), INDEX = join(DIR, 'index.js'), dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit));
@@ -82,11 +84,11 @@ async function keep(ids, from, outfit) {
   for (const id of ids) {
     const steps = await shownOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
     for (const f of pngs.map((x) => x.slice(0, -4)).filter((x) => mine.has(x))) run('python3', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=${QUALITY}, method=6)`, join(from, `${f}.png`), join(DIR, `${f}.webp`));
-    const film = existsSync(frames) && readdirSync(frames).length > 0; if (film) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
+    const film = existsSync(frames) && readdirSync(frames).length > 0, alone = film && !LOOPS[`${id}-angles`]; if (alone) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
     const wrong = `${frames}-wrong`, right = PAIRS[id]?.seat ? `${frames}-right` : frames, { start, sec, box, check, ...lines } = PAIRS[id] ? await pairOf(id, body) : {}; if (film && box && !(existsSync(wrong) && existsSync(right))) throw new Error(`${id}: his rep was filmed, the pair was not (${wrong}, ${right}): its lines would be newer than its film`); if (film && box) twice(right, wrong, start, join(DIR, `${id}-pair`));
     if (box) writeFileSync(join(dirOf('tank'), `${id}-pair.json`), `${JSON.stringify({ sec, ...lines })}\n`); const pair = box && existsSync(join(DIR, `${id}-pair.mp4`)) && { box, says: PAIRS[id].says };
     const missing = [...mine].filter((f) => !existsSync(join(DIR, `${f}.webp`))); if (missing.length) throw new Error(`${id}: no picture of ${missing.join(', ')}`);
-    all[id] = { steps, film: film || existsSync(join(DIR, `${id}.mp4`)), ...(pair && { pair }), box: boxOf(id, dirOf('tank'), [...mine]), shows: { ...all[id]?.shows, [outfit]: now[id] } };
+    all[id] = { steps, film: alone || existsSync(join(DIR, `${id}.mp4`)), ...(pair && { pair }), box: boxOf(id, dirOf('tank'), [...mine]), shows: { ...all[id]?.shows, [outfit]: now[id] } };
   }
   const kept = Object.fromEntries(MOVED.filter((id) => all[id]).map((id) => [id, all[id]])), names = new Set(Object.entries(kept).flatMap(([id, l]) => [...Object.values(l.steps), ...(l.pair ? [`${id}-pair`] : [])])); for (const f of readdirSync(DIR)) if (f.endsWith('.webp') && !names.has(f.slice(0, -5))) rmSync(join(DIR, f)); // a step nobody shows any more
   write(kept);

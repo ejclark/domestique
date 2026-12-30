@@ -59,7 +59,7 @@ function bigOne(id, show) {
   return node;
 }
 function smallOne(id, show, i) {
-  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: ['rep', 'pair'].includes(show.kind) ? 'The lift' : show.say[0] }));
+  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'pair' && shows.some((s) => s.kind === 'rep') ? 'Right and wrong' : ['rep', 'pair'].includes(show.kind) ? 'The lift' : show.say[0] }));
   node.dataset.kind = show.kind;
   if (show.kind === 'wrong') node.setAttribute('aria-label', `The mistake to avoid: ${show.say[0]}`);
   node.addEventListener('click', () => { [shows[0], shows[i]] = [shows[i], shows[0]]; lay(id); });
