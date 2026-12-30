@@ -1,0 +1,4 @@
+FAIL  the finish: every word whole, and "Don't count this workout" in view, over nothing  95429 ms  26 screens. side, day 24: "Bodyweight squat" runs 5 px out of its tile; 1 did not load, first 404 http://127.0.0.1:44277/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["mac"],"ms":102336,"results":[{"name":"the finish: every word whole, and \"Don't count this workout\" in view, over nothing","device":"mac","ok":false,"ms":95429,"why":"26 screens. side, day 24: \"Bodyweight squat\" runs 5 px out of its tile; 1 did not load, first 404 http://127.0.0.1:44277/favicon.ico","errors":[]}]}
+(node:3103) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
