@@ -1,0 +1,5 @@
+db-bench: 47 s
+incline-press: 47 s
+2 lifts
+(node:2618) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
