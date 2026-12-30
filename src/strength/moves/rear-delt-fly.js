@@ -50,14 +50,9 @@ export default {
   starts: 'bottom',
   muscles: ['rear-delts'],
   tempo: { down: 2, up: 1 },
-  // r7: name the dumbbell (riders didn't know which)
-  setup: 'Back to 45, seat to 0. Light dumbbells by the pad\'s front. Lie chest-down, head clear; lift one, then the other.',
   depth: 'arms out wide, hands about level with your back',
   up: 'raise your arms out wide to the sides, not back, elbows a little bent. Shoulders away from your ears.',
-  down: 'lower slowly until the dumbbells hang under your shoulders again.',
-  finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
   mistake: { fault: 'Chest lifts off the pad', fix: 'chest stays down, lighter pair', parts: ['chest'] },
-  tooHeavy: 'the chest lifts or the elbows bend more: do one arm at a time.',
   supports: [FAR_FLOOR], // the toes on the floor behind the seat, front view only (see FAR_FLOOR)
   sources: [],
   kit: (j, card) => {
@@ -75,10 +70,6 @@ export default {
     setup: {
       // 2, the big figure: chest on the pad, the first dumbbell just lifted, the other still on the floor
       pose: hangSide,
-      cues: [
-        { word: 'Chest on pad,\nhead clear', part: 'chest', at: [96, 44] },
-        { word: 'One, then\nthe other', part: 'hands', at: [124, 112] },
-      ],
       // 1, small: standing behind the seat, the dumbbells on the floor under the pad's front
       extra: () => [
         ...miniSide(standing, 4, 34, 76, 86, { label: 'stand behind', src: [-22, 20, 150, 182],
@@ -91,11 +82,6 @@ export default {
     start: {
       view: 'front',
       pose: hang,
-      say: 'Arms hang straight down, palms in, elbows a little bent. Stop each set while you could still do 2-3 more good reps.',
-      cues: [
-        { word: 'Arms\nhang', part: 'hands', side: 'far', at: [8, 132] },
-        { word: 'Chest on\nthe pad', part: 'chest', at: [8, 52] },
-      ],
       // the same moment from the side: face down on the incline pad
       extra: () => miniSide(hangSide, 130, 96, 66, 80, { src: [0, 60, 150, 182], more: (j) => [...bench(BENCH), ...small(j.near.wrist)] }),
     },
@@ -106,31 +92,15 @@ export default {
       verb: 'raise',
       ghost: 'start',
       depthAt: { x0: 22, x1: 178, y: 104 },
-      cues: [
-        { word: 'Out wide,\nnot back', part: 'hands', at: [126, 146] },
-        { word: 'Shoulders\ndown', part: 'shoulder', at: [128, 44] },
-        { word: 'Chest stays\non the pad', part: 'chest', side: 'far', at: [8, 44] },
-      ],
-      arrows: [{ a: [54, 170], b: [20, 146], bow: -8, label: 'up 1 s', at: [8, 132] }],
     },
     down: {
       view: 'front',
       pose: half,
       ghost: 'top',
-      cues: [
-        { word: 'Slow', part: 'hands', at: [154, 76] },
-        { word: 'Chest still\non the pad', part: 'chest', side: 'far', at: [8, 44] },
-      ],
-      arrows: [{ a: [180, 116], b: [144, 160], bow: -10, label: 'down 2 s', at: [194, 178], anchor: 'end' }],
     },
     finish: {
       pose: hangSide,
       title: 'Put them down',
-      cues: [
-        { word: 'One at\na time', part: 'hands', at: [138, 104] },
-        { word: 'Chest stays\non the pad', part: 'chest', at: [8, 52] },
-      ],
-      arrows: [{ a: [150, 128], b: [150, 160], label: '', at: [150, 128] }],
     },
     mistake: {
       // the chest comes up off the pad to swing the dumbbells; ghost: where the chest should stay

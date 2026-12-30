@@ -24,11 +24,8 @@ if (!out) throw new Error('usage: stills.mjs <outDir> [lift-id ...] [--bare]');
 mkdirSync(out, { recursive: true });
 const BAND = 40;
 
-/** A still without its card's title. Set-up pictures keep what is drawn over the body (thumb), the rep's lose their notes (demo). */
-function still(move, picture) {
-  const prims = scene(move, picture, { mode: isSetup(picture) ? 'thumb' : 'demo' });
-  return prims.filter((p) => !(p.at?.[1] < 24 && p.at[0] < 40 && ['circle', 'text'].includes(p.k)));
-}
+/** Set-up pictures keep what is drawn over the body (thumb), the rep's lose their notes (demo). */
+const still = (move, picture) => scene(move, picture, { mode: isSetup(picture) ? 'thumb' : 'demo' });
 
 const frames = [];
 const sheets = [];

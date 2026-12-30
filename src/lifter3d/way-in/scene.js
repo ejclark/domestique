@@ -3,6 +3,7 @@
  * lines up in the room. The film (tools/lifter3d/way-in.html) and the lesson in the app (../../strength/position-ui.js) draw with this. Needs three.js.
  */
 import { makeStage, fit } from '../stage.js';
+import { MAN_MS, coming, filmed } from '../who.js';
 import { loadBody } from '../body.js';
 import { loadLifts } from '../lifts/index.js';
 import { makeGear } from '../lifts/gear.js';
@@ -46,12 +47,14 @@ function faded(g) {
 const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1), front: marks.front?.slice(0, 1) } : null);
 
 /**
- * @param {HTMLCanvasElement} canvas @param {string} id a lift of WAYS @param {{width: number, height: number, quality?: string, ratio?: number, lb?: number, view?: string, room?: number[], marks?: HTMLCanvasElement, font?: string}} o
+ * @param {HTMLCanvasElement} canvas @param {string} id a lift of WAYS @param {{width: number, height: number, quality?: string, ratio?: number, lb?: number, view?: string, room?: number[], marks?: HTMLCanvasElement, font?: string, outfit?: string, man?: boolean, size?: string, wait?: number}} o
  *   room: what to leave free round him, shares of the picture [left, right, under, over]; marks: a canvas over his, for the few words beside a chalk mark; font: theirs
  */
-export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain' }) {
+export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), size = quality, wait = MAN_MS }) {
+  const his = coming(man, size);
   const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, outfit, ...(ratio && { ratio }) }), chalk = makeChalk(stage.scene);
   const { make, bench, bells: waits, lies = [], ahead = bench ? 'z' : 'x', views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
+  const files = await his(wait); if (files) stage.be(files);
   stage.set({ bells: 'dial', lb, bench }); stage.lifter.work([]);
   const gear = makeGear(stage, { id: 'way-in', muscles: [], gear: [...(waits ? ['L', 'R'].map((d) => ({ kind: 'bell', at: (s) => s.bells[d] })) : []), { kind: 'toes' }] });
   // everywhere he and the weights go on the way, so the camera never has to move

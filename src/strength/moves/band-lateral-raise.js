@@ -32,11 +32,8 @@ export default {
   starts: 'bottom',
   muscles: ['shoulders'], // side delts, drawn both sides from the front
   tempo: { down: 2, up: 1 },
-  setup: 'Stand on the middle of the band, feet hip-width. A handle in each hand against your thighs, palms facing in.',
   depth: 'raise until your hands are level with your shoulders, a little in front of you',
   up: 'both arms together, out and a little forward, elbows leading, thumbs level or slightly up.',
-  down: 'lower slowly against the band until your hands are back by your thighs.',
-  finish: 'Lower all the way, then step off the band. Never let it snap back.',
   mistake: { fault: 'Shrugging up high', fix: 'shoulders away from ears; shrugging? Lighter band', parts: ['shoulder'] },
   supports: [],
   sources: [],
@@ -47,41 +44,21 @@ export default {
     setup: {
       view: F,
       pose: sides,
-      cues: [
-        { word: 'Band under\nboth feet', part: 'foot', at: [132, 112] },
-        { word: 'Handles\nby thighs', part: 'hands', at: [132, 60] },
-        { word: 'Palms\nface in', part: 'hands', side: 'far', at: [6, 70] },
-      ],
     },
     start: {
       view: F,
       pose: sides,
-      say: 'Handles against your thighs, palms in, arms long. Unlock the elbows a touch; keep that small bend.',
-      cues: [
-        { word: 'Shoulders\naway from\nyour ears', part: 'shoulder', at: [130, 70] },
-        { word: 'By your\nthighs', part: 'hands', side: 'far', at: [6, 84] },
-      ],
     },
     top: {
       view: F,
       pose: top,
       depthAt: { x0: 20, x1: 180, y: 54 },
-      cues: [
-        { word: 'Elbows: keep\nthe small bend', part: 'elbow', side: 'far', at: [6, 76] },
-        { word: 'Lead with\nthe elbows', part: 'elbow', at: [122, 72] },
-      ],
-      arrows: [{ a: [52, 168], b: [30, 118], bow: -12, label: 'up\n1 s', at: [8, 140] }],
       extra: () => planeInset(126, 106, 30),
     },
     down: {
       view: F,
       pose: both(at(50)),
       ghost: 'top',
-      cues: [
-        { word: 'Slow against\nthe band', part: 'hands', at: [120, 106] },
-        { word: 'Body\nstill', part: 'hips', side: 'far', at: [6, 150] },
-      ],
-      arrows: [{ a: [172, 124], b: [166, 166], bow: -8, label: 'down\n2 s', at: [138, 148] }],
     },
     mistake: {
       // hands past shoulder height, shoulders hunched up toward the ears

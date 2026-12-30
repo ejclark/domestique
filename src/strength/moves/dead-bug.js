@@ -18,26 +18,19 @@ const bottom = { ...start, legs: LONG, arms: { near: start.arms.near, far: arm([
 const cards = {
   setup: {
     pose: start,
-    cues: [{ word: 'Hands over\nshoulders', part: 'hands', at: [150, 84] }, { word: 'Knees over\nyour hips', part: 'knee', at: [14, 74] }],
   },
   start: {
     pose: start,
-    say: 'Press your low back into the floor. Reach one leg and the opposite arm away over 2 s.',
-    cues: [{ word: 'Low back\npressed down', part: 'back', at: [40, 50] }, { word: 'Arms\nstraight', part: 'hands', at: [150, 84] }],
-    arrows: [{ a: [34, 112], b: [14, 140], label: 'down\n2 s', at: [6, 84], bow: 5 }],
     extra: core,
   },
   bottom: {
     pose: bottom,
     depthAt: { x0: 4, x1: 36, y: 173 },
-    cues: [{ word: 'Leg long,\nheel up', part: 'foot', at: [4, 104] }, { word: 'Opposite\narm back', part: 'hands', side: 'far', at: [150, 104] }],
     extra: core,
   },
   up: {
     pose: blend(start, bottom, 0.45),
     ghost: 'bottom',
-    cues: [{ word: 'Breathe out', part: 'chest', at: [66, 62] }, { word: 'Then the\nother side', part: 'knee', side: 'far', at: [66, 92] }],
-    arrows: [{ a: [12, 134], b: [30, 104], label: 'up\n1 s', at: [6, 76], bow: -5 }],
     extra: core,
   },
   mistake: {
@@ -52,11 +45,8 @@ export default {
   short: 'Dead bug',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Lie on your back. Arms straight up over your shoulders, knees over your hips, bent to 90°.',
   depth: 'as low as you can go with your low back still pressed down',
   up: 'bring that arm and leg back over you, then do the other pair.',
-  perSide: 'Alternate sides: right leg with left arm, then left leg with right arm.',
-  tooHeavy: 'your low back lifts: keep the leg higher, or only move the leg.',
   mistake: { fault: 'Low back lifts', fix: 'press it down, leg stays higher', parts: ['back'] },
   supports: [...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: [],

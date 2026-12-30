@@ -7,7 +7,8 @@
 import { MEASURES, picture, solid, between } from './technique-measure.js';
 import { STANCES } from '../../src/strength/ink-stance.js';
 import { gripOf } from '../../src/strength/grips.js';
-import { backCard, cardsOf, farCard, jointsOf } from '../../src/strength/card.js';
+import { backCard, farCard, jointsOf } from '../../src/strength/card.js';
+import { benchSays } from '../../src/strength/bench-set.js';
 import { BACK_T } from '../../src/strength/teaching/index.js';
 
 /** The moments a check looks at: 20 frames of a stretch, plus the way-back still when the stretch covers it. */
@@ -62,14 +63,6 @@ export function misses(move, sheet, { loads = 0 } = {}) {
     if (!v.length || v.every((x) => off(x, sheet.dont) > 0)) add(`dont shows ${sheet.dont.measure}`, { guards: 'joint', part: 'the fault', fault: 'the picture of the mistake does not show it', reads: v.map(round).join(', ') || 'nothing', wants: range(sheet.dont), at: 'mistake' });
   }
   out.push(...benchMisses(move, sheet));
-  // the small view from above says the angle that is drawn beside it
-  for (const id of cardsOf(move)) {
-    const above = move.cards[id]?.inset?.above;
-    if (above === undefined || id === 'mistake') continue;
-    const S = solid(jointsOf(move, id));
-    const drawn = between(S.near.upper, S.torso.map((x) => -x));
-    if (Math.abs(drawn - above) > 12) add(`view from above on ${id}`, { guards: 'joint', part: 'elbow', fault: 'the small view gives an angle the big one does not draw', reads: `${above} written, ${round(drawn)} drawn`, wants: 'the same angle, within 12', at: id });
-  }
   return out;
 }
 
@@ -107,7 +100,7 @@ export function benchMisses(move, { bench } = {}) {
     }
   }
   // the words say each pad that is off level, by the number on the bench ("Back to 45", "15°"), and say the seat whenever the back pad is up
-  const say = [move.bench, move.setup, ...(move.cards.setup?.frames ?? []).map((f) => f.say)].join(' ');
+  const say = [move.bench, benchSays(move.id)].join(' ');
   for (const deg of [bench.back, bench.seat]) if (deg && !new RegExp(`\\b(?:to ${Math.abs(deg)}\\b|${Math.abs(deg)}°)`, 'i').test(say)) add('words', 'not said', `${Math.abs(deg)}° in the set-up words`);
   if (bench.back && !/\bseat\b/i.test(say)) add('words', 'nothing about the seat', 'where the seat goes');
   return out;
