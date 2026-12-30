@@ -18,7 +18,8 @@ requirement"; "The build should hash each chunk so you only load what changes".
 - **The last three days' pieces stay on the site** (`tools/weight/keep.mjs`), so a page opened before a release can still get its lifter or a lesson after it.
 - **Rspack 2.3.7, exactly**, with a lockfile, installed by `npm ci --ignore-scripts` outside the repository, once a machine. The app itself still has no dependency.
 - **An error from his phone** names a bundled place: `node tools/bundle/where.mjs <commit> b/c-1a2b3c4d5e.js:1:523` says which line of ours. Maps are never published.
-- **A way back stays one step** (`tools/rollback.sh`): it builds the old commit the same way; one that can't be bundled goes out as it was written.
+- **A way back stays one step** (`tools/rollback.sh`). A commit from before the bundler is built the way it was built then, so the way back never goes through what may be at fault.
+  Tried from the bundle to the live version in the middle of a workout (`tools/e2e/from-live.mjs --back`).
 
 ## The numbers
 Scripts only, squeezed, the last 13 real releases (Dec 29). "Again": what a phone fetches after a release, the middle one and the average.

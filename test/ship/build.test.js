@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,4 +36,15 @@ test('build-site.sh ships the intervals.icu fixtures that mock mode (?mock=icu) 
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test('a way back to a commit from before the bundler is built as it was then, not through the bundler', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'domestique-old-'));
+  try {
+    mkdirSync(join(dir, 'src/.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, 'src/.github/workflows/build-site.sh'), 'mkdir -p "$2" && echo "apps.html $3" > "$2/as-then"\n');
+    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), join(dir, 'src'), join(dir, 'out'), 'abcdef1234']);
+    assert.deepEqual(readdirSync(join(dir, 'out')), ['as-then']);
+    assert.equal(readFileSync(join(dir, 'out/as-then'), 'utf8'), 'apps.html abcdef1234\n');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

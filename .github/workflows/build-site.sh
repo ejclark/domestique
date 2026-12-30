@@ -10,6 +10,9 @@ SRC=${1:?source dir}
 OUT=${2:?out dir}
 SHA=${3:?sha}
 V=${SHA::7}
+# A way back to a commit from before the bundler builds it the way it was built then: a way back that goes through the thing that may be at fault is none.
+OWN="$SRC/.github/workflows/build-site.sh"
+if [ -f "$OWN" ] && ! grep -q tools/bundle "$OWN" && grep -q 'apps.html' "$OWN"; then exec bash "$OWN" "$@"; fi
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)

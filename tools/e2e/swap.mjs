@@ -96,8 +96,8 @@ export async function stage(p, serve, first = repo, world = {}) {
     if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
     const before = mkdtempSync(join(tmpdir(), 'domestique-before-')); cpSync(out, before, { recursive: true, filter: (f) => !/\/raw$|\.(mp4|webp|jpg|png)$/.test(f) });
     clear(out);
-    const { stderr } = spawnSync('bash', [join(from, '.github/workflows/build-site.sh'), other ?? from, out, sha], { encoding: 'utf8' }); check(!/NOT bundled/.test(stderr), stderr); // the live version by its own way of building: what is on his phone now
-    if (from === repo) await keep(out, async (f) => (existsSync(join(before, f)) ? readFileSync(join(before, f)) : null), sources); // as deploy.yml does it
+    const { stderr } = spawnSync('bash', [join(repo, '.github/workflows/build-site.sh'), other ?? from, out, sha], { encoding: 'utf8' }); check(!/NOT bundled/.test(stderr), stderr); // a version from before the bundler comes out as it is on his phone
+    await keep(out, async (f) => (existsSync(join(before, f)) ? readFileSync(join(before, f)) : null), sources); // as deploy.yml does it
     const had = new Set(filesIn(before).map((f) => relative(before, f))); rmSync(before, { recursive: true, force: true });
     if (other) rmSync(other, { recursive: true, force: true });
     for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, [...readFileSync(join(out, file), 'utf8').matchAll(/modulepreload" href="([^"]+)/g)].map((m) => m[1]).find((f) => !had.has(f)))); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);

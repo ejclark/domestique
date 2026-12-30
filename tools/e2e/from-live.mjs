@@ -5,10 +5,10 @@
  * must not be offered until the ride has ended.
  */
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { lifter } from '../rehearse/lifter.js';
 import { ANSWERS, check, clean, connect, note, realRide, ride, same, stage } from './swap.mjs';
@@ -136,11 +136,11 @@ const OPEN = `(() => { const o = JSON.parse(localStorage.getItem('domestique:str
  * The same in the middle of a workout. The page he has open goes on after the release, and still gets what it asks for by its own names; loaded again it is the new version, with every
  * set where it was; and it opens like that with no signal too.
  */
-export const fromLiveLiftScenario = (serve) => ({
-  name: 'from the live version, mid-workout',
+export const fromLiveLiftScenario = (serve, { goBack = false } = {}) => ({
+  name: goBack ? 'back to the live version, mid-workout' : 'from the live version, mid-workout',
   long: true,
   async run(p) {
-    const live = await liveCheckout(), s = await stage(p, serve, live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
+    const live = await liveCheckout(), s = await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
     const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); };
     /** Loaded again: on with the lift by itself, or by Carry on. */
     const back = async (what) => { // killed: a real phone asks before it leaves a workout, and nobody is here to say yes
@@ -156,12 +156,12 @@ export const fromLiveLiftScenario = (serve) => ({
       await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: Date.now(), weights: {} } }))`);
       await p.waitFor('navigator.serviceWorker.controller', 'the service worker'); await p.go(`${s.url}strength.html?go`); await p.waitFor(`location.search === '?go' && ${ready}`, 'the live lifting page again');
       await p.tap('#start'); await lift(2, 'on the live version');
-      await s.release('bbbbbbb');
+      await s.release('bbbbbbb', {}, goBack ? live.dir : repo);
       await lift(3, 'on the live version, after the release'); // the page is the old one, the site is not
       const late = await p.evaluate(`Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(src|b)\\/.*\\.js/.test(n)))].slice(-40).map((n) => fetch(n, { cache: 'reload' }).then((r) => r.ok || n))).then((all) => all.filter((x) => x !== true))`);
       check(!late.length, `the open page can't get ${late.length} of its own scripts any more, first ${late[0]}`);
       const was = await p.evaluate(OPEN); check(was?.log.length >= 3, `too little done before the update: ${JSON.stringify(was)}`);
-      same(was, await back('the new version'), 'taken in the middle of a workout'); check(await p.evaluate(bundled), 'the page that loaded is not the new one');
+      same(was, await back('the new version'), 'taken in the middle of a workout'); check((await p.evaluate(bundled)) === existsSync(join(goBack ? live.dir : repo, 'tools/bundle')), 'the page that loaded is not the new one');
       await p.evaluate('window.lifterSets = 3'); await lift(4, 'on the new version');
       const then = await p.evaluate(OPEN); same(then, await back('the new version, loaded again'), 'loaded again'); await new Promise((r) => setTimeout(r, 12000)); // it fetches what it may ask for later once it is quiet
       s.down(true); same(await p.evaluate(OPEN), await back('the new version with no signal'), 'with no signal');
@@ -171,3 +171,9 @@ export const fromLiveLiftScenario = (serve) => ({
     } finally { s.close(); rmSync(live.dir, { recursive: true, force: true }); }
   },
 });
+
+/** By hand, before a release that changes how releases are made: node tools/look/ask.mjs run tools/e2e/from-live.mjs --back. Not in the gate: a later version may save what an older one can't read. */
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv.includes('--back')) {
+  const { e2e, serve } = await import('./run.mjs'), { results, ok } = await e2e({ scenarios: [fromLiveLiftScenario(serve, { goBack: true })] });
+  for (const r of results ?? []) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`); process.exit(ok ? 0 : 1);
+}
