@@ -62,7 +62,7 @@ import { createBuddyVoice } from './buddy-voice.js';
 import { setupBuddy, pickLine, waitLine, heldWord, heldOver } from './buddy-ui.js';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.js';
 import { pendingFrom, saveSet } from './watch-save.js';
-import { programView, liveView, summaryView, SOON_SEC } from './render.js';
+import { dayList, programView, liveView, summaryView, SOON_SEC } from './render.js';
 import { benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from './day-map.js';
 import { STRENGTH_SOURCES, STRENGTH_CUES } from './sources.js';
 import { asksUsual, asksAgain, setupUsual } from './usual-ui.js';
@@ -87,6 +87,7 @@ import { wireProgress } from './progress-ui.js';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, backLine, wasHere, isHere } from './open-lift.js';
 import { backTo, tried } from './step-back.js';
 import { wirePosition } from './position-ui.js';
+import { fill, frontLine, mountFront, moveName, upright } from './front.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
 import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } from './visits.js';
@@ -292,9 +293,7 @@ function drawPick() {
   $('show-row-sub').textContent = vm.showSub;
   $('show').hidden = vm.fresh; // the same button, up by Start
   $('show').textContent = vm.show;
-  $('plan').replaceChildren(...vm.today.groups.map((g) => el('li', {},
-    el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
-    ...g.lifts.map((l) => liftCard(l, store.kit, { day: vm.today.groups.flatMap((x) => x.lifts), aim: aimOf(l.id) })))));
+  drawFront(open);
   labeled($('guess'), vm.guess);
   $('guess').hidden = !vm.guess;
   labeled($('effort'), vm.effort);
@@ -312,6 +311,19 @@ function drawPick() {
   drawBuddyRow();
   drawEdit();
   drawKit();
+}
+
+/** Today's lifts, or on a phone held upright what is left of a workout begun: there the pictures are the page, and Start goes on with these. */
+let shownLifts = [];
+const front = mountFront({ lifts: () => shownLifts, easy: () => $('easy-row').click(), redraw: () => { if (!$('pick').hidden) drawPick(); } });
+function drawFront(open) {
+  const on = upright() && startsLeft(open) ? restOf(open) : null, up = upright();
+  const groups = on ? dayList(on, { kit: store.kit, superset: store.data.superset && !on.straight, steps: stepsFor(on, store.kit) }) : vm.today.groups;
+  shownLifts = groups.flatMap((g) => g.lifts);
+  fill($('plan'), groups.map((g) => ({ off: el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
+    lifts: g.lifts.map((l) => liftCard(l, store.kit, { day: shownLifts, aim: on ? null : aimOf(l.id), grows: up ? moveName(l.id) : '', onTap: front.tap })) })));
+  front.draw({ name: on?.name ?? vm.today.name, minutes: on ? leftMinutes(open) : vm.today.minutes,
+    line: frontLine(vm, { left: on?.name, setsLeft: on ? on.items.reduce((n, it) => n + it.sets, 0) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }) });
 }
 
 let bodyIs = '';
@@ -496,7 +508,7 @@ function showPlace() {
   if (name === 'workout') return toLive();
   if (name === 'demo') return run ? toLive() : begin(true);
   if (name === 'done') return $('summary').hidden ? showDone(loadDone()) : undefined;
-  if (name === 'start' || name === 'plan') toStart(name === 'plan');
+  if (['start', 'plan', 'lift'].includes(name)) toStart(name === 'plan');
 }
 
 /** The first screen, on a laptop with the seldom used rows open or not. A workout goes on behind it: a rest runs out, a set stands still. */
@@ -931,7 +943,7 @@ function begin(demo, picked = null, open = null, rest = null) {
   $('demo-tag').hidden = !demo;
   if (open && run.session.phase === 'set') countFor([{ type: 'back', step: run.session.step }]); // its count starts over, with time to get in
   const from = placeOf(here()).name;
-  go(demo ? '#demo' : '#workout', { replace: !['start', 'plan'].includes(from), state: { readyAt: !demo && !open && !picked ? now : null } });
+  go(demo ? '#demo' : '#workout', { replace: !['start', 'plan', 'lift'].includes(from), state: { readyAt: !demo && !open && !picked ? now : null } });
   globalThis.scrollTo?.(0, 0); // Start was tapped from further down the page
   holdWakeLock(() => Boolean(run), () => {});
   run.timer = setInterval(loop, 250);
@@ -1768,7 +1780,7 @@ function end({ not = false } = {}) {
   $('live').hidden = true;
   showDone({ workout, log: session.log, kit, times, demo, kept, dayId, rates, endedAt: session.endedAt, row, ending, spent: sum.spent, line, beat, steps: session.steps }, { sum, saved, not });
   const from = placeOf(here()).name;
-  go('#done', { replace: !['start', 'plan'].includes(from) }); // in the workout's place: Back from here is the first screen, not a workout that is over
+  go('#done', { replace: !['start', 'plan', 'lift'].includes(from) }); // in the workout's place: Back from here is the first screen, not a workout that is over
   updates.look(); // nothing looked during the lift
 }
 

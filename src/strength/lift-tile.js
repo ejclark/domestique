@@ -7,6 +7,7 @@
 import { moveFor } from './technique.js';
 import { gearSvg, loadSvg } from './load-ui.js';
 import { nearPic, stillPic } from './stills.js';
+import { repPic } from './rep-box.js';
 
 const el = (tag, className, ...kids) => {
   const n = Object.assign(document.createElement(tag), { className });
@@ -68,11 +69,11 @@ const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.in
  *   dose: "3 × 10"; brief: a word or two, nothing longer; up: that is good news; said: all of it in words, for a screen reader
  * @param {object} kit
  * @param {{day?: object[], onTap?: (tile: HTMLElement) => void, aim?: object|null}} [o]
- *   near: the picture stands large (stills.js nearPic); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
+ *   near: the picture stands large (stills.js nearPic); grows: framed by its whole rep, and followed by this name when it grows (rep-box.js); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
  */
-export function liftTile(l, kit, { day, onTap = null, aim = null, near = false } = {}) {
-  const move = moveFor(l.id), pic = el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
-  if (move) pic.innerHTML = near ? nearPic(move) : stillPic(move);
+export function liftTile(l, kit, { day, onTap = null, aim = null, near = false, grows = '' } = {}) {
+  const move = moveFor(l.id), rep = grows && move ? repPic(l.id, grows) : null, pic = rep ?? el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
+  if (move && !rep) pic.innerHTML = near ? nearPic(move) : stillPic(move);
   const said = `${l.tag ? `${l.tag} ` : ''}${l.name}${l.said ? `: ${l.said}` : ''}`;
   const drawn = () => {
     if (l.load.load === 'body') return el('span', 'st-tile-load', 'no weight');
@@ -91,5 +92,6 @@ export function liftTile(l, kit, { day, onTap = null, aim = null, near = false }
     l.dose ? quiet(el('span', 'st-tile-dose', gear, el('b', '', l.dose), l.each ? el('span', '', l.each) : null)) : null,
     weightNews(aim) ?? (l.brief ? quiet(el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief)) : null)));
   if (go) go.dataset.lift = l.id;
+  tile.dataset.ex = l.id;
   return tile;
 }

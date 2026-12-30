@@ -131,6 +131,11 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - A question by tap has the place it has by voice: the answers on the line of words, the question over them. What is wrong with the microphone stands beside the number in a
   set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
 
+### Upright on the phone: the lifts are the first screen (`lift-phone-start.css`, `src/strength/front.js`, ADR 0123)
+All of the day's lifts, each with its picture, name, sets and weight; pairs stand together. A tap makes one large (`#lift-<id>`), the others in a row; a second tap is its how-to. Start and the microphone's
+switch stay under the thumb. One line on top at most (`frontLine`); the week, its note, the gear, settings and progress stand below, where Plan goes. A picture is framed by the whole rep
+(`rep-box.js`; `LOW` is measured in the films: a film drawn anew is measured anew). Checked by `tools/e2e/lift-front.mjs`.
+
 ### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`, ADR 0122)
 - The name, the lifter, one row for whatever is said or asked, the weight ("Get two 15s", "Same two 15s": `live-ui.js loadSay`), the time and the reps. Each keeps its place and its size
   from rest to rest. A new part goes into the row for words (`said`, 98 px high, the page's width), where the weights to choose from are, or says why not.
