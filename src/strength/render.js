@@ -409,7 +409,7 @@ export function summaryView(sum, { demo = false, kept = true, dayId = null, next
     still: rest.still ? rest.still : staysOpen(sum, dayId) ? `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.` : '',
     any: sum.setsDone > 0,
     whole: rest.title ? !rest.still : sum.setsDone > 0 && sum.setsDone >= sum.setsPlanned, // the long stroke of paint under the title (garage.css)
-    facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],
+    facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)}${sum.lifts.some((l) => l.unsure?.some(Boolean)) ? '?' : ''} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],
     time: spentLine(sum),
     worked: sum.worked,
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || sameLine(sum.lifts),
