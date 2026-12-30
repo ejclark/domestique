@@ -1,0 +1,12 @@
+phone {"rdl":[186,648],"db-bench":[186,468],"leg-extension":[186,620],"close-press":[186,468],"hammer-curl":[186,648],"lateral-raise":[186,648],"row":[186,468]} 
+phone {"half":[186,290],"stage":[380,312]} 
+360x640 {"rdl":[160,475],"db-bench":[160,327],"leg-extension":[160,423],"close-press":[160,327],"hammer-curl":[160,475],"lateral-raise":[160,475],"row":[160,327]} 
+360x640 {"half":[160,133],"stage":[328,155]} 
+side {"rdl":[370,245],"db-bench":[262,245],"leg-extension":[370,217],"close-press":[262,245],"hammer-curl":[370,245],"lateral-raise":[370,245],"row":[262,245]} 
+side {"half":[154,236],"stage":[340,236]} 
+laptop {"rdl":[721,715],"db-bench":[512,715],"leg-extension":[721,666],"close-press":[512,715],"hammer-curl":[721,715],"lateral-raise":[721,715],"row":[512,715]} 
+laptop {"half":[293,517],"stage":[642,517]} 
+tv {"rdl":[916,897],"db-bench":[651,897],"leg-extension":[916,836],"close-press":[651,897],"hammer-curl":[916,897],"lateral-raise":[916,897],"row":[651,897]} 
+tv {"half":[379,649],"stage":[827,649]} 
+(node:2652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
