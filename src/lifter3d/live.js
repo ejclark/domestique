@@ -10,7 +10,7 @@
  *     room: what to leave free beside him, shares of the picture [left, right, bottom, top]; by: ms since the last picture
  *       and, for a lift that only his arms do, the height in the room under which he may be cut off, metres
  *     loop: true: a rep out of a loop (../lift-loop.js): every rep is drawn like the first, and at() says what stands beside him and where
- *     draws: true: what a commentator would draw beside him (drawn.js) is drawn, in chalk; false or left out, or while the lesson points at something: it is wiped
+ *     draws: true: what a commentator would draw beside him (drawn.js) is drawn, in light; false or left out, or while the lesson points at something: it is wiped
  *   live.turn(name), live.drag([right, down]), live.zoom(by): the camera round the lift that is on (around.js); it stays there for that lift until turn('home')
  *     round: a moment of the lift's slow rounds (rounds.js at()), in place of look: { cam: [from, to], go, step, share, blades }; on: seconds into his way onto the bench instead
  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
@@ -30,10 +30,8 @@ import { partsOf, LOOSE, SET, roundsOf, seatOfStep } from './rounds.js';
 import { along, drawCross, drawSaid, drawStop, TURNS } from './tour-marks.js';
 import { clamp, mix, smooth } from './maths.js';
 import { makeAround, closeTo, placeOf, lensAt, LENS, short } from './around.js';
-import { makeHand, MARKS } from './drawn.js';
-import { DIAL } from './dial-stack.js';
-import { bellSize } from './gear.js';
-import { makeChalk } from './chalk.js';
+import { makeHand } from './drawn.js';
+import { LIGHTS, makeLight } from './light-line.js';
 import { MAN_MS, coming, filmed } from './who.js';
 
 export { FILMED, filmed, MAN_MS } from './who.js';
@@ -110,9 +108,15 @@ export function calmly(beat = CALM_MS) {
     const ms = owed; owed = 0; now = false; return ms; }, next() { now = true; } };
 }
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS, hand: { kinds, marks: MARKED = MARKS, pen: penFor = makeChalk } = {} } = {}) {
+/**
+ * May what is drawn beside him be there now? Not while a stop has its own line, and only where it is read from (read).
+ * In the rounds of a rest it belongs to the plain slow rep (round.sec), from the set's own view too, for there it runs with him: while he waited the line hung beside his other arm, and while the camera swung past his front it flashed up.
+ */
+export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && (round ? round.sec != null && (read || !turned) : read);
+
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS } = {}) {
   const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
-  const around = makeAround(), chalk = penFor(stage.scene); // hand: LIGHT_HAND (light-line.js) draws in light; left out, in chalk
+  const around = makeAround(), beam = makeLight(stage.scene);
   let filmMan = Boolean(files && stage.be(files)), calm = quality === 'phone'; const beat = calmly();
   stage.set({ bells: 'dial' }); await turn();
   const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };
@@ -134,13 +138,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const keptOf = (id, l, front = false) => ((l.kept ??= {})[front] ??= [...l.keep(), ...(hand(l, id)?.keep(front) ?? [])]);
   /** Is he seen from the front, from there? */
   const isFront = (l, round) => Math.abs(short(round, frontOf(l))) < 40;
+  /** And is he seen from where what is drawn beside him is read: near his side or his front? From between them the row's light hung beside his other arm. */
+  const isRead = (id, l, round) => isFront(l, round) || Math.abs(short(round, (l.side ??= placeOf('side', mainOf(id), frontOf(l)).round))) < 25;
   /** The camera in a direction, just near enough that these points fill his place. */
   const frameOf = (view, points, { width: w, height: h, room }) => { const lens = lensOf(w, room); return seatOf(fit(camera({ at: [0, 0.8, 0], tall: 2, ...view }), points, (lens?.full ?? w) / h, lens?.room ?? room)); };
   /** Where they have turned him to (around.js): all of him, or nearer to what the lift is about. Worked out again only when it moves. */
   const ownSeat = (id, l, { round, up, near }, at, keep = l) => {
     const key = [round.toFixed(1), up.toFixed(1), near.toFixed(3), at.width, at.height, ...at.room].join(); if (keep.own_?.key === key) return keep.own_.seat;
-    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l), Boolean(MARKS[id]?.front)) }, from = (front) => frameOf(view, inPicture(keptOf(id, l, front), at.room[4]), at);
-    const toFront = MARKS[id]?.front ? 1 - smooth(15, 75, Math.abs(short(round, frontOf(l)))) : 0, all = toFront <= 0 ? from(false) : toFront >= 1 ? from(true) : between(from(false), from(true), toFront); // what is drawn from the front needs other room: on the way round it comes bit by bit, or the picture jumped (loops.mjs, the row)
+    l.parts ??= closeTo(id, [0, 0.5, 1].map((k) => held(l, k, null)), l.one); const view = { round, up, fov: lensAt(round, up, frontOf(l), Boolean(LIGHTS[id]?.front)) }, from = (front) => frameOf(view, inPicture(keptOf(id, l, front), at.room[4]), at);
+    const toFront = LIGHTS[id]?.front ? 1 - smooth(15, 75, Math.abs(short(round, frontOf(l)))) : 0, all = toFront <= 0 ? from(false) : toFront >= 1 ? from(true) : between(from(false), from(true), toFront); // what is drawn from the front needs other room: on the way round it comes bit by bit, or the picture jumped (loops.mjs, the row)
     let seat_ = all; if (near > 0) { seat_ = between(all, frameOf(view, l.parts, at), Math.min(near, 1)); seat_.tall *= 0.72 ** Math.max(0, near - 1); }
     keep.own_ = { key, seat: seat_ }; return seat_;
   };
@@ -183,15 +189,15 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
     const solved = r?.on != null ? wayOf(on).at(r.on).solved : l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; chalk.draw(drawn.strokes, cam.from);
+    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: mayDraw({ draws: want.draws, stop, round: r, turned: Boolean(asked), read: isRead(on, l, seatOf(cam).round) }), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; beam.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }), ...(want.loop && { said: drawn.say && { text: drawn.say.text, show: drawn.say.show, at: stage.project(drawn.say.at) } }) };
     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));
   };
   /** What is drawn beside him on this lift (drawn.js), or null. */
-  const handOf = (l, id) => makeHand(id, { at: (name, k) => placed(l, name, k), good: (k) => held(l, k, null), speed: (k) => speedOf(l, k) }, MARKED[id], kinds), hand = (l, id) => (l.hand === undefined ? (l.hand = handOf(l, id)) : l.hand);
+  const handOf = (l, id) => makeHand(id, { at: (name, k) => placed(l, name, k) }), hand = (l, id) => (l.hand === undefined ? (l.hand = handOf(l, id)) : l.hand);
   /**
-   * The lift that is on once more, small and beside the big picture (../strength/peek.js): its own moment, camera and chalk, on the same lifter. Drawn on a corner of the canvas and
+   * The lift that is on once more, small and beside the big picture (../strength/peek.js): its own moment, camera and light, on the same lifter. Drawn on a corner of the canvas and
    * copied out before the big picture goes over it, so there is one lifter and one graphics card's worth of him. want: { ex, k, back }; into: the small canvas; width, height: on the glass, px.
    * @returns {{say: string|null}|null} the words of what is drawn beside him, or null: he is not there to be shown
    */
@@ -200,22 +206,18 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const l = lifts[want.ex], dots = stage.renderer.getPixelRatio(); if (!l || on !== want.ex || fade < 1 || !frame || w > frame.width || h > frame.height) return null;
     const at = { width: w, height: h, room: [0.04, 0.04, 0.05, 0.05] }, home = seat(on, OPENS[on] ? 'open' : 'set', at), asked = besideHim.around.at(on, by), cam = camera(asked ? between(home, ownSeat(on, l, asked, at, besideHim.seats), asked.go) : home);
     if (!besideHim.hands.has(on)) besideHim.hands.set(on, handOf(l, on)); const pen = besideHim.hands.get(on), sec = secondAt(want.k, want.back, l.clock, l.own), solved = l.solved(sec); // last, as in show()
-    const drawn = pen?.at({ k: l.clock(sec), back: want.back, by, on: true, front: isFront(l, seatOf(cam).round) }) ?? NOTHING; stage.mark({}); chalk.draw(drawn.strokes, cam.from);
+    const drawn = pen?.at({ k: l.clock(sec), back: want.back, by, on: isRead(on, l, seatOf(cam).round), front: isFront(l, seatOf(cam).round) }) ?? NOTHING; stage.mark({}); beam.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, view: [0, 0, w, h] });
     beat.next(); // it was drawn on a corner of his own picture, so his comes after it
     const [W, H] = [w * dots, h * dots].map(Math.round); if (into.width !== W || into.height !== H) { into.width = W; into.height = H; }
     into.getContext('2d').drawImage(canvas, 0, canvas.height - H, W, H, 0, 0, W, H); return { say: drawn.say?.show > 0.5 ? drawn.say.text : null };
   };
   /** Its camera, by a word; and gone: the next time it begins where the lift is learned from. */
-  const peekTurn = (name) => { if (on) besideHim.around.turn(on, name, OPENS[on] ? openOf(on) : mainOf(on), front(), MARKS[on]?.front && 2); }, peekOff = () => { besideHim.around.clear(); for (const p of besideHim.hands.values()) p?.clear(); };
-  /** Where something is at k of the rep: the weight, the front end of it, or a joint. */
-  const placed = (l, name, k) => { if (name === 'weight') return penOf(l, k); if (name === 'front') return frontAt(l, k); const [side, joint] = name.split('.'), { joints } = held(l, k, null); return [...(joint ? joints[side][joint] : joints[side])]; };
+  const peekTurn = (name) => { if (on) besideHim.around.turn(on, name, OPENS[on] ? openOf(on) : mainOf(on), front(), LIGHTS[on]?.front && 2); }, peekOff = () => { besideHim.around.clear(); for (const p of besideHim.hands.values()) p?.clear(); };
+  /** Where something is at k of the rep: the weight or a joint. */
+  const placed = (l, name, k) => { if (name === 'weight') return penOf(l, k); const [side, joint] = name.split('.'), { joints } = held(l, k, null); return [...(joint ? joints[side][joint] : joints[side])]; };
   /** The middle of what he holds, at k of the rep. */
   const penOf = (l, k) => { const sec = secondAt(k, false, l.clock, l.own), s = l.solved(sec); return [...(l.gear(s, sec).bell?.at ?? s.grip.R.at)]; };
-  /** The end of the weight on the side his head is, at k of the rep. */
-  const frontAt = (l, k) => { const sec = secondAt(k, false, l.clock, l.own), s = l.solved(sec), { at, axis } = l.gear(s, sec).bell ?? { at: s.grip.R.at, axis: s.grip.R.axis ?? [1, 0, 0] }, way = Math.sign(axis[0] * (s.joints.crown[0] - s.joints.hips[0])) || 1, half = small ? bellSize(weight ?? 8).half : DIAL.half; return at.map((v, i) => v + axis[i] * way * half); };
-  /** How fast what he holds goes on the way out at k, metres a second, by the lift's own clock. */
-  const speedOf = (l, k) => { const [a, b] = [Math.max(0, k - 0.02), Math.min(1, k + 0.02)], [p, q] = [penOf(l, a), penOf(l, b)]; return Math.hypot(...p.map((x, i) => x - q[i])) / Math.max(1e-3, secondAt(b, false, l.clock, l.own) - secondAt(a, false, l.clock, l.own)); };
   const goingBack = (l, sec) => { const s = sec % l.own.reduce((a, b) => a + b, 0); return s > l.own[0] + l.own[1] / 2 && s < l.own[0] + l.own[1] + l.own[2] + l.own[3] / 2; };
   const shown = (o) => { canvas.style.opacity = o; if (marks) marks.style.opacity = o; };
   /** The lines over the picture, or none: sharp on any screen, and nothing is touched while there is nothing to show. */
@@ -277,7 +279,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     return each((i) => put(ids.at(-1), i / pictures), wait, pictures);
   };
   const front = () => (on ? frontOf(lifts[on]) : 0);
-  const turn_ = (name) => on && around.turn(on, name, homeOf(on), front(), MARKS[on]?.front && 2), drag = (way) => { beat.next(); return on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)); }, zoom = (by) => on && around.zoom(on, by, homeOf(on));
+  const turn_ = (name) => on && around.turn(on, name, homeOf(on), front(), LIGHTS[on]?.front && 2), drag = (way) => { beat.next(); return on && around.drag(on, turnedRound ? [-way[0], way[1]] : way, homeOf(on)); }, zoom = (by) => on && around.zoom(on, by, homeOf(on));
   /** He leaves the stage. from: how much of him there is to begin with when he comes back: 1, or 0 to come up out of the dark. */
   const away = (from = 1) => { on = null; draws(1, 1, null); was = null; fade = from; for (const l of Object.values(lifts)) l.use(false); };
   /** The lesson for a lift, as a clock (tour.js). */

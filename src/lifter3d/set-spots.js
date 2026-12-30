@@ -50,7 +50,7 @@ export const SET_SPOTS = {
   },
   /* Seen from high over his feet, his head at the top (the rule for a press). */
   'db-bench': PRESS, 'incline-press': PRESS,
-  /* From behind his working side. The pull's way and how high the elbow goes are in chalk already (drawn.js), so neither is drawn here. */
+  /* From behind his working side. The pull's way and how high the elbow goes are in light already (light-line.js), so neither is drawn here. */
   row: {
     back: { at: (s) => add(mid(s.joints.hips, s.joints.neck, 0.5), [0, 0.13, 0]), line: (s) => [add(s.joints.hips, [0, 0.13, 0]), add(s.joints.neck, [0, 0.09, 0])] },
     shoulders: { at: (s) => mid(j(s, 'L', 'shoulder'), j(s, 'R', 'shoulder'), 0.5), line: (s) => ['R', 'L'].map((d) => add(j(s, d, 'shoulder'), [0, 0.06, 0])) },

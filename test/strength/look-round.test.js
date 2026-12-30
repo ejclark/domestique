@@ -18,7 +18,7 @@ test('what meant something else still does', () => {
   for (const [t, type] of [['closer to failure', 'closer'], ['push me harder', 'closer'], ['go back', 'back'], ['back', 'back'], ['from the top', 'recount'], ['back to the set', 'undo'], ['go back to step two', 'step2'], ['show me', 'show'], ['go', 'ready'], ['next', 'done'], ['go lighter', 'lighter'], ['show me again', 'show']]) assert.equal(parseHeard(t)?.type, type, t);
   for (const t of ['other side', 'the other side', 'right', 'left', 'my left side hurts', 'turn it up', 'turn the count off', 'my back', 'back hurts', 'the side door is open', 'in the front row', 'that is right', 'ten on the left side', 'he came in from behind to win it', 'the view is great', 'look at that']) assert.equal(viewIn(t.toLowerCase()), null, t);
 });
-test('the chalk is there while he learns or rests, and gone before the set gets hard', () => {
+test('the light is there while he learns or rests, and gone before the set gets hard', () => {
   assert.ok(drawsNow({ phase: 'rest' }) && drawsNow({ phase: 'ready' })); assert.deepEqual([0, 1, 2, 9].map((reps) => drawsNow({ phase: 'set', reps, now: 1e6 })), [true, true, false, false]);
   assert.equal(drawsNow({ phase: 'set', reps: null, now: 1e6 }), false, 'a lift he knows'); assert.equal(drawsNow({ phase: 'set', reps: 7, turnedAt: 1e6, now: 1e6 + LOOK_MS - 1 }), true, 'he turned him to look'); assert.equal(drawsNow({ phase: 'set', reps: 7, turnedAt: 1e6, now: 1e6 + LOOK_MS }), false); assert.equal(drawsNow({ phase: 'checkin' }), false);
 });

@@ -36,9 +36,9 @@ export function drawCross(x, [a, b], r, show) {
   x.restore();
 }
 
-/** The chalk of the marks they stand beside: CHALK.tone in drawn.js, --cue in the garage (theme.css). */
+/** The white of the words beside a mark: --cue in the garage (theme.css). */
 const SAID = '#ffffff';
-/** A few words beside a chalk mark (drawn.js), in the chalk's own color with a dark edge. under: below the point, in its middle; else to the right of it. The other arm's picture is turned round, words and all, so there they are drawn the other way first. */
+/** A few words beside a mark (drawn.js), white with a dark edge. under: below the point, in its middle; else to the right of it. The other arm's picture is turned round, words and all, so there they are drawn the other way first. */
 export function drawSaid(x, W, H, project, { at, text, show, under = false, font, mirrored = false }) {
   const [a, b] = project(at), size = Math.max(13, Math.min(H / 26, W / 34)); x.save(); x.globalAlpha = clamp(show); x.translate(a * W, b * H); if (mirrored) x.scale(-1, 1);
   x.font = `700 ${size}px ${font}`; x.textAlign = under ? 'center' : mirrored ? 'right' : 'left'; x.textBaseline = under ? 'top' : 'middle'; x.lineJoin = 'round'; x.lineWidth = size * 0.28; x.strokeStyle = '#04070e'; x.strokeText(text, 0, under ? size * 0.35 : 0); x.fillStyle = SAID; x.fillText(text, 0, under ? size * 0.35 : 0); x.restore();

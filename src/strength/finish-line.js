@@ -220,7 +220,7 @@ export function energyView(energy) {
 }
 
 /** How hard each workout was. Shown and not judged: hard is not better, and neither is easy. */
-export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.length ? `A bar is a workout; 10 is all you had. Two at 9 or 10 in a row take one set off each lift the next time.` : 'Not rated yet. It asks once after each workout.' });
+export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.length ? `A bar is a workout; 10 is all you had.` : 'Not rated yet. It asks once after each workout.' });
 
 /** Working sets of the last seven days for the muscles that lead, a set that works one indirectly as half (indirect-half). */
 export function setsView(rows, now) {

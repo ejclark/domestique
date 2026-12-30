@@ -52,8 +52,8 @@ export const LOOK = `(() => {
   const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #foot, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
   /** The one line at the foot of a rest; an answer they asked for may be as long as it is. */
   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
-  /** The way to end it stays, and Back (strength-places.css, lift-mic.css). A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
-  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #finish, #leave, #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
+  /** The way to end it stays, and Back (strength-places.css, lift-mic.css), or the one button they are behind in a rest on a phone held upright (#ways, lift-phone-rest.css). A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
+  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #finish, #leave, #ways, #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
   return { old: [...document.querySelectorAll('[data-drawn]')].filter(seen).length, avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
@@ -211,7 +211,7 @@ export const liftHandsScenario = {
         if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < inSet * 0.15, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest, on ${await p.evaluate('innerWidth + "x" + innerHeight')}: ${await rows()}`);
         const none = await look();
         must(!none.buttons.length, `${screen}: ${none.buttons.join(', ')} drawn while it listens`);
-        must(await p.evaluate(`(() => { const e = document.getElementById('finish'), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })()`), `${screen}: no way to end it in sight`);
+        must(await p.evaluate(`(() => { const ways = document.getElementById('ways'), e = ways.getClientRects().length ? ways : document.getElementById('finish'), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })()`), `${screen}: no way to end it in sight`);
         const before = await place();
         await p.evaluate(`dispatchEvent(new PointerEvent('pointermove'))`);
         await run(300);

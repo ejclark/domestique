@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { whoPlays, wordAt, loopKey, hasLoop } from '../src/lift-loop.js';
+import { whoPlays, wordAt, passed, loopKey, hasLoop } from '../src/lift-loop.js';
 import { LOOPS, SIDES } from '../src/lifter3d/loops/index.js';
 import { FILMS, STILLS, roundOf, stale, wordsOf } from '../tools/lifter3d/loops.mjs';
 import { anglesOf, seenFrom } from '../tools/lifter3d/angles.js';
@@ -38,9 +38,9 @@ test('when a word stands there is read off the pictures, over the end too', () =
 test('the round is one whole rep and begins while he stands still at the far end', () => {
   assert.deepEqual(roundOf('row'), { sec: 4, from: 1.2 }); assert.deepEqual(roundOf('split-squat'), { sec: 4, from: 2.2 });
 });
-test('the chalk of the third round is the chalk of the fourth: the line has no seam either', () => {
+test('the light of the third round is the light of the fourth: the line has no seam either', () => {
   for (const [ex, front] of [['row', false], ['split-squat', false], ['split-squat', true]]) {
-    const hand = makeHand(ex, { at: (name, k) => [name === 'R.knee' ? 0.45 : 0.4 + k * 0.01, 0.2 + k * 0.4, name[0] === 'L' ? 0.1 : -0.1], good: () => ({}), speed: () => 1 }), seen = [];
+    const hand = makeHand(ex, { at: (name, k) => [name === 'R.knee' ? 0.45 : 0.4 + k * 0.01, 0.2 + k * 0.4, name[0] === 'L' ? 0.1 : -0.1] }), seen = [];
     for (let i = 0; i < 4 * 240; i++) { const s = (i % 240) / 60, k = s < 1 ? s : s < 1.5 ? 1 : s < 3.5 ? 1 - (s - 1.5) / 2 : 0, d = hand.at({ k, back: s >= 1.25 && s < 3.75, by: 1000 / 60, always: true, front }); seen.push(JSON.stringify([d.strokes.map((x) => [x.pts, x.ink(0.3), x.ink(0.8), x.wide(0.5)]), d.say])); }
     for (let i = 480; i < 720; i++) assert.equal(seen[i], seen[i + 240], `${ex} ${front ? 'front' : 'side'}, picture ${i - 480}`);
   }
@@ -57,9 +57,13 @@ test('a round from two sides: the camera moves only while he stands still, and t
   assert.equal(a.sec, 2 * a.rep); assert.ok(a.sec <= 10 + 1e-9, 'a view that was missed comes round in seconds');
   const turns = a.turns(4 * a.rep); assert.deepEqual(turns.slice(0, 4).map((x) => x.name), ['front', 'side', 'front', 'side']);
   for (const { at } of turns.slice(1)) { const into = at % a.rep; assert.ok(into >= moves && into + PACE.go <= a.rep + 1e-9, 'the way round fits in the stand');
-    for (let u = 0; u <= PACE.go - 0.02; u += 0.05) assert.equal(a.chalk(at + u), false, 'no chalk sweeps through him on the way'); assert.ok(!a.chalk(at - 0.45), 'half a second to go in'); }
+    for (let u = 0; u <= PACE.go - 0.02; u += 0.05) assert.equal(a.lit(at + u), false, 'no light sweeps through him on the way'); assert.ok(!a.lit(at - 0.45), 'half a second to go in'); }
   for (let t = 0; t < a.rep; t += 0.05) { assert.ok(a.repAt(t + 0.05) > a.repAt(t)); assert.ok(Math.abs(a.repAt(t + a.sec) - a.repAt(t) - 8) < 1e-6); }
   assert.ok(Math.abs(a.repAt(a.rep) - 4) < 1e-6);
   const [front, side] = seenFrom(tempo, ['front', 'side'], -0.15), says = (t) => [front, side].map((w) => wordAt(w, t, a.sec));
   assert.deepEqual(says(0), [1, 0], 'it begins from the front'); assert.deepEqual(says(a.rep + 0.15), [0, 1]); assert.deepEqual(says(moves + PACE.go / 2 + 0.2 + 0.15), [0, 0], 'no name on the way');
+});
+test('he stands a beat longer at the second a page asks for: once a round, also when a picture comes late or the round begins in between', () => {
+  assert.equal(passed(null, 1, 2), false); assert.equal(passed(1.25, 1.2, 1.25), true); assert.equal(passed(1.25, 1.25, 1.3), false, 'not twice'); assert.equal(passed(1.25, 1.1, 1.24), false);
+  assert.equal(passed(3.75, 3.7, 0.03), true, 'over the end'); assert.equal(passed(3.75, 3.8, 0.03), false); assert.equal(passed(0.02, 3.9, 0.03), true);
 });

@@ -2,18 +2,18 @@
  * A lift going round for ever: one contained part, the same wherever a lift is shown. He does the rep at a set's own pace and it ends exactly where it began, so nobody
  * can say where the round starts.
  *
- *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/); plain: no chalk; lead: the one that matters on this page (today's first lift)
- *   'round'                                                    an event, as each round begins again: he stands still then, so that is when a page changes its words
+ *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/); plain: no light; lead: the one that matters on this page (today's first lift)
+ *   loop.waitAt = 2.25; loop.hurry()                            he stands still a beat longer at that second of every round (null: nowhere), and gets there fast this once
  *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
  *   - Always a square (seen from close by: upright), as wide as its place. The page gives it room, never another crop.
- *   - A still picture first: the far end of the rep, chalk and all. It is the round's own first picture, so it starts and stops without a jump.
+ *   - A still picture first: the far end of the rep, light and all. It is the round's own first picture, so it starts and stops without a jump.
  *   - One at a time on a page: the one touched, else the lead, else the only one there. The others stand still in their best pose.
  *   - It plays while it is in view. Sent to rest, it finishes its round first. A tap on the one that plays rests it, a tap on another plays that one.
  *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more.
  *   - A device that asks for less motion gets the still; a tap still plays it.
- *   - The words of the chalk stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
+ *   - The words of the light stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';
@@ -51,11 +51,16 @@ export function wordAt({ from, to }, t, sec, ease = 0.25) {
   return into > long ? 0 : Math.min(1, into / ease, (long - into) / ease);
 }
 
+/** How long he waits at the second a page asked for, ms, and how fast he gets there when it has just asked. */
+export const WAIT = 1200, HURRY = 2.5;
+/** Did the film just pass that second? A picture may come late, and the round begin again in between. */
+export const passed = (at, was, t) => at != null && (t >= was ? was < at && at <= t : was < at || at <= t);
+
 const page = { all: new Set(), eye: null };
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const inOrder = () => [...page.all].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 function settle() { const all = inOrder(), who = whoPlays(all.map((x) => x.asks), calm()); all.forEach((x, i) => (i === who ? x.go() : x.rest())); }
-const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const e of list) e.target.asks.seen = e.isIntersecting; settle(); }, { threshold: 0.5 }));
+const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const e of list) for (const l of page.all) if ((l.frame ?? l) === e.target) l.asks.seen = e.isIntersecting; settle(); }, { threshold: 0.5 }));
 
 class LiftLoop extends (globalThis.HTMLElement ?? Object) {
   asks = { seen: false, lead: false, touched: 0, rested: false };
@@ -70,11 +75,16 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
       this.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && touch(true)); this.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && touch(false));
       this.addEventListener('click', () => { if (this.dataset.state !== 'plays') return touch(true); Object.assign(this.asks, { touched: 0, rested: true }); settle(); });
     }
-    page.all.add(this); eye().observe(this);
+    page.all.add(this); this.frame = this.closest('.st-rep') ?? this; eye().observe(this.frame); // in a frame smaller than the film it is the frame that is seen
   }
+  waitAt = null;
+  hurry() { this.on(); if (this.film) this.film.playbackRate = this.waitAt == null || calm() ? 1 : HURRY; }
+  /** He stands here a beat, then goes on. */
+  stand(v) { v.pause(); v.playbackRate = 1; this.stands = setTimeout(() => this.on(), WAIT); }
+  on() { if (!this.stands) return; clearTimeout(this.stands); this.stands = null; const v = this.film; if (!v || this.dataset.state === 'still') return; v.play().then(() => this.watch(v), () => {}); }
   /** Something else moves on the page: this one ends its round and rests, or may go on. */
   hold(on) { Object.assign(this.asks, { touched: 0, rested: on }); settle(); }
-  disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
+  disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this.frame ?? this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
   say(t) { [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
   load() {
@@ -89,11 +99,18 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     if (this.dataset.state === 'plays') { if (this.film) this.film.loop = true; return; }
     this.dataset.state = 'plays'; await this.load(); const v = this.film; if (!v) { this.dataset.state = 'still'; return; } if (this.dataset.state !== 'plays') return;
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
-    // the words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side
-    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)), tick = (_, shown) => { if (v !== this.film || v.paused || mine !== this.ticks) return; const t = shown?.mediaTime ?? v.currentTime; if (t < was - 0.5) this.dispatchEvent(new Event('round')); was = t; this.say(t); next(tick); }; let was = 0; tick();
+    this.watch(v);
+  }
+  /** The words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side. */
+  watch(v) {
+    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)); let was = v.currentTime;
+    const tick = (_, shown) => {
+      if (v !== this.film || v.paused || mine !== this.ticks) return; const t = shown?.mediaTime ?? v.currentTime, here = passed(this.waitAt, was, t);
+      was = t; this.say(t); if (here) this.stand(v); else next(tick);
+    }; tick();
   }
   rest() {
-    if (this.dataset.state !== 'plays') return; const v = this.film;
+    if (this.dataset.state !== 'plays') return; const v = this.film; if (this.asks.seen) this.on(); else { clearTimeout(this.stands); this.stands = null; }
     if (v && this.asks.seen && !v.paused) { v.loop = false; this.dataset.state = 'ends'; return; } // it finishes its round: 'ended' puts it back
     v?.pause(); if (v) v.currentTime = 0; this.say(0); this.dataset.state = 'still';
   }

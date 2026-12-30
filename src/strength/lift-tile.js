@@ -7,6 +7,7 @@
 import { moveFor } from './technique.js';
 import { gearSvg, loadSvg } from './load-ui.js';
 import { nearPic, stillPic } from './stills.js';
+import { repPic } from './rep-box.js';
 
 const el = (tag, className, ...kids) => {
   const n = Object.assign(document.createElement(tag), { className });
@@ -24,7 +25,7 @@ const button = (className, label, onTap, ...kids) => {
 /** The same lift with other equipment, for a day that has both: only then does the name say which. */
 const TWINS = {
   rdl: 'Dumbbell RDL', 'ez-rdl': 'EZ-bar RDL', 'db-hip-thrust': 'Dumbbell thrust', 'ez-hip-thrust': 'EZ-bar hip thrust',
-  'rfe-split-squat': 'Bulgarian squat', 'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
+  'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
 };
 /** Two names that were too long for a tile. */
 const SHORTER = { 'cs-row': 'Supported row', 'ez-ohp': 'Overhead press' };
@@ -38,11 +39,12 @@ export function tileName(l, day = [l]) {
 /**
  * A weight that can be changed where it stands: a step lighter, the number, a step heavier. A tap on the number opens the phone's own
  * list of every weight the kit can set, so a far one is as near as the next. Also on the laptop's list of words (main.js drawDay).
- * @param {{name: string, weight: number, aim: object, unit?: string}} o aim: tile-weight.js of()
+ * @param {{name: string, weight: number, aim: object, unit?: string, why?: string[], under?: string}} o aim: tile-weight.js of(), next-load.js loadAim();
+ *   why: what each step is for, lighter first; under: a line under the number
  */
-export function weightWays({ name, weight, aim, unit = aim.unit }) {
-  const step = (label, sign, onTap) => {
-    const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign);
+export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under = '' }) {
+  const step = (label, sign, onTap, what = '') => {
+    const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign, what ? el('small', '', what) : null);
     b.disabled = !onTap;
     b.dataset.aim = `${aim.id}${sign}`;
     return b;
@@ -52,7 +54,7 @@ export function weightWays({ name, weight, aim, unit = aim.unit }) {
   pick.dataset.aim = aim.id;
   pick.setAttribute('aria-label', `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`);
   pick.addEventListener('change', () => aim.set(Number(pick.value)));
-  return el('span', 'st-lbs', step('Lighter', '−', aim.down), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, pick), step('Heavier', '+', aim.up));
+  return el('span', 'st-lbs', step('Lighter', '−', aim.down, why[0]), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), step('Heavier', '+', aim.up, why[1]));
 }
 /** What a change leaves beside it: the big step to say yes to, or what the weight was. null: nothing */
 export function weightNews(aim) {
@@ -67,11 +69,11 @@ const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.in
  *   dose: "3 × 10"; brief: a word or two, nothing longer; up: that is good news; said: all of it in words, for a screen reader
  * @param {object} kit
  * @param {{day?: object[], onTap?: (tile: HTMLElement) => void, aim?: object|null}} [o]
- *   near: the picture stands large (stills.js nearPic); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
+ *   near: the picture stands large (stills.js nearPic); grows: framed by its whole rep, and followed by this name when it grows (rep-box.js); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
  */
-export function liftTile(l, kit, { day, onTap = null, aim = null, near = false } = {}) {
-  const move = moveFor(l.id), pic = el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
-  if (move) pic.innerHTML = near ? nearPic(move) : stillPic(move);
+export function liftTile(l, kit, { day, onTap = null, aim = null, near = false, grows = '' } = {}) {
+  const move = moveFor(l.id), rep = grows && move ? repPic(l.id, grows, { soon: true }) : null, pic = rep ?? el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
+  if (move && !rep) pic.innerHTML = near ? nearPic(move) : stillPic(move);
   const said = `${l.tag ? `${l.tag} ` : ''}${l.name}${l.said ? `: ${l.said}` : ''}`;
   const drawn = () => {
     if (l.load.load === 'body') return el('span', 'st-tile-load', 'no weight');
@@ -90,5 +92,6 @@ export function liftTile(l, kit, { day, onTap = null, aim = null, near = false }
     l.dose ? quiet(el('span', 'st-tile-dose', gear, el('b', '', l.dose), l.each ? el('span', '', l.each) : null)) : null,
     weightNews(aim) ?? (l.brief ? quiet(el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief)) : null)));
   if (go) go.dataset.lift = l.id;
+  tile.dataset.ex = l.id;
   return tile;
 }

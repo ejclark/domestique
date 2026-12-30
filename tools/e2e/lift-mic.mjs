@@ -32,10 +32,10 @@ export function moved(a, b) {
   return bad;
 }
 
-/** The start screen with nothing kept. Each screen has its own address (places.js), so from one of them the plain one is no new page: another page comes between. */
+/** The start screen with nothing kept. Each screen has its own address (places.js), so from one of them the plain one is no new page: another page of ours comes between, never about:blank (lift-places.mjs load). */
 export async function fresh(p, base) {
   for (const clear of [true, false]) {
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
     await p.go(`${base}strength.html?day=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
@@ -173,6 +173,7 @@ export const liftStopScenario = {
       await run(from === 'set' ? 12000 : 3000);
       must(await on() === from, `${what}: it is a ${await on()}`);
       await shot(`${what}-1`);
+      if (await p.evaluate(`document.getElementById('ways').getClientRects().length > 0`)) await press('#ways'); // a rest on a phone held upright: both ways out are behind it (lift-phone-rest.css)
       await press('#finish'); await shot(`${what}-2`);
       const words = await p.evaluate(`document.getElementById('sure-go').textContent`);
       must(/kept$/.test(words), `${what}: ending says "${words}"`);

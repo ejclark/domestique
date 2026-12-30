@@ -83,7 +83,7 @@ function listen(on) {
 
 const host = () => $('position-fig');
 /**
- * What is left free round him, shares of the picture: his shoes and the chalk stay clear of its edge. Beside the words the whole of his way, back foot and all, stands
+ * What is left free round him, shares of the picture: his shoes and the line on the floor stay clear of its edge. Beside the words the whole of his way, back foot and all, stands
  * right of the middle: the words fill the other side, and a gap between them and him would be the only empty place on the page (Eric, Dec 27).
  */
 const roomIn = ({ left, width, height }) => (left <= 60 ? [0.04, 0.04, 0.09, 0.05] : width > height * 0.88 ? [0.27, 0.11, 0.09, 0.05] : [0.12, 0.09, 0.09, 0.05]); // a narrow half: he keeps his size
@@ -133,8 +133,8 @@ async function load(lift) {
     t = 0; was = 0;
   } catch (e) { clearTimeout(late); if (at) plain(String(e?.message ?? e)); }
 }
-/** Seconds the chalk has been on the floor: it is drawn as he comes to rest on his knee, and stays for as long as his feet do. */
-const chalked = (part) => (part === 'kneel' ? t - shown.lessons.kneel.sec : 9);
+/** Seconds the line of light has been on the floor: it comes as he comes to rest on his knee, and stays for as long as his feet do. */
+const lined = (part) => (part === 'kneel' ? t - shown.lessons.kneel.sec : 9);
 function frame(now) {
   if (!at) return;
   raf = requestAnimationFrame(frame);
@@ -148,7 +148,7 @@ function frame(now) {
   const empty = !roundOf(at).bells;
   const m = l.at(still ? l.sec : t, { empty, calm: still ? t : null }), view = m.sides?.view ?? null;
   host().dataset.seen = String(Boolean(view)); if (view) host().dataset.view = view === 'front' ? 'From the front' : 'From the side';
-  scene.put(m, { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: still ? 1000 : by * 1000, chalked: still && part === 'kneel' ? 9 : chalked(part), line: part !== 'out' });
+  scene.put(m, { empty, mirrored: mirrored(at), rep: part === LESSONS[at.lift].rep, by: still ? 1000 : by * 1000, lined: still && part === 'kneel' ? 9 : lined(part), line: part !== 'out' });
   host().dataset.at = `${at.round}.${part}.${still || t >= l.sec ? 'held' : 'moving'}`; // for the check that walks through it
 }
 

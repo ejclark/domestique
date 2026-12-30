@@ -5,6 +5,7 @@
 .st-lift .st-bar #leave { flex: none; display: grid; place-items: center; width: 48px; min-width: 48px; padding: 0; }
 #leave svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #live > .st-bar > .st-time { margin-right: auto; }
+#ways, .st-load-say { display: none; } /* a rest on a phone held upright has them (lift-phone-rest.css) */
 #leave { transition: opacity 0.25s; }
 #live[data-buttons="false"] #leave { opacity: 0; visibility: hidden; pointer-events: none; }
 #live[data-screen="set"] > .st-bar > #finish { margin-left: auto; }
