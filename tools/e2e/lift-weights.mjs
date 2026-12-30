@@ -92,7 +92,14 @@ export const liftWeightsScenario = {
     await shot('phone-workout');
     // after the first real set at a weight they set: how to change it stands there, and nothing had to be answered or opened first (LESSONS 241)
     const screen = `document.getElementById('live').dataset.screen`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
-    await p.waitFor(`(() => { const last = document.getElementById('set-was'); if (${screen} === 'rest' && ${up('set-was')} && last.textContent.includes('${two} lb')) return true; [...document.querySelectorAll('#skip, #done')].find((b) => b.checkVisibility())?.click(); return false; })()`, 'the rest after the first working set', 60000);
+    const trail = `(window.trail ??= [])`;
+    await p.waitFor(`(() => {
+      const last = document.getElementById('set-was'), was = ${up('set-was')} ? last.textContent : '', now = [${screen}, document.getElementById('next').textContent.slice(0, 40), was, ${up('ask')} ? 'asked' : '', document.getElementById('live').dataset.lesson === 'true' ? 'lesson' : ''].filter(Boolean).join(' | ');
+      if (${trail}.at(-1) !== now) ${trail}.push(now);
+      if (${screen} === 'rest' && was.includes('${two} lb')) return true;
+      if (${screen} !== 'rest' || !/Split squat/.test(was)) [...document.querySelectorAll('#skip, #done')].find((b) => b.checkVisibility())?.click();
+      return false;
+    })()`, 'the rest after the first working set', 60000).catch(async (e) => { await shot('phone-rest-after-lost'); throw new Error(`${e.message}: ${(await p.evaluate(trail)).join(' > ')}`); });
     await shot('phone-rest-after');
     const ways = await p.evaluate(`[...document.querySelectorAll('#load-pick .st-lbs > button, #load-pick select')].map((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`);
     must(!(await p.evaluate(up('ask'))) && ways.length === 3 && ways.every(Boolean), `after a set, the weight can't be changed: ${JSON.stringify(ways)}`);
