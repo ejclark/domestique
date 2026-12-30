@@ -1,0 +1,4 @@
+FAIL  someone new sets their weights: seen at once, a little or a lot, and kept  22306 ms  timed out waiting for the first question; 1 did not load, first 404 http://127.0.0.1:40973/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":32705,"results":[{"name":"someone new sets their weights: seen at once, a little or a lot, and kept","device":"pixel6","ok":false,"ms":22306,"why":"timed out waiting for the first question; 1 did not load, first 404 http://127.0.0.1:40973/favicon.ico","errors":[]}]}
+(node:2502) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
