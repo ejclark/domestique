@@ -85,6 +85,7 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
   for (const n of [2, 0, 3, 1]) {
     const was = left(); tap(n); assert.equal(left(), was, 'the clock');
     await advance(2000);
+    assert.deepEqual($('pair-over').children.map((c) => [c.attrs.lift, c.attrs.view]), n === AVOID_AT ? [['db-bench', 'pair']] : [], 'what to avoid, on a lift that has the film: right beside wrong in his place, and he is back with the next line');
     assert.equal(lit(), n); assert.ok(lines()[n].dataset.under, 'a little more under it'); assert.equal(lines().filter((li) => li.dataset.under).length, 1); assert.equal(was - left(), 2);
   }
   $('skip').click(); await advance(500);
@@ -122,4 +123,12 @@ test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mi
 });
 test('Q: "Is the bench flat for the row?" With "each side" on the line there is still room for the bench: "10 each side", then "bench flat"', () => {
   assert.match(css('lift-rest'), /:has\(\.st-bench-say\)[^{]*\.st-cell:first-child:has\(> \.st-per\) > \.st-u \{[^}]*clip-path/, '"reps" is left for a voice to read');
+});
+test('Q: "It was gone before I saw it." What to avoid stays up for a whole round of right beside wrong, drawn in 3D or flat', async () => {
+  const { HOW } = await import('../../src/lifter3d/how/index.js'); let n = 0;
+  for (const ex of Object.keys(HOW).filter((id) => HOW[id].pair)) {
+    const { sec } = JSON.parse(readFileSync(new URL(`../../src/lifter3d/how/${ex}-pair.json`, import.meta.url), 'utf8')); n += 1;
+    for (const ask of [FLAT, SOLID]) { const f = partFilm(ex, AVOID_AT, { room: 60, ask }); let up = 0; while (up < f.sec && (f.rounds ? f.moment(up).step : f.part(up)) === AVOID_AT) up += 0.05; assert.ok(up >= sec + 1, `${ex}: up for ${up.toFixed(1)} s, a round takes ${sec}`); }
+  }
+  assert.ok(n >= 3);
 });

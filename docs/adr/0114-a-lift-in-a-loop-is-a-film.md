@@ -51,3 +51,18 @@ its cues in `teaching/` and nothing else.
 The new skin and arm are too heavy to draw on a phone, so they come as a film too (`src/lifter3d/close/`): one rep from close by, first on the lift's how-to, above steps that keep
 their pictures. It is not the live lifter, so it doesn't follow what he wears, there is one file a lift, and whose work is in it is said under it. Only the how-to asks for it. The curl is the first.
 Checked by `tools/lifter3d/how-look.mjs`.
+
+## Added Dec 30: right and wrong at the same time
+The owner saw a line that bends for a moment beside right and wrong together; the second makes the difference easier to spot, and it was picked. So a lift can have a pair: the same rep filmed twice, once with its one mistake, in
+step, with one line on his body that shows what differs. From the first it keeps the moment it goes wrong: the two start exactly alike; the wrong one folds into the mistake on the way out, is all the way there
+where he stands still, and comes back out. It takes the place of the rep and of the small still of the mistake. No words under it; a screen reader still hears every cue.
+- **One film holds both halves.** Two films would drift apart on a slow phone, and he would compare two different moments. The page cuts the halves out, close on the part that differs, and stands them next to each other, on a phone held upright too, which was picked over bigger ones on top of each other.
+- **The lines are data, drawn by the page** (`how/<lift>-pair.json`): sharp at any size, and changed without filming. They are worked out from his own joints and skin at 40 moments (`tools/lifter3d/how/pair.js`); a test compares them with how he moves today.
+- **Where good form is a range the range is drawn** (`slices`): a slice from the joint, its edges from the lift's technique sheet, pale while he is outside it and green once he is in it. Elbows on a press, hips on the leg extension. A straight back has no range, so it has only its line.
+- **A line is a check too.** What a line stands for is one measure of him with one range from his lift's technique sheet (`check` in `pairOf`): the slice lights up by it, and a test holds the good man to it through the whole rep and wants the wrong one out of it. Its first run found the good elbows on the bench at 44 degrees where 45 to 70 is good. A lift gets no line without one.
+- **The film starts at the far end of the rep**, where the two differ most, so its first picture is also the right still for who asks for less motion.
+- A check and a cross, a whole line and a dashed one, in the slice or out of it, say right and wrong without color.
+- **Its own camera where the lift's hides the fault** (`seat` in PAIRS): the bench press is seen from his side, where elbows that go out can't be told from good ones, so its pair is filmed from above.
+- **Between sets too** (`src/strength/pair-over.js`): while the line that says what to avoid is on, the two lie over the lifter in his own place; nothing else on the screen moves. He stays until their picture is there. The stills and lines are fetched as a workout begins, a film when it is first shown.
+- What it costs: a film for each outfit of a lift, 0.33 to 0.47 MB, filmed again whenever his pose changes, and on these pages somebody who sees the screen no longer reads the cues beside the rep.
+- First on three lifts: Romanian deadlift, bench press, leg extension. The rest need their mistake as a real pose first; a lift that turns between two sides keeps its words.
