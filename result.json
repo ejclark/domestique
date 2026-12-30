@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop,phone",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"set\": 4}, {\"say\": \"make it twenty\", \"wait\": 5}, {\"say\": \"go back to fifteen\", \"wait\": 5}, {\"say\": \"actually twenty was fine\", \"wait\": 5}, {\"say\": \"back to twenty\", \"wait\": 5}, {\"say\": \"twenty on the press\", \"wait\": 5, \"pic\": \"weights\"}, {\"say\": \"same as last time\", \"wait\": 4}, {\"set\": 2}, {\"say\": \"twenty\", \"wait\": 5, \"pic\": \"bare\"}, {\"say\": \"make it forty five\", \"wait\": 5, \"pic\": \"45\"}, {\"say\": \"go back\", \"wait\": 5}, {\"say\": \"five pounds heavier five pounds heavier\", \"wait\": 5, \"pic\": \"twice\"}, {\"say\": \"I went back to fifteen\", \"wait\": 5}, {\"set\": 2}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 12
+}
