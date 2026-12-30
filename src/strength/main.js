@@ -1393,7 +1393,7 @@ function draw() {
   const v = run.session.view(Date.now());
   peek.keep(`${v.phase}${run.session.i}`);
   const seen = run.buddy ? buddy.view() : null, early = seen?.ask?.early && !framed() && !upright(); // a phone on its side has room for him or for the question: he goes first there, till it is asked
-  const rising = comingDown(now) && !oneLayout(); // they are getting up with the weights: how is what a phone's one place says first
+  const rising = comingDown(Date.now()) && !oneLayout(); // they are getting up with the weights: how is what a phone's one place says first
   const asked = questionOf(run, { view: early || rising ? { ...seen, ask: null } : seen, hears: buddy.hears() });
   const question = asked?.kind === 'coach' && (run.open === run.session.i || (v.toGoSec <= SOON_SEC && !buddy.view().gate)) ? null : asked; // the stepper has its place, or the set is about to begin
   drawHands(v, question);
@@ -1605,7 +1605,7 @@ function draw() {
   const chosen = loads && !offer && v.phase === 'rest' && lastSet()?.ex === loads.id ? lastSet() : null; // which weight next: beside what they just did with this one
   const still = !run.demo && v.phase === 'rest' && run.session.log.at(-1)?.unsure ? run.session.log.at(-1) : null; // nobody has said how many it was: it asks until they lift again
   const keptToo = single && question?.kind === 'coach' && !still; // under the clock there is room for what was kept while the coach asks about it
-  const keeps = !run.demo && (!question || keptToo) && !(still && now - shown.at < SETTLE_MS) && (guessed || !b?.waiting) && (canFix(v) || chosen || still) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
+  const keeps = !run.demo && (!question || keptToo) && !(still && now - shown.at < ASKED_BY_MS) && (guessed || !b?.waiting) && (canFix(v) || chosen || still) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
   drawKept($('set-was'), keeps ? v.asking ?? chosen ?? still : null, { hears: buddy.hears() && !asks && Boolean(canFix(v) || still), open: Boolean(canFix(v) || (still && run.buddy)), next: v.next?.ex });
   $('ask').hidden = !ask || Boolean(question) || (!opened && optionsAt !== null); // one question at a time, and the options have its place while they are open
   $('live').dataset.fix = String(Boolean(ask) && opened);
@@ -1673,7 +1673,7 @@ function footNow(v, { b, ask, said, now, step, list, more }) {
   });
 }
 /** The coach's question is up this soon after a set at the latest, ms: nothing stands in for it till then and goes again. */
-const SETTLE_MS = 700;
+const ASKED_BY_MS = 700;
 /** How long the question about a guessed weight has a rest to itself, ms. */
 const ASK_MS = 20000;
 /** How long a workout picked up again says which one it is, ms. */
