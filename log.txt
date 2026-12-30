@@ -1,0 +1,4 @@
+FAIL  the workout open on the phone, on the laptop  27739 ms  a rest at 1512: the line about the phone lies over Dial both ends in the cradle. Shake it: no plate moves.
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":44494,"results":[{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":false,"ms":27739,"why":"a rest at 1512: the line about the phone lies over Dial both ends in the cradle. Shake it: no plate moves.","errors":[]}]}
+(node:2610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
