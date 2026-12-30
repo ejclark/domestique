@@ -1,0 +1,6 @@
+sl-rdl film: 266 s
+db-hip-thrust film: 295 s
+ez-hip-thrust film: 165 s
+3 lifts
+(node:2436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
