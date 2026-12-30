@@ -2,8 +2,8 @@
 /**
  * One command for the critics (ADR 0083, skill `critic`). Run it when a judged page changed and is about to ship:
  *
- *   node tools/critic/critic.mjs                 walk the page; same screens and words as last time: a free receipt. Else: the prompts to hand out
- *   node tools/critic/critic.mjs record          check the readers' answers and write the receipt (metrics/critic.jsonl)
+ *   node tools/critic/critic.mjs                 walk the page; same screens and words as one that was read: nothing to do. Else: the prompts to hand out
+ *   node tools/critic/critic.mjs record          check the readers' answers and write the receipt (metrics/critic/rows/, a file each)
  *   node tools/critic/critic.mjs answer K-3 2 "why it may ship"     one point the critics would stop at; on the lifting page a point raised
  *                                                again after a release takes --ask "<question for the owner>" or --his "<his decision>" (ADR 0113)
  *   node tools/critic/critic.mjs missed "<what he found, reworded>" --kind layout [--caught]    a find of the owner's, against the last receipt
@@ -68,6 +68,47 @@ export const LIFT_LIKE = { flash: 1, live: false };
 export function alike(was, is, { flash = 4, live = true } = {}) {
   const [a, b] = [phrases(was, flash, live), phrases(is, flash, live)];
   return a.stayed.every((p) => b.all.has(p)) && b.stayed.every((p) => a.all.has(p));
+}
+
+/** A line that only says "wait": how long it stands is the machine's doing. It stood 1.0 to 1.5 s on one and the same version (Dec 30), and was most of what differed. */
+export const WAITING = ['Reading your workouts'];
+
+/**
+ * Do several walks of one version, taken together, show what the read one did? No two walks of a page fall quite alike: of 45 pairs on the lifting page, each of
+ * one version, a third differed (Dec 30). So a phrase counts as new only when every walk shows it, and as gone only when none does. A change is in every walk:
+ * all 1,101 pairs of versions of it that differed walk by walk still did.
+ * @param {string} was the walk that was read @param {string[]} walks @param {boolean} ride
+ */
+export function alikeIn(was, walks, ride) {
+  const { gone, come } = unlike(was, walks, ride);
+  return !gone.length && !come.length && (ride || (walks.some((w) => saidAlike(was, w)) && walks.some((w) => stoodAlike(was, w))));
+}
+
+/** What no walk explains: phrases of the read walk that none of these shows, and new ones that all of them do; and what only some showed. */
+export function unlike(was, walks, ride) {
+  const o = ride ? { flash: 4, live: true } : LIFT_LIKE;
+  const a = phrases(was, o.flash, o.live), all = walks.map((w) => phrases(w, o.flash, o.live));
+  const waits = (p) => WAITING.includes(p) && a.all.has(p); // one that turns up new is a change like any other
+  const fresh = (b) => b.stayed.filter((p) => !a.all.has(p));
+  return {
+    gone: a.stayed.filter((p) => !waits(p) && !all.some((b) => b.all.has(p))),
+    come: fresh(all[0]).filter((p) => all.every((b) => b.stayed.includes(p))),
+    odd: [...new Set(all.flatMap(fresh))].filter((p) => !all.every((b) => b.stayed.includes(p))),
+  };
+}
+
+/**
+ * The reading these walks of one version may stand on: the newest whose words they show together, and whose pictures, talk and spoken lines one of them shows by itself.
+ * @param {object[]} rows @param {string} page @param {{sig: object, text: string}[]} walks @param {(id: string) => string|null} kept what a reading's walk said
+ */
+export function standsOn(rows, page, walks, kept) {
+  const twice = new Set(rows.filter((r) => r.kind !== 'same').map((r) => r.id).filter((id, i, all) => all.indexOf(id) !== i)); // an old number that two readings share: whose answers are they?
+  return rows.filter((r) => {
+    if (r.page !== page || r.kind === 'same' || twice.has(r.id)) return false;
+    const was = kept(r.id)?.split('\nROOM ON THE SCREEN')[0], ride = r.talk !== undefined;
+    const whole = walks.filter((w) => ['unseen', 'looks', 'talk'].every((k) => w.sig[k] === r[k]));
+    return whole.some((w) => w.sig.walk === r.walk) || (Boolean(was) && whole.some((w) => ride || saidAlike(was, w.text)) && alikeIn(was, walks.map((w) => w.text), ride));
+  }).at(-1) ?? null;
 }
 
 /** What is said and done in a walk, clock times left out: every line, and how often. */
@@ -136,6 +177,14 @@ export function modeFor(rows, page, sig, full = false, seen = () => false) {
   return { kind: 'recheck', of: judged };
 }
 
+/**
+ * No two walks fall quite alike, so up to this many are held together against each reading (alikeIn), half a minute each, and it stops at the first that settles it.
+ * Measured on walks of one and the same version (Dec 30): lifting settles in one 83 times of 100, in two 98; the ride 31, 63, 81, 91, then 6 of 6 in five.
+ */
+export const WALKS = { lift: 3, ride: 5 };
+/** How run() begins when one more free walk may save a reader; ask.mjs then asks for it by itself. */
+export const AGAIN = 'Not sure yet:';
+
 /** What a person meets differently from one walk to the next: lines that went (-) and came (+), the clock times left out. */
 export function changed(was, is) {
   const lines = (t) => t.split('\n').map((l) => l.replace(/^\d+:\d\d  /, '')).filter(Boolean);
@@ -178,11 +227,18 @@ export function readAnswer(raw, codes, hash) {
 /** Did the glance reader report the picture spoilt on purpose? */
 export const sawTheControl = (findings, name) => findings.some((f) => String(f.moment).includes(bare(name)) && /cover|block|grey|gray|box|hid|panel|rectangle|obscur|blank/i.test(`${f.what} ${f.seen}`));
 
-const nextId = (rows) => `K-${1 + Math.max(0, ...rows.map((r) => Number(r.id.slice(2)) || 0))}`;
+/** Named after what was read, not counted up: two branches can't both take the next number. Read the same version again: -2, -3. @param {{id: string}[]} rows @param {string} print the page's fingerprint */
+export function idFor(rows, print) {
+  const base = `K-${print.slice(0, 8)}`, taken = new Set(rows.map((r) => r.id));
+  for (let n = 1; ; n += 1) { const id = n === 1 ? base : `${base}-${n}`; if (!taken.has(id)) return id; }
+}
 
 /** One folder per version, so two can be judged side by side. */
 const home = (page, print) => join(tmpdir(), 'domestique-critic', `${page.replace('.html', '')}-${print}`);
-const add = (root, row) => appendFileSync(join(root, 'metrics/critic.jsonl'), `${JSON.stringify(row)}\n`);
+const add = (root, row) => {
+  mkdirSync(join(root, 'metrics/critic/rows'), { recursive: true });
+  writeFileSync(join(root, `metrics/critic/rows/${row.id}${row.stop ? `.${row.stop}` : ''}.json`), `${JSON.stringify({ ...row, made: new Date().toISOString() })}\n`);
+};
 
 /** A walk made on another machine, if it was of exactly this version. @param {string} from @param {string} dir @param {string} page @param {string} now */
 export function takeWalk(from, dir, page, now) {
@@ -191,35 +247,48 @@ export function takeWalk(from, dir, page, now) {
   cpSync(from, dir, { recursive: true });
 }
 
-/** Walk the page, then either a free receipt or the prompts. */
-async function run({ root, ledger, page, full, at, walked }) {
-  const { screens, rows } = { screens: load(ROOT).screens, rows: load(ledger).rows };
-  const s = screens[page];
-  if (!s?.walk) throw new Error(`${page} has no walk (tools/critic/screens.json)`);
+/**
+ * Walk the page (or take a walk made elsewhere) and hold it against every reading so far.
+ * @returns {Promise<{mode: {kind: string, of?: object}, seen: object[], sig: object, sections: string[], dir: string, now: string, spoken: string|null, kept: Function, showed: Function}>}
+ */
+export async function hold({ root, ledger, page, full = false, walked, dir = null }) {
+  const s = load(ROOT).screens[page], { rows } = load(ledger);
   const now = fingerprint(root, page, s.also);
-  const had = rows.filter((r) => r.page === page && r.fingerprint === now).at(-1);
-  if (had && !full) {
-    const open = openStops(had, rows);
-    return `${page} as it stands has a receipt (${had.id}). ${open.length ? `Still to answer:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : 'Nothing to do.'}`;
-  }
-  const dir = home(page, now);
+  dir ??= home(page, now);
   if (walked) takeWalk(walked, dir, page, now);
   else await walk({ root, out: dir, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) && existsSync(join(root, 'tools/local/serve.mjs')) });
   const seen = read(join(dir, 'walk.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
   const broke = seen.find((r) => r.who === 'PAGE ERROR');
-  if (broke) throw new Error(`the page threw during the walk, fix that first: ${broke.what}`);
+  if (broke) throw Object.assign(new Error(`the page threw during the walk, fix that first: ${broke.what}`), { page: true });
   const spoken = existsSync(join(dir, 'talk.txt')) ? read(join(dir, 'talk.txt')) : null;
   const sig = { ...signature(seen, read(join(dir, 'walk.txt')), spoken), ...(spoken === null && { unseen: unseen(root, filesOf(root, page, s.also)) }) };
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
   const text = read(join(dir, 'walk.txt'));
   const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, LIFT_LIKE) && saidAlike(was, text) && stoodAlike(was, text); };
-  const mode = modeFor(rows, page, sig, full, showed);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
-  if (mode.kind === 'same') {
-    const id = nextId(rows);
-    add(ledger, { id, at, page, kind: 'same', of: mode.of.id, fingerprint: now, ...sig, sections });
-    return `Every word and picture of the walk is as it was at ${mode.of.id}: free receipt ${id}. Commit metrics/critic.jsonl.`;
+  return { mode: modeFor(rows, page, sig, full, showed), seen, sig, text, sections, dir, now, spoken, kept, showed };
+}
+
+/** Walk the page: the same as one that was read, or the prompts. */
+async function run({ root, ledger, page, full, at, walked }) {
+  const { screens, rows } = { screens: load(ROOT).screens, rows: load(ledger).rows };
+  const s = screens[page];
+  if (!s?.walk) throw new Error(`${page} has no walk (tools/critic/screens.json)`);
+  const print = fingerprint(root, page, s.also);
+  const had = rows.filter((r) => r.page === page && r.fingerprint === print).at(-1);
+  if (had && !full) {
+    const open = openStops(had, rows);
+    return `${page} as it stands has a receipt (${had.id}). ${open.length ? `Still to answer:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : 'Nothing to do.'}`;
   }
+  const { mode, seen, sig, text, sections, dir, now, kept, showed } = await hold({ root, ledger, page, full, walked });
+  const file = join(dir, 'walks.json'), walks = [...(existsSync(file) ? JSON.parse(read(file)) : []), { sig, text }]; // every walk of this version so far: no two fall quite alike
+  writeFileSync(file, JSON.stringify(walks));
+  const of = standsOn(rows, page, walks, kept);
+  if (of) {
+    const open = openStops(of, rows);
+    return `Every word and picture of the walk is as it was at ${of.id}. Nothing to write down: GitHub's check walks it too, and clears it (tools/critic/same.mjs).${open.length ? ` Still to answer there:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : ''}`;
+  }
+  if (mode.kind === 'same') mode.kind = 'full'; // like one whose number two readings share: nobody can say which
   const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
@@ -257,9 +326,19 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, before: before.talk, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
-  return [`${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
+  const more = WALKS[s.walk] - walks.length;
+  return [...(more > 0 && !full ? [`${AGAIN} ${walks.length} walk(s) of this version so far, and up to ${WALKS[s.walk]} are held together: walk it again first, that is free.`] : []), `${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), `Then: node tools/critic/critic.mjs record${page === LIFT ? '' : ` --page ${page}`}`].join('\n');
 }
+
+/**
+ * The newest reading of a page, in a file both of two changes that alter how it looks have to write. So those two do clash, and the second one meets
+ * the first before it merges, not after. A change nobody can see writes nothing here and clashes with none.
+ */
+const newest = (root, page, id) => {
+  mkdirSync(join(root, 'metrics/critic/newest'), { recursive: true });
+  writeFileSync(join(root, `metrics/critic/newest/${page.replace('.html', '')}.txt`), `${id}\n`);
+};
 
 /** Check the answers, then write the receipt, everything found, and what has to be answered. */
 function record({ root, ledger, page, at }) {
@@ -289,7 +368,7 @@ function record({ root, ledger, page, at }) {
     if (name === 'recheck' && !a.worse) throw new Error(`${name} left out "worse": what did the change take away? Give it to a fresh helper again.`);
     found.push(...(a.worse ?? []).map((f) => ({ by: name, ...f, hurts: 'worse' })), ...a.findings.map((f) => ({ by: name, ...f })));
   }
-  const id = nextId(rows);
+  const id = idFor(rows, job.fingerprint);
   const stops = found.filter((f) => BLOCKS.includes(f.hurts)).map((f, i) => ({ n: i + 1, by: f.by, moment: f.moment, what: f.what, ...(f.was ? { was: f.was } : {}) }));
   const count = Object.fromEntries([...HURTS, 'worse'].map((h) => [h, found.filter((f) => f.hurts === h).length]));
   mkdirSync(join(ledger, 'metrics/critic'), { recursive: true });
@@ -297,13 +376,14 @@ function record({ root, ledger, page, at }) {
   copyFileSync(join(dir, 'heard.txt'), join(ledger, `metrics/critic/${id}.txt`));
   const { readers, stand, ...kept } = job;
   add(ledger, { id, ...kept, at, readers: Object.keys(readers), found: count, stops });
+  newest(ledger, page, id);
   const out = asks(page) ? shippedOf(ledger) : new Set();
   for (const st of stops.filter((x) => x.was)) { // an answer given before holds for the release it was given for, and after that only when the owner was asked
     const of = rows.find((x) => x.id === job.of), old = of?.answers[st.was];
     if (old && !(asks(page) && out.has(`${of.id} ${st.was}`) && !settled(old))) add(ledger, { id, stop: st.n, answer: old, at });
   }
   return [`Receipt ${id}: ${count.stops} would stop a person, ${count.worse} worse than before, ${count.slows} slow them, ${count.small} small. All of it: metrics/critic/${id}.json`,
-    ...stops.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`), stops.length ? `Fix each (then run this again), or: node tools/critic/critic.mjs answer ${id} <n> "<why it may ship>"` : 'Commit metrics/critic.jsonl and metrics/critic/.'].join('\n');
+    ...stops.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`), stops.length ? `Fix each (then run this again), or: node tools/critic/critic.mjs answer ${id} <n> "<why it may ship>"` : 'Commit metrics/critic/.'].join('\n');
 }
 
 function answer({ ledger, id, n, why, ask, his, at }) {

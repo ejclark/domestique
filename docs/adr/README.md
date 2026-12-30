@@ -6,6 +6,9 @@ structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
 changes by a new record that supersedes the old; the old one stays, with its
 status set to `superseded by NNNN`.
 
+The table below ends with 0127: later records have no row, `npm run info` lists them all from
+their own title and status.
+
 Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
 `.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer
