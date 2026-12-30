@@ -116,8 +116,7 @@ export function calmly(beat = CALM_MS) {
 export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS, hand: { kinds, marks: MARKED = MARKS, pen: penFor = makeChalk } = {} } = {}) {
   const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), chalk = penFor(stage.scene); // hand: LIGHT_HAND (light-line.js) draws in light; left out, in chalk
-  if (files) stage.be(files);
-  let filmMan = Boolean(files), calm = quality === 'phone'; const beat = calmly();
+  let filmMan = Boolean(files && stage.be(files)), calm = quality === 'phone'; const beat = calmly();
   stage.set({ bells: 'dial' }); await turn();
   const build = async (id) => { const lift = await liftFor(id, body, stage, 'dial', { even: true }); lift.use(false); return { ...lift, own: parts(lift.starts, lift.beat), seats: new Map() }; };
   for (const id of ids) { lifts[id] = await build(id); await turn(); }
@@ -270,7 +269,9 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
    * The page gets a turn after each lift. The first lift tells: slower than `most` by far, and the rest isn't tried.
    * Where the film man is what makes it slow, the drawn one takes over and is tried instead.
    */
-  const tryOut = (o) => tryBoth(() => tryOnce(o), o.most, () => { if (!filmMan) return false; stage.be(null); filmMan = false; return true; });
+  const tryOut = (o) => tryBoth(() => tryOnce(o), o.most, plainer);
+  /** The drawn man from here on, where the film man is too much. @returns {boolean} false: he already is the drawn one */
+  const plainer = () => { if (!filmMan) return false; stage.be(null); filmMan = false; return true; };
   const tryOnce = async ({ width, height, dots = null, pictures = 8, most = Infinity }) => {
     if (dots) stage.renderer.setPixelRatio(dots);
     const gl = stage.renderer.getContext(), dot = new Uint8Array(4), at = { width, height }, wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot), put = (ex, k) => draw({ ex, lb: weight ?? 25, k, back: false }, at), one = (ex, k) => each(() => put(ex, k), wait, 1);
@@ -286,5 +287,5 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   const lesson = (ex, o) => (lifts[ex] ? tourOf(ex, o) : null);
   /** The slow rounds that fit in the rest there is, as a clock (rounds.js). */
   const rounds = (ex, { getsOn = false, ...o } = {}) => (lifts[ex] ? roundsOf(ex, { ...o, way: (getsOn && wayOf(ex)?.total) || 0 }) : null);
-  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, filmed: () => filmMan, calm: (yes) => { calm = yes; beat.next(); }, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
+  return { opens: (ex) => Boolean(OPENS[ex]), draw, peek, peekTurn, peekOff, turn: turn_, drag, zoom, looking: () => (on ? around.now(on) : null), lesson, rounds, light, spot, reach, again, add, tryOut, plainer, filmed: () => filmMan, calm: (yes) => { calm = yes; beat.next(); }, away, stage, lifts, at: () => last, stop: () => stage.renderer.dispose() };
 }

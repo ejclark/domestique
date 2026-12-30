@@ -1,4 +1,4 @@
-# 0119. One man, in the films and in the app
+# 0121. One man, in the films and in the app
 
 Status: accepted to build, off for everybody (Dec 29, 2026)
 
@@ -10,10 +10,10 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 - **One man, modeled once.** A script slims him down for the phone and the laptop; nobody edits the light versions by hand.
 - **He rides on the app's own body.** `film-man.js` puts his skin, eyes, shorts and hairs on the bones of `lifter.js`, which stays underneath, not drawn. All 48 lifts, the tank, the shoes, breath and growth work with no change.
 - **Clothes are parts of their own**, worn by whoever stands there.
-- **He may never cost a workout**: without his files, or too slow, the drawn man stands there.
+- **He may never cost a workout**: without his files, with two versions of them mixed, or too slow at the start or later on a hot phone, the drawn man stands there. The flat figure comes only after both.
 - **His speed is timed with pictures one behind the other** (`each` in `live.js`), then checked for as long as he is up. A wait after every single picture made a phone look several times slower than it is.
 - **30 pictures a second on a phone, for either man** (`calmly`): enough for a lift, half the work and heat, and room for a browser that is slower at 3D than the next one on the same phone.
-- **Off** (`FILMED` in `who.js`) until he runs smoothly on a phone like the owner's, the 19 sets by voice still pass, and the owner says so. His files are in the repo since the owner said yes to that (Dec 29); going live is a yes of its own.
+- **Off** (`FILMED` in `who.js`) until he runs smoothly on a phone, the 19 sets by voice still pass, and the owner says so. His files are in the repo since the owner said yes to that (Dec 29); going live is a yes of its own.
 
 ## Options weighed
 - Keep two men: every fix twice, and they drift apart, as they did.
@@ -23,6 +23,6 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 
 ## Consequences
 - Easier: a fix to his body, hair or skin reaches the films and the app in one build.
-- Harder: 1.9 MB to fetch on a phone in place of 0.3 MB, and more work for each picture. On the owner's phone (Mali-G710, Dec 29) both men came at 60 a second for four minutes in one run, and at 34 to 60 in another, where the card was reached another way (ANGLE); a picture took 15 to 23 ms.
+- Harder: 1.9 MB to fetch on a phone in place of 0.3 MB, and more work for each picture. On a phone two years old or so (Dec 29) both men came at 60 a second for four minutes in one run, and at 34 to 60 in another, where the card was reached another way (ANGLE); a picture took 15 to 23 ms.
 - The app leans on places inside three.js's own shader text. A new three.js could move them, so a test checks that each of our lines still lands.
 - Pictures made ahead (the list, the how-to pages) still show the drawn man; they are drawn again when he goes live.

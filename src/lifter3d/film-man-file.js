@@ -13,6 +13,8 @@ export function column(b, [at, n, wide, bytes]) {
   }
   return out;
 }
+/** How long man.bin has to be for this man.json, bytes: a phone may still hold one of the two from an older version. */
+export const long = ({ parts }) => Math.max(...Object.values(parts).flatMap((p) => Object.values(p)).filter((c) => Array.isArray(c) && c.length === 4).map(([at, n, wide, bytes]) => at + n * wide * bytes));
 /** Where the points of a part stand, metres. */
 export function points(b, { lo, step, P }) { const q = column(b, P), out = new Float32Array(q.length); for (let i = 0; i < q.length; i++) out[i] = lo[i % 3] + q[i] * step; return out; }
 /** The way his skin faces, as three numbers from -1 to 1, and a fourth: how thick hair grows there. */

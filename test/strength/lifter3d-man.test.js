@@ -1,11 +1,13 @@
 /**
  * The film man on the app's own bones: does he wear what the app says, does he go away again, and does a workout still start without him?
- * His real files aren't in the repo, so he is put together here out of the app's own body: same shape, same bones, packed the way his files are.
+ * For most of it he is put together here out of the app's own body: same shape, same bones, packed the way his files are.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { body } from '../../tools/lifter3d/measure.mjs';
-import { column, points, ribbons } from '../../src/lifter3d/film-man-file.js';
+import { column, long, points, ribbons } from '../../src/lifter3d/film-man-file.js';
 import { loadMan, makeMan } from '../../src/lifter3d/film-man.js';
 import { filmed, tryBoth, each, calmly, FILMED } from '../../src/lifter3d/live.js';
 import { BASE, makeBody } from '../../src/lifter3d/lifter.js';
@@ -90,6 +92,14 @@ test('"does my workout still start?" without his files, or with a broken one, th
     globalThis.fetch = async () => { throw new Error('no network'); }; assert.equal(await loadMan('laptop'), null);
     globalThis.fetch = async () => new Response('<html>'); assert.equal(await loadMan('phone'), null);
   } finally { globalThis.fetch = real; }
+});
+test('his two files belong together, in both sizes: one left over from an older version is no film man, never a garbled one', async () => {
+  const read = (f) => readFileSync(new URL(`../../src/lifter3d/man/${f}`, import.meta.url)), real = globalThis.fetch;
+  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/man.bin`)).length, long(JSON.parse(read(`${size}/man.json`))), size);
+  try { globalThis.createImageBitmap = async () => ({ width: 1, height: 1 });
+    const from = (json) => async (url) => new Response(read(/man\.json$/.test(url) ? json : String(url).split('/man/')[1]));
+    globalThis.fetch = from('phone/man.json'); assert.ok(await loadMan('phone')); globalThis.fetch = from('laptop/man.json'); assert.equal(await loadMan('phone'), null);
+  } finally { globalThis.fetch = real; delete globalThis.createImageBitmap; }
 });
 test('too slow with him, the drawn man is tried before the flat figure; fast enough, nobody swaps', async () => {
   const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };

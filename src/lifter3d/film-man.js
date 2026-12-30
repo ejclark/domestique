@@ -6,7 +6,7 @@
  */
 import * as T from './vendor/three.js';
 import { opened } from './body.js';
-import { column, facing, points, ribbons } from './film-man-file.js';
+import { column, facing, points, ribbons, long } from './film-man-file.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
 
@@ -17,6 +17,7 @@ export async function loadMan(size = 'phone', base = HERE) {
     const at = new URL(`${size}/`, base), got = async (name, from = at) => { const r = await fetch(new URL(name, from)); if (r.ok === false) throw new Error(`${name} is not here`); return r; };
     const picture = async (name, from) => { const b = await (await got(name, from)).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', imageOrientation: 'flipY' }); return i; };
     const [meta, bin, color, normal, shade, iris, pores] = await Promise.all([got('man.json').then((r) => r.json()), got('man.bin').then((r) => r.arrayBuffer()).then(opened), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
+    if (bin.byteLength !== long(meta)) throw new Error('two versions of him');
     return { meta, bin: new Uint8Array(bin), color, normal, shade, iris, pores, make: makeMan };
   } catch { return null; }
 }
@@ -50,7 +51,9 @@ export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
   };
   const { wear } = flesh, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`;
   /** How far inside the shorts' waist and leg edges a point at rest is, metres: they hang a little lower than the ones drawn on the app's body. */
-  const legs = points(bin, parts.shorts).reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.002).toFixed(4)};`;
+  const hung = points(bin, parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
+  /** How far under the shorts' own top edge, metres: at his back it hangs lower than the drawn shorts' did, and a strip of his skin there had the cloth's color. */
+  const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.002).toFixed(4)};`;
   /** Every part of him moves as the skin of the app's body does there: what swells, breathes and creases. */
   const moves = (sh, more = '', tucked = '') => {
     Object.assign(sh.uniforms, flesh.uniforms);
@@ -65,8 +68,8 @@ export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN; varying float vGrow; uniform sampler2D shadeMap; uniform sampler2D poreMap; uniform vec3 cloth; uniform vec3 sockColor; uniform float sockTop; uniform vec3 sore; uniform float hurt; uniform vec3 red; vec3 broadN; vec3 midN; float open1;\n' + KNIT)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.72) * 1.3; // the app's picture keeps every color as strong as it is, where a film's lets bright ones pale
-${INSIDE}
-diffuseColor.rgb = mix(diffuseColor.rgb, cloth, smoothstep(0.0, 0.004, min(low, over)) * step(at.x, 0.26)); // under the shorts his skin has their color, so a fold that bends too far never shows him through
+${INSIDE} ${COVERED}
+diffuseColor.rgb = mix(diffuseColor.rgb, cloth, smoothstep(0.0, 0.004, min(covered, over)) * step(at.x, 0.26)); // under the shorts his skin has their color, so a fold that bends too far never shows him through
 diffuseColor.rgb = mix(diffuseColor.rgb, sockColor * (0.9 + 0.1 * knit(2600.0)), 1.0 - smoothstep(sockTop - 0.001, sockTop + 0.001, vRest.y));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.027, 0.014), smoothstep(0.05, 0.9, vGrow) * 0.82);
 diffuseColor.rgb = mix(diffuseColor.rgb, red, hurt * (1.0 - smoothstep(0.028, 0.06, distance(at, sore)))); }`)

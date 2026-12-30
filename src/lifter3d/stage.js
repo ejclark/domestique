@@ -57,8 +57,8 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const lifter = makeBody(body, { bend: q.bend, pictures, outfit }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   let man = null, worn = outfit; const wearAsDrawn = lifter.wear; lifter.wear = (want) => { worn = want; wearAsDrawn(man ? { ...dress(want), ...FILM } : want); };
   const grownAsDrawn = lifter.grown; lifter.grown = (want) => { grownAsDrawn(want); man?.grown(); };
-  /** The film man takes the drawn one's place, on the same bones (film-man.js): files from loadMan(). null: the drawn one again. */
-  const be = (files) => { if (man) { man.off(); man = null; } if (files) { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } lifter.wear(worn); return man; };
+  /** The film man takes the drawn one's place, on the same bones (film-man.js): files from loadMan(). null: the drawn one again, and so it is where he can't be made. @returns the film man or null */
+  const be = (files) => { if (man) { man.off(); man = null; } if (files) try { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } catch { lifter.meshes.skin.visible = true; } lifter.wear(worn); return man; };
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
   const set = (want = {}) => {

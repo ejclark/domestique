@@ -180,7 +180,7 @@ export function paint(host, want, by, { mirrored = false } = {}) {
       host.replaceChildren(canvas, marks); live.away(waited ? 0 : 1); pace.clear(); was = 0;
     }
     if (was) { const gap = Math.min(now - was, LONGEST); seen.pictures += 1; seen.ms += gap; if (gap > LATE_MS) seen.slow += 1; }
-    if (was && pace.add(now - was) && mode !== 'any' && !lighter()) { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
+    if (was && pace.add(now - was) && mode !== 'any' && !lighter() && !plainer()) { stop(`${Math.round(1000 / pace.mean())} pictures a second`); return false; }
     was = now;
     const at = host.getBoundingClientRect(), { width: w, height: h } = at; // as it is on the glass: the page is zoomed for a TV (strength.css), and clientWidth doesn't know
     if (w < 2 || h < 2) return true;
@@ -203,6 +203,8 @@ export function paint(host, want, by, { mirrored = false } = {}) {
  */
 let extra = null, odd = 0;
 export const showBeside = (o) => { extra = o; odd = 0; live?.peekOff?.(); };
+/** The other thing that can go: a phone gets hot in a long workout, and the drawn man asks less of it than the film man. Only then the flat figure. */
+function plainer() { if (!live.plainer()) return false; pace.clear(); return true; }
 /** @returns {boolean} there was a small picture, and now there is not: he may have his pace back */
 function lighter() { if (!extra) return false; const o = extra; showBeside(null); pace.clear(); o.gone?.(); return true; }
 function small(want, by, mirrored) {
@@ -261,7 +263,7 @@ export const has = (ex) => Boolean(live && ids.has(ex));
 export function figures() {
   if (!mode || mode === 'off') return null;
   const one = (v) => Math.round(v * 10) / 10, { pictures: n } = seen;
-  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, card: seen.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
+  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, man: state().man, card: seen.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
 }
 export const state = () => ({ on: mode, ready: Boolean(live), man: live ? (live.filmed() ? 'film' : 'drawn') : null, why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */
