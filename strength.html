@@ -97,6 +97,7 @@
   <link rel="stylesheet" href="lift-loop.css"><!-- a lift going round for ever, one part for every page -->
   <link rel="stylesheet" href="lift-sides.css"><!-- where it stands on the how-to: a rep from the front, then from the side -->
   <link rel="stylesheet" href="how-pics.css"><!-- the how-to page, and his picture wherever a lift stands small -->
+  <link rel="stylesheet" href="second-screen.css">
   <link rel="stylesheet" href="marks.css"><!-- the family of marks and icons, shapes only (tools/palette/marks.mjs) -->
   <link rel="stylesheet" href="garage.css"><!-- the garage: where a mark of the family stands; last, over every sheet above -->
   <script type="module" src="src/strength/main.js"></script>
@@ -226,6 +227,7 @@
       </div>
       <div class="st-ways"><button id="sure-go" type="button"></button><button id="sure-stay" type="button"></button><button id="sure-out" type="button"></button></div>
     </div>
+    <div id="follow" class="st-follow" hidden><p id="follow-say" role="status"></p><button id="follow-go" class="st-ghost" type="button">Show the plan</button></div><!-- the workout open on the phone, on this screen (second-screen.js) -->
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
