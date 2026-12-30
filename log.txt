@@ -1,0 +1,4 @@
+pass  numbers and lifting setup on two devices  36142 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":44400,"results":[{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":true,"ms":36142,"detail":{"online":5}}]}
+(node:3132) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
