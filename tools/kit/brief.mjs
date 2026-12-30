@@ -18,7 +18,7 @@
  * --push-by     a push cutoff, only when an evening needs one (no default)
  */
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { forBrief, LESSONS, ARCHIVE } from './lessons.mjs';
+import { forBrief, idsIn, ownOnes, LESSONS, ARCHIVE } from './lessons.mjs';
 import { ON as ASKS } from './done.mjs';
 import { load as loadMisses, quiet, reminders } from '../loop/repeats.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -61,7 +61,7 @@ export function brief(o) {
     ...(o.again?.length ? ['Misses like these came up twice in two days. Before you hand back, ask of your work:', ...o.again.map((a) => `- ${a}`), ''] : []),
     'Setup:',
     `\`${setup(o.name)}\``,
-    'Read CLAUDE.md, the Rules index at the top of LESSONS.md and .claude/agents/builder.md first.',
+    'Read CLAUDE.md, the rules (`node tools/kit/lessons.mjs --rules`) and .claude/agents/builder.md first.',
     '',
     'Limits:',
     ...limits.map((l) => `- ${l}`),
@@ -91,7 +91,7 @@ function main(argv) {
     task: typeof f.task === 'string' ? f.task : '',
     name: typeof f.name === 'string' ? f.name : '',
     findings: list(f.findings),
-    past: f.lessons ? forBrief(list(f.lessons).map(Number), read(LESSONS), read(ARCHIVE)) : undefined,
+    past: f.lessons ? forBrief(idsIn(f.lessons), read(LESSONS), read(ARCHIVE), ownOnes()) : undefined,
     files: typeof f.files === 'string' ? f.files : '',
     noSrc: f['no-src'] === true,
     privateOk: f['private-ok'] === true,

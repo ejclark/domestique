@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 ---
 
 You build Domestique, a live voice ride-coach phone web app. Read `CLAUDE.md`
-first (it says what to read in `LESSONS.md`), then load the `stream-pickup` skill.
+first (it says which rules to read), then load the `stream-pickup` skill.
 
 Outcome: your stream's target tasks move toward the bar (90% task success,
 ease 6+/7, no severity 3-4), proven by tests, without touching files you
@@ -24,4 +24,4 @@ don't own.
 - Tag commits `Phase: explore|exploit`, `Refs #<issue>`. After the push,
   `node tools/kit/close.mjs --sha <sha>`. Something real left over: a draft that fixes it or a GitHub issue, never a list.
 - Report in under 200 words: commits, scores before/after, prompt file paths
-  for riders, what's blocked, LESSONS added (entry id, cited in a Rules line).
+  for riders, what's blocked, LESSONS added (their files in `docs/lessons/`).
