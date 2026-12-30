@@ -1,0 +1,66 @@
+/**
+ * What a tired lifter does in a workout, on the real page, by voice and by tap: the screens no other walk stood on. Every word whole and alone, every button whole, and "back" from how a lift
+ * is done keeps the set he did. A scripted workout found all of it on the live page on Dec 30: the words to say over the weight, a title cut off, three ways out over a line of words.
+ *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "a tired lifter" --shots "{out}"
+ */
+import { writeFileSync } from 'node:fs';
+import { worldSource } from '../rehearse/world.js';
+import { seedOf } from '../finish/seed.mjs';
+import { finishOn } from '../finish/open.mjs';
+import { CUT } from './words.mjs';
+import { LOOK } from './lift-wide.mjs';
+
+const SIZES = [['laptop', 1512, 860, false], ['small laptop', 1270, 730, false], ['phone', 412, 785, true]];
+/** Page code: a button whose words don't fit in it, or that lies over words that aren't its own. */
+const BUTTONS = `(() => { const bad = [], vis = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  for (const b of document.querySelectorAll('main button')) { if (!vis(b) || !b.innerText.trim()) continue; const box = b.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b);
+    for (const q of r.getClientRects()) { const air = q.height / 6; if (q.width > 1 && (q.top + air < box.top - 1 || q.bottom - air > box.bottom + 1 || q.left < box.left - 1 || q.right > box.right + 1)) { bad.push('"' + b.innerText.trim().replace(/\\s+/g, ' ') + '" does not fit on its button'); break; } } }
+  return bad; })()`;
+
+export const liftBetweenScenario = {
+  name: 'a tired lifter: every screen between two sets whole, and "back" keeps the set',
+  long: true,
+  async run(p, base) {
+    const bad = []; let looked = 0;
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    for (const [size, width, height, mobile] of SIZES) {
+      const run = (sec) => p.evaluate(`rehearsal.run(${sec * 1000})`), stage = () => p.evaluate(`(() => { const l = document.getElementById('live'); return l.hidden ? 'none' : l.dataset.held === 'true' ? 'held' : l.dataset.screen; })()`);
+      const say = async (t, sec = 3) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(t.split(' ').length * 0.33 + 0.5 + sec); };
+      const tap = async (q, sec = 1) => { const there = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(q)}); if (!e?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false; e.click(); return true; })()`); if (!there) bad.push(`${size}: ${q} isn't there to press`); await run(sec); };
+      const until = async (what, max = 160) => { for (let s = 0; s < max; s += 1) { if (what.includes(await stage())) return; await run(1); } throw new Error(`${size}: never ${what.join(' or ')}, but ${await stage()}`); };
+      const sets = () => p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`);
+      const look = async (what) => {
+        looked += 1; p.doing = `${size}: ${what}`;
+        const v = await p.evaluate(LOOK), all = [...await p.evaluate(CUT('main')), ...v.bad, ...await p.evaluate(BUTTONS)];
+        if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${`${size} ${what}`.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+        for (const b of new Set(all)) bad.push(`${size}, ${what}: ${b}`);
+      };
+      await finishOn(p, base, seedOf({ days: 24 }), { size: mobile ? 'phone' : 'mac', open: true });
+      await p.evaluate(`localStorage.removeItem('domestique:strength:open')`);
+      await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+      await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+      await p.go(`${base}apps.html`); await p.go(`${base}strength.html`);
+      await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+      if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.evaluate(`document.getElementById('buddy-row').click()`);
+      await tap('#start', 6); await say('no', 6);
+      await look('before the first set');
+      const lift = async (off = 'done') => { await until(['held', 'set']); if (await stage() === 'held') { await say('ready'); await until(['set'], 30); } await run(50); if (off) await say(off, 3); };
+      await say('ready'); await until(['set'], 30); await run(52);
+      await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
+      await look('through and not said'); await say('done', 3);
+      for (let k = 0; k < 3; k += 1) await lift();
+      const had = await sets();
+      await say('how do I do this', 5); await look('how it is done'); await say('back', 3);
+      if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
+      await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
+      if (!mobile) { await tap('#options'); await look('the options'); await tap('#options'); }
+      await p.evaluate(`history.back()`); await p.waitFor(`document.getElementById('pick').dataset.going === 'true'`, 'the first screen with the workout on it'); await run(1);
+      await look('the workout still on'); await tap('#open-go', 1);
+      await until(['held'], 200); await run(420);
+      await look('minutes behind');
+      if (!await p.evaluate(`Boolean(document.querySelector('.st-offer')?.checkVisibility())`)) { await say('ready'); await until(['set'], 30); await run(50); await say('done', 25); await look('minutes behind, a set later'); if (!await p.evaluate(`Boolean(document.querySelector('.st-offer')?.checkVisibility())`)) bad.push(`${size}: never told it is behind`); }
+    }
+    if (bad.length) throw new Error(`${bad.length} in ${looked} looks: ${[...new Set(bad)].join('; ')}`);
+    return { looked };
+  },
+};

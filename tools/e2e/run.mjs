@@ -40,6 +40,7 @@
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
+ *   a tired lifter   the screens between two sets no other walk stands on, by voice and tap: words whole and alone, and "back" keeps the set (lift-between.mjs)
  *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mjs)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
@@ -88,6 +89,7 @@ import { liftTopScenario } from './lift-top.mjs';
 import { liftFrontScenario } from './lift-front.mjs';
 import { liftBackScenario } from './lift-back.mjs';
 import { liftWideScenario } from './lift-wide.mjs';
+import { liftBetweenScenario } from './lift-between.mjs';
 import { liftPhoneRestScenario } from './lift-phone-rest.mjs';
 import { liftWeightsScenario } from './lift-weights.mjs';
 import { liftRestWordsScenario } from './lift-rest-words.mjs';
@@ -964,6 +966,7 @@ export const SCENARIOS = [
   liftFrontScenario,
   liftBackScenario,
   liftWideScenario,
+  liftBetweenScenario,
   liftWeightsScenario,
   liftRestWordsScenario,
   liftVisitsScenario,
