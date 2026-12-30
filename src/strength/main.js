@@ -560,7 +560,7 @@ function labeled(node, text) {
 /** @param {string} ex a lift of the day on the screen */
 const aimOf = (ex) => aims.of(vm.workout.items.find((it) => it.ex === ex), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) });
 /** The weight on a lift's own tile (tile-weight.js). Drawn anew after each step, so the button under the finger or the keys is found again. */
-const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess } }); drawAims(); }, draw: () => drawAims() });
+const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess, own: !guess } }); drawAims(); }, draw: () => drawAims() });
 function drawAims() {
   const at = document.activeElement?.dataset?.aim;
   drawPick();
@@ -576,7 +576,7 @@ function drawEdit() {
       input.addEventListener('change', () => {
         const v = Number(input.value);
         if (!Number.isFinite(v)) return;
-        const keepIt = (n) => { store.setLifts({ [it.ex]: { [field]: n, ...(field === 'weight' ? { guess: false } : {}) } }); drawPick(); };
+        const keepIt = (n) => { store.setLifts({ [it.ex]: { [field]: n, ...(field === 'weight' ? { guess: false, own: true } : {}) } }); drawPick(); };
         if (field === 'weight') typedWeight(row, { ex: it.ex, lb: v, was: it, history: historyOf(store.sessions, Date.now()), kit: store.kit, keep: keepIt });
         else keepIt(v);
       });

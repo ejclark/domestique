@@ -348,7 +348,8 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-load-pick > .st-lbs { --step: minmax(72px, 1fr); --high: 66px; --lb: 27px; grid-template-columns: var(--step) minmax(118px, 1.3fr) var(--step); }
 .st-lift .st-load-pick > .st-lbs > button { min-height: var(--high); font-size: 25px; }
 .st-lbs small { display: block; margin-top: 4px; font: 600 13.5px/1.1 var(--font-text); color: var(--text); }
-.st-lbs-n > small { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+.st-lbs-n:has(> small) { padding-bottom: 20px; }
+.st-lbs-n > small { position: absolute; inset: auto 0 11px; margin: 0; text-align: center; }
 .st-loads { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .st-lift .st-loads button { display: block; min-height: 76px; padding: 8px 4px; text-align: center; background: var(--track); border: 2px solid transparent; }
 .st-loads .st-n { font-size: 28px; }

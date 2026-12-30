@@ -12,6 +12,8 @@ import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { loadAim } from '../../src/strength/next-load.js';
 import { gym } from '../strength/buddy-gym.js';
 import { EASY, resolveDay } from '../../src/strength/program.js';
+import { numbersOf } from '../../src/strength/build-up.js';
+import { StrengthStore } from '../../src/strength/store.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-01-05T10:00:00') });
@@ -99,4 +101,19 @@ test('Q: "Way too light!" After one set, 50 is one pick for every set that is le
   s.log.push(...byTap.left.map((weight, k) => ({ kind: 'work', ex: 'db-bench', set: k + 2, reps: 10, weight, rir: 2, load: 'each' })));
   const next = resolveDay(EASY, { kit, lifts: liftUpdates(workout, nextForWorkout(workout, s.log, kit)) }).items.find((i) => i.ex === 'db-bench');
   assert.ok(next.weight >= 50, `the next workout starts at ${next.weight}`);
+});
+
+test('Q: "I set 45. Why does it say 30?" What they set is what stands there, on every day, also the light one, whatever they said they usually lift', () => {
+  const kept = new Map(), store = new StrengthStore({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) });
+  store.setUsual({ row: 40, 'db-bench': 50 });
+  const at = (day, ex) => resolveDay(day, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === ex);
+  assert.ok(at(EASY, 'row').weight < 40, 'light on purpose until they say otherwise');
+  for (const ex of ['row', 'db-bench']) for (const lb of [45, 30, 12.5]) {
+    const w = tileWeight({ save: (id, weight, guess) => store.setLifts({ [id]: { weight, guess, own: !guess } }), draw: () => {} });
+    const aim = () => w.of(at(EASY, ex), { kit, history: () => ({ best: {} }) });
+    aim().set(lb); aim().ask?.take();
+    assert.deepEqual([EASY, 'f3a', 'u4a'].map((day) => at(day, ex).weight), [lb, lb, lb], `${ex} at ${lb}`);
+  }
+  store.setUsual({ row: 40 });
+  assert.equal(at('f3a', 'row').weight, 40, 'said again later: the newest word');
 });
