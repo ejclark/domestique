@@ -7,6 +7,8 @@
 import * as T from './vendor/three.js';
 import { opened } from './body.js';
 import { column, facing, points, ribbons, long } from './film-man-file.js';
+import { finer, lain, lieCode, LIE } from './film-man-bend.js';
+import { bendsNew } from './who.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
 
@@ -44,9 +46,10 @@ const TUCK = 0.007, TUCK_LEG = 0.012;
  */
 export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
   const { meta: { head, parts }, bin } = files, { flesh } = lifter, group = new T.Group(), out = {}, wearing = { value: 0 };
-  const solid = (name, material, { shadow = true } = {}) => {
-    const part = parts[name], g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(points(bin, part), 3)); g.setAttribute('normal', new T.BufferAttribute(facing(bin, part), 4, true)); g.setIndex(new T.BufferAttribute(column(bin, part.I), 1));
-    g.setAttribute('skinIndex', new T.BufferAttribute(column(bin, part.Q), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(column(bin, part.W), 4, true)); if (part.U) g.setAttribute('uv', new T.BufferAttribute(column(bin, part.U), 2, true));
+  const read = (part) => ({ P: points(bin, part), N: facing(bin, part), ...Object.fromEntries(['Q', 'W', 'U', 'A', 'I'].filter((k) => part[k]).map((k) => [k, column(bin, part[k])])) });
+  const solid = (name, material, { shadow = true, made = read(parts[name]) } = {}) => {
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(made.P, 3)); g.setAttribute('normal', new T.BufferAttribute(made.N, 4, true)); g.setIndex(new T.BufferAttribute(made.I, 1));
+    g.setAttribute('skinIndex', new T.BufferAttribute(made.Q, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(made.W, 4, true)); if (made.U) g.setAttribute('uv', new T.BufferAttribute(made.U, 2, true));
     const m = new T.SkinnedMesh(g, material); m.bind(flesh.skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = shadow; m.name = `man-${name}`; group.add(m); out[name] = m; return m;
   };
   const { wear } = flesh, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`;
@@ -80,21 +83,27 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
       .replace('#include <aomap_fragment>', 'vec3 ao3 = pow(vec3(open1), vec3(0.62, 0.95, 1.1)); reflectedLight.indirectDiffuse *= ao3; reflectedLight.directDiffuse *= mix(vec3(1.0), ao3, 0.55); reflectedLight.indirectSpecular *= open1 * open1; reflectedLight.directSpecular *= smoothstep(0.1, 0.7, open1);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))) * 0.9;');
   };
-  solid('skin', skin);
-  const near = column(bin, parts.skin.A), many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
+  const asked = bendsNew(), whole = asked ? finer(read(parts.skin), body) : read(parts.skin), near = whole.A;
+  solid('skin', skin, { made: whole });
+  const many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
   { const n4 = g.attributes.normal.array, grow = new Uint8Array(many), under = new Float32Array(many); for (let i = 0; i < many; i++) { grow[i] = Math.max(n4[i * 4 + 3], 0) * 2; under[i] = flesh.tank ? flesh.tank.edge[near[i]] : -1; } g.setAttribute('grow', new T.BufferAttribute(grow, 1, true)); g.setAttribute('under', new T.BufferAttribute(under, 1)); }
   // while he wears the tank, the skin well under it isn't drawn: the same line as on the app's own body (tank-file.js)
   const all = g.index, left = flesh.tank ? new T.BufferAttribute(all.array.filter((_, i, a) => { const t = i - (i % 3); return [0, 1, 2].some((k) => { const v = near[a[t + k]]; return flesh.tank.edge[v] <= hidden(body.pos, v); }); }), 1) : all;
 
-  const top = points(bin, parts.shorts), waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
+  const sewn = read(parts.shorts), top = sewn.P, laid = asked ? lain(sewn, whole) : { at: sewn.P, out: Float32Array.from(sewn.N.filter((_, i) => i % 4 < 3), (v) => v / 127), lies: new Float32Array(sewn.P.length / 3), Q: sewn.Q, W: sewn.W }, waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
   const shorts = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide });
   shorts.onBeforeCompile = (sh) => {
-    moves(sh); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
+    // he sits or squats: the cloth in front lies down on his thigh. What swells or turns under it moves the cloth as it moves his skin there, not each fold its own way
+    moves(sh, ' attribute vec3 onSkin; attribute vec3 skinWay; attribute float mayLie;', ' vRest = onSkin; vRestN = skinWay;');
+    sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+${lieCode} objectNormal = normalize(mix(objectNormal, skinWay, 0.6 * lie));`)
+      .replace('#include <skinning_vertex>', `transformed += (onSkin + skinWay * ${LIE.over.toFixed(4)} - position) * lie; vRest = position;\n#include <skinning_vertex>`)
+      .replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 cloth; uniform vec3 trim; uniform vec3 stripe; uniform float striped;\n' + KNIT).replace('#include <color_fragment>', `#include <color_fragment>
 { float band = smoothstep(${(waist - 0.036).toFixed(4)}, ${(waist - 0.034).toFixed(4)}, vRest.y), seam = smoothstep(0.0012, 0.0004, abs(vRest.y - 0.672)), line = striped * smoothstep(0.0125, 0.0115, abs(vRest.z - 0.036)) * smoothstep(0.1, 0.12, abs(vRest.x));
 diffuseColor.rgb = mix(mix(cloth, stripe, line), trim * (0.85 + 0.15 * knit(3500.0)), band) * (1.0 - 0.45 * seam); }`);
   };
-  solid('shorts', shorts);
+  solid('shorts', shorts, { made: { ...sewn, Q: laid.Q, W: laid.W } }); for (const [name, a, wide] of [['onSkin', laid.at, 3], ['skinWay', laid.out, 3], ['mayLie', laid.lies, 1]]) out.shorts.geometry.setAttribute(name, new T.BufferAttribute(a, wide));
   solid('white', new T.MeshStandardMaterial({ color: 0x8d7f77, roughness: 0.3 })); solid('iris', new T.MeshStandardMaterial({ map: texture(files.iris, { color: true }), color: 0x9a9a9a, roughness: 0.6 }), { shadow: false });
   solid('dome', new T.MeshStandardMaterial({ color: 0x000000, roughness: 0.04, transparent: true, opacity: 0.06, depthWrite: false }), { shadow: false }).renderOrder = 2;
 

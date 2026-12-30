@@ -48,8 +48,10 @@ test('his file reads back as it was packed: big steps, steps down, and three hai
 });
 test('in the tank the skin under it is gone, bare it is back, and the drawn man never shows beside him', () => {
   const him = makeBody(body, { outfit: 'tank' }), man = makeMan(pretend(), him, body), solved = perform(LIFTS.ohp, body).by(1, 0.3); him.pose(solved); man.pose();
-  const { skin } = layers(skinIndex, body.tank.edge, body.pos); assert.equal(drawn(man), skin.length, 'the same skin as the app leaves on its own body'); assert.equal(him.meshes.skin.visible, false); assert.equal(him.meshes.tank.visible, true);
-  him.wear('bare'); man.pose(); assert.equal(drawn(man), skinIndex.length); him.wear('tank'); man.pose(); assert.equal(drawn(man), skin.length);
+  const { skin } = layers(skinIndex, body.tank.edge, body.pos), shown = drawn(man), left = new Set(Array.from({ length: skin.length / 3 }, (_, t) => skin.slice(t * 3, t * 3 + 3).join())); assert.ok(shown >= skin.length && shown < man.parts.skin.geometry.attributes.position.count * 6, 'less skin than he has');
+  // where he bends his skin has more points than his file (film-man-bend.js): of the ones both have, he shows what the app leaves on its own body
+  { const index = man.parts.skin.geometry.index.array; for (let t = 0; t < index.length; t += 3) { const three = Array.from(index.slice(t, t + 3)); if (three.every((v) => v < many)) assert.ok(left.has(three.join()), `${three} is under the tank`); } } assert.equal(him.meshes.skin.visible, false); assert.equal(him.meshes.tank.visible, true);
+  him.wear('bare'); man.pose(); assert.ok(drawn(man) >= skinIndex.length); him.wear('tank'); man.pose(); assert.equal(drawn(man), shown);
 });
 /** What a material's own words become once ours are put in. */
 const written = (material) => { const sh = { uniforms: {}, vertexShader: ShaderChunk.meshphysical_vert, fragmentShader: ShaderChunk.meshphysical_frag }; material.onBeforeCompile(sh); return sh; };
@@ -83,7 +85,7 @@ test('thirty pictures a second are enough for a lift: every other one at 60, no 
 });
 test('he grows as the body under him does, and goes away without a trace', () => {
   const him = makeBody(body, { outfit: 'bare' }), man = makeMan(pretend(), him, body), at = man.parts.skin.geometry.attributes.position.array, was = at.slice();
-  him.grown({ chest: 1 }); man.grown(); let far = 0; for (let i = 0; i < at.length; i++) far = Math.max(far, Math.abs(at[i] - was[i] - (him.flesh.pos[i] - body.pos[i]))); assert.ok(far < 1e-6); assert.ok(at.some((v, i) => Math.abs(v - was[i]) > 0.001), 'his chest is bigger');
+  him.grown({ chest: 1 }); man.grown(); let far = 0; for (let i = 0; i < many * 3; i++) far = Math.max(far, Math.abs(at[i] - was[i] - (him.flesh.pos[i] - body.pos[i]))); assert.ok(far < 1e-6); assert.ok(at.some((v, i) => Math.abs(v - was[i]) > 0.001), 'his chest is bigger');
   man.off(); assert.equal(man.group.parent, null); assert.equal(him.meshes.skin.visible, true);
 });
 test('"does my workout still start?" without his files, or with a broken one, there is no film man and nothing throws', async () => {

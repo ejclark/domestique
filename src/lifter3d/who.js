@@ -20,3 +20,6 @@ export const CREDIT = [
   { what: 'His head', from: 'GNM head', at: 'https://github.com/google/gnm', by: 'Google', license: 'Apache 2.0', url: 'https://www.apache.org/licenses/LICENSE-2.0' },
   { what: 'Skin detail', from: 'Infinite, 3D Head Scan', at: 'https://www.triplegangers.com', by: 'Lee Perry-Smith', license: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' },
 ];
+
+/** How he bends, new: finer skin at his joints, shorts that lie down, a leg attachment he fits on. Off until its pictures are drawn; `?man=bends` shows it on one page. */
+export const bendsNew = () => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('man') === 'bends'; } catch { return false; } };

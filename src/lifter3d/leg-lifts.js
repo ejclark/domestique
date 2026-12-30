@@ -9,6 +9,7 @@ import { legBy } from './lifts/family-core.js';
 import { skinOf } from './lifts/skin.js';
 import { LEG, LEG_BENCH, ROOM, legAt } from './leg-piece.js';
 import { pads, BENCH } from './bench.js';
+import { bendsNew } from './who.js';
 
 const SLOPE = LEG_BENCH.incline, P = pads(LEG_BENCH).back, KNEE = [LEG.pivot[0], LEG.pivot[1] + 0.015], found = new WeakMap();
 /** From his shins to the roller: off, from the bone to its middle; down, how far down the shin. */
@@ -31,8 +32,8 @@ const thighs = (h, pelvis, face = 1) => { const [jx, jy] = turn(pelvis, [0, JOIN
 /** Sitting on the high end, a little back from upright, hands on the handles. Written facing the foot end, then turned round. wrong: 0..1 into the mistake: his seat comes up and he rocks back to swing it. */
 function sitting(k, push, h0, body, wrong = 0) {
   const h = h0 + 0.1 * wrong, pelvis = facing(14 + 16 * wrong), { x, rise } = thighs(h, pelvis, -1), legs = {}, arms = {}, hips = [-x, h, 0];
-  for (const s of SIDES) { const o = sign(s) * 0.05, a = rad(180 - rise + mix(98 + rise, 8, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [-Math.cos(rad(rise)), Math.sin(rad(rise)), o], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.1], mix(-4, -2, k)); }
-  const pose = { hips, pelvis, chest: facing(12 + 2 * push + 20 * wrong), head: facing(4 + 1.5 * push + 8 * wrong), blades: { back: 5 + 3 * push, up: -2 - 2 * push }, legs }, hold = (s) => [-0.85, 0.566, sign(s) * 0.325], bar = [Math.cos(rad(SLOPE)), -Math.sin(rad(SLOPE)), 0];
+  for (const s of SIDES) { const o = sign(s) * 0.05, a = rad(180 - rise + mix((bendsNew() ? 91 : 98) + rise, 8, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [-Math.cos(rad(rise)), Math.sin(rad(rise)), o], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.1], mix(-4, -2, k)); }
+  const pose = { hips, pelvis, chest: facing(12 + 2 * push + 20 * wrong), head: facing(4 + 1.5 * push + 8 * wrong), blades: { back: 5 + 3 * push, up: -2 - 2 * push }, legs }, hold = (s) => [-0.85, bendsNew() ? 0.546 : 0.566, sign(s) * 0.325], bar = [Math.cos(rad(SLOPE)), -Math.sin(rad(SLOPE)), 0];
   let at = { L: add(hold('L'), [0, 0.08, 0]), R: add(hold('R'), [0, 0.08, 0]) };
   const make = () => ({ ...pose, arms: Object.fromEntries(SIDES.map((s) => [s, reachTo(at[s], [0.9, 0, sign(s) * 0.5], { handle: bar })])) });
   if (body) for (let i = 0; i < 3; i++) { const g = solve(body.rig, make()).grip; at = Object.fromEntries(SIDES.map((s) => [s, add(at[s], sub(hold(s), g[s].at))])); }
@@ -42,7 +43,7 @@ function sitting(k, push, h0, body, wrong = 0) {
 function lying(k, push, h0, breath, wrong = 0) {
   const h = h0 + 0.12 * wrong, pelvis = facing(-90 - SLOPE + 1.5 * push - 20 * wrong), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
   for (const s of SIDES) { const a = rad(rise + mix(2, 100, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [Math.cos(rad(rise)), Math.sin(rad(rise)), sign(s) * 0.03], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
-  for (const s of SIDES) arms[s] = reachTo([-0.2, 0.388, sign(s) * 0.182], [-0.2, -0.1, sign(s)], openHand([-0.5, -0.85, -sign(s) * 0.12], [0, -0.1, -sign(s)], 0.85)); // over the edge of the seat, the fingers under it
+  for (const s of SIDES) arms[s] = reachTo([...(bendsNew() ? [-0.13, 0.406] : [-0.2, 0.388]), sign(s) * 0.182], [-0.2, -0.1, sign(s)], openHand([-0.5, -0.85, -sign(s) * 0.12], [0, -0.1, -sign(s)], 0.85)); // over the edge of the seat, the fingers under it
   return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 12 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
 }
 const EXTENSION = { wrong: 'He comes up off the seat and rocks back to swing the weight.', bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
