@@ -1,5 +1,5 @@
 /**
- * The rider's numbers and lifting setup in words (ADR 0126): what differs between two devices, for the page You. Only what differs is
+ * The rider's numbers and lifting setup in words (ADR 0127): what differs between two devices, for the page You. Only what differs is
  * named, so the two sides can be told apart at a glance.
  */
 import { EXERCISES } from '../strength/library.js';

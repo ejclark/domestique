@@ -1,5 +1,5 @@
 /**
- * The same workout on every device (ADR 0126). Eric, Dec 29: "On my phone, I have bench. On the laptop, it looks like an old build", at the same address and
+ * The same workout on every device (ADR 0127). Eric, Dec 29: "On my phone, I have bench. On the laptop, it looks like an old build", at the same address and
  * signed in on both. A rider's questions: "Is it my workout on this screen?", "Whose plan is that, if I'm not signed in?", "Did the laptop change my phone?".
  * The real server, copying and lifting page's view; made-up lifters.
  */

@@ -1,4 +1,4 @@
-# 0126 His numbers and lifting setup are kept online too, and nothing there is written over unseen
+# 0127 His numbers and lifting setup are kept online too, and nothing there is written over unseen
 
 - Status: accepted (the owner, Dec 26 and 29, 2026: numbers kept only in a browser are not good enough; one address with two workouts "makes just zero sense")
 - Date: 2026-12-26

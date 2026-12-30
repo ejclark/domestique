@@ -14,7 +14,7 @@
 import { takeNote } from './notes.js';
 
 const KINDS = ['ride', 'lift', 'set'];
-/** The numbers and lifting setup (ADR 0126): five rows a person, each small, each replaced only by a device that names the version it saw. */
+/** The numbers and lifting setup (ADR 0127): five rows a person, each small, each replaced only by a device that names the version it saw. */
 const SETS = ['numbers', 'weight', 'kit', 'weights', 'program', 'today'];
 const SET_MAX = 20_000;
 /** A row may be 2 MB (Cloudflare's D1 limits, read Dec 22, 2026); 3.5 hours of made-up riding squeezes to 0.13. */

@@ -1,5 +1,5 @@
 /**
- * The rider's numbers and lifting setup, the same on all of a person's devices (ADR 0126). Unlike a ride, each has one value that
+ * The rider's numbers and lifting setup, the same on all of a person's devices (ADR 0127). Unlike a ride, each has one value that
  * changes, so nothing here decides by the clock which is right: a group moves whole, a device takes what is online before it sends
  * anything, and where two devices both changed one, the person is asked. What was replaced is kept, here and online.
  */

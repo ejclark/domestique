@@ -1,5 +1,5 @@
 /**
- * What each group of his numbers may hold (ADR 0126), field by field. The pages take these values as they are, into sums and onto the screen, so
+ * What each group of his numbers may hold (ADR 0127), field by field. The pages take these values as they are, into sums and onto the screen, so
  * a row that comes down with anything else in it is not taken; and a new field on the device stays there until it is named here.
  */
 const DAY_OR_WORD = /^[\w:.+-]{1,40}$/;
