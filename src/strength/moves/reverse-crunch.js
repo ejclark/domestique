@@ -20,26 +20,19 @@ const top = onBack({
 const cards = {
   setup: {
     pose: low,
-    cues: [{ word: 'Knees over\nyour hips', part: 'knee', at: [112, 96] }, { word: 'Arms flat\non the floor', part: 'hands', at: [128, 136] }],
   },
   start: {
     pose: low,
-    say: 'Low back on the floor, knees bent 90° over your hips.',
-    cues: [{ word: 'Low back\ndown', part: 'back', at: [128, 136] }, { word: 'Knees\nbent 90°', part: 'knee', at: [112, 96] }],
     extra: core,
   },
   top: {
     pose: top,
     depthAt: { x0: 66, x1: 112, y: 167 },
-    cues: [{ word: 'Hips off\nthe floor', part: 'glutes', at: [6, 146] }, { word: 'Shoulders\nstay down', part: 'shoulder', at: [134, 130] }],
-    arrows: [{ a: [40, 126], b: [54, 84], label: 'up\n1 s', at: [16, 86], bow: -6 }],
     extra: core,
   },
   down: {
     pose: blend(top, low, 0.45),
     ghost: 'top',
-    cues: [{ word: 'Lower\nslowly', part: 'glutes', at: [6, 146] }, { word: 'Don\'t\ndrop', part: 'hips', at: [140, 130] }],
-    arrows: [{ a: [40, 74], b: [26, 118], label: 'down\n2 s', at: [6, 52], bow: 6 }],
     extra: core,
   },
   mistake: {
@@ -55,11 +48,8 @@ export default {
   muscles: [],
   starts: 'bottom',
   tempo: { down: 2, up: 1 },
-  setup: 'Lie on your back, arms flat by your sides. Lift your knees over your hips, bent to 90°.',
   depth: 'hips about a fist off the floor, knees over your chest',
   up: 'curl your hips up off the floor, knees toward your chest. Breathe out.',
-  down: 'lower your hips until your low back is flat on the floor again.',
-  tooHeavy: 'you have to swing your legs: smaller curl, or fewer reps.',
   mistake: { fault: 'Legs swing, hips stay down', fix: 'curl your hips up, no swing', parts: ['hips'] },
   supports: [...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: [],
