@@ -31,7 +31,7 @@ const FAULTS = (thumb) => `(() => {
 export const liftWeightsScenario = {
   name: 'someone new sets their weights: seen at once, a little or a lot, and kept',
   async run(p, base) {
-    const bad = [], { width, height } = await p.evaluate('({ width: innerWidth, height: innerHeight })');
+    const bad = [], [, width, height] = SIZES[0];
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/weights-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async (w, h, mobile, scale = 1) => { await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile }); };
     const again = async () => { await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); await p.waitFor(READY, 'the lifting page again'); };
@@ -39,8 +39,8 @@ export const liftWeightsScenario = {
     const number = (ex) => p.evaluate(`${live(ex)}.parentElement.querySelector('b').textContent`);
     const look = async (name, w, h, mobile, day) => {
       await size(w, h, mobile, mobile ? 2 : 1);
-      await p.evaluate(`document.querySelector('.st-lbs')?.closest('.st-lift-card')?.scrollIntoView({ block: 'start' }); new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))`);
-      const { n, bad: b } = await p.evaluate(FAULTS(name.includes('side') ? 34 : mobile ? 44 : 0));
+      await p.evaluate(`${mobile ? `document.querySelector('.st-lift-card').scrollIntoView({ block: 'start' });` : 'scrollTo(0, 0);'} new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))`);
+      const { n, bad: b } = await p.evaluate(FAULTS(name.includes('side') ? 36 : mobile ? 44 : 0));
       must(n > 1, `${name}, ${day}: ${n} weights can be changed`);
       bad.push(...b.map((x) => `${name}, ${day}, ${x}`));
       await shot(`${name}-${day}`);

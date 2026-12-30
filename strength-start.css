@@ -52,7 +52,8 @@
     .st-day-lb, .st-day-of { margin-left: auto; }
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
     /* The weight is set here too (tile-weight.js), with the phone's own control, a size smaller */
-    .st-day-lifts .st-lbs { --step: 26px; --lb: 21px; flex: none; width: 104px; margin: -4px 0 -4px auto; align-self: center; border-radius: 10px; }
+    .st-day-lifts .st-lbs { --step: 26px; --lb: 21px; flex: none; width: 100px; margin: -5px 0 -2px auto; align-self: center; border-radius: 10px; }
+    .st-day-lifts .st-lbs-n { gap: 2px; border-width: 1px; }
     .st-day-lifts .st-lbs-was, .st-day-lifts .st-lbs-ask { margin: 0 0 0 auto; font: inherit; }
     .st-day-lifts li:has(.st-lbs-ask) .st-day-sets { display: none; }
     .st-day-bench { width: 34px; margin-left: 10px; vertical-align: -3px; fill: none; stroke: var(--text); stroke-linecap: round; }
@@ -66,7 +67,7 @@
     .st-day-lifts[data-many="true"] li { padding: 5px 0; gap: 1px; }
     .st-day-lifts[data-many="true"] li b:first-child { font-size: 15px; }
     .st-day-lifts[data-many="true"] .st-day-lb b { font-size: 19px; }
-    .st-day-lifts[data-many="true"] .st-lbs { --lb: 18px; width: 94px; }
+    .st-day-lifts[data-many="true"] .st-lbs { --step: 24px; --lb: 18px; width: 90px; }
     /* A question about the week takes the right side until it is answered */
     &:has(#week-note:not([hidden]) button) > .st-day-side { display: none; }
     & #week-note:has(button) { grid-area: 1 / 3 / 12 / 4; align-self: center; }
