@@ -55,6 +55,7 @@ export const homeScenario = {
     try {
       const cdp = await Cdp.open(browser.ws);
       const q = await cdp.page(device); // the other device: another browser altogether
+      p.beside = q; // a long wait of either is said (run.mjs, waited)
       for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com')) });
       await p.go(`${base}devices.html?a`);
       await p.waitFor(`document.getElementById('google')`, 'the page');
@@ -108,18 +109,28 @@ export const homeScenario = {
       await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
       await p.waitFor(`/Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'switched off once more');
       h.db.exec(`CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
-      // saved while the round this page began is still going: it has to be noticed all the same (the night of Dec 26 timed out on it)
-      await p.evaluate(`(async () => {
+      // saved while the round this page began is still going: it has to be noticed all the same (the night of Dec 26 timed out on it).
+      // Only what is asked of the home counts, and a switch that joined a round already going is switched again: that round had asked
+      // before anybody listened, and this one waited 175 s for the page's own look at its version, one run in seven (Dec 30)
+      const went = await p.evaluate(`(async () => {
         const { records } = await import('./src/saved.js');
         const { fetch } = window;
         let asked = false;
         const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-        window.fetch = async (...o) => { asked = true; await wait(500); return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
-        document.querySelector('[data-do="auto"]').click();
-        while (!asked) await wait(5);
+        window.fetch = async (...o) => { if (String(o[0]).startsWith(${JSON.stringify(h.url)})) { asked = true; await wait(500); } return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
+        const auto = () => document.querySelector('[data-do="auto"]').click();
+        for (let go = 0; go < 3 && !asked; go += 1) {
+          if (go) { auto(); await wait(100); }
+          auto();
+          const from = performance.now();
+          while (!asked && performance.now() - from < 5000) await wait(5);
+        }
         window.fetch = fetch;
+        if (!asked) return false;
         await records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] });
+        return true;
       })()`);
+      check(went, 'copying switched on three times, and the home was asked nothing');
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
       check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
@@ -180,7 +191,7 @@ export const homeScenario = {
       await q.waitFor(`/^Sign in Nothing is copied/.test((${WAY})?.says)`, 'the other device to say it was signed out');
       // meanwhile: signing in again is offered, and a round planned before the delete (4 s, follow.js) didn't take the button away
       await sleep(1500);
-      check(await p.evaluate(`Boolean(document.getElementById('google'))`), 'Sign in again shows no way to sign in');
+      check(await p.evaluate(`Boolean(document.getElementById('google'))`), `Sign in again shows no way to sign in: ${await p.shows()}`);
       check(!q.errors.length, `the other device: ${q.errors[0]}`);
       cdp.ws.close();
       return { readings: got.samples.length };
