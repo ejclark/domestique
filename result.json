@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "leg-extension",
+  "--films",
+  "--outfit",
+  "tank",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 269
+}
