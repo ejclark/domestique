@@ -67,7 +67,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   };
   // beside him on the floor, from the tip of the front shoe to the ball of the back foot: this long, and here
   const { L, R } = way.kneel?.joints ?? {}, marks = L ? { front: L.ankle[0] - 0.205, back: R.ankle[0] - 0.02, side: L.ankle[2] } : null, z = (marks?.side ?? 0) + 0.13;
-  let left = 1; // how much of it is there: it is never gone from one picture to the next
+  let dim = 0, left = 1; // dim: how far the waiting weights have stepped back; left: how much of it is there: it is never gone from one picture to the next
   /** That line, sec seconds after it began to come. */
   const step3 = (sec) => { const ink = marks ? left * smooth(0, 0.6, sec) : 0; return ink < 0.02 ? [] : [still(Array.from({ length: 25 }, (_, i) => [mix(marks.front, marks.back, i / 24), 0.012, z]), ink)]; };
   // what is drawn beside him in the rep itself (../drawn.js), the same marks as in a workout: only the first of them, since he goes down once and stays
@@ -81,7 +81,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   };
   const bellsOf = gear.list.filter((x) => x.g.kind === 'bell').map((x) => faded(x.m.g)); // once: every one of them is loaded by now
   /** The weights that are not in use yet: the nearer one plain, the farther one fainter behind it. */
-  const ghosts = (all_) => { const ink = all_ * mix(0.3, 1, left); return (ink < 0.02 ? [] : [...(waits && way.rest ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb))); }; // faint in the rep: the light where his knee comes down lies among them
+  const ghosts = (all_) => { const ink = all_ * mix(1, 0.3, dim); return (ink < 0.02 ? [] : [...(waits && way.rest ? [[way.rest.R, 0.4], [way.rest.L, 0.95]] : lies.map((b) => [b, 0.95]))].flatMap(([b, all]) => outline(b, ink * all, lb))); }; // faint in the rep: the light where his knee comes down lies among them
   let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,
@@ -91,7 +91,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
       const solved = { ...m.solved, bells: m.bells }; turned = mirrored; stage.mirrored(mirrored);
       cam = lookFrom(m.sides?.turn ?? 0);
       if (hand && rep && !m.sides && (m.k ?? 0) < deep - 0.3) hand.clear(); if (rep) deep = m.k ?? 0; // gone back to the top: drawn afresh
-      left = Math.min(1, Math.max(0, left + (rep || !line_ ? -by : by) / 400)); // one mark at a time, and each is wiped, not cut
+      dim = Math.min(1, Math.max(0, dim + (hand && rep ? by : -by) / 400)); left = Math.min(1, Math.max(0, left + (rep || !line_ ? -by : by) / 400)); // one mark at a time, and each is wiped, not cut
       const pen = hand?.at({ k: rep ? m.k ?? 0 : deep, back: m.sides?.back ?? false, by, on: rep && (m.sides?.lit ?? true), front: (m.sides?.turn ?? 0) > 0.5 }) ?? null; if (!rep && !pen?.strokes.length) deep = 0;
       for (const f of bellsOf) f(solid);
       gear.put(solved, m.k ?? 0); beam.draw([...ghosts(1 - solid), ...step3(lined), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); const words = pen?.say?.show > 0.01 ? pen.say : null; said(words && way.rest && solid < 1 ? { ...words, at: [words.at[0], 0, way.rest.L.at[2] + 0.07] } : words); // under the weights that lie there, not on them
