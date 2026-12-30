@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/next.mjs",
+  "row",
+  "--stills",
+  "--outfit",
+  "bare",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 33
+}
