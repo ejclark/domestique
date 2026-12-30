@@ -33,6 +33,8 @@ cd ~/Developer/domestique-gym && npm run gym -- --day easy --practice
 ```
 
 ## Your lifts on your phone
+This needs the version of Dec 26, 2026, 6:12 PM Central (`3dbf6cae`) or later on the laptop. One from before has no **Sign in** on its start screen, and its lifts stay on the laptop.
+
 Once, on the laptop:
 1. On the start screen, press **Sign in**, next to the name Lifting.
 2. Untick any workout that was only a try.

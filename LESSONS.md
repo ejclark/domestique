@@ -25,7 +25,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Numbers and sources
 - Quote what a source says a number means, in scope, from its table; try thresholds on his rides; a second reader reopens it [1, 2, 12, 164]
 - A number breaking its own definition says so; no sourced threshold, no verdict word; settings need evidence at or above; "behind" = vs plan [3, 26, 46, 108, 161, 220]
-- A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
+- A default (gear, plan) says so; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
@@ -39,7 +39,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Screens and copy
 - Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
-- Promise only what a default ride does; tryouts name gaps [19, 97, 99]
+- Promise only what a default ride does; tryouts name gaps [19, 97, 99, 246]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
@@ -49,7 +49,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Data, readers
 - Compute a judgment once for all [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
-- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
+- Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows, random weeks [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234, 245]
 - Ledger tools take paths by ??; spark: subject first [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
@@ -566,6 +566,7 @@ Leaving a ride that a finger has touched, Chrome asks "leave this page?", and he
 
 ## 142. Every check passed and he still couldn't find it (Dec 22, screen logic)
 The Lab went live with a plain preference filed as an experiment, and sign-in with a door that never said "sign in". No check asked whether a thing belongs where it is or can be found. Ten candidate rules, tried blind on screens as they were when the owner found a problem, caught 5 of his 11; a fresh reader with no rules caught 4, and both missed the preference. "Could two people both be right with opposite choices?" then caught it blind, and a goal told without the place caught the sign-in. Rule: a screen that gains an item walks the lens `information-architecture`; a new page gets a fresh reader and a goal in `tools/loop/doors.mjs`. Our browser check had missed the sign-in too, because it opened `devices.html` by its address: a check of a feature starts at the front door and taps its way there. Still missed by all: what belongs together sitting far apart, and a part that moves when another appears.
+Again, Dec 30: a new way to change a weight between sets passed its tests, a browser walk and a reading, and on the live page it wasn't there: it came only after a question that wasn't put. Every test had answered it first. Walk to a new control with only the presses the page asks for.
 
 ## 143. A mark that came and went pushed the name it stood over (Dec 23, Lab in Settings)
 The beaker got its own line above the view's name, so the name sat lower than it had without one; every check passed, because each looked at one state. Eric saw it in the first picture. Rule: a mark that comes and goes takes no room of its own, and its check measures what is beside it with the mark on and off, on every view, the longest name first. (An absolutely placed mark keeps the spot it would have had in the line only as inline-block; as a block it jumps to the edge.)
@@ -1039,3 +1040,13 @@ Rule: a spoken order is tested in the moments around other talk too: just after 
 ## 244. The smaller file made the stand-in slower (Dec 30, the film man's file)
 Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
 file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
+
+## 245. Seventeen tests passed and a stranger's random weeks lost eight numbers (Dec 26, numbers kept online)
+Each test of the copying walked one path its builder had thought of. A reader who hadn't built it drove three made-up devices through 2,100 random weeks with three plain rules (never lost unasked, never asked
+twice, all the same in the end) and found eight; on Dec 29 the same run found a ninth in a rule added that evening, and a reader six more it couldn't see: a new phone, one workout into the starter plan, wiped the real one everywhere. Rule: what merges state from several places gets a random run with rules a rider would state,
+again after each change to it.
+
+## 246. "Synced just now", beside another workout than his phone had (Dec 29, one address, two plans)
+The copying of plans had been built, tested on thousands of made-up weeks and left as a draft for three days, waiting on a reading. Meanwhile the badge spoke for all his data and copied a part of it, and a
+browser with nothing of its own showed the plan everybody starts with as if it were his. He met both in front of the TV, about to lift.
+Rule: a status word covers everything he would think it covers, or names what is left out; what an app makes up for somebody unknown says so on the screen; and a finished draft that fixes his data goes out that day.

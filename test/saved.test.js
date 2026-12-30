@@ -20,7 +20,7 @@ const STORAGE = /\b(localStorage|sessionStorage|indexedDB|openDatabase|cookieSto
 /** Not saved names: what the page's parts call out to each other. */
 /** Pages with a guard of their own that runs before any module, and so before saved.js. */
 const GUARDED = ['ride.html', 'strength.html'];
-const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came', 'domestique:round']);
+const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came', 'domestique:round', 'domestique:set']);
 /** What a file does around the door, in words; none is what we want. */
 function around(src) {
   const s = bare(src);

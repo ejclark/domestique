@@ -24,13 +24,14 @@ export const bigName = (name) => { const [, first, rest] = /^(.*?)( and .*)?$/.e
 /**
  * The one line on top. Never two things at once: what isn't said here stands on the page below.
  * @param {{today: object, note: object|null, easy: object}} vm render.js programView
- * @param {{left?: string, setsLeft?: number, mic?: {title: string, tone: string}, ears?: boolean, out?: boolean}} [o] left: a workout begun and not finished; mic: buddy-ui.js pickLine; out: signed out, so words stay here
+ * @param {{left?: string, setsLeft?: number, mic?: {title: string, tone: string}, ears?: boolean, out?: boolean}} [o] left: a workout begun and not finished; mic: buddy-ui.js pickLine; out: signed out, so words stay here; whose: a plan that isn't theirs (whose-plan.js)
  * @returns {{say: string, to: 'plan'|'left'|'easy'|'in', done?: boolean}|null} to: where a tap on it goes
  */
-export function frontLine(vm, { left = '', setsLeft = 0, mic = null, ears = true, out = false } = {}) {
+export function frontLine(vm, { left = '', setsLeft = 0, mic = null, ears = true, out = false, whose = null } = {}) {
   const { rest, part } = vm.today;
   if (left) return { say: `${setsLeft} set${setsLeft === 1 ? '' : 's'} left`, to: 'left' };
   if (rest) return { say: `${rest.did ? 'Done today' : 'Rest day'}. Next one ${rest.when}`, to: 'plan', done: Boolean(rest.did) };
+  if (whose) return { say: whose.short, to: whose.way ? 'in' : 'plan' };
   if (vm.note?.kind === 'miss') return { say: vm.note.id === vm.today.id ? 'Moved here from a missed day' : 'You missed a day. What happened?', to: 'plan' };
   if (vm.easy.offer) return { say: vm.easy.title, to: 'easy' };
   if (mic && (mic.tone === 'warn' || !ears)) return { say: mic.title, to: 'plan' };

@@ -26,8 +26,20 @@ function weightBefore(row, rows, ex) {
 /** The kept workouts but this one, newest first. */
 const besides = (row, rows) => rows.filter((r) => !r.discarded && r.id !== row.id).sort((a, b) => b.id - a.id);
 
+/** The workouts this lift's weight grew through, this one first, where the first of them began at the app's own guess: a device that had none of his weights. Else none. */
+function fromGuess(row, rows, ex) {
+  const way = [];
+  for (let r = row; r; r = besides(r, rows).find((x) => x.id < r.id && x.weights?.[ex])) {
+    const began = r.items?.find((it) => it.ex === ex);
+    if (!began || (way.length && way.at(-1).began !== r.weights[ex].weight)) return [];
+    way.push({ left: r.weights[ex], began: began.weight });
+    if (began.guess) return way;
+  }
+  return [];
+}
+
 /** Into the list, and its weights where nothing newer has them. @param {object} d the page's value @returns {boolean} whether anything changed */
-function putIn(d, row, rows) {
+function putIn(d, row, rows, known) {
   const said = Object.fromEntries(LISTED.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]));
   const others = d.sessions.filter((s) => s.at !== row.at);
   // a full list drops nothing of its own for an old one: that one has its row
@@ -35,21 +47,23 @@ function putIn(d, row, rows) {
   const newest = others.every((s) => s.at < row.at);
   const kept = besides(row, rows);
   d.sessions = [...others, said].sort((a, b) => b.at - a.at);
-  for (const [ex, set] of Object.entries(row.weights ?? {})) {
+  for (const [ex, set] of known ? [] : Object.entries(row.weights ?? {})) {
     const later = kept.some((r) => r.id > row.id && r.weights?.[ex]) || others.some((s) => s.at > row.at && s.lifts?.some((l) => l.ex === ex));
     const before = kept.find((r) => r.weights?.[ex])?.weights[ex];
-    const was = weightBefore(row, rows, ex), byHand = was !== undefined && !equal(d.lifts[ex], was); // changed since this workout, so not by it
-    if (!later && ((newest && !byHand) || !d.lifts[ex] || leftBy(d.lifts[ex], before) || leftBy(d.lifts[ex], row.before?.weights?.[ex]))) mergeLifts(d, { [ex]: set }); // else a hand changed it, maybe since
+    const was = weightBefore(row, rows, ex), grew = fromGuess(row, rows, ex),
+      his = d.lifts[ex] && !d.lifts[ex].guess && grew.length > 0 && !grew.some((g) => leftBy(d.lifts[ex], g.left)), // here is a weight that guess knew nothing of (Dec 29: 20 lb from the starter plan over his 47.5)
+      byHand = was === undefined ? his : !equal(d.lifts[ex], was); // changed since this workout, so not by it
+    if (!later && !(d.hand?.[ex] > row.at) && ((newest && !byHand) || !d.lifts[ex] || leftBy(d.lifts[ex], before) || leftBy(d.lifts[ex], row.before?.weights?.[ex]))) mergeLifts(d, { [ex]: set }); // else a hand changed it, maybe since
   }
   return true;
 }
 
 /** Out of the list, and each weight it had left goes back: to the newest other workout's, to what it began with, or to the program's start. */
-function takeOut(d, row, rows) {
+function takeOut(d, row, rows, known) {
   d.sessions = d.sessions.filter((s) => s.at !== row.id);
   if (d.forRows) d.forRows = d.forRows.filter((x) => x.at !== row.id);
   const kept = besides(row, rows);
-  for (const [ex, set] of Object.entries(row.weights ?? {})) {
+  for (const [ex, set] of known ? [] : Object.entries(row.weights ?? {})) {
     if (!leftBy(d.lifts[ex], set)) continue;
     const from = kept.some((r) => r.id > row.id && r.weights?.[ex]) ? undefined : weightBefore(row, rows, ex); // what it was, to the pound, also where a hand had set it
     const was = from ?? (from === null ? null : kept.find((r) => r.weights?.[ex])?.weights[ex]);
@@ -65,22 +79,29 @@ const edit = (storage, change) => {
   return new StrengthStore(storage).edit((d) => { did = change(d); }, { again: false }) && did;
 };
 
-/** One lift, new here or changed, or thrown away. @param {Storage} storage @param {object} row @param {object[]} [rows] every lift kept here @returns {boolean} whether the list took it */
-export const settleLift = (storage, row, rows = []) => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows)));
+/** One lift, new here or changed, or thrown away. @param {Storage} storage @param {object} row @param {object[]} [rows] every lift kept here
+ * @param {boolean} [known] it is in the weights here already (home/sets.js), so it only joins the list @returns {boolean} whether the list took it */
+export const settleLift = (storage, row, rows = [], known = false) => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows, known); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows, known)));
+
+/** The lifts kept here that belong in the list and aren't, newest first. @param {Storage} storage @param {object[]} rows */
+export function unlisted(storage, rows) {
+  const listed = new Set(new StrengthStore(storage).sessions.map((s) => s.at));
+  return rows.filter((r) => !r.discarded && r.at).sort((a, b) => b.id - a.id).slice(0, KEEP).filter((r) => !listed.has(r.at));
+}
 
 /**
  * The list and the rows say the same again: a lift that came while the phone had no room, or as the page closed, joins the list; one thrown
  * away meanwhile leaves it. A round fetches nothing twice, so nobody else would. Lifts older than a full list stay out.
- * @param {Storage} storage @param {object[]} rows every lift kept here @returns {boolean} whether the list changed
+ * @param {Storage} storage @param {object[]} rows every lift kept here @param {(row: object) => boolean} [known] as in settleLift, for each @returns {boolean} whether the list changed
  */
-export function settleLifts(storage, rows) {
+export function settleLifts(storage, rows, known = () => false) {
   if (storage.getItem(K.liftOpen)) return false; // a full phone keeps a finished lift open: finishing it again adds it
   const listed = new Set(new StrengthStore(storage).data.sessions.map((s) => s.at));
   const gone = rows.filter((r) => r.discarded && listed.has(r.id));
-  const missing = rows.filter((r) => !r.discarded && r.at).sort((a, b) => b.id - a.id).slice(0, KEEP).filter((r) => !listed.has(r.at));
+  const missing = unlisted(storage, rows);
   if (!gone.length && !missing.length) return false;
   return edit(storage, (d) => {
-    for (const r of gone) takeOut(d, r, rows);
-    return missing.reverse().map((r) => putIn(d, r, rows)).some(Boolean) || gone.length > 0;
+    for (const r of gone) takeOut(d, r, rows, known(r));
+    return missing.reverse().map((r) => putIn(d, r, rows, known(r))).some(Boolean) || gone.length > 0;
   });
 }

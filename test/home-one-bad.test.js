@@ -277,7 +277,7 @@ test('sent, and the check afterwards doesn’t find it: the round says so, and c
   const a = await device(h, 3, (m, i) => (m === 'PUT' && i === 1 ? Response.json({ kept: true }) : null));
   const r = await a.go();
   assert.deepEqual([r.did, r.sent], ['part', 2]);
-  assert.doesNotMatch(roundLine(r), /Every finished ride and lift is copied|copied online/);
+  assert.doesNotMatch(roundLine(r), /Everything is copied|copied online/);
   assert.deepEqual(await a.only(), [1]);
   assert.deepEqual(a.door(), { state: 'waits', title: 'Signed in', note: '1 only on this phone' });
   // thrown away, and the word of it didn't stick: its copy is still online
@@ -299,7 +299,7 @@ test('the page never says that everything is copied beside a workout that is onl
   const { did } = await a.go();
   const mark = a.mark();
   const all = { did, sent: 0, got: 0, at: mark.at + 5 };
-  assert.match(await a.page({ round: all, now: mark.at + 60_000, copied: all }), /Every finished ride and lift is copied\./, 'when it is');
+  assert.match(await a.page({ round: all, now: mark.at + 60_000, copied: all }), /Everything is copied\./, 'when it is');
   // a save since, still to go; and one another tab's round left behind
   const later = [() => doubt(a.storage), () => a.storage.setItem(K.homeMark, JSON.stringify({ ...mark, only: 1 }))];
   await a.rows.ride.put(ride(1));
@@ -308,7 +308,7 @@ test('the page never says that everything is copied beside a workout that is onl
     for (const round of [all, null, { did: 'later', at: mark.at + 9 }, { did: 'part', at: mark.at + 9 }, { did: 'kept', at: mark.at + 9 }]) {
       const html = await a.page({ round, copied: all, now: mark.at + 60_000 });
       assert.match(html, /1 workout is only on this device/);
-      assert.doesNotMatch(html, /Every finished ride and lift is copied|are copied online/, JSON.stringify(round));
+      assert.doesNotMatch(html, /Everything is copied|copied online\b.*\.<\/p>|Copied online/, JSON.stringify(round));
     }
   }
 });

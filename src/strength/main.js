@@ -53,6 +53,9 @@ import { HurtAsk, soreNow, fitLift } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.js';
 import { StrengthStore } from './store.js';
+import { isStarter, whosePlan } from './whose-plan.js';
+import { hasSets } from '../home/follow.js';
+import { signedIn } from '../home/sync.js';
 import { keepLift, liftDetail, takeIn } from './lift-rows.js';
 import { leaveOut } from './leave-out.js';
 import { WORDS, finishLeaving, setNotCounted } from './not-counted.js';
@@ -98,7 +101,7 @@ import { setCheckHtml } from '../part-adapt.js'; // the logged set against its r
 import { load as loadPicks } from '../part-picks.js';
 import { CATALOG } from '../part-catalog.js';
 import { setupUpdateNote } from '../update-note.js';
-import { phone, records } from '../saved.js';
+import { K, phone, records } from '../saved.js';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
 const asker = new Asker();
@@ -165,6 +168,8 @@ const sayFor = (step) => {
 
 /** The first screen waits this long at most for the sets of the last workouts, ms (our own number). */
 const WAIT_MS = 1500;
+/** And for their own plan from their account; then it says that it is still on its way. */
+const PLAN_MS = 4000;
 let drawDone = () => {}; // the finish page's own (showDone)
 let goes = []; // the saved workouts with their sets, newest known; what is left is worked out from them
 /** They said later: it is a row until the page is opened again, or picked up after a while. It starts nothing, and what is left stays as it was. */
@@ -324,7 +329,7 @@ function drawFront(open) {
     lifts: g.lifts.map((l) => liftCard(l, store.kit, { day: shownLifts, aim: on ? null : aimOf(l.id), grows: up ? moveName(l.id) : '', onTap: front.tap })) })));
   front.draw({ name: on?.name ?? vm.today.name, minutes: on ? leftMinutes(open) : vm.today.minutes, date: vm.today.rest || !vm.today.header.startsWith('Today') ? '' : dayLabel(Date.now(), undefined, { weekday: true }), // the real date (Eric, Dec 25); these can be another day's lifts
    
-    line: frontLine(vm, { left: on?.name, setsLeft: on ? on.items.reduce((n, it) => n + it.sets, 0) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }) });
+    line: frontLine(vm, { whose: whoseNow(), left: on?.name, setsLeft: on ? on.items.reduce((n, it) => n + it.sets, 0) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }) });
 }
 
 let bodyIs = '';
@@ -355,13 +360,17 @@ function drawDay(workout) {
   }));
 }
 
+/** How the last round with their account ended (home/follow.js), null before the first on this page. */
+let roundDid = null;
+const whoseNow = () => whosePlan({ starter: isStarter(store.data), copies: hasSets(), me: phone.getItem(K.homeOff) ? null : signedIn(phone), did: roundDid });
+
 /** The one note a week can carry: the plan changed (and the way back), a day was missed (what got in the way?), or the answer to that. */
 function drawNote() {
-  const { note } = vm;
+  const whose = whoseNow(), note = whose ? { ...whose, options: [] } : vm.note;
   $('week-note').hidden = !note;
   if (!note) return;
   $('note-title').textContent = note.title;
-  $('note-sub').textContent = note.sub;
+  $('note-sub').replaceChildren(note.sub, ...(note.way ? [' ', el('a', { href: 'devices.html', textContent: note.way })] : []));
   $('note-options').replaceChildren(...note.options.map(([id, label]) => {
     const b = el('button', { type: 'button', textContent: label });
     b.addEventListener('click', () => {
@@ -1450,7 +1459,7 @@ function draw() {
   }
   const guessed = !run.demo && Boolean(lastSet()?.byCount); // a number the coach put down itself: up until they lift again, with how to put it right
   drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
-  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? null : loadAim(run.session, lastSet(), run.kit, pickLoad);
+  const loads = run.demo || v.phase !== 'rest' || ask || question || (v.asking && run.lessons?.on(run.film)) ? null : loadAim(run.session, lastSet(), run.kit, pickLoad); // there answered or not: only a question that is up, or a lesson, goes first
   const chosen = loads && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
   const still = !run.demo && v.phase === 'rest' && run.session.log.at(-1)?.unsure ? run.session.log.at(-1) : null; // nobody has said how many it was: it asks until they lift again
   const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen || still) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
@@ -1874,7 +1883,13 @@ drawPick();
 if (!inWorkout()) look(); // the screen the address names; one in a workout waits for goOn
 goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) drawAgain(); }); // a lift from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { $('pick').dataset.wait = 'false'; drawAgain(); } }); // a lift from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:round', ({ detail }) => { const first = roundDid === null; roundDid = detail.did === 'kept' ? roundDid : detail.did; if (first && !run && !$('pick').hidden) { $('pick').dataset.wait = 'false'; drawPick(); } });
+globalThis.addEventListener?.('storage', (e) => { if (e.key === K.strength && !run && $('summary').hidden) drawAgain(); }); // changed in another tab, or his own plan came there
+if (whoseNow()?.waits && !run) { // signed in, and nothing here yet: his own plan before any other (Eric, Dec 29)
+  $('pick').dataset.wait = 'true';
+  setTimeout(() => { $('pick').dataset.wait = 'false'; }, PLAN_MS);
+}
 tookIn = takeIn(store, liftRows);
 // The list knows that one may be open before its sets are read: nothing is shown in between, or the first screen would change under their finger
 if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.setsDone < s.setsPlanned && Date.now() < closesAt(rootOf(s)))) {

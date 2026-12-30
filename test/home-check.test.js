@@ -451,7 +451,7 @@ test('"Which ones are only on my phone?" The door gives the number, the page the
   assert.match(page(), /data-state="waits">2 workouts are only on this device</);
   assert.match(page(), /Legs/);
   assert.doesNotMatch(page(), /Copied online/);
-  assert.match(page({ only: [], mark: { at: T, only: 0 } }), /data-state="copied">Finished rides and lifts are copied online, checked 1 min ago/);
+  assert.match(page({ only: [], mark: { at: T, only: 0 } }), /data-state="copied">Copied online, checked 1 min ago/);
   // signed out: said before Google's button, unless someone was signed in here and some may be online
   const out = (o) => page({ me: null, only: [], ...o });
   assert.match(out(), /<b>1 ride and 1 lift are only on this device\.<\/b>/);

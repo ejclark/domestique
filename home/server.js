@@ -7,12 +7,16 @@
  *   DELETE /signin            this device signs out
  *   GET    /since/41          what changed after number 41: [{kind, id, changed, seq, gone}]
  *   GET    /row/ride/<id>     one row; PUT keeps it (x-changed, x-gone: when)
+ *   PUT    /row/set/kit?was=9 numbers and lifting setup: kept only if version 9 is still the one here (0: none is)
  *   POST   /note              what is said on a ride or in a workout, kept here (notes.js)
  *   DELETE /me                everything of this person's, now
  */
 import { takeNote } from './notes.js';
 
-const KINDS = ['ride', 'lift'];
+const KINDS = ['ride', 'lift', 'set'];
+/** The numbers and lifting setup (ADR 0125): five rows a person, each small, each replaced only by a device that names the version it saw. */
+const SETS = ['numbers', 'weight', 'kit', 'weights', 'program', 'today'];
+const SET_MAX = 20_000;
 /** A row may be 2 MB (Cloudflare's D1 limits, read Dec 22, 2026); 3.5 hours of made-up riding squeezes to 0.13. */
 const MAX = 1_500_000;
 const WEEK = 7 * 24 * 3600_000;
@@ -87,6 +91,22 @@ async function keepRow(req, env, me, kind, id) {
   return say({ kept: meta.changes > 0 });
 }
 
+/** One of the five settings rows. A device that hasn't seen what is here can't write over it, whatever its page gets wrong: then kept is false. */
+async function keepSet(req, env, me, id) {
+  const changed = Number(req.headers.get('x-changed'));
+  const was = Number(new URL(req.url).searchParams.get('was') ?? NaN);
+  if (!SETS.includes(id)) return say({ error: 'no such place' }, 404);
+  if (!Number.isSafeInteger(changed) || !Number.isSafeInteger(was) || was < 0 || changed <= was) return say({ error: 'when?' }, 400);
+  const body = await req.arrayBuffer();
+  if (body.byteLength > SET_MAX) return say({ error: 'too big' }, 413);
+  if (!body.byteLength) return say({ error: 'empty' }, 400);
+  const { meta } = await env.DB.prepare(`INSERT INTO rows (person, kind, id, changed, seq, gone, body)
+    SELECT ?1, 'set', ?2, ?3, (SELECT coalesce(max(seq), 0) + 1 FROM rows WHERE person = ?1), NULL, ?4 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?1)
+    ON CONFLICT (person, kind, id) DO UPDATE SET changed = excluded.changed, seq = excluded.seq, body = excluded.body
+    WHERE rows.changed = ?5`).bind(me, id, changed, body, was).run();
+  return say({ kept: meta.changes > 0 });
+}
+
 async function answer(req, env, now) {
   const [, what, kind, id, ...rest] = new URL(req.url).pathname.split('/');
   if (!what && req.method === 'GET') return say({ home: 'domestique' });
@@ -121,6 +141,7 @@ async function answer(req, env, now) {
     return say(results);
   }
   if (what !== 'row' || !KINDS.includes(kind) || !/^[\w-]{1,40}$/.test(id ?? '') || rest.length) return say({ error: 'no such place' }, 404);
+  if (req.method === 'PUT' && kind === 'set') return keepSet(req, env, me, id);
   if (req.method === 'PUT') return keepRow(req, env, me, kind, id);
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
   const row = await env.DB.prepare('SELECT body FROM rows WHERE person = ?1 AND kind = ?2 AND id = ?3').bind(me, kind, id).first();

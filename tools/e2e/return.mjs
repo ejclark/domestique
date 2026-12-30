@@ -49,13 +49,13 @@ export const returnScenario = {
         await shot(`${name}-2-in`);
         must(!(await p.evaluate(`document.getElementById('google')`)), 'still on the sign-in page');
       }
-      await p.waitFor(`/^Signed in Past workouts synced/.test((${SPOT})?.says)`, 'the copying to end, on the same spot');
+      await p.waitFor(`/^Signed in Synced/.test((${SPOT})?.says)`, 'the copying to end, on the same spot');
       // one who opened the account by itself stays on it
       await p.evaluate(`localStorage.clear()`);
       await p.go(`${base}devices.html`);
       await p.waitFor(`document.getElementById('google')`, 'Google’s button');
       await p.tap('#google');
-      await p.waitFor(`document.querySelector('#devices h1')?.textContent === 'You’re signed in' && document.getElementById('dv-said')?.textContent === 'Every finished ride and lift is copied.'`, 'the account, which was opened by itself');
+      await p.waitFor(`document.querySelector('#devices h1')?.textContent === 'You’re signed in' && document.getElementById('dv-said')?.textContent === 'Everything is copied.'`, 'the account, which was opened by itself');
       return seen;
     } finally {
       h.close();

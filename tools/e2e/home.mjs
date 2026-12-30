@@ -37,7 +37,7 @@ const signIn = async (p, base) => {
   await shot(p, 'signed-out');
   await p.tap('#google');
   await p.waitFor(`document.querySelector('#apps a') && /^Signed in/.test((${WAY})?.says)`, 'the front door again, saying who is in');
-  await p.waitFor(`/^Signed in Past workouts synced/.test((${WAY})?.says)`, 'the first copy');
+  await p.waitFor(`/^Signed in Synced/.test((${WAY})?.says)`, 'the first copy');
 };
 
 export const homeScenario = {
@@ -65,7 +65,7 @@ export const homeScenario = {
       check(h.db.prepare('SELECT count(*) AS n FROM rows').get().n === 1, 'the ride was not sent');
       await signIn(q, base);
       const mine = await p.evaluate(WAY);
-      check(/^Signed in Past workouts synced/.test(mine?.says) && mine.fits, `signed in, the front door doesn't show it: ${JSON.stringify(mine)}`);
+      check(/^Signed in Synced/.test(mine?.says) && mine.fits, `signed in, the front door doesn't show it: ${JSON.stringify(mine)}`);
       const [got] = await q.evaluate(RIDES);
       check(got?.id === id && got.samples.length === 900 && !got.talk, 'the ride did not come whole, or brought the coach’s report');
       await q.tap('[data-home] a');
@@ -104,7 +104,7 @@ export const homeScenario = {
       await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
       await p.waitFor(`document.querySelector('[data-do="auto"]:not(:checked)') && /Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'copying switched off');
       await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
-      await p.waitFor(`${SAID} === 'Every finished ride and lift is copied.'`, 'on again, and all copied');
+      await p.waitFor(`${SAID} === 'Everything is copied.'`, 'on again, and all copied');
       await p.evaluate(`document.querySelector('[data-do="auto"]').click()`);
       await p.waitFor(`/Copying is off/.test(document.querySelector('.dv-now').textContent)`, 'switched off once more');
       h.db.exec(`CREATE TRIGGER full BEFORE INSERT ON rows BEGIN SELECT RAISE(ABORT, 'full'); END`);
@@ -121,7 +121,7 @@ export const homeScenario = {
         await records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] });
       })()`);
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
-      check(!/Every finished ride and lift is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
+      check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
       await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').remove(${id + 7000}))`);
       h.db.exec('DROP TRIGGER full');
