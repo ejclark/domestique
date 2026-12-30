@@ -1,0 +1,4 @@
+FAIL  from the live version, mid-workout  15443 ms  the new version: the workout is not on the screen; 2 did not load, first 404 http://127.0.0.1:44413/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":23877,"results":[{"name":"from the live version, mid-workout","device":"pixel6","ok":false,"ms":15443,"why":"the new version: the workout is not on the screen; 2 did not load, first 404 http://127.0.0.1:44413/favicon.ico","errors":[]}]}
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
