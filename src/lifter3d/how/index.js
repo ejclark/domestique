@@ -138,10 +138,10 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0.252,
+    0.26,
     0.041,
-    0.734,
-    0.577
+    0.731,
+    0.579
    ],
    "says": "Hips lifting"
   },
@@ -377,10 +377,10 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0.453,
-    0.1,
-    0.802,
-    0.49
+    0.448,
+    0.107,
+    0.793,
+    0.479
    ],
    "says": "Elbows too wide"
   },
