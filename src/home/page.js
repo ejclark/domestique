@@ -229,7 +229,9 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   let tried = false;
   let saved = false; // something was saved or discarded here since the last round began
   const rowsOf = async (kind, unread) => {
-    const all = await records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
+    const none = { rows: [], unread: 1 };
+    // a store that never answers must not keep the way to sign in off the page
+    const all = await Promise.race([records(kind)?.readable().catch(() => none), new Promise((ok) => setTimeout(ok, 4000, none))]);
     if (all?.unread) unread();
     return all?.rows ?? [];
   };

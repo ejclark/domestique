@@ -57,14 +57,24 @@ export function memoryRows() {
   };
 }
 
+/** How long the browser's store may stay silent before it is asked a second time. */
+const ASK_AGAIN_MS = 1500;
+
 /** Rows in the phone's IndexedDB. @param {{db: string, store: string}} at @param {IDBFactory} [idb] */
 export function idbRows({ db: name, store, durability = 'default' }, idb = globalThis.indexedDB) {
   const open = () =>
     new Promise((ok, fail) => {
-      const req = idb.open(name, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(store, { keyPath: 'id' });
-      req.onsuccess = () => ok(req.result);
-      req.onerror = () => fail(req.error);
+      let settled = false;
+      const once = (then) => { const first = !settled; settled = true; clearTimeout(late); if (first) then(); return first; };
+      const ask = () => {
+        const req = idb.open(name, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(store, { keyPath: 'id' });
+        req.onsuccess = () => { if (!once(() => ok(req.result))) req.result.close?.(); };
+        req.onerror = () => once(() => fail(req.error));
+      };
+      // right after its data was cleared, Chrome now and then never answers the first ask: the sign-in page stayed empty for good (about 1 in 13, Dec 30)
+      const late = setTimeout(() => { if (!settled) ask(); }, ASK_AGAIN_MS);
+      ask();
     });
   const run = async (mode, fn) => {
     const db = await open();
