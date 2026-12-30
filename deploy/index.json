@@ -1,5 +1,11 @@
 [
   {
+    "sha": "05cde8b",
+    "at": "2026-12-30T05:43:01.587Z",
+    "run": "52688489567",
+    "note": "Put today's lifts on the phone's first Lifting screen; Frame the first screen's lifts by their own place, and mend what the browser showed; Give each picture on Lifting's first screen its whole place; +15 more. Look at screens: strength, lift-today."
+  },
+  {
     "sha": "65cc0ff",
     "at": "2026-12-30T04:31:03.786Z",
     "run": "52679142192",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T05:08:04.289Z",
     "run": "52453870855",
     "note": "Let the lost-file check wait for a file that loads late (#185). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "5da435f",
-    "at": "2026-12-29T04:43:31.033Z",
-    "run": "52450550611",
-    "note": "Say every control of a workout out loud, by script; Answer to five pounds less, one rep fewer, and the other words people use; Walk the headset test with the gym buddy on; +8 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
