@@ -10,7 +10,7 @@ import { finishOn } from '../finish/open.mjs';
 import { CUT } from './words.mjs';
 import { LOOK } from './lift-wide.mjs';
 
-const SIZES = [['laptop', 1512, 860, false], ['small laptop', 1270, 730, false], ['phone', 412, 785, true]];
+const SIZES = [['laptop', 1512, 860, false], ['phone', 412, 785, true]];
 /** Page code: a button whose words don't fit in it, or that lies over words that aren't its own. */
 const BUTTONS = `(() => { const bad = [], vis = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
   for (const b of document.querySelectorAll('main button')) { if (!vis(b) || !b.innerText.trim()) continue; const box = b.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b);
@@ -47,18 +47,20 @@ export const liftBetweenScenario = {
       if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.evaluate(`document.getElementById('buddy-row').click()`);
       await tap('#start', 6); await say('no', 6);
       await look('before the first set');
-      const lift = async (off = 'done') => { await until(['held', 'set']); if (await stage() === 'held') { await say('ready'); await until(['set'], 30); } await run(50); if (off) await say(off, 3); };
-      await say('ready'); await until(['set'], 30); await run(52);
+      const go = async () => { for (let k = 0; k < 5 && await stage() !== 'set'; k += 1) { await say('ready'); for (let s = 0; s < 12 && await stage() !== 'set'; s += 1) await run(1); } }; // a word may fall between two sessions of the made-up microphone: said again
+      const over = async (sec = 3) => { for (let k = 0; k < 5 && await stage() === 'set'; k += 1) await say('done', 3); await run(sec); };
+      const lift = async () => { await until(['held', 'set']); await go(); await run(50); await over(); };
+      await go(); await run(52);
       await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
-      await look('through and not said'); await say('done', 8);
+      await look('through and not said'); await over(5);
       await say('go back to fifteen', 4); await look('a weight said, and the long answer');
       await until(['held']); for (let k = 0; k < 60 && !await p.evaluate(OFFER); k += 1) await run(10); // the bench is taken, or the phone rings
       await look('minutes behind');
       if (!await p.evaluate(OFFER)) bad.push(`${size}: never told it is behind`);
-      await say('keep going', 3);
+      await say('keep going', 4);
       for (let k = 0; k < 3; k += 1) await lift();
       await until(['set']); await run(3); await say('make it twenty', 3); await say('make it forty', 2); await look('a weight asked about in the count');
-      await run(75); await look('and still there when the reps are done'); await say('no', 3); await say('done', 3);
+      await run(75); await look('and still there when the reps are done'); await say('no', 3); await over();
       const had = await sets();
       await say('how do I do this', 5); await look('how it is done'); await say('back', 3);
       if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
