@@ -45,4 +45,4 @@ look lifting, set done
      moves (high): heading or label "Options" moved 5 px right, y 725
 ok   today
 ok   dinner
-37 screens in 22 s
+37 screens in 17 s

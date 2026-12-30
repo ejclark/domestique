@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0eacc1e",
+    "at": "2026-12-30T09:33:04.901Z",
+    "run": "52721635185",
+    "note": "Break the lifting coach on purpose with every change; Make every planted lifting bug count, and excuse nothing in the check; Use plainer made-up lines in the count's test; +11 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "aa26b27",
     "at": "2026-12-30T09:12:43.238Z",
     "run": "52718339724",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T02:44:16.029Z",
     "run": "52664872954",
     "note": "Show that a weight can be changed, on every lift; Center the weight in its control and fit it on small screens; Walk someone new from their own weight into the first set; +5 more. Look at screens: strength, lift-today."
-  },
-  {
-    "sha": "27795a5",
-    "at": "2026-12-30T02:11:28.777Z",
-    "run": "52660242732",
-    "note": "Put the film man in the Lifting app (#212). Look at screens: strength, lift-today, lift-body, lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-done, lift-taps, lift-taps-rest."
   }
 ]
