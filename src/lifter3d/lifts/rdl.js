@@ -1,11 +1,12 @@
 /** Dumbbell Romanian deadlift: the hips go back over the heels, the back stays one flat piece, the dumbbells slide down the front of the legs. */
-import { SIDES, fold, hinged, shinsFront, rope, hug, offBell, HEAD, mix, legTo, flat, hipsAt, hipOver, SOLE } from './family-hinges.js';
+import { bendsNew } from '../who.js';
+import { facing, SIDES, fold, hinged, shinsFront, rope, hug, offBell, HEAD, mix, legTo, flat, hipsAt, hipOver, SOLE } from './family-hinges.js';
 
 const ANKLE = [0, SOLE];
 /** wrong: 0..1 into the mistake: the knees keep bending and the hips drop, so the hinge turns into a squat. */
 function pose(k, clear, push = 0, breath = 1, wrong = 0) {
-  const f = fold(k, { low: { shin: mix(-6, 26, wrong), knee: mix(25, 92, wrong), lean: mix(80, 48, wrong) } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
-  const trunk = hinged(f.lean, k, { push, breath });
+  const bad = bendsNew() ? 0 : wrong, f = fold(k, { low: { shin: mix(-6, 26, bad), knee: mix(25, 92, bad), lean: mix(80, 48, bad) } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
+  const flatBack = hinged(f.lean, k, { push, breath }), r = bendsNew() ? 62 * wrong * Math.min(1, k * 1.25) : 0, trunk = r ? { ...flatBack, pelvis: facing(-(f.lean - r * 0.45)), chest: facing(-(f.lean + r * 0.55)), head: facing(-(f.lean + r * 0.75)), curve: [0.16, 0.4, 0.62, 0.84, 1], blades: { back: -4, up: 0 } } : flatBack;
   for (const s of SIDES) { arms[s] = rope(s, (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: 0.222, handle: [0.8, 0, 1], pole: [1, 0, 0.12] }); legs[s] = legTo(s, flat(s, 0, 0.125, s === 'L' ? 9 : 12)); }
   return { hips: hipsAt(hip, trunk.pelvis), ...trunk, arms, legs };
 }

@@ -7,11 +7,14 @@
 
 /** Metres. most: the longest edge his skin keeps where it bends, and still where it doesn't; bends: how much of the bones' hold may change along an edge, times its length; neck: how high that goes; shorts: from, to, where they cover him; round: how far a new point goes out to the curve its two ends stand on. */
 export const FINE = { most: 0.015, still: 0.04, bends: 0.0035, neck: 1.44, shorts: [0.73, 1], round: 0.75 };
-/** The cloth that lies down: over his skin, metres; waist: from, to, over which height at rest it stays as it is worn. */
-export const LIE = { over: 0.007, waist: [1.02, 0.96] };
+/** The cloth that lies down. over: how far over his skin, metres, in the fold of his hip and on his leg; leg: the height at rest where the one becomes the other; waist: from, to, over which height at rest it stays as it is worn; seat: the same behind him, where it is tight already and the tank hangs over it. */
+export const LIE = { over: [0.002, 0.007], leg: [0.88, 0.76], waist: [1.02, 0.96], seat: [0.76, 0.85] };
 const glide = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 /** How much a point of the shorts lies down, 0..1. The card does the same sum (lieCode). may: from lain(); drape: his thigh's on that side (effort.js drapes); y: its height at rest. */
 export const lie = (may, drape, y) => may * drape * glide(...LIE.waist, y);
+/** How far over his skin it lies there, metres; and the card's twin. */
+export const over = (y) => LIE.over[0] + (LIE.over[1] - LIE.over[0]) * glide(...LIE.leg, y);
+export const overCode = `mix(${LIE.over[1].toFixed(4)}, ${LIE.over[0].toFixed(4)}, smoothstep(${LIE.leg[1].toFixed(2)}, ${LIE.leg[0].toFixed(2)}, position.y))`;
 export const lieCode = `float lie = mayLie * (position.x > 0.0 ? drape.x : drape.y) * (1.0 - smoothstep(${LIE.waist[1].toFixed(2)}, ${LIE.waist[0].toFixed(2)}, position.y));`;
 
 /** The sums below in one go, or in pieces, so a phone's page answers between two of them. */
@@ -98,14 +101,14 @@ function* laying({ P: cloth, Q: whose, W: much }, { P, N, Q, W }) {
     for (let far = 1; far < 4 && !(least < (far * 0.03) ** 2); far++) { some.length = 0; near(x, y, z, (j, d) => { if (P[j * 3] * x < 0 && Math.abs(P[j * 3]) > 0.004) return; some.push([j, d]); least = Math.min(least, d); }, far); }
     const wide = 0.012, r = Math.sqrt(least); let all = 0, o = [0, 0, 0], q = [0, 0, 0];
     for (const [j, d] of some) { const g = Math.exp(-(((Math.sqrt(d) - r) / wide) ** 2) * 2); if (g < 0.01) continue; all += g; for (let k = 0; k < 3; k++) { q[k] += P[j * 3 + k] * g; o[k] += N[j * 4 + k] * g; } }
-    const own = 1 - glide(0.015, 0.06, Math.abs(x)), hold = some.map(([j, d]) => [j, Math.exp(-(((Math.sqrt(d) - r) / wide) ** 2) * 2)]).filter(([, g]) => g >= 0.01);
+    const seat = glide(...LIE.seat, y) * glide(0.01, -0.05, z), own = Math.max(1 - glide(0.015, 0.06, Math.abs(x)), seat), hold = some.map(([j, d]) => [j, Math.exp(-(((Math.sqrt(d) - r) / wide) ** 2) * 2)]).filter(([, g]) => g >= 0.01);
     holds(hold, Q, W, both, 0); for (let k = 0; k < 4; k++) { both.who[4 + k] = whose[i * 4 + k]; both.how[4 + k] = much[i * 4 + k]; } holds([[0, 1 - own], [1, own]], both.who, both.how, held, i);
     q = q.map((v) => v / all); const l = Math.hypot(...o) || 1; o = o.map((v) => v / l);
     // the mean of points on a round leg lies inside it: out again to the plane of the nearest ones
     let skin = 0; for (const [j, d] of some) { const g = Math.exp(-(((Math.sqrt(d) - r) / wide) ** 2) * 2); if (g >= 0.01) skin = Math.max(skin, (P[j * 3] - q[0]) * o[0] + (P[j * 3 + 1] - q[1]) * o[1] + (P[j * 3 + 2] - q[2]) * o[2]); }
     // straight in from the cloth itself, so folds do not slide along the leg
     const off = (x - q[0]) * o[0] + (y - q[1]) * o[1] + (z - q[2]) * o[2] - skin; at[i * 3] = x - o[0] * off; at[i * 3 + 1] = y - o[1] * off; at[i * 3 + 2] = z - o[2] * off;
-    out.set(o, i * 3); lies[i] = glide(0, 0.04, Math.abs(x));
+    out.set(o, i * 3); lies[i] = glide(0, 0.04, Math.abs(x)) * (1 - seat);
   }
   return { at, out, lies, Q: held.who, W: held.how };
 }

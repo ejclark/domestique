@@ -7,7 +7,7 @@
 import * as T from './vendor/three.js';
 import { opened } from './body.js';
 import { column, facing, points, ribbons, long } from './film-man-file.js';
-import { finer, lain, lieCode, LIE } from './film-man-bend.js';
+import { finer, lain, lieCode, overCode } from './film-man-bend.js';
 import { bendsNew } from './who.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
@@ -97,7 +97,7 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
     moves(sh, ' attribute vec3 onSkin; attribute vec3 skinWay; attribute float mayLie; uniform vec2 drape;', ' vRest = onSkin; vRestN = skinWay;');
     sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
 ${lieCode} objectNormal = normalize(mix(objectNormal, skinWay, 0.6 * lie));`)
-      .replace('#include <skinning_vertex>', `transformed += (onSkin + skinWay * ${LIE.over.toFixed(4)} - position) * lie; vRest = position;\n#include <skinning_vertex>`)
+      .replace('#include <skinning_vertex>', `transformed += (onSkin + skinWay * ${overCode} - position) * lie; vRest = position;\n#include <skinning_vertex>`)
       .replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 cloth; uniform vec3 trim; uniform vec3 stripe; uniform float striped;\n' + KNIT).replace('#include <color_fragment>', `#include <color_fragment>
 { float band = smoothstep(${(waist - 0.036).toFixed(4)}, ${(waist - 0.034).toFixed(4)}, vRest.y), seam = smoothstep(0.0012, 0.0004, abs(vRest.y - 0.672)), line = striped * smoothstep(0.0125, 0.0115, abs(vRest.z - 0.036)) * smoothstep(0.1, 0.12, abs(vRest.x));

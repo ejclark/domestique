@@ -4,7 +4,6 @@
  */
 import { perform, settleOn } from '../../../src/lifter3d/lifts/move.js';
 import { barCurl, standing } from '../../../src/lifter3d/lifts/family-arms.js';
-import { bendsNew } from '../../../src/lifter3d/who.js';
 import { facing, add, limb, swung, onBall, legTo, SIDES, sign, about, qmul } from './parts.js';
 
 /** The lift at k as targets for the rig, settled on what holds him, before anything goes wrong. */
@@ -23,8 +22,6 @@ export const WRONGS = {
   curl: (body, lift) => ({ solved: perform(lift, body, { brace: false }).by(0.62, 0, 1, null, 0, 1), k: 0.62, view: { round: 18, up: 5 } }),
   'hammer-curl': (body, lift) => ({ solved: perform(lift, body, { brace: false }).by(0.62, 0, 1, null, 0, 1), k: 0.62, view: { round: 18, up: 5 } }),
   kickback: (body, lift) => { const p = at(body, lift, 1), arm = limb(swung('R', -38, 14), swung('R', -60, 8), { handle: swung('R', -150, 4) }); return { pose: { ...p, arms: { ...p.arms, R: { ...turnedArm(arm), blade: { back: 9, up: -3 } } } } }; },
-  /** The hinge of a good rep, hips and knees as they are, and the back itself bent: the pelvis stops tipping and the chest hangs over. */
-  ...(bendsNew() && { rdl: (body, lift) => { const p = at(body, lift, 1), tip = (q, by) => qmul(about([0, 0, 1], by), q); return { view: { round: 12, up: 6 }, pose: { ...p, pelvis: tip(p.pelvis, -34), chest: tip(p.chest, 26), head: tip(p.head, 30) } }; } }),
   /** The heels come up and the knees run ahead. */
   'bodyweight-squat': (body, lift) => { const p = at(body, lift, 0.85); return { k: 0.85, hands: lift.hands, gear: [{ kind: 'toes' }], pose: { ...moved(p, [-0.11, 0.045, 0]), legs: Object.fromEntries(SIDES.map((s) => { const a = p.legs[s].ankle; return [s, legTo(s, onBall(s, a[0] - 0.135, Math.abs(a[2]), 24, { toes: 12 }), { apart: 0.3 })]; })) } }; },
   /** The dumbbells end over his face, not his shoulders. */
