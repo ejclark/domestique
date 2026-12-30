@@ -42,6 +42,13 @@ export class Echo {
     return this.lines.some((l) => this.now() < l.until && ` ${l.words.join(' ')} `.includes(` ${w} `));
   }
 
+  /** Seconds from the end of its own line to its words coming back: how far behind the microphone's words are, measured with a voice whose time is known. Null: not its line, or still being said. @param {string} text */
+  since(text) {
+    const w = normal(text), l = this.lines.findLast((x) => x.words.join(' ').endsWith(w));
+    const s = l ? (this.now() - l.at - speechMs(l.words.join(' '))) / 1000 : -1;
+    return s > 0 ? Math.round(s * 10) / 10 : null;
+  }
+
   /**
    * How far into the line being spoken now these words first come, 0 to 1; null: it doesn't say them. Heard well before
    * that moment, they can't be its echo. @param {string} text
