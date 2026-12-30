@@ -1,45 +1,33 @@
 {
-  "before": "9df70426507ad33e2bd2d9898eefb29bec39c45e",
-  "after": "2f35d0f2f6628321da40c05ac8668e0840286857",
-  "paths": 76,
+  "before": "7994f65555a239d8b5ace3f29b3b6bb476b14a70",
+  "after": "aa26b271b336f89eb933ecf5c35666e525c63af5",
+  "paths": 17,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/adr/0114-a-lift-in-a-loop-is-a-film.md",
-      "docs/strength-moves.md",
-      "docs/strength.md",
+      "docs/adr/0128-a-second-screen-follows-the-phone.md",
+      "docs/adr/README.md",
+      "docs/lessons/its-times-moved-so-it-was-news.md",
+      "home/migrations/0004-live.sql",
+      "home/server.js",
       "metrics/critic.jsonl",
-      "test/acceptance/lift-alone.test.js",
-      "test/acceptance/set-cues.test.js",
-      "test/critic-clips.test.js",
-      "test/season/page.test.js",
-      "test/strength/copy/copy.js",
-      "test/strength/engine.test.js",
-      "test/strength/figure-ink.test.js",
-      "test/strength/getin.test.js",
-      "test/strength/holds.test.js",
-      "test/strength/leadin.test.js",
-      "test/strength/moves-arms.test.js",
-      "test/strength/moves-legs.test.js",
-      "test/strength/moves-presses.test.js",
-      "test/strength/moves-pulls.test.js",
-      "test/strength/technique-truth.js",
-      "test/strength/technique.test.js",
-      "test/strength/which-side.test.js",
-      "test/strength/words.test.js",
-      "tools/critic/setup.mjs",
-      "tools/strength/frames.mjs",
-      "tools/strength/stills.mjs"
+      "test/second-screen.test.js",
+      "test/ship/e2e.test.js",
+      "test/strength/second-screen-page.test.js",
+      "tools/e2e/run.mjs",
+      "tools/e2e/second-screen.mjs",
+      "tools/e2e/times.json",
+      "tools/rehearse/by-voice-words.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 81726,
-    "total": 82402
+    "screens": 83025,
+    "total": 83822
   },
   "skipped": [],
   "screens": [
