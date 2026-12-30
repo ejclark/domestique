@@ -396,7 +396,7 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0,
+    0.273,
     0.176,
     1,
     0.779
@@ -424,7 +424,7 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0,
+    0.273,
     0.176,
     1,
     0.779
@@ -679,7 +679,7 @@ export const HOW = {
    "box": [
     0.036,
     0.48,
-    0.759,
+    0.569,
     0.87
    ],
    "says": "Hips sagging"
@@ -1065,7 +1065,7 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0.073,
+    0.431,
     0.43,
     0.927,
     0.907
