@@ -1,0 +1,10 @@
+ez-ohp: 23 s
+reverse-lunge: 39 s
+ez-floor-press: 22 s
+bodyweight-squat: 23 s
+db-squat: 29 s
+goblet-squat: 28 s
+hammer-curl: 26 s
+7 lifts
+(node:2463) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
