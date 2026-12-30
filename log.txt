@@ -1,0 +1,4 @@
+FAIL  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  47286 ms  1 of 195: the finish, "Close-grip press: 5 lb more than last time": "How hard was it?" over "1 of 6 start lighter" (1440x813, 1512x860, 1920x1080); 1 did not load, first 404 http://127.0.0.1:35013/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":56528,"results":[{"name":"no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size","device":"pixel6","ok":false,"ms":47286,"why":"1 of 195: the finish, \"Close-grip press: 5 lb more than last time\": \"How hard was it?\" over \"1 of 6 start lighter\" (1440x813, 1512x860, 1920x1080); 1 did not load, first 404 http://127.0.0.1:35013/favicon.ico","errors":[]}]}
+(node:2672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
