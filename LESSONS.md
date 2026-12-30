@@ -1035,3 +1035,4 @@ Rule: whether work is live is read from today's files, line by line, and a fix t
 ## 243. "Pause" was lost while the coach was answering (Dec 30, breaking Lifting on purpose)
 Every spoken order had a test, each said into silence. Two seconds after "two left", as the answer came in, the same words were taken for more talk: pause, back, the reps, the pounds. The fix for each order alone had been right.
 Rule: a spoken order is tested in the moments around other talk too: just after an answer, while it thinks, while it speaks, and as the screen changes.
+The same workouts: a set the count had under half done, its question unanswered, was written down as the count's number, so ten real reps became two. An estimate never replaces a number nobody has denied; it stays a question until somebody says.
