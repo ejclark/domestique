@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/loops.mjs",
+  "--only",
+  "row-side",
+  "--frames",
+  "121-241",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 115
+}
