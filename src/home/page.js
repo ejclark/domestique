@@ -36,7 +36,7 @@ export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
 /** Said on a ride or in a workout (words-out.js). */
-const NOTES = '<p><b>What you say to the coach</b> is kept with that ride or workout in your account, and your words are never public. Whoever builds the app reads them. If something is wrong with the app, its public list of fixes gets that and when, picked from the app’s own words. It stays there if you discard the ride, and goes when you delete your account. You can switch this off in Settings.</p>';
+const NOTES = '<p><b>What you say to the coach</b> is kept with that ride or workout in your account, and your words are never public. Whoever builds the app reads them, and a program at Cloudflare sorts them. They stay there if you discard the ride, and go when you delete your account. If something is wrong with the app, its public list of fixes gets that and when, picked from the app’s own words; that stays. You can switch this off in Settings.</p>';
 const HERE = 'words that sound like they are about your body or health (some may slip through)';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
   + NOTES

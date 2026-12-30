@@ -110,7 +110,12 @@ export function picked(answer) {
   return good.filter((r, i) => good.findIndex((x) => x.what === r.what) === i).slice(0, AT_ONCE);
 }
 
-const json = (answer) => JSON.parse(/\{[^]*\}/.exec(String(answer))?.[0]);
+/** The reason it fails says nothing of the answer: that goes in a log. */
+function json(answer) {
+  try { return JSON.parse(/\{[^]*\}/.exec(String(answer))[0]); } catch { throw new Error('no answer'); }
+}
+/** Letters of one stretch that are read: the pages send 4,000 at most. */
+const LONG = 6000;
 
 /** One question to the model. @returns {Promise<string>} */
 async function ask(env, system, user, ms) {
@@ -120,7 +125,8 @@ async function ask(env, system, user, ms) {
 }
 
 /** One stretch of talk, read. @param {{text: string, by?: string}} note @param {{AI: {run: Function}}} env @returns {Promise<string[]>} */
-export async function read({ text, by }, env) {
+export async function read({ text: all, by }, env) {
+  const text = all.slice(0, LONG);
   const once = async () => picked(await ask(env, SYSTEM, `${by === 'ride' ? 'On a ride' : 'In a workout'}:\n<speech>\n${text}\n</speech>`, TIMEOUT_MS));
   const found = await once().catch(once); // it is out of room now and then
   const holds = await Promise.all(found.map(async ({ at }) => {
@@ -137,7 +143,7 @@ const newRef = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => '
 /** Is this one of ours, and only that? The workflow that writes on the list asks too. @param {any} r */
 export function isRemark(r) {
   const [part, fault, ...more] = String(r?.what).split(' ');
-  return Object.hasOwn(APPS, String(r?.app)) && !more.length && (part === UNREAD ? !fault : Object.hasOwn(PARTS, part) && Object.hasOwn(FAULTS, fault ?? '')) && /^[a-z2-9]{8}$/.test(r?.ref) && /^[\w.-]{0,20}$/.test(r?.build);
+  return Object.hasOwn(APPS, String(r?.app)) && !more.length && (part === UNREAD ? !fault : Object.hasOwn(PARTS, part) && Object.hasOwn(FAULTS, fault ?? '')) && /^[a-z2-9]{8}$/.test(r?.ref) && /^([0-9a-f]{7,40})?$/.test(r?.build);
 }
 
 /**
@@ -170,7 +176,7 @@ export async function callOut(note, env, now) {
   });
   // the free allowance ran out, or the model is down: once a day is enough to have somebody look
   if (found[0] === UNREAD && (await env.DB.prepare('SELECT 1 FROM remarks WHERE what = ?1 AND at > ?2').bind(UNREAD, now - 24 * 3600_000).first())) return;
-  const build = /^[\w.-]{1,20}$/.test(note.build ?? '') ? note.build : '';
+  const build = /^[0-9a-f]{7,40}(?= |$)/.exec(note.build ?? '')?.[0] ?? ''; // "1a2b3c4 2026-12-30T05:39Z": the commit and nothing else
   for (const what of found) {
     await env.DB.prepare('INSERT INTO remarks (ref, note, person, app, what, build, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?3) ON CONFLICT DO NOTHING')
       .bind(newRef(), note.id, note.person, note.by === 'ride' ? 'ride' : 'lift', what, build, now).run();

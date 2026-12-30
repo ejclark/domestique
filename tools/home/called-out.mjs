@@ -38,6 +38,7 @@ export async function file(all, github) {
     const title = titleOf(r), is = open.find((i) => i.title === title);
     if (!is) {
       const made = await github('POST', '/issues', { title, body: bodyOf([row(r)]), labels: ['flow: queued'] });
+      await github('PUT', `/issues/${made.number}/lock`); // whoever fixes it reads this page: nobody else may write there
       open.push(made);
       on.add(made.number);
       continue;
@@ -53,7 +54,7 @@ export async function file(all, github) {
     try {
       await github('POST', `/issues/${INBOX}/comments`, { body: `Called out just now: ${[...on].map((n) => `https://github.com/ejclark/domestique/issues/${n}`).join(' ')}` });
     } finally {
-      await github('PUT', `/issues/${INBOX}/lock`);
+      await github('PUT', `/issues/${INBOX}/lock`); // and once more at the end of the workflow, whatever happened
     }
   }
   return [...on];

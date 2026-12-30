@@ -30,3 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BELL: ${{ github.event.issue.body }}
         run: node tools/home/called-out.mjs
+      - name: The standing draft is locked again, whatever happened
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: for i in 1 2 3 4; do gh api -X PUT "repos/$GITHUB_REPOSITORY/issues/52/lock" --silent && exit 0; sleep 5; done; exit 1

@@ -23,7 +23,7 @@ async function start(reads, { bell = '7', doubts = () => '{"who":"person","about
   const ask = (path, o) => h.fetch(HOME + path, { ...o, headers: { authorization: `Bearer ${token}` } });
   let n = 0;
   const say = async (text, more = {}) => {
-    const answer = await (await ask('/note', { method: 'POST', body: JSON.stringify({ op: 'keep', id: `lift-1-${n += 1}`, text, by: 'lift', last: n, build: '1a2b3c4', ...more }) })).json();
+    const answer = await (await ask('/note', { method: 'POST', body: JSON.stringify({ op: 'keep', id: `lift-1-${n += 1}`, text, by: 'lift', last: n, build: '1a2b3c4 2026-12-30T05:39Z', ...more }) })).json();
     await Promise.all(h.after.splice(0));
     return answer;
   };
@@ -75,7 +75,7 @@ test('a reader that says everything it hears still gets nothing out', async () =
 test('the bell takes our own words and nothing beside them', () => {
   const good = { ref: 'abcd2345', app: 'lift', what: 'rest hard', build: '1a2b3c4' };
   assert.equal(heard(JSON.stringify([good])).length, 1);
-  for (const bad of [{ what: 'rest hard and Dana' }, { what: 'rest' }, { what: 'rest constructor' }, { what: 'toString hard' }, { what: 'unread hard' }, { app: 'constructor' }, { ref: 'abcd234`' }, { ref: 'abcd2345x' }, { build: 'a b' }, { build: undefined, what: 'x' }]) {
+  for (const bad of [{ what: 'rest hard and Dana' }, { what: 'rest' }, { what: 'rest constructor' }, { what: 'toString hard' }, { what: 'unread hard' }, { app: 'constructor' }, { ref: 'abcd234`' }, { ref: 'abcd2345x' }, { build: 'a b' }, { build: 'www.example.com' }, { build: 'Dana-5550100' }, { build: undefined, what: 'x' }]) {
     assert.deepEqual(heard(JSON.stringify([good, { ...good, ...bad }])), [], JSON.stringify(bad));
   }
   for (const text of ['', 'rest hard', '{}', 'null', '[null]', JSON.stringify(Array(9).fill(good))]) assert.deepEqual(heard(text), [], text);
@@ -86,6 +86,7 @@ test('one problem is one issue with a count; fixed and back again is a new one',
   await file([r('aaaaaaaa'), r('bbbbbbbb'), r('cccccccc', { app: 'ride' })], l.github);
   await file([r('dddddddd')], l.github);
   assert.deepEqual(await file([r('dddddddd')], l.github), [], 'the bell rang twice for it: nobody is woken');
+  assert.deepEqual(l.calls.slice(1, 3), ['POST /issues', 'PUT /issues/300/lock'], 'no stranger writes where the fixer reads');
   assert.deepEqual(l.issues.map((i) => i.title), ['Lifting: the rest clock is hard to see, hear or find', 'Ride: the rest clock is hard to see, hear or find']);
   assert.match(l.issues[0].body, /^Called out 3 times/);
   assert.equal(l.issues[0].body, bodyOf(['aaaaaaaa', 'bbbbbbbb', 'dddddddd'].map((x) => `- \`${x}\`, version 1a2b3c4`)));
@@ -144,6 +145,9 @@ test('GitHub down: it goes with the next one. No bell, or too many in a day: it 
   for (let i = 0; i < 40; i += 1) await s.say(`more ${i}`);
   assert.equal(s.rung.flatMap((r) => heard(r.body)).length, 30);
   assert.equal(s.rows().length, 42);
+  const odd = await start(() => found('rest hard'));
+  await odd.say('one', { build: 'dana 5550100' });
+  assert.equal(odd.rows()[0].build, '');
   const quiet = await start(() => found('rest hard'), { bell: '' });
   await quiet.say('one');
   assert.deepEqual([quiet.rows().length, quiet.rung.length], [1, 0]);
@@ -161,6 +165,7 @@ test('only the owner’s own bell starts the workflow, with no more rights than 
   assert.match(yml, /issue\.user\.login == github\.repository_owner && github\.event\.sender\.login == github\.repository_owner && github\.event\.issue\.title == /);
   assert.match(yml, /^permissions: \{\}$/m);
   assert.ok(!/run:.*\$\{\{/.test(yml) && !/secrets\./.test(yml));
+  assert.match(yml, /if: always\(\)[^]*issues\/52\/lock/);
 });
 
 test('the reader is told every part and fault, and answers in them alone', () => {
@@ -169,6 +174,7 @@ test('the reader is told every part and fault, and answers in them alone', () =>
   assert.deepEqual(picked(said([['4:10', 'app'], ['5:00', 'media']], hard, { ...hard, at: '4:10 rest' }, { ...hard, part: 'me' }, { ...hard, at: '5:00', part: 'text' }, { ...hard, at: '6:00', part: 'text' })), [{ at: '4:10', what: 'rest hard' }]);
   assert.deepEqual(picked(said([['4:10', 'told']], hard)), []);
   assert.throws(() => picked('{"remarks":[]}'));
+  assert.throws(() => picked('{"remarks": my name is Dana}'), { message: 'no answer' }, 'and the log says no more than that');
   assert.throws(() => picked('no'));
   assert.throws(() => picked('{"a":1}'));
 });
