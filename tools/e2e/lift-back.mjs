@@ -38,9 +38,10 @@ export const liftBackScenario = {
         await p.evaluate(`(${door}).click()`);
         await p.waitFor(`location.hash.length > 1`, `${name} to open`); await wait(500);
         if (way === 'loaded again') { await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); await p.waitFor(READY, `${name}, loaded again`); await wait(300); }
-        if (way === 'its own button') await p.evaluate(`(${close}).click()`); else await p.evaluate('history.back()');
+        // 'late above' counts its quarter second in the page: the spot is held for a second or so (spot.js), and from out here a busy machine once took longer than that to say it
+        if (way === 'late above') await p.evaluate(`new Promise((ok) => { history.back(); const late = () => { document.getElementById('pick').prepend(Object.assign(document.createElement('div'), { id: 'late', style: 'height: 180px' })); ok(); }, look = () => (location.hash === '' && document.getElementById('pick').checkVisibility() ? setTimeout(late, 250) : requestAnimationFrame(look)); requestAnimationFrame(look); })`);
+        else if (way === 'its own button') await p.evaluate(`(${close}).click()`); else await p.evaluate('history.back()');
         await p.waitFor(`location.hash === '' && document.getElementById('pick').checkVisibility()`, `the first screen again after ${name}`);
-        if (way === 'late above') { await wait(250); await p.evaluate(`document.getElementById('pick').prepend(Object.assign(document.createElement('div'), { id: 'late', style: 'height: 180px' }))`); }
         await wait(600);
         const now = await at(), off = Math.abs(now.top - was.top);
         if (!(off <= NEAR)) bad.push(`${width} wide, ${name}, ${way}: ${off} px off (scrolled ${was.y}, came back to ${now.y})`);
