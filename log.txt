@@ -1,0 +1,6 @@
+(node:3114) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+phone the arrow 
+side the arrow 
+laptop after a swipe it says "Push your hips back" 
+tv after a swipe it says "Push your hips back" 
