@@ -1018,6 +1018,8 @@ Rule: a mark is drawn only from where it is read, and its words fade with that v
 ## 240. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
 The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
 Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
+The same day, live: with the microphone blocked, its warning lay over the clock and the reps for nine seconds of every rest. It was placed over the old rows from
+another sheet, and no walk had a blocked microphone. Rule: move a row, then look for what other sheets lay over it, with each trouble the page can have on the screen.
 
 ## 241. Everything passed, and in the browser the pictures were cut, then gone (Dec 29, the lifts first)
 A page of 1,200 green tests had its first look in a real browser only after it was whole. An older sheet's square shape won over the new frame, a phone turned on its side kept the upright tiles, the large film never played because less than half of it fits its frame, and the way out of "can't chat" had gone with a row nobody listed.
