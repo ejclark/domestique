@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "cs-row,ez-row,band-row",
+  "--films",
+  "--side",
+  "1080",
+  "--man",
+  "bends",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 291
+}
