@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/how.mjs",
+  "rfe-split-squat,rfe-1half,goblet-squat",
+  "--films",
+  "--side",
+  "1080",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 336
+}
