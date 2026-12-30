@@ -57,23 +57,24 @@ export function memoryRows() {
   };
 }
 
-/** How long the browser's store may stay silent before it is asked a second time. */
-const ASK_AGAIN_MS = 1500;
+/** How long the browser's store may stay silent before it is asked again, and how often in all. */
+const ASK_AGAIN_MS = 1500, MOST_ASKS = 6;
 
 /** Rows in the phone's IndexedDB. @param {{db: string, store: string}} at @param {IDBFactory} [idb] */
 export function idbRows({ db: name, store, durability = 'default' }, idb = globalThis.indexedDB) {
   const open = () =>
     new Promise((ok, fail) => {
       let settled = false;
-      const once = (then) => { const first = !settled; settled = true; clearTimeout(late); if (first) then(); return first; };
+      const once = (then) => { const first = !settled; settled = true; clearInterval(again); if (first) then(); return first; };
       const ask = () => {
         const req = idb.open(name, 1);
         req.onupgradeneeded = () => req.result.createObjectStore(store, { keyPath: 'id' });
         req.onsuccess = () => { if (!once(() => ok(req.result))) req.result.close?.(); };
         req.onerror = () => once(() => fail(req.error));
       };
-      // right after its data was cleared, Chrome now and then never answers the first ask: the sign-in page stayed empty for good (about 1 in 13, Dec 30)
-      const late = setTimeout(() => { if (!settled) ask(); }, ASK_AGAIN_MS);
+      // right after its data was cleared, Chrome now and then never answers the first ask: the sign-in page stayed empty for good (3 of 28 tries, Dec 30)
+      let asks = 1;
+      const again = setInterval(() => { if ((asks += 1) > MOST_ASKS) clearInterval(again); else ask(); }, ASK_AGAIN_MS);
       ask();
     });
   const run = async (mode, fn) => {
