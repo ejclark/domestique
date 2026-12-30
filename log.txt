@@ -1,0 +1,27 @@
+split-squat-rest-opens: its own {"screen":"rest","count":"","reps":""}
+split-squat-rest-from-the-front: front {"screen":"rest","count":"","reps":""}
+split-squat-rest-zoom-in: front {"screen":"rest","count":"","reps":""}
+split-squat-rest-go-back: its own {"screen":"rest","count":"","reps":""}
+split-squat-rest-asked: its own {"screen":"rest","count":"","reps":""} said: Front thigh about level, back knee just above the floor and under the hip.
+split-squat-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+split-squat-set-opens: its own {"screen":"set","count":"follow","reps":"0 / 8 reps first side × 10 lb each hand"}
+split-squat-set-from-the-front: front {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand"}
+split-squat-set-zoom-in: front {"screen":"set","count":"follow","reps":"1 / 8 reps first side × 10 lb each hand"}
+split-squat-set-go-back: its own {"screen":"set","count":"follow","reps":"2 / 8 reps first side × 10 lb each hand"}
+split-squat-set-later: its own {"screen":"set","count":"follow","reps":"4 / 8 reps first side × 10 lb each hand"}
+split-squat-set-dragged: hand {"screen":"set","count":"follow","reps":"4 / 8 reps first side × 10 lb each hand"}
+row-rest-opens: its own {"screen":"rest","count":"","reps":""}
+row-rest-from-the-front: front {"screen":"rest","count":"","reps":""}
+row-rest-zoom-in: front {"screen":"rest","count":"","reps":""}
+row-rest-go-back: its own {"screen":"rest","count":"","reps":""}
+row-rest-asked: its own {"screen":"rest","count":"","reps":""} said: Lead with the elbow, back toward the back pocket, brushing past the ribs. The dumbbell follows in a shallow arc, hanging under the elbow.
+row-rest-buttons: its own {"screen":"rest","count":"","reps":""}
+row-set-opens: its own {"screen":"set","count":"follow","reps":"0 / 8 reps right arm × 10 lb dumbbell"}
+row-set-from-the-front: front {"screen":"set","count":"follow","reps":"1 / 8 reps right arm × 10 lb dumbbell"}
+row-set-zoom-in: front {"screen":"set","count":"follow","reps":"1 / 8 reps right arm × 10 lb dumbbell"}
+row-set-go-back: its own {"screen":"set","count":"follow","reps":"2 / 8 reps right arm × 10 lb dumbbell"}
+row-set-later: its own {"screen":"set","count":"follow","reps":"4 / 8 reps right arm × 10 lb dumbbell"}
+row-set-dragged: hand {"screen":"set","count":"follow","reps":"4 / 8 reps right arm × 10 lb dumbbell"}
+(node:2428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
