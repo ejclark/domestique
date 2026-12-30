@@ -174,6 +174,8 @@ export const fromLiveLiftScenario = (serve, { goBack = false } = {}) => ({
 
 /** By hand, before a release that changes how releases are made: node tools/look/ask.mjs run tools/e2e/from-live.mjs --back. Not in the gate: a later version may save what an older one can't read. */
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv.includes('--back')) {
-  const { e2e, serve } = await import('./run.mjs'), { results, ok } = await e2e({ scenarios: [fromLiveLiftScenario(serve, { goBack: true })] });
-  for (const r of results ?? []) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`); process.exit(ok ? 0 : 1);
+  import('./run.mjs').then(async ({ e2e, serve }) => { // not awaited: run.mjs brings in this file, and would wait for it
+    const { results, ok } = await e2e({ scenarios: [fromLiveLiftScenario(serve, { goBack: true })] });
+    for (const r of results ?? []) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`); process.exit(ok && results?.length ? 0 : 1);
+  });
 }
