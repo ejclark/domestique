@@ -1,0 +1,41 @@
+seated-ohp: 45 s
+seated-ohp-wrong film: 276 s
+seated-ohp-right film: 249 s
+1 lifts
+tools/lifter3d/how.mjs seated-ohp --pairs --out /tmp/f-tank/how --outfit tank: 294 s, 0
+seated-ohp-angles: 301
+tools/lifter3d/loops.mjs --only seated-ohp-angles --out /tmp/f-tank/loops --outfit tank: 403 s, 0
+1 lifts
+tools/lifter3d/how.mjs seated-ohp --from /tmp/f-tank/how --outfit tank: 6 s, 0
+seated-ohp-angles: seam 0, a step at rest 0.0797402, a step on the move 1.36563
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 8 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3622) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
