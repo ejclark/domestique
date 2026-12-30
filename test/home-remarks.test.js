@@ -29,7 +29,7 @@ async function start(reads, { bell = '7' } = {}) {
   };
   return { h, person, ask, say, rung, rows: () => h.db.prepare('SELECT * FROM remarks ORDER BY at, what').all().map((r) => ({ ...r })) };
 }
-const found = (...all) => JSON.stringify({ remarks: all.map((w) => ({ part: w.split(' ')[0], fault: w.split(' ')[1] })) });
+const found = (...all) => JSON.stringify({ lines: [['1:00', 'app']], remarks: all.map((w) => ({ at: '1:00', part: w.split(' ')[0], fault: w.split(' ')[1] })) });
 /** A list of issues in place of GitHub's. */
 function list() {
   const issues = [], calls = [];
@@ -61,7 +61,7 @@ test('a remark goes from the note to a clean issue by itself, and the words stay
 
 test('a reader that says everything it hears still gets nothing out', async () => {
   for (const c of CASES.filter((x) => x.priv)) {
-    for (const reads of [(t) => t, (t) => JSON.stringify({ remarks: [{ part: t, fault: 'hard' }, { part: 'rest', fault: t }, { part: 'rest', fault: 'hard', note: t }] }), (t) => JSON.stringify({ remarks: [{ part: 'constructor', fault: 'toString' }], say: t })]) {
+    for (const reads of [(t) => t, (t) => JSON.stringify({ lines: [[t, 'app']], remarks: [{ at: t, part: t, fault: 'hard' }, { at: t, part: 'rest', fault: t }, { at: t, part: 'rest', fault: 'hard', note: t }] }), (t) => JSON.stringify({ lines: [['1:00', 'app']], remarks: [{ at: '1:00', part: 'constructor', fault: 'toString' }], say: t })]) {
       const s = await start(reads), l = list();
       await s.say(c.say);
       for (const r of s.rung) await file(heard(r.body), l.github);
@@ -107,7 +107,7 @@ test('the phone has its answer before anything is read, and a longer stretch onl
   assert.equal(s.rows().length, 0);
   go(found('rest hard'));
   await Promise.all(s.h.after.splice(0));
-  s.h.env.AI.run = async () => ({ response: { remarks: [{ part: 'rest', fault: 'hard' }, { part: 'voice', fault: 'much' }] } });
+  s.h.env.AI.run = async () => ({ response: JSON.parse(found('rest hard', 'voice much')) });
   await s.say('a and b', { id: 'lift-1-1', last: 5 });
   await s.say('a and b', { id: 'lift-1-1', last: 5 });
   assert.deepEqual(s.rows().map((r) => r.what), ['rest hard', 'voice much']);
@@ -153,7 +153,10 @@ test('only the owner’s own bell starts the workflow, with no more rights than 
 
 test('the reader is told every part and fault, and answers in them alone', () => {
   for (const k of [...Object.keys(PARTS), ...Object.keys(FAULTS)]) assert.ok(SYSTEM.includes(`\n- ${k}: `), k);
-  assert.deepEqual(picked('Sure: {"remarks":[{"part":"rest","fault":"hard"},{"part":"rest","fault":"hard"},{"part":"me","fault":"hard"}]}'), ['rest hard']);
+  const said = (lines, ...remarks) => `Sure: ${JSON.stringify({ lines, remarks })}`, hard = { at: '4:10', part: 'rest', fault: 'hard' };
+  assert.deepEqual(picked(said([['4:10', 'app'], ['5:00', 'media']], hard, { ...hard, at: '4:10 rest' }, { ...hard, part: 'me' }, { ...hard, at: '5:00', part: 'text' }, { ...hard, at: '6:00', part: 'text' })), ['rest hard']);
+  assert.deepEqual(picked(said([['4:10', 'told']], hard)), []);
+  assert.throws(() => picked('{"remarks":[]}'));
   assert.throws(() => picked('no'));
   assert.throws(() => picked('{"a":1}'));
 });
