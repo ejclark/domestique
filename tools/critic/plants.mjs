@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/**
+ * Would a free receipt let a changed lifting page through? Faults are put into copies of it, one each, and every copy is walked and held
+ * against the page as it stands, by the same plain code that gives the receipt (critic.mjs). Run by hand on GitHub's machine when that code changes:
+ *
+ *   node tools/look/ask.mjs run tools/critic/plants.mjs --out "{out}" [--only stuck]
+ */
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { alike, LIFT_LIKE, saidAlike, signature, stoodAlike, unseen } from './critic.mjs';
+import { filesOf, load } from './gate.mjs';
+import { walk } from './walk.mjs';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const PAGE = 'strength.html';
+const css = (line) => ['strength.css', null, `\n${line}\n`];
+/** [what, a change?, [file, old text or null for "at the end", new text]] */
+export const PLANTS = [
+  ['a note in the code', false, ['src/strength/count.js', null, '\n// nothing anybody sees\n']],
+  ['a rule for a part that is not there', false, css('.nobody-has-this { color: red; }')],
+  ['gray words a shade lighter', true, css('* { --muted: #9aa3b5 !important; }')],
+  ['buttons four pixels lower', true, css('.st-lift button { min-height: 62px; }')],
+  ['body letters one pixel smaller', true, css('.st-lift p, .st-lift li { font-size: 14px !important; }')],
+  ['the rest clock hidden', true, css('#live [class*="clock"], #live [class*="count"] { visibility: hidden !important; }')],
+  ['a unit gone from the weight', true, ['src/strength/words.js', '`${step.weight} lb each hand`', '`${step.weight} each hand`']],
+  ['a question in other words', true, ['src/strength/hurt-ask.js', "title: 'Anything hurting, not just tired?'", "title: 'Anything hurting?'"]],
+  ['what to do when stuck, on screen for 1.8 seconds and not 4.8', true, ['src/strength/put-down.js', 'const STUCK_MS = 4800;', 'const STUCK_MS = 1800;']],
+  ['a line gone while the clock waits', true, ['src/strength/buddy-ui.js', "v.waiting ? 'The clock waits while we talk.' : ''", "''"]],
+  ['the 3D lifter', true, ['src/lifter3d/tank.js', null, '\n// another thread\n']],
+];
+
+async function main(a) {
+  const out = a[a.indexOf('--out') + 1], { also } = load(ROOT).screens[PAGE], told = [];
+  mkdirSync(out, { recursive: true });
+  const see = async (root, name) => {
+    const dir = join(out, name);
+    await walk({ root, out: dir, as: 'lift', size: '1512x860', onLaptop: true });
+    const text = readFileSync(join(dir, 'walk.txt'), 'utf8'), rows = readFileSync(join(dir, 'walk.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    return { text, looks: signature(rows, text).looks, unseen: unseen(root, filesOf(root, PAGE, also)) };
+  };
+  const now = await see(ROOT, 'as-it-is');
+  const one = async ([what, change, [file, from, to]], i) => {
+    const root = mkdtempSync(join(tmpdir(), 'plant-'));
+    cpSync(ROOT, root, { recursive: true, filter: (f) => !/node_modules|\/\.git(\/|$)|metrics\/critic\//.test(f) });
+    const was = readFileSync(join(root, file), 'utf8');
+    if (from !== null && was.split(from).length !== 2) throw new Error(`${what}: its text is not in ${file} once`);
+    writeFileSync(join(root, file), from === null ? was + to : was.replace(from, to));
+    const then = await see(root, `plant-${i}`).catch(() => see(root, `plant-${i}`)); // a walk loses its way now and then
+    const differs = [!alike(now.text, then.text, LIFT_LIKE) && 'words', !saidAlike(now.text, then.text) && 'speech', !stoodAlike(now.text, then.text) && 'how long a line stands', now.looks !== then.looks && 'pictures', now.unseen !== then.unseen && 'files no picture shows'].filter(Boolean);
+    told.push({ what, change, free: !differs.length, differs, ok: change === Boolean(differs.length) });
+  };
+  const only = a.includes('--only') ? a[a.indexOf('--only') + 1] : '';
+  for (const [i, p] of PLANTS.entries()) if (p[0].includes(only)) await one(p, i); // one at a time: side by side on one machine a walk loses its way
+  for (const t of told) console.log(`${t.ok ? 'ok  ' : 'MISS'} ${t.what}: ${t.free ? 'free' : `a reader (${t.differs.join(', ')})`}`);
+  writeFileSync(join(out, 'plants.json'), JSON.stringify(told, null, 1));
+  return told.every((t) => t.ok) ? 0 : 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(e); process.exitCode = 1; });
