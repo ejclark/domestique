@@ -13,7 +13,7 @@
 .st-rep[data-film="true"]:has(video) > img { display: none; } /* the still stands until his film is there */
 
 @media (orientation: portrait) and (max-width: 599.98px) {
-  .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --name: clamp(40px, calc(8.4 * var(--dvh, 1dvh)), 76px); --top: calc(50px + var(--name)); max-width: none; padding: 0 0 calc(var(--foot) + 20px); }
+  .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --name: clamp(40px, calc(8.4 * var(--dvh, 1dvh)), 76px); --top: calc(58px + var(--name)); max-width: none; padding: 0 0 calc(var(--foot) + 20px); }
   .st-lift #pick:not([hidden], [data-open="true"]) { display: flex; flex-direction: column;
     & > .st-now { display: contents; }
     & > *, & > .st-now > * { margin-inline: 16px; }
@@ -23,10 +23,10 @@
     & > .st-now > #day-more { display: none; }
 
     /* ---------- the top ---------- */
-    & > .st-front { display: grid; grid-template: "line plan" 50px "name date" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
+    & > .st-front { display: grid; grid-template: "line plan" 58px "name date" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
     & > .fr-bar { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
     & > .fr-bar .fr-name { gap: 0; padding: 0; font-size: 0; }
-    & > .fr-bar .fr-home { width: 44px; height: 44px; margin: 2px 0 0 12px; } /* a button to look at: it is the way home */
+    & > .fr-bar .fr-home { width: 44px; height: 44px; margin: 6px 0 0 12px; } /* a button to look at: it is the way home */
     &:has(> .fr-bar) > .st-front > :is(#front-back, #front-line) { padding-left: 68px; }
     & > .st-front > button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 600 15px/1.15 var(--font-text); text-align: left; }
     & > .st-front > :is(#front-back, #front-line) { grid-area: line; justify-self: start; }
@@ -44,6 +44,9 @@
     & .st-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; grid-auto-rows: minmax(164px, 1fr); min-height: calc(100dvh - var(--top) - var(--foot) - 8px); }
     & .st-plan > li { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; border: 0; }
     & .st-plan > li:not([data-place="half"]) { grid-column: 1 / -1; }
+    /* two done in turn stand in one frame: both readers of Dec 29 missed that they belong together */
+    & .st-plan > li[data-place="pair"] { position: relative; }
+    & .st-plan > li[data-place="pair"]::after { content: ''; position: absolute; z-index: 2; inset: -2px; border: 1.5px solid var(--muted); border-radius: 14px; opacity: 0.5; pointer-events: none; }
     & .st-lift-card { --clear: 72px; display: block; min-height: 0; height: 100%; padding: 0; border-radius: 12px; overflow: hidden; background: #070b14; }
     & .st-lift-card::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(6, 10, 18, 0.9) 62%); pointer-events: none; }
     & .st-lift-card > .st-tile-go { border-radius: 12px; }
@@ -61,6 +64,7 @@
     & .st-tile-words .st-lbs-n::after { grid-area: go; align-self: center; }
     & .st-tile-words > .st-tile-load { grid-column: 1 / -1; padding-left: 4px; }
     & .st-tile-words > .st-note { grid-area: 2 / 1 / 3 / -1; padding-left: 4px; font-size: 13px; }
+    & .st-tile-words > .st-note:not(.st-went-up) { color: var(--text); } /* a guess is no fault */
     & .st-tile-words > .st-note ~ *, & .st-tile-words:has(> .st-note) > :is(.st-lbs, .st-tile-load) { grid-row: 3; }
     & .st-lift-card:has(> .st-tile-words > .st-note) { --clear: 92px; }
 
@@ -68,10 +72,11 @@
     &:is([data-one=""], :not([data-one])) .st-plan > [data-place="whole"] > .st-lift-card { --clear: 0px !important;
       & > .st-rep { left: 47%; }
       &::after { display: none; }
-      & > .st-tile-words { right: calc(53% + 6px); } }
+      & > .st-tile-words { inset: 0 calc(53% + 6px) 0 6px; align-content: center; } }
 
     /* ---------- one large ---------- */
     &:not([data-one=""], :not([data-one])) .st-plan { display: block; min-height: 0; }
+    &:not([data-one=""], :not([data-one])) .st-plan > li::after { display: none; }
     &:not([data-one=""], :not([data-one])) .st-plan > li:not(:has(> [data-on="true"])), &:not([data-one=""], :not([data-one])) .st-lift-card:not([data-on="true"]) { display: none; }
     &:not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px) + 30px); --clear: 60px; height: calc(100dvh - var(--top) - var(--foot) - 14px - var(--row)); width: auto; margin-inline: -12px; border-radius: 0; background: none;
       &:has(~ *), & { min-height: 200px; }
@@ -110,9 +115,9 @@
 
     /* ---------- what is needed sometimes ---------- */
     & > .st-now > #boot-failed { order: 1; margin-block: 6px; }
-    & .st-how-line { order: 3; margin: 14px 4px 0; }
+    & .st-how-line { order: 3; margin: 34px 4px 0; } /* not half seen over Start */
     & > .st-now > .st-front-week { order: 4; display: block; margin-block: 0 10px; padding-top: 26px; color: var(--strong); font: 700 24px/1.2 var(--font-num); }
-    & > .st-now > .st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--warn); font: 600 16px/1.35 var(--font-text); }
+    & > .st-now > .st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--text); font: 600 16px/1.35 var(--font-text); }
     & > .st-now > #strip { order: 5; width: auto; }
     & > .st-now > #week-note { order: 6; }
     & > .st-now > #notes-out { order: 7; }

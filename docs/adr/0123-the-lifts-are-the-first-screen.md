@@ -18,7 +18,9 @@ on nine kinds of day and four sizes of phone, and showed him the best two. Then 
 - The note about the four days names no days and no minutes: the plan's own were not this week's, and he read 38 to 42 minutes over a page that said 28.
 
 ## Consequences
-- "Start now, done by 9:41", the muscles, the date and "do A, then B" are only heard by a screen reader now. What to get out is one scroll down.
+- "Start now, done by 9:41", the muscles and what to get out are under Plan. "Do A, then B" is a frame round the two; the date stands beside the day's word.
+- What is wrong with the gym buddy lost its row, so it stands in full on top of Your plan, where the line on top leads.
+- Two fresh readers of the built page (Dec 29) named the day, the third lift, its sets and its weight at once. Both missed which lifts go together, and read red as an error: hence the frame, and "a guess" in grey.
 - A tap on a lift used to open its how-to at once. It takes two now.
 - The one-arm row and the split squat have no light film yet and stand still.
 - Checked in the release run by `tools/e2e/lift-front.mjs`: eight kinds of day on four sizes, all lifts and one large.
