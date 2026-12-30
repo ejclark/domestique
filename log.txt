@@ -1,0 +1,12 @@
+calf-raise-bw: 37 s
+calf-raise: 46 s
+ez-rdl: 25 s
+rdl: 44 s
+sl-rdl: 40 s
+db-hip-thrust: 41 s
+ez-hip-thrust: 34 s
+glute-bridge: 29 s
+reverse-crunch: 22 s
+9 lifts
+(node:2730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
