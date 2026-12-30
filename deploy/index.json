@@ -1,5 +1,11 @@
 [
   {
+    "sha": "284707f",
+    "at": "2026-12-30T07:27:06.030Z",
+    "run": "52702586997",
+    "note": "Keep the warning off Start on a laptop's first screen; Give the finish's line of result room for two lines; Clear room on the finish and the start for what they can have at once; +5 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "0374e47",
     "at": "2026-12-30T07:12:39.001Z",
     "run": "52700635345",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T23:35:23.671Z",
     "run": "52637539183",
     "note": "Send each lesson over the whole app, and center two clocks (#206). Look at screens: dial."
-  },
-  {
-    "sha": "7e20802",
-    "at": "2026-12-29T21:22:39.740Z",
-    "run": "52616179040",
-    "note": "Let the lifting coach only move the workout: pause needs no reason (#207). Nothing to rate: no screen or spoken line differs."
   }
 ]
