@@ -180,18 +180,37 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Several drafts often go out as one, and the ones that went in stood open for days (docs/adr/0124). A pull request says which it closes.
+  inside:
+    if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          filter: blob:none # only the files it looks into are fetched
+      - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/inside.mjs ${{ github.event.pull_request.number }} ${{ github.event.pull_request.draft && '--tell' || '' }}
+
   # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
   # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103).
   # A draft that passed all but the reading it owes ends under another name. The rule on main then waits for a `test` that commit doesn't
   # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Failed: `test`, and red.
   test:
     if: always() && github.ref != 'refs/heads/main'
-    needs: [unit, e2e, faults, home]
-    name: ${{ (needs.unit.outputs.cleared == 'yes' || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success') && 'test' || 'held, a reading is owed' }}
+    needs: [unit, e2e, faults, home, inside]
+    name: ${{ (needs.unit.outputs.cleared == 'yes' || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, a reading is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ]'
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:
     # All passed, or it is a rollback to a commit that passed when it shipped.

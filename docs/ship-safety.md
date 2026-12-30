@@ -44,8 +44,10 @@ starts; only the newest waiting push runs next, carrying every commit before it.
    A red `test` on a draft means that something is broken.
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
-3. **Ready**: finish everything but the last commit (the close-out rows), then,
-   without a pause:
+3. **Ready**: does it take other drafts in? `node tools/ci/inside.mjs <n>` names
+   them; put `Closes #12` for each in the text (GitHub closes it with the
+   merge, one event, no comment) or `Stays open: #12, why` (ADR 0124). Finish
+   everything but the last commit (the close-out rows), then, without a pause:
    ```sh
    gh api -X POST repos/ejclark/domestique/pulls/<n>/ccr/ready_for_review
    node tools/ci/push.mjs                    # the close-out commit, with main merged in
