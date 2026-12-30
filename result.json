@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"js\": \"document.getElementById('buddy-row').click(); document.getElementById('buddy-title').textContent\"}, {\"tap\": \"#start\", \"wait\": 4, \"pic\": \"ready\"}, {\"js\": \"[...document.querySelectorAll('#live button')].filter(e=>e.checkVisibility()).map(e=>e.id+':'+e.textContent.trim()).join(' | ')\"}, {\"js\": \"document.querySelector('#ask-box button')?.click()\", \"wait\": 3, \"pic\": \"after-ask\"}, {\"tap\": \"#done\", \"wait\": 16, \"pic\": \"set\"}, {\"run\": 30}, {\"tap\": \"#done\", \"wait\": 5, \"pic\": \"rest0\"}, {\"js\": \"[...document.querySelectorAll('#live button')].filter(e=>e.checkVisibility()).map(e=>e.id+':'+e.textContent.trim()).join(' | ')\"}, {\"js\": \"(()=>{const b=document.getElementById('skip'); b.click(); return b.textContent})()\", \"wait\": 12}, {\"until\": \"set\", \"max\": 90}, {\"run\": 30}, {\"tap\": \"#done\", \"wait\": 5, \"pic\": \"rest1\"}, {\"js\": \"[...document.querySelectorAll('#live button')].filter(e=>e.checkVisibility()).map(e=>e.id+':'+e.textContent.trim()).join(' | ')\"}, {\"js\": \"(()=>{const b=document.getElementById('skip'); b.click(); return b.textContent})()\", \"wait\": 12}, {\"until\": \"set\", \"max\": 90}, {\"run\": 30}, {\"tap\": \"#done\", \"wait\": 5, \"pic\": \"rest2\"}, {\"js\": \"[...document.querySelectorAll('#live button')].filter(e=>e.checkVisibility()).map(e=>e.id+':'+e.textContent.trim()).join(' | ')\"}, {\"js\": \"(()=>{const b=document.getElementById('skip'); b.click(); return b.textContent})()\", \"wait\": 12}, {\"until\": \"set\", \"max\": 90}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 16
+}

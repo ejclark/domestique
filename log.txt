@@ -1,0 +1,24 @@
+live: {"version":"ca5bb4d 2026-12-30T11:42Z","carries":1}
+
+phone 1/20 4 s 
+phone 2/20 5 s 
+phone 3/20 5 s 
+phone 4/20 5 s 
+phone 5/20 5 s 
+phone 6/20 5 s 
+phone 7/20 5 s 
+phone 8/20 5 s 
+phone 9/20 5 s 
+phone 10/20 5 s 
+phone 11/20 6 s 
+phone 12/20 6 s 
+phone 13/20 6 s 
+phone 14/20 6 s 
+phone 15/20 6 s 
+phone 16/20 6 s 
+phone 17/20 6 s 
+phone 18/20 6 s 
+phone 19/20 6 s 
+phone 20/20 7 s 
+(node:2627) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
