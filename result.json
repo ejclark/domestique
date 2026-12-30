@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "curl,hammer-curl,incline-curl",
+  "--films",
+  "--side",
+  "1080",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 342
+}
