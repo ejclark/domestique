@@ -2,6 +2,8 @@
    their place already (lift-phone-rest.css, lift-rest.css, strength-wide.css); here is the rest of it: before the first set, among a set's options,
    and the coming weight itself, which is a list to pick from also while a question stands where the − and the + were. */
 :is(.st-on-weight, .st-on-weight-go) { display: none; }
+.st-on-weight { background: transparent; } /* it lies over the weight it changes, and hides nothing */
+.st-on-weight option { background: var(--panel-solid); color: var(--text); }
 
 /* Before the first set, a phone held upright: over the lift's own three buttons */
 @media (orientation: portrait) and (max-width: 599px) {

@@ -100,7 +100,7 @@ export async function liftJob(t, base) {
   await hear('the picture on the row has the bench a bit too low for me', 2000);
   out['lift-remark'] = await t.shot();
   await wait(6000);
-  await t.evaluate("(document.getElementById('set-was')?.click(), document.getElementById('rir-row').children[2].click())"); // the question opens on a tap (ADR 0077)
+  await t.evaluate("(document.getElementById('set-was')?.click(), (document.getElementById('rir-row').children[2] ?? [...document.querySelectorAll('#ask-box button')].find((b) => b.textContent === '2')).click())"); // the question opens on a tap (ADR 0077), or stands there already
   await wait(1500);
   out['lift-next'] = await t.shot();
   await t.evaluate(TO("/EZ-bar/.test($('exercise').textContent)"));
