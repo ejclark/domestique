@@ -17,6 +17,7 @@ import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
 import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
+import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
 import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
 
 export const body = await readBody();
@@ -170,7 +171,7 @@ if (process.argv[1]?.endsWith('lifts/measure.mjs')) {
   const args = process.argv.slice(2), opt = (n) => args.includes(n), plot = args.indexOf('--plot'), ids = args.filter((a, i) => !a.startsWith('--') && (plot < 0 || i !== plot + 1));
   const lifts = await loadLifts(ids.length ? ids : undefined); let fails = 0;
   for (const id of ids.length ? ids : FILES) {
-    const r = report(lifts[id]); fails += r.sheet.length + r.body.length;
+    const r = report(onLegPiece(lifts[id])); fails += r.sheet.length + r.body.length;
     if (opt('--json')) { const { track, ...rest } = r; console.log(JSON.stringify(rest)); void track; continue; }
     console.log(`\n${id}: ${r.sheet.length + r.body.length ? `${r.body.length} body, ${r.sheet.length} sheet misses` : 'all checks hold'}   ${JSON.stringify(r.reads)}`);
     for (const m of r.body) console.log(`  BODY  ${m.check}: ${m.reads}, wants ${m.wants}`);

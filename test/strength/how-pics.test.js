@@ -7,10 +7,11 @@ import { HOW } from '../../src/lifter3d/how/index.js';
 import { DAYS } from '../../src/strength/program.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { cardsOf, farCard } from '../../src/strength/card.js';
-import { howUrl, standIn } from '../../src/strength/how-pics.js';
-import { shownOf } from '../../tools/lifter3d/how/scenes.js';
+import { howUrl, standIn, wrongIn } from '../../src/strength/how-pics.js';
+import { momentsOf, shownOf } from '../../tools/lifter3d/how/scenes.js';
 import { stale } from '../../tools/lifter3d/how.mjs';
 import { readBody } from '../../tools/lifter3d/body.mjs';
+import { avoids } from '../../src/strength/part-film.js';
 import { setWears } from '../../src/strength/wears.js';
 import { file as loopFile, hasLoop } from '../../src/lift-loop.js';
 
@@ -36,6 +37,16 @@ test('each picture shows what he does today, in the tank and bare, and none is l
   for (const top of MADE) assert.deepEqual(await stale(top), [], top);
   const body = await readBody(); for (const id of Object.keys(HOW)) assert.deepEqual(HOW[id].steps, await shownOf(id, body), id);
   for (const dir of SETS) assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.values(HOW).flatMap((l) => Object.values(l.steps)))].map((f) => `${f}.webp`).sort());
+});
+test('Q: "Rounding your back, it says. Is that what he does?" the back is bent, and his hips and knees are where the good rep has them', async () => {
+  const body = await readBody(), rounds = Object.keys(HOW).filter((id) => avoids(id) === 'Rounding your back'); assert.ok(rounds.includes('rdl'));
+  const q = (s, name) => s.bones[body.info.bones.findIndex((x) => x.name === name)].q, bend = (s) => (2 * Math.acos(Math.min(1, Math.abs(q(s, 'spine01').reduce((a, v, k) => a + v * q(s, 'spine05')[k], 0)))) * 180) / Math.PI;
+  for (const id of rounds) {
+    const far = farCard(moveFor(id)), m = await momentsOf(id, body, { cards: [far, 'mistake'] }), [good, bad] = [m[far].solved, m.mistake.solved];
+    assert.ok(bend(bad) > bend(good) + 40, `${id}: ${bend(good)} to ${bend(bad)}`);
+    for (const s of ['L', 'R']) assert.ok(Math.abs(bad.off[s].kneeBend - good.off[s].kneeBend) < 6, `${id} knee: ${good.off[s].kneeBend} to ${bad.off[s].kneeBend}`);
+    assert.match(wrongIn(moveFor(id)), /rounding your back/, 'read aloud, the picture has the same words');
+  }
 });
 test('every lift moves on its how-to page: a rep from its own side, or from two, in the tank and bare', () => {
   assert.deepEqual(MOVED.filter((id) => !hasLoop(id, { view: 'angles' }) && !hasLoop(id, { view: 'rep' })), []);

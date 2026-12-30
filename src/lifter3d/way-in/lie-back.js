@@ -9,6 +9,7 @@
  *   way.at(sec) / way.moment(step, u) -> { solved, bells: { L, R }: { at, axis }, k: how far down the rep (null before it), step, u }
  *   way.steps -> [{ id, from, to }], way.total
  */
+import { steady } from '../hinge.js';
 import { solve } from '../rig.js';
 import { lerp, slerp, turn, len } from '../maths.js';
 import { capped } from '../lifts/move.js';
@@ -20,6 +21,8 @@ import { DIAL } from '../dial-stack.js';
 
 /** Seconds a step takes. */
 export const TIMES = [['stand', 0.5], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.1], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
+/** Seconds of the way down, after the last rep: the weights to his chest, then the knees up under them and he sits up with them on his thighs. The first is as long as the coach's own first line. */
+export const DOWN = [1.5, 3.6];
 /** Where his ankles are while he sits at the end of the seat, along the bench and out from the middle; and his hips' middle there. */
 const SIT = { x: -0.45, out: 0.17, hips: -0.05 };
 /** A dumbbell stands on the thigh this far from hip to knee; over the bone by the thigh's own flesh. */
@@ -37,7 +40,7 @@ export function lieBack(body, lift) {
   /** Let down until he touches the pad. */
   const landed = (p) => { let q = p; for (let i = 0; i < 2; i++) { const d = gap(seat.at(solve(rig, q)), [0, BENCH.top, 0], [0, 1, 0], over) + SUNK; if (Math.abs(d) < 0.0004) break; q = { ...q, hips: add(q.hips, [0, -d, 0]) }; } return q; };
   // the lift settles before its rep and holds that place (move.js once): the same here
-  const LYING = landed(top).hips;
+  const LYING = landed(top).hips, kept = steady(rig, (k) => solve(rig, lift.pose(k, { push: 0, breath: 1 })));
   const arm0 = Object.fromEntries(SIDES.map((s) => [s, { ...hangs(s, { wide: 13 }) }]));
   const trunkOf = ({ pelvis, chest, head }) => ({ pelvis: facing(pelvis), chest: facing(chest), head: facing(head) });
   const stood = flat('L', SIT.x, SIT.out, 8).ankle[0];
@@ -112,7 +115,7 @@ export function lieBack(body, lift) {
   const K = { ready: () => 1, press: (u) => 1 - glide(u), top: () => 0 };
   const moment = (id, u, { breath = 1 } = {}) => {
     let p, k = null;
-    if (K[id]) { k = K[id](u); p = { ...lift.pose(k, { push: 0, breath }), hips: LYING }; } else {
+    if (K[id]) { k = K[id](u); p = { ...kept(lift.pose(k, { push: 0, breath }), k), hips: LYING }; } else {
       const b = bodyAt[id](u), v = id === 'back' ? roll(u) : id === 'feet' ? 1 : 0; p = { ...b, blades: blades(v), arms: arm0 }; if (b.rest) p = landed(p);
       p = held(p, armsAt[id](p, u));
     }
@@ -120,5 +123,10 @@ export function lieBack(body, lift) {
     return { solved: { ...solved, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }, bells: Object.fromEntries(SIDES.map((s) => [s, bellOf(solved, s)])), k, step: id, u };
   };
   const at = (sec) => { const t = clamp(sec, 0, t0 - 1e-6), { id, from, to } = steps.find((s) => t < s.to); return moment(id, (t - from) / (to - from)); };
-  return { lift: lift.id, at, moment, steps, total: t0 };
+  /** The way back, so many seconds after the last rep: the same way the other end first (Muscle & Strength's bench press: the knees come up to the weights, and he rocks up with them). It stays sitting. */
+  const from = (id) => steps.find((s) => s.id === id), down = (sec) => {
+    const [chest, up] = DOWN, a = clamp(sec / chest), b = clamp((sec - chest) / up); if (b <= 0) return moment('press', 1 - a);
+    return at(mix(from('feet').to - 1e-6, from('set').to - 0.01, b));
+  };
+  return { lift: lift.id, at, moment, steps, total: t0, down };
 }
