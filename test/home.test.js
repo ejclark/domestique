@@ -451,8 +451,6 @@ test('"Can a ride stay on this phone only?" One switch, said where it shows; sig
 
 test('a device that was signed out says what that means at the door, not "By invite" as to a stranger', () => {
   assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Nothing is copied');
-  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { some: true }).note, 'Nothing is copied', 'nor to someone whose rides are only here');
-  assert.equal(homeWay({ home: HOME, door: 'd' }, null, {}, null, T, { some: true }).note, 'See lifts on your phone', 'the laptop says what signing in is for, before and after its lifts are counted');
   assert.equal(homeWay({ home: HOME }, null, {}, null, T).note, 'By invite');
 });
 

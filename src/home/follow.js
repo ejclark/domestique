@@ -35,12 +35,12 @@ export const homeLine = (mark, now = Date.now(), only = 0, what = '') => (mark.u
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
  * @param {{home: string|null, door?: string, place?: string}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
- * @param {{off?: boolean, was?: boolean, some?: boolean, sets?: string}} [o] off: copying is switched off; was: someone was signed in here before; some: there are rides or lifts here; sets: setsNews()
+ * @param {{off?: boolean, was?: boolean, sets?: string}} [o] off: copying is switched off; was: someone was signed in here before; sets: setsNews()
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
  */
-export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false, some = false, sets = '' } = {}) {
+export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false, sets = '' } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: was || (some && !where.door) ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'Signed in';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   if (sets === 'ask') return { state: 'waits', title, note: 'Two devices differ' };
@@ -178,10 +178,10 @@ export function drawOnly(doc = document, me = signedIn(phone), where = WHERE) {
 }
 
 /** Fill the page's place for it. @param {{did: string, at: number}} [o.round] as in homeWay */
-export function drawWay({ doc = document, storage = phone, where = WHERE, round, some = false } = {}) {
+export function drawWay({ doc = document, storage = phone, where = WHERE, round } = {}) {
   const me = signedIn(storage);
   drawOnly(doc, me, where);
-  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)), some, sets: setsState(storage, me, where) });
+  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)), sets: setsState(storage, me, where) });
   for (const at of doc.querySelectorAll('[data-home]')) {
     at.hidden = !way;
     at.innerHTML = way ? wayHtml(way, doc.location?.href) : '';
@@ -196,10 +196,9 @@ if (globalThis.document?.querySelector && WHERE.home) {
   let timer = null;
   let round = null;
   let again = false; // something was saved or discarded while a round was going
-  let some = false; // is there anything here that a copy would keep? Looked at only while nobody is signed in
   const draw = (did) => {
     if (did) round = { did, at: Date.now() };
-    drawWay({ round, some });
+    drawWay({ round });
     if (did && did !== 'nothing') dispatchEvent(new CustomEvent('domestique:round', { detail: round })); // the account page says it too
   };
   const soon = (ms = SOON) => {
@@ -216,10 +215,6 @@ if (globalThis.document?.querySelector && WHERE.home) {
   };
   draw();
   soon(document.documentElement.dataset.app === 'lift' ? AT_ONCE : SOON);
-  if (!signedIn(phone)) {
-    Promise.all((WHERE.kinds ?? ['ride', 'lift']).map((k) => records(k)?.ids().catch(() => []) ?? []))
-      .then((all) => { some = all.some((ids) => ids.length > 0); if (some) draw(); }).catch(() => {});
-  }
   if (signedIn(phone) && hasSets()) loadSets().then(() => draw()).catch(() => {}); // is anything of the numbers only here, or to be chosen?
   addEventListener('domestique:kept', (e) => { if (!e.detail?.came) { doubt(phone); draw('kept'); soon(); } }); // one that came from the home needn't go back
   // a number or the lifting setup was changed here. Looked at a moment later: one that a round just put in place is no news by then
