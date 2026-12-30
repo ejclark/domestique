@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e89f877",
+    "at": "2026-12-30T03:47:05.402Z",
+    "run": "52673408126",
+    "note": "Draw the marks beside the lifter in light everywhere he stands (#217). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "b5e55f5",
     "at": "2026-12-30T02:44:16.029Z",
     "run": "52664872954",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T22:06:03.993Z",
     "run": "52395117415",
     "note": "Show the curl from close by on its how-to page (#190). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "318326e",
-    "at": "2026-12-28T21:48:11.980Z",
-    "run": "52392451377",
-    "note": "Give the 3D lifter 23 seconds to stand, for now (#188). Nothing to rate: docs/test/tooling only."
   }
 ]
