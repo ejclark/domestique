@@ -75,7 +75,7 @@ test('a set nobody spoke for: "I got six" puts it right, and a bare number still
   await g.say('I got six');
   await g.wait(4);
   assert.deepEqual([fixed, did.rated], [[[0, 6]], []]);
-  assert.equal(g.last(), 'Got it.');
+  assert.equal(g.last(), '6 reps.');
   await g.say('seven');
   await g.wait(4);
   assert.deepEqual([fixed.length, did.rated], [1, [7]]);
