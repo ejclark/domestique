@@ -29,7 +29,6 @@ and the page audit (`npm run audit`) are our fast loop.
 - Know why a source leads [68, 89]
 ### Tests and checks
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
-- Shortest real case, both modes, his screen, window, server, day; cold, wrong; cap waits [4, 10, 159, 162, 170, 189, 199, 203]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
