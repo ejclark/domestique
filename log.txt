@@ -1,0 +1,8 @@
+strength.html: 1 of at most 5 walks, not like any that was read so far.
+strength.html: 2 of at most 5 walks, not like any that was read so far.
+strength.html: 3 of at most 5 walks, not like any that was read so far.
+strength.html: 4 of at most 5 walks, not like any that was read so far.
+strength.html: 5 of at most 5 walks, not like any that was read so far.
+✗ no critic has looked at this version of strength.html (605ecb18f8ac12ba). Run: node tools/critic/critic.mjs
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
