@@ -14,7 +14,7 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 - **One list decides both.** `gate.mjs --owed` names the pages, for a draft only. The tests let by the missing reading of those pages and
   nothing else; the check is called `test` only when that list came back empty. A word lost on the way means held; a crash fails the job.
 - **Marking it ready runs the whole gate again** (`ready_for_review`), with nothing let by: `test` comes back red while a reading is owed.
-- **A draft that is really broken is red, as `test`**, reading or not. A new page no critic knows, or a stop nobody answered on a page that was read: also red.
+- **Ready and really broken is red, as `test`**, reading or not (until Dec 30 a draft too, see below). A new page no critic knows, or a stop nobody answered on a page that was read: also red.
 - **A look that says "no" is an answer, not a broken run.** The job that asked gets the code and ask.mjs ends with 1 on it. The run is red
   only when nobody got an answer: the tool isn't there, or was cut off. A tool that crashed by itself is one more "no": its job reads why.
 
@@ -32,3 +32,14 @@ workflow failed, each one a job asking a question and being told "no". A mail th
   runs it afresh; main's own run is strict too, so an unread page would stop there and not go live.
 - Tried on GitHub (pull request 157): a draft owing a reading with a broken browser part was red as `test`; its rerun ended held, and GitHub
   called it blocked; marked ready it stayed blocked while the gate ran again, and that came back red for the missing reading.
+
+## Update, 2026-12-30: a draft never fails the run
+On the night of Dec 29 (9 PM to 12:12 AM) 46 runs of pull requests failed again, none on main. 5 owed only a word or a reading and had been
+marked ready too early; 11 were cut off because the test's own browser hung (mended in 23aac13c); 30 were work in progress, pushed
+to see what fails. Each mailed the owner, who can do nothing with it: the job that pushed is the one that reads it.
+- **On a draft every job may fail without failing the run** (`continue-on-error`, for a draft alone). Each failed part stays red on the
+  pull request, by name, with its log. The run passes, so no mail.
+- **A draft's last check is always "held, still a draft", never `test`**, even when everything passed. GitHub may call a job that was let
+  off a success, so a draft's result is worth nothing to a merge. Marking it ready runs the whole gate again, with nothing let off.
+- Weighed: mute the mails (the real ones go too), a filter in the mailbox (hides a broken release with the rest); both rejected.
+- Harder: whoever watches a draft reads its jobs, not the run's own mark.

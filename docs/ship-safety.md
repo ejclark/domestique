@@ -38,10 +38,10 @@ starts; only the newest waiting push runs next, carrying every commit before it.
 ## From draft to live (ADR 0048)
 1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
    pull request as a draft. The whole gate runs on every push; a draft can't
-   merge. A page no critic has read yet goes up with `--draft`. If that is all
-   it owes, its run passes and its last check is called "held, something is
-   owed", not `test`: no failure, no mail, and nothing can merge it (ADR 0110).
-   A red `test` on a draft means that something is broken.
+   merge. A page no critic has read yet goes up with `--draft`. A draft's run
+   never fails, so it mails nobody; what failed is red by name on the pull
+   request, for the job that pushed to read. Its last check is called "held,
+   still a draft", never `test`, so nothing can merge it (ADR 0110).
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
 3. **Ready**: does it take other drafts in? `node tools/ci/inside.mjs <n>` names
