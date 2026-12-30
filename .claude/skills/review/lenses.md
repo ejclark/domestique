@@ -123,10 +123,11 @@ stay on the phone or in repo secrets; least data leaves the device.
 - Workflow changes: secrets only where needed; output prints pass/fail.
 
 ## performance
-Fires on: `sw.js`, the build-site step, ride hot paths (`src/app|ble-parse|coach|director|gauge|chart|fx|zone-bars.js`), images and fonts.
+Fires on: `sw.js`, ride hot paths (`src/app|ble-parse|coach|director|gauge|chart|fx|zone-bars.js`), the 3D lifter and the workout screen.
 Principles: the phone is mid-ride and on battery; start fast, stay smooth,
 never drop a sensor packet.
-- Page weight: new images or fonts sized and compressed? Lazy where possible.
+- Weight: every sent file is packed again in each release (`tools/weight/check.mjs`, ADR 0123), so don't judge packing here. Ask what it can't see:
+  is it fetched before it's needed, is the picture larger than it is shown, is it needed at all?
 - Start: does first paint or the boot guard's 8 s budget get worse?
 - Per-packet work (BLE parse, coach tick) constant-time; no layout thrash or
   timers per sample; animation only via `requestAnimationFrame`.

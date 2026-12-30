@@ -31,6 +31,8 @@ if [ -n "${HEAR_FILES:-}" ] && [ -f "$SRC/tools/hear/fetch.mjs" ]; then node "$S
 PAGES=$(ls "$OUT"/*.html)
 sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" $PAGES
 sed -i -E "s#(from '\./[a-z0-9-]+\.js)'#\1?v=$V'#g" "$OUT"/src/*.js
+# Notes for ourselves stay home, and a script has one address (docs/adr/0123). An older commit is built the same way.
+node "$(dirname "${BASH_SOURCE[0]}")/../../tools/weight/slim.mjs" "$OUT" "$V"
 # carries: the oldest form of a ride under way this version can go on with (src/form.js, ADR 0066); a commit from before says 1.
 CARRIES=$(sed -nE 's/^export const CARRIES_FROM = ([0-9]+);.*/\1/p' "$OUT/src/form.js" 2>/dev/null || true)
 echo "{\"version\":\"$V $(date -u +%Y-%m-%dT%H:%MZ)\",\"carries\":${CARRIES:-1}}" > "$OUT"/version.json

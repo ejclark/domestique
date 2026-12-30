@@ -68,6 +68,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
 - Bank before/after; keep what a role loads short [83, 84, 137, 148]
+- Limit hit: what fills it? A check knows every kind [239]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -1010,3 +1011,7 @@ Rule: a replacement in someone else's text is checked for having happened; looki
 ## 238. A weight could be tapped for two days and nothing showed it (Dec 29, weights on the day's list)
 Tests, critics and the browser walk all pressed the weight by its class name, so none of them had to find it. The owner did, and couldn't: a dotted line in the color of the row lines was all there was.
 Rule: a control stands there as a control before anything is tapped, and someone told nothing is asked what they would do. Plain code holds the look he named: test/lessons/a-faint-line-is-no-button.js.
+
+## 239. The lifter went live at twice the size he needed (Dec 29, ADR 0123)
+The performance reader woke for a list of files made before he existed, and the one size limit that did stop the release was tripled by the one who was releasing. A limit only knows a number somebody chose.
+Rule: when a limit is hit, find out what fills it before touching it; a check covers every kind of file and refuses one it doesn't know. Plain code does both: tools/weight/check.mjs.
