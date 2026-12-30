@@ -92,8 +92,7 @@ export function mountFront({ lifts, easy, left, redraw }) {
     if (placeOf(here()).name === 'lift' && !large()) return void go('', { replace: true }); // not one of today's, or a laptop
     if ((($('pick').dataset.one ?? '') === large())) return show();
     if (!document.startViewTransition || !upright() || calm() || $('pick').hidden) return show();
-    document.startViewTransition(show).finished.catch(() => {});
-    if (large()) globalThis.scrollTo?.({ top: 0 });
+    document.startViewTransition(() => { show(); if (large()) globalThis.scrollTo?.({ top: 0 }); }).finished.catch(() => {});
   }
   onPlace(look);
   $('front-back').addEventListener('click', leave);
