@@ -469,12 +469,14 @@ test('what isn’t a note is turned down, and nobody without a sign-in gets that
 
 test('the account page says that what they say is stored, who reads it and how to stop it', () => {
   const html = pageHtml({ where: { home: HOME }, me: null, mark: {}, counts: { ride: 0, lift: 0 }, said: '', at: '' });
-  assert.match(html, /What you say to the coach<\/b> is kept with that ride or workout in your account, never on a public list/);
+  assert.match(html, /What you say to the coach<\/b> is kept with that ride or workout in your account, and your words are never public\./);
+  assert.match(html, /public list of fixes gets that and when, picked from the app’s own words/); // ADR 0122
   assert.match(html, /switch this off/);
 });
 
-test('nothing the site serves knows a public way for words any more: no issue list, no relay, no invite', () => {
+// home/remarks.js does write on the issue list, from fixed words of ours and never from these (ADR 0122, test/home-remarks.test.js)
+test('nothing the site serves, and no other part of the server, knows a public way for words any more: no issue list, no relay, no invite', () => {
   const root = new URL('../../', import.meta.url);
-  const live = [...readdirSync(root).filter((f) => /\.(html|css|js)$/.test(f)), ...['src/', 'src/home/', 'src/strength/', 'home/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => d + f))];
+  const live = [...readdirSync(root).filter((f) => /\.(html|css|js)$/.test(f)), ...['src/', 'src/home/', 'src/strength/', 'home/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => d + f))].filter((f) => f !== 'home/remarks.js');
   for (const f of live) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /api\.github\.com|issues\/new|script\.google\.com|GITHUB_KEY/, f);
 });
