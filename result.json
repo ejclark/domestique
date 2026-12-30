@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/in-app.mjs",
+  "the film man, all of it; the film man, his files missing",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 373
+}
