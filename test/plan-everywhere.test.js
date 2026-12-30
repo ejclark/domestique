@@ -213,3 +213,19 @@ test('a day picked later wins over one picked earlier, whichever arrives last; a
   await phone.go(); await laptop.go(); await phone.go(); await laptop.go();
   for (const d of [phone, laptop]) { const { pick, letGo, misses } = d.store().data; assert.deepEqual([pick, letGo, misses.map((m) => m.day)], ['l4b', now - DAY, ['2026-12-14']]); }
 });
+
+for (const [first, order] of [['the laptop', (l, p) => [l, p, l, p]], ['the phone', (l, p) => [p, l, p, l]]]) test(`he lifted on the laptop signed out, at the app's weights, and signs in there for the first time after it, ${first} heard first: the workout goes up and stays, his weights stay his`, async () => {
+  const h = home(), phone = await device(h, { handheld: true }), laptop = await device(h, { signedIn: false });
+  weeksIn(phone);
+  const days = phone.store().data.days;
+  laptop.store(now - DAY / 12).setPrefs({ days: 4, ease: false }, now - DAY / 12); // he picked four days there, to find his bench
+  laptop.store().setPrefs({ pick: 'u4a' });
+  await lifted(laptop, now, 20);
+  assert.equal(await takeCard(h.card('rider@example.com'), { home: HOME, storage: laptop.storage, get: h.fetch }), '');
+  for (const d of order(laptop, phone)) await d.go();
+  for (const d of [phone, laptop]) {
+    assert.deepEqual([d.store().sessions.map((s) => s.at), (await d.rows.lift.ids()).length], [[now], 1], 'the workout is on both, once');
+    assert.deepEqual([d.store().lifts['db-bench'].weight, d.store().lifts.row.weight, d.store().data.days, d.news()], [47.5, 42.5, days, '']);
+  }
+  assert.equal(h.db.prepare("SELECT count(*) AS n FROM rows WHERE kind = 'lift'").get().n, 1);
+});
