@@ -1,0 +1,4 @@
+FAIL  a workout left halfway: every way into Lifting lands on what is left  2525 ms  on a phone on its side: Split squat is 1.8 px small, One-arm row is 1.8 px small, Bench press is 1.8 px small; 1 did not load, first 404 http://127.0.0.1:42451/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["mac"],"ms":10901,"results":[{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"mac","ok":false,"ms":2525,"why":"on a phone on its side: Split squat is 1.8 px small, One-arm row is 1.8 px small, Bench press is 1.8 px small; 1 did not load, first 404 http://127.0.0.1:42451/favicon.ico","errors":[]}]}
+(node:2431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

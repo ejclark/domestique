@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--device",
+  "mac",
+  "--only",
+  "a workout left halfway"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 11
+}
