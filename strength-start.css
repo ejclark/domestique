@@ -53,7 +53,8 @@
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
     /* The weight is set here too (tile-weight.js), from the same box; for a step on each side of it a row has no room, and a mouse needs none */
     .st-day-lifts li { grid-template-columns: minmax(0, 1fr); }
-    .st-day-lifts .st-lbs { --high: 28px; --lb: 21px; flex: none; grid-template-columns: 62px; margin: -4px 0 -3px auto; align-self: center; border-radius: 9px; }
+    .st-day-lifts .st-lbs { --high: 28px; --lb: 19px; flex: none; grid-template-columns: 66px; margin: -4px 0 -3px auto; align-self: center; border-radius: 9px; }
+    .st-day-lifts:not([data-many="true"], [data-tight="true"]) li:has(.st-lbs) > span > b:first-child { font-size: 18px; }
     .st-day-lifts .st-lbs > button { display: none; }
     .st-day-lifts .st-lbs-n { min-height: var(--high); border: 0; }
     .st-day-lifts .st-lbs-was, .st-day-lifts .st-lbs-ask { margin: 0 0 0 auto; font: inherit; color: var(--text); }
@@ -69,7 +70,7 @@
     .st-day-lifts[data-many="true"] li { padding: 5px 0; gap: 1px; }
     .st-day-lifts[data-many="true"] li b:first-child { font-size: 15px; }
     .st-day-lifts[data-many="true"] .st-day-lb b { font-size: 19px; }
-    .st-day-lifts:is([data-many="true"], [data-tight="true"]) .st-lbs { --high: 24px; --lb: 18px; grid-template-columns: 58px; }
+    .st-day-lifts:is([data-many="true"], [data-tight="true"]) .st-lbs { --high: 24px; --lb: 17px; grid-template-columns: 62px; }
     /* A question about the week takes the right side until it is answered */
     &:has(#week-note:not([hidden]) button) > .st-day-side { display: none; }
     & #week-note:has(button) { grid-area: 1 / 3 / 12 / 4; align-self: center; }

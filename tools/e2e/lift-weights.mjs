@@ -20,8 +20,11 @@ const FAULTS = (thumb) => `(() => {
     const home = n.closest('li, .st-lift-card'), name = home.querySelector('.st-tile-name b, li b, b').textContent, say = (why) => bad.push(name + ': ' + why);
     const [less, mid, more] = [...n.children], box = (e) => e.getBoundingClientRect(), edge = box(home);
     for (const b of [less, more].filter((e) => e.checkVisibility())) { const r = box(b); if (${thumb} && Math.min(r.width, r.height) < ${thumb}) say(b.textContent + ' is ' + Math.round(r.width) + ' by ' + Math.round(r.height)); }
-    const words = [...mid.children].filter((e) => e.tagName !== 'SELECT').map(ink);
-    if (Math.min(...words.map((r) => r.left)) < box(mid).left || Math.max(...words.map((r) => r.right)) > box(mid).right) say('the number spills out of its place');
+    const now = mid.children[0].textContent; mid.children[0].textContent = '12.5'; // the widest a weight gets, whatever stands there today
+    const words = [...mid.children].filter((e) => e.tagName !== 'SELECT').map(ink), arrow = getComputedStyle(mid, '::after'), zoom = mid.currentCSSZoom || 1;
+    const right = Math.max(...words.map((r) => r.right)) + (parseFloat(arrow.width) + parseFloat(arrow.marginLeft) + (parseFloat(getComputedStyle(mid).columnGap) || 0)) * zoom;
+    if (Math.min(...words.map((r) => r.left)) < box(mid).left + 2 || right > box(mid).right - 1) say('12.5 has ' + Math.round(box(mid).width) + ' px and takes ' + Math.round(right - Math.min(...words.map((r) => r.left))));
+    mid.children[0].textContent = now;
     if (box(n).right > edge.right + 9 || box(n).left < edge.left) say('the control leaves its lift'); if (box(n).right > innerWidth || edge.right > innerWidth) say('it is cut off at the edge of the window');
     const title = ink(home.querySelector('.st-tile-name, li > span > b')); if (Math.min(title.right, box(n).right) - Math.max(title.left, box(n).left) > 1 && Math.min(title.bottom, box(n).bottom) - Math.max(title.top, box(n).top) > 6) say('it lies over the name');
     const dose = [...home.querySelectorAll('.st-tile-dose, .st-day-sets')].find((e) => e.checkVisibility()); if (!dose || !/\\d × \\d/.test(dose.textContent)) say('no sets and reps beside it');
@@ -53,6 +56,8 @@ export const liftWeightsScenario = {
       await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`);
       must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
+      await size(1512, 860, false); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`document.querySelector('#plan .st-lbs').checkVisibility()`, 'the plan on a laptop');
+      await look('laptop, the plan', 1512, 860, false, day);
     }
     must(!bad.length, bad.join('; '));
     await p.evaluate('localStorage.clear()');
