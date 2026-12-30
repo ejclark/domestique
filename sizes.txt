@@ -1,0 +1,267 @@
+01.png (the page as it opens): 45% of the window is empty.
+  13.3%  button Set up my bike Put on your heart rate strap and spin the cra, letters 16 px
+  11.9%  button Talk with the coach Ask it anything out loud as you ride, wi, letters 16 px
+   9.9%  button Show me a ride Try it now: a guided ride of about 2 minutes , letters 16 px
+   4.2%  A demo ride runs on made-up sensor data. It is not saved to , letters 13 px
+   2.8%  What would you like to do?, letters 20 px
+   2.5%  Bike coach, letters 26 px
+   2.1%  Rides beside you. Speaks when it counts., letters 13 px
+   0.2%  the drawing
+
+02.png (getting ready): 49% of the window is empty.
+  11.8%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START WITHOUT SENSORS clock and voice cues only, not saved, letters 17 px
+   7.7%  button Heart rate strap Not connected Strap on, pads wet, then tap, letters 16 px
+   6.5%  button Coach's voice Tap to check, letters 16 px
+   6.5%  button Power pedals Not connected, letters 16 px
+   6.1%  FTP 200 W and max heart rate 190 are guesses Set them, letters 15 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Efforts at 212–240 W, letters 18 px
+   1.3%  button Set them, letters 13 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+03.png (choosing a workout): 28% of the window is empty.
+  12.5%  button 2 × 12 min sweet spot 49 min · load 47 top Z4, hard Two 12-m, letters 16 px
+  12.5%  button 3 × 8 min threshold 52 min · load 55 top Z4, hard Three 8-mi, letters 16 px
+  12.5%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  12.5%  button 10 × 30 s anaerobic 30 min · load 28 top Z6, very hard · 5 m, letters 16 px
+  11.6%  button 20 min tempo 40 min · load 34 top Z3, moderate One steady 20, letters 16 px
+  10.2%  button START WITHOUT SENSORS clock and voice cues only, not saved, letters 17 px
+   0.9%  button Done, letters 15 px
+
+04.png (the menu): 96% of the window is empty.
+   2.3%  Past rides, letters 18 px
+   2.3%  Your power, letters 18 px
+   2.3%  Settings, letters 18 px
+   2.3%  Demo, letters 18 px
+   2.3%  Why Domestique, letters 18 px
+   2.3%  Build & test, letters 18 px
+   0.5%  Menu, letters 24 px
+
+05.png (Settings): 91% of the window is empty.
+   6.3%  The heart rate you can hold for about an hour, from a test o, letters 13 px
+   4.2%  Saved on this phone as soon as you leave the box, like every, letters 13 px
+   2.1%  Add your weight to see watts per kilo., letters 13 px
+   0.8%  Settings, letters 24 px
+
+06.png (both sensors on): 45% of the window is empty.
+  11.8%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START RIDE, letters 24 px
+   6.5%  button Coach's voice Tap to check, letters 16 px
+   6.5%  button Heart rate strap 88 bpm, letters 16 px
+   6.5%  button Power pedals 0 W, letters 16 px
+   6.1%  FTP 200 W and max heart rate 190 are guesses Set them, letters 15 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Efforts at 212–240 W, letters 18 px
+   1.9%  button Zero the pedals, letters 16 px
+   1.5%  Unclip, hold the cranks still, tap, letters 14 px
+   1.3%  button Set them, letters 13 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+07.png (riding on target, the first view): 9% of the window is empty.
+  69.5%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.9%  button Trainer, letters 19 px
+   1.9%  button Road, letters 19 px
+   1.9%  button Not now, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+08.png (the next view, riding on target): 29% of the window is empty.
+  33.1%  the drawing
+  12.2%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   7.8%  the drawing
+   1.8%  button POWER, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+09.png (the next view, riding on target): 30% of the window is empty.
+  32.9%  the drawing
+  12.2%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   7.8%  the drawing
+   1.8%  button HEART RATE, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+10.png (the next view, riding on target): 28% of the window is empty.
+  55.8%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button DIAL, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+11.png (the next view, riding on target): 42% of the window is empty.
+    46%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button LOOP, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+12.png (the next view, riding on target): 30% of the window is empty.
+  15.6%  the drawing
+  14.9%  Warm-up now · 8:00 left ON TARGET SO FAR 127 W Z2 133 bpm Z2, letters 16 px
+   8.8%  button Pause Pause to finish, letters 19 px
+   6.1%  Interval 1 of 5 · 3 min at 212–240 W, letters 21 px
+   5.3%  Interval 1 of 5 3:00 target Z5 VO2 max, 212–240 W, letters 16 px
+   5.3%  Rest 3:00 target Z1 Recovery, under 110 W, letters 16 px
+   5.3%  Interval 2 of 5 3:00 target Z5 VO2 max, 212–240 W, letters 16 px
+     5%  Rest 3:00 target Z1 Recovery, under 110 W, letters 16 px
+   4.1%  target you zones (the one you're in is lit) FTP 200 W 1 2 3 , letters 12 px
+   3.4%  STILL TO COME, letters 13 px
+   2.3%  Build to 112–150 W, letters 26 px
+   1.8%  button WORKOUT, letters 13 px
+   0.7%  button How am I doing?
+   0.3%  133, letters 20 px
+
+13.png (the next view, riding on target): 81% of the window is empty.
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button DATA, letters 13 px
+   1.8%  WORKOUT, letters 12 px
+   1.8%  POWER, letters 12 px
+   1.8%  HEART RATE, letters 12 px
+   1.8%  CADENCE AND SPEED, letters 12 px
+   0.7%  button How am I doing?
+
+14.png (after I tapped ±): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   5.6%  button 112–150 W Opens from your big number, too, letters 16 px
+   1.9%  button −2 W, letters 20 px
+   1.9%  button +2 W, letters 20 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+15.png (just after I asked the coach how long is left, 1 of 3, 1 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+16.png (just after I asked the coach how long is left, 2 of 3, 1 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+17.png (just after I asked the coach how long is left, 3 of 3, 1 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+18.png (after I told the coach to stop talking): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+19.png (the strap has been silent for 22 seconds): 9% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   0.9%  button How am I doing?, letters 13 px
+
+20.png (under the target, the coach has just said so): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+21.png (the interval is about to begin, 1 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+22.png (the interval is about to begin, 2 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+23.png (the interval is about to begin, 3 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+24.png (the interval is about to begin, 4 of 4, 5 s apart): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+25.png (working, on target): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+26.png (paused in the interval): 7% of the window is empty.
+  68.5%  the drawing
+   8.3%  Paused for 0:03, letters 32 px
+   4.4%  button Resume or just pedal, letters 23 px
+   4.4%  button Hold 1 second to finish Then save it or discard it, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   1.6%  Paused, letters 40 px
+   0.9%  button How am I doing?, letters 13 px
+
+27.png (just after Resume): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+28.png (no power for 22 seconds, in the interval): 9% of the window is empty.
+  77.4%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   0.9%  button How am I doing?, letters 13 px
+
+29.png (over the target, the coach has just said so): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+30.png (resting): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+31.png (the second interval): 6% of the window is empty.
+  78.3%  the drawing
+   8.8%  button Pause Pause to finish, letters 19 px
+   1.8%  button OVERVIEW, letters 13 px
+   0.9%  button How am I doing?, letters 13 px
+
+32.png (the ride is over): 28% of the window is empty.
+  27.1%  the drawing
+  14.4%  16:15 riding time, letters 16 px
+    12%  16:15, letters 111 px
+   8.6%  button Save ride, letters 22 px
+   3.1%  5 × 3 min VO2, letters 20 px
+   3.1%  button Resume, letters 16 px
+   3.1%  button Discard, letters 16 px
+   3.1%  button How it went, letters 16 px
+   3.1%  button Copy report, letters 16 px
+   1.9%  140 W avg power, letters 16 px
+   1.9%  137 bpm avg heart rate, letters 16 px
+   1.9%  16 load, letters 16 px
+   1.2%  140 W, letters 24 px
+   1.2%  137 bpm, letters 24 px
+
+33.png (after Save ride): 40% of the window is empty.
+  11.8%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START RIDE, letters 24 px
+   6.5%  button Coach's voice Tap to check, letters 16 px
+   6.5%  button Heart rate strap 126 bpm, letters 16 px
+   6.5%  button Power pedals 2 W, letters 16 px
+   6.1%  FTP 200 W and max heart rate 190 are guesses Set them, letters 15 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Efforts at 212–240 W, letters 18 px
+   1.9%  button Zero the pedals, letters 16 px
+   1.5%  Unclip, hold the cranks still, tap, letters 14 px
+   1.3%  button See it, letters 16 px
+   1.3%  button Set them, letters 13 px
+   1.2%  button Change, letters 15 px
+   0.8%  16:15 ride saved., letters 16 px
