@@ -1,0 +1,44 @@
+kickback: 39 s
+kickback-wrong film: 242 s
+kickback-right film: 215 s
+1 lifts
+tools/lifter3d/how.mjs kickback --pairs --out /tmp/f-tank/how --outfit tank: 254 s, 0
+1 lifts
+tools/lifter3d/how.mjs kickback --from /tmp/f-tank/how --outfit tank: 8 s, 0
+kickback: 24 s
+kickback-wrong film: 221 s
+kickback-right film: 209 s
+1 lifts
+tools/lifter3d/how.mjs kickback --pairs --out /tmp/f-bare/how --outfit bare: 233 s, 0
+1 lifts
+tools/lifter3d/how.mjs kickback --from /tmp/f-bare/how --outfit bare: 8 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3812) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
