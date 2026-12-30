@@ -1445,7 +1445,7 @@ index 1d65867..fd86f6d 100644
    'db-bench': (body, lift) => { const p = at(body, lift, 0), arms = Object.fromEntries(SIDES.map((s) => [s, { ...p.arms[s], wrist: (S, a) => { const w = p.arms[s].wrist(S, a); return add(w, [0.24, -0.07, 0]); }, pole: [0.2, -0.3, sign(s)] }])); return { k: 0, view: { round: 38, up: 14 }, pose: { ...p, arms } }; },
    /** The low back comes up off the floor. */
 diff --git a/tools/lifter3d/loops.mjs b/tools/lifter3d/loops.mjs
-index 106f5d8..8327e67 100644
+index 106f5d8..24bf8ea 100644
 --- a/tools/lifter3d/loops.mjs
 +++ b/tools/lifter3d/loops.mjs
 @@ -17,6 +17,7 @@ import { moveFor } from '../../src/strength/technique.js';
@@ -1504,7 +1504,14 @@ index 106f5d8..8327e67 100644
    } finally { site.close(); }
  }
  
-@@ -78,15 +87,19 @@ const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'err
+@@ -72,21 +81,25 @@ export function wordsOf(said, fps = FPS, least = 0.6) {
+   return out;
+ }
+ /** How different two pictures are, 0..255: the mean over the picture. */
+-const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'error', '-i', a, '-i', b, '-filter_complex', 'blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-'], { encoding: 'utf8' }))[1];
++const apart = (a, b) => +/YAVG=(\S+)/.exec(execFileSync('ffmpeg', ['-v', 'error', '-i', a, '-i', b, '-filter_complex', 'blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-'], { encoding: 'utf8' }))[1];
+ 
+ /** What stood beside him in each picture, out of the parts; a folder from before there were parts has one list. */
  function saidIn(dir, n) { const said = Array(n).fill(null); for (const file of readdirSync(dir).filter((x) => /^words.*json$/.test(x))) JSON.parse(readFileSync(join(dir, file), 'utf8')).forEach((x, i) => { const [k, v] = Array.isArray(x) ? x : [i, x]; if (k < n) said[k] = v; }); return said; }
  async function join_(from, outfit) {
    const DIR = dirOf(outfit);
