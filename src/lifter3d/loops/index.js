@@ -1,90 +1,38 @@
-/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */
+/** Written by tools/lifter3d/loops.mjs: how long each film's round is, and the words that stand on it. What it was made of: shows.json. */
 export const LOOPS = {
- "row-angles": {
-  "sec": 10,
-  "says": "One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.",
-  "words": [
-   {
-    "text": "elbow close to your ribs",
-    "x": 0.544,
-    "y": 0.86,
-    "from": 0.633,
-    "to": 2.9
-   },
-   {
-    "text": "elbow level with your back",
-    "x": 0.5,
-    "y": 0.867,
-    "from": 5.9,
-    "to": 7.3
-   }
-  ],
-  "views": [
-   {
-    "text": "From the front",
-    "from": 9.75,
-    "to": 3.85
-   },
-   {
-    "text": "From the side",
-    "from": 4.75,
-    "to": 8.85
-   }
-  ],
-  "shows": {
-   "bare": "75df19ffd1cd",
-   "tank": "0376f44a4b42"
-  }
- },
- "split-squat-angles": {
-  "sec": 10,
-  "says": "Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.",
-  "words": [
-   {
-    "text": "feet under hips",
-    "x": 0.513,
-    "y": 0.882,
-    "from": 0.583,
-    "to": 3.65
-   },
-   {
-    "text": "knee under hip",
-    "x": 0.489,
-    "y": 0.882,
-    "from": 6.633,
-    "to": 8.217
-   }
-  ],
-  "views": [
-   {
-    "text": "From the front",
-    "from": 9.75,
-    "to": 3.85
-   },
-   {
-    "text": "From the side",
-    "from": 4.75,
-    "to": 8.85
-   }
-  ],
-  "shows": {
-   "bare": "9276730245a8",
-   "tank": "36b42f1a5a62"
-  }
- }
-};
-/** The other side as a still, for less motion. */
-export const SIDES = {
- "row-side": {
-  "shows": {
-   "bare": "74bd0fca9a46",
-   "tank": "0d49d16880d0"
-  }
- },
- "split-squat-side": {
-  "shows": {
-   "bare": "d7a72c4d7863",
-   "tank": "dfd933d0a216"
-  }
- }
+ "row-angles": {"sec":10,"says":"One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.","words":[{"text":"elbow close to your ribs","x":0.544,"y":0.86,"from":0.633,"to":2.9},{"text":"elbow level with your back","x":0.5,"y":0.867,"from":5.9,"to":7.3}],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "split-squat-angles": {"sec":10,"says":"Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.","words":[{"text":"feet under hips","x":0.513,"y":0.882,"from":0.583,"to":3.65},{"text":"knee under hip","x":0.489,"y":0.882,"from":6.633,"to":8.217}],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "incline-press-angles": {"sec":10,"says":"Incline dumbbell press, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "bodyweight-squat-angles": {"sec":10,"says":"Bodyweight squat, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "db-squat-angles": {"sec":10,"says":"Dumbbell squat, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "curl-angles": {"sec":10,"says":"Dumbbell curl, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "cs-row-angles": {"sec":10,"says":"Chest-supported row (incline bench), going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "triceps-angles": {"sec":10,"says":"Overhead dumbbell triceps extension, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "band-pull-apart-angles": {"sec":10,"says":"Band pull-apart, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "reverse-lunge-angles": {"sec":10,"says":"Reverse lunge, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "sl-rdl-angles": {"sec":10,"says":"Single-leg Romanian deadlift, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "rdl-angles": {"sec":10,"says":"Dumbbell Romanian deadlift, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "db-bench-angles": {"sec":10,"says":"Dumbbell bench press, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "close-press-angles": {"sec":10,"says":"Close-grip dumbbell press, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "hammer-curl-angles": {"sec":10,"says":"Hammer curl, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "lateral-raise-angles": {"sec":10,"says":"Lateral raise, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "rfe-split-squat-angles": {"sec":10,"says":"Bulgarian split squat, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "rfe-1half-angles": {"sec":10,"says":"Bulgarian split squat, 1½ reps, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "goblet-squat-angles": {"sec":10,"says":"Goblet squat, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "ez-rdl-angles": {"sec":10,"says":"EZ-bar Romanian deadlift, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "lean-lateral-raise-angles": {"sec":10,"says":"Lean-away lateral raise, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "band-lateral-raise-angles": {"sec":10,"says":"Band lateral raise, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "skull-crusher-angles": {"sec":10,"says":"EZ-bar skull crusher, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "ez-row-angles": {"sec":10,"says":"EZ-bar bent-over row, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "band-row-angles": {"sec":10,"says":"Band row, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "rear-delt-fly-angles": {"sec":10,"says":"Rear-delt fly (light dumbbells), going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "incline-curl-angles": {"sec":10,"says":"Incline dumbbell curl, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "preacher-curl-angles": {"sec":10,"says":"Preacher curl (EZ bar on the preacher pad), going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "ez-curl-angles": {"sec":10,"says":"EZ-bar curl, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "ez-reverse-curl-angles": {"sec":10,"says":"EZ-bar reverse curl, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "band-curl-angles": {"sec":10,"says":"Band curl, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "seated-ohp-angles": {"sec":10,"says":"Seated dumbbell shoulder press, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "ohp-angles": {"sec":10,"says":"Standing dumbbell shoulder press, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "ez-ohp-angles": {"sec":10,"says":"EZ-bar overhead press, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]},
+ "push-up-angles": {"sec":10,"says":"Push-up, going round: one rep from the front, then one from the side.","words":[],"views":[{"text":"From the front","from":9.75,"to":3.85},{"text":"From the side","from":4.75,"to":8.85}]}
 };
