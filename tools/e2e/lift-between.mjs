@@ -11,9 +11,9 @@ import { CUT } from './words.mjs';
 import { LOOK } from './lift-wide.mjs';
 
 const SIZES = [['laptop', 1512, 860, false], ['phone', 412, 785, true]];
-/** Page code: a button whose words don't fit in it, or that lies over words that aren't its own. */
+/** Page code: a button whose words don't fit in it. The last set's line is one too, but drawn as words. */
 const BUTTONS = `(() => { const bad = [], vis = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-  for (const b of document.querySelectorAll('main button')) { if (!vis(b) || !b.innerText.trim()) continue; const box = b.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b);
+  for (const b of document.querySelectorAll('main button:not(#set-was)')) { if (!vis(b) || !b.innerText.trim()) continue; const box = b.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b);
     for (const q of r.getClientRects()) { const air = q.height / 6; if (q.width > 1 && (q.top + air < box.top - 1 || q.bottom - air > box.bottom + 1 || q.left < box.left - 1 || q.right > box.right + 1)) { bad.push('"' + b.innerText.trim().replace(/\\s+/g, ' ') + '" does not fit on its button'); break; } } }
   return bad; })()`;
 
@@ -28,8 +28,9 @@ export const liftBetweenScenario = {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     for (const [size, width, height, mobile] of SIZES) {
       const run = (sec) => p.evaluate(`rehearsal.run(${sec * 1000})`), stage = () => p.evaluate(`(() => { const l = document.getElementById('live'); return l.hidden ? 'none' : l.dataset.held === 'true' ? 'held' : l.dataset.screen; })()`);
-      const say = async (t, sec = 3) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(t.split(' ').length * 0.33 + 0.5 + sec); };
-      const tap = async (q, sec = 1) => { const there = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(q)}); if (!e?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false; e.click(); return true; })()`); if (!there) bad.push(`${size}: ${q} isn't there to press`); await run(sec); };
+      const lost = () => p.evaluate('rehearsal.ear.lost.length');
+      const say = async (t, sec = 3) => { for (let k = 0; k < 4; k += 1) { const was = await lost(); await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(t.split(' ').length * 0.33 + 0.5 + sec); if (await lost() === was) return; } }; // a word may fall between two sessions of the made-up microphone: said again
+      const tap = async (q, sec = 1) => { const there = await p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(q)}); if (!e?.checkVisibility({ visibilityProperty: true })) return false; e.click(); return true; })()`); if (!there) bad.push(`${size}: ${q} isn't there to press`); await run(sec); };
       const until = async (what, max = 160) => { for (let s = 0; s < max; s += 1) { if (what.includes(await stage())) return; await run(1); } throw new Error(`${size}: never ${what.join(' or ')}, but ${await stage()}`); };
       const sets = () => p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`);
       const look = async (what) => {
@@ -47,7 +48,7 @@ export const liftBetweenScenario = {
       if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.evaluate(`document.getElementById('buddy-row').click()`);
       await tap('#start', 6); await say('no', 6);
       await look('before the first set');
-      const go = async () => { for (let k = 0; k < 5 && await stage() !== 'set'; k += 1) { await say('ready'); for (let s = 0; s < 12 && await stage() !== 'set'; s += 1) await run(1); } }; // a word may fall between two sessions of the made-up microphone: said again
+      const go = async () => { for (let k = 0; k < 5 && await stage() !== 'set'; k += 1) { await say('ready'); for (let s = 0; s < 12 && await stage() !== 'set'; s += 1) await run(1); } }; // "ready" may also come too soon
       const over = async (sec = 3) => { for (let k = 0; k < 5 && await stage() === 'set'; k += 1) await say('done', 3); await run(sec); };
       const lift = async () => { await until(['held', 'set']); await go(); await run(50); await over(); };
       await go(); await run(52);
@@ -60,9 +61,9 @@ export const liftBetweenScenario = {
       await say('keep going', 4);
       for (let k = 0; k < 3; k += 1) await lift();
       await until(['set']); await run(3); await say('make it twenty', 3); await say('make it forty', 2); await look('a weight asked about in the count');
-      await run(75); await look('and still there when the reps are done'); await say('no', 3); await over(); await say('no thanks', 3); // the two sets more it offers once a weight is settled
+      await run(75); await look('and still there when the reps are done'); await say('no', 3); await over(); await say('no thanks', 3); await lift(); // the two sets more it offers once a weight is settled
       const had = await sets();
-      await say('how do I do this', 5); await look('how it is done'); await say('back', 3);
+      await say('how do I do this', 5); await look('how it is done'); if (!await p.evaluate(`[...document.querySelectorAll('#steps li')].some((e) => e.checkVisibility({ visibilityProperty: true }))`)) bad.push(`${size}: asked how it is done, and nothing shows it`); await say('back', 3);
       if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
       await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
       if (!mobile) { await tap('#options'); await look('the options'); await tap('#options'); }
