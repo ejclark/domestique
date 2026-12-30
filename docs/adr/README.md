@@ -155,3 +155,4 @@ What gets easier, what gets harder, what to watch.
 | [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0127](0127-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | accepted |
+| [0128](0128-a-second-screen-follows-the-phone.md) | A second screen follows the workout open on the phone | accepted |
