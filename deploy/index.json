@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b0d1745",
+    "at": "2026-12-30T07:43:28.694Z",
+    "run": "52705188219",
+    "note": "Give every new lesson a file of its own. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "284707f",
     "at": "2026-12-30T07:27:06.030Z",
     "run": "52702586997",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T23:53:32.439Z",
     "run": "52640012036",
     "note": "Hold after a weight lands on somebody, and never leave their answer in silence; Wait for \"I'm fine\" after feeling unwell, and let one end every pause; Make every call for help hold the next set, on the laptop too; +14 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "3cd47c9",
-    "at": "2026-12-29T23:35:23.671Z",
-    "run": "52637539183",
-    "note": "Send each lesson over the whole app, and center two clocks (#206). Look at screens: dial."
   }
 ]
