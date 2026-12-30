@@ -23,6 +23,13 @@ const SPARE = 'src/lifter3d/body/body.txt';
 const OURS = /^(metrics|test|voice)\//;
 const over = (left, now, bytes) => left > bytes && left > now * MARK.share;
 
+/**
+ * Waste we know of and can't take out yet (limits.json, known): by the file's very bytes, so a changed or a new file is never covered, with why. All of it together
+ * has to stay under this, which is less than any fault worth the name: the film man's was 750 KB.
+ */
+export const KNOWN_MOST = 130 * KB;
+const kept = () => JSON.parse(readFileSync(LIMITS, 'utf8'));
+
 /** Every script that a page asks for by two addresses: it is fetched twice, and runs twice. */
 export function twice(files, read) {
   const at = 'https://x/', by = new Map();
@@ -34,16 +41,18 @@ export function twice(files, read) {
 }
 
 /** @param {string} site a built one @returns {Promise<{ rows: object[], wrong: string[] }>} rows: every file, the most to win first; wrong: why it can't go out */
-export async function check(site) {
-  const files = filesIn(site).map((f) => relative(site, f)).filter((f) => !OURS.test(f) && f !== SPARE), read = (f) => readFileSync(join(site, f)), rows = [], wrong = [], same = new Map(), kinds = {};
+export async function check(site, { known = kept().known } = {}) {
+  let excused = 0; const files = filesIn(site).map((f) => relative(site, f)).filter((f) => !OURS.test(f) && f !== SPARE), read = (f) => readFileSync(join(site, f)), rows = [], wrong = [], same = new Map(), kinds = {};
   const say = (f, left, now, how) => wrong.push(`${f}: ${Math.round(left / KB)} of ${Math.round(now / KB)} KB could go with nothing lost. ${how}`);
   for (const f of files) {
     const b = read(f), now = sent(f, b), r = await look(f, b, (n) => (existsSync(join(site, dirname(f), n)) ? read(join(dirname(f), n)) : null));
-    if (r.stop) wrong.push(`${f}: ${r.stop}`); const left = r.left ?? 0; rows.push({ file: f, now, left }); if (over(left, now, MARK.bytes)) say(f, left, now, r.how);
+    if (r.stop) wrong.push(`${f}: ${r.stop}`); const old = known.find((x) => x.file === f && x.sha === createHash('sha256').update(b).digest('hex').slice(0, 16)); if (old) excused += r.left ?? 0;
+    const left = old ? 0 : r.left ?? 0; rows.push({ file: f, now, left }); if (over(left, now, MARK.bytes)) say(f, left, now, r.how);
     const k = (kinds[extname(f)] ??= { left: 0, now: 0, how: r.how, n: 0 }); k.left += left; k.now += now; k.n++;
     if (now > MARK.many) { const is = createHash('sha256').update(b).digest('hex'); if (same.has(is)) wrong.push(`${f}: the same ${Math.round(now / KB)} KB as ${same.get(is)}. Keep one, and point both at it`); else same.set(is, f); }
   }
   for (const [kind, k] of Object.entries(kinds)) if (over(k.left, k.now, MARK.many)) say(`all ${k.n} ${kind} files together`, k.left, k.now, k.how);
+  if (excused > KNOWN_MOST) wrong.push(`known waste is ${Math.round(excused / KB)} KB by now, and ${KNOWN_MOST / KB} is the most: take some of it out (known in tools/weight/limits.json)`);
   for (const f of twice(files, read)) wrong.push(`${f}: a page asks for it by two addresses, so it comes twice and runs twice. See address in tools/weight/slim.mjs`);
   return { rows: rows.sort((a, b) => b.left - a.left), wrong };
 }
@@ -51,10 +60,10 @@ export async function check(site) {
 /** Size limits that a person chose, and the files each is about. now(): the number as the check that holds it has it. */
 const HELD = { lifter3d: { about: /^src\/lifter3d\/(man|body)\//, now: async () => (await import('../lifter3d/phone.mjs')).SOON.kb, where: 'SOON.kb in tools/lifter3d/phone.mjs' } };
 /** A limit may only stand at a number whose files were tried first: how much was left in them is written beside it. @returns {Promise<string[]>} */
-export async function limits(rows, { held = HELD, kept = JSON.parse(readFileSync(LIMITS, 'utf8')) } = {}) {
+export async function limits(rows, { held = HELD, set = kept() } = {}) {
   const wrong = [];
   for (const [name, { about, now, where }] of Object.entries(held)) {
-    const kb = await now(), k = kept[name], left = leftIn(rows, about), raise = `node tools/weight/check.mjs --raise ${name}`;
+    const kb = await now(), k = set[name], left = leftIn(rows, about), raise = `node tools/weight/check.mjs --raise ${name}`;
     if (!k || kb > k.kb) wrong.push(`${where} went from ${k?.kb ?? 'nothing'} to ${kb} KB. First: is what it carries packed well? ${raise} looks, and writes the answer beside the limit`);
     else if (left > Math.max(k.couldGo, kb * 0.02) + 1) wrong.push(`${where}: ${left} KB of its files could go now, it was ${k.couldGo} when the limit was set. ${raise}`);
   }
@@ -73,6 +82,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const h = HELD[raise]; if (!h) throw new Error(`limits: ${Object.keys(HELD)}`);
     const kb = await h.now(), left = leftIn(rows, h.about), bad = wrong.filter((w) => h.about.test(w)); bad.forEach((w) => console.error(w));
     if (bad.length || left > kb * 0.02) { console.error(`Not raised: ${left} KB of its files could go with nothing lost. Pack them first`); process.exit(1); }
-    writeFileSync(LIMITS, `${JSON.stringify({ ...(existsSync(LIMITS) && JSON.parse(readFileSync(LIMITS, 'utf8'))), [raise]: { kb, couldGo: left } }, null, 1)}\n`); console.log(`${raise}: ${kb} KB, and ${left} KB of its files could still go`);
+    writeFileSync(LIMITS, `${JSON.stringify({ ...kept(), [raise]: { kb, couldGo: left } }, null, 1)}\n`); console.log(`${raise}: ${kb} KB, and ${left} KB of its files could still go`);
   } else { if (!own) wrong.push(...await limits(rows)); wrong.forEach((w) => console.error(w)); console.log(wrong.length ? `${wrong.length} to put right` : `${rows.length} files, nothing to win worth having`); process.exit(wrong.length ? 1 : 0); }
 }

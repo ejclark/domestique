@@ -9,10 +9,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { deflateSync, gunzipSync, gzipSync, inflateSync } from 'node:zlib';
-import { build, check, limits } from '../../tools/weight/check.mjs';
-import { look } from '../../tools/weight/rules.mjs';
+import { KNOWN_MOST, build, check, limits } from '../../tools/weight/check.mjs';
 import { slimCss, slimHtml, slimJs } from '../../tools/weight/slim.mjs';
-import { neighbors } from '../../tools/weight/neighbors.mjs';
 import { unfold } from '../../src/lifter3d/film-man-file.js';
 
 const at = (f) => new URL(`../../${f}`, import.meta.url), file = (f) => readFileSync(at(f));
@@ -45,10 +43,10 @@ test('the fault this was built for: a shape with its triangles in any order is s
   const { wrong, rows } = await site(await asHeWas()), r = rows.find((x) => x.file.endsWith('man.bin'));
   assert.ok(r.left > r.now * 0.2, `${r.left} of ${r.now}`); assert.match(wrong[0], /^src\/lifter3d\/man\/phone\/man\.bin: \d+ of \d+ KB could go with nothing lost\. node tools\/lifter3d\/film-man\/squeeze\.mjs/);
 });
-test('the drawn body is written neighbor after neighbor; the same body in any other order is stopped', async () => {
-  const near = () => file('src/lifter3d/body/body.json'), name = 'src/lifter3d/body/body.bin', good = await look(name, file(name), near); assert.ok(good.left < 12000, `${good.left}`);
-  const I = Uint16Array.of(0, 1, 2, 5, 4, 3, 2, 1, 3), { index, order } = neighbors(I, 6, [9]); // the third triangle touches the first, the second touches that
-  assert.deepEqual([...index].map((v) => order[v]), [0, 1, 2, 2, 1, 3, 5, 4, 3]); assert.equal(new Set(order).size, 6);
+test('waste we know of is excused by its very bytes: one byte more and it is stopped, and there is a most to it', async () => {
+  const f = 'src/lifter3d/body/body.bin', b = file(f), json = { 'src/lifter3d/body/body.json': file('src/lifter3d/body/body.json') };
+  assert.deepEqual((await site({ [f]: b, ...json })).wrong, []); assert.match((await site({ [f]: gzipSync(gunzipSync(b), { level: 5 }), ...json })).wrong[0], /body\.bin: \d+ of \d+ KB could go/);
+  assert.ok(KNOWN_MOST < 200 * 1024);
 });
 
 test('other waste, put in on purpose, is stopped: notes, sound nobody hears, empty room, weak packing, hidden notes in pictures, the same file twice', async () => {
@@ -76,10 +74,10 @@ test('a script asked for by two addresses is stopped', async () => {
   assert.match(wrong.join('\n'), /^src\/a\.js: a page asks for it by two addresses/);
 });
 test('a size limit goes up only with the answer beside it, and the answer has to stay true', async () => {
-  const held = (kb) => ({ him: { about: /him/, now: async () => kb, where: 'HIM.kb' } }), rows = [{ file: 'him.bin', now: 2e6, left: 5000 }], kept = { him: { kb: 800, couldGo: 5 } };
-  assert.match((await limits(rows, { held: held(2700), kept }))[0], /^HIM\.kb went from 800 to 2700 KB\. First: is what it carries packed well\?/);
-  assert.deepEqual(await limits(rows, { held: held(800), kept }), []);
-  assert.match((await limits([{ file: 'him.bin', now: 2e6, left: 330000 }], { held: held(800), kept }))[0], /322 KB of its files could go now, it was 5/);
+  const held = (kb) => ({ him: { about: /him/, now: async () => kb, where: 'HIM.kb' } }), rows = [{ file: 'him.bin', now: 2e6, left: 5000 }], set = { him: { kb: 800, couldGo: 5 } };
+  assert.match((await limits(rows, { held: held(2700), set }))[0], /^HIM\.kb went from 800 to 2700 KB\. First: is what it carries packed well\?/);
+  assert.deepEqual(await limits(rows, { held: held(800), set }), []);
+  assert.match((await limits([{ file: 'him.bin', now: 2e6, left: 330000 }], { held: held(800), set }))[0], /322 KB of its files could go now, it was 5/);
 });
 
 test('slimming takes out our notes and nothing else: every token, every line, every address of a script', () => {

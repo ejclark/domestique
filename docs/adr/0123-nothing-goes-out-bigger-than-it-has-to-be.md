@@ -18,6 +18,7 @@ own notes; up to eleven scripts a page were fetched, and run, twice, because fol
   to win in a file, or 24 KB in all files of a kind, stops the release, with the file and the command that fixes it.
 - **A kind of file with no rule stops the release too**, and so do numbers (`.bin`, 40 KB and up) that no rule can open.
 - **A size limit is raised with the answer beside it**: `check.mjs --raise <name>` writes `limits.json`, and refuses while the files could be packed better.
+- **Waste we know of and can't take out yet** stands in `limits.json` by the file's very bytes, with why, 130 KB in all at the most: a changed or new file is never covered.
 - **The build slims** (`slim.mjs`, called by `build-site.sh`), so we go on writing notes. It changes ADR 0008's "served as written" by this much: notes go out
   of scripts, styles and pages. No names are shortened and no files joined. Each script is read back and has to have the same tokens; its lines
   stay where they were, so an error on his phone names our own line. One that can't be read goes out as it was, and the check stops it.

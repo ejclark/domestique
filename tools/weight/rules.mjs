@@ -98,7 +98,7 @@ async function bin(b, near, name, open = OPEN) {
   const inside = b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b) : b, now = sent(name, b), tight = Math.max(0, now - gzipSync(inside, { level: 9 }).length);
   const how = open.find(([where]) => where.test(name))?.[1]; if (!how) return now < 40000 ? { left: tight, how: 'gzip -9' } : { stop: `no rule can open it, so nobody knows if ${Math.round(now / 1024)} KB is much: say in OPEN (tools/weight/rules.mjs) how to read it as numbers` };
   const { solids, rest } = await how(inside, near);
-  return { left: Math.max(tight, now - rest - solids.reduce((a, p) => a + shape(p), 0)), how: name.includes('/body/') ? 'node tools/weight/neighbors.mjs' : 'node tools/lifter3d/film-man/squeeze.mjs, or its way with a new shape: neighbors after each other, each point guessed from the triangle beside it' };
+  return { left: Math.max(tight, now - rest - solids.reduce((a, p) => a + shape(p), 0)), how: 'node tools/lifter3d/film-man/squeeze.mjs, or its way with a new shape: neighbors after each other, each point guessed from the triangle beside it' };
 }
 
 const free = () => ({ left: 0 }); // read by us, never by a phone in a workout
