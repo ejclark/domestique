@@ -314,7 +314,7 @@ export const swapFailsScenario = (serve) => ({
       await connect(p, s);
       nothingHappened(all, await p.evaluate(ALL), 'after the page loaded again');
       // one that doesn't start: the page says the ride is kept, and once a working one is live, it is
-      await s.release('eeeeeee', { 'src/swap.js': 'throw new Error("a broken build");' });
+      await s.release('eeeeeee', { 'src/swap.js': `${readFileSync(join(repo, 'src/swap.js'), 'utf8')}\nthrow new Error('a broken build');\n` });
       await s.offer('the broken version');
       const last = await s.see();
       await new Promise((r) => setTimeout(r, 1500));
