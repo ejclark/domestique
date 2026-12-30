@@ -562,10 +562,10 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0.34,
-    0.032,
-    0.902,
-    0.601
+    0.321,
+    0.013,
+    0.923,
+    0.62
    ],
    "says": "Lifting too high"
   },
@@ -681,10 +681,10 @@ export const HOW = {
   "film": false,
   "pair": {
    "box": [
-    0.334,
-    0.077,
-    0.969,
-    0.595
+    0.304,
+    0.046,
+    0.999,
+    0.628
    ],
    "says": "Chest swinging up"
   },
