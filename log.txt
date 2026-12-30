@@ -1,0 +1,28 @@
+live: {"version":"9198f87 2026-12-30T19:20Z","carries":1}
+
+phone 1/12 5 s 
+laptop 1/12 5 s 
+phone 2/12 6 s 
+laptop 2/12 6 s 
+laptop 3/12 6 s 
+phone 3/12 6 s 
+laptop 4/12 7 s 
+phone 4/12 7 s 
+phone 5/12 8 s 
+laptop 5/12 8 s 
+laptop 6/12 9 s 
+phone 6/12 9 s 
+phone 7/12 10 s 
+laptop 7/12 10 s 
+laptop 8/12 11 s 
+phone 8/12 11 s 
+phone 9/12 11 s 
+laptop 9/12 12 s 
+laptop 10/12 13 s 
+phone 10/12 13 s 
+laptop 11/12 13 s 
+phone 11/12 14 s 
+laptop 12/12 14 s 
+phone 12/12 15 s 
+(node:2451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
