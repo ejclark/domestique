@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html?day=u4a",
+  "--size",
+  "412x785",
+  "--seed",
+  "tool/tools/look/lifting-week.json",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 0
+}
