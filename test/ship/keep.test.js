@@ -36,3 +36,7 @@ test('from a live site that was never bundled: its scripts as they were, under t
   assert.deepEqual((await keep(a, from(old), ['src/app.js', 'src/deep/lift.js', 'src/new.js'], 0)).sort(), ['src/app.js', 'src/deep/lift.js']); assert.equal(text(a, 'src/deep/lift.js'), 'lift');
   assert.ok((await keep(b, from(a), [], DAY)).includes('src/app.js'), 'through the next release too');
 });
+test('back to a commit from before the bundler: the pieces of the bundled one stay for the page that is open', async () => {
+  const a = built('a', A), old = built('old', { 'ride.html': 'o', 'src/app.js': 'app', 'src/man.bin': 'old man' }); rmSync(join(old, 'files.json'));
+  assert.deepEqual((await keep(old, from(a), [], 0)).sort(), ['b/c-1.js', 'b/c-same.js']); assert.equal(text(old, 'b/c-1.js'), 'one');
+});

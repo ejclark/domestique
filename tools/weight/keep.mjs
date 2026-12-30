@@ -15,7 +15,7 @@ const DAYS = 3, MOST = 40e6, NAME = 'kept.json';
 /** @param {string} site @param {(path: string) => Promise<Buffer|null>} get a file of the live site, or null @param {string[]} [names] scripts to look for by name, should the live site be from before there were lists @param {number} [now] @returns {Promise<string[]>} what was kept */
 export async function keep(site, get, names = [], now = Date.now()) {
   const json = async (f) => { try { return JSON.parse((await get(f)) ?? 'null'); } catch { return null; } }, was = (await json(NAME)) ?? {}, live = (await json('files.json')) ?? { files: Object.fromEntries(names.map((f) => [f, null])) };
-  const mine = JSON.parse(readFileSync(join(site, 'files.json'), 'utf8')).files, have = new Set(Object.values(mine)), want = {};
+  const mine = existsSync(join(site, 'files.json')) ? JSON.parse(readFileSync(join(site, 'files.json'), 'utf8')).files : Object.fromEntries(Object.keys(live.files).filter((f) => existsSync(join(site, f))).map((f) => [f, hashOf(readFileSync(join(site, f)))])), have = new Set(Object.values(mine)), want = {};
   for (const [f, is] of Object.entries(was)) if (now - is.gone < DAYS * 86400000) want[f] = is;
   for (const [f, hash] of Object.entries(live.files)) if (mine[f] !== hash) { if (f.startsWith('b/') || !hash) want[f] = { from: f, hash, gone: now }; else if (f.endsWith('.bin')) want[`b/is/${hash}.bin`] = { from: f, hash, gone: now }; }
   const all = Object.entries(want).filter(([f]) => /^(b\/(is\/)?[\w-]+\.(js|css|bin)|src\/([\w-]+\/)*[\w-]+\.js)$/.test(f) && !have.has(want[f].hash) && !existsSync(join(site, f))).sort((a, b) => b[1].gone - a[1].gone), got = {}; let room = MOST;
