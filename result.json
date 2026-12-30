@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/lifter3d/pair-look.mjs",
+  "incline-press,bodyweight-squat,db-squat,leg-curl,calf-raise,curl,cs-row,triceps,band-pull-apart,db-hip-thrust,reverse-lunge,reverse-crunch,sl-rdl",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 160
+}
