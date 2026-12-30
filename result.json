@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/lifter3d/pair-look.mjs",
+  "--lifts",
+  "floor-press,ez-floor-press,push-up,seated-ohp,ohp,ez-ohp,rdl,db-bench,close-press,hammer-curl,lateral-raise,leg-extension",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 861
+}
