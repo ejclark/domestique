@@ -90,6 +90,20 @@ export const liftWeightsScenario = {
     const first = await p.evaluate(step), lbs = Number(/([\d.]+) lb/.exec(first)?.[1]);
     must([Number(two), Number(two) / 2].includes(lbs), `the workout begins at "${first}": neither ${two} nor its warm-up of half that`);
     await shot('phone-workout');
+    // after the first real set at a weight they set: how to change it stands there, and nothing had to be answered or opened first (LESSONS 142)
+    const screen = `document.getElementById('live').dataset.screen`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
+    const trail = `(window.trail ??= [])`;
+    await p.waitFor(`(() => {
+      const at = ${screen}, now = [at, at === 'set' ? ${step} : document.getElementById('next').textContent.slice(0, 40), ${up('ask')} ? 'asked' : ''].filter(Boolean).join(' | ');
+      if (${trail}.at(-1) !== now) ${trail}.push(now);
+      if (at === 'rest' && window.liftedIt) return true;
+      window.liftedIt = at === 'set' && /(^|\\D)${two} lb/.test(${step}); // the set they are in, not "Last set": that line gives way to a blocked microphone or a voice that stopped, as here
+      [...document.querySelectorAll('#skip, #done')].find((b) => b.checkVisibility())?.click();
+      return false;
+    })()`, 'the rest after the first working set', 60000).catch(async (e) => { await shot('phone-rest-after-lost'); throw new Error(`${e.message}: ${(await p.evaluate(trail)).join(' > ')}`); });
+    await shot('phone-rest-after');
+    const ways = await p.evaluate(`[...document.querySelectorAll('#load-pick .st-lbs > button, #load-pick select')].map((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`);
+    must(!(await p.evaluate(up('ask'))) && ways.length === 3 && ways.every(Boolean), `after a set, the weight can't be changed: ${JSON.stringify(ways)}`);
     return { sizes: SIZES.length };
   },
 };
