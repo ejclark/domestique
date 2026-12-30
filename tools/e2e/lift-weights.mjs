@@ -14,6 +14,8 @@ const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** The day with the longest names beside a bench, the one with eight lifts, and the short one, whose names stand large. */
 const DAYS = [[3, 'easy', 'Curl'], [3, 'f3a', 'Split squat'], [4, 'u4a', 'Close-grip press'], [4, 'l4b', 'deadlift']];
 const SIZES = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
+/** Page code: four days a week, and nothing lifted yet. */
+const FOUR = `(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`;
 /** Where every moment of a workout is walked: the three laptop sizes, a TV, and a phone each way. */
 const MOMENTS = [['laptop 1280', 1280, 720, false], ['laptop 1440', 1440, 900, false], ['laptop short', 1440, 700, false], ['TV', 1920, 1080, false], ['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 780, 360, true]];
 /** Page code: every weight's control that shows, and what is wrong with it. A size is in the page's own px, as a thumb meets it. */
@@ -49,7 +51,7 @@ const NOW = `(() => {
 async function everyMoment(p, base, [size, width, height, mobile], shot) {
   const bad = [], run = (ms) => p.evaluate(`rehearsal.run(${ms})`), seen = {};
   await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-  await fresh(p, base); await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`);
+  await fresh(p, base); await p.evaluate(FOUR); await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`);
   await p.waitFor(`${READY} && window.rehearsal`, 'the lifting page');
   await p.evaluate(`rehearsal.ear.die(); document.getElementById('start').click()`); await run(1500);
   const press = (q) => p.evaluate(`(() => { const b = [...document.querySelectorAll('${q}')].filter((e) => e.checkVisibility() && !e.disabled).pop(); b?.click(); return Boolean(b); })()`);
@@ -92,7 +94,7 @@ export const liftWeightsScenario = {
     };
     for (const [days, day, has] of DAYS) {
       await size(width, height, true);
-      if (days === 4) { await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`); }
+      if (days === 4) { await p.evaluate(FOUR); }
       await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`);
       must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
