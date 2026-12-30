@@ -1,28 +1,26 @@
 {
-  "before": "5dc98c43f4875b8bfa7214a3d93809fdf4138b36",
-  "after": "4c38bf3d13195657bbec46b2d6ee5f217d044ac4",
-  "paths": 15,
+  "before": "f67c322f693c89e840583aca873eb45652f2f423",
+  "after": "a42a453d831d4c00cdeff3fd0851327efd51f0d4",
+  "paths": 11,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
+      "LESSONS.md",
+      "docs/adr/0107-every-lifting-screen-has-an-address.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-147.json",
-      "metrics/critic/K-147.txt",
-      "test/strength/lifter3d-lie-back.test.js",
-      "tools/lifter3d/way-in-app.mjs",
-      "tools/lifter3d/way-in-rest.js",
-      "tools/lifter3d/way-in-scene.js",
-      "tools/lifter3d/way-in.html"
+      "test/ship/e2e.test.js",
+      "tools/e2e/lift-back.mjs",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 77667,
-    "total": 79097
+    "screens": 122093,
+    "total": 123883
   },
   "skipped": [],
   "screens": [
@@ -261,7 +259,7 @@
       "box": null
     },
     {
-      "screen": "lift-feedback",
+      "screen": "lift-remark",
       "theme": "day",
       "kept": false,
       "changed": 0,
