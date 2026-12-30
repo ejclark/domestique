@@ -103,11 +103,12 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::before { content: ''; display: inline-block; width: 0.86em; height: 0.8em; margin-right: 0.2em; vertical-align: -0.04em; background: var(--ok); -webkit-mask: var(--done-mark) center / contain no-repeat; mask: var(--done-mark) center / contain no-repeat; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-title::after { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line { grid-area: 4 / 2 / 5 / 5; width: var(--left); margin: 6px 0 0; font-size: 22px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-end-line[data-long="true"] { margin-top: 10px; font-size: 16px; line-height: 1.2; } /* two lines end where the question under it begins, with room for its own two and for the bars, on the lowest window */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next { grid-area: 5 / 2 / 6 / 5; justify-self: start; max-width: var(--left); align-self: start; justify-items: start; margin: 20px 0 0; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-on-next b { font-size: 21px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { grid-area: 5 / 2 / 6 / 5; align-self: end; justify-self: start; display: block; width: 330px; margin: 0 0 18px; }
   /* a set that never got its count: asked where what comes next stands, and that is back once it is answered */
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 5; align-self: start; justify-self: start; display: block; width: var(--left); margin: 8px 0 0; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) { grid-area: 5 / 2 / 6 / 5; align-self: start; justify-self: start; display: block; width: var(--left); margin: 12px 0 0; }
   #summary[data-scene="true"] > .st-open > .st-open-say { margin: 2px 0 6px; font-size: 15px; line-height: 1.2; }
   .st-lift #summary[data-scene="true"] > .st-open h2 { font-size: 20px; }
   #summary[data-scene="true"] > .st-open .st-open-row { gap: 4px; }
@@ -117,6 +118,9 @@
   #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next, #summary[data-scene="true"]:has(> .st-open:not([hidden])) > #sum-still { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 22px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { display: inline; margin-left: 6px; color: var(--mark-cyan); font: 600 18px/1.2 var(--font-text); }
+  /* one line when a question or next time's weights stand right above it: a second one ran into them */
+  body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard h2:has(> small) { font-size: 20px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { font-size: 14px; white-space: nowrap; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 120px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 2 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0 0 0 128px; padding: 4px 10px; font-size: 16px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 2 / 7 / 6; justify-self: start; align-self: end; width: 118px; min-height: 50px; margin: 0 0 0 128px; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }
