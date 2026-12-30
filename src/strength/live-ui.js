@@ -344,6 +344,29 @@ export function getWord(from, next) {
   return next.load === 'each' ? `Get two ${next.weight}s` : next.load === 'one' ? `Get one ${next.weight}` : 'Get';
 }
 
+/**
+ * The weight of the coming set as one line that is read from two steps away, on a phone held upright (lift-phone-rest.css): "Get two 15s", or
+ * "Same two 15s" when it is in their hands already. Only the first word and the color tell the two apart: its place and size never change. Never "15s" alone:
+ * beside a clock a reader took it for seconds.
+ * @returns {{say: string, fresh: boolean}} fresh: something to fetch or to put back
+ */
+export function loadSay(from, next) {
+  if (next.load === 'body') return { say: 'No weight', fresh: false };
+  const same = Boolean(from) && from.load === next.load && from.weight === next.weight && from.band === next.band;
+  if (!same && from?.load === 'each' && next.load === 'one' && from.weight === next.weight) return { say: `Just one ${next.weight}`, fresh: true };
+  const { load } = targetParts(next);
+  const what = next.load === 'each' ? `two ${next.weight}s` : next.load === 'one' ? (same ? `${next.weight} lb` : `one ${next.weight}`) : next.load === 'ez' ? `${next.weight} lb bar` : next.load === 'plates' ? `${next.weight} lb plate` : load.word ?? `${load.n} lb`;
+  return { say: `${same ? 'Same' : 'Get'} ${what}`, fresh: !same };
+}
+/** That line, for the eye: a screen reader has the whole of it already (drawNext). */
+function sayKid(from, next) {
+  const { say, fresh } = loadSay(from, next);
+  const line = Object.assign(el('span', 'st-load-say', say), { ariaHidden: 'true' });
+  line.dataset.fresh = String(fresh);
+  line.setAttribute('style', `--n: ${say.length}`);
+  return line;
+}
+
 /** Under the weight's picture, what neither it nor the word over it says: that the number is for each hand, or what goes on the bar. */
 const loadNote = (step, kit, get) => (step.load === 'each' ? (get ? '' : 'each hand') : ['ez', 'plates'].includes(step.load) ? loadHow(step, kit) : '');
 
@@ -371,7 +394,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
     return [
       ...was,
       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
-      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])), sayKid(from, step),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });

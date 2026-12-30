@@ -76,6 +76,7 @@ import { weightWays } from './lift-tile.js';
 import { tileWeight } from './tile-weight.js';
 import { liftCard, openSheet, sheetOf, sheetOff, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
+import { wireWays } from './rest-ways.js';
 import { wireBody } from './body-ui.js';
 import { wireFinish } from './finish/page.js';
 import { openEnd, closeEnd } from './finish/scene-end.js';
@@ -1654,6 +1655,7 @@ const momentOf = (v) => `${v.phase}${run.session.i}`;
 
 function wireLive() {
   $('go').addEventListener('click', goOff);
+  wireWays($('ways'), $('live'));
   $('leave').addEventListener('click', () => {
     if (!run || run.demo) return leave();
     if (!settled()) return; // the second tap of a double tap on what was here
