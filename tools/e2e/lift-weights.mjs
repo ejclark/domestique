@@ -82,7 +82,8 @@ export const liftWeightsScenario = {
     // a first workout asks what they usually lift, then what hurts: "not sure" and "no" leave what they set
     const step = `document.querySelector('#live:not([hidden]) #target')?.textContent ?? ''`;
     await p.waitFor(`(() => { [...document.querySelectorAll('#ask-box button, #usual-light')].find((b) => b.checkVisibility() && /^(No|Not sure)\\b/.test(b.textContent))?.click(); return document.getElementById('ask-box').hidden && /\\d/.test(${step}); })()`, 'the first set');
-    must(new RegExp(`(^|\\D)${two.replace('.', '\\.')}(\\D|$)`).test(await p.evaluate(step)), `the workout begins at "${await p.evaluate(step)}", not at ${two}`);
+    const first = await p.evaluate(step), lbs = Number(/([\d.]+) lb/.exec(first)?.[1]);
+    must([Number(two), Number(two) / 2].includes(lbs), `the workout begins at "${first}": neither ${two} nor its warm-up of half that`);
     await shot('phone-workout');
     return { sizes: SIZES.length };
   },
