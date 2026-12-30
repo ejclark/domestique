@@ -1,0 +1,4 @@
+pass  the workout open on the phone, on the laptop  38092 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":47760,"results":[{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":38092,"detail":{"late":1221,"apart":0}}]}
+(node:2623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
