@@ -1,0 +1,43 @@
+{
+ "n": 1008,
+ "him": [
+  "phone 38%",
+  "address bar gone 43%",
+  "small phone 25%"
+ ],
+ "bad": [
+  "phone: rdl 15 after db-bench, no microphone: the weight to set lies over hold",
+  "phone: rdl 15 after db-bench, no microphone: the weight to set lies over hold",
+  "phone: rdl 15 after db-bench, waiting, no microphone: the weight to set lies over hold",
+  "phone: db-bench 30 after rdl, no microphone: the weight to set lies over bench",
+  "phone: db-bench 30 after rdl, no microphone: the weight to set lies over bench",
+  "phone: leg-extension 10 after rdl, no microphone: the weight to set lies over bench",
+  "phone: leg-extension 10 after rdl, no microphone: the weight to set lies over bench",
+  "phone: leg-extension 10 after rdl, waiting, no microphone: the weight to set lies over bench",
+  "phone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "phone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "phone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "address bar gone: rdl 15 after db-bench, no microphone: the weight to set lies over hold",
+  "address bar gone: rdl 15 after db-bench, no microphone: the weight to set lies over hold",
+  "address bar gone: rdl 15 after db-bench, waiting, no microphone: the weight to set lies over hold",
+  "address bar gone: db-bench 30 after rdl, no microphone: the weight to set lies over bench",
+  "address bar gone: db-bench 30 after rdl, no microphone: the weight to set lies over bench",
+  "address bar gone: leg-extension 10 after rdl, no microphone: the weight to set lies over bench",
+  "address bar gone: leg-extension 10 after rdl, no microphone: the weight to set lies over bench",
+  "address bar gone: leg-extension 10 after rdl, waiting, no microphone: the weight to set lies over bench",
+  "address bar gone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "address bar gone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "address bar gone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "small phone: rdl 15 after db-bench, no microphone: the weight to set lies over hold",
+  "small phone: rdl 15 after db-bench, no microphone: the weight to set lies over hold",
+  "small phone: rdl 15 after db-bench, waiting, no microphone: the weight to set lies over hold",
+  "small phone: db-bench 30 after rdl, no microphone: the weight to set lies over bench",
+  "small phone: db-bench 30 after rdl, no microphone: the weight to set lies over bench",
+  "small phone: leg-extension 10 after rdl, no microphone: the weight to set lies over bench",
+  "small phone: leg-extension 10 after rdl, no microphone: the weight to set lies over bench",
+  "small phone: leg-extension 10 after rdl, waiting, no microphone: the weight to set lies over bench",
+  "small phone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "small phone: row 15 after db-bench, no microphone: the weight to set lies over bench",
+  "small phone: row 15 after db-bench, no microphone: the weight to set lies over bench"
+ ]
+}
