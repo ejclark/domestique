@@ -1,0 +1,56 @@
+curl: 57 s
+curl-wrong film: 334 s
+curl-right film: 298 s
+1 lifts
+tools/lifter3d/how.mjs curl --pairs --out /tmp/f-tank/how --outfit tank: 355 s, 0
+curl-angles: 301
+tools/lifter3d/loops.mjs --only curl-angles --out /tmp/f-tank/loops --outfit tank: 502 s, 0
+1 lifts
+tools/lifter3d/how.mjs curl --from /tmp/f-tank/how --outfit tank: 8 s, 0
+curl-angles: seam 0, a step at rest 0.0593784, a step on the move 1.27198
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 11 s, 0
+curl: 37 s
+curl-wrong film: 303 s
+curl-right film: 288 s
+1 lifts
+tools/lifter3d/how.mjs curl --pairs --out /tmp/f-bare/how --outfit bare: 325 s, 0
+curl-angles: 301
+tools/lifter3d/loops.mjs --only curl-angles --out /tmp/f-bare/loops --outfit bare: 464 s, 0
+1 lifts
+tools/lifter3d/how.mjs curl --from /tmp/f-bare/how --outfit bare: 8 s, 0
+curl-angles: seam 0, a step at rest 0.0631593, a step on the move 1.34731
+tools/lifter3d/loops.mjs --from /tmp/f-bare/loops --outfit bare: 11 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3800) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6486) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
