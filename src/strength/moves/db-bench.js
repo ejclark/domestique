@@ -51,7 +51,6 @@ const lieBack = kneesUp(lying([0, 0], [0, 0]), [99, 108], { ankle: [48, 112], fo
 const kick = kneeDrive(lying([0, 0], [0, 0]), [101, 104], { ankle: [36, 100], foot: 160, far: [5, -2] });
 // Get in 3: both at the chest, feet flat: press up to straight arms (Start, drawn as a ghost)
 const atChest = bottom;
-const INSET_AT = [124, 34];
 
 export default {
   id: 'db-bench',
@@ -62,11 +61,8 @@ export default {
   grip: 'One dumbbell in each hand. Palms face your feet, turned in a little.',
   bench: 'Bench flat.',
   way: 'Dumbbells on your thighs, lie back, kick each knee to bring them up.',
-  setup: 'Back pad and seat flat. Shake-test each dial: plates must not move. Dumbbells out of the cradles to the bench end.',
   depth: 'dumbbells beside your mid-chest, a light stretch',
   up: 'press to straight arms over your shoulders. Stop while you could still do 2-3 more good reps.',
-  finish: 'Lower to chest, hold them tight, knees up, rock up to sitting, onto your thighs. Not stuck? Never drop them: it breaks the dials.',
-  tooHeavy: 'elbows flare or the dumbbells wobble: 2.5 lb lighter on the dial.', // pinned in engine.test.js
   mistake: { fault: 'Dumbbells drift over face', fix: 'finish over your shoulders, not your face', parts: ['hands'] },
   supports: [BENCH, ...feetUp(lieBack, kick)],
   sources: [],
@@ -83,42 +79,28 @@ export default {
       hold: (j) => pair(j),
       frames: [
         // the near dumbbell on top (extra): the forearm and thigh would hide it at full size
-        { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit on the end, dumbbells on your thighs',
-          cues: [{ word: 'Dumbbells\non thighs', part: 'hands', at: [6, 50] }, { word: 'Sit on\nthe end', part: 'hips', at: [124, 150] }] },
+        { pose: seated, hold: (j) => ({ near: [], far: upright(j).far }), extra: (j) => upright(j).near, say: 'Sit on the end, dumbbells on your thighs' },
         { pose: kick, say: 'Hold both tight. Lie back and kick the right knee up so that dumbbell rides to your chest, then the left',
           hold: (j) => ({ near: [], far: across(j.far.wrist, { ...PRESS, faint: true }) }),
-          extra: (j) => inFront(j, { deg: 90, scale: 0.9, nudge: [2, 1] }),
-          cues: [{ word: 'Knee kicks it\nto chest', part: 'knee', at: [4, 46] }, { word: 'Then the\nleft knee', part: 'knee', side: 'far', at: [96, 156] }],
-          arrows: [{ a: [58, 132], b: [64, 108], bow: -3, label: '', at: [0, 0] }] },
-        { pose: atChest, say: 'Press up to straight arms',
-          cues: [{ word: 'Feet flat', part: 'foot', at: [6, 150] }, { word: 'Blades back\nand down', part: 'back', at: [114, 150] }],
-          arrows: [{ a: [160, 104], b: [160, 56], label: '', at: [0, 0] }] },
+          extra: (j) => inFront(j, { deg: 90, scale: 0.9, nudge: [2, 1] }) },
+        { pose: atChest, say: 'Press up to straight arms' },
       ],
     },
     start: {
       pose: start,
-      say: 'Arms straight over your shoulders, feet flat, blades back and down. Lower over 2 s, elbows halfway out from your sides.',
-      cues: [{ word: 'Straight arms,\nover shoulders', part: 'hands', at: [6, 46] }, { word: 'Blades back\nand down', part: 'back', at: [118, 150] }, { word: 'Feet\nflat', part: 'foot', at: [60, 158] }],
-      arrows: [{ a: [152, 54], b: [152, 100], label: 'down\n2 s', at: [160, 70] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: bottom.arms.near.wrist[0] - 16, x1: bottom.arms.near.wrist[0] + 22, y: bottom.arms.near.wrist[1] },
-      cues: [{ word: 'Beside\nmid-chest', part: 'hands', at: [6, 50] }, { word: 'Wrist over\nelbow', part: 'elbow', at: [6, 92] }],
-      inset: { above: PRESS.open, wrong: 90, at: INSET_AT, label: `✓ elbows ${PRESS.open}°` },
     },
     up: {
       pose: blend(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Finish over\nshoulders', part: 'hands', at: [6, 46] }, { word: 'Blades stay\nback, down', part: 'back', at: [118, 152] }, { word: 'Butt, head\non bench', part: 'hips', at: [6, 110] }],
-      arrows: [{ a: [152, 104], b: [152, 56], label: 'up\n1 s', at: [160, 76] }],
     },
     finish: {
       // the way in, run backwards: the same knees-up picture (1, big), then rocked up to sit (2, panel)
       pose: lieBack,
       title: 'Finish safely',
-      cues: [{ word: '1 To chest,\nknees up', part: 'knee', at: [6, 50] }, { word: 'Hold them\ntight', part: 'hands', at: [96, 164] }],
-      arrows: [{ a: [104, 76], b: [120, 62], bow: -4, label: '', at: [0, 0] }],
       extra: (j) => [...inFront(j, { scale: 1, nudge: [3, 1] }), ...mini(seated, { box: { x: 122, y: 34, w: 74, h: 78 }, k: 0.44, from: [76, 130], to: [164, 86], kit: () => bench({ x0: 62, x1: 120, y: BENCH.y }), hold: upright, say: 'sit up' })],
     },
     mistake: {

@@ -245,14 +245,12 @@ and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
 `haptics.js`, `wake.js` read-only.
 
 ## Technique pictures
-Today's list is picture cards (each lift's Start and Bottom, big, then sets x
-reps x weight); a tap opens the lift's sheet: 0 Set up, 1 Start, 2 Bottom,
-3 Up, Don't, left to right, then the same steps in words. The set screen loops
-the lift's rep above Done (a still with reduced motion). Engine: `figure.js`
-(body, kit, marks) and `card.js` (layout, SVG); one file per lift in
-`moves/` (format: `docs/strength-moves.md`, ADR 0013). Review PNGs:
-`node tools/strength/frames.mjs <dir> --thumb --morph`. Cues are standard
-coaching cues, not trial results, and the sheet says so.
+Today's list is picture cards (each lift's picture, big, then sets x reps x
+weight); a tap opens how to do it: the lift going round, one cue a rep
+(`how-show.js`, ADR 0114). The flat drawing behind the set screen and the way in:
+`figure.js` (body, kit, marks) and `card.js` (a pose in its picture, SVG); one
+file of poses per lift in `moves/` (format: `docs/strength-moves.md`, ADR 0013).
+Review PNGs: `node tools/strength/frames.mjs <dir> --morph`.
 
 "Your gear" (`gear.js`, drawings `gear-draw.js`, DOM `gear-ui.js`): one card
 a kit piece naming the parts the lift cards' words assume (dial and cradle,

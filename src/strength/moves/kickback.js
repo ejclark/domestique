@@ -48,13 +48,8 @@ export default {
   starts: 'bottom',
   muscles: ['triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad flat. A 5 lb dumbbell on the floor by the bench. Left knee and hand on the bench; bend the standing knee to lift it.',
   depth: 'arm straight back, level with the floor; pause 1 s',
   up: 'push the dumbbell back until your arm is straight. Pause 1 s; only the forearm moves.',
-  down: 'let the forearm swing down until it hangs straight. The elbow stays at your side.',
-  finish: 'Bend the standing knee, back flat, and set it on the floor. Then switch: right knee and right hand on the bench.',
-  perSide: 'All reps with the right arm, then switch: right knee and hand on the bench, dumbbell in your left hand.',
-  tooHeavy: 'the upper arm drops or swings: do it with an empty hand first.', // the start, 5 lb, is the lightest there is
   mistake: { fault: 'Upper arm swings down', fix: 'upper arm stays still at your side', parts: ['elbow'] },
   supports: [BENCH],
   sources: [],
@@ -63,21 +58,10 @@ export default {
   cards: {
     setup: {
       pose: reach,
-      cues: [
-        { word: 'Left knee,\nleft hand', part: 'knee', side: 'far', at: [8, 54] },
-        { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
-        { word: 'Dumbbell under\nyour shoulder', part: 'hands', at: [96, 62] },
-      ],
       extra: flatEdge,
     },
     start: {
       pose: hang,
-      say: 'Right upper arm at your side, level with the floor; forearm hangs. Stop while you could still do 2-3 more good reps.',
-      cues: [
-        { word: 'Upper arm\nat your side', part: 'elbow', at: [8, 50] },
-        { word: 'Forearm\nhangs', part: 'hands', at: [60, 152] },
-        { word: 'Back flat', part: 'back', at: [118, 44] },
-      ],
       extra: lime(triceps, flatEdge),
     },
     top: {
@@ -86,32 +70,17 @@ export default {
       verb: 'straighten',
       ghost: 'start',
       depthAt: { x0: 60, x1: 100, y: 92 },
-      cues: [
-        { word: 'Pause 1 s', part: 'hands', at: [8, 50] },
-        { word: 'Only the\nforearm moves', part: 'elbow', at: [100, 150] },
-      ],
-      arrows: [{ a: [104, 130], b: [70, 108], bow: -10, label: 'straighten\n1 s', at: [8, 92], anchor: 'start' }],
       extra: lime(triceps),
     },
     down: {
       pose: half,
       verb: 'lower',
       ghost: 'top',
-      cues: [
-        { word: 'Elbow stays\nat your side', part: 'elbow', at: [8, 50] },
-        { word: 'Back flat', part: 'back', at: [118, 44] },
-      ],
-      arrows: [{ a: [66, 108], b: [100, 132], bow: 10, label: 'lower\n2 s', at: [8, 92], anchor: 'start' }],
       extra: lime(triceps),
     },
     finish: {
       pose: reach,
       title: 'Set it down',
-      cues: [
-        { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
-        { word: 'Back flat', part: 'back', at: [40, 60] },
-        { word: 'Down to\nthe floor', part: 'hands', at: [128, 86] },
-      ],
       extra: (j) => [...flatEdge(j), ...arrow([176, 128], [176, 164], { w: 4 })],
     },
     mistake: {

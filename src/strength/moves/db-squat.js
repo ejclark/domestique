@@ -33,11 +33,8 @@ export default {
   short: 'Dumbbell squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Shake-test both dials: plates must not move. A cradle on each side of your feet.',
   depth: 'thighs about level; stop higher if your heels lift or your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, arms still long.',
-  finish: '2-3 good reps still in you? Stop. Step back between the cradles, knees bent, back flat, straight down into them.',
-  tooHeavy: 'your chest drops or your back rounds: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
   mistake: { fault: 'Chest drops', fix: 'chest up; stop before your back rounds', parts: ['back'] },
   supports: [],
   sources: [],
@@ -48,34 +45,26 @@ export default {
       pose: start,
       frames: [
         { pose: reach, say: 'Between the cradles, back flat, take both', behind: cradles },
-        { pose: start, say: 'Lift straight up, then step clear', behind: () => [...cradles(), ...ghostPose(reach)], arrows: [{ a: [150, 150], b: [150, 104] }] },
+        { pose: start, say: 'Lift straight up, then step clear', behind: () => [...cradles(), ...ghostPose(reach)] },
       ],
-      cues: [{ word: 'Arms\nlong', part: 'hands', at: [130, 92] }, { word: 'Toes out\na little', part: 'foot', at: [134, 146] }],
     },
     start: {
       pose: start,
-      say: 'Feet about shoulder width, toes out a little. Let your arms hang. Sit down over 2 s.',
-      cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 72] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
-      arrows: [{ a: [40, 56], b: [40, 104], label: 'down\n2 s', at: [50, 72] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 62, x1: 132, y: 140 },
-      cues: [{ word: 'Knees follow\nyour toes', part: 'knee', at: [118, 46] }, { word: 'Arms\njust hang', part: 'elbow', at: [146, 82] }, { word: 'Heels\ndown', part: 'heel', at: [150, 156] }],
       // from the front: knees out over the toes, not caving in
       extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees follow toes' }),
     },
     up: {
       pose: (() => { const m = tween(start, bottom, 0.45); return held(m.hip, m.lean, m.head); })(),
       ghost: 'bottom',
-      cues: [{ word: 'Push the\nwhole foot', part: 'foot', at: [134, 150] }, { word: 'Chest\nup', part: 'chest', at: [146, 64] }],
-      arrows: [{ a: [40, 110], b: [40, 60], label: 'up\n1 s', at: [50, 80] }],
     },
     finish: {
       pose: reach,
       title: 'Set them down',
       behind: cradles,
-      cues: [{ word: 'Back\nflat', part: 'back', at: [8, 70] }, { word: 'Knees\nbent', part: 'knee', at: [140, 92] }],
     },
     mistake: {
       behind: () => ghostPose(bottom),

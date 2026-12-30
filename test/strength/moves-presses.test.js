@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVES } from '../../src/strength/technique.js';
-import { scene, cardsOf, cardOf, repCards, jointsOf, toCard, setupCards, title, poseOf } from '../../src/strength/card.js';
+import { scene, cardsOf, cardOf,  jointsOf, toCard, setupCards, title, poseOf } from '../../src/strength/card.js';
 import { joints, FLOOR, THICK } from '../../src/strength/figure.js';
 
 const J = (id, card) => jointsOf(MOVES[id], card);
@@ -29,7 +29,6 @@ test('incline press: straight arms over the shoulders at the top, forearm uprigh
   const lean = (j) => (Math.atan2(j.shoulder[0] - j.hip[0], j.hip[1] - j.shoulder[1]) * 180) / Math.PI;
   assert.ok(lean(s) > 45 && lean(s) < 62, `torso about 30-45° above flat (lean ${lean(s).toFixed(0)}° from upright)`);
   assert.ok(scene(MOVES['incline-press'], 'mistake').some((x) => x.k === 'text' && x.s === 'from above'), 'the flare shows from above');
-  assert.ok(scene(MOVES['incline-press'], 'bottom').some((x) => x.k === 'text' && x.s === '50°'), 'the Bottom card shows 50° from above');
 });
 
 test('shoulder presses: start at the shoulders (forearm upright, hands at chin height), arms straight over the shoulders at the top', () => {
@@ -109,19 +108,10 @@ test('kickback (r6, the first triceps step): left knee and hand on the flat benc
   assert.ok(k[0] < s.near.wrist[0] - 12, 'the hanging dumbbell has room in front of the standing thigh');
   const mi = J('kickback', 'mistake');
   assert.ok(mi.near.elbow[1] > s.near.elbow[1] + 20, 'the Don\'t card drops the elbow');
-  assert.match(m.setup, /^Back pad flat\. A 5 lb dumbbell on the floor by the bench\. Left knee and hand on the bench; bend the standing knee to lift it\.$/, 'names the dumbbell');
   const set = J('kickback', 'setup');
   assert.ok(set.near.wrist[1] > FLOOR - 16 && set.near.knee[1] > set.hip[1], 'Set up: the dumbbell is on the floor; the standing knee bends to reach it');
   assert.equal(m.cards.finish.pose, m.cards.setup.pose, 'the way out is the way in run backwards');
-  assert.match(m.finish, /switch: right knee and right hand on the bench/);
-  assert.match(m.perSide, /^All reps with the right arm, then switch/);
-  assert.match(m.cards.start.say, /^Right upper arm/);
-  assert.match(m.cards.start.say, /Stop while you could still do 2-3 more good reps\./);
-  assert.match(m.up + m.cards.top.cues.map((q) => q.word).join(' ').replace(/\n/g, ' '), /only the forearm moves/i);
   assert.match(m.up, /Pause 1 s/);
-  assert.equal(m.tooHeavy, 'the upper arm drops or swings: do it with an empty hand first.', 'the start is the lightest there is');
-  assert.doesNotMatch(m.finish + m.cards.start.say + m.up + m.down, /\b5 lb\b|practice|brace|or the bench end/i, 'no weight number beyond naming the dumbbell (the start line owns it), no slang, one default');
-  assert.doesNotMatch(m.setup, /practice|brace/i);
 });
 
 test('every press ends with straight arms over the shoulder joints, and has a Finish card (the safe way out)', () => {
@@ -159,16 +149,7 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
     const fin = scene(m, 'finish');
     assert.ok(fin.some((p) => p.k === 'text' && p.s === 'sit up') && fin.some((p) => p.k === 'text' && p.s === '2'), `${id}: the Finish card draws step 2, sitting up`);
     assert.ok(!fin.some((p) => ['work', 'lime'].includes(p.c)), `${id}: no lime on the way out`);
-    const cues = m.cards.start.cues.map((q) => q.word.replace(/\n/g, ' '));
-    assert.ok(cues.includes('Blades back and down') && cues.includes('Feet flat'), `${id}: start cues name the blades and feet`);
-    assert.doesNotMatch(m.setup, /or 45°/, `${id}: one bench default`);
-    assert.match(m.finish, /Not stuck\? Never drop them: it breaks the dials\./, `${id}: the reason, so it isn't read as banning the bail (r7)`);
-    assert.match(m.cards.start.say, id === 'db-bench' ? /elbows halfway out from your sides/ : /elbows about 45° from your sides/);
-    assert.equal(m.cards.bottom.inset.label, `✓ elbows ${id === 'db-bench' ? 60 : 50}°`, `${id}: the inset says which arms are right`);
-    assert.match(m.tooHeavy, /^elbows flare or (the dumbbells|they) wobble: 2\.5 lb lighter/);
-    assert.doesNotMatch(m.setup, /practice/i, `${id}: one start weight only (r7: a practice weight read as a second start)`);
     assert.match(m.up, /Stop while you could still do 2-3 more good reps\./, `${id}: one reps-in-reserve rule (r5)`);
-    assert.match(m.finish, /hold them tight, knees up, rock up to sitting/, `${id}: how to roll up holding two dumbbells (r5)`);
     // r5: the dumbbell on the knee is drawn in front (not hidden behind the thigh or forearm), halo and all
     for (const c of ['setup-2', 'finish']) {
       const P = scene(m, c);
@@ -178,7 +159,6 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
       assert.ok(w.wrist[0] > w.knee[0], `${id} ${c}: hands on the dumbbells past the knee, toward the chest`);
     }
   }
-  assert.match(MOVES['db-bench'].setup, /^Back pad and seat flat\./);
   // r7: Get in 1 on the incline sits back against the 30° pad, leaning on it, not upright on the seat edge
   const sit = jointsOf(MOVES['incline-press'], 'setup-1');
   const lean = (Math.atan2(sit.shoulder[0] - sit.hip[0], sit.hip[1] - sit.shoulder[1]) * 180) / Math.PI;
@@ -186,15 +166,12 @@ test('round 4: bench and incline get in and out on full-size cards, bench settin
   assert.ok(sit.hip[0] > 84, 'incline Get in 1: hips back by the hinge');
   const pad = MOVES['incline-press'].kit().find((p) => p.k === 'cap');
   assert.ok(Math.abs((Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI - 30) < 3, 'the back pad is drawn at about 30°');
-  assert.match(MOVES['incline-press'].setup, /^Back to 30, seat to 10\./, 'the numbers on the bench, so nobody counts notches');
   const seat = MOVES['incline-press'].kit().find((p) => p.k === 'poly');
   assert.ok(seat && seat.pts[0][1] < seat.pts[1][1] - 8, 'the seat is drawn tilted up at the front (10°)');
 });
 
 test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head neutral, head forward a little at the top', () => {
   const m = MOVES['seated-ohp'];
-  assert.match(m.setup, /^Back to 85, seat to 10\. Shake-test each dial: plates must not move\. Then set them by the seat\.$/);
-  assert.equal(m.tooHeavy, 'back arches off the pad: 2.5 lb lighter (back in its cradle, turn the dial).');
   // r7: three full-size steps, and BOTH dumbbells come up: the right knee kicks one, then the left knee the other
   assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2', 'Get in 3']);
   assert.ok(!m.scale, 'no shrink: the kick is drawn big');
@@ -212,14 +189,11 @@ test('round 3-4: seated press uses the most upright pad (85°), seat 10°, head 
   }
   const s1 = scene(m, 'setup-1');
   assert.ok(s1.findLastIndex((p) => p.k === 'poly' && p.stroke === 'kit') > s1.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w >= THICK.thigh), 'Get in 1: the near dumbbell on its thigh drawn over the body');
-  assert.ok(m.cards.top.cues.some((q) => /forehead/.test(q.word)) && !m.cards.top.cues.some((q) => /neutral/.test(q.word)), 'the head moves once past the forehead, on the Top card only');
   assert.match(m.up, /Once they pass your forehead, move your head slightly forward between your arms\./);
-  assert.doesNotMatch(m.setup, /75°/);
   assert.doesNotMatch(m.up, /biceps by your ears/);
   assert.doesNotMatch(m.up, /slightly through/, 'plain words, not gym slang');
   const t = J('seated-ohp', 'top');
   assert.ok(t.head[0] < t.near.elbow[0] - 3, 'the head shows in front of the arm at the top');
-  assert.ok(m.cards.start.cues.some((q) => /Head\nneutral/.test(q.word)));
 });
 
 test('round 3-5: skull crusher lowers to a hand\'s width past the head, never over the face; empty bar, no clips; in and out with the bar on the chest', () => {
@@ -229,21 +203,14 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
   const gap = dist(b.near.wrist, b.head) - THICK.head;
   assert.ok(gap > 8 && gap < 16, `a hand's width from the head (${gap.toFixed(1)})`);
   assert.match(m.depth, /a hand's width above your head/);
-  assert.doesNotMatch(m.depth + m.cards.start.say, /forehead|tilt once/i);
   const start = scene(m, 'start');
   assert.ok(start.some((p) => p.k === 'line' && p.c === 'cyan' && p.dash) && start.some((p) => p.k === 'text' && /set this tilt/.test(p.s)), 'the tilt is drawn as an angle on Start');
   assert.ok(start.some((p) => p.k === 'text' && p.s === 'inner bends') && !start.some((p) => p.k === 'text' && /clips/.test(p.s)), 'the grip panel: inner bends, no clips at an empty bar');
-  assert.doesNotMatch(m.setup + m.finish + m.cards.start.say, /clips/i);
-  assert.match(m.cards.start.say, /inner bends \(closest to the middle\); outer if elbows ache/);
-  assert.match(m.setup, /^Keep it light: the bar passes your face\. Back pad flat\. Bar on the floor by the bench end; lift it with a flat back\.$/, 'r7: where the bar comes from');
   assert.match(cardOf(m, 'setup-1').say, /^Squat to lift it off the floor; sit/, 'r7: picking it up is its own step, before sitting');
-  assert.match(m.finish, /lower the bar to your chest, like a close-grip press\. Hold it, sit up, set it on the floor\./, 'never back across the face (coach r6); down on the floor (r7)');
   assert.equal(m.mistake.fix, 'elbows point up, no wider than hands');
-  assert.equal(m.tooHeavy, 'elbows flare or upper arms move: use the fixed 8 lb dumbbell instead (the overhead extension).', 'r6: the empty bar is the start, so the lighter step is the overhead extension');
   assert.match(m.up, /Stop while you could still do 2-3 more good reps\./);
   const end = m.hold(J('skull-crusher', 'start'), 'start').near;
   assert.ok(!end.some((p) => p.k === 'circle' && p.r > 9.5), 'an empty bar: the collar round the fist, no plate ring (a 5 lb plate is 10.5)');
-  for (const c of ['start', 'bottom', 'up']) assert.ok(m.cards[c].cues.some((q) => /elbows in/i.test(q.word.replace(/\n/g, ' '))), `${c}: pull the elbows in`);
   assert.deepEqual(setupCards(m).map((c) => title(m, c)), ['Get in 1', 'Get in 2'], 'round 8: sitting, then lying back, each full size');
   const lie = J('skull-crusher', 'setup');
   assert.ok(Math.abs(lie.near.wrist[1] - lie.shoulder[1]) < 20 && cardOf(m, 'setup').ghost === 'start', 'lying back with the bar on the chest; the press up drawn as a ghost');
@@ -251,32 +218,15 @@ test('round 3-5: skull crusher lowers to a hand\'s width past the head, never ov
   assert.ok(Math.abs(sit.near.wrist[1] - sit.shoulder[1]) < 30 && sit.hip[1] < FLOOR - 30, 'Get in 1: sitting, the bar held to the chest');
   const fin = scene(m, 'finish');
   assert.ok(fin.some((p) => p.k === 'text' && p.s === 'sit up'), 'the way out: 2 sit up');
-  const one = fin.find((p) => p.k === 'text' && /^1 /.test(p.s));
-  const two = fin.find((p) => p.k === 'text' && p.s === '2');
-  assert.ok(one.at[0] < two.at[0] && one.at[1] <= two.at[1] + 30, 'r7: 1 reads before 2, left to right');
 });
 
 test('round 4 / r7: overhead triceps, the fixed dumbbell, one back position (75°), in and out straight up and down in front', () => {
   const m = MOVES.triceps;
-  assert.doesNotMatch(m.setup + m.finish, /SelectTech|adjustable|dial/, 'fixed dumbbells only');
-  assert.match(m.setup, /^Back to 75, seat to 10\. Use a fixed dumbbell: its ends can't slide\.$/);
-  assert.doesNotMatch(m.setup, /\d+ lb/, 'r8: the start line owns the weight');
-  // r8: one grip phrase on every card that names the grip; the Up card: forearms move, elbows stay up
-  assert.match(m.cards.start.say, /both hands cup the top plate, thumbs around the handle/i);
   assert.match(cardOf(m, 'setup-2').say, /both hands cup the top plate/);
   assert.match(m.up, /^only the forearms move; elbows stay pointing up\./);
-  assert.match(m.cards.up.cues[0].word.replace(/\n/g, ' '), /^Forearms move, elbows stay up$/);
   assert.match(m.depth, /less is fine/);
-  assert.ok(m.cards.bottom.cues.some((q) => /not near neck/.test(q.word.replace(/\n/g, ' '))), 'bottom: behind the head, never near the neck');
-  assert.equal(m.tooHeavy, 'elbows flare or your back arches: do the kickback instead, at 5 lb.');
-  assert.match(m.cards.start.say, /^Both hands cup the top plate, thumbs around the handle\./);
-  // r7: one back position; never "sit forward" (it fought "back on the pad")
-  const all = [m.setup, m.depth, m.up, m.finish, m.cards.start.say, ...cardsOf(m).flatMap((c) => (cardOf(m, c).cues ?? []).map((q) => q.word)), ...cardsOf(m).filter((c) => c.startsWith('setup-')).map((c) => cardOf(m, c).say)].join(' ');
-  assert.doesNotMatch(all, /sit forward|85°/i);
   assert.match(m.up, /Stop while you could still do 2-3 more good reps\./);
-  assert.equal(m.finish, 'Bend your elbows and bring it down in front to your chest, then onto your thigh.');
   assert.match(m.depth, /forearms about level/);
-  assert.match(m.cards.start.say, /ribs down/i);
   const pad = m.kit().find((p) => p.k === 'cap');
   const deg = (Math.atan2(pad.a[1] - pad.b[1], pad.b[0] - pad.a[0]) * 180) / Math.PI;
   assert.ok(Math.abs(deg - 75) < 2, `the back pad is drawn at 75° (${deg.toFixed(0)})`);
@@ -293,25 +243,17 @@ test('round 4 / r7: overhead triceps, the fixed dumbbell, one back position (75�
   assert.ok(c.near.wrist[1] > c.shoulder[1] && c.near.wrist[1] > c.head[1] + 20 && c.near.elbow[1] > c.near.wrist[1], 'Get in 2: held at the chest, elbows down');
   assert.equal(cardOf(m, 'setup').ghost, 'start', 'Get in 3: the top drawn as a ghost');
   const head = J('triceps', 'setup').head;
-  for (const a of [...cardOf(m, 'setup').arrows, ...m.cards.finish.arrows.slice(0, 1)]) {
-    assert.equal(a.a[0], a.b[0], 'the press up and the way down are straight up and down, no arc');
-    assert.ok(a.a[0] < head[0] - 20, 'the path is in front of the face');
-  }
   // the dumbbell in front of the chest or face is drawn over the forearm, so it shows
   for (const id of ['setup-2', 'setup', 'finish']) {
     const P = scene(m, id);
     assert.ok(P.findIndex((p) => p.k === 'poly' && p.stroke === 'bg') > P.findLastIndex((p) => p.k === 'cap' && p.c === 'body' && p.w === THICK.fore), `${id}: dumbbell over the forearm`);
   }
-  // Finish: 1 to the chest above 2 onto the thigh (labels read top to bottom)
-  const [f1, f2] = m.cards.finish.arrows;
-  assert.ok(/^1/.test(f1.label) && /^2/.test(f2.label) && f1.at[1] < f2.at[1], 'finish labels in order, top to bottom');
   const f = joints(m.cards.finish.pose);
   assert.ok(f.near.wrist[1] > f.shoulder[1] && m.cards.finish.ghost === 'start', 'finish: from arms straight overhead (ghost) down to the chest');
   const j = J('triceps', 'start');
   const bell = m.hold(j, 'start').near;
   assert.ok(bell.every((p) => (p.pts ?? [p.at ?? [0, Infinity]]).every((q) => q[1] >= j.near.wrist[1] - 1)), 'the dumbbell hangs below the cupped palms');
   assert.ok(scene(m, 'start').some((p) => p.k === 'text' && p.s === 'cup the top'), 'the grip from the front');
-  assert.ok(m.cards.bottom.cues.some((q) => /don't flare/.test(q.word.replace(/\n/g, ' '))));
   // Bottom: the hanging dumbbell clears the pad (it ends above the pad's top end)
   const b = J('triceps', 'bottom');
   const low = Math.max(...m.hold(b, 'bottom').near.flatMap((p) => (p.pts ?? (p.at ? [p.at] : [])).map((q) => q[1])));
@@ -319,6 +261,3 @@ test('round 4 / r7: overhead triceps, the fixed dumbbell, one back position (75�
   assert.ok(low < top + 3 || b.near.wrist[0] > Math.max(pad.a[0], pad.b[0]) + pad.w / 2, 'the dumbbell clears the back pad');
 });
 
-test('round 6: a dumbbell held over the face or head gets the dial shake-test in Set up', () => {
-  for (const id of ['db-bench', 'incline-press', 'seated-ohp']) assert.match(MOVES[id].setup, /Shake-test each dial: plates must not move\./, id);
-});
