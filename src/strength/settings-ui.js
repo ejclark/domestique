@@ -5,6 +5,8 @@
 import { SHORTER, SWITCHES } from './render.js';
 import { el } from './week-ui.js';
 import { dress } from './in3d.js';
+import { credit } from './credit.js';
+import { CREDIT, filmed } from '../lifter3d/who.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,6 +29,7 @@ const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 export function wireSettings({ store, onChange }) {
   const say = (id, name, line) => $(`${id}-line`).replaceChildren(el('b', { textContent: name }), el('span', { textContent: line }));
   for (const [id, [name, line]] of Object.entries(SWITCHES)) say(id, name, line);
+  $('top-credit').innerHTML = filmed() ? CREDIT.map(credit).join('<br>') : ''; // whose work he is made with: here, by the choice of him, since he is on every page
   let was = null; // the plan as the screen was opened on it
   /** Back to the number they had: their week goes on where it was. A look at another number is not a new plan. */
   function setDays(n) {

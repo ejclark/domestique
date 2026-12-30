@@ -18,6 +18,7 @@ import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
 import { standIn, wrongIn } from './how-pics.js';
 import { CREDIT, stillOf as loopStill } from '../lift-loop.js';
+import { credit } from './credit.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,8 +69,7 @@ function lay(id) {
 }
 /** Whose work is in the rep from close by. */
 function credits() {
-  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-  const says = CREDIT.map((c) => `<p>${c.what}: “${c.at ? link(c.at, c.from) : c.from}” by ${c.by}, ${c.url ? link(c.url, c.license) : c.license}, changed.</p>`).join('');
+  const says = CREDIT.map((c) => `<p>${credit(c)}</p>`).join('');
   return el('details', { className: 'st-show-credits', innerHTML: `<summary>Credits</summary><div>${says}</div>` });
 }
 

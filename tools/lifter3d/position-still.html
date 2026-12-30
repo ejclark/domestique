@@ -4,7 +4,7 @@
 import { makeWay } from '/src/lifter3d/way-in/scene.js';
 import { lessonOf } from '/src/lifter3d/way-in/lesson.js';
 import { LESSONS } from '/src/strength/position.js';
-const q = new URLSearchParams(location.search), lift = q.get('lift'), scene = await makeWay(document.querySelector('#c'), lift, { width: innerWidth, height: innerHeight, ratio: 1, room: [0.06, 0.06, 0.09, 0.05], outfit: q.get('outfit') });
+const q = new URLSearchParams(location.search), lift = q.get('lift'), scene = await makeWay(document.querySelector('#c'), lift, { width: innerWidth, height: innerHeight, ratio: 1, room: [0.06, 0.06, 0.09, 0.05], outfit: q.get('outfit'), wait: Infinity });
 /** As the lesson draws it where less motion is asked for: he is where the step ends. */
 window.still = (part, bells) => { const l = lessonOf(scene.way, part); for (let i = 0; i < 4; i++) scene.put(l.at(l.sec, { empty: !bells }), { empty: !bells, rep: part === LESSONS[lift].rep, by: 1000, chalked: 9, line: part !== 'out' }); return true; };
 window.ready = true;
