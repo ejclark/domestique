@@ -113,14 +113,18 @@ export const homeScenario = {
       await p.evaluate(`(async () => {
         const { records } = await import('./src/saved.js');
         const { fetch } = window;
-        let asked = false;
+        let asked = false, turns = 0; const t0 = performance.now(), ms = () => Math.round(performance.now() - t0), seen = [];
         const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-        window.fetch = async (...o) => { asked = true; await wait(500); return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
+        window.fetch = async (...o) => { asked = true; seen.push('fetch ' + ms()); await wait(500); return fetch.apply(window, o); }; // it has looked at what is here, and waits for the home
         document.querySelector('[data-do="auto"]').click();
-        while (!asked) await wait(5);
-        window.fetch = fetch;
+        for (const [db, store] of [['domestique-history', 'rides'], ['domestique-lifts', 'lifts'], ['nothing-yet', '']]) { const q = indexedDB.open(db, 1); q.onsuccess = () => { seen.push(db + ' open ' + ms()); if (!store) return q.result.close(); const tx = q.result.transaction(store); tx.objectStore(store).getAllKeys(); tx.oncomplete = () => { seen.push(db + ' read ' + ms()); q.result.close(); }; }; }
+        const look = setInterval(async () => { const l = await navigator.locks.query(); seen.push(ms() + ': turns ' + turns + ' held ' + l.held.length + ' pending ' + l.pending.length + ' ' + document.visibilityState + ' ' + document.querySelector('.dv-now')?.textContent); }, 4000);
+        while (!asked) { turns += 1; await wait(5); }
+        window.fetch = fetch; seen.push('asked ' + ms());
         await records('ride').put({ id: ${id + 7000}, sum: { moving: '2:00' }, events: [], samples: [] });
-      })()`);
+        clearInterval(look); seen.push('put ' + ms());
+        return seen;
+      })()`).then((seen) => console.error('SEEN ' + JSON.stringify(seen)));
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
       check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
