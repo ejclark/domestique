@@ -15,6 +15,41 @@ index c1e544a..cf30845 100644
  }
  const EXTENSION = { wrong: 'He comes up off the seat and rocks back to swing the weight.', bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
    track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body, wrong }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body, wrong) };
+diff --git a/src/lifter3d/lifts/band-curl.js b/src/lifter3d/lifts/band-curl.js
+index c385a4f..21745f7 100644
+--- a/src/lifter3d/lifts/band-curl.js
++++ b/src/lifter3d/lifts/band-curl.js
+@@ -7,9 +7,10 @@ export default {
+   bench: null, kg: 0, gear: underfoot(), muscles: ['biceps'],
+   /** The band pulls more the longer it is. */
+   work: (s, k) => clamp(0.25 + 0.75 * k),
+-  pose(k, { push }) {
++  wrong: 'His elbows swing forward as the band comes up.',
++  pose(k, { push, wrong = 0 }) {
+     const bend = mix(7, 134, k), arms = {}, body = standing({ ahead: 0.15 * k, push: push * (0.4 + 0.6 * k), knee: 11 });
+-    for (const s of SIDES) arms[s] = hinged(s, { ahead: mix(5, 9, k), wide: mix(8, 6, k), out: mix(8, 4, k) }, bend, mix(14, 6, clamp(k * 2)), { cock: 7 });
++    for (const s of SIDES) arms[s] = hinged(s, { ahead: mix(5, 9, k) + 40 * wrong * k, wide: mix(8, 6, k), out: mix(8, 4, k) }, bend, mix(14, 6, clamp(k * 2)), { cock: 7 });
+     return { ...body, arms };
+   },
+   camera: { three: [-0.58, 0.2, 0.8] },
+diff --git a/src/lifter3d/lifts/band-lateral-raise.js b/src/lifter3d/lifts/band-lateral-raise.js
+index d192f8e..0b9652d 100644
+--- a/src/lifter3d/lifts/band-lateral-raise.js
++++ b/src/lifter3d/lifts/band-lateral-raise.js
+@@ -7,9 +7,10 @@ export default {
+   bench: null, kg: 0, gear: underfoot(), muscles: ['shoulders'],
+   /** The band pulls more the longer it is. */
+   work: (s, k) => clamp(0.2 + 0.8 * k),
+-  pose(k, { push }) {
+-    const up = mix(12, 87, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.08 * out, push, knee: 11 });
+-    const blade = { back: mix(4, 2, k), up: mix(-6, 3, clamp((up - 30) / 57) ** 1.2) };
++  wrong: 'His arms go past shoulder height.',
++  pose(k, { push, wrong = 0 }) {
++    const up = mix(12, 87 + 33 * wrong, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.08 * out, push, knee: 11 });
++    const blade = { back: mix(4, 2, k), up: mix(-6, 3, Math.max((up - 30) / 57, 0) ** 1.2) };
+     for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(20, 17, k), bend: 13, droop: mix(20, 42, k) + 6 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
+     return { ...body, arms };
+   },
 diff --git a/src/lifter3d/lifts/band-pull-apart.js b/src/lifter3d/lifts/band-pull-apart.js
 index e6d12b0..43e36fa 100644
 --- a/src/lifter3d/lifts/band-pull-apart.js
@@ -40,6 +75,45 @@ index e6d12b0..43e36fa 100644
    },
    camera: { three: [-0.8, 0.45, 0.65] },
    sourced: [
+diff --git a/src/lifter3d/lifts/band-row.js b/src/lifter3d/lifts/band-row.js
+index f3b1b32..3209c57 100644
+--- a/src/lifter3d/lifts/band-row.js
++++ b/src/lifter3d/lifts/band-row.js
+@@ -16,14 +16,15 @@ export default {
+     { kind: 'band', at: ({ grip: { L, R } }) => ({ points: [meets(L, sole('L')[0]), ...sole('L'), ...sole('R').reverse(), meets(R, sole('R')[0])], slack: 0.9 }) },
+   ],
+   work: (s, k) => clamp(0.35 + 0.65 * k),
+-  pose(k, { push, breath }) {
+-    const arms = {}, legs = {}, swing = mix(67, -33, mix(k, early(k), 0.2)), lean = mix(-2, 1, k) + braced(k, { push: -push, breath }, { give: 2 });
++  wrong: 'He rocks back to drag the band.',
++  pose(k, { push, breath, wrong = 0 }) {
++    const arms = {}, legs = {}, swing = mix(67, -33 + 10 * wrong, mix(k, early(k), 0.2)), lean = mix(-2, 1, k) + braced(k, { push: -push, breath }, { give: 2 }) + 14 * wrong;
+     for (const s of SIDES) {
+       const f = swung(s, mix(74, 93, k), mix(-6, -9, k)), down = way(s, 0, -1, 0);
+       arms[s] = limb(swung(s, swing, mix(3, 14, k)), f, { handle: add(down, mul(f, -dot(down, f))) });
+       legs[s] = { ankle: [HEEL, 0.074, sign(s) * OUT], pole: [0, 1, sign(s) * 0.12], foot: planted(s, 6, -76) };
+     }
+-    return { hips: [0, 0.12, 0], pelvis: facing(4), chest: facing(lean), head: facing(lean * 0.5 - 0.5), blades: glide(k, { from: -13, to: 17, up: 1, down: -4 }), arms, legs };
++    return { hips: [0, 0.12, 0], pelvis: facing(4 + 7 * wrong), chest: facing(lean), head: facing(lean * 0.5 - 0.5), blades: glide(k, { from: -13, to: 17, up: 1, down: -4 }), arms, legs };
+   },
+   camera: { front: [-0.95, 0.5, -0.45] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/calf-raise-bw.js b/src/lifter3d/lifts/calf-raise-bw.js
+index 66616cc..eb23c68 100644
+--- a/src/lifter3d/lifts/calf-raise-bw.js
++++ b/src/lifter3d/lifts/calf-raise-bw.js
+@@ -10,8 +10,9 @@ export default {
+   gear: [{ kind: 'plate', at: plateAt() }, { kind: 'wall', x: WALL }, { kind: 'toes', height: PLATE.top }],
+   track: (s) => s.joints.hips,
+   work: (s, k) => clamp(0.4 + 0.5 * k),
+-  pose(k, { push, breath }) {
+-    const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k)), both = Object.fromEntries(SIDES.map((s) => [s, calfLeg(s, k, pelvis, { out: OUT, hipX: HIP, toes: 4 })]));
++  wrong: 'His knees bend to push him up.',
++  pose(k, { push, breath, wrong = 0 }) {
++    const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k)), both = Object.fromEntries(SIDES.map((s) => [s, calfLeg(s, k, pelvis, { out: OUT, hipX: HIP, toes: 4, knee: 8 + 34 * wrong })]));
+     return { hips: both.L.hips, pelvis, chest: facing(mix(-3.8, -1.8, k) + 1.2 * push - 1.6 * out), head: facing(-2.5 * out - 1.5 * (1 - k)), blades: { back: 1 - 1.5 * out, up: -2 * out - push },
+       legs: { L: both.L.leg, R: both.R.leg },
+       arms: Object.fromEntries(SIDES.map((s) => [s, onWall(s, WALL, s === 'L' ? 1.42 : 1.435, 0.225)])) };
 diff --git a/src/lifter3d/lifts/calf-raise.js b/src/lifter3d/lifts/calf-raise.js
 index 352b94b..b494883 100644
 --- a/src/lifter3d/lifts/calf-raise.js
@@ -137,6 +211,355 @@ index cad65ae..9b596a7 100644
    },
    camera: {},
    sourced: [
+diff --git a/src/lifter3d/lifts/dead-bug.js b/src/lifter3d/lifts/dead-bug.js
+index bdb3b41..7c9d769 100644
+--- a/src/lifter3d/lifts/dead-bug.js
++++ b/src/lifter3d/lifts/dead-bug.js
+@@ -4,8 +4,8 @@ import { fingers } from './hands.js';
+ import { legBy, restingAt } from './family-core.js';
+ 
+ const HIPS = 0;
+-function reaching(k, breath, y) {
+-  const pelvis = facing(84.8 + 0.8 * k), hips = [HIPS, y, 0], leg = {}, arm = {};
++function reaching(k, breath, y, wrong = 0) {
++  const pelvis = facing(84.8 + 0.8 * k - 15 * wrong), hips = [HIPS, y + 0.012 * wrong, 0], leg = {}, arm = {};
+   for (const s of SIDES) {
+     // the leg: the thigh goes down and the knee opens with it, a little later
+     const go = s === 'L' ? k ** 1.03 : 0, thigh = 90 + 76 * go, bend = mix(90, 8, smooth(0.02, 1, go ** 1.15)), o = sign(s) * mix(-0.02, 0.03, go);
+@@ -16,7 +16,7 @@ function reaching(k, breath, y) {
+     const dir = (a, w) => [Math.cos(rad(a)), Math.sin(rad(a)), sign(s) * w], fore = dir(u - e, out - 0.06);
+     arm[s] = { ...limb(dir(u, out), fore), ...openHand(fore, way(s, Math.sin(rad(u)) * 0.35, -Math.cos(rad(u)) * 0.35, -1), 0.14), level: undefined, blade: { up: 26 * back } };
+   }
+-  return { hips, pelvis, chest: facing(90 + 0.6 * (1 - breath)), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };
++  return { hips, pelvis, chest: facing(90 + 0.6 * (1 - breath) + 7 * wrong), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };
+ }
+ const lying = (body) => restingAt(body, 'on-the-floor-still', (y) => reaching(0, 1, y), { bones: /spine|root|pelvis|clavicle|shoulder01/, from: [0, 0, 0], sunk: 0.008, start: 0.14 });
+ /** An empty hand with nothing to do: half open, fingers side by side. */
+@@ -27,7 +27,8 @@ export default {
+   bench: null, kg: 0, muscles: ['core'], gear: [{ kind: 'toes' }],
+   track: (s) => s.joints.L.ankle,
+   work: (s, k) => clamp(0.35 + 0.55 * k),
+-  pose: (k, { breath, body }) => reaching(k, breath, lying(body)),
++  wrong: 'His low back lifts off the floor.',
++  pose: (k, { breath, body, wrong = 0 }) => reaching(k, breath, lying(body), wrong),
+   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, LOOSE), solved),
+   camera: { front: [-1, 0.5, 0.0001] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/ez-curl.js b/src/lifter3d/lifts/ez-curl.js
+index 9c22e63..3ed65b2 100644
+--- a/src/lifter3d/lifts/ez-curl.js
++++ b/src/lifter3d/lifts/ez-curl.js
+@@ -6,9 +6,11 @@ export default {
+   beat: { down: 2.2, turn: 0.2, up: 1.3, top: 0.3 },
+   bench: null, kg: 14, gear: [ezBar()], muscles: ['biceps'],
+   work: curlWork,
+-  pose(k, { push, body }) {
++  wrong: 'He leans back to heave the bar up.',
++  pose(k, { push, body, wrong = 0 }) {
+     const bend = mix(5, 135, k);
+-    return barCurl(body.rig, standing({ ahead: 1.1 * reachAhead(bend), push, knee: 10 }), { ahead: mix(11.5, 10, k), bend, wide: 4 });
++    const him = standing({ ahead: 1.1 * reachAhead(bend), push, knee: 10 + 7 * wrong, lean: 1.2 + 17 * wrong, pelvis: -2 + 11 * wrong }); him.hips[0] -= 0.02 * wrong; // leaning back, a man's hips go forward to keep him on his feet
++    return barCurl(body.rig, him, { ahead: mix(11.5, 10, k), bend, wide: 4 });
+   },
+   camera: { three: [-0.58, 0.2, 0.8] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/ez-hip-thrust.js b/src/lifter3d/lifts/ez-hip-thrust.js
+index 3d602eb..f04c97a 100644
+--- a/src/lifter3d/lifts/ez-hip-thrust.js
++++ b/src/lifter3d/lifts/ez-hip-thrust.js
+@@ -8,8 +8,8 @@ const lies = (solved, k, clear) => { const q = solved.bones[0].q, axis = turn(q,
+ /** How far a point is from the bar and the pad round its middle. */
+ const offBar = (p, { at, axis }) => { const v = sub(p, at), n = unit(axis), a = Math.abs(dot(v, n)), h = len(sub(v, mul(n, dot(v, n)))); return h - (a < PAD.half ? PAD.r : 0.0145); };
+ let room = () => 0.2; // how far out it lies, found from the body's own skin the first time a pose is asked for
+-function thrust(k, clear, push, breath, body) {
+-  const b = brace(breath, push * (1 - k * 0.6), 1.2), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), trunk = { pelvis, chest, blades: { back: 6 - b.give, up: -3 + b.ribs } };
++function thrust(k, clear, push, breath, body, wrong = 0) {
++  const arch = wrong * smooth(0.5, 1, k), b = brace(breath, push * (1 - k * 0.6), 1.2), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 14 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 10 * arch), head = facing(lean - mix(27, 33, k) + 10 * arch - b.give + b.ribs), trunk = { pelvis, chest, blades: { back: 6 - b.give, up: -3 + b.ribs } };
+   const { hips } = backOnEdge(body, trunk), bar = add(hips, turn(pelvis, spot(k, clear))), arms = {}, legs = {};
+   for (const s of SIDES) {
+     arms[s] = onBar(s, bar, HANDS, turn(pelvis, [sign(s) * 0.7, 0, -0.5]));
+@@ -23,9 +23,10 @@ export default {
+   bench: { incline: 0, seat: 0 }, kg: 20, muscles: ['glutes', 'hamstrings'],
+   gear: [{ kind: 'bar', lies: true, at: (s, k) => lies(s, k, room(k)) }, { kind: 'towel', at: (s, k) => ({ ...lies(s, k, room(k)), long: PAD.half * 2, r: PAD.r }) }],
+   work: (s, k) => mix(0.55, 1, smooth(0, 1, k)),
+-  pose(k, { push = 0, breath = 1, body }) {
++  wrong: 'His low back arches to get his hips higher.',
++  pose(k, { push = 0, breath = 1, body, wrong = 0 }) {
+     room = hug(body, 'ez-hip-thrust', (h, c) => thrust(h, c, 0, 1, body), (p, s, h, c) => offBar(p, lies(s, h, c)), { gap: -0.006, from: 0.06, to: 0.34, bones: /leg|root|pelvis|fold|spine0[2345]/ });
+-    return thrust(k, room(k), push, breath, body);
++    return thrust(k, room(k), push, breath, body, wrong);
+   },
+   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.35, 0.72], front: [-0.0001, 0.3, 1], back: [0.8, 0.35, -0.72] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/ez-rdl.js b/src/lifter3d/lifts/ez-rdl.js
+index d9533c3..a86196b 100644
+--- a/src/lifter3d/lifts/ez-rdl.js
++++ b/src/lifter3d/lifts/ez-rdl.js
+@@ -1,10 +1,10 @@
+ /** EZ-bar Romanian deadlift: the dumbbell hinge with one bar, hands on its outer bends just outside the legs, sliding down thighs and shins. */
+-import { SIDES, fold, hinged, shinsFront, rope, hug, offBar, ezBar, SLOPE, legTo, flat, hipsAt, hipOver, SOLE } from './family-hinges.js';
++import { SIDES, fold, hinged, shinsFront, rope, hug, offBar, ezBar, SLOPE, legTo, flat, hipsAt, hipOver, SOLE, smooth, rounded } from './family-hinges.js';
+ 
+ const ANKLE = [0, SOLE];
+-function pose(k, clear, push = 0, breath = 1) {
++function pose(k, clear, push = 0, breath = 1, wrong = 0) {
+   const f = fold(k, { low: { knee: 26, lean: 79 } }), hip = hipOver(ANKLE, f.shin, f.thigh), arms = {}, legs = {};
+-  const trunk = hinged(f.lean, k, { push, breath });
++  const trunk = { ...hinged(f.lean, k, { push, breath }) }, bent = wrong * smooth(0, 0.6, k); if (bent) Object.assign(trunk, rounded(trunk, bent));
+   for (const s of SIDES) { arms[s] = rope(s, (y) => shinsFront(y, hip, ANKLE, f.shin), { clear, out: 0.205, pole: [1, 0, 0.12], handle: [0, -SLOPE, 1] }); legs[s] = legTo(s, flat(s, 0, 0.115, s === 'L' ? 9 : 12)); }
+   return { hips: hipsAt(hip, trunk.pelvis), ...trunk, arms, legs };
+ }
+@@ -13,9 +13,10 @@ export default {
+   beat: { down: 2.3, turn: 0.2, up: 1.5, top: 0.45 },
+   bench: null, kg: 25, gear: [{ kind: 'bar', at: (s) => ezBar(s) }], muscles: ['hamstrings', 'glutes'],
+   work: (s) => { const j = s.joints; return Math.min(Math.abs(j.neck[0] - j.hips[0]) / 0.42, 1); },
+-  pose(k, { push = 0, breath = 1, body }) {
++  wrong: 'His back rounds to get lower.',
++  pose(k, { push = 0, breath = 1, body, wrong = 0 }) {
+     const clear = hug(body, 'ez-rdl', pose, (p, s) => offBar(p, ezBar(s)), { from: -0.06 });
+-    return pose(k, clear(k), push, breath);
++    return pose(k, clear(k), push, breath, wrong);
+   },
+   camera: {}, 
+   sourced: [
+diff --git a/src/lifter3d/lifts/ez-reverse-curl.js b/src/lifter3d/lifts/ez-reverse-curl.js
+index 652a490..a6ac8bc 100644
+--- a/src/lifter3d/lifts/ez-reverse-curl.js
++++ b/src/lifter3d/lifts/ez-reverse-curl.js
+@@ -6,9 +6,10 @@ export default {
+   beat: { down: 2.3, turn: 0.2, up: 1.3, top: 0.3 },
+   bench: null, kg: 9, gear: [ezBar()], muscles: { biceps: 0.7, forearms: 1 },
+   work: curlWork,
+-  pose(k, { push, body }) {
++  wrong: 'His elbows swing forward as the bar comes up.',
++  pose(k, { push, body, wrong = 0 }) {
+     const bend = mix(6, 131, k);
+-    return barCurl(body.rig, standing({ ahead: 0.9 * reachAhead(bend), push, knee: 10 }), { ahead: mix(17, 10, k), bend, wide: 4, over: true, cock: 4 });
++    return barCurl(body.rig, standing({ ahead: 0.9 * reachAhead(bend), push, knee: 10 }), { ahead: mix(17, 10, k) + 40 * wrong * k, bend, wide: 4, over: true, cock: 4 });
+   },
+   camera: { three: [-0.58, 0.2, 0.8] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/ez-row.js b/src/lifter3d/lifts/ez-row.js
+index 181aef7..e9f09c1 100644
+--- a/src/lifter3d/lifts/ez-row.js
++++ b/src/lifter3d/lifts/ez-row.js
+@@ -14,10 +14,11 @@ export default {
+   beat: { down: 2.2, turn: 0.2, up: 1.25, top: 0.3 },
+   bench: null, kg: 20, gear: [{ kind: 'bar', hand: 'both', lies: true }], muscles: ['back'],
+   work: (s) => { const j = s.joints.L; return clamp(0.4 + 0.6 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.25); },
+-  pose(k, { push, breath }) {
+-    const arms = {}, legs = {}, u = k ** 1.15, lean = LEAN + braced(k, { push, breath }, { give: 1.6 });
+-    for (const s of SIDES) { arms[s] = onBar(s, mix(5, 96.5, u), mix(4, 27, k), mix(1, 10.5, k) + 6 * Math.sin(Math.PI * k)); legs[s] = legTo(s, flat(s, 0, WIDE, 12)); }
+-    const pelvis = facing(LEAN - 3);
++  wrong: 'His chest swings up to help the bar.',
++  pose(k, { push, breath, wrong = 0 }) {
++    const arms = {}, legs = {}, u = k ** 1.15, lean = LEAN + braced(k, { push, breath }, { give: 1.6 }) + 12 * wrong;
++    for (const s of SIDES) { arms[s] = onBar(s, mix(5, 96.5 - 20 * wrong, u), mix(4, 27, k), mix(1, 10.5 + 9 * wrong, k) + 6 * Math.sin(Math.PI * k)); legs[s] = legTo(s, flat(s, 0, WIDE, 12)); }
++    const pelvis = facing(LEAN - 3 + 7 * wrong);
+     return { hips: hipsAt(hipOver([0, 0.0715], 0, 19), pelvis), pelvis, chest: facing(lean), head: facing(lean + 2), blades: glide(k, { from: -13, to: 19 }), arms, legs };
+   },
+   camera: {},
+diff --git a/src/lifter3d/lifts/face-pull.js b/src/lifter3d/lifts/face-pull.js
+index c9de257..5acfbbc 100644
+--- a/src/lifter3d/lifts/face-pull.js
++++ b/src/lifter3d/lifts/face-pull.js
+@@ -9,11 +9,12 @@ export default {
+   bench: null, kg: 0, muscles: ['rear-delts'],
+   gear: [{ kind: 'post', x: POST[0], y: POST[1] }, ...handled('L', [KNOT]), ...handled('R', [KNOT])],
+   work: (s, k) => clamp(0.3 + 0.7 * k),
+-  pose(k, { push, breath }) {
+-    const arms = {}, legs = {}, open = mix(-3, 96, k), high = mix(4, -8, k), lean = 3 + braced(k, { push: -push, breath }, { give: 1.6 });
++  wrong: 'His elbows drop and it turns into a row.',
++  pose(k, { push, breath, wrong = 0 }) {
++    const arms = {}, legs = {}, open = mix(-3, 96, k), high = mix(4, -8, k) - 46 * wrong, lean = 3 + braced(k, { push: -push, breath }, { give: 1.6 });
+     for (const s of SIDES) {
+       const u = way(s, Math.cos(rad(open)) * Math.cos(rad(high)), Math.sin(rad(high)), Math.sin(rad(open)) * Math.cos(rad(high)));
+-      const f = through(way(s, 0.985, 0.2, -0.06), way(s, 0.74, 0.42, -0.42), way(s, 0.35, 0.86, -0.33), k, 0.55);
++      const f = through(way(s, 0.985, 0.2, -0.06), way(s, 0.74, 0.42, -0.42), way(s, 0.35 + 0.42 * wrong, 0.86 - 0.3 * wrong, -0.33 + 0.1 * wrong), k, 0.55);
+       const out = way(s, 0, 0, 1);
+       arms[s] = limb(u, f, { handle: add(out, mul(f, -0.8 * dot(out, f))) });
+       legs[s] = legTo(s, flat(s, s === 'L' ? -0.16 : 0.15, 0.12, s === 'L' ? 6 : 16));
+diff --git a/src/lifter3d/lifts/family-hinges.js b/src/lifter3d/lifts/family-hinges.js
+index 8a697a2..ab8dee7 100644
+--- a/src/lifter3d/lifts/family-hinges.js
++++ b/src/lifter3d/lifts/family-hinges.js
+@@ -3,7 +3,7 @@
+  * piece, and the arms hang from the shoulders like ropes with the weight kept just off the front of the legs.
+  */
+ import { solve, reach } from '../rig.js';
+-import { slerp, swing, NONE, between, qinv } from '../maths.js';
++import { slerp, swing, NONE, between, qinv, qmul, about } from '../maths.js';
+ import { BENCH } from '../bench.js';
+ import { skinOf } from './skin.js';
+ import { add, sub, mul, dot, len, turn, openHand, onBall, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
+@@ -151,3 +151,5 @@ export function drape(body, id, pose, spot, { r, thick = 0.02, long = 0.36, reac
+     return { points: ways.map((w, j) => { const t = rad(w) + aim, h = mix(a.d[j], b.d[j], u); return onPelvis(solved, [0, c[1] - Math.sin(t) * h, c[2] - Math.cos(t) * h]); }), axis: turn(solved.bones[0].q, [1, 0, 0]), long, thick };
+   };
+ }
++/** The mistake of a hinge, u of the way into it: he rounds his back to reach down: the hips stop tipping and the chest hangs over. */
++export const rounded = ({ pelvis, chest, head }, u) => { const tip = (q, by) => qmul(about([0, 0, 1], by * u), q); return { pelvis: tip(pelvis, -36), chest: tip(chest, 28), head: tip(head, 34) }; };
+diff --git a/src/lifter3d/lifts/glute-bridge.js b/src/lifter3d/lifts/glute-bridge.js
+index f5b162f..ea34cf7 100644
+--- a/src/lifter3d/lifts/glute-bridge.js
++++ b/src/lifter3d/lifts/glute-bridge.js
+@@ -1,25 +1,26 @@
+ /** Glute bridge on the floor: feet and shoulders stay down, the hips rise from just off the floor until knees, hips and shoulders are one straight slope. */
+-import { facing, mix, smooth, flat, legTo, SIDES } from './kit.js';
++import { facing, mix, smooth, flat, onBall, legTo, SIDES } from './kit.js';
+ import { hipsUnder, armDown } from './family-core.js';
+ import { brace } from './family-hinges.js';
+ import { fingers } from './hands.js';
+ 
+ const NECK = 0.5, FEET = NECK - 0.845; // the base of the neck and the ankles along the floor: both stay put
+-function bridge(k, push, breath, body) {
++function bridge(k, push, breath, body, wrong = 0) {
+   const b = brace(breath, push * (1 - k)), lean = mix(94, 117.5, k);
+   const trunk = { pelvis: facing(lean + 1 + 1.5 * k), chest: facing(lean - 6 * k + 0.8 * b.ribs - 1 - 0.6 * b.give), head: facing(mix(96, 79, k ** 0.9) + 0.7 * push), blades: { back: mix(2, 9, k), up: -4 - 2 * push } };
+   const arms = {}, legs = {};
+-  for (const s of SIDES) { arms[s] = armDown(s, NECK - 0.6, 0.275, { y: 0.05 }); legs[s] = legTo(s, flat(s, FEET, 0.135, s === 'L' ? 8 : 10), { ahead: 0.5, up: 1, apart: 0.05 }); }
++  for (const s of SIDES) { arms[s] = armDown(s, NECK - 0.6, 0.275, { y: 0.05 }); legs[s] = legTo(s, wrong ? onBall(s, FEET - 0.134, 0.135, 24 * wrong * k, { toes: s === 'L' ? 8 : 10 }) : flat(s, FEET, 0.135, s === 'L' ? 8 : 10), { ahead: 0.5, up: 1, apart: 0.05 }); }
+   return { ...trunk, hips: hipsUnder(body, [NECK, 0.1, 0], { ...trunk, arms, legs }), arms, legs };
+ }
+ export default {
+   id: 'glute-bridge', starts: 'bottom', still: ['feet'],
+   beat: { down: 2.2, turn: 0.2, up: 1.2, top: 0.8 },
+-  bench: null, kg: 0, muscles: ['glutes'], gear: [],
++  bench: null, kg: 0, muscles: ['glutes'], gear: [{ kind: 'toes' }],
+   rest: [{ bones: /spine0[123]|clavicle|shoulder01|neck/, from: [0, 0, 0], up: [0, 1, 0], sunk: 0.008 }], // his shoulders and upper back on the floor
+   track: (s) => s.joints.hips,
+   work: (s, k) => mix(0.4, 1, smooth(0, 1, k)),
+-  pose: (k, { push = 0, breath = 1, body }) => bridge(k, push, breath, body),
++  wrong: 'His heels lift and he pushes with his toes.',
++  pose: (k, { push = 0, breath = 1, body, wrong = 0 }) => bridge(k, push, breath, body, wrong),
+   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, { bend: [4, 10, 6], near: 0.8, thumb: 0.1, flat: -20 }), solved),
+   camera: { front: [-1, 0.45, 0.0001] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/goblet-squat.js b/src/lifter3d/lifts/goblet-squat.js
+index c2321a4..4167d14 100644
+--- a/src/lifter3d/lifts/goblet-squat.js
++++ b/src/lifter3d/lifts/goblet-squat.js
+@@ -19,15 +19,16 @@ export default {
+   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
+   bench: null, kg: 11, gear: [{ kind: 'bell', at: bell, r: 0.065 }], muscles: ['quads', 'glutes'],
+   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
+-  wrong: 'His chest drops over his thighs and his back rounds.',
++  wrong: 'His chest drops over his thighs.',
+   pose(at, { push, breath, wrong = 0 }) {
+-    const k = gently(at), f = folded(k), t = trunk(mix(2, 28, f) + 2 * push * hump(k) + 20 * wrong * f, { ...rounding(f, 9 + 13 * wrong), look: 0.4, breath, push }), arms = {}, legs = {};
++    const k = gently(at), f = folded(k), t = trunk(mix(2, 28, f) + 2 * push * hump(k) + 18 * wrong * f, { ...rounding(f, 9), look: mix(0.4, 0.55, wrong * f), breath, push }), arms = {}, legs = {};
+     for (const s of SIDES) {
+       const own = (i, u, a) => turn(t.chest, [-sign(s) * i, u, a]); // in, up, ahead
+       arms[s] = { ...reachTo((S) => add(S, turn(t.chest, [-sign(s) * HOLD[0], HOLD[1], HOLD[2]])), own(0.303, -0.86, 0.412)), ...openHand(own(-0.11, 0.969, 0.223), own(0.619, 0.108, -0.778), 0.2) };
+       legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: 0.44 });
+     }
+-    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: -4, up: 0, push: push / 2 }), arms, legs };
++    const [back, up] = HIP(k);
++    return { hips: hipsAt([back, up + 0.03 * wrong * f], t.pelvis), ...t, blades: riding(breath, { back: -4, up: 0, push: push / 2 }), arms, legs };
+   },
+   hands: (rig, solved) => ({ ...SIDES.reduce((b, s) => fingers(rig, b, s, CUP), solved), chest: solved.bones[rig.at.spine01].q }), // chest: how it is turned, for the bell that lies on it
+   camera: {},
+diff --git a/src/lifter3d/lifts/incline-curl.js b/src/lifter3d/lifts/incline-curl.js
+index abddd72..4d94b4c 100644
+--- a/src/lifter3d/lifts/incline-curl.js
++++ b/src/lifter3d/lifts/incline-curl.js
+@@ -9,8 +9,9 @@ export default {
+   rest: reclined(SET), work: curlWork,
+   // with his shoulders held still the plates press a millimetre too far into his thighs halfway up: the forearms must swing a degree wider first, and then his card's picture is drawn again
+   brace: { shrugs: 1 },
+-  pose(k, { push }) {
+-    const bend = mix(9, 135, k), arms = {}, ahead = mix(-3, 3, k ** 2);
++  wrong: 'His elbows swing forward as the weight comes up.',
++  pose(k, { push, wrong = 0 }) {
++    const bend = mix(9, 135, k), arms = {}, ahead = mix(-3, 3, k ** 2) + 40 * wrong * k;
+     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(14.5, 10, smooth(0.5, 1, k)), out: mix(8, 3, k) + 9.5 * Math.sin(Math.PI * k ** 0.78) }, bend, mix(14.5, 7, k), { cock: 7 });
+     // the shoulders are rolled a little forward by the hanging weight and held, the ribs lift as he pulls
+     return { hips: [-0.06, 0.56, 0], pelvis: facing(LEAN - 4), chest: facing(LEAN + 1.5 + 0.7 * push), head: facing(LEAN + 3), blades: { back: 3 + 3 * push, up: -6 - push }, arms, legs: seated(-0.48, 0.13, 10, 0.04) };
+diff --git a/src/lifter3d/lifts/kickback.js b/src/lifter3d/lifts/kickback.js
+index 5d96fb8..e571182 100644
+--- a/src/lifter3d/lifts/kickback.js
++++ b/src/lifter3d/lifts/kickback.js
+@@ -7,11 +7,12 @@ export default {
+   id: 'kickback', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
+   beat: { down: 1.9, turn: 0.25, up: 1.15, top: 0.55 },
+   bench: { incline: 0, seat: 0 }, kg: 2, gear: [{ kind: 'bell', hand: 'R', lb: 10, r: 0.048 }], muscles: ['triceps'], lights: 'R',
++  wrong: 'His elbow drops away from his ribs.',
+   /** The forearm's own weight arm: most when the arm is straight back. */
+   work: (s) => { const j = s.joints.R; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.262); },
+-  pose(k, { push }) {
++  pose(k, { push, wrong = 0 }) {
+     // the upper arm gives a degree or two as the weight swings, and settles level
+-    const upper = -87 - 1.5 * k + 1.5 * push, fore = mix(5, -81, k), out = 14;
++    const upper = -87 - 1.5 * k + 1.5 * push + 42 * wrong, fore = mix(5, -81, k) + 40 * wrong * k, out = 14;
+     const chest = facing(LEAN + 0.8 * push, { twist: mix(-0.6, -1.4, k) });
+     return spin({
+       hips: HIPS, pelvis: facing(LEAN - 2, { twist: -0.4 }), chest, head: facing(LEAN + 6),
+diff --git a/src/lifter3d/lifts/lean-lateral-raise.js b/src/lifter3d/lifts/lean-lateral-raise.js
+index 8aeddf9..21c7e93 100644
+--- a/src/lifter3d/lifts/lean-lateral-raise.js
++++ b/src/lifter3d/lifts/lean-lateral-raise.js
+@@ -10,9 +10,10 @@ export default {
+   bench: null, kg: 4, gear: [{ kind: 'bell', hand: 'L', lb: 10, r: 0.048 }, { kind: 'frame', ...FRAME }], muscles: ['shoulders'], lights: 'L',
+   /** How far out from the shoulder the hand is: the weight's own lever. */
+   work: (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.shoulder[0], j.wrist[2] - j.shoulder[2]) / 0.5); },
+-  pose(k, { push }) {
+-    const up = mix(6, 74, k), lean = LEAN - 0.8 * push * k; // he gives a hair back toward the frame as the weight pulls him out
+-    const left = raised('L', { up, ahead: mix(18, 16, k), bend: 14, droop: mix(20, 42, k) + 6 * push * k, thumb: mix(0, 7, k) }, { blade: { back: mix(3, 1, k), up: mix(-5, 5, clamp((up - 22) / 52) ** 1.2) }, even: 0.75 * (1 - k) });
++  wrong: 'His arm goes past shoulder height.',
++  pose(k, { push, wrong = 0 }) {
++    const up = mix(6, 74 + 33 * wrong, k), lean = LEAN - 0.8 * push * k; // he gives a hair back toward the frame as the weight pulls him out
++    const left = raised('L', { up, ahead: mix(18, 16, k), bend: 14, droop: mix(20, 42, k) + 6 * push * k, thumb: mix(0, 7, k) }, { blade: { back: mix(3, 1, k), up: mix(-5, 5, Math.max((up - 22) / 52, 0) ** 1.2) }, even: 0.75 * (1 - k) });
+     const right = { ...reachTo([FRAME.x - 0.034, 1.345, FRAME.z + 0.04], [0.8, 0.5, 0], openHand([0.02, 0.06, -1], [1, 0, 0.02], 0.2)), blade: { back: -4, up: -2 } };
+     const legs = { L: legTo('L', { ...flat('L', 0, 0, 10) }, { apart: 0.1 }), R: legTo('R', flat('R', 0, 0.115, 6), { apart: 0.02 }) };
+     return { hips: [0.005, 0.894, 0.185], pelvis: facing(-1, { roll: 12 }), chest: facing(1 + 0.6 * push, { roll: lean }), head: facing(1, { roll: lean - 7 }), legs, arms: { L: left, R: right } };
+diff --git a/src/lifter3d/lifts/preacher-curl.js b/src/lifter3d/lifts/preacher-curl.js
+index 5912a70..34c41c3 100644
+--- a/src/lifter3d/lifts/preacher-curl.js
++++ b/src/lifter3d/lifts/preacher-curl.js
+@@ -8,12 +8,13 @@ export default {
+   beat: { down: 2.6, turn: 0.3, up: 1.4, top: 0.25 },
+   bench: { incline: 0, seat: 0 }, rest: [SEAT], kg: 12, gear: [ezBar(), { kind: 'slope', ...PAD }], muscles: ['biceps'],
+   work: forearmOut,
+-  pose(k, { push, body }) {
+-    const a = AHEAD + mix(8, 113, k);
++  wrong: 'His elbows lift off the pad.',
++  pose(k, { push, body, wrong = 0 }) {
++    const up = AHEAD + 24 * wrong * k, a = up + mix(8, 113, k);
+     return onBar(body.rig, {
+       hips: [-0.187, 0.54, 0], pelvis: facing(-9), chest: facing(-11.5 + 0.8 * push), head: facing(-6 + push), blades: { back: -16, up: 2 },
+       legs: Object.fromEntries(SIDES.map((s) => [s, legTo(s, flat(s, -0.6, 0.2, 14), { up: 0.5, apart: 0.25 })])),
+-    }, { upper: (s) => swung(s, AHEAD, 1), fore: swung('L', a, 0), flex: swung('L', a + 90, 0), cock: 8 });
++    }, { upper: (s) => swung(s, up, 1), fore: swung('L', a, 0), flex: swung('L', a + 90, 0), cock: 8 });
+   },
+   camera: {},
+   sourced: [
+diff --git a/src/lifter3d/lifts/rear-delt-fly.js b/src/lifter3d/lifts/rear-delt-fly.js
+index addb4ff..2e78ee5 100644
+--- a/src/lifter3d/lifts/rear-delt-fly.js
++++ b/src/lifter3d/lifts/rear-delt-fly.js
+@@ -7,11 +7,12 @@ export default {
+   id: 'rear-delt-fly', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'], once: true,
+   beat: { down: 2.3, turn: 0.2, up: 1.3, top: 0.3 },
+   bench: BENCH, rest: lieOn(BENCH, 0.014), kg: 6, gear: [{ kind: 'toes' }, { kind: 'bell', hand: 'L', r: R }, { kind: 'bell', hand: 'R', r: R }], muscles: ['rear-delts'],
++  wrong: 'His chest comes up off the pad to swing the weight.',
+   /** How far the weight hangs out to the side of the shoulder. */
+   work: (s) => { const j = s.joints.R; return clamp(0.15 + 0.85 * Math.abs(j.wrist[2] - j.shoulder[2]) / 0.5); },
+-  pose(k, { push, breath }) {
++  pose(k, { push, breath, wrong = 0 }) {
+     // The arm goes round in the plane from straight down to straight out: up is the way the weight must go, out is the side.
+-    const arms = {}, legs = {}, wide = mix(5, 94, k), soft = 17, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 });
++    const arms = {}, legs = {}, wide = mix(5, 94, k), soft = 17, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 16 * wrong;
+     for (const s of SIDES) {
+       const dir = (d, ahead) => way(s, Math.sin(rad(ahead)), -Math.cos(rad(d)) * Math.cos(rad(ahead)), Math.sin(rad(d)) * Math.cos(rad(ahead)));
+       const u = dir(wide, mix(-3, 4, k)), f = dir(wide - soft * mix(0.45, 0.8, k), mix(9, 12, k));
+@@ -19,7 +20,7 @@ export default {
+       arms[s] = limb(u, f, { handle: mul(add(fwd, mul(f, -dot(fwd, f))), -1) });
+       legs[s] = legTo(s, onBall(s, 0.2, 0.37, 30, { toes: 25, height: 0 }), { apart: 0.12 });
+     }
+-    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -10, to: 10, up: 0, down: -2 }), arms, legs }, 180);
++    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN + 8 * wrong), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -10, to: 10, up: 0, down: -2 }), arms, legs }, 180);
+   },
+   sourced: [
+     'arms go straight out from the shoulders, not back to the hips: youdas-strap-rows (effort), ace-incline-fly (coaching)',
 diff --git a/src/lifter3d/lifts/reverse-crunch.js b/src/lifter3d/lifts/reverse-crunch.js
 index 0bbd13f..402bd24 100644
 --- a/src/lifter3d/lifts/reverse-crunch.js
@@ -181,6 +604,103 @@ index d395505..0fef9fe 100644
    },
    camera: {},
    sourced: [
+diff --git a/src/lifter3d/lifts/rfe-1half.js b/src/lifter3d/lifts/rfe-1half.js
+index 4fdde5a..8aada91 100644
+--- a/src/lifter3d/lifts/rfe-1half.js
++++ b/src/lifter3d/lifts/rfe-1half.js
+@@ -4,6 +4,8 @@ import plain from './rfe-split-squat.js';
+ export default {
+   ...plain,
+   id: 'rfe-1half',
++  wrong: 'He turns round too soon and never gets down.',
++  pose: (at, { wrong = 0, ...now }) => plain.pose(at * (1 - 0.46 * wrong), now),
+   beat: { ...plain.beat, top: 0.7, half: { to: 0.5, up: 0.8, top: 0, down: 0.95, turn: 0.1 } },
+   sourced: [...plain.sourced, 'the half rise stops at a front knee bent about 60 to 75 degrees (the sheet)'],
+   ours: [...plain.ours, 'the half rise takes 0.8 seconds and the second way down 0.95; it turns round without a stop and he stays braced and leaned in, so only the full stand, with its wait and its breath, reads as the end of a rep', 'both dips reach the same bottom'],
+diff --git a/src/lifter3d/lifts/rfe-split-squat.js b/src/lifter3d/lifts/rfe-split-squat.js
+index 844c0e8..515953e 100644
+--- a/src/lifter3d/lifts/rfe-split-squat.js
++++ b/src/lifter3d/lifts/rfe-split-squat.js
+@@ -1,5 +1,5 @@
+ /** Split squat with the back foot up: laces down on a bench that lies across behind him, hips straight down over the front foot. */
+-import { through, hump, gently, folded, trunk, riding, hangs, frontLeg, onLaces, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
++import { through, hump, gently, folded, trunk, riding, hangs, frontLeg, onLaces, onBall, legTo, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
+ import { BENCH } from '../bench.js';
+ 
+ /** He is written facing along the bench and turned a quarter last, so the bench ends up across. PAD: the middle of the pad. */
+@@ -11,11 +11,12 @@ export default {
+   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
+   bench: { incline: 0, seat: 0 }, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
+   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
+-  pose(at, { push, breath }) {
++  wrong: 'His front heel lifts.',
++  pose(at, { push, breath, wrong = 0 }) {
+     const k = gently(at), f = folded(k, 14, 88), t = trunk(mix(5, 16, f) + 2 * push * hump(k), { low: 1, high: -1, look: 0.4, breath, push, turn: -6 }), [x, y] = HIP(k), sway = 1.5 * push * hump(k);
+-    return { hips: hipsAt([FRONT + x, y], t.pelvis), ...t, blades: riding(breath, { push }),
++    return { hips: hipsAt([FRONT + x - 0.06 * wrong * k, y], t.pelvis), ...t, blades: riding(breath, { push }),
+       arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },
+-      legs: { L: frontLeg('L', FRONT, WIDE), R: onLaces('R', PAD + 0.01, WIDE, mix(30, 14, f), BENCH.top) } };
++      legs: { L: wrong ? legTo('L', onBall('L', FRONT - 0.134, WIDE, 28 * wrong * k, { toes: 6 }), { apart: 0.02 }) : frontLeg('L', FRONT, WIDE), R: onLaces('R', PAD + 0.01, WIDE, mix(30, 14, f), BENCH.top) } };
+   },
+   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.3, 0.72], front: [0.0001, 0.16, 1], back: [0.8, 0.3, -0.72] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/skull-crusher.js b/src/lifter3d/lifts/skull-crusher.js
+index a0d1b26..0ab79e5 100644
+--- a/src/lifter3d/lifts/skull-crusher.js
++++ b/src/lifter3d/lifts/skull-crusher.js
+@@ -7,11 +7,12 @@ export default {
+   beat: { down: 2.3, turn: 0.2, up: 1.35, top: 0.45 },
+   bench: { incline: 0, seat: 0 }, kg: 12, gear: [ezBar(GRIPS.inner)], muscles: ['triceps'],
+   rest: lyingOn(), once: true,
++  wrong: 'The bar comes down to his face.',
+   /** The forearms' own weight arm. */
+   work: (s) => { const j = s.joints.L; return clamp((j.wrist[0] - j.elbow[0]) / 0.262); },
+-  pose(k, { push, body }) {
++  pose(k, { push, body, wrong = 0 }) {
+     // the upper arms give a few degrees toward the head as the weight goes back, and come up again with it
+-    const b = breath(k, push), tilt = mix(9, 14, k), a = rad(tilt + mix(3, 100, k)), t = rad(tilt), out = 0.05;
++    const b = breath(k, push), tilt = mix(9, 14, k) - 32 * wrong * k, a = rad(tilt + mix(3, 100, k)), t = rad(tilt), out = 0.05;
+     return onBar(body.rig, {
+       hips: [0.1, 0.53, 0], pelvis: facing(84), chest: facing(92.5 - 1.2 * b), head: facing(97), blades: { back: 8 - 3 * k, up: 2 + 4 * k }, legs: footing(-0.36, 0.24),
+     }, { upper: (s) => [Math.sin(t), Math.cos(t), -sign(s) * out], fore: [Math.sin(a), Math.cos(a)], flex: [Math.cos(a), -Math.sin(a)], over: true, grip: GRIPS.inner, cock: 8 });
+diff --git a/src/lifter3d/lifts/sl-rdl.js b/src/lifter3d/lifts/sl-rdl.js
+index 1f076ec..4ca965c 100644
+--- a/src/lifter3d/lifts/sl-rdl.js
++++ b/src/lifter3d/lifts/sl-rdl.js
+@@ -1,8 +1,7 @@
+ /** Kickstand Romanian deadlift: the left leg does the hinge, the right toes only touch the floor by its heel, one dumbbell in the right hand, the left arm hangs free a little out to the side for balance. */
+-import { mix, smooth, fold, hinged, shinsFront, rope, hug, offBell, HEAD, legTo, flat, onBall, hipsAt, hipOver, SOLE } from './family-hinges.js';
++import { rounded, mix, smooth, fold, hinged, shinsFront, rope, hug, offBell, HEAD, legTo, flat, onBall, hipsAt, hipOver, SOLE } from './family-hinges.js';
+ import { limb, swung, way } from './kit.js';
+ import { fingers } from './hands.js';
+-import { qmul, about } from '../maths.js';
+ 
+ const ANKLE = [0, SOLE], STAND = 0.085, KICK = 0.075; // how far each foot is from the middle line
+ /** The empty arm: it hangs from its shoulder like the other one, elbow soft, and drifts out and back a little as he tips, the way an arm does to steady him. */
+@@ -10,8 +9,6 @@ function free(k, push) {
+   const out = mix(12, 40, smooth(0, 0.9, k)) + 2 * push, back = mix(2, 14, k), fore = swung('L', 9 - back * 0.4, out - 5);
+   return limb(swung('L', -back, out), fore, { handle: null, level: undefined, curl: 0.2, hand: { point: fore, palm: way('L', -0.35, 0, -1) } });
+ }
+-/** The mistake: he rounds his back to reach down: the hips stop tipping and the chest hangs over. */
+-const rounded = ({ pelvis, chest, head }, u) => { const tip = (q, by) => qmul(about([0, 0, 1], by * u), q); return { pelvis: tip(pelvis, -36), chest: tip(chest, 28), head: tip(head, 34) }; };
+ function pose(k, clear, push = 0, breath = 1, wrong = 0) {
+   const f = fold(k, { top: { knee: 16, shin: 7.5, lean: 3 }, low: { knee: 26, shin: -4, lean: 80 }, late: 0.96 }), hip = hipOver(ANKLE, f.shin, f.thigh, 0.09);
+   const trunk = { ...hinged(f.lean, k, { push, breath }) }, bent = wrong * smooth(0, 0.6, k); if (bent) Object.assign(trunk, rounded(trunk, bent));
+diff --git a/src/lifter3d/lifts/split-squat.js b/src/lifter3d/lifts/split-squat.js
+index 3a9e4e0..c92c450 100644
+--- a/src/lifter3d/lifts/split-squat.js
++++ b/src/lifter3d/lifts/split-squat.js
+@@ -13,8 +13,8 @@ export default {
+   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
+   wrong: 'His chest folds forward over the front thigh.',
+   pose(at, { push, breath, wrong = 0 }) {
+-    const k = gently(at), f = folded(k, 16, 88), lean = mix(4, 14, f) + 2 * push * hump(k) + 28 * wrong * f;
+-    const t = trunk(lean, { low: 1, high: -1, look: 0.4, breath, push, turn: -4 }), sway = 1.5 * push * hump(k);
++    const k = gently(at), f = folded(k, 16, 88), lean = mix(4, 14, f) + 2 * push * hump(k) + 17 * wrong * f;
++    const t = trunk(lean, { low: 1, high: -1, look: mix(0.4, 0.55, wrong * f), breath, push, turn: -4 }), sway = 1.5 * push * hump(k);
+     return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { push }),
+       arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },
+       legs: { L: frontLeg('L', 0, STANCE.front), R: backLeg('R', BACK, WIDE, 52 - 5 * hump(f) + 3 * f) } };
 diff --git a/src/lifter3d/lifts/triceps.js b/src/lifter3d/lifts/triceps.js
 index 6fcd1a5..898ce9e 100644
 --- a/src/lifter3d/lifts/triceps.js
@@ -214,17 +734,71 @@ index 6fcd1a5..898ce9e 100644
        legs: footing(-0.52),
      };
    },
+diff --git a/src/lifter3d/tour.js b/src/lifter3d/tour.js
+index 05ecbff..d9d00e8 100644
+--- a/src/lifter3d/tour.js
++++ b/src/lifter3d/tour.js
+@@ -62,8 +62,8 @@ const forearms = (good) => { const { elbow, wrist } = good.joints.L, m = mid(elb
+ const handToHand = (good) => ({ holds: [[good.grip.R.at, good.grip.L.at]], label: good.grip.L.at });
+ /** One line from shoulders to knees. */
+ const table = (good) => { const { shoulder, knee } = good.joints.L; return { holds: [[shoulder, knee]], label: knee }; };
+-/** Straight up beside his head, from each shoulder: where the elbows point. */
+-const elbowsUp = (good) => ({ holds: SIDES.map((d) => { const { shoulder: s, elbow: e } = good.joints[d], z = sign(d) * 0.07; return [add(s, [0, 0.06, z]), add(s, [0, (e[1] - s[1]) + 0.12, z])]; }), label: add(good.joints.L.elbow, [0, 0.1, 0.07]) });
++/** Along each arm, from shoulder to hand. */
++const longArms = (good) => ({ holds: SIDES.map((d) => [good.joints[d].shoulder, good.grip[d].at]), label: good.grip.L.at });
+ /** On the floor under the toes of his back foot. */
+ const backToes = (good) => { const { ankle } = good.joints.R, y = 0.005, z = ankle[2] + 0.05; return { holds: [[[ankle[0] - 0.3, y, z], [ankle[0] + 0.12, y, z]]], label: [ankle[0] + 0.12, y, z] }; };
+ /** Along his ribs, from hip to shoulder. */
+@@ -80,7 +80,6 @@ const onHands = (good) => SIDES.flatMap((d) => { const { elbow, wrist, shoulder
+ const belowHips = (good, all) => [...all.filter((p) => p[1] < good.joints.hips[1] + 0.12), good.joints.hips];
+ const hipsUp = (good, all) => [...all.filter((p) => p[1] > good.joints.hips[1] - 0.3), ...SIDES.map((d) => good.joints[d].elbow)];
+ const onHips = (good) => [good.joints.crown, add(good.joints.L.knee, [0, 0.12, 0]), add(good.joints.hips, [-0.42, -0.12, 0]), good.joints.neck];
+-const onNeck = (good) => [add(good.joints.crown, [0, 0.12, 0]), add(good.joints.hips, [0, 0.2, 0]), ...SIDES.map((d) => good.joints[d].elbow)];
+ const onShins = (good) => SIDES.flatMap((d) => { const { knee, ankle } = good.joints[d]; return [knee, ankle, add(ankle, [0, -0.1, 0]), add(ankle, mul(facingOf(good).ahead, 0.2)), add(ankle, mul(unit(sub(ankle, knee)), 0.2))]; });
+ 
+ const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true };
+@@ -144,11 +143,11 @@ export const TOURS = {
+   ] },
+   triceps: { home: { round: 45, up: 6 }, stops: [
+     { at: 1, view: { round: 4, up: 4 }, step: 'Stop with forearms level', mark: forearms },
+-    { at: 1, view: { round: 88, up: 4 }, step: 'Elbows close to your ears', mark: elbowsUp, wrong: 'flaring out', cross: pastElbows },
++    { at: 1, view: { round: 4, up: 5 }, step: 'Low back stays on the pad', mark: spine, wrong: 'back arches', cross: (now) => [add(now.joints.hips, mul(behind(now), 0.3))] },
+   ] },
+   'band-pull-apart': { home: { round: 60, up: 12 }, stops: [
+     { at: 1, view: { round: 90, up: 70 }, step: 'Band touches your chest', mark: handToHand },
+-    { at: 1, near: onNeck, view: { round: 88, up: 4 }, step: 'Keep your shoulders down', mark: across('shoulder', 0.07, 0.36), wrong: 'shrugging', cross: (now) => SIDES.map((d) => add(now.joints[d].shoulder, [0, 0.17, sign(d) * 0.06])) },
++    { at: 1, view: { round: 90, up: 70 }, step: 'Keep your arms long', mark: longArms, wrong: 'elbows bend', cross: pastElbows },
+   ] },
+   'db-hip-thrust': { home: { round: 44, up: 8 }, stops: [
+     { at: 1, near: (good) => onShins(good).concat([-0.34, 0.34].map((z) => add(good.joints.L.ankle, [0, 0.2, z]))), view: { round: -84, up: 6 }, step: 'Shins stand upright', mark: shins },
+diff --git a/src/strength/part-film.js b/src/strength/part-film.js
+index c5c3a7b..58a2f07 100644
+--- a/src/strength/part-film.js
++++ b/src/strength/part-film.js
+@@ -30,7 +30,7 @@ const SHORT = {
+ const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
+ const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
+ /** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
+-const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
++const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', 'elbows bend': 'Elbows bending', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
+ 
+ const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
+ 
 diff --git a/tools/lifter3d/how/pair-lines.js b/tools/lifter3d/how/pair-lines.js
 new file mode 100644
-index 0000000..3114d0c
+index 0000000..ee1c4a9
 --- /dev/null
 +++ b/tools/lifter3d/how/pair-lines.js
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,130 @@
 +/** Which line shows a lift's one mistake, where it is good, and how it is seen: a lift gets its right beside wrong (pair.js) by one entry in PAIRS. Whether his wrong pose holds that mistake and nothing else: node tools/lifter3d/mistakes.mjs. */
-+import { add, sub, mul, unit, between, rad, square, lerp } from '../../../src/lifter3d/maths.js';
++import { add, sub, mul, dot, unit, between, rad, square, lerp } from '../../../src/lifter3d/maths.js';
 +import { UNIT } from '../../../src/lifter3d/lifts/kit.js';
 +import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
-+import { MEASURES, solid } from '../lifts/measure.mjs';
++
++/** The ruler every lift is held to (lifts/measure.mjs). It reads files, and the page that films him (how.html) needs only the seats from here, so it comes when a pair is worked out. */
++let ruler = null;
++export const rulerReady = async () => { ruler ??= await import('../lifts/measure.mjs'); };
++const solid = (s, lift) => ruler.solid(s, lift);
 +
 +const SIDES = ['L', 'R'], HEAD = ['crown', 'head', 'neck'], ARMS = ['shoulder', 'elbow', 'wrist'], TRUNK = ['hips', 'hip'];
 +
@@ -250,8 +824,8 @@ index 0000000..3114d0c
 +    const at = (deg) => { const a = rad(deg); return add(shoulder, mul(add(mul(ribs, Math.cos(a)), mul(out, Math.sin(a))), long)); }; return [shoulder, at(least), at((least + most) / 2), at(most)]; });
 +}
 +/** Where his upper arm may be on a raise: from the shoulder, so many degrees up from his ribs, in the plane the arm itself goes up in. */
-+function raiseSlice(s, [least, most]) {
-+  return SIDES.map((d) => { const { shoulder, elbow } = s.joints[d], ribs = unit(sub(s.joints.hips, s.joints.neck)), out = unit(square(sub(elbow, shoulder), ribs)), long = Math.hypot(...sub(elbow, shoulder)) * 1.5;
++function raiseSlice(s, [least, most], of = SIDES) {
++  return of.map((d) => { const { shoulder, elbow } = s.joints[d], ribs = unit(sub(s.joints.hips, s.joints.neck)), out = unit(square(sub(elbow, shoulder), ribs)), long = Math.hypot(...sub(elbow, shoulder)) * 1.5;
 +    const at = (deg) => { const a = rad(deg); return add(shoulder, mul(add(mul(ribs, Math.cos(a)), mul(out, Math.sin(a))), long)); }; return [shoulder, at(least), at((least + most) / 2), at(most)]; });
 +}
 +/** What must stay where it was when the rep began (a trunk, an upper arm): that line of his, and so many degrees to both sides of it, as seen from his side. from, to: its two ends in a pose; past: how much longer than it. */
@@ -274,7 +848,7 @@ index 0000000..3114d0c
 +
 +// ---- the same few kinds of line, for any lift: each gives what an entry needs, and the reading is the ruler's own (lifts/measure.mjs)
 +/** The sheet's own reading of him, one number a line: which sides, near first. */
-+const reads = (measure, sides = ['near']) => (s, own, body, first, lift) => { const S = solid(s, lift), F = solid(first, lift); return sides.map((d) => MEASURES[measure](S, d, F, lift, 1)); };
++const reads = (measure, sides = ['near']) => (s, own, body, first, lift) => { const S = solid(s, lift), F = solid(first, lift); return sides.map((d) => ruler.MEASURES[measure](S, d, F, lift, 1)); };
 +/** A slice from a joint: least to most degrees away from a line that goes on straight, toward the side he bends to. */
 +const fan = (tip, ref, side, long, [least, most]) => { const at = (a) => add(tip, mul(add(mul(ref, Math.cos(rad(a))), mul(side, Math.sin(rad(a)))), long)); return [tip, at(least), at((least + most) / 2), at(most)]; };
 +const joint = (s, name) => (name[1] === '.' ? s.joints[name[0]][name.slice(2)] : s.joints[name]);
@@ -295,6 +869,8 @@ index 0000000..3114d0c
 +/** Each shin from the front: where over the foot its knee may be. */
 +const overFoot = { measure: 'kneeOverFoot', is: reads('kneeOverFoot', ['near', 'far']), lines: (s, fold, own, lift) => SIDES.map((d) => [s.joints[d].ankle, s.joints[d].knee]),
 +  slice: (s, [least, most], first, lift) => SIDES.map((d) => { const { ankle, knee } = s.joints[d], wide = solid(s, lift).limbs[d].toe[2] - ankle[2], at = (u) => add(ankle, mul([knee[0] - ankle[0], knee[1] - ankle[1], u * wide], 1.3)); return [ankle, at(least), at((least + most) / 2), at(most)]; }) };
++/** An upper arm that goes up from his ribs: of one side or both. */
++const raises = (of = SIDES, near = ['near', 'far']) => ({ measure: 'armToTorso', is: reads('armToTorso', near), lines: (s) => of.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]), slice: (s, [least, most]) => raiseSlice(s, [Math.max(least, 0), most], of) });
 +/** The hips off the floor, from the neck that stays down. */
 +const rolls = { measure: 'torsoSway', is: reads('torsoSway'), lines: (s) => [[s.joints.neck, s.joints.hips]], slice: (s, good, first) => { const line = sub(first.joints.hips, first.joints.neck), ref = unit([line[0], line[1], 0]); return [fan(s.joints.neck, ref, unit(square([0, 1, 0], ref)), Math.hypot(...line) * 1.15, good)]; } };
 +
@@ -321,10 +897,31 @@ index 0000000..3114d0c
 +  'reverse-lunge': { ...sole('L'), seat: { round: 4, up: 3 }, says: 'Front heel lifting', keeps: ['L.hip', 'L.knee', 'L.ankle'], room: 0.2 },
 +  'reverse-crunch': { ...rolls, seat: { round: 4, up: 3 }, says: 'Hips staying down', keeps: ['head', 'neck', ...TRUNK, 'knee'], room: 0.14 },
 +  'sl-rdl': { ...back(UP_HIS_BACK), seat: { round: 4, up: 3 }, says: 'Rounding your back', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12 },
++  'split-squat': { ...leans(-1), seat: { round: 4, up: 3 }, says: 'Chest folding over', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.knee', 'L.wrist'], room: 0.13 },
++  'rfe-split-squat': { ...sole('L'), seat: { round: -86, up: 3 }, says: 'Front heel lifting', keeps: ['L.hip', 'L.knee', 'L.ankle'], room: 0.2 },
++  'rfe-1half': { measure: 'thighOverLevel', is: reads('thighOverLevel'), lines: (s) => [[s.joints.L.knee, s.joints.L.hip]], slice: (s, good) => { const { knee, hip } = s.joints.L, v = sub(hip, knee), flat = unit([v[0], 0, v[2]]); return [fan(knee, flat, [0, 1, 0], Math.hypot(...v) * 1.25, good)]; }, seat: { round: -86, up: 3 }, says: 'Stopping too high', keeps: ['L.hip', 'L.knee', 'L.ankle', 'hips'], room: 0.2 },
++  'goblet-squat': { ...leans(-1), seat: { round: 4, up: 3 }, says: 'Chest dropping', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.knee', 'L.wrist'], room: 0.13 },
++  'calf-raise-bw': { ...bends('kneeBend', [['L.ankle', 'L.knee', 'L.hip']]), seat: { round: 4, up: 4 }, says: 'Knees bending', keeps: ['L.hip', 'L.knee', 'L.ankle'], room: 0.16 },
++  'ez-rdl': { ...back(UP_HIS_BACK), seat: { round: 4, up: 3 }, says: 'Rounding your back', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12 },
++  'ez-hip-thrust': { ...back(LOW_BACK), seat: { round: -88, up: 5 }, says: 'Low back arching', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.12 },
++  'glute-bridge': { ...sole('L'), seat: { round: 4, up: 3 }, says: 'Heels lifting', keeps: ['L.knee', 'L.ankle', 'L.hip'], room: 0.18 },
++  'dead-bug': { ...back(LOW_BACK), seat: { round: 4, up: 4 }, says: 'Low back arching', keeps: ['head', 'neck', 'shoulder', ...TRUNK, 'R.knee'], room: 0.14 },
++  'lean-lateral-raise': { ...raises(['L'], ['near']), says: 'Lifting too high', keeps: [...HEAD, 'shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.19 },
++  'band-lateral-raise': { ...raises(), says: 'Lifting too high', keeps: [...HEAD, 'shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.19 },
++  'skull-crusher': { measure: 'handDownTorso', is: reads('handDownTorso'), lines: (s) => [[s.joints.L.shoulder, s.joints.L.wrist]], slice: (s, good, first, lift) => { const { shoulder, wrist } = s.joints.L, T = solid(s, lift), trunk = [T.torso[0] * T.face, T.torso[1], 0], up = unit(trunk), v = sub(wrist, shoulder), along = dot(v, up), at = (u) => add(shoulder, mul(add(v, mul(up, -u * Math.hypot(...trunk) - along)), 1.15)); return [[shoulder, at(good[0]), at((good[0] + good[1]) / 2), at(good[1])]]; }, seat: { round: 4, up: 5 }, says: 'Bar to your face', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.14 },
++  kickback: { ...raises(['R'], ['near']), seat: { round: 6, up: 5 }, says: 'Upper arm dropping', keeps: [...HEAD, 'R.shoulder', 'R.elbow', 'R.wrist', ...TRUNK], room: 0.12 },
++  'ez-row': { ...stillTrunk, seat: { round: 4, up: 4 }, says: 'Chest swinging up', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.elbow'], room: 0.14 },
++  'band-row': { ...stillTrunk, seat: { round: 4, up: 4 }, says: 'Rocking back', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.wrist'], room: 0.14 },
++  'face-pull': { ...raises(), seat: { round: 126, up: 8 }, says: 'Elbows dropping', keeps: [...HEAD, 'shoulder', 'elbow', 'wrist', 'hips'], room: 0.12 },
++  'rear-delt-fly': { ...stillTrunk, seat: { round: 8, up: 8 }, says: 'Chest lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.15 },
++  'incline-curl': { ...stillArm, seat: { round: -8, up: 4 }, says: 'Elbows swinging', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12 },
++  'preacher-curl': { ...stillArm, seat: { round: 4, up: 5 }, says: 'Elbows lifting', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12 },
++  'ez-curl': { ...leans(-1), seat: { round: 4, up: 3 }, says: 'Swinging your back', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.elbow', 'L.wrist'], room: 0.12 },
++  'ez-reverse-curl': { ...stillArm, seat: { round: -12, up: 4 }, says: 'Elbows swinging', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12 },
++  'band-curl': { ...stillArm, seat: { round: -12, up: 4 }, says: 'Elbows swinging', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12 },
 +};
-+
 diff --git a/tools/lifter3d/how/pair.js b/tools/lifter3d/how/pair.js
-index d7597e9..8bbda62 100644
+index d7597e9..f8dca91 100644
 --- a/tools/lifter3d/how/pair.js
 +++ b/tools/lifter3d/how/pair.js
 @@ -1,7 +1,7 @@
@@ -350,11 +947,11 @@ index d7597e9..8bbda62 100644
  import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
  import { dialCup } from '../../../src/lifter3d/dial-cup.js';
  import { warp, parts } from '../../../src/lifter3d/live.js';
-@@ -25,82 +24,29 @@ import { repPhase } from '../../../src/strength/card.js';
+@@ -25,97 +24,45 @@ import { repPhase } from '../../../src/strength/card.js';
  import { momentOf } from '../../../src/strength/tips.js';
  import { momentsOf } from './scenes.js';
  import { camerasOf } from './frame.js';
-+import { PAIRS } from './pair-lines.js';
++import { PAIRS, rulerReady } from './pair-lines.js';
  
  /** How often a rep's line is written down; the page draws the way between two. */
  export const SAMPLES = 40;
@@ -439,8 +1036,15 @@ index d7597e9..8bbda62 100644
  }
  /** Where a pair is filmed from: the lift's own side, or where its line shows what differs (seat): how far the elbows go out on a press shows from above alone, and an elbow or a chest that swings from his side. */
  export const seatOf = (id, m) => (PAIRS[id]?.seat ? { ...m, view: PAIRS[id].seat } : m);
-@@ -113,9 +59,9 @@ export async function pairOf(id, body) {
-   const sheet = SHEETS[id].checks.find((c) => c.measure === measure && c.max != null && c.aim != null), good = [sheet.min ?? -Infinity, sheet.max], check = { good, at: sheet.at, way: [], right: [], wrong: [] }, slices = slice && { right: [], wrong: [] };
+ /** @param {string} id a lift in PAIRS */
+ export async function pairOf(id, body) {
++  await rulerReady();
+   const { keeps, room, lines, make, measure, is, slice } = PAIRS[id], all = await momentsOf(id, body), cam = camerasOf(id, all)(seatOf(id, all.start)), rep = await repOf(id, body), move = moveFor(id), tempo = { ...move.tempo, hold: 0.5 }, own = make?.(body), first = rep.solved(0, 0);
+   const eye = new T.PerspectiveCamera(cam.fov, 1, 0.05, 40); eye.position.set(...cam.from); eye.lookAt(...cam.to); eye.updateMatrixWorld(); eye.updateProjectionMatrix();
+   const on = (p) => { const v = new T.Vector3(...p).project(eye); return [(v.x + 1) / 2, (1 - v.y) / 2]; }, sec = tempo.down + tempo.up + 2 * tempo.hold, start = momentOf(move, { at: 'far', say: '' }), app = parts(rep.starts, { ...tempo, turn: tempo.hold, top: tempo.hold }), mine = parts(rep.starts, rep.beat);
+   const wide = (p) => { const a = on(p), b = on(add(p, mul(new T.Vector3(1, 0, 0).applyQuaternion(eye.quaternion).toArray(), room))); return Math.abs(b[0] - a[0]); }, box = [1, 1, 0, 0], two = (v) => Math.round(clamp(v) * 1000) / 1000, out = { right: [], wrong: [] }, on1000 = (pts) => pts.flatMap((p) => on(p).map((v) => Math.round(v * 1000)));
+-  const sheet = SHEETS[id].checks.find((c) => c.measure === measure && c.max != null && c.aim != null), good = [sheet.min ?? -Infinity, sheet.max], check = { good, at: sheet.at, way: [], right: [], wrong: [] }, slices = slice && { right: [], wrong: [] };
++  const sheet = SHEETS[id].checks.filter((c) => c.measure === measure && c.max != null && typeof c.at !== 'string').sort((x, y) => (y.aim != null) - (x.aim != null))[0], good = [sheet.min ?? -Infinity, sheet.max], check = { good, at: sheet.at, way: [], right: [], wrong: [] }, slices = slice && { right: [], wrong: [] };
    for (const name of ['right', 'wrong']) for (let i = 0; i < SAMPLES; i++) {
      const at = start + (i / SAMPLES) * sec, fold = name === 'wrong' ? foldAt(move, at) : null, s = rep.solved(warp(at, app, mine), fold ?? 0);
 -    const drawn = lines(s, fold, own); out[name].push(drawn.map(on1000));
