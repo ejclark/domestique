@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"run\":3,\"pic\":\"start\"},{\"tap\":\"#start\",\"wait\":6,\"pic\":\"first-screen\"},{\"say\":\"no\",\"wait\":6,\"pic\":\"ready\"},{\"say\":\"I need forty on each hand\",\"wait\":6,\"pic\":\"weight-before\"},{\"run\":10},{\"say\":\"ready\",\"wait\":2,\"pic\":\"count-in\"},{\"until\":\"set\",\"max\":20},{\"run\":8,\"pic\":\"set-1\"},{\"say\":\"make it thirty five\",\"wait\":5,\"pic\":\"weight-in-set\"},{\"run\":20},{\"say\":\"done\",\"wait\":4,\"pic\":\"rest-1\"},\n{\"say\":\"maybe one or two\",\"wait\":5,\"pic\":\"vague-early\"},{\"run\":14},{\"say\":\"maybe one or two\",\"wait\":5,\"pic\":\"vague-asked\"},{\"say\":\"go back to forty\",\"wait\":5,\"pic\":\"back-to-40\"},{\"until\":\"held|set\",\"max\":200,\"pic\":\"held\"},\n{\"say\":\"ready\",\"wait\":6},{\"until\":\"set\",\"max\":20},{\"run\":35},{\"say\":\"done\",\"wait\":4},{\"run\":100,\"pic\":\"said-nothing\"},{\"until\":\"held|set\",\"max\":200},{\"run\":45,\"pic\":\"nothing-long\"},\n{\"say\":\"ready\",\"wait\":6},{\"until\":\"set\",\"max\":20},{\"run\":35},{\"say\":\"done\",\"wait\":4},\n{\"say\":\"so I was thinking the other day that we should paint the garage door blue\",\"wait\":1},{\"say\":\"and then the neighbour came by with a ladder and we talked for a good while\",\"wait\":1},{\"say\":\"anyway the whole thing took about three hours and I was wiped out after\",\"wait\":1},{\"say\":\"what weight is next\",\"wait\":6,\"pic\":\"after-talk\"},{\"say\":\"I would paint it green if it was up to me but you know how that goes\",\"wait\":0},{\"say\":\"twenty five pounds\",\"wait\":6,\"pic\":\"weight-after-talk\"},\n{\"tap\":\"#options\",\"wait\":2,\"pic\":\"options\"},{\"tap\":\"#how\",\"wait\":4,\"pic\":\"how\"},{\"back\":true,\"pic\":\"how-back\"},\n{\"until\":\"held|set\",\"max\":200},{\"say\":\"ready\",\"wait\":6},{\"until\":\"set\",\"max\":20},{\"run\":10,\"pic\":\"set-before-reload\"},{\"reload\":true,\"pic\":\"reloaded\"},{\"tap\":\"#open-go\",\"wait\":5,\"pic\":\"went-on\"},{\"run\":25},{\"say\":\"done\",\"wait\":5,\"pic\":\"rest-after-reload\"},\n{\"all\":true,\"pic\":\"finish-1\"},{\"run\":10,\"pic\":\"finish-2\"},{\"js\":\"window.scrollTo(0, 700)\",\"pic\":\"finish-down\"},{\"js\":\"window.scrollTo(0, 99999)\",\"pic\":\"finish-bottom\"}]",
+  "--solid"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 205
+}
