@@ -702,7 +702,7 @@ function play(events) {
 
 /* ---------- the count (count.js) and the pace (pace.js) ---------- */
 
-const getIn = (step) => (counting() ? getInSec(step.ex) : 0);
+const getIn = (step) => (!counting() ? 0 : run.session.phase === 'set' && run.session.leadIn != null && step.ex === run.session.step?.ex ? run.session.leadIn : getInSec(step.ex));
 /** What a step back puts back beside the sets: a lift they swapped (step-back.js). */
 const pageOf = (session) => ({
   keep: () => (run?.session === session ? { swapped: run.swapped, workout: run.workout } : null),
@@ -716,7 +716,7 @@ const counting = () => Boolean(run && !run.demo && store.data.count !== false);
 function countFor(events) {
   for (const ev of events) {
     if (['rest-back', 'ready-back'].includes(ev.type)) run.count = null;
-    if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), slow: run.slow ?? 1 }) : null;
+    if (['go', 'set-start', 'back'].includes(ev.type)) run.count = counting() ? new RepCount(ev.step, { now: Date.now(), lead: getIn(ev.step), slow: run.slow ?? 1 }) : null;
     if (ev.type === 'rest-start') run.sat = run.count && run.counted?.c === run.count && run.counted.v.state === 'finished' ? putDown(ev.step.ex, (Date.now() - run.countedAt) / 1000)?.down ?? 0 : 0; // how far they had sat up
     if (['rest-start', 'ask-last'].includes(ev.type)) { // stopped before the count was through: nothing has said yet how the weights over them come down
       const seen = run.count && run.counted?.c === run.count ? run.counted.v : null;
@@ -784,6 +784,7 @@ function countDo(what, n = 0) {
     const { ex } = run.session.step; // they want this lift counted: the rest of its sets too
     run.session.steps = run.session.steps.map((s) => (s.ex === ex && s.own ? { ...s, own: false } : s));
   } else if (!run.count) return false;
+  else if (what === 'go') { if (!run.count.go(now)) return true; }
   else if (what === 'wait') { // more time where there is some to give, else slower reps
     const { state } = run.count.view(now);
     if (['off', 'own', 'finished'].includes(state)) return false;
