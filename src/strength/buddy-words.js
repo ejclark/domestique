@@ -164,8 +164,8 @@ export const beatLine = ({ by, more }, { load }) => {
 
 /** How did it go: asked once the breath is back. Turn by turn, so it never sounds like a form. */
 const HOW = ['How many more could you have done?'];
-const HOW_TWO = ['How many were left on each?'];
-export const howLine = (n, two) => (two ? HOW_TWO : HOW)[n % (two ? HOW_TWO : HOW).length];
+/** @param {number} n @param {object|null} pair the lift of a pair just done: both are asked about, and it says whose number comes first */
+export const howLine = (n, pair) => (pair ? `${upper(lower(liftName(pair)))} first: how many were left on each?` : HOW[n % HOW.length]);
 
 /** The next set again, on request. */
 export const againLine = (step, kit, guide = null, bench = '') => sentence(`${upper(lower(liftName(step)))}, ${loadSay(step, kit)}.`, bench, step.load === 'body' && guide ? '' : gripSay(step), setLine(step, guide));

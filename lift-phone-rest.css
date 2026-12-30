@@ -74,6 +74,13 @@
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.5fr); }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; min-height: 56px; }
   .st-lift #live#live[data-screen="rest"]:has(> :is(.st-ask-box, .st-ask, .st-lift-ctl, .st-load-pick):not([hidden]))[data-buttons="true"] .st-foot { visibility: hidden; } /* one thing at a time in it */
+  /* Minutes behind, and three ways: they take the row and no more, and what to say is their first line, not a line over them */
+  .st-lift #live#live[data-screen="rest"]:has(> .st-load-pick:not([hidden]) > .st-offer) .st-foot { visibility: hidden; }
+  .st-lift #live#live[data-screen="rest"][data-buttons="false"] > .st-load-pick:has(> .st-offer) > .st-q::after { content: ". Say one"; }
+  .st-lift #live#live[data-screen="rest"] > .st-load-pick:has(> .st-offer) { margin-bottom: 0; }
+  .st-lift #live#live[data-screen="rest"] .st-offer button { min-height: 72px; padding: 4px 6px; }
+  .st-lift #live#live[data-screen="rest"] .st-offer button b { font-size: 16px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"] .st-offer .st-aim { margin: 2px 0 0; font-size: 14px; line-height: 17px; }
 
   /* The weight: one line, one place, one size. New or not is its first word and its color */
   .st-lift #live#live[data-screen="rest"] .st-load-say { grid-area: load; display: block; align-self: center; justify-self: center; margin: 0; white-space: nowrap; font: 700 min(50px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/54px var(--font-num); letter-spacing: -0.02em; }

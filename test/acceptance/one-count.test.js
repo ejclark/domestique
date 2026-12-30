@@ -87,11 +87,17 @@ test('one clock: the short move between two paired lifts has the getting in on i
 });
 
 test('a remark does not hold the rest: it starts when the clock says, and a new lift waits for "ready" however long', async () => {
-  const g = await start();
-  await until(g, 'rest1');
-  await until(g, 'rest3');
-  const end = g.session.restEnd;
-  for (let k = 0; k < 14; k += 1) { await g.say('and then the ladder fell on the fence'); await g.wait(1); if (g.session.phase !== 'rest') break; assert.ok(g.session.restEnd - end <= 6000, 'no more than the coach takes to finish its own line'); }
+  for (const left of [30, 13, 9, 5]) { // a story does: lift-between-sets.test.js
+    const g = await start();
+    await until(g, 'rest1');
+    await until(g, 'rest3');
+    const end = g.session.restEnd;
+    while (g.session.view(g.now()).toGoSec > left) await g.wait(0.25);
+    await g.say('and then the ladder fell on the fence');
+    for (let k = 0; k < 60 && g.session.phase === 'rest'; k += 1) await g.wait(1);
+    assert.equal(phase(g), 'set4');
+    assert.ok(g.session.restEnd - end <= 6000, `${left} s left: no more than the coach takes to finish its own line`);
+  }
   const h = await start();
   await until(h, 'rest0');
   await h.wait(200);

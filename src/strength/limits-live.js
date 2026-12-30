@@ -151,6 +151,7 @@ export class Limits {
     o.choice = limitChoice(o, this.theirCall, this.ears);
     o.buttons = limitButtons(o, this.theirCall);
     o.at = this.session.i;
+    o.on = this.session.phase;
     this.open = o;
     this.note = { why: o.why, ex: o.ex, area: o.area, to: o.to, ...(o.extra && { offer: o.extra.word }), took: null };
     this.session.limits.push(this.note);
@@ -261,9 +262,11 @@ export class Limits {
     return `${word[0].toUpperCase()}${word.slice(1)} added: two sets at the end.`;
   }
 
-  /** The lift asked about has begun its next set, or the sets are over: no answer, so the weight stays. */
+  /** The next set has begun, or the one it was asked in is over: no answer, so the weight stays (Dec 30: it stood over the next rests, and held their clocks). */
   tick() {
     const { session: s, open: o } = this;
+    if (o?.to != null && (s.i !== o.at ? s.phase === 'set' : o.on === 'set' && s.phase !== 'set')) this.open = null;
+    else
     if (o && (s.phase === 'checkin' || s.phase === 'done' || (s.phase === 'set' && s.i !== o.at && (o.why === 'more' || (o.to == null ? areasOf(s.step.ex).includes(o.area) : s.step.ex === o.ex))))) this.open = null;
   }
 

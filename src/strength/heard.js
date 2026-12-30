@@ -68,11 +68,14 @@ const USING = [
   `${LEAD}${WILL} (?:lift|use|be (?:lifting|using)|go with|start with|start at|start on|stay at|stay with|stick with|grab|load|put on)`,
   `${LEAD}(?:(?:im|i am|were) )?(?:going with|using|lifting|starting (?:with|at|on|off at)|staying (?:at|with)|sticking with)`,
   `${LEAD}(?:start|put|keep|leave) (?:me|it|that|this)(?: off)? (?:at|with|on)`,
+  `${LEAD}(?:(?:i |we |im |i am )?(?:go|went|going|switch|switched|drop|dropped) |i want to go )?back to`,
   `${LEAD}(?:start (?:with|at)|stay (?:at|with)|stick with|go with)`,
   `${LEAD}(?:my|the) (?:weight|starting weight)(?: (?:is|will be|for this(?: one)? is))`,
 ].map((r) => new RegExp(`${r} ${LB}${TAIL}`));
 /** "Let's do 30", "I'll go 25": pounds when it says so or no set is that long, else it could be either. */
 const DOING = new RegExp(`${LEAD}(?:${WILL} (?:do|go|try|press|curl|row|bench)|(?:im |i am )?(?:doing|trying)|do|try|go|(?:can|could) (?:we|i) (?:do|go|try)(?: like)?) ${LB}${TAIL}`);
+/** "Actually twenty was fine": back to it, where it was the weight (buddy-commands.js hadIt). */
+const WAS_FINE = new RegExp(`${LEAD}${LB} (?:was|is) (?:fine|good|better|right|okay|ok|perfect|enough)(?: for (?:me|that|this|it))?$`);
 /** "25 pounds" on its own. */
 const BARE = new RegExp(`${LEAD}(?:about |im at |ive got |i have |its )?${LB}${TAIL}`);
 /** "Forty in each hand", "forty each", "forties": a weight with no pounds in it. */
@@ -106,9 +109,12 @@ function weightIn(t) {
   if (named) return { type: 'weight', weight: lb(named.slice(1)), lift: one(named[1]) };
   for (const r of USING) {
     const m = d.match(r);
-    if (m) return { type: 'weight', weight: lb(m) };
+    if (m && !/\bback to\b/.test(d)) return { type: 'weight', weight: lb(m) };
+    if (m && lb(m) >= 5) return { type: 'weight', weight: lb(m), back: true }; // "back to two" is no dumbbell. Only to one the lift had (buddy-commands.js hadIt)
   }
-  let m = d.match(DOING);
+  let m = d.match(WAS_FINE);
+  if (m && lb(m) >= 5) return { type: 'weight', weight: lb(m), was: true };
+  m = d.match(DOING);
   if (m) return m[2] || m[3] || lb(m) > MOST_REPS ? { type: 'weight', weight: lb(m) } : { type: 'unclear', n: lb(m) };
   m = d.match(USED);
   if (m && (m[2] || m[3] || /\b(used|using|lifting|went with|started at)\b/.test(d) || (lb(m) > MOST_REPS && /\b(it|that|one|them|those|set was) with\b/.test(d)))) return { type: 'used', weight: lb(m) };
@@ -163,10 +169,14 @@ function repsIn(t) {
 /** Only a count, with nothing said beside it that is worth an answer. */
 const justCount = (t) => { const d = countOf(t); return !/ (?:with|and|but) /.test(d) && REPS_DONE.some((r) => r.test(d)); };
 
+/** "One or two left": the lower. */
+const OR_LEFT = /\b(\d{1,2}) (?:or|to|maybe) (\d{1,2})(?: more| good| reps)* (?:left|in the tank|in reserve|in me|to spare)\b/;
 /** Reps left in the tank in a line, 0 to 4 (4 is 4 or more), or null. */
 function leftIn(t) {
   if (EMPTY.test(t)) return 0;
   if (PLENTY.test(t)) return 4;
+  const or = OR_LEFT.exec(digits(t));
+  if (or) return Math.min(4, Number(or[1]), Number(or[2]));
   for (const r of LEFT) {
     const n = num(t.match(r)?.[1] ?? '');
     if (n !== null) return Math.min(4, n);
@@ -314,17 +324,45 @@ const MANY = /^(a lot|lots|lots more|plenty|tons|a ton|way more|a bunch|many|qui
 const FILL = '(?:maybe|about|probably|at least|like|around|uh|um|well|yeah|oh|easily|another|i think|id say|i guess|i could have done|i couldve done|could have done|couldve done|i had|had|i could do|say)';
 const HOW_MUCH = new RegExp(`^(?:${FILL} )*(\\d{1,2})(?: (?:to|or|maybe|through) (\\d{1,2}))?((?: (?:more|left|reps?|easy|easily|at least|in the tank|probably|maybe|i think|or so|for sure))*)$`);
 /**
- * How many more they could have done, answered to that question: "five to ten more" is in between. named: "more" or "left" is in it.
- * @param {string} text @returns {{n: number, named: boolean}|null}
+ * How many more they could have done, answered to that question: of "one or two" the lower, "five to ten more" is in between. named: "more" or "left" is in it; range: two numbers.
+ * @param {string} text @returns {{n: number, named: boolean, range: boolean}|null}
  */
 export function moreLeft(text) {
-  const t = digits(normal(String(text ?? '').replace(/(\d)\s*[-–]\s*(\d)/g, '$1 to $2')));
-  if (MANY.test(t)) return { n: 6, named: true };
+  const t = zeros(digits(normal(String(text ?? '').replace(/(\d)\s*[-–]\s*(\d)/g, '$1 to $2'))));
+  if (MANY.test(t)) return { n: 6, named: true, range: false };
   const m = t.match(HOW_MUCH);
   if (!m || (/\breps?\b/.test(m[3]) && !/\b(more|left|tank)\b/.test(m[3]))) return null; // "eight reps" is how many they did
   const [a, b] = [Number(m[1]), m[2] ? Number(m[2]) : null];
   if (a > MOST_MORE) return null; // "fifteen" may be a weight: asked
-  return { n: b !== null && b > a ? Math.floor((a + b) / 2) : a, named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t) };
+  return { n: b === null ? a : a > 4 && b > a ? Math.floor((a + b) / 2) : Math.min(a, b), named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t), range: b !== null };
+}
+
+const zeros = (t) => t.replace(/\b(zero|none|nothing)\b/g, '0');
+const SOME = '(\\d{1,2})(?: (?:or|to|maybe) (\\d{1,2}))?(?: (?:more|left|reps?|in the tank|in me))*';
+const LAST = '(?: (?:left|more|in the tank|i think|i guess|probably|maybe|or so))*';
+const ON_IT = `(?:on|for|with) (?:the |my )?${LIFTS.replace(/^\(\?:[^)]*\)\?/, '')}`;
+const TWO_OF_THEM = new RegExp(`^(?:${FILL} )*${SOME}(?:,? (?:and then|and|then))(?: ${FILL})* ${SOME}${LAST}$`);
+const ON_BOTH = [new RegExp(`^(?:${FILL} )*${SOME} (?:(?:on|for|with|of) )?(?:each(?: one| of them)?|both(?: of them| lifts)?|apiece)${LAST}$`), new RegExp(`^(?:on |for )?both(?: of them)? ${SOME}${LAST}$`)];
+const EACH_NAMED = new RegExp(`^(?:${FILL} )*${SOME} ${ON_IT}(?: (?:and then|and|then)(?: ${FILL})* ${SOME} ${ON_IT})?${LAST}$`);
+/**
+ * How many were left on both lifts of a pair, in one line. two: in the order they were asked; both: the same on each; named: with the lift, in a word. Of "one or two" the lower.
+ * @param {string} text @returns {{two?: number[], both?: number, named?: {n: number, lift: string}[]}|null}
+ */
+export function eachLeft(text) {
+  const t = zeros(digits(normal(String(text ?? '')))), low = (a, b) => Math.min(Number(a), Number(b ?? a)), ok = (...ns) => ns.every((n) => n <= MOST_MORE);
+  const one = (lift) => lift.replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
+  const says = (s) => /\b(left|more|in the tank)\b/.test(s), many = (s, n) => (n > 4 || /\breps?\b/.test(s)) && !says(s); // "eight and seven" is how many they did
+  const both = ON_BOTH.map((r) => t.match(r)).find(Boolean);
+  if (both) return ok(low(both[1], both[2])) && !many(t, low(both[1], both[2])) ? { both: low(both[1], both[2]) } : null;
+  const on = t.match(EACH_NAMED);
+  if (on) {
+    const named = [{ n: low(on[1], on[2]), lift: one(on[3]) }, ...(on[4] ? [{ n: low(on[4], on[5]), lift: one(on[6]) }] : [])];
+    return named.every(({ n }) => n <= 4) || says(t) ? { named } : null; // "20 on the press" is a weight
+  }
+  const two = t.match(TWO_OF_THEM);
+  const [first, then] = t.split(/ (?:and then|and|then) /);
+  if (two && (many(first, low(two[1], two[2])) || many(then, low(two[3], two[4])))) return null; // "eight reps and one left" is one set told whole
+  return two && ok(low(two[1], two[2]), low(two[3], two[4])) ? { two: [low(two[1], two[2]), low(two[3], two[4])] } : null;
 }
 
 /** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
