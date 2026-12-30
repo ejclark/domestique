@@ -104,28 +104,16 @@ test('the short-day switch and the plan show the same minutes', () => {
   $('short').change();
 });
 
-test('tapping a lift opens its technique sheet: five cards in order, then the steps in words; Close comes back', () => {
-  const squat = $('plan').all().find((e) => e.dataset.lift === 'split-squat');
-  squat.click();
+test('tapping a lift opens its how-to: the lift going round, the mistake beside it; Close comes back and nothing goes on moving', () => {
+  $('plan').all().find((e) => e.dataset.lift === 'split-squat').click();
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
   assert.equal(text('tech-title'), 'Split squat');
-  // the plan's first lift is the easier split squat (owner, Dec 19): its cards in order, rep cards play on tap
-  const steps = $('tech-cards').all().filter((c) => c.dataset.card), cards = steps.map((c) => c.dataset.card);
-  // the way in: one full-size card a step (split squat: pick up, then step forward), then the rep
-  assert.deepEqual([cards[0], cards[cards.indexOf('start') - 1], cards.at(-1)], ['setup-1', 'setup', 'mistake']);
-  assert.ok(['start', 'bottom', 'up'].every((c) => cards.includes(c)));
-  // it has a loop from two sides (src/lift-loop.js): that shows the rep, so its steps are words under it, and nothing else on the page moves by itself
-  const loops = $('tech-cards').all().filter((c) => c.tagName === 'LIFT-LOOP');
-  assert.deepEqual(loops.map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'angles', true]]);
-  assert.ok(['start', 'bottom', 'up'].every((k) => { const c = steps.find((x) => x.dataset.card === k); return c.tagName === 'DIV' && !/<svg/.test(c.innerHTML); }));
-  assert.match(steps.find((c) => c.dataset.card === 'setup').innerHTML, /<img class="st-how" src="[^"]*lifter3d\/how\/(?:bare\/)?split-squat-start\.webp"/, 'the way in is the 3D lifter too');
-  const said = steps.map((c) => c.innerHTML.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).join('|');
-  assert.match(said, /^ 1 Set up .*\| 2 Set up .*\| 3 Set up .*\| 4 Start .*\| 5 Bottom .*Back knee just above the floor.*\| 6 Up .*Up in 1 s: .*\| 7 Set them down .*\| ✕ Don&#39;t: chest folds forward Fix: /s, 'every step numbered in order, its words beside its picture');
-  assert.match(text('tech-steps'), /^Each side: Right foot back/);
-  let gone = 0; loops[0].remove = () => { gone += 1; };
+  const loops = () => $('tech-cards').all().filter((c) => c.tagName === 'LIFT-LOOP');
+  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'angles', true]]);
+  assert.match(text('tech-cards'), /Chest folding forward/);
   $('tech-close').click();
-  assert.equal(gone, 1, 'the loop goes with the sheet: nothing goes round under a workout');
+  assert.equal(loops().length, 0, 'the loop goes with the page: nothing goes round under a workout');
   assert.equal($('tech').hidden, true);
   assert.equal($('pick').hidden, false);
 });
@@ -156,32 +144,10 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   assert.equal($('pick').hidden, false);
 });
 
-test('every step of the how-to is the 3D lifter; the rep goes round on tap; with less motion nothing plays', async () => {
+test('with less motion nothing plays by itself: his picture, and all the cues at once', async () => {
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
-  openSheet('db-squat', { start: 'Start: 15 lb each hand' });
-  const card = (id) => $('tech-cards').children.find((c) => c.dataset.card === id), shown = (id) => /lifter3d\/how\/(?:bare\/)?([\w-]+)\.webp/.exec(card(id).innerHTML)?.[1];
-  assert.match(text('tech-meta'), /Down 2 s, up 1 s\. Tap ▶ to see it move/);
-  assert.deepEqual(['setup-1', 'setup', 'start', 'bottom', 'finish', 'mistake'].map(shown), ['setup-1', 'start', 'start', 'bottom', 'setup-1', 'mistake'].map((x) => `db-squat-${x}`));
-  assert.ok($('tech-cards').children.every((c) => !/<svg/.test(c.innerHTML)), 'no drawing beside him');
-  for (const id of ['setup-1', 'setup', 'finish', 'mistake']) assert.equal(card(id).tagName, 'DIV', `${id} stays still`);
-  assert.equal(card('bottom').attrs['aria-label'], 'Bottom: tap to play the rep');
-  card('bottom').click();
-  assert.equal(card('bottom').attrs['aria-pressed'], 'true', 'playing');
-  assert.match(card('bottom').innerHTML, /<video src="[^"]*db-squat\.mp4#t=2"/, 'from the step that was tapped');
-  card('start').click(); // another step takes over: the first is still again
-  assert.equal(card('bottom').attrs['aria-pressed'], 'false');
-  assert.doesNotMatch(card('bottom').innerHTML, /<video/);
-  card('start').click();
-  assert.equal(card('start').attrs['aria-pressed'], 'false', 'a second tap stops it');
-  assert.match(card('setup-1').innerHTML, /Weight:<\/b> 15 lb each hand/, 'the first step keeps its weight line');
-  assert.doesNotMatch(card('setup').innerHTML, /Weight:/, 'and the last only its own words');
   globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
-  try {
-    openSheet('db-squat', {});
-    assert.equal(card('start').tagName, 'DIV'); assert.equal(shown('bottom'), 'db-squat-bottom'); assert.doesNotMatch(text('tech-meta'), /▶/);
-  } finally {
-    delete globalThis.matchMedia;
-  }
+  try { openSheet('db-squat'); assert.match(text('tech-cards'), /Thighs level with the floor\. Keep your chest up/); } finally { delete globalThis.matchMedia; }
   closeSheet();
 });
 

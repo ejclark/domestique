@@ -44,8 +44,6 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-lift button.st-tech-card { min-height: 0; padding: 0; border: 0; background: none; }
 .st-tech-card svg { display: block; width: 100%; height: auto; aspect-ratio: 200 / 275; }
 .st-tech-card:focus-visible { outline: 3px solid var(--mark-cyan); outline-offset: 2px; }
-.st-play-tag { position: absolute; right: 8px; bottom: 8px; font: 800 14px var(--font-text); color: var(--mark-cyan); background: var(--bg); border: 1px solid var(--mark-cyan); border-radius: 999px; padding: 6px 12px; pointer-events: none; }
-.st-play-tag.st-on { color: var(--on-accent); background: var(--mark-cyan); }
 .st-tech-steps { margin: 6px 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; line-height: 1.45; color: var(--text); }
 .st-tech-steps b { color: var(--strong); }
 .st-sheet-foot { position: sticky; bottom: 0; background: var(--bg); padding: 6px 0 10px; }
