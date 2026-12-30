@@ -22,6 +22,8 @@ export const SURE_MS = 200;
 export const STILL_MS = 1200;
 /** Going back over a line, the phone changes a word here and there ("how is", "how's"); less alike than this it is another line. */
 const ALIKE = 0.5;
+/** The one word the coach waits for ("ready", "done") is taken once it has stood still this long, ms: whoever says it says nothing after it. Our own number. */
+const BRIEF_MS = 450;
 /** A word without its marks, as two versions of a line are compared. @param {string} w */
 const plain = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** A session that ends by itself is followed at once by the next, so few words fall in between; one that fails waits, at first twice this, and at most: */
@@ -47,10 +49,10 @@ export class Listener {
    *   comes in, finished or not, so the coach can stop talking at the rider's first words; when: the last new word, the
    *   phone's word that the line is finished (null: it never said), and now, for the report; openMs: how long the line was open; early: taken before the phone finished it; onSame: a line came in again
    *   and was dropped, so nothing more is on its way; urgent: does this
-   *   say that the rider is unwell?; soon: may this be passed on before the phone has finished it? (not a class that talks on and on: each costs a call)
+   *   say that the rider is unwell?; brief: is this the one word the coach waits for?; soon: may this be passed on before the phone has finished it? (not a class that talks on and on: each costs a call)
    */
-  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
-    Object.assign(this, { Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, soon, now, setTimer, clearTimer, lang });
+  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, brief = () => false, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
+    Object.assign(this, { Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, brief, soon, now, setTimer, clearTimer, lang });
     this.on = false;
     this.starts = 0;
     this.wait = 0;
@@ -140,7 +142,7 @@ export class Listener {
       if (this.partial) all.push(this.partial);
       if (this.partial && this.grown(this.partial)) {
         this.clearTimer(this.still);
-        this.still = this.setTimer(() => this.early(), STILL_MS);
+        this.still = this.setTimer(() => this.early(), this.brief(this.partial) ? BRIEF_MS : STILL_MS);
       }
       if (!all.length) return void this.onSame(); // only what was passed on already
       if (this.coachTalking()) this.over = true;

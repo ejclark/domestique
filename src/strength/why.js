@@ -3,8 +3,8 @@
  */
 import { normal } from '../talk.js';
 
-/** "What went wrong?" is asked once in this long, and an answer to it comes within WHY_MS. */
-const WHY_AGAIN_MS = 300000;
+/** "What went wrong?" is asked once in this long, which is once a workout (asked every five minutes it was one more thing to be cross about, Dec 30), and an answer to it comes within WHY_MS. */
+const WHY_AGAIN_MS = 1800000;
 export const WHY_MS = 15000;
 export const WHY_LINE = 'What went wrong?';
 

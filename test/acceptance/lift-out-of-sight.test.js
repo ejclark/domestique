@@ -53,7 +53,8 @@ test('Q: Does the count talk over me, or over the coach, or get taken for me?', 
   const n = g.spoken.length;
   g.b.words('coach hang on');
   g.b.beat('4.');
-  assert.equal(g.spoken.length, n, 'I am talking');
+  assert.equal(g.last(), '4.', 'I am talking, and the next number still comes: with one left out I lose my place');
+  assert.equal(g.spoken.length, n + 1);
   await g.wait(6);
   assert.notEqual(g.b.view().answer, '3.', 'a number is not an answer that stays up');
   await g.say('coach done');
@@ -95,11 +96,11 @@ test('Q: On my back with the weights up, I said ready, and it is quiet for twelv
   assert.match(g.spoken.slice(n).map((x) => x.text).join(' '), /I'll count you in\./, 'the next set says what the quiet is for');
 });
 
-test('Q: I was told to stay standing and said ready. When do I lie down, and what are the fifteen seconds for?', async () => {
+test('Q: I got under the weights and said ready. Does it count at once, and tell me what the count is for?', async () => {
   for (const ex of GOES_UNDER) assert.ok(GET_DOWN[ex], `${ex} says how to get there`);
   for (const line of Object.values(GET_DOWN)) assert.ok(line.split(' ').length <= 6 && !/\bback\b/.test(line), `${line}: short, and no word the coach takes for an order`);
   const g = await onTheBench();
-  assert.match(g.all(), /Stay standing\..*Sit, kick, lie down, weights up\. Follow my count\./s);
+  assert.match(g.all(), /Get in place, weights up\. .*Follow my count\./s);
   await g.wait(40);
   await g.say('coach done');
   const n = g.spoken.length;

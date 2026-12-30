@@ -16,7 +16,7 @@ import { WRAP_LINE } from './buddy-words.js';
 import { framed } from './frame.js';
 import { tried } from './step-back.js';
 import { ALWAYS, micLook } from './mic-look.js';
-import { GOES_UNDER, UP_LINE } from './out-of-sight.js';
+import { GOES_UNDER, UP_LINE, UNDER_LINE } from './out-of-sight.js';
 
 const TICK_MS = 250;
 const $ = (id) => document.getElementById(id);
@@ -83,8 +83,8 @@ export function micSwitch(v, mic, now = Date.now()) {
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
 export const heldWord = (v) => (!v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
-/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). @param {{gate?: boolean}} v @param {string} [ex] the lift that comes */
-export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? UP_LINE.replace('.', '') : '');
+/** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). By voice it is said from there. @param {{gate?: boolean, byTap?: boolean}} v @param {string} [ex] the lift that comes */
+export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? (v.byTap ? UP_LINE : UNDER_LINE).replace('.', '') : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
@@ -178,7 +178,8 @@ export function setupBuddy({ storage, voice, wanted }) {
       Recognition,
       onWords: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
       coachTalking: () => voice.active(),
-      onHeard: (text, conf, over) => buddy === mine && mine.heard(text, conf, over),
+      onHeard: (text, conf, over, when) => buddy === mine && mine.heard(text, conf, over, when),
+      brief: (text) => buddy === mine && mine.isDue(text), // the one word it waits for doesn't wait for more of them
       onState: (s) => {
         if (buddy !== mine) return;
         if (s !== mic) log.add('mic', { state: s });
