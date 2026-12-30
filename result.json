@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop",
+  "--only",
+  "day-list"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 120
+}
