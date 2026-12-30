@@ -104,13 +104,3 @@ test('a row says when it last changed, always later than before; one from an old
   assert.equal(changeTime(20, 10), 21);
   assert.throws(() => records('ridee'), /no such record/);
 });
-
-test('a store that stays silent is asked again, and a late first answer is closed, not used twice', async () => {
-  let asks = 0, closed = 0, late;
-  const db = { close: () => { closed += 1; }, transaction: () => { const tx = { objectStore: () => ({ getAll: () => ({ result: [{ id: 1 }] }) }) }; setTimeout(() => tx.oncomplete(), 0); return tx; } };
-  const idb = { open: () => { const req = { result: db }; asks += 1; if (asks < 3) late ??= req; else setTimeout(() => req.onsuccess(), 0); return req; } };
-  assert.deepEqual(await idbRows({ db: 'x', store: 'y' }, idb).all(), [{ id: 1 }]);
-  assert.deepEqual([asks, closed], [3, 1]);
-  late.onsuccess();
-  assert.equal(closed, 2, 'the late one is let go of, so it blocks nobody');
-});

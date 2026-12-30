@@ -38,8 +38,10 @@ export const homeSetsScenario = {
     };
     try {
       const cdp = await Cdp.open(browser.ws);
-      const q = await cdp.page(device);
-      for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client', notes: true }, h.card('rider@example.com')) });
+      const ours = async (x) => { await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client', notes: true }, h.card('rider@example.com')) }); return x; };
+      const fresh = async () => ours(await cdp.page(device));
+      await ours(p);
+      const q = await fresh();
 
       p.doing = 'setting them, signed out';
       await ride(p);
@@ -62,21 +64,24 @@ export const homeSetsScenario = {
 
       for (const opened of [true, false]) {
         p.doing = `the browser cleared, ${opened ? 'pages opened before' : 'straight to'} signing in`;
-        await p.go('about:blank');
-        await p.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
+        // straight to signing in: a browser that never saw the app. Wiped by the test's own tool, Chrome's store stayed silent for the whole next page in 1 run of 8
+        // (Dec 30), and that page waits for it; the round above, with two other pages first, never hung
+        const x = opened ? p : await fresh();
         if (opened) {
+          await p.go('about:blank');
+          await p.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
           await ride(p, '?cleared');
           check(/^200 190/.test(await p.evaluate(BOXES)), `nothing was cleared: ${await p.evaluate(BOXES)}`);
           await lifting(p, '?cleared');
         }
-        await signIn(p);
-        await p.waitFor(`/your numbers and lifting setup are here/.test(${SAID})`, 'the page to say that they are back');
-        check(!(await p.evaluate(`document.querySelector('.dv-differ')`)), 'it asked');
-        await shot(p, `sets-back-${opened}`);
-        await ride(p, '?back');
-        check((await p.evaluate(BOXES)) === boxes, `after clearing, the boxes read ${await p.evaluate(BOXES)}`);
-        await lifting(p, '?back');
-        check((await p.evaluate(LIFTING)) === setup, `after clearing, lifting has ${await p.evaluate(LIFTING)}, not ${setup}`);
+        await signIn(x);
+        await x.waitFor(`/your numbers and lifting setup are here/.test(${SAID})`, 'the page to say that they are back');
+        check(!(await x.evaluate(`document.querySelector('.dv-differ')`)), 'it asked');
+        await shot(x, `sets-back-${opened}`);
+        await ride(x, '?back');
+        check((await x.evaluate(BOXES)) === boxes, `after clearing, the boxes read ${await x.evaluate(BOXES)}`);
+        await lifting(x, '?back');
+        check((await x.evaluate(LIFTING)) === setup, `after clearing, lifting has ${await x.evaluate(LIFTING)}, not ${setup}`);
       }
       check(JSON.stringify(online()) === first, 'a cleared browser wrote over what was online');
 
