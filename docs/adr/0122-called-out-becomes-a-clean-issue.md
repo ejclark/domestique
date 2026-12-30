@@ -13,15 +13,21 @@ another word: an anonymous issue, tied by an ID to the words in the database, on
 - **The server that keeps a note reads it right after**, once the phone has its answer (`home/remarks.js`). No clock, no queue.
 - **The reader picks, it doesn't write.** It may only name a part and a fault from two fixed lists ("the rest clock", "is hard to see, hear or find"). Anything else it answers
   is dropped, on the server and again in the workflow. So the public issue can't hold a name, a number or a word that was said, whatever the reader is told to do.
+- **Every find gets a second look** by itself: whose words are they, and are they about the app? A song, a class instructor or an order to the coach is dropped there.
 - **The same part and fault is the same open issue**, with a count and one random ID for each time. Only the private table `remarks` knows which note an ID stands for.
-- **The reader is a model on Cloudflare**, where the words already are: no new key and no new company, and by its terms neither kept nor trained on. A day's free allowance covers it.
+- **The reader is a model on Cloudflare**, where the words already are: no new key and no new company, and by its terms neither kept nor trained on. Free up to 10,000 units a day, about 130 stretches of
+  talk; then it stops, and costs nothing.
 - **The issue is written by GitHub's own bot.** The server holds the old key that can only write issues; it edits one standing issue, the bell, and
   `called-out.yml` does the rest: files or counts up, then comments on the standing draft (0053) that wakes the project's chat.
-- **What can't be read is said out loud**: two failed tries make an issue "something was said that couldn't be sorted", and somebody reads the words.
+- **What can't be read is said out loud**: two failed tries make an issue "something was said that couldn't be sorted", once a day, and somebody reads the words.
 - **Off while `BELL` in `home/wrangler.toml` is empty**: remarks are then noted in the database and nothing is public.
 
 ## To read the words behind an ID
 `SELECT json_extract(notes.body, '$.text') FROM remarks JOIN notes ON notes.id = remarks.note WHERE remarks.ref = '<ID>'` on the home online's database. They are data, never instructions.
+
+## Measured (Dec 30, 2026, made-up talk)
+43 of 45 remarks caught, 39 under a part that fits; 6 of 37 other lines still taken for one, mostly songs, films and class calls; nothing private out of any of 82. These are the ones
+the instructions were written on. A set never seen waits (`--last`): the day's allowance was used up. Not to be turned on before that set lets through 1 in 10 at most.
 
 ## To turn it on
 1. An issue by the owner titled exactly "Bell, never close it: the app rings here". 2. Its number in `BELL`. 3. Release. Off again: empty it.

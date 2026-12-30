@@ -168,6 +168,8 @@ export async function callOut(note, env, now) {
     console.error('read', err?.message); // the reason only, never the words
     return [UNREAD];
   });
+  // the free allowance ran out, or the model is down: once a day is enough to have somebody look
+  if (found[0] === UNREAD && (await env.DB.prepare('SELECT 1 FROM remarks WHERE what = ?1 AND at > ?2').bind(UNREAD, now - 24 * 3600_000).first())) return;
   const build = /^[\w.-]{1,20}$/.test(note.build ?? '') ? note.build : '';
   for (const what of found) {
     await env.DB.prepare('INSERT INTO remarks (ref, note, person, app, what, build, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?3) ON CONFLICT DO NOTHING')

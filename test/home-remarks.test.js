@@ -130,6 +130,8 @@ test('a reader that fails is said out loud, not lost', async () => {
   await s.say('the arrows are tiny');
   assert.equal(tries, 2);
   assert.equal(titleOf(heard(s.rung[0].body)[0]), 'Lifting: something was said that couldn’t be sorted');
+  await s.say('and again');
+  assert.equal(s.rung.length, 1, 'once a day: a free allowance that ran out doesn’t wake anybody at every word');
 });
 
 test('GitHub down: it goes with the next one. No bell, or too many in a day: it stays in the database', async () => {
