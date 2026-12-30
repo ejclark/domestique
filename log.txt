@@ -1,0 +1,12 @@
+(node:2937) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:55
+      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}${whom()}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${hand === 'chalk' ? '' : '&light'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
+                                                                                                     ^
+
+ReferenceError: whom is not defined
+    at shoot (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:55:102)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:98:81
+
+Node.js v22.24.0
