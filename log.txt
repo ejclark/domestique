@@ -1,0 +1,6 @@
+cs-row film: 242 s
+floor-press film: 251 s
+triceps film: 110 s
+3 lifts
+(node:2619) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
