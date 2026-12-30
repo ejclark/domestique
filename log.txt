@@ -1,0 +1,6 @@
+phone {"said":["Push your hips back","Stop before your back rounds"]} 
+side {"said":["Push your hips back","Stop before your back rounds"]} 
+laptop {"said":["Push your hips back","Stop before your back rounds"]} 
+tv {"said":["Push your hips back","Stop before your back rounds"]} 
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

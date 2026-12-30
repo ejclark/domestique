@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/lift-tips.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,side,laptop,tv"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 49
+}
