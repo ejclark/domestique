@@ -174,7 +174,7 @@
 8:17  GONE AGAIN: "Press up over your shoulders" after 3.5 s
 8:17  IT SAYS: There your bones help hold the weight up.
 8:22  GONE: Here I answer you in my own words.
-8:22  ON SCREEN NOW (new): Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: elbows straight out
+8:22  ON SCREEN NOW (new): Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: arms over your face
 8:22  GONE AGAIN: "There your bones help hold the weight up." after 5.3 s
 8:54  ON SCREEN NOW (new): Stay standing | Say “ready”
 8:57  IT SAYS: Bench press. 10 reps. Stay standing. Tell me when you're set.
@@ -195,10 +195,10 @@
 9:40  I SAY: done
 9:41  ON SCREEN NOW (new): Got “done” | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb each hand
 9:41  IT SAYS: Weights to your chest, then knees up, sit up. Put the 8s down. Rest 60.
-9:42  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
+9:43  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
 9:45  GONE AGAIN: "Got “done”" after 4 s
 9:47  ON SCREEN NOW (new): Dial both ends in the cradle. Shake it: no plate moves.
-9:47  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.8 s
+9:47  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.3 s
 9:48  PICTURE 27.png: the rest
 9:51  IT SAYS: Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
 10:29  ON SCREEN NOW (new): Stay standing | Say “ready”
@@ -228,14 +228,14 @@
 11:26  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
 11:29  GONE AGAIN: "Got “done”" after 4 s
 11:31  ON SCREEN NOW (new): Last set: did you get all 10? | Say “yes” or “I got eight” | [Yes, all 10] | [No, fewer]
-11:31  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.8 s, "[10? reps Say “yes” or “I got 8”]" after 6 s
+11:31  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 5 s, "[10? reps Say “yes” or “I got 8”]" after 6 s
 11:31  IT SAYS: Did you get them all?
 11:32  PICTURE 29.png: the rest
 11:55  ON SCREEN NOW (new): [10? reps]
-11:55  ON SCREEN NOW (new): Last set: did you get all 10? “Yes” or “I got 8”
+11:56  ON SCREEN NOW (new): Last set: did you get all 10? “Yes” or “I got 8”
 11:57  I SAY: two left
 11:58  ON SCREEN NOW (new): Got “two left” | [10? reps Say “yes” or “I got 8”]
-11:58  GONE AGAIN: "Last set: did you get all 10? “Yes” or “I got 8”" after 2.5 s, "[10? reps]" after 3.3 s
+11:58  GONE AGAIN: "Last set: did you get all 10? “Yes” or “I got 8”" after 2.3 s, "[10? reps]" after 3.3 s
 11:58  IT SAYS: Here I answer you in my own words.
 11:59  ON SCREEN NOW (new): Here I answer you in my own words.
 12:02  GONE AGAIN: "Got “two left”" after 4 s
@@ -278,7 +278,7 @@
 14:23  I SAY: two left
 14:24  ON SCREEN NOW (new): Got “two left” | [10 reps]
 14:24  IT SAYS: Here I answer you in my own words.
-14:26  ON SCREEN NOW (new): Here I answer you in my own words.
+14:25  ON SCREEN NOW (new): Here I answer you in my own words.
 14:28  GONE AGAIN: "Got “two left”" after 4 s
 14:56  ON SCREEN NOW (new): Get set
 14:56  IT SAYS: Same again. 10 reps. Last set.
@@ -655,7 +655,7 @@ ROOM ON THE SCREEN
    3.2%  Shoulders back and down, letters 47 px
    3.2%  Breathe out as you push, letters 47 px
    3.2%  Finish over your shoulders, letters 47 px
-   3.2%  Avoid: elbows straight out, letters 47 px
+   3.2%  Avoid: arms over your face, letters 47 px
    2.8%  Here I answer you in my own words., letters 28 px
    1.5%  Done by 3:38 3 min behind 3 of 13 sets · 7:37, letters 28 px
    1.5%  Done by 3:38, letters 43 px

@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 244]
+- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 245]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes; load()/main() read [28, 79]
 ### Screens and copy
@@ -65,9 +65,9 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
-- Fit-test strings, cards, big type; limbs reach marks; frames obey the body, read as lifts; shoot states; words measured; right by wrong; film motion; read pictures [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179, 244, 245]
+- Fit-test strings, cards, big type; limbs reach marks; frames obey the body, read as lifts; shoot states; words measured; right by wrong; film motion; read pictures [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179, 245, 246]
 ### Performance
-- Bank before/after; keep role loads short [83, 84, 137, 148]
+- Bank before, after, slow; short loads [83, 84, 137, 148, 244]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -1036,13 +1036,17 @@ Rule: whether work is live is read from today's files, line by line, and a fix t
 Every spoken order had a test, each said into silence. Two seconds after "two left", as the answer came in, the same words were taken for more talk: pause, back, the reps, the pounds. The fix for each order alone had been right.
 Rule: a spoken order is tested in the moments around other talk too: just after an answer, while it thinks, while it speaks, and as the screen changes.
 
-## 244. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
+## 244. The smaller file made the stand-in slower (Dec 30, the film man's file)
+Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
+file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
+
+## 245. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
 **What happened:** on the leg extension's clip the owner saw at once that the legs were bad: his shorts gaped like a pipe and tore, his bent knee had flat corners, his calf lay inside the seat. I had
 looked at every lift, small, and called them right. **Why:** a loose cloth keeps the gap it has on a standing man; a slimmed skin keeps few points where a straight leg is flat, and those are the ones that
 bend; the seat had been wrong for days under a dark, tight pair of shorts. **Do instead:** pose him, don't only stand him: `test/strength/lifter3d-bend.test.js` measures hem, knee and seat in every lift.
 Look at a joint so close that it fills the picture, bent as far as any lift bends it, before calling a body or a garment done.
 
-## 245. The strongest single picture lost to two weaker ones side by side (Dec 30, lines on the how-to)
+## 246. The strongest single picture lost to two weaker ones side by side (Dec 30, lines on the how-to)
 Seventeen designs were judged one at a time: how big he is, how soon the line reads. That ranked a big lifter whose line bends red for a second above two smaller ones, right and wrong together. The owner took the pair at once: it helps him spot the difference. Half the size had counted against it, and nobody had asked what the picture is for.
 The next round leaned the same way twice more: halves on top of each other because he is bigger so, and the slice of good angles dropped twice as clutter. He took next to each other, and the slice.
 Rule: when the job is to tell two things apart, both are in view at the same moment, next to each other, in step, from one camera, and what is allowed is drawn with them; size comes after that.
