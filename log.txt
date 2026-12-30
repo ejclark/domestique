@@ -1,0 +1,5 @@
+the film man stands there
+Error: spawnSync ffmpeg ENOENT
+(node:2608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
