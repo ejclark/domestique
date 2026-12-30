@@ -17,6 +17,7 @@ import { stepFile } from '../../src/strength/position-pics.js';
 import { WAYS } from '../../src/lifter3d/way-in/scene.js';
 import { lessonOf } from '../../src/lifter3d/way-in/lesson.js';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
+import { LIGHT } from '../../src/lifter3d/light-line.js';
 import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
 
 const DIR = fileURLToPath(new URL('../../src/lifter3d/way-in/stills/', import.meta.url)), INDEX = join(DIR, 'index.js'), SIZE = 860, dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit)), OUTFITS = Object.keys(TOPS);
@@ -28,7 +29,7 @@ async function shows() {
   const body = await readBody(), lifts = await loadLifts(Object.keys(LESSONS)), ways = Object.fromEntries(Object.keys(LESSONS).map((id) => [id, WAYS[id].make(body, lifts[id])])), near = (k, v) => (typeof v === 'number' ? Math.round(v * 200) / 200 + 0 : v);
   return Object.fromEntries(Object.entries(ALL).map(([file, { lift, part, bells }]) => {
     const l = lessonOf(ways[lift], part), m = l.at(l.sec, { empty: !bells });
-    return [file, createHash('sha256').update(JSON.stringify([m.solved.joints, bells && m.bells, m.solid, SIZE, OUTFITS.map((o) => [dress(o), ...worn(o)])], near)).digest('hex').slice(0, 12)];
+    return [file, createHash('sha256').update(JSON.stringify([m.solved.joints, bells && m.bells, m.solid, LIGHT, SIZE, OUTFITS.map((o) => [dress(o), ...worn(o)])], near)).digest('hex').slice(0, 12)];
   }));
 }
 /** Those that are missing or show something else by now. */
