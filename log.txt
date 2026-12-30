@@ -1,0 +1,4 @@
+pass  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  49149 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":50023,"results":[{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":true,"ms":49149,"detail":{"screens":64,"firstPictureAt":134}}]}
+(node:2645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
