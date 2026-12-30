@@ -70,6 +70,35 @@ export const liftPairRestScenario = {
   },
 };
 
+/** Page code: a lift's rest with "Avoid" on, as the page itself words it, on a wide page; and which of its words meet each other or the two frames. Its foot line is the longest answer about the set before. */
+const WIDE = (lift) => `(async () => { const at = (f) => import(new URL(f, document.baseURI).href), $ = (id) => document.getElementById(id), [ui, words, films, teach, frame] = await Promise.all(['src/strength/live-ui.js', 'src/strength/buddy-words.js', 'src/strength/part-film.js', 'src/strength/teaching/under.js', 'src/strength/frame.js'].map(at));
+  const ex = '${lift}', { steps, avoid } = films.partsOf(ex), ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((b) => b.width > 2); }, bad = [];
+  $('live').dataset.tall = String(frame.standsTall({ ex })); $('steps').dataset.each = $('steps').dataset.alone = 'false'; document.querySelector('.st-next-name').textContent = words.shortName({ ex }); ui.drawSteps($('steps'), steps, 3, true, 0, { avoid, under: teach.underOf(ex, 3) || 'Too heavy? 2.5 lb lighter' }); $('foot').hidden = false; $('foot').textContent = 'One-leg calf raise, 2 left.';
+  $('pair-over').innerHTML = '<lift-loop lift="' + ex + '" view="pair" lead></lift-loop>'; $('pair-over').hidden = false; await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  const lis = [...$('steps').children], last = lis.at(-1).getBoundingClientRect(), more = getComputedStyle(lis.at(-1), '::after'), k = last.height / parseFloat(getComputedStyle(lis.at(-1)).height), under = last.bottom + (7 + parseFloat(more.lineHeight)) * k, foot = ink($('foot'))[0], frames = $('pair-over').querySelector('lift-loop').getBoundingClientRect();
+  if (under > foot.top + 1) bad.push('what to avoid ends ' + Math.round(under - foot.top) + ' under the top of the foot line');
+  const rows = [...document.querySelectorAll('#clock, #set-was, .st-next-set, .st-next-name, .st-next-target .st-cell, #steps li, #foot')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && getComputedStyle(e).clipPath === 'none').flatMap((e) => ink(e).map((b) => ({ e, b })));
+  for (const { e, b } of rows) if (b.right > frames.left + 2 && b.bottom - b.height * 0.2 > frames.top) bad.push('"' + e.textContent.trim().slice(0, 30) + '" meets the frames');
+  const first = ink(lis[0])[0]; for (const { e, b } of rows) if (!$('steps').contains(e) && e.id !== 'foot' && b.left < first.right && b.right > first.left && b.bottom - b.height * 0.2 > first.top + first.height * 0.2 && b.top < first.bottom) bad.push('"' + e.textContent.trim().slice(0, 30) + '" meets the first step');
+  if (frames.height < innerHeight * 0.45) bad.push('the frames are only ' + Math.round(frames.height) + ' high'); return { bad, two: lis.filter((li) => new Set(ink(li).map((b) => Math.round(b.top))).size > 1).length }; })()`;
+const WIDES = [[1270, 730], [1440, 813], [1512, 860], [1920, 1080]];
+
+export const liftPairWideScenario = {
+  name: 'on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift',
+  async run(p, base, device, snap = async () => {}) {
+    await p.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await p.send('Emulation.setDeviceMetricsOverride', { width: 1512, height: 860, deviceScaleFactor: 1, mobile: false });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) }); await fresh(p, base);
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = async (t) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(2500); }, bad = [], two = {};
+    const up = () => p.evaluate(`({ s: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden, four: document.querySelectorAll('#steps:not([hidden]) li[data-part]').length > 3 })`);
+    await p.evaluate(`document.getElementById('start').click()`); await run(12000);
+    let v; for (let i = 0; i < 240; i += 1) { v = await up(); if (v.s === 'rest' && !v.ask && v.four) break; if (v.s === 'set') { await run(20000); await say('done'); } else if (v.ask) await say(v.s === 'rest' ? 'yes' : 'no'); else if (v.s === 'ready') await say('ready'); else await run(3000); }
+    must(v.s === 'rest' && !v.ask && v.four, `no rest with its four lines: ${JSON.stringify(v)}`); await p.evaluate('rehearsal.held = true');
+    for (const [width, height] of WIDES) { await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await run(100);
+      for (const lift of Object.keys(HOW).filter((id) => HOW[id].pair)) { const at = await p.evaluate(WIDE(lift)); if (at.two) two[lift] = at.two; for (const b of at.bad) bad.push(`${lift} at ${width}x${height}: ${b}`); if (pictures.on && (at.bad.length || at.two || lift === 'curl') && width === 1512) await snap(`wide-${lift}`); } }
+    must(!bad.length, `${bad.length} of ${WIDES.length * 48}: ${bad.slice(0, 40).join('; ')}`); return { two };
+  },
+};
+
 /** By itself, with pictures. Not awaited at the top: run.mjs reads this file too. */
 async function pictures() {
   pictures.on = true;
@@ -80,7 +109,7 @@ async function pictures() {
   for (const size of opt('--size', clip ? 'phone' : 'phone,360x640,side,laptop,tv').split(',')) {
     const p = await cdp.page(deviceOf(size)), snap = async (name) => writeFileSync(join(out, `${size}-${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     try {
-      if (clip) { await open(p, site.url, clip); for (let i = 0; i < 60; i += 1) { await stand(p, i / 15); await snap(`${clip}-${String(i).padStart(3, '0')}`); } } else for (const one of [liftPairScenario, liftPairRestScenario].filter((o) => !only || o.name.includes(only))) console.log(size, JSON.stringify(await one.run(p, site.url, null, snap)), p.errors.join(' '));
+      if (clip) { await open(p, site.url, clip); for (let i = 0; i < 60; i += 1) { await stand(p, i / 15); await snap(`${clip}-${String(i).padStart(3, '0')}`); } } else for (const one of [liftPairScenario, liftPairRestScenario, liftPairWideScenario].filter((o) => !only || o.name.includes(only))) console.log(size, JSON.stringify(await one.run(p, site.url, null, snap)), p.errors.join(' '));
     } catch (e) { process.exitCode = 1; console.error(size, e.message, p.errors.join(' ')); await snap('stopped-here'); }
     await p.close();
   }
