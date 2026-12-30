@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/lifter3d/how-look.mjs",
+  "hammer-curl,row,db-bench,rdl",
+  "--on",
+  "phone,small,side,laptop,tv",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 62
+}

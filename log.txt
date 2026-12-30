@@ -1,0 +1,33 @@
+db-bench-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,421],"words":14}
+row-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,441],"words":14}
+hammer-curl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,441],"words":8}
+rdl-phone {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[380,441],"words":9}
+hammer-curl-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[328,327],"words":8}
+row-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[328,327],"words":14}
+db-bench-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[328,307],"words":14}
+rdl-small {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[328,327],"words":9}
+hammer-curl-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[531,277],"words":5}
+row-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[531,277],"words":11}
+db-bench-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[531,277],"words":11}
+rdl-side {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[531,277],"words":6}
+hammer-curl-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1038,715],"words":5}
+db-bench-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1038,715],"words":11}
+row-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1038,715],"words":11}
+rdl-laptop {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1038,715],"words":6}
+hammer-curl-tv {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1320,897],"words":5}
+row-tv {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1320,897],"words":11}
+db-bench-tv {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1320,897],"words":11}
+rdl-tv {"over":[],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[1320,897],"words":6}
+WRONG:
+db-bench-phone rep: {"over":["Finish over your shoulders"],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[328,328],"words":23}
+hammer-curl-phone rep: {"over":["Only your forearms move"],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[348,348],"words":17}
+rdl-phone rep: {"over":["Stop before your back rounds"],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[348,348],"words":19}
+hammer-curl-small rep: {"over":["Only your forearms move"],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[235,235],"words":17}
+db-bench-small rep: {"over":["Finish over your shoulders"],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[215,215],"words":23}
+rdl-small rep: {"over":["Stop before your back rounds"],"scrolls":false,"broken":[],"clipped":[],"playing":1,"big":[235,235],"words":19}
+(node:2453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2453) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2453) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2453) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2453) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
