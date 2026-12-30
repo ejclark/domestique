@@ -135,14 +135,19 @@ test('Q: "Which set does it mean, and do I have to answer?" the question names t
   assert.deepEqual(asked({ step: 'x' }).asks, true, 'it is asked alone: the guideline waits');
 });
 
-test('Q: "Which one is chosen?" only the other weights are offered, each with why; the chosen one stands in what comes next', () => {
-  const host = new El('div');
-  let took = null;
-  drawLoads(host, 'One-arm row', [{ weight: 12.5, reps: 14, on: false, way: 'down' }, { weight: 15, reps: 10, on: true, way: 'same' }], (w) => { took = w; });
-  assert.equal(host.textContent, 'Too heavy?12.5 lbabout 14 reps');
-  host.children[0].children[0].click();
-  assert.equal(took, 12.5);
-  drawLoads(host, 'One-arm row', [{ weight: 15, reps: 10, on: true, way: 'same' }], () => {});
+test('Q: "Too light. What now?" A step each way says what it is for, the weight that comes next stands between them with its reps, and any other is on its list', () => {
+  const host = new El('div'), took = [];
+  const aim = { id: 'row', weight: 15, reps: 10, unit: 'lb', weights: [12.5, 15, 17.5, 40], set: (w) => took.push(w), up: () => took.push(17.5), down: () => took.push(12.5) };
+  drawLoads(host, 'One-arm row', aim);
+  const [less, mid, more] = host.children[0].children;
+  assert.deepEqual([less.textContent, more.textContent], ['−Too heavy?', '+Too easy?']);
+  assert.match(mid.textContent, /^15lbabout 10 reps/);
+  less.click(); more.click();
+  const pick = mid.children.find((e) => e.tagName === 'SELECT'); pick.value = '40'; pick.change();
+  assert.deepEqual(took, [12.5, 17.5, 40]);
+  drawLoads(host, 'One-arm row', { ...aim, up: null });
+  assert.equal(host.children[0].children[2].disabled, true, 'a day that keeps it light');
+  drawLoads(host, '', null);
   assert.equal(host.hidden, true);
 });
 
