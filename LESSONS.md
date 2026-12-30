@@ -52,7 +52,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
 - Ledger tools take paths by ??; spark: subject first [75, 77]
 ### Git, push
-- Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
+- Gate pushes on npm’s exit code; see new workflows run; ADR, spark ids after a pull (clash: renumber) [50, 57, 59, 245]
 - ls before creating; git status after mutate; live = files today; scratch /tmp/<v>/; public: listed words; secrets: gate [48, 61, 77, 78, 110, 195, 242]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
@@ -1040,4 +1040,7 @@ Rule: a spoken order is tested in the moments around other talk too: just after 
 ## 244. The smaller file made the stand-in slower (Dec 30, the film man's file)
 Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
 file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
-- **245. A workflow file GitHub couldn't read (Dec 30):** an `if:` with ": " inside its quotes broke the file; every push failed it and mailed the owner, while a test that only searched its text passed. Rule: after the first push of a new workflow, look at the list of runs; a hand-run measurement ends green and prints its score.
+
+## 245. GitHub couldn't read a new workflow file (Dec 30, issues from what is called out)
+An `if:` with ": " inside its quotes broke the whole file: every push failed it and mailed the owner, while a test that only searched its text passed.
+Rule: after the first push of a new workflow, look at the list of runs; a hand-run measurement ends green and prints its score.
