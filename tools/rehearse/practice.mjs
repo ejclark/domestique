@@ -94,7 +94,7 @@ try {
     await finishOn(p, base, seedOf({ days: Number(opt('--days', 28)) }), { size: 'phone', open: true });
     await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})};${solid ? NO_DRAWING : ''}` });
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
     await p.go(`${base}${at}`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     await p.evaluate('rehearsal.run(1500)');
@@ -117,7 +117,7 @@ try {
     writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     console.log(`${name}${solid ? ` (${man}, at the end ${all[name].stayed})` : ''}: ${all[name].over ? 'ended by itself' : `NOT ENDED ${lived.error ?? ''}`}, ${all[name].minutes} min, ${sets.length} sets saved, ${other.length} unlike the quiet one  (${Math.round((Date.now() - t0) / 1000)} s)${other.length ? `\n   ${other.join('\n   ')}` : ''}`);
     writeFileSync(join(out, 'result.json'), `${JSON.stringify(all, null, 1)}\n`);
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
   }
 } finally {
   await browser.stop();

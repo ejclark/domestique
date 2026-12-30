@@ -93,8 +93,7 @@ export const liftPhoneRestScenario = {
   name: "a phone's rest, lifter first: every lift and 240 messy rests keep their places",
   async run(p, base) {
     const bad = [], him = []; let n = 0, picks = 0;
-    // the first screen's film has no part in a rest, and in a headless Chrome a page left while it plays held up the next opening for ever
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({})};{ const d = customElements.define.bind(customElements); customElements.define = (n, ...a) => (n === 'lift-loop' ? undefined : d(n, ...a)); }` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     for (const [size, width, height] of SIZES) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: true });
