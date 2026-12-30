@@ -16,9 +16,9 @@ import { trying } from './lab-state.js';
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
 import { judge, answer, understand, EchoGuard } from './talk.js';
-import { opensNote } from './talk-notes.js';
 import { cannedFor, askShown } from './talk-canned.js';
 import { TalkLog } from './talk-log.js';
+import { WordsOut } from './words-out.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
 import { RideMic, Spell, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
@@ -26,7 +26,6 @@ import { VoiceSettings } from './voice-settings.js';
 import { Checks } from './checks.js';
 import { Hush, HUSHED_START, BACK } from './hush.js';
 import { buzz } from './haptics.js';
-import { KEPT } from './note-filing.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
 import { K } from './saved.js';
 
@@ -117,11 +116,11 @@ const MIC = {
 const $ = (id) => document.getElementById(id);
 
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, outbox?: object, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void}} o
- *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them; outbox: where feedback said on a ride waits and goes (send-note.js)
+ * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void}} o
+ *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them
  *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to; sign, hold: what the mic's icon says to him (gear.js)
  */
-export function setupTalk({ storage, director, facts, note, laps = null, outbox = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }) {
   const bar = $('talk-bar');
   const out = $('talk-said');
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };
@@ -179,13 +178,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     changed = { at: now, by };
     const help = now - talk.unwellAt < HELP_MS;
     director.hushed = hush.on = on;
-    const parked = talk.parkNote();
     talk.unsaid(on ? 'hushed' : 'the voice is back');
     if (!help) director.drop();
     trace('hush', { act: on ? 'hushed' : 'back', by }); // the report tells which way the rider used
     note('hush', { act: on ? 'hushed' : 'back', by });
     buzz('tick'); // felt, since nothing is said
-    show(parked ? KEPT : help ? director.line?.text ?? '' : '', 'answer');
+    show(help ? director.line?.text ?? '' : '', 'answer');
     onGear();
     pulse($('gear-voice'));
     if (on || help || !talk.live) return;
@@ -230,6 +228,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   out.addEventListener('click', openAnswers);
   $('talk-answer')?.addEventListener('click', openAnswers);
   const log = new TalkLog({ storage });
+  const words = new WordsOut({ log, kind: 'ride', storage, build: version }); // what they say, on its way to their account (ADR 0120)
   const checks = new Checks({ storage, trace: (type, detail) => log.add(type, detail) });
   /** The ride's log calls this on every event, so a slip in it may never reach the ride. */
   const used = (type, detail) => {
@@ -247,7 +246,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   const screen = () => document.body.dataset.lens || document.body.dataset.view;
   globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
   const settings = laps && new VoiceSettings({ laps, note });
-  const talk = new Talk({ director, facts, settings, outbox, storage, checks, onUpdate, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
+  const talk = new Talk({ director, facts, settings, storage, checks, onUpdate, onHush: (on) => setHush(on, 'voice'), getKey: () => loadClaude(storage), ask: askClaude, show, note, trace, busy: () => speaking(), playing: () => speaking() || (!heardOut.started && Date.now() < director.until) });
   director.yielding = () => talk.riderTalking();
   director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(facts()?.hot) });
 
@@ -333,6 +332,11 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     if (me) me.hidden = !loadClaude(storage);
     onGear();
   };
+  /** The microphone closes, or the ride ends, in the middle of a line: it is kept, and nobody answers it. */
+  const keepHalf = () => {
+    const text = mic.letGo();
+    if (text && !talk.echo.isEcho(text) && !talk.echo.isOwn(text)) log.add('heard', { by: 'mic', text, act: 'ignore', why: 'the microphone closed on it' });
+  };
   /** The mic's icon, tapped: off for this ride, or on again. */
   const flipMic = () => {
     onTap();
@@ -341,7 +345,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       return void director.say(NO_KEY, 'warn');
     }
     wanted = !mic.on;
-    if (!wanted && talk.notes) mic.flush();
+    if (!wanted) keepHalf();
     deaf = false;
     buzz('tick');
     if (wanted && !practice) keepOpen(true); // off lasts for this ride: a tap mid-ride silenced every later one
@@ -398,6 +402,14 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     render('Key removed from this phone. Talk is off.');
   };
   el.forget.addEventListener('click', dropKey);
+  if ($('talk-keep')) {
+    $('talk-keep').checked = words.on();
+    $('talk-keep').disabled = words.stopped();
+    $('talk-keep').addEventListener('change', (e) => words.set(e.target.checked));
+  }
+  const sendAll = () => words.tick({ all: true }).then((n) => n && redraw());
+  globalThis.addEventListener?.('online', sendAll);
+  document.addEventListener('visibilitychange', () => document.visibilityState !== 'visible' && sendAll()); // it may never come back
   $('talk-open')?.addEventListener('change', (e) => {
     keepOpen(e.target.checked);
     voiceCheck?.draw();
@@ -407,7 +419,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   let past = null; // the summary shows a past ride: that ride's own sessions
   const shown = { get sessions() { return past ?? log.sessions; }, get past() { return Boolean(past); } };
   const drawSettings = mountReport($('talk-report'), { log, env, onChange: () => redraw() });
-  const drawSummary = mountReport($('sum-talk'), { log: shown, env, wipes: false });
+  const drawSummary = mountReport($('sum-talk'), { log: shown, env, sent: () => (past ? '' : words.line()), wipes: false });
   let talked = false; // the summary offers the report only after a ride with talk in it
   const redraw = () => {
     drawSettings();
@@ -418,6 +430,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
   voiceCheck = mountVoiceCheck({ Recognition, director, coachTalking, getKey: () => loadClaude(storage), tryKey, dropKey, isOpen, ask: askClaude, log, about, onTap, onStart: () => { check.stop(); hush.begin({}); director.hushed = false; }, onDone: redraw, warn });
   render();
   redraw();
+  words.back().then((n) => n && redraw()); // said before the page closed, or with no signal then
 
   return {
     /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */
@@ -456,8 +469,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     seen: used,
     /** Hushed, the microphone on or off, and what was said, as they are now: for a page about to be loaded again (swap.js). */
     leave() {
-      if (talk.notes) mic.flush(); // a note half spoken is kept
-      talk.closeNote({ quietly: true });
+      keepHalf();
       return { hushed: hush.on, mic: wanted && !deaf, talk: talk.keep() };
     },
     /** The open mic is on for this ride: the page then keeps quiet about sensors that aren't there. */
@@ -517,6 +529,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
         light();
         if (!speaking()) director.release((h) => freshLine(h, facts()));
         if (talk.quiz.open && !speaking() && Date.now() > talk.quiz.open.until) openQuiz(); // Chrome can lose the event that a line has ended
+        words.tick();
         if ((n += 1) % 4 === 0) {
           talk.watch();
           checks.on(screen());
@@ -529,7 +542,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
     },
     /** The ride is over: stop listening, and say what the talking cost. */
     stop() {
-      if (talk.notes) mic.flush();
+      keepHalf();
       director.held = null;
       if (mic.starts) note('talk-mic-restarts', { starts: mic.starts });
       clearInterval(beat);
@@ -543,6 +556,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, outbox 
       talked = Boolean(log.open);
       log.end({ micStarts: starts, micGaps: gaps.n, micGapMs: gaps.ms, voiceStarted: heardOut.started, voiceErrors: heardOut.errors, calls: talk.spend.calls, usd: Math.round(talk.spend.usd * 1e4) / 1e4 });
       redraw();
+      sendAll();
       show('', 'answer');
       if (talk.spend.calls) render(`Last ride: ${talk.spend.calls} question${talk.spend.calls === 1 ? '' : 's'} to Claude, ${costSaid(talk.spend.usd)}.`);
     },
@@ -588,7 +602,7 @@ function setupCheck({ Recognition, coachTalking, onTap, onStart, log, about, onD
     ears = new Listener({
       Recognition, coachTalking,
       onHeard: (text, confidence, overCoach) => {
-        const j = opensNote(text) ? { act: 'answer', why: 'would write it down as feedback' } : judge(text, confidence, { echo: echo.isEcho(text) });
+        const j = judge(text, confidence, { echo: echo.isEcho(text) });
         log.add('heard', { by: 'mic', text, confidence: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, overCoach, act: j.act, intent: j.intent, why: j.why });
         n.heard += 1;
         n.passed += j.act === 'ignore' ? 0 : 1;

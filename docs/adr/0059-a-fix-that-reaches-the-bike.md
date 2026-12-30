@@ -36,7 +36,7 @@ check runs, and dropping checks on the version he is riding is the wrong place t
 5. **Trainer only**, like the questions.
 
 ## What the owner decides
-1. May his notes leave the phone while he rides, as public issues with personal details taken out? (Needs his one-time setup in `docs/feedback.md`.)
+1. May his notes leave the phone while he rides, as public issues with personal details taken out? (Settled by 0120: they go to his private account, and to no list.)
 2. May builds run by themselves during a ride, on his plan, at most 3 a ride?
 3. May a fix go on the trial copy without him looking first, his own yes on the bike being the look?
 

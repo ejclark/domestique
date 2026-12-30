@@ -33,18 +33,18 @@ Fill the fields
 - sets: only for sets they told you about. n is the set's number below. reps is how many they did, left is how many more they could have done (0 to 4, 4 means 4 or more). Use null for what they didn't say. Leave sets empty if they gave no numbers and no clear hint. "Easy" is about 4 left, "couldn't do another" is 0.
 - weight: same, lighter or heavier, for the lift they mean, usually the last one.
 - act: none; more (they want more rest); skip (they want to drop the lift that's next); done (the set is on and they have plainly finished it, though they never said done).
-- feedback: true when they're telling you what should change in this app, or how you talk or work, even if they never say the word feedback. All their words are kept whole for the people who build it. Then say only a few words, like "Got it, that's in the report." Don't argue or explain.`;
+
+When they tell you what should change in this app, or in how you talk or work, say only a few words, like "Got it". Their words are kept with this workout by themselves. Don't argue or explain.`;
 
 const field = (type, extra = {}) => ({ type, ...extra });
 /** What comes back, enforced by the API (structured outputs). Keys have no underscores: readReply strips them. */
 export const SCHEMA = {
-  type: 'object', additionalProperties: false, required: ['say', 'sets', 'weight', 'act', 'feedback'],
+  type: 'object', additionalProperties: false, required: ['say', 'sets', 'weight', 'act'],
   properties: {
     say: field('string'),
     sets: field('array', { items: { type: 'object', additionalProperties: false, required: ['n', 'reps', 'left'], properties: { n: field('integer'), reps: field(['integer', 'null']), left: field(['integer', 'null']) } } }),
     weight: field('string', { enum: ['same', 'lighter', 'heavier'] }),
     act: field('string', { enum: ['none', 'more', 'skip', 'done'] }),
-    feedback: field('boolean'),
   },
 };
 
@@ -97,7 +97,7 @@ const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null
 
 /**
  * The answer's fields, checked again here, whatever came back.
- * @param {string} text @returns {{say: string, sets: {n: number, reps: number|null, left: number|null}[], weight: string, act: string, feedback: boolean}|null}
+ * @param {string} text @returns {{say: string, sets: {n: number, reps: number|null, left: number|null}[], weight: string, act: string}|null}
  */
 export function readBuddy(text) {
   let j;
@@ -112,6 +112,5 @@ export function readBuddy(text) {
     sets: (Array.isArray(j.sets) ? j.sets : []).map((s) => ({ n: int(s?.n, 1, 200), reps: int(s?.reps, 0, 50), left: int(s?.left, 0, 50) })).filter((s) => s.n && (s.reps !== null || s.left !== null)),
     weight: ['lighter', 'heavier'].includes(j.weight) ? j.weight : 'same',
     act: ['more', 'skip', 'done'].includes(j.act) ? j.act : 'none',
-    feedback: j.feedback === true,
   };
 }

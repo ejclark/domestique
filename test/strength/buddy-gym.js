@@ -19,7 +19,7 @@ export const WORKOUT = { name: 'Day T', items: [
   { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20, guess: true },
 ] };
 /** A Claude answer with every field. */
-export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', feedback: false, ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
+export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
 
 export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null } = {}) {
   let t = at;

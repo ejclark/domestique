@@ -15,7 +15,6 @@ const LEAVE = 'Never mind';
 const own = (id) => QUESTIONS.find((q) => q.id === id);
 /** For the coach's own questions, answers that fit; each reads on its own. */
 const FITS = [
-  [(t) => /^Got it(, \d things)?: /.test(t), ['Scrap that', 'Keep it']], // feedback just said back (note-filing.js)
   [(t) => t === FIRST, ['Fresh', 'Heavy', NOT_NOW]],
   [(t) => t === PLACE, ['Trainer', 'Road', NOT_NOW]],
   [(t) => t === UNCLEAR, ['The fans', 'The class', NOT_NOW]],

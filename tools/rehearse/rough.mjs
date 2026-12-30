@@ -9,8 +9,7 @@
  * one that plays to its end or for HEARD_MS. An answer cut off as it starts is no answer. NEVER: none within half a minute.
  * The first try at this (lag.mjs) timed the first sound from a tidy phone, said 2 seconds, and a real ride felt like 10 to 30.
  */
-import { wired, store } from '../../test/fixtures/wired.mjs';
-import { Outbox } from '../../src/send-note.js';
+import { wired } from '../../test/fixtures/wired.mjs';
 import { HEARD_MS } from '../../src/talk-reply.js';
 
 export const NEVER = 30000;
@@ -26,16 +25,14 @@ const ASK = 'should I ease off a little now';
 /** What the pretend Claude makes of a line. */
 const reply = (q) => {
   const said = String(q.messages.at(-1).content);
-  if (/^(They have|Feedback:)/.test(said)) return 'SHORT: Wants bigger numbers.\nASK: none';
   const heard = said.split('Heard: ').at(-1);
-  if (/dial/.test(heard)) return 'FEEDBACK';
   if (/ease off|how is my ride/.test(heard)) return ANSWER;
   return /strange/.test(heard) ? 'NOTED' : 'SKIP';
 };
 
 /** @param {number} late ms from the mouth to the page */
 function phone(late) {
-  const r = wired({ ms: 1100, reply, outbox: (o) => new Outbox({ ...o, build: () => 'x' }) });
+  const r = wired({ ms: 1100, reply });
   let due = [];
   const wait = async (ms) => {
     for (const end = r.now() + ms; r.now() < end;) {
@@ -64,8 +61,6 @@ export const CASES = {
   'goes on just as the answer starts': async (p) => { await p.says(ASK); await started(p); return p.says('my legs feel kind of strange today'); },
   'a word or two as it starts, and no more': async (p) => { await p.says(ASK); await started(p); return p.says('phew right', { final: null }); },
   'the line stays open, music playing': async (p) => p.says(ASK, { final: 6000 }),
-  'feedback, plainly said': async (p) => { await chat(p); return p.says('I would like the numbers on the dial to be bigger'); },
-  'feedback in two halves': async (p) => { await chat(p); await p.says('I want something on the dial to be'); await p.wait(1800); return p.says('bigger and a bit bolder'); },
   'a tap, a class talking on': async (p) => { const t = p.r.now(); p.r.talk.said(TAP, 'tap'); await started(p); await p.says('three more breaths and then we climb'); return t; },
   'a cue gets there first': async (p) => { const t = await p.says(ASK); await p.wait(1700); p.r.director.say('Pick it up a little, twelve watts more will do it nicely.', 'step'); return t; },
   'is anybody there': async (p) => { await chat(p); await p.says('phew'); await p.wait(3000); return p.says('hello'); },

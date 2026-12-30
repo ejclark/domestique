@@ -360,7 +360,7 @@ test('Q: Is the mic on? One icon says so, and there are words only when somethin
   assert.match(liveLine(v, 'blocked').title, /^Mic blocked/);
   assert.equal(micSwitch({ ...v, sounding: true }, 'listening').sign, 'you');
   assert.match(micSwitch(v, 'listening').label, /on\. Tap to turn it off \(M key\)/);
-  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “ready” “wait” “back” “note”');
+  assert.equal(liveLine({ ...v, first: true }, 'listening').title, 'Say “ready” “wait” “back”');
 });
 
 test('Q: The update that comes in as I start it is an update of this very program. Do I get the new one, or the old one with half the pictures?', { timeout: 60_000 }, async () => {
