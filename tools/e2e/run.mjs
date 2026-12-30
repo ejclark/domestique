@@ -202,6 +202,7 @@ export class Cdp {
     c.ws = new WebSocket(url);
     c.next = 1;
     c.pending = new Map();
+    c.longest = new Map(); // by page, the one answer it waited longest for
     c.listeners = [];
     c.ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
@@ -220,7 +221,11 @@ export class Cdp {
   send(method, params = {}, sessionId) {
     const id = this.next++;
     this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked: `${method} ${String(params?.expression ?? params?.url ?? '').slice(0, 90)}` }));
+    const asked = `${method} ${String(params?.expression ?? params?.url ?? '').slice(0, 90)}`, at = Date.now();
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked })).finally(() => {
+      const ms = Date.now() - at;
+      if (ms > (this.longest.get(sessionId)?.ms ?? 0)) this.longest.set(sessionId, { ms, asked });
+    });
   }
 
   /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser; kept: in the browser's own profile, which outlives it. */
@@ -278,6 +283,8 @@ export class Cdp {
         this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
         return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
       },
+      /** The one answer this page took longest over: a walk four times as long as usual that passes says where the time went (Dec 30: 230 s in place of 60, one run in five). */
+      longest: () => this.longest.get(sessionId),
       /** Which page it is and the first of what it says, or that it doesn't answer. */
       shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
       /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
@@ -979,6 +986,13 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
+const LONG_WAIT_MS = 10000; // no page should take this long over one answer
+/** The one answer a walk's pages took longest over, when it was long: said also of a walk that passes. @param {{longest?: Function, beside?: object}} p */
+export function waited(p) {
+  const w = [p, p.beside].map((x) => x?.longest?.()).filter(Boolean).sort((a, b) => b.ms - a.ms)[0];
+  return w?.ms > LONG_WAIT_MS ? `one answer took ${Math.round(w.ms / 1000)} s: ${w.asked}` : undefined;
+}
+
 /**
  * The longest, a ride updated by voice, takes 118 to 193 s on GitHub, by which machine it gets (Dec 24: three runs on the slowest
  * ones, where every neighbor was slow too, were cut off at 200 s). It runs beside the others, so the whole run is no longer; the
@@ -1033,7 +1047,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
     // said as each ends: a run that is cut off at the gate's limit had nothing to show for it (Dec 28)
-    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
+    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.waited ? `  ${r.waited}` : ''}${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
@@ -1043,12 +1057,12 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
         const limit = new Promise((_, no) => { late = setTimeout(async () => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}, ${await p.where().catch(() => '')}`)), LONGEST_MS); });
         const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
-        return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
+        return { name, device: d.id, ok: true, ms: Date.now() - ts, detail, waited: waited(p) };
       } catch (err) {
         const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
         // a page that waited for a file the server never gave says so, or it reads as a fault of the app's
         const lost = p.lost.length ? `; ${p.lost.length} did not load, first ${p.lost[0]}` : '';
-        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${p.doing && !err.message.includes(p.doing) ? `, at ${p.doing}` : ''}${/^timed out/.test(err.message) ? `, ${await p.shows()}; ${await p.where().catch(() => '')}` : ''}${lost}`, errors: p.errors.slice(0, 3) };
+        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${p.doing && !err.message.includes(p.doing) ? `, at ${p.doing}` : ''}${/^timed out/.test(err.message) ? `, ${await p.shows()}; ${await p.where().catch(() => '')}` : ''}${lost}`, errors: p.errors.slice(0, 3), waited: waited(p) };
         console.log(`turned away, asked again in a minute: ${name}${lost}`);
       } finally {
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);

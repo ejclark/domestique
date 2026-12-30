@@ -55,6 +55,7 @@ export const homeScenario = {
     try {
       const cdp = await Cdp.open(browser.ws);
       const q = await cdp.page(device); // the other device: another browser altogether
+      p.beside = q; // a long wait of either is said (run.mjs, waited)
       for (const x of [p, q]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com')) });
       await p.go(`${base}devices.html?a`);
       await p.waitFor(`document.getElementById('google')`, 'the page');
