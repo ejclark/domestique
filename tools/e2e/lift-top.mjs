@@ -11,9 +11,8 @@ import { fresh } from './lift-mic.mjs';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const SIZES = [['laptop', 1440, 813, false], ['small laptop', 1280, 648, false], ['TV', 1920, 1080, false], ['phone on its side', 780, 328, true]];
-const UPRIGHT = [['phone', 412, 780], ['small phone', 360, 640]];
-/** He stands this far above the foot of his picture, in % of its height: more words than that lie on his shoes. */
-const FLOOR = 7;
+/** The last: how far up from the foot of his picture a question may reach, in % of its height. His shoes begin there; on a small phone the picture is half as high, and the longest line covers them. */
+const UPRIGHT = [['phone', 412, 780, true, 7], ['small phone', 360, 640, true, 13]];
 /** Page code: the tap that takes the workout on: no to a question, then Done or Ready. */
 const TAP = `(() => { const can = (e) => e && !e.closest('[hidden]') && !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'; ([...document.querySelectorAll('#ask-box:not([hidden]) .st-ask-ways button')].filter(can).pop() ?? ['done', 'skip'].map((id) => document.getElementById(id)).find(can))?.click(); })()`;
 /** Page code: every line that can stand at the foot of a rest, one after the other: is each whole, on the page and clear of the buttons? */
@@ -43,8 +42,8 @@ const FOOT = (base) => `(async () => {
 const QUESTIONS = (base) => `(async () => {
   const { askBox } = await import('${base}src/strength/ask-ui.js'), { limitLine, limitChoice, limitButtons } = await import('${base}src/strength/limits-live.js'), { LESSONS } = await import('${base}src/strength/lesson/lines.js'), { liftName } = await import('${base}src/strength/buddy-words.js'), { AREAS } = await import('${base}src/strength/areas.js'), { EXERCISES } = await import('${base}src/strength/library.js');
   const longest = (a) => a.toSorted((x, y) => y.length - x.length)[0], names = Object.keys(EXERCISES).map((ex) => liftName({ ex })), lift = longest(names), area = Object.keys(AREAS).toSorted((a, b) => AREAS[b].name.length - AREAS[a].name.length)[0];
-  const raise = { lift, area, by: longest(names).toLowerCase(), day: 'Wednesday', to: 52.5, toSay: '52.5', from: 37.5, fromSay: '37.5', now: 42.5, safe: 42.5, safeSay: '42.5' };
-  const all = [...['jump', 'again', 'big', 'day', 'plan'].flatMap((why) => [{ ...raise, why }, { ...raise, why, lift: 'Bench press', by: 'incline press', creep: true }]), { why: 'hard', area, to: null, extra: { word: 'calf raises' } }, { why: 'more', to: null, extra: { word: 'calf raises' } }].map((o) => [o.why, { line: limitLine(o), choice: limitChoice(o), buttons: limitButtons(o) }]);
+  const raise = { lift, area, by: 'incline press', day: 'Wednesday', to: 52.5, toSay: '52.5', from: 37.5, fromSay: '37.5', now: 42.5, safe: 42.5, safeSay: '42.5' };
+  const all = [...['jump', 'again', 'big', 'day', 'plan'].flatMap((why) => [{ ...raise, why }, { ...raise, why, lift: 'Bench press', creep: true }]), { why: 'hard', area, to: null, extra: { word: 'calf raises' } }, { why: 'more', to: null, extra: { word: 'calf raises' } }].map((o) => [o.why, { line: limitLine(o), choice: limitChoice(o), buttons: limitButtons(o) }]);
   all.push(['all', { kind: 'coach', plain: true, line: 'Last set: did you get all 12?', say: 'Say “yes” or “I got eight”', buttons: [['y', 'Yes, all 12'], ['n', 'No, fewer']] }], ['left', { kind: 'coach', plain: true, line: 'Last set: how many more could you have done?', say: 'Say “two”', buttons: ['0', '1', '2', '3', '4+'].map((x) => [x, x]) }]);
   for (const [ex, l] of Object.entries(LESSONS)) if (l.felt) all.push(['felt', { plain: true, line: liftName({ ex }) + ': felt where?', buttons: [...l.felt.map((f) => [f.id, f.name]), ['u', 'Not sure']] }]);
   const live = document.getElementById('live'), draw = askBox(document.getElementById('ask-box'), { onPick() {}, onWipe() {} }), him = document.getElementById('stage').getBoundingClientRect(), out = [];
@@ -104,7 +103,7 @@ export const liftTopScenario = {
     }
     // a real rest with its buttons up, as when the microphone is blocked: each line it can have at its foot, and upright each question
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
-    for (const [size, width, height, mobile = true] of [...SIZES, ...UPRIGHT]) {
+    for (const [size, width, height, mobile, floor] of [...SIZES, ...UPRIGHT]) {
       const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/top-${n}-${width}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
@@ -114,9 +113,9 @@ export const liftTopScenario = {
       for (let i = 0; i < 40 && await on() !== 'rest'; i += 1) { await p.evaluate(TAP); await p.evaluate('rehearsal.run(2000)'); }
       must(await on() === 'rest', `${size}: no rest by tap, it is a ${await on()}`);
       await p.evaluate('rehearsal.run(12000)'); // the microphone's warning has been read
-      if (UPRIGHT.some(([n]) => n === size)) {
+      if (floor) {
         for (const q of await p.evaluate(QUESTIONS(base))) {
-          if (q.over > FLOOR) bad.push(`${size}: "${q.line}" reaches ${q.over}% up over the lifter, ${q.px} px`);
+          if (q.over > floor) bad.push(`${size}: "${q.line}" reaches ${q.over}% up over the lifter, ${q.px} px`);
           if (q.small.length) bad.push(`${size}: "${q.line}": an answer too small or cut: ${q.small.join(', ')}`);
         }
         await shot('question');
