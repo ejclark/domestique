@@ -1,0 +1,372 @@
+diff --git a/src/lifter3d/drift.js b/src/lifter3d/drift.js
+index 13dba9b96..4694922e6 100644
+--- a/src/lifter3d/drift.js
++++ b/src/lifter3d/drift.js
+@@ -10,7 +10,7 @@ import { mix } from './maths.js';
+ 
+ export const FINE = { min: 45, max: 70 }, WIDE = 90;
+ /** The two arms of a lift's press apart from the angle: how far behind the back, how the palms turn, how the trunk leans. good, wide: what the arm is asked for an angle a little inside the fine range, and a right angle (the drawn arm lands within a degree). */
+-export const ELBOWS = { 'incline-press': { dip: 7, turn: 12, lean: 60, good: 46, wide: 90 }, 'db-bench': { dip: 18, turn: 10, apart: 0.022, good: 45, wide: 90 } };
++export const ELBOWS = { 'incline-press': { dip: 7, turn: 12, lean: 60, good: 46, wide: 90 }, 'db-bench': { dip: 18, turn: 10, apart: 0.022, good: 54, wide: 90 } };
+ 
+ /** A lift that can drift: { lift, set(0..1, blades) }, blades: how his shoulder blades stand, when that is what is shown (rounds.js). pressing: family-presses.js, given in so that nothing here loads the lifts. */
+ export function drifting(id, lift, pressing) {
+diff --git a/src/lifter3d/hinge.js b/src/lifter3d/hinge.js
+new file mode 100644
+index 000000000..c15f0d8e4
+--- /dev/null
++++ b/src/lifter3d/hinge.js
+@@ -0,0 +1,48 @@
++/**
++ * Which way a knee or an elbow opens while the limb is nearly straight. The plane through hip, knee and ankle tells it well while the joint is
++ * bent, and hardly at all near straight: there a centimetre to the side turns the whole plane, and his thigh and shin (or his arm) roll with it.
++ * A real hinge is part of the bone above it: it keeps the way it had when last well bent.
++ */
++import { add, mul, unit, sub, lerp, smooth, swing, turn, qinv } from './maths.js';
++import { SIDES } from './rig.js';
++
++/** Degrees of bend: from `sure` up the joint tells its own way, under `lost` it only keeps what it had. */
++export const TOLD = { lost: 20, sure: 40 };
++const LIMBS = { legs: { up: 'hip', mid: 'knee', bend: 'kneeBend', on: 'root' }, arms: { up: 'shoulder', mid: 'elbow', bend: 'elbowBend', on: 'spine01' } };
++
++/** Along one rep: for each joint, how bent it is and which way its hinge lies, in the terms of the part it hangs on. solved(k) must be the pose with nothing steadied. */
++function along(rig, solved, n = 30) {
++  const at = Array.from({ length: n + 1 }, (_, i) => solved(i / n)), out = {};
++  for (const [limbs, j] of Object.entries(LIMBS)) for (const s of SIDES) {
++    const rows = at.map((x, i) => { const own = qinv(x.bones[rig.at[j.on]].q); return { k: i / n, bend: x.off[s][j.bend], u: turn(own, unit(sub(x.joints[s][j.mid], x.joints[s][j.up]))), n: turn(own, x.hinge[s][j.mid]) }; });
++    const ends = []; // the places where it goes from well bent to nearly straight, or back
++    for (let i = 0; i < n; i++) { const [a, b] = [rows[i], rows[i + 1]], in_ = a.bend >= TOLD.sure; if (in_ === b.bend >= TOLD.sure) continue; const t = (TOLD.sure - a.bend) / (b.bend - a.bend); ends.push({ k: a.k + (b.k - a.k) * t, before: in_, u: unit(lerp(a.u, b.u, t)), n: unit(lerp(a.n, b.n, t)) }); }
++    out[limbs + s] = ends;
++  }
++  return out;
++}
++/** The way kept from the nearest place where it was well bent, carried along with the bone; between two such places, from one to the other. */
++function kept(ends, k, u) {
++  const carry = (e) => turn(swing(e.u, u), e.n), a = ends.filter((e) => e.before && e.k <= k).pop(), b = ends.find((e) => !e.before && e.k >= k);
++  if (a && b) return unit(lerp(carry(a), carry(b), smooth(a.k, b.k, k)));
++  const one = a ?? b ?? ends[0]; return one ? carry(one) : null; // never well bent in this lift: nothing to keep, it stays as the lift's file has it
++}
++/**
++ * steady(solvedAt) -> (pose, k, { off, late: how far behind the right hand is }) the same pose with its hinges kept. solvedAt(k, off): the bare pose, off 0 done right, 1 the lift's mistake.
++ */
++export function steady(rig, solvedAt) {
++  const found = {}, rep = (off) => (found[off] ??= along(rig, (k) => solvedAt(k, off)));
++  return (pose, k, { off = 0, late = 0 } = {}) => {
++    const out = { ...pose };
++    for (const limbs of Object.keys(LIMBS)) out[limbs] = Object.fromEntries(SIDES.map((s) => {
++      const at = limbs === 'arms' && s === 'R' ? Math.max(k - late, 0) : k;
++      const hinge = (told, bend, u, on) => {
++        const sure = smooth(TOLD.lost, TOLD.sure, bend); if (sure === 1) return told;
++        const own = turn(qinv(on), unit(u)), [right, wrong] = [off < 1 ? kept(rep(0)[limbs + s], at, own) : null, off > 0 ? kept(rep(1)[limbs + s], at, own) : null], keep = right && wrong ? unit(lerp(right, wrong, off)) : wrong ?? right;
++        return keep ? unit(add(mul(told, sure), mul(turn(on, keep), 1 - sure))) : told;
++      };
++      return [s, { ...pose[limbs][s], hinge }];
++    }));
++    return out;
++  };
++}
+diff --git a/src/lifter3d/leg-lifts.js b/src/lifter3d/leg-lifts.js
+index 67058cc3f..c1e544ad7 100644
+--- a/src/lifter3d/leg-lifts.js
++++ b/src/lifter3d/leg-lifts.js
+@@ -28,11 +28,14 @@ function rest(body, name, make, bones, sunk) {
+ /** Where the hips are for hips this high and knees on the axle, and how far the thighs rise to the knees, degrees. The thigh starts at the hip joint, which is not the middle of the hips. face: -1 for a pose written facing the foot end and turned round later. */
+ const thighs = (h, pelvis, face = 1) => { const [jx, jy] = turn(pelvis, [0, JOINT[1], JOINT[2]]), rise = Math.asin(clamp((KNEE[1] - jy - h) / BODY.thigh, -0.9, 0.9)); return { x: KNEE[0] - BODY.thigh * Math.cos(rise) - face * jx, rise: deg(rise) }; };
+ 
++/** A shin swinging in its own thigh's plane, given both from the side: the thigh goes out by o, so the shin does as far as it runs along with it. Straight down it hangs straight; straight out it carries on the thigh's line, and the knee's hinge never turns. */
++const inPlane = (shin, way, o) => [...shin, o * (shin[0] * way[0] + shin[1] * way[1])];
++
+ /** Sitting on the high end, a little back from upright, hands on the handles. Written facing the foot end, then turned round. wrong: 0..1 into the mistake: his seat comes up and he rocks back to swing it. */
+ function sitting(k, push, h0, body, wrong = 0) {
+   const h = h0 + 0.1 * wrong, pelvis = facing(14 + 16 * wrong), { x, rise } = thighs(h, pelvis, -1), legs = {}, arms = {}, hips = [-x, h, 0];
+-  for (const s of SIDES) { const o = sign(s) * 0.05, a = rad(180 - rise + mix(91 + rise, 8, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [-Math.cos(rad(rise)), Math.sin(rad(rise)), o], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.1], mix(-4, -2, k)); }
+-  const pose = { hips, pelvis, chest: facing(12 + 2 * push + 20 * wrong), head: facing(4 + 1.5 * push + 8 * wrong), blades: { back: 5 + 3 * push, up: -2 - 2 * push }, legs }, hold = (s) => [-0.85, 0.546, sign(s) * 0.325], bar = [Math.cos(rad(SLOPE)), -Math.sin(rad(SLOPE)), 0];
++  for (const s of SIDES) { const o = sign(s) * 0.05, a = rad(180 - rise + mix(91 + rise, 8, k)), shin = [Math.cos(a), Math.sin(a)], way = [-Math.cos(rad(rise)), Math.sin(rad(rise))]; legs[s] = legBy(s, hips, pelvis, [...way, o], inPlane(shin, way, o), [shin[1], -shin[0], sign(s) * 0.1], mix(-4, -2, k)); }
++  const pose = { hips, pelvis, chest: facing(10 + 2 * push + 20 * wrong), head: facing(4 + 1.5 * push + 8 * wrong), blades: { back: 5 + 3 * push, up: -7 - 2 * push }, legs }, hold = (s) => [-0.85, 0.576, sign(s) * 0.325], bar = [Math.cos(rad(SLOPE)), -Math.sin(rad(SLOPE)), 0];
+   let at = { L: add(hold('L'), [0, 0.08, 0]), R: add(hold('R'), [0, 0.08, 0]) };
+   const make = () => ({ ...pose, arms: Object.fromEntries(SIDES.map((s) => [s, reachTo(at[s], [0.9, 0, sign(s) * 0.5], { handle: bar })])) });
+   if (body) for (let i = 0; i < 3; i++) { const g = solve(body.rig, make()).grip; at = Object.fromEntries(SIDES.map((s) => [s, add(at[s], sub(hold(s), g[s].at))])); }
+@@ -41,7 +44,7 @@ function sitting(k, push, h0, body, wrong = 0) {
+ /** Face down on the slope, head at the low end, hands on the end of the seat. wrong: 0..1 into the mistake: his hips come up off the pad. */
+ function lying(k, push, h0, breath, wrong = 0) {
+   const h = h0 + 0.12 * wrong, pelvis = facing(-90 - SLOPE + 1.5 * push - 20 * wrong), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
+-  for (const s of SIDES) { const a = rad(rise + mix(2, 100, k)), shin = [Math.cos(a), Math.sin(a)]; legs[s] = legBy(s, hips, pelvis, [Math.cos(rad(rise)), Math.sin(rad(rise)), sign(s) * 0.03], [...shin, 0], [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
++  for (const s of SIDES) { const a = rad(rise + mix(8, 100, k)), shin = [Math.cos(a), Math.sin(a)], way = [Math.cos(rad(rise)), Math.sin(rad(rise))], o = sign(s) * 0.03; legs[s] = legBy(s, hips, pelvis, [...way, o], inPlane(shin, way, o), [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
+   for (const s of SIDES) arms[s] = reachTo([-0.13, 0.406, sign(s) * 0.182], [-0.2, -0.1, sign(s)], openHand([-0.5, -0.85, -sign(s) * 0.12], [0, -0.1, -sign(s)], 0.85)); // over the edge of the seat, the fingers under it
+   return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 12 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
+ }
+diff --git a/src/lifter3d/leg-piece.js b/src/lifter3d/leg-piece.js
+index c6e2a4fc2..a4c170368 100644
+--- a/src/lifter3d/leg-piece.js
++++ b/src/lifter3d/leg-piece.js
+@@ -41,7 +41,7 @@ export function makeLegPiece(paint) {
+   g.add(mesh([rod([px, py, -0.05], [px, py, 0.05], 0.014), rod([post - 0.05, 0.36, 0], [post - 0.032, 0.36, 0], 0.012)], paint.bright));
+   const cushion = both((s) => { const c = slab(pad.deep, pad.wide, 0.062, { soft: 0.022, r: 0.03 }); c.rotateZ(rad(6)); return moved(c, pad.x + 0.015, pad.top, s * (0.055 + pad.wide / 2)); }); g.add(mesh(cushion, paint.pad));
+   for (const s of [1, -1]) { // the handles, back and down along the bench's slope
+-    const a = [pad.x + 0.01, pad.top - 0.09, s * 0.29], b = [pad.x - 0.06, pad.top - 0.105, s * 0.325], [ex, ey] = down(b[0], b[1], 0.03), [fx, fy] = down(b[0], b[1], 0.24);
++    const a = [pad.x + 0.01, pad.top - 0.06, s * 0.29], b = [pad.x - 0.06, pad.top - 0.075, s * 0.325], [ex, ey] = down(b[0], b[1], 0.03), [fx, fy] = down(b[0], b[1], 0.24);
+     g.add(mesh([rod(a, b, 0.012), rod(b, [ex, ey, b[2]], 0.012)], paint.steel), mesh([rod([ex, ey, b[2]], [fx, fy, b[2]], 0.0165, 22)], paint.dark));
+   }
+   // the lever, drawn at rest about its axle
+diff --git a/src/lifter3d/lift.js b/src/lifter3d/lift.js
+index fc52178f4..cb448e9d0 100644
+--- a/src/lifter3d/lift.js
++++ b/src/lifter3d/lift.js
+@@ -9,6 +9,8 @@ import { drifting, ELBOWS } from './drift.js';
+ import { onLegPiece } from './leg-lifts.js';
+ import { dialCup } from './dial-cup.js';
+ import { mix, smooth } from './maths.js';
++import { solve } from './rig.js';
++import { steady } from './hinge.js';
+ 
+ const SIDES = ['L', 'R'];
+ /** Everything that must stay in the picture for a solved pose: the head, hands, knees, shoes, and both ends of a dumbbell. */
+@@ -27,7 +29,8 @@ const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x =
+ export async function liftFor(id, body, stage, kind = 'round', { even = false } = {}) {
+   const bell = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
+   if (id === 'db-bench') {
+-    const low = undersides(body), clock = repClock(), solved = (sec, drift = 0, blades = undefined) => settle(body.rig, lying(clock.at(sec), { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }, { blades }), (s) => low(s) - BENCH.top).solved, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
++    const low = undersides(body), clock = repClock(), posed = (k, drift, blades) => lying(k, { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }, { blades }), kept = steady(body.rig, (k, drift) => solve(body.rig, posed(k, drift)));
++    const solved = (sec, drift = 0, blades = undefined) => { const k = clock.at(sec); return settle(body.rig, kept(posed(k, drift, blades), k, { off: drift }), (s) => low(s) - BENCH.top).solved; }, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));
+     const use = (on = true) => { if (!on) return; stage.set({ bench: {} }); stage.lifter.work('chest'); stage.lifter.tense({}); }; use();
+     return { use, clock: clock.at, breath: (t) => breathOf(clock.beat, t), beat: clock.beat, starts: 'top', weight: stage.words([{ kind: 'bell' }, { kind: 'bell' }]), rep: clock.total, when: { start: 0, far: bottom }, solved, held: true, gear: () => ({}), outline: (s) => edges(s, true, bell), load: (t) => workAt(reach(solved(t)), most, clock.pushing(t)), keep: () => [...[0, bottom / 2, bottom].flatMap((t) => edges(solved(t), true, bell)), [0.87, 0, 0.33], [0.87, 0, -0.33], [0.95, 0.42, 0]] };
+   }
+diff --git a/src/lifter3d/lifts/cs-row.js b/src/lifter3d/lifts/cs-row.js
+index 3edec07f3..759edcd0b 100644
+--- a/src/lifter3d/lifts/cs-row.js
++++ b/src/lifter3d/lifts/cs-row.js
+@@ -13,7 +13,7 @@ export default {
+     const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 24 * wrong;
+     for (const s of SIDES) {
+       arms[s] = rowArm(s, k, { back: 68, out: [6, 27], foreOut: [3, 17 + 2 * wrong] });
+-      legs[s] = legTo(s, onBall(s, 0.19, 0.355, 30, { toes: 14, height: 0 }), { apart: 0.54 });
++      legs[s] = legTo(s, onBall(s, 0.2, 0.37, 30, { toes: 25, height: 0 }), { apart: 0.12 });
+     }
+     return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
+   },
+diff --git a/src/lifter3d/lifts/db-bench.js b/src/lifter3d/lifts/db-bench.js
+index 8845ff9d8..ab4721349 100644
+--- a/src/lifter3d/lifts/db-bench.js
++++ b/src/lifter3d/lifts/db-bench.js
+@@ -2,6 +2,7 @@
+ import { FOOT_END } from './family-ways.js';
+ import { lying, PRESS } from '../poses.js';
+ import { BEAT } from '../rep.js';
++import { ELBOWS } from '../drift.js';
+ import { lyingOn, levered, footing, mix } from './family-presses.js';
+ 
+ export default {
+@@ -11,7 +12,7 @@ export default {
+   work: (s) => levered(s),
+   cameraWrong: { front: FOOT_END }, // where wide elbows show
+   wrong: 'His elbows go straight out to the sides, a T.',
+-  pose: (k, { breath = 1, wrong = 0 }) => ({ ...lying(k, { ...PRESS, apart: 0.034, open: mix(54, 88, wrong), dip: mix(PRESS.dip, 8, wrong) }, { breath }), legs: footing(-0.33, 0.25) }),
++  pose: (k, { breath = 1, wrong = 0 }) => ({ ...lying(k, { ...PRESS, open: mix(ELBOWS['db-bench'].good, 88, wrong), dip: mix(PRESS.dip, 8, wrong) }, { breath }), legs: footing(-0.33, 0.25) }),
+   camera: { three: [-0.74, 0.62, 0.62] },
+   sourced: ['The numbers of the bench press sheet (src/strength/technique-sheets/db-bench.js).'], ours: ['See PRESS in ../poses.js; the elbow opens 52 from the ribs here, well inside what the sheet allows, and still what a cue of about 45 looks like; the feet stand 6 cm wider here, because the calves went into the seat pad.'],
+ };
+diff --git a/src/lifter3d/lifts/dead-bug.js b/src/lifter3d/lifts/dead-bug.js
+index 1f10919ce..bdb3b41d3 100644
+--- a/src/lifter3d/lifts/dead-bug.js
++++ b/src/lifter3d/lifts/dead-bug.js
+@@ -13,7 +13,7 @@ function reaching(k, breath, y) {
+     leg[s] = legBy(s, hips, pelvis, t, shin, [shin[1], -shin[0], sign(s) * 0.08], mix(16, 6, go));
+     // the arm: straight up, then back past the head in one long arc; the other one wavers a degree to keep balance
+     const back = s === 'R' ? k ** 0.97 : 0, u = 90 - 66 * back - (s === 'L' ? 1.2 * k : 0), out = mix(0.05, 0.16, back), e = mix(9, 7, back);
+-    const dir = (a, w) => [Math.cos(rad(a)), Math.sin(rad(a)), sign(s) * w], fore = dir(u + e, out - 0.06);
++    const dir = (a, w) => [Math.cos(rad(a)), Math.sin(rad(a)), sign(s) * w], fore = dir(u - e, out - 0.06);
+     arm[s] = { ...limb(dir(u, out), fore), ...openHand(fore, way(s, Math.sin(rad(u)) * 0.35, -Math.cos(rad(u)) * 0.35, -1), 0.14), level: undefined, blade: { up: 26 * back } };
+   }
+   return { hips, pelvis, chest: facing(90 + 0.6 * (1 - breath)), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };
+diff --git a/src/lifter3d/lifts/lean-lateral-raise.js b/src/lifter3d/lifts/lean-lateral-raise.js
+index 3f132280f..8aeddf95b 100644
+--- a/src/lifter3d/lifts/lean-lateral-raise.js
++++ b/src/lifter3d/lifts/lean-lateral-raise.js
+@@ -13,7 +13,7 @@ export default {
+   pose(k, { push }) {
+     const up = mix(6, 74, k), lean = LEAN - 0.8 * push * k; // he gives a hair back toward the frame as the weight pulls him out
+     const left = raised('L', { up, ahead: mix(18, 16, k), bend: 14, droop: mix(20, 42, k) + 6 * push * k, thumb: mix(0, 7, k) }, { blade: { back: mix(3, 1, k), up: mix(-5, 5, clamp((up - 22) / 52) ** 1.2) }, even: 0.75 * (1 - k) });
+-    const right = { ...reachTo([FRAME.x - 0.034, 1.345, FRAME.z + 0.04], [0.35, -1, 0], openHand([0.02, 0.06, -1], [1, 0, 0.02], 0.2)), blade: { back: -4, up: -2 } };
++    const right = { ...reachTo([FRAME.x - 0.034, 1.345, FRAME.z + 0.04], [0.8, 0.5, 0], openHand([0.02, 0.06, -1], [1, 0, 0.02], 0.2)), blade: { back: -4, up: -2 } };
+     const legs = { L: legTo('L', { ...flat('L', 0, 0, 10) }, { apart: 0.1 }), R: legTo('R', flat('R', 0, 0.115, 6), { apart: 0.02 }) };
+     return { hips: [0.005, 0.894, 0.185], pelvis: facing(-1, { roll: 12 }), chest: facing(1 + 0.6 * push, { roll: lean }), head: facing(1, { roll: lean - 7 }), legs, arms: { L: left, R: right } };
+   },
+diff --git a/src/lifter3d/lifts/move.js b/src/lifter3d/lifts/move.js
+index 0e8408f43..fb6d0c79c 100644
+--- a/src/lifter3d/lifts/move.js
++++ b/src/lifter3d/lifts/move.js
+@@ -6,6 +6,7 @@ import { liftClock, glow, spin, BEAT } from './kit.js';
+ import { bracing, braced, tension, middleOf, MOST } from './brace.js';
+ import { whereIs } from './where.js';
+ import { skinOf, gap } from './skin.js';
++import { steady } from '../hinge.js';
+ 
+ /**
+  * The shoulder muscle grows from the collarbone and the blade, so it can't roll with the arm: as the arm goes past level its cap stays
+@@ -47,8 +48,10 @@ export function settleOn(body, rests) {
+ export function perform(lift, body, { brace = true, reps = 1, wrong = false } = {}) {
+   const rests = typeof lift.rest === 'function' ? lift.rest(body) : lift.rest, down = rests ? settleOn(body, rests) : (pose) => ({ pose, solved: solve(body.rig, pose) });
+   const first = lift.once ? down(lift.pose(0, { push: 0, body })).pose.hips : null; // once: he settles before the rep and holds that place
++  const kept = steady(body.rig, (k, off) => { const p = lift.pose(k, { push: 0, breath: 1, body, wrong: off }); return first ? solve(body.rig, { ...p, hips: first }) : down(p).solved; });
+   const by = (k, push = 0, breath = 1, b = null, late = 0, off = 0) => {
+     let pose = lift.pose(k, { push, breath, body, wrong: off }); if (late) pose = { ...pose, arms: { ...pose.arms, R: lift.pose(Math.max(k - late, 0), { push, breath, body, wrong: off }).arms.R } }; // one hand a hair behind the other
++    pose = kept(pose, k, { off, late });
+     const rested = first ? { ...pose, hips: first } : rests ? down(pose).pose : pose, held = b ? braced(rested, b, { stands: !!lift.stands, lies: !!rests, how: lift.brace }) : rested, p = lift.turned ? spin(held, lift.turned.by, lift.turned.at) : held;
+     const solved = capped(body.rig, solve(body.rig, p)), done = lift.hands ? lift.hands(body.rig, solved, k) : solved; // hands: fingers round something that is no handle (hands.js)
+     return { ...done, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }; // feet: how each is turned, for a shoe that bends
+diff --git a/src/lifter3d/lifts/rear-delt-fly.js b/src/lifter3d/lifts/rear-delt-fly.js
+index eeaf3c4cf..addb4ff8d 100644
+--- a/src/lifter3d/lifts/rear-delt-fly.js
++++ b/src/lifter3d/lifts/rear-delt-fly.js
+@@ -17,7 +17,7 @@ export default {
+       const u = dir(wide, mix(-3, 4, k)), f = dir(wide - soft * mix(0.45, 0.8, k), mix(9, 12, k));
+       const fwd = way(s, 1, 0, 0); // palms face each other hanging, the floor when the arms are out: the handle runs along the way he faces
+       arms[s] = limb(u, f, { handle: mul(add(fwd, mul(f, -dot(fwd, f))), -1) });
+-      legs[s] = legTo(s, onBall(s, 0.19, 0.355, 30, { toes: 14, height: 0 }), { apart: 0.54 });
++      legs[s] = legTo(s, onBall(s, 0.2, 0.37, 30, { toes: 25, height: 0 }), { apart: 0.12 });
+     }
+     return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -10, to: 10, up: 0, down: -2 }), arms, legs }, 180);
+   },
+diff --git a/src/lifter3d/limits.js b/src/lifter3d/limits.js
+index 3a40262b1..e65d7cd2f 100644
+--- a/src/lifter3d/limits.js
++++ b/src/lifter3d/limits.js
+@@ -53,6 +53,8 @@ const DOWN = [0, -1, 0], AHEAD = [0, 0, 1], LEFT = [1, 0, 0], STRAIGHT = 30, sid
+ const tip = (a, b) => deg(Math.atan2(a, b)), lean = (v) => deg(Math.asin(clamp(v, -1, 1)));
+ /** The signed angle from a to b about the direction n. */
+ const around = (n, a, b) => tip(dot(cross(a, b), n), dot(a, b));
++/** How far a joint opens sideways, off the way its hinge folds, degrees. */
++const aside = (axis, above, below) => Math.abs(lean(dot(unit(below), axis)) - lean(dot(unit(above), axis)));
+ /** One trunk part against the one under it: how far its top goes ahead (+), to his left (+), and how far it is turned to his left (+). */
+ function part(under, over) {
+   const q = qmul(qinv(under), over), up = turn(q, [0, 1, 0]), k = Math.hypot(q[1], q[3]) || 1, t = 2 * tip(q[1] / k, q[3] / k);
+@@ -69,7 +71,8 @@ function rolled(bone, fold, was, o) {
+ }
+ /**
+  * The joint angles of a solved pose, degrees, each in the terms of the part it hangs on, so it does not matter which way he lies or faces.
+- * null where a turn can't be told: a straight limb has no hinge to read it from, an arm straight up no front.
++ * null where a turn can't be told: an arm straight up has no front. A nearly straight limb is read off its bones' own hinge (solved.hinge), never skipped:
++ * a thigh and shin that rolled in at the top of a leg extension passed for as long as straight limbs were left out.
+  * @returns {{ L: object, R: object, spine: object, neck: object }}
+  */
+ export function readJoints(rig, solved) {
+@@ -77,16 +80,17 @@ export function readJoints(rig, solved) {
+   for (const s of sides) {
+     const o = signOf(s), j = solved.joints[s], arm = rig[s].hand, In = (q, v) => turn(qinv(q), v);
+     const u = unit(In(chest, sub(j.elbow, j.shoulder))), f = unit(In(chest, sub(j.wrist, j.elbow))), bend = between(u, f), hinge = square(f, u);
+-    const H = solved.grip[s].q, fore = unit(sub(j.wrist, j.elbow)), inHand = In(H, fore), thumb = square(mul(turn(H, arm.row), -1), fore), shut = square(sub(j.shoulder, j.elbow), fore);
++    const H = solved.grip[s].q, fore = unit(sub(j.wrist, j.elbow)), inHand = In(H, fore), thumb = square(mul(turn(H, arm.row), -1), fore), shut = bend < STRAIGHT ? cross(solved.hinge[s].elbow, fore) : square(sub(j.shoulder, j.elbow), fore);
+     const th = unit(In(hips, sub(j.knee, j.hip))), shin = In(hips, sub(j.ankle, j.knee)), knee = between(th, shin), up = unit(In(Q(`foot.${s}`), sub(j.knee, j.ankle)));
++    const axis = solved.hinge[s], long = unit(sub(j.ankle, j.knee)), cap = cross(long, axis.knee), toes = turn(Q(`foot.${s}`), AHEAD); // cap: the way his kneecap faces
+     out[s] = {
+-      shoulder: { up: between(u, DOWN), back: lean(-u[2]), across: lean(-o * u[0]), turnedOut: bend < STRAIGHT ? null : rolled(u, hinge, AHEAD, o) },
++      shoulder: { up: between(u, DOWN), back: lean(-u[2]), across: lean(-o * u[0]), turnedOut: rolled(u, bend < STRAIGHT ? In(chest, cross(axis.elbow, sub(j.elbow, j.shoulder))) : hinge, AHEAD, o) },
+       arm: { turnedOut: bend < STRAIGHT ? rolled(u, In(chest, thumb), AHEAD, o) : null }, // a straight arm turns in the shoulder and the forearm at once, and only the sum shows
+-      elbow: { bend },
+-      forearm: { palmUp: bend < STRAIGHT ? null : -o * around(fore, unit(shut), unit(thumb)) },
++      elbow: { bend, aside: aside(axis.elbow, sub(j.elbow, j.shoulder), sub(j.wrist, j.elbow)) },
++      forearm: { palmUp: -o * around(fore, unit(shut), unit(thumb)) },
+       wrist: { back: tip(dot(inHand, arm.palm), dot(inHand, arm.point)), thumb: lean(dot(inHand, arm.row)), bend: solved.off[s].wristBend },
+-      hip: { fold: tip(th[2], -th[1]), out: lean(o * th[0]), turnedOut: knee < STRAIGHT ? null : rolled(th, mul(square(shin, th), -1), AHEAD, o) },
+-      knee: { bend: knee },
++      hip: { fold: tip(th[2], -th[1]), out: lean(o * th[0]), turnedOut: rolled(th, knee < STRAIGHT ? In(hips, cross(sub(j.knee, j.hip), axis.knee)) : mul(square(shin, th), -1), AHEAD, o) },
++      knee: { bend: knee, aside: aside(axis.knee, sub(j.knee, j.hip), long), toesOut: len(square(toes, long)) < 0.2 ? null : o * around(long, unit(cap), unit(square(toes, long))) },
+       ankle: { up: tip(up[2], up[1]), rollIn: lean(-o * up[0]) },
+     };
+   }
+diff --git a/src/lifter3d/poses.js b/src/lifter3d/poses.js
+index bc2765eba..b3b3b2e76 100644
+--- a/src/lifter3d/poses.js
++++ b/src/lifter3d/poses.js
+@@ -28,7 +28,7 @@ export function pressArm(S, { l1, l2 }, k, { open, dip, apart }, axes) {
+   const flat = Math.cos(o), out = Math.sqrt(Math.max(1 - flat * flat - Math.sin(d) ** 2, 0));
+   const low = { a: -flat * l1, u: -Math.sin(d) * l1 + l2, s: out * l1 };
+   const top = { a: 0, u: Math.sqrt((l1 + l2 - 0.0022) ** 2 - apart ** 2), s: apart };
+-  const slide = 0.45 * k + 0.55 * k * k;
++  const slide = 0.65 * k + 0.35 * k * k;
+   const hand = { a: mix(top.a, low.a, slide), u: mix(top.u, low.u, k), s: mix(top.s, low.s, Math.sin((Math.PI / 2) * clamp(k)) * 0.35 + k * 0.65) };
+   const r = Math.sqrt(Math.max(l1 * l1 - hand.a ** 2, 0)); // the upper arm's length seen from the feet
+   const D = Math.min(Math.hypot(hand.u, hand.s), r + l2 - 1e-5), eu = hand.u / Math.hypot(hand.u, hand.s), es = hand.s / Math.hypot(hand.u, hand.s);
+diff --git a/src/lifter3d/rig.js b/src/lifter3d/rig.js
+index 81433ec94..fbd2cd105 100644
+--- a/src/lifter3d/rig.js
++++ b/src/lifter3d/rig.js
+@@ -91,11 +91,11 @@ export function reach(a, target, pole, l1, l2, maxBend = 150) {
+  *   blades: { back, up } degrees the shoulder blades are drawn back and lifted (both sides),
+  *   arms: { L, R: { wrist: [x,y,z] | fn(shoulder), pole: direction, handle: direction | null, level: 0..1, curl: 0..1, hand: turn? } },
+  *   legs: { L, R: { ankle: [x,y,z], pole: direction, foot: turn } },
+- * }
+- * @returns {{ bones: {p: number[], q: number[]}[], joints: object, grip: object, off: object }}
++ * } An arm or a leg may bring its own `hinge(told, bend, along, on)`: which way the joint's axis lies (lifts/hinge.js); left out, it is the plane of its three joints.
++ * @returns {{ bones: {p: number[], q: number[]}[], joints: object, grip: object, off: object, hinge: object }}
+  */
+ export function solve(rig, pose) {
+-  const out = rig.bones.map(() => null), J = {}, off = {}, grip = {};
++  const out = rig.bones.map(() => null), J = {}, off = {}, grip = {}, hinge = {};
+   const put = (name, p, q) => { out[rig.at[name]] = { p, q }; return out[rig.at[name]]; };
+   /** Hang a bone off the one above it, turned by q. */
+   const hang = (name, q) => { const b = rig.bones[rig.at[name]], up = out[rig.at[b.parent]]; return put(name, add(up.p, turn(up.q, sub(b.head, rig.head(b.parent)))), q); };
+@@ -114,7 +114,7 @@ export function solve(rig, pose) {
+     hang(`pelvis.${s}`, pelvis);
+     const hip = add(out[rig.at[`pelvis.${s}`]].p, turn(pelvis, sub(rig.head(`upperleg01.${s}`), rig.head(`pelvis.${s}`))));
+     const Kn = reach(hip, want.ankle, want.pole, leg.l1, leg.l2);
+-    const thigh = align(leg.u, leg.n, sub(Kn.mid, hip), Kn.n), shin = align(leg.f, leg.n, sub(Kn.end, Kn.mid), Kn.n);
++    const kneeN = want.hinge?.(Kn.n, Kn.bend, sub(Kn.mid, hip), pelvis) ?? Kn.n, thigh = align(leg.u, leg.n, sub(Kn.mid, hip), kneeN), shin = align(leg.f, leg.n, sub(Kn.end, Kn.mid), kneeN);
+     const loose = qmul(swing(turn(pelvis, leg.u), sub(Kn.mid, hip)), pelvis);
+     put(`upperleg01.${s}`, hip, slerp(loose, thigh, 0.5)); hang(`upperleg02.${s}`, thigh);
+     put(`lowerleg01.${s}`, Kn.mid, shin); hang(`lowerleg02.${s}`, slerp(shin, want.foot, 0.12));
+@@ -133,7 +133,7 @@ export function solve(rig, pose) {
+     const wrist = typeof a.wrist === 'function' ? a.wrist(S, arm) : a.wrist;
+     const E = reach(S, wrist, typeof a.pole === 'function' ? a.pole(S, arm) : a.pole, arm.l1, arm.l2);
+     const u = sub(E.mid, S), f = unit(sub(E.end, E.mid));
+-    const upper = align(arm.u, arm.n, u, E.n), fore = align(arm.f, arm.n, f, E.n);
++    const elbowN = a.hinge?.(E.n, E.bend, u, chest) ?? E.n, upper = align(arm.u, arm.n, u, elbowN), fore = align(arm.f, arm.n, f, elbowN);
+     // the hand: straight on from the forearm, its row of knuckles along the handle
+     let H = a.hand?.point ? align(hand.point, hand.palm, a.hand.point, a.hand.palm) : a.hand ?? fore;
+     if (a.handle) { const h = unit(a.handle), point = unit(square(f, mul(h, a.level ?? 1))); H = align(hand.bar, hand.point, h, point); if ((a.level ?? 1) < 1) H = slerp(align(hand.point, hand.bar, f, h), H, a.level); H = qmul(H, about(hand.row, -o * (a.cock ?? COCK))); }
+@@ -162,13 +162,14 @@ export function solve(rig, pose) {
+         put(name, add(up.p, turn(up.q, sub(b2.head, from))), q);
+       }
+     }
++    hinge[s] = { knee: kneeN, elbow: elbowN };
+     J[s] = { shoulder: S, elbow: E.mid, wrist: E.end, hip, knee: Kn.mid, ankle: Kn.end };
+     grip[s] = { at: add(E.end, turn(H, hand.hold)), axis: turn(H, hand.bar), q: H };
+     off[s] = { wrist: E.miss, ankle: Kn.miss, elbowBend: E.bend, kneeBend: Kn.bend, wristBend: between(turn(H, hand.point), f) };
+   }
+   J.hips = pose.hips; J.neck = out[rig.at.neck01].p; J.head = out[rig.at.head].p;
+   J.crown = add(J.head, turn(headQ, [0, CROWN, 0]));
+-  return { bones: out, joints: J, grip, off };
++  return { bones: out, joints: J, grip, off, hinge };
+ }
+ /** Head joint to the top of the head, metres. */
+ export const CROWN = 0.165;
+diff --git a/src/lifter3d/way-in/lie-back.js b/src/lifter3d/way-in/lie-back.js
+index 91df0b85c..fa35fb51d 100644
+--- a/src/lifter3d/way-in/lie-back.js
++++ b/src/lifter3d/way-in/lie-back.js
+@@ -9,6 +9,7 @@
+  *   way.at(sec) / way.moment(step, u) -> { solved, bells: { L, R }: { at, axis }, k: how far down the rep (null before it), step, u }
+  *   way.steps -> [{ id, from, to }], way.total
+  */
++import { steady } from '../hinge.js';
+ import { solve } from '../rig.js';
+ import { lerp, slerp, turn, len } from '../maths.js';
+ import { capped } from '../lifts/move.js';
+@@ -37,7 +38,7 @@ export function lieBack(body, lift) {
+   /** Let down until he touches the pad. */
+   const landed = (p) => { let q = p; for (let i = 0; i < 2; i++) { const d = gap(seat.at(solve(rig, q)), [0, BENCH.top, 0], [0, 1, 0], over) + SUNK; if (Math.abs(d) < 0.0004) break; q = { ...q, hips: add(q.hips, [0, -d, 0]) }; } return q; };
+   // the lift settles before its rep and holds that place (move.js once): the same here
+-  const LYING = landed(top).hips;
++  const LYING = landed(top).hips, kept = steady(rig, (k) => solve(rig, lift.pose(k, { push: 0, breath: 1 })));
+   const arm0 = Object.fromEntries(SIDES.map((s) => [s, { ...hangs(s, { wide: 13 }) }]));
+   const trunkOf = ({ pelvis, chest, head }) => ({ pelvis: facing(pelvis), chest: facing(chest), head: facing(head) });
+   const stood = flat('L', SIT.x, SIT.out, 8).ankle[0];
+@@ -112,7 +113,7 @@ export function lieBack(body, lift) {
+   const K = { ready: () => 1, press: (u) => 1 - glide(u), top: () => 0 };
+   const moment = (id, u, { breath = 1 } = {}) => {
+     let p, k = null;
+-    if (K[id]) { k = K[id](u); p = { ...lift.pose(k, { push: 0, breath }), hips: LYING }; } else {
++    if (K[id]) { k = K[id](u); p = { ...kept(lift.pose(k, { push: 0, breath }), k), hips: LYING }; } else {
+       const b = bodyAt[id](u), v = id === 'back' ? roll(u) : id === 'feet' ? 1 : 0; p = { ...b, blades: blades(v), arms: arm0 }; if (b.rest) p = landed(p);
+       p = held(p, armsAt[id](p, u));
+     }
