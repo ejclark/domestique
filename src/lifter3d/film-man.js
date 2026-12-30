@@ -56,7 +56,7 @@ export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
   /** How far inside the shorts' waist and leg edges a point at rest is, metres: they hang a little lower than the ones drawn on the app's body. */
   const hung = points(bin, parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
   /** How far under the shorts' own top edge, metres: at his back it hangs lower than the drawn shorts' did, and a strip of his skin there had the cloth's color. */
-  const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.002).toFixed(4)};`;
+  const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + (bendsNew() ? 0.018 : 0.002)).toFixed(4)};`;
   /** Every part of him moves as the skin of the app's body does there: what swells, breathes and creases. */
   const moves = (sh, more = '', tucked = '') => {
     Object.assign(sh.uniforms, flesh.uniforms);
@@ -94,7 +94,7 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
   const shorts = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide });
   shorts.onBeforeCompile = (sh) => {
     // he sits or squats: the cloth in front lies down on his thigh. What swells or turns under it moves the cloth as it moves his skin there, not each fold its own way
-    moves(sh, ' attribute vec3 onSkin; attribute vec3 skinWay; attribute float mayLie;', ' vRest = onSkin; vRestN = skinWay;');
+    moves(sh, ' attribute vec3 onSkin; attribute vec3 skinWay; attribute float mayLie; uniform vec2 drape;', ' vRest = onSkin; vRestN = skinWay;');
     sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
 ${lieCode} objectNormal = normalize(mix(objectNormal, skinWay, 0.6 * lie));`)
       .replace('#include <skinning_vertex>', `transformed += (onSkin + skinWay * ${LIE.over.toFixed(4)} - position) * lie; vRest = position;\n#include <skinning_vertex>`)
