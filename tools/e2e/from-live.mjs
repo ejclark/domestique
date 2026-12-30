@@ -145,8 +145,8 @@ export const fromLiveLiftScenario = (serve) => ({
     /** Loaded again: on with the lift by itself, or by Carry on. */
     const back = async (what) => { // killed: a real phone asks before it leaves a workout, and nobody is here to say yes
       p.doing = what; await p.evaluate('window.old = true'); await p.send('Page.reload'); await p.waitFor(`!window.old && ${ready}`, what);
-      for (let i = 0; i < 10 && (await p.evaluate(`document.getElementById('live').hidden`)); i++) { await p.evaluate('rehearsal.run(500)'); if (i === 5) await p.tap('#start'); }
-      check(!(await p.evaluate(`document.getElementById('live').hidden`)), `${what}: the workout is not on the screen`);
+      for (let i = 0; i < 10 && (await p.evaluate(`document.getElementById('live').hidden`)); i++) { await p.evaluate('rehearsal.run(500)'); if (i === 5) for (const b of ['#open-go', '#left-go']) if (await p.evaluate(`Boolean(document.querySelector('${b}')?.getClientRects().length)`)) { await p.tap(b); break; } }
+      check(!(await p.evaluate(`document.getElementById('live').hidden`)), `${what}: the workout is not on the screen, but ${await p.evaluate(`document.body.innerText.replace(/\\s+/g, ' ').slice(0, 200)`)}`);
       return p.evaluate(OPEN);
     };
     const same = (a, b, what) => check(b && a.day === b.day && a.at === b.at && JSON.stringify(a.log) === JSON.stringify(b.log), `${what}: it was ${JSON.stringify(a)} and is ${JSON.stringify(b)}`);
