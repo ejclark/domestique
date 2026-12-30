@@ -35,10 +35,10 @@ export function moved(a, b) {
 /** The start screen with nothing kept. Each screen has its own address (places.js), so from one of them the plain one is no new page: another page comes between. */
 export async function fresh(p, base) {
   for (const clear of [true, false]) {
-    await p.go('about:blank');
-    await p.go(`${base}strength.html?day=easy`);
+    p.doing = 'leaving the page'; await p.go('about:blank');
+    p.doing = 'opening the lifting page'; await p.go(`${base}strength.html?day=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
-    if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
+    p.doing = clear ? 'clearing what it kept' : 'the workout'; if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
   }
 }
 
