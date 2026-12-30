@@ -1,0 +1,639 @@
+diff --git a/src/lifter3d/leg-lifts.js b/src/lifter3d/leg-lifts.js
+index c1e544a..cf30845 100644
+--- a/src/lifter3d/leg-lifts.js
++++ b/src/lifter3d/leg-lifts.js
+@@ -43,10 +43,10 @@ function sitting(k, push, h0, body, wrong = 0) {
+ }
+ /** Face down on the slope, head at the low end, hands on the end of the seat. wrong: 0..1 into the mistake: his hips come up off the pad. */
+ function lying(k, push, h0, breath, wrong = 0) {
+-  const h = h0 + 0.12 * wrong, pelvis = facing(-90 - SLOPE + 1.5 * push - 20 * wrong), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
++  const h = h0 + 0.075 * wrong, pelvis = facing(-90 - SLOPE + 1.5 * push - 10 * wrong), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
+   for (const s of SIDES) { const a = rad(rise + mix(8, 100, k)), shin = [Math.cos(a), Math.sin(a)], way = [Math.cos(rad(rise)), Math.sin(rad(rise))], o = sign(s) * 0.03; legs[s] = legBy(s, hips, pelvis, [...way, o], inPlane(shin, way, o), [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
+   for (const s of SIDES) arms[s] = reachTo([-0.13, 0.406, sign(s) * 0.182], [-0.2, -0.1, sign(s)], openHand([-0.5, -0.85, -sign(s) * 0.12], [0, -0.1, -sign(s)], 0.85)); // over the edge of the seat, the fingers under it
+-  return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 12 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
++  return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 9 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
+ }
+ const EXTENSION = { wrong: 'He comes up off the seat and rocks back to swing the weight.', bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
+   track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body, wrong }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body, wrong) };
+diff --git a/src/lifter3d/lifts/band-pull-apart.js b/src/lifter3d/lifts/band-pull-apart.js
+index e6d12b0..43e36fa 100644
+--- a/src/lifter3d/lifts/band-pull-apart.js
++++ b/src/lifter3d/lifts/band-pull-apart.js
+@@ -12,16 +12,16 @@ export default {
+   gear: [{ kind: 'band', at: acrossChest }, { kind: 'band', at: tail('L') }, { kind: 'band', at: tail('R') }],
+   track: (s) => s.grip.L.at,
+   work: (s, k) => clamp(0.3 + 0.7 * k),
+-  wrong: 'His shoulders creep up to his ears.',
++  wrong: 'His elbows bend and it turns into a row.',
+   pose(k, { push, breath, wrong = 0 }) {
+     const arms = {}, legs = {}, open = mix(8, 81, mix(k, early(k), 0.25)), drop = mix(9, 8, k), lean = 1.4 + braced(k, { push: -push, breath }, { give: 2 });
+     for (const s of SIDES) {
+       const u = (d, low) => way(s, Math.cos(rad(d)) * Math.cos(rad(low)), -Math.sin(rad(low)), Math.sin(rad(d)) * Math.cos(rad(low)));
+-      const f = u(open - 10, drop - 3);
+-      arms[s] = limb(u(open, drop), f, { handle: way(s, -Math.sin(rad(open - 10)), 0, Math.cos(rad(open - 10))) });
++      const fore = open - 10 - 36 * wrong, f = u(fore, drop - 3); // wrong: the elbows bend and go back, as in a row
++      arms[s] = limb(u(open + 14 * wrong, drop), f, { handle: way(s, -Math.sin(rad(fore)), 0, Math.cos(rad(fore))) });
+       legs[s] = legTo(s, flat(s, 0, 0.13, 10));
+     }
+-    return { hips: hipsAt(hipOver([0, 0.0715], 4, 6), PEL), pelvis: PEL, chest: facing(lean), head: facing(lean * 0.5 - 1.5), blades: ((b) => ({ ...b, up: b.up + 42 * wrong }))(glide(k, { from: -8, to: 18, up: 0, down: -5 })), arms, legs };
++    return { hips: hipsAt(hipOver([0, 0.0715], 4, 6), PEL), pelvis: PEL, chest: facing(lean), head: facing(lean * 0.5 - 1.5), blades: glide(k, { from: -8, to: 18, up: 0, down: -5 }), arms, legs };
+   },
+   camera: { three: [-0.8, 0.45, 0.65] },
+   sourced: [
+diff --git a/src/lifter3d/lifts/calf-raise.js b/src/lifter3d/lifts/calf-raise.js
+index 352b94b..b494883 100644
+--- a/src/lifter3d/lifts/calf-raise.js
++++ b/src/lifter3d/lifts/calf-raise.js
+@@ -13,7 +13,7 @@ export default {
+   pose(k, { push, breath, wrong = 0 }) {
+     // he leans a touch into the toes at the bottom and comes tall as he rises; the ribs give to the push and fill again while he waits
+     const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k), { roll: mix(2.6, 0.8, k) }), chest = facing(mix(-3.9, -2, k) + 1.2 * push - 1.6 * out, { twist: 2 * push });
+-    const { leg, hips } = calfLeg('L', k, pelvis, { out: OUT, hipX: HIP, hipsZ: -0.01, knee: 8 + 40 * wrong });
++    const { leg, hips } = calfLeg('L', k, pelvis, { out: OUT, hipX: HIP, hipsZ: -0.01, knee: 8 + 34 * wrong });
+     // the free foot tucked behind the working ankle, carried up with him and a little late
+     const free = { ankle: add(hips, [0.19 + 0.012 * k, -0.63 + 0.014 * k - 0.012 * push, -0.035]), pole: way('R', 1, -0.15, 0.12), foot: planted('R', 4, 62 - 4 * k) };
+     return { hips, pelvis, chest, head: facing(-2.5 * out - 1.5 * (1 - k)), blades: { back: 3 - 1.5 * out, up: -1 - 2 * out - 1.5 * push },
+diff --git a/src/lifter3d/lifts/cs-row.js b/src/lifter3d/lifts/cs-row.js
+index 759edcd..d62c135 100644
+--- a/src/lifter3d/lifts/cs-row.js
++++ b/src/lifter3d/lifts/cs-row.js
+@@ -10,12 +10,12 @@ export default {
+   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.24); },
+   wrong: 'His chest comes up off the pad to heave the weight.',
+   pose(k, { push, breath, wrong = 0 }) {
+-    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 24 * wrong;
++    const arms = {}, legs = {}, lean = LEAN + braced(k, { push: -push, breath }, { give: 1.5 }) + 16 * wrong;
+     for (const s of SIDES) {
+       arms[s] = rowArm(s, k, { back: 68, out: [6, 27], foreOut: [3, 17 + 2 * wrong] });
+       legs[s] = legTo(s, onBall(s, 0.2, 0.37, 30, { toes: 25, height: 0 }), { apart: 0.12 });
+     }
+-    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
++    return spin({ hips: [-0.205, 0.835, 0], pelvis: facing(LEAN + 8 * wrong), chest: facing(lean), head: facing(lean - 13), blades: glide(k, { from: -13, to: 17 }), arms, legs }, 180);
+   },
+   sourced: [
+     'chest stays on the pad, neck in line: ace-machine-row, peloton-cs-row, barbend-cs-row (coaching)',
+diff --git a/src/lifter3d/lifts/curl.js b/src/lifter3d/lifts/curl.js
+index 01ab55c..5289cd3 100644
+--- a/src/lifter3d/lifts/curl.js
++++ b/src/lifter3d/lifts/curl.js
+@@ -1,5 +1,5 @@
+ /** Dumbbell curl, standing, palms up: the elbows hang by the ribs and only the forearms turn round them. */
+-import { hinged, standing, reachAhead, curlWork, mix, clamp, smooth, SIDES } from './family-arms.js';
++import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './family-arms.js';
+ 
+ export default {
+   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
+@@ -7,13 +7,13 @@ export default {
+   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
+   work: curlWork,
+   pose(k, { push, wrong = 0 }) {
+-    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 30, wrong * smooth(0, 0.22, k) * (1 - 0.15 * smooth(0.6, 1, k))) });
++    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
+     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
+-    const palm = mix(8, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
++    const palm = mix(8, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 40 * wrong * k; // the mistake is the elbows' alone: the body stands as still as in a good rep
+     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(10, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
+     return { ...body, arms };
+   },
+-  wrong: 'He leans back and swings his elbows forward to get the weight up.',
++  wrong: 'His elbows swing forward as the weight comes up.',
+   camera: { three: [-0.9, 0.04, 0.42] }, // from in front and low: both biceps stay in sight all the way up, under the weights
+   sourced: [
+     'elbow near straight at the bottom, 0 to 15 off (curl-initial-range, curl-extended-angle, ace-hammer-curl)',
+diff --git a/src/lifter3d/lifts/db-hip-thrust.js b/src/lifter3d/lifts/db-hip-thrust.js
+index 802b335..2e2af99 100644
+--- a/src/lifter3d/lifts/db-hip-thrust.js
++++ b/src/lifter3d/lifts/db-hip-thrust.js
+@@ -10,7 +10,7 @@ const lies = (solved, k, clear) => ({ at: onPelvis(solved, spot(k, clear)), axis
+ let room = () => 0.2, towel; // how far out it lies, found from the body's own skin the first time a pose is asked for
+ function thrust(k, clear, push, breath, body, wrong = 0) {
+   const arch = wrong * smooth(0.5, 1, k); // only near the top, where he looks for more height
+-  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 26 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 20 * arch), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
++  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 14 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 10 * arch), head = facing(lean - mix(27, 33, k) + 10 * arch - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
+   const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(spot(k, clear))), arms = {}, legs = {};
+   for (const s of SIDES) {
+     const o = sign(s);
+diff --git a/src/lifter3d/lifts/db-squat.js b/src/lifter3d/lifts/db-squat.js
+index cad65ae..9b596a7 100644
+--- a/src/lifter3d/lifts/db-squat.js
++++ b/src/lifter3d/lifts/db-squat.js
+@@ -10,14 +10,15 @@ export default {
+   bench: null, kg: 22, gear: TWO_BELLS.slice(0, 2), muscles: ['quads', 'glutes'],
+   track: (s) => s.grip.L.at,
+   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
+-  wrong: 'His chest drops toward his thighs and the weights swing ahead of his shins.',
++  wrong: 'His chest drops toward his thighs.',
+   pose(at, { push, breath, wrong = 0 }) {
+-    const k = gently(at), f = folded(k), t = trunk(mix(2, 34, f) + 2 * push * hump(k) + 20 * wrong * f, { ...rounding(f, 10 + 10 * wrong), look: 0.42, breath, push }), arms = {}, legs = {};
++    const k = gently(at), f = folded(k), t = trunk(mix(2, 34, f) + 2 * push * hump(k) + 20.5 * wrong * f, { ...rounding(f, 10), look: mix(0.42, 0.62, wrong * f), breath, push }), arms = {}, legs = {};
+     for (const s of SIDES) {
+-      arms[s] = hangs(s, { swing: mix(1, -1, f) + (s === 'L' ? 0 : 0.8) + 8 * wrong * f, wide: mix(12, 22, f), soft: 5 });
++      arms[s] = hangs(s, { swing: mix(1, -1, f) + (s === 'L' ? 0 : 0.8), wide: mix(12, 22, f), soft: 5 });
+       legs[s] = legTo(s, flat(s, 0, OUT, TOES), { apart: 0.23 });
+     }
+-    return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { back: 1, up: -2, push }), arms, legs };
++    const [back, up] = HIP(k); // the mistake is his chest alone; a body folds only so far at the hips, so they stay a little higher, still inside the sheet's depth
++    return { hips: hipsAt([back, up + 0.066 * wrong * f], t.pelvis), ...t, blades: riding(breath, { back: 1, up: -2, push }), arms, legs };
+   },
+   camera: {},
+   sourced: [
+diff --git a/src/lifter3d/lifts/reverse-crunch.js b/src/lifter3d/lifts/reverse-crunch.js
+index 0bbd13f..402bd24 100644
+--- a/src/lifter3d/lifts/reverse-crunch.js
++++ b/src/lifter3d/lifts/reverse-crunch.js
+@@ -15,7 +15,7 @@ function curled(k, push, body, y, wrong = 0) {
+   const roll = 46.5 * k ** 0.92 * (1 - wrong), pelvis = facing(84 + roll), chest = facing(89 + 3.2 * k ** 1.3 - 0.8 * push), base = { pelvis, chest, head: facing(98.5 + 0.7 * push), curve: LOW.map((v, i) => mix(v, ALL[i], k)), blades: { back: 0, up: -2 - 2 * push } };
+   const arms = Object.fromEntries(SIDES.map((s) => [s, armDown(s, NECK - 0.6, 0.275, { y: 0.042 })]));
+   const legs0 = legsOf([0, 0, 0], pelvis, 0, 90), hips = hipsUnder(body, [NECK, y, 0], { ...base, arms, legs: legs0 });
+-  return { ...base, hips, arms, legs: legsOf(hips, pelvis, mix(2, 33, k ** 1.1) * (1 - 0.9 * wrong), mix(90, 99, k) - 58 * wrong * k) };
++  return { ...base, hips, arms, legs: legsOf(hips, pelvis, mix(2, 33, k ** 1.1), mix(90, 99, k)) };
+ }
+ const lying = (body) => restingAt(body, 'on-the-floor', (y) => curled(0, 0, body, y), { bones: /spine|root|pelvis|clavicle|shoulder01/, from: [0, 0, 0], sunk: 0.006, start: 0.14 });
+ /** Fingers side by side, flat on the floor. */
+@@ -26,7 +26,7 @@ export default {
+   bench: null, kg: 0, muscles: ['core'], gear: [{ kind: 'toes' }],
+   track: (s) => s.joints.hips,
+   work: (s, k) => clamp(0.35 + 0.6 * smooth(0, 0.7, k)),
+-  wrong: 'His legs swing and his hips stay down.',
++  wrong: 'His hips stay down and only his legs come over.',
+   pose: (k, { push, body, wrong }) => curled(k, push, body, lying(body), wrong),
+   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, FLAT), solved),
+   camera: { front: [-1, 0.45, 0.0001] },
+diff --git a/src/lifter3d/lifts/reverse-lunge.js b/src/lifter3d/lifts/reverse-lunge.js
+index d395505..0fef9fe 100644
+--- a/src/lifter3d/lifts/reverse-lunge.js
++++ b/src/lifter3d/lifts/reverse-lunge.js
+@@ -13,14 +13,14 @@ export default {
+   beat: { down: 2.5, turn: 0.15, up: 1.65, top: 0.5 },
+   bench: null, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
+   work: (s) => clamp((s.off.L.kneeBend - 6) / 94),
+-  wrong: 'The step is too short, so his front heel lifts.',
++  wrong: 'His front heel lifts.',
+   pose(k, { push, breath, wrong = 0 }) {
+     const gone = smooth(0, DOWN, k), lean = 2 + 11 * gone + 2 * smooth(DOWN, 1, k) + 1.5 * push * hump(k);
+     const t = trunk(lean, { low: 1, high: -1, look: 0.45, breath, push, turn: -9 * gone + 4 * smooth(DOWN, 1, k), tip: -1.5 * hump(k / DOWN) ** 2 }), [x, y, over] = HIP(k), [ball, lift, heel] = step(k);
+     const swing = 2.5 * hump(k / 0.6) ** 2 * (1 - 2 * push); // the weights trail him a little: forward as he goes back, back as he comes home
+-    return { hips: add(hipsAt([x - 0.2 * wrong * k, y], t.pelvis), [0, 0, over]), ...t, blades: riding(breath, { push }),
++    return { hips: add(hipsAt([x - 0.06 * wrong * k, y], t.pelvis), [0, 0, over]), ...t, blades: riding(breath, { push }),
+       arms: { L: hangs('L', { swing: 0.5 + swing }), R: hangs('R', { swing, wide: 12 }) },
+-      legs: { L: wrong ? legTo('L', onBall('L', BALL, WIDE, 42 * wrong * k, { toes: 6 }), { apart: 0.02 }) : frontLeg('L', 0, WIDE), R: backLeg('R', ball - 0.24 * wrong * k, mix(WIDE, WIDE + 0.008, gone), heel, lift) } };
++      legs: { L: wrong ? legTo('L', onBall('L', BALL, WIDE, 28 * wrong * k, { toes: 6 }), { apart: 0.02 }) : frontLeg('L', 0, WIDE), R: backLeg('R', ball, mix(WIDE, WIDE + 0.008, gone), heel, lift) } };
+   },
+   camera: {},
+   sourced: [
+diff --git a/src/lifter3d/lifts/triceps.js b/src/lifter3d/lifts/triceps.js
+index 6fcd1a5..898ce9e 100644
+--- a/src/lifter3d/lifts/triceps.js
++++ b/src/lifter3d/lifts/triceps.js
+@@ -9,9 +9,9 @@ const IN = cupWrist('L')[2];
+ /** With the arms up the dumbbell tips a few degrees with the hands, as far as wrists bend back; it hangs plumb again as it goes down. */
+ const tipped = (k) => about([0, 0, 1], 7 * (1 - k) ** 2);
+ const cupped = (s, k) => { const c = cupHand(s), q = tipped(k); return { ...c, hand: { point: turn(q, c.hand.point), palm: turn(q, c.hand.palm) } }; };
+-/** The elbow hangs in the air over the shoulder, nearly still; the forearm turns about it. k 0 up, 1 down behind the head. wrong: 0..1 into the mistake: the elbows swing out wide. */
+-function arm(S, { l1, l2 }, s, k, wrong = 0) {
+-  const o = sign(s), ahead = rad(mix(11, 16.5, k)), inward = rad(mix(12, 7.5, k) - 27 * wrong), back = rad(mix(-6, 70.5, k));
++/** The elbow hangs in the air over the shoulder, nearly still; the forearm turns about it. k 0 up, 1 down behind the head. */
++function arm(S, { l1, l2 }, s, k) {
++  const o = sign(s), ahead = rad(mix(11, 16.5, k)), inward = rad(mix(12, 7.5, k)), back = rad(mix(-6, 70.5, k));
+   const elbow = add(S, mul([-Math.sin(ahead) * Math.cos(inward), Math.cos(ahead) * Math.cos(inward), -o * Math.sin(inward)], l1));
+   const z = (o * IN - elbow[2]) / l2, c = Math.sqrt(1 - z * z);
+   return { elbow, wrist: [elbow[0] + Math.sin(back) * c * l2, elbow[1] + Math.cos(back) * c * l2 - (s === 'R' ? UNDER : 0), o * IN] };
+@@ -24,12 +24,12 @@ export default {
+   bench: SET, kg: 4, gear: [{ kind: 'bell', size: SIZE, r: 0.065, at: (s, k) => { const L = s.joints.L.wrist, R = s.joints.R.wrist, w = cupWrist('L'), v = turn(tipped(k), [-w[0], -w[1] - 0.0665 * SIZE, 0]); return { at: [(L[0] + R[0]) / 2 + v[0], L[1] + v[1], 0], axis: turn(tipped(k), [0, 1, 0]) }; } }], muscles: ['triceps'],
+   rest: leaning(SET, 0.002), once: true,
+   work: (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.27); },
+-  wrong: 'His elbows flare out wide.',
++  wrong: 'His back arches off the pad.',
+   pose(k, { push, wrong = 0 }) {
+     const b = breath(k, push);
+     return {
+-      hips: HIPS, pelvis: facing(LEAN + 6), chest: facing(LEAN - 1 - 1.5 * b), head: facing(LEAN - 5 - b), blades: { back: 0, up: 28 },
+-      arms: Object.fromEntries(SIDES.map((s) => [s, { wrist: (S, a) => arm(S, a, s, k, wrong).wrist, pole: (S, a) => { const p = arm(S, a, s, k, wrong); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); }, ...cupped(s, k) }])),
++      hips: HIPS, pelvis: facing(LEAN + 6 - 16 * wrong), chest: facing(LEAN - 1 - 1.5 * b + 13 * wrong), head: facing(LEAN - 5 - b), blades: { back: 0, up: 28 },
++      arms: Object.fromEntries(SIDES.map((s) => [s, { wrist: (S, a) => arm(S, a, s, k).wrist, pole: (S, a) => { const p = arm(S, a, s, k); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); }, ...cupped(s, k) }])),
+       legs: footing(-0.52),
+     };
+   },
+diff --git a/tools/lifter3d/how/pair-lines.js b/tools/lifter3d/how/pair-lines.js
+new file mode 100644
+index 0000000..3114d0c
+--- /dev/null
++++ b/tools/lifter3d/how/pair-lines.js
+@@ -0,0 +1,103 @@
++/** Which line shows a lift's one mistake, where it is good, and how it is seen: a lift gets its right beside wrong (pair.js) by one entry in PAIRS. Whether his wrong pose holds that mistake and nothing else: node tools/lifter3d/mistakes.mjs. */
++import { add, sub, mul, unit, between, rad, square, lerp } from '../../../src/lifter3d/maths.js';
++import { UNIT } from '../../../src/lifter3d/lifts/kit.js';
++import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
++import { MEASURES, solid } from '../lifts/measure.mjs';
++
++const SIDES = ['L', 'R'], HEAD = ['crown', 'head', 'neck'], ARMS = ['shoulder', 'elbow', 'wrist'], TRUNK = ['hips', 'hip'];
++
++/** Down the middle of his back, on the skin: from the low back to the back of his head, by height on him as he stands (metres). */
++const UP_HIS_BACK = [1.0, 1.1, 1.2, 1.3, 1.4, 1.48, 1.62];
++function spineOf(body, UP = UP_HIS_BACK) {
++  const { pos, info } = body, ids = UP.map((h) => { let best = -1; for (let i = 0; i < info.points; i++) if (Math.abs(pos[i * 3]) < 0.03 && Math.abs(pos[i * 3 + 1] - h) < 0.025 && (best < 0 || pos[i * 3 + 2] < pos[best * 3 + 2])) best = i; return best; });
++  const at = new Map(ids.map((i, n) => [`${pos[i * 3]},${pos[i * 3 + 1]},${pos[i * 3 + 2]}`, n])), key = (x, y, z) => at.get(`${x},${y},${z}`), order = [], skin = skinOf(body, /./, { every: 1, keep: (x, y, z) => { const n = key(x, y, z); if (n == null || order.includes(n)) return false; order.push(n); return true; } });
++  return (s) => { const got = skin.at(s); return ids.map((_, n) => got[order.indexOf(n)]); };
++}
++const OFF = 0.022; // the line stands this far off his skin, metres: seen, and still his
++/** Off his skin, away from the middle of him. */
++const lifted = (pts, s) => pts.map((p, i) => { const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)], along = unit(sub(b, a)), mid = add(s.joints.hips, mul(sub(s.joints.neck, s.joints.hips), 0.5)), out = sub(p, mid), away = sub(out, mul(along, out[0] * along[0] + out[1] * along[1] + out[2] * along[2])); return add(p, mul(unit(away), OFF)); });
++/** The straight line that rests on his back as a stick would: from end to end, moved out until nothing of him is over it. */
++function stick(pts, s) {
++  const [a, b] = [pts[0], pts.at(-1)], along = unit(sub(b, a)), mid = add(s.joints.hips, mul(sub(s.joints.neck, s.joints.hips), 0.5)), out0 = sub(a, mid), out = unit(sub(out0, mul(along, out0[0] * along[0] + out0[1] * along[1] + out0[2] * along[2])));
++  const over = Math.max(0, ...pts.map((p) => { const v = sub(p, a); return v[0] * out[0] + v[1] * out[1] + v[2] * out[2]; })) + OFF; return [a, b].map((p) => add(p, mul(out, over)));
++}
++
++/** Where his elbow may be on the way down: from the shoulder, so many degrees out from his ribs, as far as his upper arm and a little more. */
++function elbowSlice(s, [least, most]) {
++  return SIDES.map((d) => { const { shoulder, elbow } = s.joints[d], ribs = unit(sub(s.joints.hips, s.joints.neck)), out = unit(square(sub(shoulder, s.joints.neck), ribs)), arm = sub(elbow, shoulder), long = Math.hypot(...arm) * 1.5;
++    const at = (deg) => { const a = rad(deg); return add(shoulder, mul(add(mul(ribs, Math.cos(a)), mul(out, Math.sin(a))), long)); }; return [shoulder, at(least), at((least + most) / 2), at(most)]; });
++}
++/** Where his upper arm may be on a raise: from the shoulder, so many degrees up from his ribs, in the plane the arm itself goes up in. */
++function raiseSlice(s, [least, most]) {
++  return SIDES.map((d) => { const { shoulder, elbow } = s.joints[d], ribs = unit(sub(s.joints.hips, s.joints.neck)), out = unit(square(sub(elbow, shoulder), ribs)), long = Math.hypot(...sub(elbow, shoulder)) * 1.5;
++    const at = (deg) => { const a = rad(deg); return add(shoulder, mul(add(mul(ribs, Math.cos(a)), mul(out, Math.sin(a))), long)); }; return [shoulder, at(least), at((least + most) / 2), at(most)]; });
++}
++/** What must stay where it was when the rep began (a trunk, an upper arm): that line of his, and so many degrees to both sides of it, as seen from his side. from, to: its two ends in a pose; past: how much longer than it. */
++const stillSlice = (from, to, past) => (s, [, most], first) => {
++  const [x, y] = sub(to(first), from(first)), long = Math.hypot(x, y) * past, way = Math.atan2(y, x), tip = from(s), at = (off) => add(tip, [Math.cos(way + rad(off)) * long, Math.sin(way + rad(off)) * long, 0]);
++  return [[tip, at(-most), at(0), at(most)]];
++};
++/** Where his hips may be: from the knee that lies on the pad, his thigh so many degrees over level or under it. */
++function seatSlice(s, [least, most]) {
++  const { hip, knee } = s.joints.R, thigh = sub(hip, knee), flat = unit([thigh[0], 0, thigh[2]]), long = Math.hypot(...thigh) * 1.25;
++  const at = (over) => add(knee, mul(add(mul(flat, Math.cos(rad(over))), [0, Math.sin(rad(over)), 0]), long)); return [[knee, at(least), at((least + most) / 2), at(most)]];
++}
++
++/** How far each part a line stands for is from where it should be, by the sheet's own measure, degrees: what the test holds the right man to through the whole rep. first: his pose where the rep begins, for what must stay still. */
++const armsOut = (s) => SIDES.map((d) => between(sub(s.joints[d].elbow, s.joints[d].shoulder), sub(s.joints.hips, s.joints.neck)));
++const NEAR = 'L', upperArm = (s) => sub(s.joints[NEAR].elbow, s.joints[NEAR].shoulder), trunk = (s) => sub(s.joints.neck, s.joints.hips); // NEAR: the arm on this side of him on a lift that is seen from his side
++const armMoved = (s, own, body, first) => [between(upperArm(s), upperArm(first))], trunkMoved = (s, own, body, first) => [between(trunk(s), trunk(first))];
++const thighUp = (s) => { const thigh = sub(s.joints.R.hip, s.joints.R.knee); return [Math.sign(thigh[1]) * between(thigh, [thigh[0], 0, thigh[2]])]; };
++const backBent = (s, own, body) => { const [a, b] = ['spine01', 'spine05'].map((n) => s.bones[body.info.bones.findIndex((x) => x.name === n)].q); return [(2 * Math.acos(Math.min(1, Math.abs(a.reduce((sum, v, k) => sum + v * b[k], 0)))) * 180) / Math.PI]; };
++
++// ---- the same few kinds of line, for any lift: each gives what an entry needs, and the reading is the ruler's own (lifts/measure.mjs)
++/** The sheet's own reading of him, one number a line: which sides, near first. */
++const reads = (measure, sides = ['near']) => (s, own, body, first, lift) => { const S = solid(s, lift), F = solid(first, lift); return sides.map((d) => MEASURES[measure](S, d, F, lift, 1)); };
++/** A slice from a joint: least to most degrees away from a line that goes on straight, toward the side he bends to. */
++const fan = (tip, ref, side, long, [least, most]) => { const at = (a) => add(tip, mul(add(mul(ref, Math.cos(rad(a))), mul(side, Math.sin(rad(a)))), long)); return [tip, at(least), at((least + most) / 2), at(most)]; };
++const joint = (s, name) => (name[1] === '.' ? s.joints[name[0]][name.slice(2)] : s.joints[name]);
++/** A joint that may bend only so far: the line goes from it to the far end of the limb, the slice stands where the limb before it would go on to. ways: [[the limb before, the joint, the far end], ..] */
++const bends = (measure, ways, sides) => ({ measure, is: reads(measure, sides), lines: (s) => ways.map(([, j, end]) => [joint(s, j), joint(s, end)]),
++  slice: (s, [least, most]) => ways.map(([from, j, end]) => { const p = joint(s, j), ref = unit(sub(p, joint(s, from))), limb = sub(joint(s, end), p); return fan(p, ref, unit(square(limb, ref)), Math.hypot(...limb) * 1.3, [Math.max(least, 0), most]); }) });
++/** His trunk against upright: ahead is the way he faces. */
++const leans = (ahead) => ({ measure: 'torsoLean', is: reads('torsoLean'), lines: (s) => [[s.joints.hips, s.joints.neck]], slice: (s, good) => [fan(s.joints.hips, [0, 1, 0], [ahead, 0, 0], Math.hypot(...sub(s.joints.neck, s.joints.hips)) * 1.15, good)] });
++/** His trunk where it was when the rep began, or his upper arm: so many degrees to both sides. */
++const stillTrunk = { measure: 'torsoSway', is: reads('torsoSway'), lines: (s) => [[s.joints.hips, s.joints.neck]], slice: stillSlice((s) => s.joints.hips, (s) => s.joints.neck, 1.08) };
++const stillArm = { measure: 'armSway', is: reads('armSway'), lines: (s) => [[s.joints[NEAR].shoulder, s.joints[NEAR].elbow]], slice: stillSlice((s) => s.joints[NEAR].shoulder, (s) => s.joints[NEAR].elbow, 1.5) };
++/** The bend of his back, along his skin: up are the places on it, by height on him as he stands. Straight is straight: no slice. */
++const back = (up) => ({ measure: 'backBend', is: reads('backBend'), make: (body) => spineOf(body, up), lines: (s, fold, spine) => { const p = spine(s), [a, b] = stick(p, s); return [fold == null ? [a, b] : lifted(p, s).map((q, i) => lerp(lerp(a, b, i / (p.length - 1)), q, fold))]; } });
++const LOW_BACK = [0.96, 1.04, 1.12, 1.2, 1.28, 1.36, 1.44];
++/** The sole of the foot he pushes with, from its ball to the heel: how high the heel may be. */
++const sole = (d) => ({ measure: 'heelUp', is: reads('heelUp'), lines: (s, fold, own, lift) => { const { ball, heel } = solid(s, lift).limbs[d]; return [[ball, heel]]; },
++  slice: (s, [least, most], first, lift) => { const { ball, heel, toe } = solid(s, lift).limbs[d], flat = unit([heel[0] - ball[0], 0, heel[2] - ball[2]]), at = (u) => add(add(ball, mul(flat, 0.24)), [0, toe[1] + u * UNIT * 1.4 - ball[1], 0]); return [[ball, at(least), at(0), at(most)]]; } });
++/** Each shin from the front: where over the foot its knee may be. */
++const overFoot = { measure: 'kneeOverFoot', is: reads('kneeOverFoot', ['near', 'far']), lines: (s, fold, own, lift) => SIDES.map((d) => [s.joints[d].ankle, s.joints[d].knee]),
++  slice: (s, [least, most], first, lift) => SIDES.map((d) => { const { ankle, knee } = s.joints[d], wide = solid(s, lift).limbs[d].toe[2] - ankle[2], at = (u) => add(ankle, mul([knee[0] - ankle[0], knee[1] - ankle[1], u * wide], 1.3)); return [ankle, at(least), at((least + most) / 2), at(most)]; }) };
++/** The hips off the floor, from the neck that stays down. */
++const rolls = { measure: 'torsoSway', is: reads('torsoSway'), lines: (s) => [[s.joints.neck, s.joints.hips]], slice: (s, good, first) => { const line = sub(first.joints.hips, first.joints.neck), ref = unit([line[0], line[1], 0]); return [fan(s.joints.neck, ref, unit(square([0, 1, 0], ref)), Math.hypot(...line) * 1.15, good)]; } };
++
++/** lines(solved, fold: null for the right one, body's own things) -> lines in the room; keeps: the joints that have to be in the picture ('R.elbow': that side's alone); room: past them, metres; measure: the check on its technique sheet, and is: that measure of him, one number for each line; slice: where good form is a range, the range drawn: [[tip, edge, middle, edge], ..], one for each line; says: the mistake in words, wherever the page names it (part-film.js) */
++export const PAIRS = {
++  rdl: { measure: 'backBend', is: backBent, says: 'Rounding your back', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12, make: spineOf, lines: (s, fold, spine) => { const p = spine(s), [a, b] = stick(p, s); return [fold == null ? [a, b] : lifted(p, s).map((q, i) => lerp(lerp(a, b, i / (p.length - 1)), q, fold))]; } },
++  'db-bench': { seat: { round: 90, up: 78 }, measure: 'armToTorso', is: armsOut, says: 'Elbows too wide', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
++  'close-press': { seat: { round: 90, up: 78 }, measure: 'armToTorso', is: armsOut, says: 'Elbows flaring out', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
++  'hammer-curl': { seat: { round: -12, up: 4 }, measure: 'armSway', is: armMoved, says: 'Elbows drifting', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12, slice: stillSlice((s) => s.joints[NEAR].shoulder, (s) => s.joints[NEAR].elbow, 1.5), lines: (s) => [[s.joints[NEAR].shoulder, s.joints[NEAR].elbow]] },
++  'lateral-raise': { measure: 'armToTorso', is: armsOut, says: 'Lifting too high', keeps: [...HEAD, 'shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.19, slice: raiseSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
++  row: { seat: { round: 8, up: 8 }, measure: 'torsoSway', is: trunkMoved, says: 'Chest swinging up', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.17, slice: stillSlice((s) => s.joints.hips, (s) => s.joints.neck, 1.08), lines: (s) => [[s.joints.hips, s.joints.neck]] },
++  'leg-extension': { measure: 'thighOverLevel', is: thighUp, says: 'Hips lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.1, slice: seatSlice, lines: (s) => [[s.joints.R.hip, s.joints.R.knee]] },
++  // the second hand of lifts, each by its kind
++  'incline-press': { seat: { round: 90, up: 50 }, measure: 'armToTorso', is: armsOut, says: 'Elbows flaring out', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
++  'bodyweight-squat': { ...overFoot, seat: { round: 88, up: 5 }, says: 'Knees caving in', keeps: [...TRUNK, 'knee', 'ankle'], room: 0.14 },
++  'db-squat': { ...leans(-1), seat: { round: 4, up: 3 }, says: 'Chest dropping', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.knee', 'L.wrist'], room: 0.13 },
++  'leg-curl': { measure: 'hipBend', is: reads('hipBend'), lines: (s) => [[s.joints.L.knee, s.joints.L.hip]], slice: (s, [, most], first, lift) => stillSlice((x) => x.joints.L.knee, (x) => x.joints.L.hip, 1.25)(s, [0, most - reads('hipBend')(first, null, null, first, lift)[0]], first), seat: { round: 4, up: 6 }, says: 'Hips lifting', keeps: ['neck', 'shoulder', ...TRUNK, 'knee'], room: 0.14 },
++  'calf-raise': { ...bends('kneeBend', [['L.ankle', 'L.knee', 'L.hip']]), seat: { round: 4, up: 4 }, says: 'Knee bending', keeps: ['L.hip', 'L.knee', 'L.ankle'], room: 0.16 },
++  curl: { ...stillArm, seat: { round: -12, up: 4 }, says: 'Elbows swinging', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12 },
++  'cs-row': { ...stillTrunk, seat: { round: 8, up: 8 }, says: 'Chest lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.15 },
++  triceps: { ...back(LOW_BACK), seat: { round: 4, up: 5 }, says: 'Low back arching', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.elbow'], room: 0.12 },
++  'band-pull-apart': { ...bends('elbowBend', [['L.shoulder', 'L.elbow', 'L.wrist'], ['R.shoulder', 'R.elbow', 'R.wrist']], ['near', 'far']), seat: { round: 90, up: 70 }, says: 'Elbows bending', keeps: [...HEAD, 'shoulder', 'elbow', 'wrist'], room: 0.12 },
++  'db-hip-thrust': { ...back(LOW_BACK), seat: { round: -88, up: 5 }, says: 'Low back arching', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.12 },
++  'reverse-lunge': { ...sole('L'), seat: { round: 4, up: 3 }, says: 'Front heel lifting', keeps: ['L.hip', 'L.knee', 'L.ankle'], room: 0.2 },
++  'reverse-crunch': { ...rolls, seat: { round: 4, up: 3 }, says: 'Hips staying down', keeps: ['head', 'neck', ...TRUNK, 'knee'], room: 0.14 },
++  'sl-rdl': { ...back(UP_HIS_BACK), seat: { round: 4, up: 3 }, says: 'Rounding your back', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12 },
++};
++
+diff --git a/tools/lifter3d/how/pair.js b/tools/lifter3d/how/pair.js
+index d7597e9..8bbda62 100644
+--- a/tools/lifter3d/how/pair.js
++++ b/tools/lifter3d/how/pair.js
+@@ -1,7 +1,7 @@
+ /**
+  * Right beside wrong on a lift's how-to page (picked Dec 29): the same rep filmed twice,
+  * and the one line that shows what differs, white on both while they are the same, red and dashed on the wrong one once he folds into the mistake. The line is worked out from his own body in every picture, never drawn by eye:
+- * when a clip is made again, so is its line. Which line, and how far is still good, come from the lift's technique sheet (`measure`); a lift gets its pair by one entry here.
++ * when a clip is made again, so is its line. Which line, and how far is still good, come from the lift's technique sheet (`measure`); a lift gets its pair by one entry in pair-lines.js.
+  *
+  *   await pairOf(id, body) -> { sec, start, box, fold: [0..100, ..], right: [[line, ..], ..], wrong, slices: { right: [[slice, ..], ..], wrong } }      line: [x, y, x, y, ..] in thousandths of the whole picture, SAMPLES times a rep
+  *     start the second of the rep the film begins at: the far end, where the two differ most. Every time here counts from there
+@@ -11,11 +11,10 @@
+  *     fold   how far the wrong one is into the mistake: until then the two are the same, line and all
+  */
+ import * as T from '../../../src/lifter3d/vendor/three.js';
+-import { add, sub, mul, unit, clamp, smooth, between, rad, square, lerp } from '../../../src/lifter3d/maths.js';
++import { add, mul, clamp, smooth } from '../../../src/lifter3d/maths.js';
+ import { liftFor } from '../../../src/lifter3d/lift.js';
+-import { loadLifts } from '../../../src/lifter3d/lifts/index.js';
++import { LIFTS, loadLifts } from '../../../src/lifter3d/lifts/index.js';
+ import { perform } from '../../../src/lifter3d/lifts/move.js';
+-import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
+ import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
+ import { dialCup } from '../../../src/lifter3d/dial-cup.js';
+ import { warp, parts } from '../../../src/lifter3d/live.js';
+@@ -25,82 +24,29 @@ import { repPhase } from '../../../src/strength/card.js';
+ import { momentOf } from '../../../src/strength/tips.js';
+ import { momentsOf } from './scenes.js';
+ import { camerasOf } from './frame.js';
++import { PAIRS } from './pair-lines.js';
+ 
+ /** How often a rep's line is written down; the page draws the way between two. */
+ export const SAMPLES = 40;
+-const SIDES = ['L', 'R'], HEAD = ['crown', 'head', 'neck'], ARMS = ['shoulder', 'elbow', 'wrist'], TRUNK = ['hips', 'hip'];
++const SIDES = ['L', 'R'];
++export { PAIRS };
+ 
+ /** How far he is into the mistake at a second of the rep, 0..1: he starts exactly as the right one does, folds into it on this part of the way out, and comes out of it on the way back. */
+-const FOLDS = [0.35, 0.7];
++export const FOLDS = [0.35, 0.7];
+ export const foldAt = (move, sec) => smooth(...FOLDS, repPhase(move.tempo, sec, move.starts));
+ 
+-/** Down the middle of his back, on the skin: from the low back to the back of his head, by height on him as he stands (metres). */
+-const UP_HIS_BACK = [1.0, 1.1, 1.2, 1.3, 1.4, 1.48, 1.62];
+-function spineOf(body) {
+-  const { pos, info } = body, ids = UP_HIS_BACK.map((h) => { let best = -1; for (let i = 0; i < info.points; i++) if (Math.abs(pos[i * 3]) < 0.03 && Math.abs(pos[i * 3 + 1] - h) < 0.025 && (best < 0 || pos[i * 3 + 2] < pos[best * 3 + 2])) best = i; return best; });
+-  const at = new Map(ids.map((i, n) => [`${pos[i * 3]},${pos[i * 3 + 1]},${pos[i * 3 + 2]}`, n])), key = (x, y, z) => at.get(`${x},${y},${z}`), order = [], skin = skinOf(body, /./, { every: 1, keep: (x, y, z) => { const n = key(x, y, z); if (n == null || order.includes(n)) return false; order.push(n); return true; } });
+-  return (s) => { const got = skin.at(s); return ids.map((_, n) => got[order.indexOf(n)]); };
+-}
+ const EDGE = 1; // degrees of the picture inside its edge at which a slice is all lit; at the edge itself it is still pale
+-const OFF = 0.022; // the line stands this far off his skin, metres: seen, and still his
+-/** Off his skin, away from the middle of him. */
+-const lifted = (pts, s) => pts.map((p, i) => { const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)], along = unit(sub(b, a)), mid = add(s.joints.hips, mul(sub(s.joints.neck, s.joints.hips), 0.5)), out = sub(p, mid), away = sub(out, mul(along, out[0] * along[0] + out[1] * along[1] + out[2] * along[2])); return add(p, mul(unit(away), OFF)); });
+-/** The straight line that rests on his back as a stick would: from end to end, moved out until nothing of him is over it. */
+-function stick(pts, s) {
+-  const [a, b] = [pts[0], pts.at(-1)], along = unit(sub(b, a)), mid = add(s.joints.hips, mul(sub(s.joints.neck, s.joints.hips), 0.5)), out0 = sub(a, mid), out = unit(sub(out0, mul(along, out0[0] * along[0] + out0[1] * along[1] + out0[2] * along[2])));
+-  const over = Math.max(0, ...pts.map((p) => { const v = sub(p, a); return v[0] * out[0] + v[1] * out[1] + v[2] * out[2]; })) + OFF; return [a, b].map((p) => add(p, mul(out, over)));
+-}
+-
+-/** Where his elbow may be on the way down: from the shoulder, so many degrees out from his ribs, as far as his upper arm and a little more. */
+-function elbowSlice(s, [least, most]) {
+-  return SIDES.map((d) => { const { shoulder, elbow } = s.joints[d], ribs = unit(sub(s.joints.hips, s.joints.neck)), out = unit(square(sub(shoulder, s.joints.neck), ribs)), arm = sub(elbow, shoulder), long = Math.hypot(...arm) * 1.5;
+-    const at = (deg) => { const a = rad(deg); return add(shoulder, mul(add(mul(ribs, Math.cos(a)), mul(out, Math.sin(a))), long)); }; return [shoulder, at(least), at((least + most) / 2), at(most)]; });
+-}
+-/** Where his upper arm may be on a raise: from the shoulder, so many degrees up from his ribs, in the plane the arm itself goes up in. */
+-function raiseSlice(s, [least, most]) {
+-  return SIDES.map((d) => { const { shoulder, elbow } = s.joints[d], ribs = unit(sub(s.joints.hips, s.joints.neck)), out = unit(square(sub(elbow, shoulder), ribs)), long = Math.hypot(...sub(elbow, shoulder)) * 1.5;
+-    const at = (deg) => { const a = rad(deg); return add(shoulder, mul(add(mul(ribs, Math.cos(a)), mul(out, Math.sin(a))), long)); }; return [shoulder, at(least), at((least + most) / 2), at(most)]; });
+-}
+-/** What must stay where it was when the rep began (a trunk, an upper arm): that line of his, and so many degrees to both sides of it, as seen from his side. from, to: its two ends in a pose; past: how much longer than it. */
+-const stillSlice = (from, to, past) => (s, [, most], first) => {
+-  const [x, y] = sub(to(first), from(first)), long = Math.hypot(x, y) * past, way = Math.atan2(y, x), tip = from(s), at = (off) => add(tip, [Math.cos(way + rad(off)) * long, Math.sin(way + rad(off)) * long, 0]);
+-  return [[tip, at(-most), at(0), at(most)]];
+-};
+-/** Where his hips may be: from the knee that lies on the pad, his thigh so many degrees over level or under it. */
+-function seatSlice(s, [least, most]) {
+-  const { hip, knee } = s.joints.R, thigh = sub(hip, knee), flat = unit([thigh[0], 0, thigh[2]]), long = Math.hypot(...thigh) * 1.25;
+-  const at = (over) => add(knee, mul(add(mul(flat, Math.cos(rad(over))), [0, Math.sin(rad(over)), 0]), long)); return [[knee, at(least), at((least + most) / 2), at(most)]];
+-}
+-
+ /** Is a line inside its slice as the picture shows them, 0..1? It goes by the picture and not by the angle in the room: seen flat the two part, and the slice would light up under a line that is still outside. dots: [x, y] of the slice's tip, edge, middle, edge; line: its two ends, one of them at the tip. */
+ function litIn([tip, a, m, b], line) {
+   const far = (p) => Math.hypot(p[0] - tip[0], p[1] - tip[1]), end = far(line[0]) > far(line.at(-1)) ? line[0] : line.at(-1), way = (p) => Math.atan2(p[1] - tip[1], p[0] - tip[0]);
+   const off = (p) => { const d = ((way(p) - way(m)) * 180) / Math.PI; return ((d + 540) % 360) - 180; }, [lo, hi] = [off(a), off(b)].sort((x, y) => x - y), at = off(end); return smooth(0, EDGE, Math.min(at - lo, hi - at));
+ }
+ 
+-/** How far each part a line stands for is from where it should be, by the sheet's own measure, degrees: what the test holds the right man to through the whole rep. first: his pose where the rep begins, for what must stay still. */
+-const armsOut = (s) => SIDES.map((d) => between(sub(s.joints[d].elbow, s.joints[d].shoulder), sub(s.joints.hips, s.joints.neck)));
+-const NEAR = 'L', upperArm = (s) => sub(s.joints[NEAR].elbow, s.joints[NEAR].shoulder), trunk = (s) => sub(s.joints.neck, s.joints.hips); // NEAR: the arm on this side of him on a lift that is seen from his side
+-const armMoved = (s, own, body, first) => [between(upperArm(s), upperArm(first))], trunkMoved = (s, own, body, first) => [between(trunk(s), trunk(first))];
+-const thighUp = (s) => { const thigh = sub(s.joints.R.hip, s.joints.R.knee); return [Math.sign(thigh[1]) * between(thigh, [thigh[0], 0, thigh[2]])]; };
+-const backBent = (s, own, body) => { const [a, b] = ['spine01', 'spine05'].map((n) => s.bones[body.info.bones.findIndex((x) => x.name === n)].q); return [(2 * Math.acos(Math.min(1, Math.abs(a.reduce((sum, v, k) => sum + v * b[k], 0)))) * 180) / Math.PI]; };
+-
+-/** lines(solved, fold: null for the right one, body's own things) -> lines in the room; keeps: the joints that have to be in the picture ('R.elbow': that side's alone); room: past them, metres; measure: the check on its technique sheet, and is: that measure of him, one number for each line; slice: where good form is a range, the range drawn: [[tip, edge, middle, edge], ..], one for each line; says: the mistake in words, wherever the page names it (part-film.js) */
+-export const PAIRS = {
+-  rdl: { measure: 'backBend', is: backBent, says: 'Rounding your back', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12, make: spineOf, lines: (s, fold, spine) => { const p = spine(s), [a, b] = stick(p, s); return [fold == null ? [a, b] : lifted(p, s).map((q, i) => lerp(lerp(a, b, i / (p.length - 1)), q, fold))]; } },
+-  'db-bench': { seat: { round: 90, up: 78 }, measure: 'armToTorso', is: armsOut, says: 'Elbows too wide', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
+-  'close-press': { seat: { round: 90, up: 78 }, measure: 'armToTorso', is: armsOut, says: 'Elbows flaring out', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
+-  'hammer-curl': { seat: { round: -12, up: 4 }, measure: 'armSway', is: armMoved, says: 'Elbows drifting', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12, slice: stillSlice((s) => s.joints[NEAR].shoulder, (s) => s.joints[NEAR].elbow, 1.5), lines: (s) => [[s.joints[NEAR].shoulder, s.joints[NEAR].elbow]] },
+-  'lateral-raise': { measure: 'armToTorso', is: armsOut, says: 'Lifting too high', keeps: [...HEAD, 'shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.19, slice: raiseSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
+-  row: { seat: { round: 8, up: 8 }, measure: 'torsoSway', is: trunkMoved, says: 'Chest swinging up', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.17, slice: stillSlice((s) => s.joints.hips, (s) => s.joints.neck, 1.08), lines: (s) => [[s.joints.hips, s.joints.neck]] },
+-  'leg-extension': { measure: 'thighOverLevel', is: thighUp, says: 'Hips lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.1, slice: seatSlice, lines: (s) => [[s.joints.R.hip, s.joints.R.knee]] },
+-};
+-
+ /** His pose at a second of the lift's own rep, right (out 0) or with the mistake (1), as the film has it (lift.js liftFor). */
+ async function repOf(id, body) {
+-  if (id === 'db-bench') { const none = () => {}, l = await liftFor(id, body, { set: none, words: none, lifter: { work: none, tense: none } }, 'dial', { even: true }); return { starts: l.starts, beat: l.beat, solved: l.solved }; }
++  if (id === 'db-bench') { const none = () => {}, l = await liftFor(id, body, { set: none, words: none, lifter: { work: none, tense: none } }, 'dial', { even: true }); return { lift: LIFTS[id], starts: l.starts, beat: l.beat, solved: l.solved }; }
+   const own = onLegPiece((await loadLifts([id]))[id]), lift = dialCup(own.beat?.half ? { ...own, beat: { ...own.beat, half: null } } : own), show = perform(lift, body);
+-  return { starts: lift.starts ?? 'top', beat: show.clock.beat, solved: (t, out) => show.at(t % show.total, out).solved };
++  return { lift, starts: lift.starts ?? 'top', beat: show.clock.beat, solved: (t, out) => show.at(t % show.total, out).solved };
+ }
+ /** Where a pair is filmed from: the lift's own side, or where its line shows what differs (seat): how far the elbows go out on a press shows from above alone, and an elbow or a chest that swings from his side. */
+ export const seatOf = (id, m) => (PAIRS[id]?.seat ? { ...m, view: PAIRS[id].seat } : m);
+@@ -113,9 +59,9 @@ export async function pairOf(id, body) {
+   const sheet = SHEETS[id].checks.find((c) => c.measure === measure && c.max != null && c.aim != null), good = [sheet.min ?? -Infinity, sheet.max], check = { good, at: sheet.at, way: [], right: [], wrong: [] }, slices = slice && { right: [], wrong: [] };
+   for (const name of ['right', 'wrong']) for (let i = 0; i < SAMPLES; i++) {
+     const at = start + (i / SAMPLES) * sec, fold = name === 'wrong' ? foldAt(move, at) : null, s = rep.solved(warp(at, app, mine), fold ?? 0);
+-    const drawn = lines(s, fold, own); out[name].push(drawn.map(on1000));
+-    const now = is(s, own, body, first); check[name].push(now); if (name === 'right') check.way.push(repPhase(move.tempo, at, move.starts));
+-    if (slice) slices[name].push(slice(s, good, first).map((of, a) => [...on1000(of), Math.round(100 * (1 - (fold ?? 0)) * litIn(of.map(on), drawn[a].map(on)))])); // last: is he in it, 0..100; on his way into the mistake he may pass through it, and that is not right yet
++    const drawn = lines(s, fold, own, rep.lift); out[name].push(drawn.map(on1000));
++    const now = is(s, own, body, first, rep.lift); check[name].push(now); if (name === 'right') check.way.push(repPhase(move.tempo, at, move.starts));
++    if (slice) slices[name].push(slice(s, good, first, rep.lift).map((of, a) => [...on1000(of), Math.round(100 * (1 - (fold ?? 0)) * litIn(of.map(on), drawn[a].map(on)))])); // last: is he in it, 0..100; on his way into the mistake he may pass through it, and that is not right yet
+     for (const p of keeps.flatMap((n) => (n[1] === '.' ? [s.joints[n[0]][n.slice(2)]] : Array.isArray(s.joints[n]) ? [s.joints[n]] : SIDES.map((d) => s.joints[d][n])))) { const [x, y] = on(p), r = wide(p); box[0] = Math.min(box[0], x - r); box[1] = Math.min(box[1], y - r); box[2] = Math.max(box[2], x + r); box[3] = Math.max(box[3], y + r); }
+   }
+   return { sec, start, check, box: box.map(two), fold: Array.from({ length: SAMPLES }, (_, i) => Math.round(100 * foldAt(move, start + (i / SAMPLES) * sec))), ...out, ...(slices && { slices }) };
+diff --git a/tools/lifter3d/loops.mjs b/tools/lifter3d/loops.mjs
+index 106f5d8..8f7d477 100644
+--- a/tools/lifter3d/loops.mjs
++++ b/tools/lifter3d/loops.mjs
+@@ -17,6 +17,7 @@ import { moveFor } from '../../src/strength/technique.js';
+ import { LIGHT, LIGHTS } from '../../src/lifter3d/light-line.js';
+ import { SPOTS, OPENS } from '../../src/lifter3d/spots.js';
+ import { names, whom } from './stills.mjs';
++import { EXERCISES } from '../../src/strength/library.js';
+ import { TOPS } from '../../src/lifter3d/outfits.js';
+ import { anglesOf, seenFrom, STANDS, BEFORE } from './angles.js';
+ 
+@@ -27,11 +28,15 @@ export const FILMS = {
+   'row-angles': { lift: 'row', angles: ['front', 'side'], says: 'One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.' },
+   'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
+ };
++/** The other lifts' own film: the same round with nothing drawn on it, lighter (a page has one, and there are many), its other side taken out of the film itself. Added as they are filmed: a side that would hide the lift or adds nothing leaves its lift out. */
++export const TURNING = [];
++for (const lift of TURNING) FILMS[`${lift}-angles`] = { lift, angles: ['front', 'side'], bare: true, fps: 30, crf: 27, says: `${EXERCISES[lift].name}, going round: one rep from the front, then one from the side.` };
+ /** Only its first picture is kept: the other side, standing beside the film's own still on a device that asks for less motion. */
+-export const STILLS = { 'row-side': { lift: 'row', at: 0.25 }, 'split-squat-side': { lift: 'split-squat', at: 0.65 } }; // at: seconds into the rep: on his way, or no light would run
++export const STILLS = { 'row-side': { lift: 'row', at: 0.25 }, 'split-squat-side': { lift: 'split-squat', at: 0.65 }, ...Object.fromEntries(TURNING.map((lift) => [`${lift}-side`, { lift, of: `${lift}-angles`, at: 0.65 }])) }; // at: seconds into the rep: on his way, or no light would run
+ /** Tried, or for a page that will ask: filmed by name (view: 'front'; plain: nothing beside him), and no test asks for them. */
+ export const TRIALS = {
+ };
++const fpsOf = (f) => f.fps ?? FPS;
+ const KEPT = { ...FILMS, ...STILLS }, filmOf = (key) => KEPT[key] ?? TRIALS[key];
+ /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. A round from two sides is a lesson: it begins where the rep does. */
+ export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: angles ? -BEFORE : (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
+@@ -40,7 +45,7 @@ const CALLED = { front: 'From the front', side: 'From the side' };
+ /** What a film shows, as a short name: another name, another film. */
+ export async function nameOf(keys, outfit = 'tank') {
+   const poses = await names([...new Set(keys.map((k) => KEPT[k].lift))], outfit);
+-  return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], LIGHT, f.angles ? LIGHTS[f.lift] : LIGHTS[f.lift]?.[f.view ?? 'side'], f.at ?? null], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
++  return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; if (f.of || f.bare) return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles ?? FILMS[f.of].angles), STANDS, f.at ?? null, f.of ?? [f.fps, f.crf], OPENS[f.lift] ?? null, SIZE])).digest('hex').slice(0, 12)]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], LIGHT, f.angles ? LIGHTS[f.lift] : LIGHTS[f.lift]?.[f.view ?? 'side'], f.at ?? null], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
+ }
+ export async function stale(outfit = 'tank') { const { LOOPS, SIDES } = await import('../../src/lifter3d/loops/index.js'), then = { ...LOOPS, ...SIDES }, now = await nameOf(Object.keys(KEPT), outfit); return Object.keys(KEPT).filter((k) => then[k]?.shows[outfit] !== now[k] || (STILLS[k] ? ['webp'] : ['mp4', 'webp']).some((e) => !existsSync(join(dirOf(outfit), `${k}.${e}`)))); }
+ 
+@@ -49,12 +54,13 @@ const some = (n, asked) => { const all = Array.from({ length: n + 1 }, (_, i) =>
+ async function shoot(keys, out, asked, outfit) {
+   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
+   try {
+-    for (const key of keys) {
+-      const f = filmOf(key), { sec, from: begins } = roundOf(f.lift, f.angles), from = f.at ?? begins, n = Math.round(sec * FPS), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
+-      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}${whom()}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
+-      try { for (const i of some(n, asked)) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push([i, p.said]); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
++    const todo = [...keys], lane = async () => { for (let key = todo.shift(); key; key = todo.shift()) {
++      const f = filmOf(key), { sec, from: begins } = roundOf(f.lift, f.angles), from = f.at ?? begins, fps = fpsOf(f), n = Math.round(sec * fps), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
++      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}${whom()}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain || f.bare ? '' : '&draws'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
++      try { for (const i of some(n, asked)) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / fps})`)); words.push([i, p.said]); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
+       writeFileSync(join(dir, `words-${words[0][0]}.json`), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
+-    }
++    } };
++    await Promise.all([lane(), lane()]);
+   } finally { site.close(); }
+ }
+ 
+@@ -78,15 +84,19 @@ const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'err
+ function saidIn(dir, n) { const said = Array(n).fill(null); for (const file of readdirSync(dir).filter((x) => /^words.*json$/.test(x))) JSON.parse(readFileSync(join(dir, file), 'utf8')).forEach((x, i) => { const [k, v] = Array.isArray(x) ? x : [i, x]; if (k < n) said[k] = v; }); return said; }
+ async function join_(from, outfit) {
+   const DIR = dirOf(outfit);
+-  const { LOOPS, SIDES } = await import('../../src/lifter3d/loops/index.js'), keys = readdirSync(from).filter((k) => KEPT[k]), shows = await nameOf(keys, outfit), all = { ...LOOPS, ...SIDES }; mkdirSync(DIR, { recursive: true });
++  const { LOOPS, SIDES } = await import('../../src/lifter3d/loops/index.js'), filmed = readdirSync(from).filter((k) => KEPT[k]), keys = [...filmed, ...Object.keys(STILLS).filter((k) => filmed.includes(STILLS[k].of))], shows = await nameOf(keys, outfit), all = { ...LOOPS, ...SIDES }; mkdirSync(DIR, { recursive: true });
+   for (const key of keys) {
+     // both ends of the film are kept near the picture itself (zones), or the grain of the dark room would blink once a round
+-    const f = KEPT[key], { sec, from: begins } = roundOf(f.lift, f.angles), n = Math.round(sec * FPS), dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), whole = !STILLS[key];
++    const f = KEPT[key]; if (f.of) continue; const { sec, from: begins } = roundOf(f.lift, f.angles), fps = fpsOf(f), n = Math.round(sec * fps), dir = join(from, key), pic = (i) => join(dir, `${String(i).padStart(4, '0')}.jpg`), whole = !STILLS[key];
+     if (whole) { const seam = apart(pic(n), pic(0)), step = apart(pic(1), pic(0)), most = apart(pic((n >> 2) + 1), pic(n >> 2)); console.log(`${key}: seam ${seam}, a step at rest ${step}, a step on the move ${most}`); if (seam > Math.max(step * 2, 0.15)) throw new Error(`${key}: the round doesn't close`); } // a still has no round: its first two pictures are enough (--frames 0-1)
+-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'crop=iw-8:ih-8:4:0,scale=iw+8:ih+8:flags=lanczos:out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
++    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', `${fps}`, '-i', join(dir, '%04d.jpg'), '-frames:v', `${n}`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', `${f.crf ?? 22}`, '-x264-params', `aq-mode=3:aq-strength=1.1:deblock=1,1:zones=0,1,q=13/${n - 6},${n - 1},q=13`, '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'crop=iw-8:ih-8:4:0,scale=iw+8:ih+8:flags=lanczos:out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-an', join(DIR, `${key}.mp4`)]);
+     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(DIR, `${key}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]); // out of the film itself: the same colors, so nothing changes as it begins
+     if (STILLS[key]) { rmSync(join(DIR, `${key}.mp4`)); all[key] = { shows: { ...all[key]?.shows, [outfit]: shows[key] } }; continue; }
+-    all[key] = { sec, says: f.says, words: wordsOf(saidIn(dir, n)), ...(f.angles && { views: seenFrom({ ...moveFor(f.lift).tempo, hold: HOLD }, f.angles, begins).map(({ view, ...when }) => ({ text: CALLED[view], ...when })) }), shows: { ...all[key]?.shows, [outfit]: shows[key] } };
++    all[key] = { sec, says: f.says, words: wordsOf(saidIn(dir, n), fps), ...(f.angles && { views: seenFrom({ ...moveFor(f.lift).tempo, hold: HOLD }, f.angles, begins).map(({ view, ...when }) => ({ text: CALLED[view], ...when })) }), shows: { ...all[key]?.shows, [outfit]: shows[key] } };
++  }
++  for (const key of keys.filter((k) => KEPT[k].of)) { // the other side, out of the film: as far into its rep as `at` says
++    const { of, at, lift } = KEPT[key], { angles } = FILMS[of], { rep } = anglesOf({ ...moveFor(lift).tempo, hold: HOLD }, angles); execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', `${rep + BEFORE + at}`, '-i', join(DIR, `${of}.mp4`), '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', join(DIR, `${key}.webp`)]);
++    all[key] = { shows: { ...all[key]?.shows, [outfit]: shows[key] } };
+   }
+   const kept = (which) => Object.fromEntries(Object.keys(which).filter((k) => all[k]).map((k) => [k, all[k]]));
+   writeFileSync(join(dirOf('tank'), 'index.js'), `/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */\nexport const LOOPS = ${JSON.stringify(kept(FILMS), null, 1)};\n/** The other side as a still, for less motion. */\nexport const SIDES = ${JSON.stringify(kept(STILLS), null, 1)};\n`);
+@@ -94,6 +104,6 @@ async function join_(from, outfit) {
+ 
+ if (process.argv[1]?.endsWith('loops.mjs')) {
+   const args = process.argv.slice(2), opt = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null), outfit = opt('--outfit') ?? 'tank';
+-  if (opt('--from')) await join_(opt('--from'), outfit); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(KEPT).join()).split(','), opt('--out'), opt('--frames'), outfit);
++  if (opt('--from')) await join_(opt('--from'), outfit); else if (opt('--out')) await shoot((opt('--only') ?? Object.keys(KEPT).join()).split(',').filter((k) => !KEPT[k]?.of), opt('--out'), opt('--frames'), outfit);
+   else { const old = (await Promise.all(Object.keys(TOPS).map(async (o) => (await stale(o)).map((k) => `${k} (${o})`)))).flat(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every film shows what he does'); process.exitCode = old.length ? 1 : 0; }
+ }
+diff --git a/tools/lifter3d/mistakes.mjs b/tools/lifter3d/mistakes.mjs
+new file mode 100644
+index 0000000..a2f390c
+--- /dev/null
++++ b/tools/lifter3d/mistakes.mjs
+@@ -0,0 +1,39 @@
++#!/usr/bin/env node
++/**
++ * Every lift's one common mistake, held beside its good rep, before anybody films it (how/pair.js): what its technique sheet measures, whether the 3D man has it, and what else he does wrong in it.
++ *   node tools/lifter3d/mistakes.mjs [ids]      no ids: the lifts with no right beside wrong yet; --all: every lift; --json for a machine
++ * its: the check the mistake is about, with its range and what backs it;  now: that measure on him at the far end, right > wrong;  besides: what the ruler (lifts/measure.mjs) finds on the wrong one that the right one hasn't.
++ */
++import { LIFTS, loadLifts, FILES } from '../../src/lifter3d/lifts/index.js';
++import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
++import { SHEETS } from '../../src/strength/technique-sheets/index.js';
++import { perform } from '../../src/lifter3d/lifts/move.js';
++import { smooth } from '../../src/lifter3d/maths.js';
++import { FOLDS, PAIRS } from './how/pair.js';
++import { MEASURES, body, report, solid } from './lifts/measure.mjs';
++
++const two = (v) => Math.round(v * 100) / 100;
++/** How far into it he is at k of the way, as the film has it (how/pair.js foldAt): he starts right. */
++export const folded = (k) => smooth(...FOLDS, k);
++/** One lift's mistake beside its good rep. @param {string} id */
++export function mistakeOf(id) {
++  const lift = onLegPiece(LIFTS[id]), sheet = SHEETS[id], dont = sheet?.dont ?? null, measure = PAIRS[id]?.measure ?? dont?.measure ?? null, checks = (sheet?.checks ?? []).filter((c) => c.measure === measure && typeof c.at !== 'string');
++  const out = { id, mistake: lift.wrong ?? null, sheet: Boolean(sheet), dont, its: checks.map(({ at, min, max, aim, side, backing, src, fault }) => ({ at, min, max, aim, side, backing, src, fault })), views: sheet?.views ?? null };
++  if (!lift.wrong) return out;
++  const off = { ...lift, pose: (k, o) => lift.pose(k, { ...o, wrong: folded(k) }) }, name = (m) => m.check, was = new Map([lift, off].map((l) => { const r = report(l); return [l, [...r.sheet, ...r.body]]; })), had = new Set(was.get(lift).map(name));
++  const show = perform(lift, body), S = (k, w) => solid(show.by(k, 0, 1, null, 0, w), lift), read = (n, w) => ['near', 'far'].map((d) => two(MEASURES[n](S(1, w), d, S(0, 0), lift, 1)));
++  if (measure && MEASURES[measure]) out.now = { right: read(measure, 0), wrong: read(measure, 1) };
++  out.besides = was.get(off).filter((m) => !had.has(name(m))).map((m) => `${m.check}: ${m.reads}, wants ${m.wants}`);
++  out.changes = Object.keys(MEASURES).map((n) => [n, read(n, 0), read(n, 1)]).filter(([, a, b]) => a.some((v, i) => Math.abs(v - b[i]) > (Math.abs(v) + Math.abs(b[i]) > 3 ? 3 : 0.1))).map(([n, a, b]) => `${n} ${a.join('/')} > ${b.join('/')}`);
++  return out;
++}
++
++if (process.argv[1]?.endsWith('lifter3d/mistakes.mjs')) {
++  const args = process.argv.slice(2), named = args.filter((a) => !a.startsWith('--')).flatMap((a) => a.split(',')); await loadLifts();
++  for (const id of named.length ? named : FILES.filter((x) => args.includes('--all') || !PAIRS[x])) {
++    const m = mistakeOf(id); if (args.includes('--json')) { console.log(JSON.stringify(m)); continue; }
++    console.log(`\n${id}: ${m.mistake ?? 'NO MISTAKE POSE'}${m.sheet ? '' : '   NO SHEET'}\n  dont ${JSON.stringify(m.dont)}  main ${m.views?.main.view}${m.views?.second ? `, second ${m.views.second.view}: ${m.views.second.why}` : ''}`);
++    for (const c of m.its) console.log(`  its  at ${JSON.stringify(c.at)} ${c.min ?? ''}..${c.max ?? ''} aim ${c.aim}${c.side ? ` ${c.side}` : ''} [${c.backing}: ${c.src.join(', ')}] ${c.fault}`);
++    if (m.now) console.log(`  now  ${m.now.right.join('/')} > ${m.now.wrong.join('/')}`); if (m.besides) console.log(`  besides  ${m.besides.join('\n           ') || 'nothing'}\n  changes  ${m.changes.join('; ')}`);
++  }
++}
+diff --git a/tools/lifter3d/pair-look.mjs b/tools/lifter3d/pair-look.mjs
+new file mode 100644
+index 0000000..8148098
+--- /dev/null
++++ b/tools/lifter3d/pair-look.mjs
+@@ -0,0 +1,45 @@
++#!/usr/bin/env node
++/**
++ * A first look at many lifts at once, before any film: the right man and the wrong one at the far end, from where the pair is seen, and the rep half way from each side the lift's own film goes round to.
++ *   node tools/look/ask.mjs run tools/lifter3d/pair-look.mjs <ids> --out "{out}" [--outfit bare] [--only pair|turn]      the pictures, on GitHub's machine: <lift>-right.jpg, -wrong.jpg, -front.jpg, -side.jpg
++ *   node tools/lifter3d/pair-look.mjs <ids> --from <dir> --sheet out.jpg                                                 here: one sheet, a row a lift, the lines and slices drawn on the first two as the page draws them, and the box a phone cuts out
++ */
++import { execFileSync } from 'node:child_process';
++import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { readBody } from './body.mjs';
++import { PAIRS, pairOf } from './how/pair.js';
++
++const args = process.argv.slice(2), opt = (f, d = null) => (args.includes(f) ? args[args.indexOf(f) + 1] : d), out = opt('--out'), from = opt('--from'), outfit = opt('--outfit', 'tank'), only = opt('--only'), SIDE = 540;
++const ids = (args[0]?.startsWith('--') ? Object.keys(PAIRS).join() : args[0]).split(','), body = await readBody();
++
++if (out) {
++  const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve(), todo = [...ids]; mkdirSync(out, { recursive: true });
++  const lane = async () => { for (let id = todo.shift(); id; id = todo.shift()) {
++    try {
++      if (only !== 'turn') { const { start } = await pairOf(id, body), p = await open(`${site.url}tools/lifter3d/how.html?lift=${id}&quality=film&outfit=${outfit}`, SIDE, SIDE); try { for (const wrong of [false, true]) { await p.run(`rep(${start}, ${wrong}, true)`); writeFileSync(join(out, `${id}-${wrong ? 'wrong' : 'right'}.jpg`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64')); } } finally { await p.close(); } }
++      if (only !== 'pair') for (const view of ['front', 'side']) { const p = await open(`${site.url}tools/lifter3d/around.html?lift=${id}&lb=20&outfit=${outfit}&loop&quality=film&room=0.05,0.05,0.07,0.05&views=${view}@0`, SIDE, SIDE); try { writeFileSync(join(out, `${id}-${view}.jpg`), Buffer.from(JSON.parse(await p.run('loopPicture(1.6)')).jpg.split(',')[1], 'base64')); } finally { await p.close(); } }
++      console.log(id);
++    } catch (e) { process.exitCode = 1; console.error(id, e.message); }
++  } };
++  await Promise.all([lane(), lane(), lane()]); site.close?.();
++} else {
++  const rows = []; for (const id of ids) { const m = await pairOf(id, body); rows.push({ id, says: PAIRS[id].says, box: m.box, right: { lines: m.right[0], slices: m.slices?.right[0] }, wrong: { lines: m.wrong[0], slices: m.slices?.wrong[0] }, files: ['right', 'wrong', 'front', 'side'].map((k) => join(from, `${id}-${k}.jpg`)).map((f) => (existsSync(f) ? f : null)) }); }
++  execFileSync('python3', ['-c', `import sys,json
++from PIL import Image,ImageDraw
++rows=json.load(sys.stdin); S=380; n=max(sum(1 for f in r['files'] if f) for r in rows) or 1; per=max(1,8//n)
++out=Image.new('RGB',(S*n*per,S*((len(rows)+per-1)//per)),(0,0,0))
++for i,r in enumerate(rows):
++    x0=(i%per)*n*S; y0=(i//per)*S; c=0
++    for j,f in enumerate(r['files']):
++        if not f: continue
++        im=Image.open(f).convert('RGB').resize((S,S),Image.LANCZOS); d=ImageDraw.Draw(im,'RGBA')
++        if j<2:
++            k=r['right' if j==0 else 'wrong']
++            for s in k['slices'] or []: d.polygon([(s[a]*S/1000,s[a+1]*S/1000) for a in (0,2,4,6)],fill=((60,255,130,90) if s[8]>50 else (255,255,255,60)))
++            for l in k['lines']: d.line([(l[a]*S/1000,l[a+1]*S/1000) for a in range(0,len(l),2)],fill=((60,255,130,255) if j==0 else (255,70,70,255)),width=4)
++            b=[v*S for v in r['box']]; d.rectangle(b,outline=(120,160,255,160))
++        d.text((6,6),r['id']+(' '+r['says'] if j==1 else ''),fill=(255,255,0,255)); out.paste(im,(x0+c*S,y0)); c+=1
++out.save(sys.argv[1],quality=84)`, opt('--sheet', 'sheet.jpg')], { input: JSON.stringify(rows) });
++}
++process.exit(process.exitCode ?? 0);
