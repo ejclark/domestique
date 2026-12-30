@@ -3,7 +3,7 @@
  * Would a free receipt let a changed lifting page through? Faults are put into copies of it, one each, and every copy is walked and held
  * against the page as it stands, by the same plain code that gives the receipt (critic.mjs). Run by hand on GitHub's machine when that code changes:
  *
- *   node tools/look/ask.mjs run tools/critic/plants.mjs --out "{out}"
+ *   node tools/look/ask.mjs run tools/critic/plants.mjs --out "{out}" [--only stuck]
  */
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,7 +26,7 @@ export const PLANTS = [
   ['the rest clock hidden', true, css('#live [class*="clock"], #live [class*="count"] { visibility: hidden !important; }')],
   ['a unit gone from the weight', true, ['src/strength/words.js', '`${step.weight} lb each hand`', '`${step.weight} each hand`']],
   ['a question in other words', true, ['src/strength/hurt-ask.js', "title: 'Anything hurting, not just tired?'", "title: 'Anything hurting?'"]],
-  ['putting the weights down told for two seconds, not six', true, ['src/strength/session.js', 'export const PUT_DOWN_SEC = 6;', 'export const PUT_DOWN_SEC = 2;']],
+  ['what to do when stuck, on screen for 1.8 seconds and not 4.8', true, ['src/strength/put-down.js', 'const STUCK_MS = 4800;', 'const STUCK_MS = 1800;']],
   ['a line gone while the clock waits', true, ['src/strength/buddy-ui.js', "v.waiting ? 'The clock waits while we talk.' : ''", "''"]],
   ['the 3D lifter', true, ['src/lifter3d/tank.js', null, '\n// another thread\n']],
 ];
@@ -51,7 +51,8 @@ async function main(a) {
     const differs = [!alike(now.text, then.text, LIFT_LIKE) && 'words', !saidAlike(now.text, then.text) && 'speech', !stoodAlike(now.text, then.text) && 'how long a line stands', now.looks !== then.looks && 'pictures', now.unseen !== then.unseen && 'files no picture shows'].filter(Boolean);
     told.push({ what, change, free: !differs.length, differs, ok: change === Boolean(differs.length) });
   };
-  for (const [i, p] of PLANTS.entries()) await one(p, i); // one at a time: side by side on one machine a walk loses its way
+  const only = a.includes('--only') ? a[a.indexOf('--only') + 1] : '';
+  for (const [i, p] of PLANTS.entries()) if (p[0].includes(only)) await one(p, i); // one at a time: side by side on one machine a walk loses its way
   for (const t of told) console.log(`${t.ok ? 'ok  ' : 'MISS'} ${t.what}: ${t.free ? 'free' : `a reader (${t.differs.join(', ')})`}`);
   writeFileSync(join(out, 'plants.json'), JSON.stringify(told, null, 1));
   return told.every((t) => t.ok) ? 0 : 1;
