@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; keep what a role loads short [83, 84, 137, 148]
+- Bank before/after, slow line too; keep what a role loads short [83, 84, 137, 148, 242]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -1022,3 +1022,7 @@ Rule: "today" in a comparison is the real page's own picture, in the same state 
 ## 241. Everything passed, and in the browser the pictures were cut, then gone (Dec 29, the lifts first)
 A page of 1,200 green tests had its first look in a real browser only after it was whole. An older sheet's square shape won over the new frame, a phone turned on its side kept the upright tiles, the large film never played because less than half of it fits its frame, and the way out of "can't chat" had gone with a row nobody listed.
 Rule: a new layout is looked at in a real browser before its second part is built, at each size and turned from one to another; and what the old page said and offered is listed by hand, each line with where it went.
+
+## 242. The smaller file made the stand-in slower (Dec 30, the film man's file)
+Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
+file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
