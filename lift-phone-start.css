@@ -47,6 +47,7 @@
     & .st-lift-card { --clear: 72px; display: block; min-height: 0; height: 100%; padding: 0; border-radius: 12px; overflow: hidden; background: #070b14; }
     & .st-lift-card::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(6, 10, 18, 0.9) 62%); pointer-events: none; }
     & .st-lift-card > .st-tile-go { border-radius: 12px; }
+    & .st-lift-card:has(.st-lbs) > .st-tile-go { bottom: 56px; } /* a thumb that misses − or + opens nothing */
     & .st-lift-card > .st-tile-go:active { background: rgba(255, 255, 255, 0.05); }
     & .st-lift-card > .st-tile-words { position: absolute; z-index: 2; inset: auto 6px 6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 6px; align-items: baseline; justify-items: stretch; pointer-events: none; }
     & .st-tile-words > * { pointer-events: auto; }
@@ -94,7 +95,7 @@
 
     /* ---------- under the thumb ---------- */
     & > .st-now > #start { position: fixed; z-index: 5; left: 16px; right: 84px; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; min-height: 64px; margin: 0; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 28px; view-transition-name: front-start; }
-    & #start:not(:disabled) > span { display: none; } /* the day's name stands on top */
+    & #start:not(:disabled) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* the day's name stands on top; a screen reader hears it here too */
     & #start:not(:disabled)[data-min]::after { content: attr(data-min); font: 700 18px var(--font-num); opacity: 0.92; white-space: nowrap; }
     & #start.st-early { font-size: 21px; background: var(--bg); }
     & #start.st-early::before { content: none; }
