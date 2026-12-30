@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SET_CUES, setCueOf, repsWith, cueNow, markOf } from '../../src/strength/set-cues.js';
 import { SET_SPOTS } from '../../src/lifter3d/set-spots.js';
-import { MARKS } from '../../src/lifter3d/drawn.js';
+import { LIGHTS } from '../../src/lifter3d/light-line.js';
 import { OPENS } from '../../src/lifter3d/spots.js';
 import { LOOK_REPS } from '../../src/strength/look-round.js';
 import { UNDER } from '../../src/strength/teaching/under.js';
@@ -40,7 +40,7 @@ test('Q: "Is it what the rest just told me?" Two to four words, out of the check
     assert.ok(ROUNDS[ex].some((s) => s.say === c.from) || checked.includes(c.from) || UNDER[ex].includes(c.from), `${c.from} is among what the lift is taught with`);
     assert.ok(c.from.toLowerCase().includes(c.say.toLowerCase()) || checked.includes(c.say), `${c.say} is one of the lift's own cues`);
     assert.doesNotMatch(c.say, /good|great|nice|wrong|came|too |don't|your .* (is|are)/i);
-    assert.ok(c.spot ? SET_SPOTS[ex][c.spot] : MARKS[ex]?.side, `${c.say}: a place on him, or chalk beside him that shows it already`);
+    assert.ok(c.spot ? SET_SPOTS[ex][c.spot] : LIGHTS[ex]?.side, `${c.say}: a place on him, or light beside him that shows it already`);
   }
 });
 
@@ -93,7 +93,7 @@ test('Q: "Am I doing it wrong?" The cue is chalk, what they are working on: far 
   const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), room = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8').split(':root[data-room="garage"]')[1].split('}')[0], of = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(room)[1];
   for (const other of ['bad', 'warn', 'done', 'go']) assert.ok(deltaE(of('cue'), of(other)) >= 25, `--cue and --${other}`);
   assert.ok(contrast(of('cue'), of('muted')) >= 3, 'the words light by getting brighter, and that has to show in gray too'); // the count has the same white: it is told from it by its place and four times the size
-  assert.match(readFileSync(new URL('../../src/lifter3d/tour-marks.js', import.meta.url), 'utf8'), new RegExp(`const SAID = '${of('cue')}'`), 'words beside a mark are in its chalk');
+  assert.match(readFileSync(new URL('../../src/lifter3d/tour-marks.js', import.meta.url), 'utf8'), new RegExp(`const SAID = '${of('cue')}'`), 'words beside a mark are in the cue\'s white');
 });
 
 test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, so the line stays the last one the rest taught; and a set keeps what it began with', () => {

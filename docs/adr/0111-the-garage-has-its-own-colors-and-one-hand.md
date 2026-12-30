@@ -23,5 +23,5 @@ then its green paint over its red one.
 ## Consequences
 - Easier: a new lifting page gets the look with one attribute and two sheets. A tone changes in one place.
 - Harder: a token has two values to check, day and night apart; the garage has no day version, on purpose, since a garage at night is the idea.
-- The marks beside the lifter go from chalk to light (picked Dec 29; `src/lifter3d/light-line.js`): it says the way back too, which chalk's arrow didn't. A fresh viewer named the right way in 11 of 12 frozen moments, 1 of 12 in chalk (one simulated viewer). The row and split squat clips have it; the live lifter still draws chalk until it changes over, and then chalk and air (`data-line`) go. The start of the ride pages stays as it is.
+- The marks beside the lifter go from chalk to light (picked Dec 29; `src/lifter3d/light-line.js`): it says the way back too, which chalk's arrow didn't. A fresh viewer named the right way in 11 of 12 frozen moments, 1 of 12 in chalk (one simulated viewer). It is the one hand everywhere he stands: clips, sets, rests, the small replay and lessons; the chalk in the room (`chalk.js`, `chalk-line.js`) is gone. Chalk stays what a page says "work" with. The start of the ride pages stays as it is.
 - A pale electric blue is allowed on lifting pages only: on a ride it is too close to the zones for color-blind eyes.
