@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/lift-pair.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "side"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 25
+}
