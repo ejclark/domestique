@@ -163,7 +163,9 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     const busy = () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token;
     return alone(async () => {
       const r = await oneRound({ ask: asker(where.home, me.token), storage, person: me.person, rows, busy, both: hasSets(where), handheld: isPhone(), came: () => dispatchEvent(new CustomEvent('domestique:came')) });
-      if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
+      if (r.did !== 'signed-out') return r;
+      if (signedIn(storage)?.token !== me.token) return { did: 'nothing' }; // it was left from here while this round went: no news, or "Sign in again" would lose its button to "signed out elsewhere"
+      storage.removeItem(K.homeSignIn);
       return r;
     });
   })().catch((err) => ({ did: 'later', why: String(err?.message ?? err) })).finally(() => { going = null; });
