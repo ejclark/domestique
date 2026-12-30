@@ -14,7 +14,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, UNDER_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
-import { parseHeard, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
+import { parseHeard, liftOnly, askedBack, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { NAME_MS, afterName } from './buddy-name.js';
 import { HALF, room, roomLine } from './room.js';
 import { STOP, wholeLine, yesNo } from './plain-talk.js';
@@ -387,6 +387,7 @@ export class Buddy {
       const changed = this.loads[next.ex] !== next.weight;
       this.loads[next.ex] = next.weight;
       this.rest = { at: t, sec, gate, dial, ex: next.ex, told: '', headed: null, due: true, changed: gate || changed, move: next.ex !== step.ex, land: landMs(step), held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: step.kind === 'work' && !step.quiet && sec >= LONG_REST / 2 ? t + Math.max(BREATH_MS, landMs(step)) : null }; // silence means it went to plan (ADR 0077)
+      if (this.rest.askAt !== null && !finds(step) && !step.open) this.tank = { at: t, rows: this.tankRows(), quiet: true, shown: true }; // on the screen from the first second: 20 seconds later it read as slow (Dec 30); out loud once they have their breath
       this.queue = [];
       const down = this.handsUp(step) ? DOWN_SAY : '';
       if (down) this.rest.up = t + DOWN_MS;
@@ -519,6 +520,7 @@ export class Buddy {
     if (!this.canHear || !this.session.quick) return;
     this.wantReps = true;
     this.hurried = true;
+    this.tank = null; // how many it was comes first
     this.askedAll = false;
     this.ending = 0;
     this.confirm = () => { this.settled(true); };
@@ -794,7 +796,7 @@ export class Buddy {
       this.turn.tells = true;
       return;
     }
-    const left = this.tankOf().length === 1 ? moreLeft(mine) : null; // 0 to 4 are commands by themselves
+    const left = this.leftIn(mine); // 0 to 4 are commands by themselves
     if (left && left.n > 4 && (left.named || !this.tank.quiet)) {
       this.wordsAt = -Infinity;
       tried(this.session, () => this.hadMore(left.n));
@@ -862,7 +864,7 @@ export class Buddy {
 
   /** Is how many they had left still to be answered, asked aloud or on the screen after the last set? */
   owesLeft() {
-    return this.session.pending !== null && (this.tankOf().length === 1 || this.session.phase === 'checkin');
+    return this.session.pending !== null && (this.listensFor().length === 1 || this.session.phase === 'checkin');
   }
 
   /** Is this line for the coach, going by what has come in of it? Always, where nobody else is heard. */
@@ -874,7 +876,8 @@ export class Buddy {
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
     if (this.checking && !this.hurt?.open && (liftOnly(text) || askedBack(text))) return true;
-    if (this.tankOf().length === 1) { const left = moreLeft(text); if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true; }
+    const left = this.leftIn(text);
+    if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true;
     if (this.checking && !this.hurt?.open && (startsLight(text) || (this.usual && thatsAll(text)) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
     if (normal(text).split(' ').length > 4) return false;
@@ -1167,7 +1170,7 @@ export class Buddy {
     }
     if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
-      const two = this.session.log.at(-1)?.kind === 'work' && this.session.step.pair === 'B' && this.session.log.at(-2)?.rir == null && this.session.log.at(-2)?.kind === 'work';
+      const tank = this.tankRows(), two = tank.length > 1;
       if (this.session.pending === null && !two) return; // already told us
       const { step } = this.session;
       if (finds(step) || step.open) { // the count is what settles a guessed weight today, and an open set's next weight
@@ -1178,11 +1181,9 @@ export class Buddy {
         return;
       }
       if (step.quiet) return; // light on purpose: how much was left says nothing
-      if (!checksGuess(step) && !two && (step.set !== 1 || (this.room && this.busy(t)))) return void (this.tank = { at: t, rows: [this.session.log.length - 1], quiet: true }); // out loud once a lift, on the screen after every set (Eric, Dec 27: he had five or ten more in him, and nothing asked)
+      if (!checksGuess(step) && !two && (step.set !== 1 || (this.room && this.busy(t)))) return void (this.tank = { at: t, rows: tank.slice(-1), quiet: true }); // out loud once a lift, on the screen after every set (the owner, Dec 27: there was more in him, and nothing asked)
       const text = W.howLine(this.asked, two);
       this.asked += 1;
-      const last = this.session.log.length - 1;
-      const tank = two ? [last - 1, last] : [last];
       this.queue.push({ kind: 'ask', tank, line: () => text, ok: () => this.session.phase !== 'set', open: () => !two && this.session.pending !== null });
       this.remember('', text);
     }

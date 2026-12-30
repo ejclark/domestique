@@ -6,7 +6,7 @@ real and left over is a draft or a GitHub issue.
 ## Still written, each by the tool that uses it
 | File | Written by |
 |---|---|
-| `critic.jsonl`, `critic/` | `tools/critic/critic.mjs record`; a page that changed can't merge without its reading (`docs/critics.md`) |
+| `critic/` (`rows/`: a file for each reading and answer; older ones in `critic.jsonl`) | `tools/critic/critic.mjs record`; a page that looks or sounds different can't merge without its reading (`docs/critics.md`) |
 | `bench.jsonl` | `tools/loop/bench.mjs`: checks that sit out on lifting changes (ADR 0113). A check: `{"id", "state": "benched" \| "back" \| "retired", "at", "name", "why", "run", "sign"}`; a later row with the same id moves it. A miss tried on them: `{"miss", "at", "sha", "caught": ids, "how"}` |
 | `repeats.json` | by hand, with the fix it records: the kinds of miss the owner had to point out, the one question each puts in the next briefs, and its fix. The catches themselves are private: `judge-his-eye/calls.py` |
 | `bar.json` | the targets (`CLAUDE.md`, "The bar") |

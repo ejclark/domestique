@@ -1,11 +1,11 @@
 /**
  * The lifting app from the owner's laptop, the coach on Claude Code (ADR 0075). The questions are his; Claude is made up.
  */
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,9 @@ import { freePort } from './free-port.js';
 const bin = fileURLToPath(new URL('./pretend-claude.mjs', import.meta.url));
 const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
 const claude = (how, more = {}) => createClaude({ system: SYSTEM, schema: SCHEMA, model: MODEL, bin, env: { ...process.env, PRETEND: how }, ...more });
-const folder = () => mkdtempSync(join(tmpdir(), 'lifts-'));
+const folders = [];
+const folder = () => { folders.push(mkdtempSync(join(tmpdir(), 'lifts-'))); return folders.at(-1); };
+after(() => { for (const f of folders) rmSync(f, { recursive: true, force: true }); }); // up to 145 MB a run stayed behind
 
 /** A server on a port of its own, and a way to ask it anything, headers and all. */
 async function serve(o = {}) {

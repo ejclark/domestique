@@ -367,7 +367,7 @@ export const WALKS = [
     await h.until(counts('finished'), 120); await h.say('done'); // the warm-up
     await h.toLift(/bench press/i);
     await h.until(counts('follow'), 60); await h.run(9); await h.say('done');
-    await must('did you get all', asks('/did you get all/'));
+    await must('did they get them all', asks('/Last set: all/'));
     await snap('asked-all', 'You stopped the bench press early and said done. The coach has just asked "Did you get them all?".');
     await pick('No'); await h.run(3);
     await must('how many', asks('/How many did you get/'));

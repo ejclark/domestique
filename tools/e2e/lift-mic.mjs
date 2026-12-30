@@ -113,6 +113,7 @@ const onOffGone = (where, sizes) => ({
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);
       for (let i = 0; i < 12 && (await at()).screen !== 'set'; i += 1) { await say((await at()).ask ? 'no' : 'ready'); await run(2500); }
       await run(12000); await say('pause'); await run(3000);
+      if (await p.evaluate(`document.getElementById('still').hidden`)) { await say('pause'); await run(3000); } // it can fall between two sessions of the microphone (world.js): anyone would say it once more
       await p.evaluate(`document.getElementById('buddy-mic').click()`);
       for (const [when, ms] of [['at once', 1500], ['a minute later', 60000]]) {
         await run(ms);

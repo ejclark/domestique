@@ -185,7 +185,7 @@ test('"maybe two or three" is the lower of them, and "zero" counts in the middle
 test('a remark about the coach is no question about the lift; a question still is', async () => {
   const { Asker } = await import('../../src/strength/ask-lift.js');
   const a = new Asker();
-  for (const t of ['it depends whether you begin on time or not and how low the screen puts the clock', 'you keep starting the timer when my elbows are not even up or not']) assert.equal(a.asks(t), false, t);
+  for (const t of ['my cat hides the screen, elbows tucked or not', 'the video repeats itself with elbows flared or not']) assert.equal(a.asks(t), false, t);
   for (const t of ['should my elbows be wide or not', 'how low do I go', 'my elbows go out wide is that right']) assert.equal(a.asks(t), true, t);
 });
 

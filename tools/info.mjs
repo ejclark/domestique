@@ -12,7 +12,7 @@
  * registry, ADR index, package.json), so it can't drift. Rules are only the
  * ones a check enforces, each naming that check.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { CATALOG } from '../src/part-catalog.js';
 import { LEVELS } from '../src/parts.js';
@@ -33,9 +33,10 @@ export const RULES = [
   { rule: 'Severity 3 or 4 open is fixed before shipping, never blocks exploring (judged, not gated)', check: 'npm run audit, test/ux/riders.test.js' },
 ];
 
-/** The ADR index rows: number, decision, status. */
-export function adrs(index = read('docs/adr/README.md')) {
-  return [...index.matchAll(/^\| \[(\d{4})\]\([^)]+\) \| (.+?) \| ([a-z ]+[a-z0-9 ]*) \|$/gm)].map(([, n, what, status]) => ({ n, what, status: status.trim() }));
+/** Every decision: number, what, status. The index has the older ones; a newer one is read from its own file, since a row each in one list made every two of them clash (ADR 0129). */
+export function adrs(index = read('docs/adr/README.md'), files = readdirSync(new URL('../docs/adr/', import.meta.url)).filter((f) => /^\d{4}-/.test(f) && !index.includes(`(${f})`)).sort().map((f) => read(`docs/adr/${f}`))) {
+  const own = files.map((t) => ({ n: /^# (\d{4})/.exec(t)?.[1], what: /^# \d{4} (.*)/.exec(t)?.[1], status: /^- Status: ([a-z]+( by \d{4})?)/m.exec(t)?.[1] }));
+  return [...index.matchAll(/^\| \[(\d{4})\]\([^)]+\) \| (.+?) \| ([a-z ]+[a-z0-9 ]*) \|$/gm)].map(([, n, what, status]) => ({ n, what, status: status.trim() })).concat(own);
 }
 
 /** The whole picture as one plain object. */
