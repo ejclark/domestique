@@ -7,17 +7,18 @@ export default {
   id: 'kickback', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
   beat: { down: 1.9, turn: 0.25, up: 1.15, top: 0.55 },
   bench: { incline: 0, seat: 0 }, kg: 2, gear: [{ kind: 'bell', hand: 'R', lb: 10, r: 0.048 }], muscles: ['triceps'], lights: 'R',
+  wrong: 'His elbow drops away from his ribs.',
   /** The forearm's own weight arm: most when the arm is straight back. */
   work: (s) => { const j = s.joints.R; return clamp(Math.hypot(j.wrist[0] - j.elbow[0], j.wrist[2] - j.elbow[2]) / 0.262); },
-  pose(k, { push }) {
+  pose(k, { push, wrong = 0 }) {
     // the upper arm gives a degree or two as the weight swings, and settles level
-    const upper = -87 - 1.5 * k + 1.5 * push, fore = mix(5, -81, k), out = 14;
+    const upper = -87 - 1.5 * k + 1.5 * push + 42 * wrong, fore = mix(5, -81, k) + 40 * wrong * k, out = 14 + 9 * wrong;
     const chest = facing(LEAN + 0.8 * push, { twist: mix(-0.6, -1.4, k) });
     return spin({
       hips: HIPS, pelvis: facing(LEAN - 2, { twist: -0.4 }), chest, head: facing(LEAN + 6),
       blades: { back: 0, up: 0 },
       arms: {
-        R: { ...limb(swung('R', upper, out), swung('R', fore, mix(5, 7, k) + 7 * Math.sin(Math.PI * k) ** 1.5), { handle: swung('R', fore - 90, 0).map((v, i) => v + swung('R', 0, 90)[i] * mix(0.05, 0.22, k)), cock: 5 }), blade: { back: 9 + 3 * k, up: -3 } },
+        R: { ...limb(swung('R', upper, out), swung('R', fore, mix(5, 7, k) + 9 * wrong + 7 * Math.sin(Math.PI * k) ** 1.5), { handle: swung('R', fore - 90, 0).map((v, i) => v + swung('R', 0, 90)[i] * mix(0.05, 0.22, k)), cock: 5 }), blade: { back: 9 + 3 * k, up: -3 } },
         L: { ...reachTo([-0.63, 0.476, MID + 0.19], [0.6, 0, 0.5], openHand([-1, 0.03, -0.12], [0.04, -1, -0.11], -0.09)), blade: { back: -4, up: 2 } },
       },
       legs: {

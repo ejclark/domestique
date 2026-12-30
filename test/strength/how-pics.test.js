@@ -21,7 +21,7 @@ const DIR = new URL('../../src/lifter3d/how/', import.meta.url), SETS = MADE.map
 /** Steps that have their words alone, on purpose: nothing true to show yet. */
 /** The days whose lifts have all their pictures. The others follow; until then they have the one from the list. */
 const DONE = ['f3a', 'u4a', 'l4a'], his = [...new Set(DONE.flatMap((d) => DAYS[d].items.map((i) => i.ex)))];
-const WORDS = { 'cs-row': ['finish'], 'face-pull': ['finish', 'mistake'], 'calf-raise-bw': ['mistake'] };
+const WORDS = { 'cs-row': ['finish'], 'face-pull': ['finish'] };
 
 setWears(MADE[0]);
 test('every lift has the 3D lifter on its how-to page, and the days that are done both ends of the rep and the mistake', () => {

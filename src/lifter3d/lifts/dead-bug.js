@@ -4,8 +4,8 @@ import { fingers } from './hands.js';
 import { legBy, restingAt } from './family-core.js';
 
 const HIPS = 0;
-function reaching(k, breath, y) {
-  const pelvis = facing(84.8 + 0.8 * k), hips = [HIPS, y, 0], leg = {}, arm = {};
+function reaching(k, breath, y, wrong = 0) {
+  const pelvis = facing(84.8 + 0.8 * k - 15 * wrong), hips = [HIPS, y + 0.012 * wrong, 0], leg = {}, arm = {};
   for (const s of SIDES) {
     // the leg: the thigh goes down and the knee opens with it, a little later
     const go = s === 'L' ? k ** 1.03 : 0, thigh = 90 + 76 * go, bend = mix(90, 8, smooth(0.02, 1, go ** 1.15)), o = sign(s) * mix(-0.02, 0.03, go);
@@ -16,7 +16,7 @@ function reaching(k, breath, y) {
     const dir = (a, w) => [Math.cos(rad(a)), Math.sin(rad(a)), sign(s) * w], fore = dir(u - e, out - 0.06);
     arm[s] = { ...limb(dir(u, out), fore), ...openHand(fore, way(s, Math.sin(rad(u)) * 0.35, -Math.cos(rad(u)) * 0.35, -1), 0.14), level: undefined, blade: { up: 26 * back } };
   }
-  return { hips, pelvis, chest: facing(90 + 0.6 * (1 - breath)), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };
+  return { hips, pelvis, chest: facing(90 + 0.1 * (1 - breath) + 7 * wrong), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };
 }
 const lying = (body) => restingAt(body, 'on-the-floor-still', (y) => reaching(0, 1, y), { bones: /spine|root|pelvis|clavicle|shoulder01/, from: [0, 0, 0], sunk: 0.008, start: 0.14 });
 /** An empty hand with nothing to do: half open, fingers side by side. */
@@ -27,7 +27,8 @@ export default {
   bench: null, kg: 0, muscles: ['core'], gear: [{ kind: 'toes' }],
   track: (s) => s.joints.L.ankle,
   work: (s, k) => clamp(0.35 + 0.55 * k),
-  pose: (k, { breath, body }) => reaching(k, breath, lying(body)),
+  wrong: 'His low back lifts off the floor.',
+  pose: (k, { breath, body, wrong = 0 }) => reaching(k, breath, lying(body), wrong),
   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, LOOSE), solved),
   camera: { front: [-1, 0.5, 0.0001] },
   sourced: [

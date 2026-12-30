@@ -1,19 +1,22 @@
 /**
  * Right beside wrong on a lift's how-to page (src/lift-pair.js), in a real Chrome: two frames as big as each other fill the page, both are drawn from the first moment, they go round in step, the lines come, no
  * words under them, nothing scrolls. What it shows is tested in test/strength/lift-pair.test.js and test/acceptance/clip-teaches.test.js.
- *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--clip rdl]     the same, with pictures; --clip: a whole round of that lift, 15 a second
+ *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--all | --lifts rdl,row] [--clip rdl]     the same, with pictures; --clip: a whole round of that lift, 15 a second
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { worldSource } from '../rehearse/world.js';
 import { fresh } from './lift-mic.mjs';
+import { HOW } from '../../src/lifter3d/how/index.js';
 
+const opt = (f, d = null) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : d);
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const LOOK = `(() => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, big = document.querySelector('.st-show-big'), halves = [...big.querySelectorAll('.lift-half')];
   return { halves: halves.map(box), kinds: halves.map((h) => h.dataset.kind), inked: halves.map((h) => { const c = h.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 40) n += d[i] + d[i + 1] + d[i + 2] > 120; return n / (d.length / 40); }),
     lines: Boolean(big.querySelector('lift-loop').pair.lines), words: big.querySelectorAll('.st-show-say').length, heard: big.getAttribute('aria-label'), high: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, state: big.querySelector('lift-loop').dataset.state, page: [innerWidth, innerHeight] }; })()`;
-const LIFTS = ['rdl', 'db-bench', 'leg-extension', 'close-press', 'hammer-curl', 'lateral-raise', 'row'];
+/** One lift for each kind of line and each side a pair is seen from: what is walked before a release. All of them have their pictures and lines (test/strength/lift-pair.test.js), and all are walked by hand: --all. */
+const KINDS = ['rdl', 'db-bench', 'lateral-raise', 'row', 'incline-press', 'bodyweight-squat', 'calf-raise', 'reverse-lunge', 'band-pull-apart', 'reverse-crunch'], LIFTS = process.argv.includes('--all') ? Object.keys(HOW).filter((id) => HOW[id].pair) : opt('--lifts')?.split(',') ?? KINDS;
 
 async function open(p, base, lift) {
   await p.go(`${base}strength.html#how-${lift}`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
@@ -72,7 +75,6 @@ async function pictures() {
   pictures.on = true;
   const { Cdp, findChrome, launch, serve } = await import('./run.mjs');
   const { deviceOf } = await import('../look/shots.mjs');
-  const opt = (f, d) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : d);
   const out = resolve(opt('--out', 'out')), clip = opt('--clip', null), only = opt('--only', null); mkdirSync(out, { recursive: true });
   const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
   for (const size of opt('--size', clip ? 'phone' : 'phone,360x640,side,laptop,tv').split(',')) {

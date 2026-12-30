@@ -8,8 +8,8 @@ const lies = (solved, k, clear) => { const q = solved.bones[0].q, axis = turn(q,
 /** How far a point is from the bar and the pad round its middle. */
 const offBar = (p, { at, axis }) => { const v = sub(p, at), n = unit(axis), a = Math.abs(dot(v, n)), h = len(sub(v, mul(n, dot(v, n)))); return h - (a < PAD.half ? PAD.r : 0.0145); };
 let room = () => 0.2; // how far out it lies, found from the body's own skin the first time a pose is asked for
-function thrust(k, clear, push, breath, body) {
-  const b = brace(breath, push * (1 - k * 0.6), 1.2), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), trunk = { pelvis, chest, blades: { back: 6 - b.give, up: -3 + b.ribs } };
+function thrust(k, clear, push, breath, body, wrong = 0) {
+  const arch = wrong * smooth(0.5, 1, k), b = brace(breath, push * (1 - k * 0.6), 1.2), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 14 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 10 * arch), head = facing(lean - mix(27, 33, k) + 10 * arch - b.give + b.ribs), trunk = { pelvis, chest, blades: { back: 6 - b.give, up: -3 + b.ribs } };
   const { hips } = backOnEdge(body, trunk), bar = add(hips, turn(pelvis, spot(k, clear))), arms = {}, legs = {};
   for (const s of SIDES) {
     arms[s] = onBar(s, bar, HANDS, turn(pelvis, [sign(s) * 0.7, 0, -0.5]));
@@ -23,9 +23,10 @@ export default {
   bench: { incline: 0, seat: 0 }, kg: 20, muscles: ['glutes', 'hamstrings'],
   gear: [{ kind: 'bar', lies: true, at: (s, k) => lies(s, k, room(k)) }, { kind: 'towel', at: (s, k) => ({ ...lies(s, k, room(k)), long: PAD.half * 2, r: PAD.r }) }],
   work: (s, k) => mix(0.55, 1, smooth(0, 1, k)),
-  pose(k, { push = 0, breath = 1, body }) {
+  wrong: 'His low back arches to get his hips higher.',
+  pose(k, { push = 0, breath = 1, body, wrong = 0 }) {
     room = hug(body, 'ez-hip-thrust', (h, c) => thrust(h, c, 0, 1, body), (p, s, h, c) => offBar(p, lies(s, h, c)), { gap: -0.006, from: 0.06, to: 0.34, bones: /leg|root|pelvis|fold|spine0[2345]/ });
-    return thrust(k, room(k), push, breath, body);
+    return thrust(k, room(k), push, breath, body, wrong);
   },
   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.35, 0.72], front: [-0.0001, 0.3, 1], back: [0.8, 0.35, -0.72] },
   sourced: [

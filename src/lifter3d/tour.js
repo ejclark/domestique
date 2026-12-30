@@ -62,8 +62,8 @@ const forearms = (good) => { const { elbow, wrist } = good.joints.L, m = mid(elb
 const handToHand = (good) => ({ holds: [[good.grip.R.at, good.grip.L.at]], label: good.grip.L.at });
 /** One line from shoulders to knees. */
 const table = (good) => { const { shoulder, knee } = good.joints.L; return { holds: [[shoulder, knee]], label: knee }; };
-/** Straight up beside his head, from each shoulder: where the elbows point. */
-const elbowsUp = (good) => ({ holds: SIDES.map((d) => { const { shoulder: s, elbow: e } = good.joints[d], z = sign(d) * 0.07; return [add(s, [0, 0.06, z]), add(s, [0, (e[1] - s[1]) + 0.12, z])]; }), label: add(good.joints.L.elbow, [0, 0.1, 0.07]) });
+/** Along each arm, from shoulder to hand. */
+const longArms = (good) => ({ holds: SIDES.map((d) => [good.joints[d].shoulder, good.grip[d].at]), label: good.grip.L.at });
 /** On the floor under the toes of his back foot. */
 const backToes = (good) => { const { ankle } = good.joints.R, y = 0.005, z = ankle[2] + 0.05; return { holds: [[[ankle[0] - 0.3, y, z], [ankle[0] + 0.12, y, z]]], label: [ankle[0] + 0.12, y, z] }; };
 /** Along his ribs, from hip to shoulder. */
@@ -80,7 +80,6 @@ const onHands = (good) => SIDES.flatMap((d) => { const { elbow, wrist, shoulder 
 const belowHips = (good, all) => [...all.filter((p) => p[1] < good.joints.hips[1] + 0.12), good.joints.hips];
 const hipsUp = (good, all) => [...all.filter((p) => p[1] > good.joints.hips[1] - 0.3), ...SIDES.map((d) => good.joints[d].elbow)];
 const onHips = (good) => [good.joints.crown, add(good.joints.L.knee, [0, 0.12, 0]), add(good.joints.hips, [-0.42, -0.12, 0]), good.joints.neck];
-const onNeck = (good) => [add(good.joints.crown, [0, 0.12, 0]), add(good.joints.hips, [0, 0.2, 0]), ...SIDES.map((d) => good.joints[d].elbow)];
 const onShins = (good) => SIDES.flatMap((d) => { const { knee, ankle } = good.joints[d]; return [knee, ankle, add(ankle, [0, -0.1, 0]), add(ankle, mul(facingOf(good).ahead, 0.2)), add(ankle, mul(unit(sub(ankle, knee)), 0.2))]; });
 
 const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true };
@@ -144,11 +143,11 @@ export const TOURS = {
   ] },
   triceps: { home: { round: 45, up: 6 }, stops: [
     { at: 1, view: { round: 4, up: 4 }, step: 'Stop with forearms level', mark: forearms },
-    { at: 1, view: { round: 88, up: 4 }, step: 'Elbows close to your ears', mark: elbowsUp, wrong: 'flaring out', cross: pastElbows },
+    { at: 1, view: { round: 4, up: 5 }, step: 'Low back on the pad', mark: spine, wrong: 'back arches', cross: (now) => [add(now.joints.hips, mul(behind(now), 0.3))] },
   ] },
   'band-pull-apart': { home: { round: 60, up: 12 }, stops: [
     { at: 1, view: { round: 90, up: 70 }, step: 'Band touches your chest', mark: handToHand },
-    { at: 1, near: onNeck, view: { round: 88, up: 4 }, step: 'Keep your shoulders down', mark: across('shoulder', 0.07, 0.36), wrong: 'shrugging', cross: (now) => SIDES.map((d) => add(now.joints[d].shoulder, [0, 0.17, sign(d) * 0.06])) },
+    { at: 1, view: { round: 90, up: 70 }, step: 'Keep your arms long', mark: longArms, wrong: 'elbows bend', cross: pastElbows },
   ] },
   'db-hip-thrust': { home: { round: 44, up: 8 }, stops: [
     { at: 1, near: (good) => onShins(good).concat([-0.34, 0.34].map((z) => add(good.joints.L.ankle, [0, 0.2, z]))), view: { round: -84, up: 6 }, step: 'Shins stand upright', mark: shins },

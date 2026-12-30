@@ -7,13 +7,13 @@ export default {
   beat: { down: 2.2, turn: 0.25, up: 1.3, top: 0.3 },
   bench: SET, kg: 9, gear: [{ kind: 'bell', hand: 'L', lb: 15, r: 0.054 }, { kind: 'bell', hand: 'R', lb: 15, r: 0.054 }], muscles: ['biceps'],
   rest: reclined(SET), work: curlWork,
-  // with his shoulders held still the plates press a millimetre too far into his thighs halfway up: the forearms must swing a degree wider first, and then his card's picture is drawn again
-  brace: { shrugs: 1 },
-  pose(k, { push }) {
-    const bend = mix(9, 135, k), arms = {}, ahead = mix(-3, 3, k ** 2);
-    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(14.5, 10, smooth(0.5, 1, k)), out: mix(8, 3, k) + 9.5 * Math.sin(Math.PI * k ** 0.78) }, bend, mix(14.5, 7, k), { cock: 7 });
-    // the shoulders are rolled a little forward by the hanging weight and held, the ribs lift as he pulls
-    return { hips: [-0.06, 0.56, 0], pelvis: facing(LEAN - 4), chest: facing(LEAN + 1.5 + 0.7 * push), head: facing(LEAN + 3), blades: { back: 3 + 3 * push, up: -6 - push }, arms, legs: seated(-0.48, 0.13, 10, 0.04) };
+  wrong: 'His elbows swing forward as the weight comes up.',
+  brace: { breath: 0.6 },
+  pose(k, { wrong = 0 }) {
+    const bend = mix(9, 135, k), arms = {}, ahead = mix(-3, 3, k ** 2) + 40 * wrong * k;
+    for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(14.5, 10 + 6 * wrong, smooth(0.5, 1, k)), out: mix(8, 3 + 10 * wrong, k) + 9.7 * Math.sin(Math.PI * k ** 0.78) }, bend, mix(12, 7, k), { cock: 7 });
+    // the shoulders are rolled a little forward by the hanging weight and held, his ribs still on the pad
+    return { hips: [-0.06, 0.56, 0], pelvis: facing(LEAN - 4), chest: facing(LEAN + 1.5), head: facing(LEAN + 3), blades: { back: 4, up: -6 }, arms, legs: seated(-0.48, 0.13, 10, 0.04) };
   },
   camera: {},
   sourced: [

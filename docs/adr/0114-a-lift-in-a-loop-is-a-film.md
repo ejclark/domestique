@@ -67,4 +67,14 @@ where he stands still, and comes back out. It takes the place of the rep and of 
 - What it costs: a film for each outfit of a lift, 0.32 to 0.47 MB, filmed again whenever his pose changes, and on these pages somebody who sees the screen no longer reads the cues beside the rep.
 - **The mistake is one mistake.** Filmed beside a good rep, a pose shows everything else it does: the curl also leaned back, the raise also shrugged, and the row twisted without the chest coming up, which is what its sheet measures. A test holds the rest of him to the good rep.
 - **A lift filmed from two sides keeps that film** (the row): right beside wrong comes first, the film that goes round him, with its own words, is the small one next to it.
-- On seven lifts: Romanian deadlift, bench press, leg extension; close grip press, one-arm row, hammer curl, lateral raise. The rest need their mistake as a real pose first.
+- First on seven lifts; the rest needed their mistake as a real pose first.
+
+## Added Dec 30, later: on every lift, and the lift itself from the front and the side
+- **All 48 lifts have their pair.** Each mistake and its range come from the lift's technique sheet; the six lifts without one (floor presses, push-up, overhead presses) have theirs, with sources, in `tools/lifter3d/how/pair-checks.js`.
+  `mistakes.mjs` lists what a wrong pose changes besides its mistake, and a test holds every other measure of him to the good rep. Three mistakes became other ones, because a picture could not show the old one: the overhead extension arches off the
+  pad (elbows out can't pass the sheet's number on this body), the pull-apart bends the elbows (its sheet has no number for a shrug), the bodyweight squat caves its knees in (heels are the goblet squat's).
+- **The lift's own film goes round him** (the owner's pick): a rep from the front, then one from the side, in one loop, nothing drawn on it (`loops.mjs` TURNING). It takes the place of the film from one side on the how-to page and stands second, after the pair, with the lift's tips under it.
+- **Not where the front hides the lift:** the wall before a calf raise, the post before a face pull, the machine before a leg extension, his own knees or legs where he lies on his back or front (leg curl, hip thrusts, glute bridge, dead bug, reverse crunch, floor presses), his body before the working arm (kickback). Those keep the rep from their own side, with their tips.
+- **The tips came back.** On the first seven lifts the pair had taken the rep's place and its tips with it; now every page has the lift itself one tap away, and its tips are there.
+- **What it costs:** a pair is 0.3 to 0.5 MB and a film that goes round him about 1.1 MB, for each outfit. Nothing is fetched until its picture is opened.
+- **How they are made:** `loops.mjs` and `how.mjs --pairs` on GitHub's machines, one lift a job, about 14 minutes for both outfits.

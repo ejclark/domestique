@@ -15,7 +15,7 @@ function curled(k, push, body, y, wrong = 0) {
   const roll = 46.5 * k ** 0.92 * (1 - wrong), pelvis = facing(84 + roll), chest = facing(89 + 3.2 * k ** 1.3 - 0.8 * push), base = { pelvis, chest, head: facing(98.5 + 0.7 * push), curve: LOW.map((v, i) => mix(v, ALL[i], k)), blades: { back: 0, up: -2 - 2 * push } };
   const arms = Object.fromEntries(SIDES.map((s) => [s, armDown(s, NECK - 0.6, 0.275, { y: 0.042 })]));
   const legs0 = legsOf([0, 0, 0], pelvis, 0, 90), hips = hipsUnder(body, [NECK, y, 0], { ...base, arms, legs: legs0 });
-  return { ...base, hips, arms, legs: legsOf(hips, pelvis, mix(2, 33, k ** 1.1) * (1 - 0.9 * wrong), mix(90, 99, k) - 58 * wrong * k) };
+  return { ...base, hips, arms, legs: legsOf(hips, pelvis, mix(2, 33, k ** 1.1), mix(90, 99, k)) };
 }
 const lying = (body) => restingAt(body, 'on-the-floor', (y) => curled(0, 0, body, y), { bones: /spine|root|pelvis|clavicle|shoulder01/, from: [0, 0, 0], sunk: 0.006, start: 0.14 });
 /** Fingers side by side, flat on the floor. */
@@ -26,7 +26,7 @@ export default {
   bench: null, kg: 0, muscles: ['core'], gear: [{ kind: 'toes' }],
   track: (s) => s.joints.hips,
   work: (s, k) => clamp(0.35 + 0.6 * smooth(0, 0.7, k)),
-  wrong: 'His legs swing and his hips stay down.',
+  wrong: 'His hips stay down and only his legs come over.',
   pose: (k, { push, body, wrong }) => curled(k, push, body, lying(body), wrong),
   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, FLAT), solved),
   camera: { front: [-1, 0.45, 0.0001] },

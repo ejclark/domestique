@@ -33,6 +33,8 @@ const ALL = { ...LOOPS, ...CLOSE, ...REPS, ...PAIRS, ...WAYS };
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(ALL[loopKey({ lift, ...o })]);
+/** Do words stand on the film itself? Then the page puts none under it. */
+export const saysItself = (lift, o = {}) => ALL[loopKey({ lift, ...o })]?.words.length > 0;
 /** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
 export const file = (key, end) => new URL((REPS[key] ?? PAIRS[key] ?? WAYS[key]) ? `./lifter3d/${WAYS[key] && end === 'mp4' ? 'way-in' : 'how'}/${wears() === 'bare' && end !== 'json' ? 'bare/' : ''}${ALL[key][end]}.${end}` : CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
 
