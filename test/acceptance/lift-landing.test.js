@@ -56,7 +56,7 @@ test('Q: My next set starts seconds after this one. Do I still know which lift i
     await g.wait(getIn);
     const said = between(g, at, g.now()).join(' ');
     assert.match(said, /Now one-arm row[.,]/, `${getIn} s to get in`);
-    assert.equal(between(g, at, at + 6000).join(' '), 'Got it.', 'heard, and not a word more as the weights go down');
+    assert.equal(between(g, at, at + 6000).join(' '), 'Logged.', 'heard, and not a word more as the weights go down');
   }
 });
 
