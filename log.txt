@@ -1,0 +1,6 @@
+ez-row film: 326 s
+cs-row film: 350 s
+band-row film: 201 s
+3 lifts
+(node:2661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
