@@ -144,10 +144,10 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   assert.equal($('pick').hidden, false);
 });
 
-test('with less motion nothing plays by itself: his picture, and all the cues at once', async () => {
+test('with less motion the tips move by hand as they do for everyone, and nothing is asked of the clip', async () => {
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
   globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
-  try { openSheet('db-squat'); assert.match(text('tech-cards'), /Thighs level with the floor\. Keep your chest up/); } finally { delete globalThis.matchMedia; }
+  try { openSheet('db-squat'); const all = () => $('tech-cards').all(); assert.equal(all().filter((e) => e.dataset.on).length, 2); assert.equal(all().find((e) => e.dataset.side === 'here').textContent, 'Thighs level with the floor'); assert.equal(all().find((e) => e.tagName === 'LIFT-LOOP').waitAt, undefined); } finally { delete globalThis.matchMedia; }
   closeSheet();
 });
 

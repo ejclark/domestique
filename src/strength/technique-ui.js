@@ -3,7 +3,7 @@
  *  - liftCard(): a lift in today's list as a tile: the lifter, the name,
  *    sets x reps and the weight. Tap opens the sheet. A lift with no move
  *    file yet gets a plain "picture coming" tile, never a broken image.
- *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short cue a rep under it. What else there is to see (the way in, the
+ *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short tip under it and dots that say there are more (tips.js). What else there is to see (the way in, the
  *    mistake) stands beside it as a small picture; a tap makes it the big one. No steps to read: how-show.js says what is shown. All of it fits one screen.
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Lifts are moves/ (docs/strength-moves.md).
@@ -19,6 +19,7 @@ import { frame as emptyFrame, framed } from './stills.js';
 import { standIn, wrongIn } from './how-pics.js';
 import { CREDIT, stillOf as loopStill } from '../lift-loop.js';
 import { credit } from './credit.js';
+import { tipsOf } from './tips.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -48,12 +49,13 @@ function picture(id, { film, still: url }, big) {
   const loop = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', film], ['lead', '']]) loop.setAttribute(k, v);
   return loop;
 }
-/** The big one: its words under it, one cue a round, changing while he stands still. For less motion they all stand there. */
+/** The big one: its tips under it, one at a time, moved by hand (tips.js). A tip that belongs to one moment of the rep has him stand there a beat longer. */
+let tips = null;
 function bigOne(id, show) {
-  const pic = picture(id, show, true), said = el('p', { className: 'st-show-say', textContent: still() ? show.say.join('. ') : show.say[0] ?? '' }); let n = 0;
-  if (show.film && !still()) pic.addEventListener('round', () => { said.textContent = show.say[(n += 1) % show.say.length] ?? ''; });
-  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? said : null);
-  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...show.say].join('. '));
+  const pic = picture(id, show, true), calm = still(), seen = (i) => { if (!show.film) return; if (calm) pic.still && show.stills?.[i] && (pic.still.src = show.stills[i]); else pic.waitAt = show.when?.[i] ?? null; };
+  tips = tipsOf(show.say, (i) => { seen(i); if (!calm) pic.hurry?.(); });
+  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? tips.node : null);
+  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...show.say].join('. ')); tips.swipe(node); seen(0);
   return node;
 }
 function smallOne(id, show, i) {
@@ -112,6 +114,7 @@ export function wireTechnique() {
   onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
+  document.addEventListener?.('keydown', (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && openId && !e.altKey && !e.ctrlKey && !e.metaKey) tips?.step(by); });
   framed(document); // a picture that doesn't come (no signal on a first visit) leaves its words
   document.addEventListener?.('error', (e) => { if (e.target?.className === 'st-how') e.target.remove(); }, true);
 }

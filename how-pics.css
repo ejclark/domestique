@@ -1,4 +1,4 @@
-/* A lift's how-to page (src/strength/technique-ui.js): the lift going round, as big as the window lets it, one short cue under it, and what else there is to see beside it, small. One screen, nothing to scroll. */
+/* A lift's how-to page (src/strength/technique-ui.js): the lift going round, as big as the window lets it, one short tip under it with dots for the others, and what else there is to see beside it, small. One screen, nothing to scroll. */
 .st-lift main:has(> #tech:not([hidden])) { display: grid; height: calc(100 * var(--dvh, 1dvh)); box-sizing: border-box; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
 #tech:not([hidden]) { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
@@ -11,12 +11,27 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-show-pic { flex: 0 1 auto; width: 100%; aspect-ratio: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .st-show-pic > * { width: min(100cqw, 100cqh); aspect-ratio: 1; object-fit: cover; }
 .st-show-pic > [view="close"] { width: min(100cqw, 64cqh); aspect-ratio: 768 / 1200; }
-.st-show-say { margin: 0; padding: 8px 12px 14px; color: #f2f5fa; font: 700 24px/1.2 var(--font-num); text-align: center; text-wrap: balance; }
+.st-tips { display: grid; grid-template: auto auto / 48px minmax(0, 1fr) 48px; align-items: center; padding: 6px 4px 12px; color: #f2f5fa; }
+.st-tips:not(:has(> .st-tips-dots)) { grid-template: auto / minmax(0, 1fr); }
+.st-show-say { display: grid; margin: 0; padding: 4px 0; overflow: clip; font: 700 24px/1.2 var(--font-num); text-align: center; text-wrap: balance; }
+.st-show-say > span { grid-area: 1 / 1; align-self: center; transition: transform .28s ease-out, opacity .28s ease-out; } /* all in one place, so nothing under them moves when the next one comes */
+.st-show-say > [data-side="before"] { transform: translateX(-60%); opacity: 0; }
+.st-show-say > [data-side="after"] { transform: translateX(60%); opacity: 0; }
+.st-lift .st-tips-go { display: grid; place-items: center; width: 48px; min-width: 0; height: 48px; min-height: 0; padding: 0; border: 0; background: none; color: inherit; }
+.st-tips-go > svg { width: 28px; height: 28px; }
+.st-tips-go[data-by="-1"] > svg { transform: scaleX(-1); }
+.st-lift .st-tips-go:disabled { opacity: 0; } /* its place is kept: the words stay in the middle */
+.st-tips-dots { grid-column: 1 / -1; display: flex; justify-content: center; gap: 8px; }
+.st-tips-dots > i { width: 9px; height: 9px; border-radius: 5px; background: #f2f5fa; opacity: .35; transition: width .28s ease-out, opacity .28s ease-out; }
+.st-tips-dots > [data-on="true"] { width: 24px; opacity: 1; }
+.st-show-big:has(.st-tips-dots) { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+@media (orientation: landscape) and (max-height: 480px) { .st-lift .st-tips-go { height: 36px; } .st-tips.st-tips { padding: 0 4px 6px; } .st-tips .st-show-say { padding: 0; } } /* a phone on its side: he keeps the height */
+@media (prefers-reduced-motion: reduce) { .st-show-say > span, .st-tips-dots > i { transition: none; } }
 .st-lift .st-show-small { display: grid; grid-template-rows: auto auto; align-content: start; justify-items: center; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--strong); text-align: center; }
 .st-show-small:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
 .st-show-small > img { height: clamp(84px, calc(19 * var(--dvh, 1dvh)), 230px); max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #04070e; } /* whole: cut to a strip it lost the very thing it shows */
 .st-show-small > span { font: 700 16px/1.25 var(--font-text); text-wrap: balance; }
-.st-show [data-kind="wrong"] :is(span, p)::before { content: '✕ '; color: var(--warn); font-weight: 900; }
+.st-show [data-kind="wrong"] :is(.st-show-small > span, .st-show-say > span)::before { content: '✕ '; color: var(--warn); font-weight: 900; }
 .st-show-small[data-kind="wrong"] > img { outline: 2px solid var(--warn); outline-offset: -2px; }
 .st-show-credits { grid-column: 1 / -1; position: relative; color: var(--muted); font: 500 12px/1.35 var(--font-text); }
 .st-show-credits > summary { width: max-content; line-height: 24px; cursor: pointer; }
@@ -25,7 +40,7 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 @media (orientation: landscape) { /* he has the height of the window, the small ones a column beside him */
   #tech #tech-close { display: block; }
   #tech > .st-sheet-foot { display: none; }
-  .st-show-say { padding: 6px 12px 10px; }
+  .st-tips { padding: 2px 4px 8px; }
   .st-show { grid-template: none / minmax(0, 1fr) clamp(150px, calc(26 * var(--vw, 1vw)), 230px); grid-template-rows: repeat(var(--n, 1), minmax(0, 1fr)); gap: 14px; }
   .st-show-big { grid-column: 1; grid-row: 1 / span var(--n, 1); }
   .st-show-small, .st-show-small:last-of-type:nth-of-type(odd), .st-show-credits { grid-column: 2; }

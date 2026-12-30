@@ -10,6 +10,7 @@ import { formCue, shortName } from './buddy-words.js';
 import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
+import { weightWays } from './lift-tile.js';
 import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
 import { putsDown, downStep } from './put-down.js';
@@ -344,6 +345,29 @@ export function getWord(from, next) {
   return next.load === 'each' ? `Get two ${next.weight}s` : next.load === 'one' ? `Get one ${next.weight}` : 'Get';
 }
 
+/**
+ * The weight of the coming set as one line that is read from two steps away, on a phone held upright (lift-phone-rest.css): "Get two 15s", or
+ * "Same two 15s" when it is in their hands already. Only the first word and the color tell the two apart: its place and size never change. Never "15s" alone:
+ * beside a clock a reader took it for seconds.
+ * @returns {{say: string, fresh: boolean}} fresh: something to fetch or to put back
+ */
+export function loadSay(from, next) {
+  if (next.load === 'body') return { say: 'No weight', fresh: false };
+  const same = Boolean(from) && from.load === next.load && from.weight === next.weight && from.band === next.band;
+  if (!same && from?.load === 'each' && next.load === 'one' && from.weight === next.weight) return { say: `Just one ${next.weight}`, fresh: true };
+  const { load } = targetParts(next);
+  const what = next.load === 'each' ? `two ${next.weight}s` : next.load === 'one' ? (same ? `${next.weight} lb` : `one ${next.weight}`) : next.load === 'ez' ? `${next.weight} lb bar` : next.load === 'plates' ? `${next.weight} lb plate` : load.word ?? `${load.n} lb`;
+  return { say: `${same ? 'Same' : 'Get'} ${what}`, fresh: !same };
+}
+/** That line, for the eye: a screen reader has the whole of it already (drawNext). */
+function sayKid(from, next) {
+  const { say, fresh } = loadSay(from, next);
+  const line = Object.assign(el('span', 'st-load-say'), { ariaHidden: 'true' });
+  Object.assign(line.dataset, { say, fresh: String(fresh) }); // painted by the sheet, as the word over the weight's picture is
+  line.setAttribute('style', `--n: ${say.length}`);
+  return line;
+}
+
 /** Under the weight's picture, what neither it nor the word over it says: that the number is for each hand, or what goes on the bar. */
 const loadNote = (step, kit, get) => (step.load === 'each' ? (get ? '' : 'each hand') : ['ez', 'plates'].includes(step.load) ? loadHow(step, kit) : '');
 
@@ -371,7 +395,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
     return [
       ...was,
       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
-      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])), sayKid(from, step),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });
@@ -484,20 +508,14 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
 }
 
 /**
- * The other weights the lift could go on with (next-load.js), a button each: what it felt like, then the weight and its reps.
- * The one it will use already stands in what comes next, so it isn't offered: two buttons, one of them lit, left it open which was on.
- * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so the name is said
+ * The weight of the lift's next set, to change by a step or by a jump (next-load.js loadAim): the same control as on the day's list, with what each step
+ * is for and the reps to shoot for at the weight that stands there. @param {object|null} aim null: nothing to choose
+ * @param {boolean} [after] the other lift of the pair comes first, so the name is said
  */
-export function drawLoads(host, name, loads, onPick, after = false) {
-  const others = loads.filter((l) => !l.on);
-  host.hidden = !others.length;
-  const why = (l) => (l.way === 'down' ? 'Too heavy?' : l.way === 'up' ? 'Too easy?' : 'Or stay at');
-  show(host, others.length ? JSON.stringify([name, others, after]) : '', () => (others.length ? [...(after ? [el('p', 'st-q', `${name} after this`)] : []), el('div', 'st-loads', ...others.map((l) => {
-    const b = el('button', 'st-load', el('span', 'st-aim', why(l)), el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
-    b.type = 'button';
-    b.addEventListener('click', () => onPick(l.weight));
-    return b;
-  }))] : []));
+export function drawLoads(host, name, aim, after = false) {
+  host.hidden = !aim;
+  show(host, aim ? JSON.stringify([name, aim.weight, aim.reps, Boolean(aim.up), after]) : '', () => (!aim ? [] : [...(after ? [el('p', 'st-q', `${name} after this`)] : []),
+    weightWays({ name, weight: aim.weight, aim, why: ['Too heavy?', 'Too easy?'], under: `about ${aim.reps} reps` })]));
 }
 
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */

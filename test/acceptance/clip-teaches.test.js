@@ -28,9 +28,25 @@ test('Q: how does the bench press go? He is moving when the page opens, and that
   assert.equal(loops.length, 1, 'one thing moves'); assert.ok(first.all().includes(loops[0]));
   assert.deepEqual([loops[0].attrs.lift, loops[0].attrs.view], ['db-bench', 'rep']);
 });
-test('Q: what do I watch for? One cue a rep, changing while he stands still, then round again', () => {
-  const [loop] = find((e) => e.tagName === 'LIFT-LOOP'), said = () => find((e) => e.className === 'st-show-say')[0].textContent, round = () => loop.listeners.round.forEach((f) => f());
-  assert.equal(said(), 'Shoulders back and down'); round(); assert.equal(said(), 'Finish over your shoulders'); round(); assert.equal(said(), 'Shoulders back and down');
+const said = () => find((e) => e.dataset.side === 'here').map((e) => e.textContent).join(), arrow = (by) => find((e) => e.dataset.by === String(by))[0], dots = () => find((e) => e.dataset.on).map((e) => e.dataset.on);
+const drag = (from, to, up = 0) => { const big = page().children[0], fire = (t, e) => big.listeners[t].forEach((f) => f(e)); fire('pointerdown', { clientX: from, clientY: 300 }); fire('pointerup', { clientX: to, clientY: 300 + up }); };
+test('Q: is there more than one tip? Two dots and an arrow say so, and it stays until I move it', () => {
+  assert.equal(said(), 'Shoulders back and down'); assert.deepEqual(dots(), ['true', 'false']); assert.deepEqual([arrow(-1).disabled, arrow(1).disabled], [true, false]);
+  mock.timers.tick(60_000); assert.equal(said(), 'Shoulders back and down', 'a minute later, the same tip');
+  arrow(1).click(); assert.equal(said(), 'Finish over your shoulders'); assert.deepEqual(dots(), ['false', 'true']); assert.deepEqual([arrow(-1).disabled, arrow(1).disabled], [false, true]);
+});
+test('Q: can I swipe it? Over the clip too, both ways; a scroll, a tap or a swipe past the end moves nothing. A tap on the words goes round', () => {
+  drag(300, 380); assert.equal(said(), 'Shoulders back and down'); drag(300, 380); assert.equal(said(), 'Shoulders back and down', 'nothing before the first');
+  drag(300, 290); drag(300, 260, 90); assert.equal(said(), 'Shoulders back and down'); drag(300, 220); assert.equal(said(), 'Finish over your shoulders');
+  const words = find((e) => e.className === 'st-show-say')[0]; words.click(); assert.equal(said(), 'Shoulders back and down'); words.click(); assert.equal(said(), 'Finish over your shoulders'); words.click();
+});
+test('Q: when in the lift does a tip count? He stands there a beat longer: at the turn of a squat, at the top of a press; one that holds all the way has no moment', () => {
+  const when = (id) => showsOf(id)[0].when;
+  assert.deepEqual(when('goblet-squat'), [2.25, null]); assert.deepEqual(when('leg-extension'), [null, 1.25]); assert.deepEqual(when('rdl'), [null, 2.25]); assert.deepEqual(when('db-bench'), [3.75, 3.75]);
+  const loop = find((e) => e.tagName === 'LIFT-LOOP')[0]; assert.equal(loop.waitAt, 3.75);
+});
+test('one tip alone, as under the mistake, has no dots and no arrows', async () => {
+  find((e) => e.dataset.kind === 'wrong')[0].click(); assert.equal(said(), 'Arms over your face'); assert.equal(dots().length, 0); assert.equal(arrow(1), undefined); await open(mock, '#how-db-squat'); await open(mock, '#how-db-bench');
 });
 test('Q: what must I not do? The mistake stands beside it as a picture; a tap makes it the big one, and the rep the small one', () => {
   const wrong = () => find((e) => e.dataset.kind === 'wrong')[0];
