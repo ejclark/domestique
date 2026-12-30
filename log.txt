@@ -1,0 +1,4 @@
+pass  stop a workout now and copy the report, from a set and from a rest  8594 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":9563,"results":[{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":8594,"detail":{"ways":4}}]}
+(node:2456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
