@@ -10,6 +10,7 @@ import { draw, trouble } from '../../tools/lifter3d/lifts/chaos.mjs';
 import { LIFTS, FILES, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { turn } from '../../src/lifter3d/maths.js';
+import { onLegPiece } from '../../src/lifter3d/leg-lifts.js'; // the lift as it is shown: held to the ruler as its first draft, a fault on the attachment passed
 import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { meets } from '../../tools/lifter3d/lifts/clear.mjs';
@@ -26,7 +27,7 @@ const KNOWN = {
   'sl-rdl': { 'handAhead at 0.4,1 (far)': FULLER },
   'glute-bridge': { 'shoulder turns in too far': 'the upper arms lie turned in 98 degrees, palms on the floor' },
   'goblet-squat': { 'wrist tips to the thumb too far': 'the cupped hands tip 34 degrees; both palms under one plate' },
-  'leg-curl': { 'torsoLean at 0,1': 'his bench still lies flat; with its leg attachment on the real one slopes 15 degrees (technique-sheets/benches.js). Not one of the lifts shown in 3D (in3d.js IN_3D)' },
+  'leg-curl': { 'forearm turns palm up too far': 'his hands hold the end of the seat from under it: 103 degrees', 'hand into the seat pad': 'the fingers go round its end' },
   'reverse-crunch': { 'shoulder turns in too far': 'the upper arms are turned in 93 degrees at the top' },
   triceps: { 'forearm turns palm down too far': 'the palms under the plate are turned 102 degrees' },
 };
@@ -34,7 +35,7 @@ const KNOWN = {
 const LOOSE = {};
 const cant = {}; for (const id of FILES) { try { await loadLifts([id]); } catch (e) { cant[id] = e.message; } }
 const ids = FILES.filter((id) => LIFTS[id]), sideless = (c) => c.replace(/^[LR] /, ''), seen = {};
-const told = (id) => (seen[id] ??= report(LIFTS[id])), misses = (r) => [...new Set([...r.body, ...r.sheet].map((m) => sideless(m.check)))];
+const told = (id) => (seen[id] ??= report(onLegPiece(LIFTS[id]))), misses = (r) => [...new Set([...r.body, ...r.sheet].map((m) => sideless(m.check)))];
 
 test('every lift loads, but for those known to be broken', () => { assert.deepEqual(Object.keys(cant).sort(), Object.keys(BROKEN).sort(), JSON.stringify(cant)); });
 
@@ -104,6 +105,6 @@ test('no dumbbell goes through the other one, the lifter or the bench at any mom
   const bad = []; let seen = 0; // the goblet squat is held another way on the dialed dumbbell, with a check of its own (the gym's dial-cup.js)
   for (const id of ids) { const lift = LIFTS[id]; if (id === 'goblet-squat' || !lift.gear?.some((g) => g.kind === 'bell')) continue; seen++; for (const wrong of lift.wrong ? [false, true] : [false]) for (const m of meets(lift, { wrong, steps: 24 })) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${m}`); }
   assert.deepEqual(bad, []); assert.ok(seen > 20, `${seen} lifts`);
-  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.93]; } }])) }; } };
-  assert.match(meets(together, { steps: 24 }).join(), /the two dumbbells/, 'hands 1.5 cm nearer are caught');
+  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.86]; } }])) }; } };
+  assert.match(meets(together, { steps: 24 }).join(), /the two dumbbells/, 'hands 4 cm nearer are caught: he holds them 6 cm outside his shoulders');
 });

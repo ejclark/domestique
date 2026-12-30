@@ -43,6 +43,8 @@ const behind = (s) => { const way = unit(sub(s.joints.neck, s.joints.hips)), { a
 /** The line his back keeps, drawn just behind it, from his seat to over his head. */
 const spine = (good) => { const { hips, neck } = good.joints, way = unit(sub(neck, hips)), out = mul(behind(good), 0.14), ends = [add(hips, out), add(add(neck, out), mul(way, 0.2))]; return { holds: [ends], label: ends[1] }; };
 /** On his upper back. */
+/** Over the middle of a back that bends up toward it. */
+const overBack = (now) => [add(mid(now.joints.hips, now.joints.neck), mul(behind(now), 0.36))];
 const upperBack = (now) => [add(add(now.joints.neck, mul(behind(now), 0.1)), mul(unit(sub(now.joints.hips, now.joints.neck)), 0.1))];
 /** Straight up from the ankle he stands on or both: where the shin stays. */
 const shins = (good) => { const { ankle: a, knee: n } = good.joints.L, front = mul(facingOf(good).ahead, -0.09), foot = add(a, front); return { holds: [[foot, add(foot, mul(sub(n, a), 1.25))]], label: add(foot, sub(n, a)) }; };
@@ -108,8 +110,8 @@ export const TOURS = {
     { at: 1, view: { round: 4, up: 3 }, step: 'Chest tall, hips straight down', mark: spine, wrong: 'folding over', cross: upperBack },
   ] },
   rdl: { home: { round: 30, up: 6 }, stops: [
-    { at: 1, view: { round: -36, up: 8 }, step: 'Back stays flat', mark: spine },
-    { at: 1, view: { round: 4, up: 3 }, step: 'Shins stay upright', mark: shins, wrong: 'knees bending', cross: (now) => [add(now.joints.L.knee, mul(facingOf(now).ahead, -0.2))] },
+    { at: 1, view: { round: -36, up: 8 }, step: 'Shins stay upright', mark: shins },
+    { at: 1, view: { round: 4, up: 3 }, step: 'Back stays flat', mark: spine, wrong: 'back rounds', cross: overBack },
   ] },
   'leg-curl': { home: { round: 30, up: 22 }, stops: [
     { at: 0, near: onShins, view: { round: 22, up: 16 }, step: 'Roller just above your ankles', mark: roller(1) },
@@ -162,7 +164,7 @@ export const TOURS = {
   ] },
   'sl-rdl': { home: { round: 30, up: 6 }, stops: [
     { at: 1, near: onShins, view: { round: -24, up: 8 }, step: 'Back toes stay down', mark: backToes },
-    { at: 1, near: hipsUp, view: { round: 4, up: 3 }, step: 'Stop before your back rounds', mark: spine, wrong: 'back rounds', cross: (now) => [add(mid(now.joints.hips, now.joints.neck), mul(behind(now), 0.36))] },
+    { at: 1, near: hipsUp, view: { round: 4, up: 3 }, step: 'Stop before your back rounds', mark: spine, wrong: 'back rounds', cross: overBack },
   ] },
 };
 /** The step that matters most, for a short rest: the one with a wrong side. */

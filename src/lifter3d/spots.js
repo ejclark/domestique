@@ -102,13 +102,13 @@ const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 
 const lunge = (id) => ({ main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
-  // from high above the foot of the bench, his head at the top: the whole chest, both elbows and both weights (Eric's rule for a set, Dec 25)
-  'db-bench': { main: { round: 90, up: 78 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
+  // from his side and a little from his feet: the bench, the way the weights go and where they end over him. He had lifted a whole workout without once seeing it from here (Dec 30). How far out the elbows go shows from above alone, so the pause and that one step of the rest go up there.
+  'db-bench': { main: { round: 28, up: 12 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
   'close-press': { main: { round: 62, up: 25 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
   'floor-press': { main: { round: 55, up: 25 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
   'incline-press': {
-    main: { round: 90, up: 60 }, // square on to his chest, as the flat one is
+    main: { round: 28, up: 10 }, // from his side, as the flat one is
     spots: [
       { when: 'start', seat: () => ({ at: [0.16, 0.86, 0], round: 0, up: 3, tall: 1.95, slide: 0.42 }), say: [{ line: 'Bench 30°', mark: benchTilt({ incline: 30, seat: 10 }) }] },
       { when: 'far', seat: above({ round: 90, up: 60, tall: 1.42, slide: 0.48 }), say: RANGE },
