@@ -112,7 +112,7 @@ test('his two files belong together, in both sizes: one left over from an older 
   for (const size of ['phone', 'laptop']) { const meta = JSON.parse(read(`${size}/shape.json`)); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)'); }
   try { globalThis.createImageBitmap = async () => ({ width: 1, height: 1 });
     const from = (json) => async (url) => new Response(read(/shape\.json$/.test(url) ? json : String(url).split('/man/')[1]));
-    globalThis.fetch = from('phone/shape.json'); assert.ok(await loadMan('phone')); globalThis.fetch = from('laptop/shape.json'); assert.equal(await loadMan('phone'), null);
+    globalThis.fetch = from('phone/shape.json'); assert.ok(await loadMan('phone')); assert.equal(await loadMan('phone', undefined, () => true), null, 'here, but too late'); globalThis.fetch = from('laptop/shape.json'); assert.equal(await loadMan('phone'), null);
   } finally { globalThis.fetch = real; delete globalThis.createImageBitmap; }
 });
 test('his files are fetched once, however early they were begun, and never for the drawn man', async () => {
@@ -120,7 +120,7 @@ test('his files are fetched once, however early they were begun, and never for t
   early('phone', true, load); early('phone', true, load); assert.deepEqual(asked, ['phone']);
   assert.deepEqual(await coming(true, 'phone', load)(Infinity), { size: 'phone', n: 1 }); assert.equal(asked.length, 1, 'the ones already on their way');
   assert.deepEqual(await coming(true, 'phone', load)(Infinity), { size: 'phone', n: 2 }, 'a second stage gets its own'); early('laptop', false, load); assert.equal(await coming(false, 'laptop', load)(Infinity), null); assert.equal(asked.length, 2);
-  assert.equal(await coming(true, 'laptop', () => new Promise(() => {}))(5), null, 'too slow a line: the drawn man, in time');
+  let late; const his = coming(true, 'laptop', (_, l) => { late = l; return new Promise(() => {}); }); assert.equal(late(), false); assert.equal(await his(5), null, 'too slow a line: the drawn man, in time'); assert.equal(late(), true, 'and nobody works out the other one beside him');
 });
 test('too slow with him, the drawn man is tried before the flat figure; fast enough, nobody swaps', async () => {
   const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };

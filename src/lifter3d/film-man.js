@@ -12,13 +12,13 @@ import { OVER } from './tank.js';
 
 const HERE = new URL('./man/', import.meta.url);
 /** His shape, read while the pictures are still on their way. */
-async function shape(got) { const [meta, bin] = await Promise.all([got('shape.json').then((r) => r.json()), got('shape.bin').then((r) => r.arrayBuffer()).then(opened)]); return unfold(meta, new Uint8Array(bin), turn); }
-/** His files and how to put him on the stage (stage.js be()), or null where they are not here: then the drawn lifter stays. size: 'phone' or 'laptop'. */
-export async function loadMan(size = 'phone', base = HERE) {
+async function shape(got, late) { const [meta, bin] = await Promise.all([got('shape.json').then((r) => r.json()), got('shape.bin').then((r) => r.arrayBuffer()).then(opened)]); const still = async () => { await turn(); if (late()) throw new Error('nobody waits for him'); }; await still(); return unfold(meta, new Uint8Array(bin), still); }
+/** His files and how to put him on the stage (stage.js be()), or null where they are not here: then the drawn lifter stays. size: 'phone' or 'laptop'. late(): true once nobody waits for him. */
+export async function loadMan(size = 'phone', base = HERE, late = () => false) {
   try {
     const at = new URL(`${size}/`, base), got = async (name, from = at) => { const r = await fetch(new URL(name, from)); if (r.ok === false) throw new Error(`${name} is not here`); return r; };
     const picture = async (name, from) => { const b = await (await got(name, from)).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', imageOrientation: 'flipY' }); return i; };
-    const [him, color, normal, shade, iris, pores] = await Promise.all([shape(got), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
+    const [him, color, normal, shade, iris, pores] = await Promise.all([shape(got, late), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
     return { ...him, color, normal, shade, iris, pores, make: makeMan };
   } catch { return null; }
 }
