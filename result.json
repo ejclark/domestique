@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/around.mjs",
+  "--out",
+  "{out}",
+  "--shots",
+  "front|lift=leg-extension&outfit=tank&quality=film&views=front@0|3-8@15|900x900"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 72
+}
