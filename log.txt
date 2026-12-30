@@ -1,0 +1,44 @@
+ez-floor-press: 45 s
+ez-floor-press-wrong film: 347 s
+ez-floor-press-right film: 315 s
+1 lifts
+tools/lifter3d/how.mjs ez-floor-press --pairs --out /tmp/f-tank/how --outfit tank: 360 s, 0
+1 lifts
+tools/lifter3d/how.mjs ez-floor-press --from /tmp/f-tank/how --outfit tank: 11 s, 0
+ez-floor-press: 32 s
+ez-floor-press-wrong film: 312 s
+ez-floor-press-right film: 294 s
+1 lifts
+tools/lifter3d/how.mjs ez-floor-press --pairs --out /tmp/f-bare/how --outfit bare: 327 s, 0
+1 lifts
+tools/lifter3d/how.mjs ez-floor-press --from /tmp/f-bare/how --outfit bare: 11 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3854) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
