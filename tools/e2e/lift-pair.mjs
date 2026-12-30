@@ -19,7 +19,7 @@ async function open(p, base, lift) {
   await p.go(`${base}strength.html#how-${lift}`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await p.waitFor(`document.querySelector('#tech lift-loop')?.dataset.state === 'plays' && document.querySelector('#tech lift-loop').film?.currentTime > 0 && document.querySelector('#tech lift-loop').pair?.lines`, `${lift}: the clip and its lines`);
 }
-const stand = (p, t) => p.evaluate(`new Promise((ok) => { const l = document.querySelector('#tech lift-loop'), v = l.film; l.waitAt = null; v.pause(); const done = () => { l.say(v.currentTime); requestAnimationFrame(() => ok(v.currentTime)); }; if (Math.abs(v.currentTime - ${t}) < 0.01) done(); else { v.addEventListener('seeked', done, { once: true }); v.currentTime = ${t}; } })`);
+const stand = (p, t, where = '#tech') => p.evaluate(`new Promise((ok) => { const l = document.querySelector('${where} lift-loop'), v = l.film; l.waitAt = null; v.pause(); const done = () => { l.say(v.currentTime); requestAnimationFrame(() => ok(v.currentTime)); }; if (Math.abs(v.currentTime - ${t}) < 0.01) done(); else { v.addEventListener('seeked', done, { once: true }); v.currentTime = ${t}; } })`);
 
 export const liftPairScenario = {
   name: 'a how-to page shows right beside wrong, in step',
@@ -57,7 +57,11 @@ export const liftPairRestScenario = {
     must(a && b && Math.abs(a[2] - a[0] - b[2] + b[0]) <= 1 && a[1] === b[1] && b[0] >= a[2] && a[0] >= l && b[2] <= r && a[1] >= t - 1 && a[3] <= u + 1, `${a} beside ${b} in ${pair.stands['#stage']}`);
     const kept = await p.evaluate(`(() => { const e = document.getElementById('set-was'); if (e.hidden || !e.getClientRects().length) return null; const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); })()`); must(!kept || kept[3] <= a[1] + 2 || kept[1] >= a[3] || kept[2] <= a[0] || kept[0] >= b[2], `the last set's line, ${kept}, lies under them, ${a}`);
     must(pair.inked.every((n) => n > 0.05), `drawn ${pair.inked}`); const off = Object.keys(before.stands).filter((k) => k !== '#steps' && String(before.stands[k]) !== String(pair.stands[k])); must(!off.length && pair.page <= Math.max(0, before.page), `moved: ${off.map((k) => `${k} ${before.stands[k]} to ${pair.stands[k]}`).join('; ')}, the page by ${pair.page}`);
-    for (const other of ['rdl', 'leg-extension']) { await p.evaluate(`document.querySelector('#pair-over').innerHTML = '<lift-loop lift="${other}" view="pair" lead></lift-loop>'`); await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await wait(1600); await snap(`rest-${other}`); }
+    if (pictures.on) for (const other of ['db-bench', 'rdl', 'leg-extension']) { // for the eye: each lift there, as he folds. The line is tapped again for each: the rest goes on by itself
+      await tap(3); await p.evaluate(`document.querySelector('#pair-over').innerHTML = '<lift-loop lift="${other}" view="pair" lead></lift-loop>'`);
+      await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await stand(p, 3.7, '#pair-over'); await snap(`rest-${other}`);
+      await tap(0);
+    }
     await tap(0); must(!(await at()).shown, 'the next line brings him back'); await say('what should I avoid'); must((await at()).shown, 'asked for by voice'); await snap('rest-asked');
     return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t] };
   },
@@ -65,6 +69,7 @@ export const liftPairRestScenario = {
 
 /** By itself, with pictures. Not awaited at the top: run.mjs reads this file too. */
 async function pictures() {
+  pictures.on = true;
   const { Cdp, findChrome, launch, serve } = await import('./run.mjs');
   const { deviceOf } = await import('../look/shots.mjs');
   const opt = (f, d) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : d);
