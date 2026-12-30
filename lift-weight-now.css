@@ -30,7 +30,7 @@
   .st-lift #live#live[data-screen="ready"] > .st-load-pick:not([hidden]) { grid-area: said; align-self: end; z-index: 1; max-width: 320px; margin: 0 0 24px; padding: 0; border: 0; }
   .st-lift #live#live[data-screen="ready"] > .st-load-pick > .st-lbs { --high: 60px; }
   .st-lift #live#live[data-screen="set"] > .st-load-pick:not([hidden]) { grid-area: say; align-self: end; z-index: 2; width: 358px; margin: 0 0 163px; padding: 0; border: 0; } /* over the count's buttons; the seconds until it starts go up into the empty part over it */
-  #live#live[data-screen="set"]:has(> .st-load-pick:not([hidden])) > .st-count-in { translate: 0 -52px; }
+  #live#live[data-screen="set"]:has(> .st-load-pick:not([hidden])) > .st-count-in { translate: 0 -60px; }
   #live#live[data-screen="set"] > .st-load-pick > .st-lbs { --high: 40px; --lb: 21px; }
   #live#live[data-screen="set"] > .st-load-pick small { display: none; }
   #live#live[data-screen="set"] > .st-load-pick .st-lbs-n { padding-bottom: 0; }
