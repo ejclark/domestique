@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/critic/rest.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--rests",
+  "6,7,8",
+  "--left",
+  "62,60,58,56,54,52,50,48,46"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 295
+}
