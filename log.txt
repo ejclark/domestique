@@ -1,0 +1,6 @@
+leg-extension film: 367 s
+leg-curl film: 368 s
+calf-raise film: 147 s
+3 lifts
+(node:2653) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
