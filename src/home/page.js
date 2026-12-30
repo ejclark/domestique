@@ -24,7 +24,7 @@ const NOT_IN = 'Not deleted: this phone was signed out before you tapped. Sign i
 /** What to say after a round. @param {{did: string, sent?: number, got?: number}} r */
 export function roundLine({ did, sent = 0, got = 0 }) {
   const n = (x, w) => `${x} ${w}`;
-  if (did === 'all') return sent + got ? `Done: ${[sent && n(sent, 'copied online'), got && n(got, 'came from your other devices')].filter(Boolean).join(', ')}.` : 'Everything is copied.';
+  if (did === 'all') return sent + got ? `Done: ${[sent && n(sent, 'copied online'), got && n(got, 'came from your other devices')].filter(Boolean).join(', ')}.` : 'Every finished ride and lift is copied.';
   if (did === 'stopped') return 'A ride or lift is still open. Save or finish it, and copying goes on.';
   if (did === 'part') return 'Not everything could be copied. What is on this device is safe here, and it looks again by itself.';
   if (did === 'signed-out') return 'This device was signed out. Sign in to go on copying; what is here stays here.';
@@ -38,6 +38,8 @@ const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs
 /** Said on a ride or in a workout (words-out.js). */
 const NOTES = '<p><b>What you say to the coach</b> is kept with that ride or workout in your account, never on a public list. Whoever builds the app reads it. It stays there if you discard the ride, and goes when you delete your account. You can switch this off in Settings.</p>';
 const HERE = 'words that sound like they are about your body or health (some may slip through)';
+/** Eric, Dec 29: "synced" beside another workout than his phone had. Said in the open, not in the fold, until they travel. */
+const NOT_YET = '<p><b>Not copied yet:</b> your lifting plan, weights, equipment and settings. Each device still has its own.</p>';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
   + NOTES
   + `<p><b>Stays here:</b> your coach and intervals.icu keys, ${HERE}, and a ride or lift still open.</p>`
@@ -86,10 +88,10 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
   }
   const { state } = homeWay(where, me, mark, round, now);
   const why = !off && state === 'waits' && round && round.did !== 'all' ? roundLine(round) : '';
-  const line = off ? 'Copying is off. New lifts stay on this laptop only.' : homeLine(mark, now, only.length);
-  return `<h1 tabindex="-1">Your lifts reach your phone</h1><p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p><p>Your lifts go to ${to}.</p>${say(copied && state === 'copied' && !only.length ? roundLine(copied) : said)}
+  const line = off ? 'Copying is off. New lifts stay on this laptop only.' : homeLine(mark, now, only.length, 'Finished lifts');
+  return `<h1 tabindex="-1">Your lifts reach your phone</h1><p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p><p>Your lifts go to ${to}.</p>${NOT_YET}${say(copied && state === 'copied' && !only.length ? roundLine(copied) : said)}
     ${why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
-    ${why && round.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : `<a class="dv-go" href="strength.html">Back to Lifting</a><p>After a workout, keep the page and Terminal open until the start screen says “Synced”, a few seconds.${counts.lift ? '' : ' There are no lifts here yet.'}</p>`}
+    ${why && round.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : `<a class="dv-go" href="strength.html">Back to Lifting</a><p>After a workout, keep the page and Terminal open until the start screen says “Past workouts synced”, a few seconds.${counts.lift ? '' : ' There are no lifts here yet.'}</p>`}
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${LAPTOP_GOES}</details>
     <div class="dv-ends"><button data-do="other" type="button">Use another account…</button><button data-do="out" type="button">Sign out on this laptop</button></div>`;
 }
@@ -125,10 +127,10 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   }
   const { state } = homeWay(where, me, mark, round, now);
   const stuck = !off && state === 'waits';
-  // "Everything is copied" is said only where it is true now: a round that ended well knows nothing of a save after it
+  // "Every finished ride and lift is copied" is said only where it is true now: a round that ended well knows nothing of a save after it
   const why = round?.did === 'all' ? '' : roundLine(round ?? { did: 'part' });
   const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck && !only.length && why ? why : homeLine(mark, now, only.length);
-  return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
+  return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}${NOT_YET}
     ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
     ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
     <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off; what you said on it stays.</small></span></label>

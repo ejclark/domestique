@@ -362,10 +362,10 @@ test('"Am I signed in, and is it copied?" The same place says so in words, never
   const min = 60_000;
   const at = (ago, did, since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
   assert.deepEqual(at(null), { state: 'going', title: 'Signed in', note: 'Syncing…' });
-  assert.deepEqual(at(4 * min), { state: 'copied', title: 'Signed in', note: 'Synced 4 min ago' });
+  assert.deepEqual(at(4 * min), { state: 'copied', title: 'Signed in', note: 'Past workouts synced 4 min ago' });
   assert.deepEqual(at(10 * min).state, 'copied');
   assert.deepEqual(at(10 * min + 1).state, 'going', 'an old answer isn’t ticked before it is asked again');
-  assert.equal(at(3 * 60 * min).note, 'Synced 3 h ago');
+  assert.equal(at(3 * 60 * min).note, 'Past workouts synced 3 h ago');
   for (const did of ['later', 'stopped']) assert.deepEqual(at(4 * min, did), { state: 'waits', title: 'Signed in', note: 'Will sync later' }, did);
   assert.equal(at(1, 'all').state, 'copied');
   assert.deepEqual(at(1 * min, 'later', 2 * min).state, 'copied', 'another tab’s copy since then counts');
@@ -377,10 +377,10 @@ test('"Am I signed in, and is it copied?" The same place says so in words, never
 test('the lines say what happened, when, and that nothing is lost', () => {
   const where = { home: HOME };
   assert.equal(homeLine({ at: null }), 'Copying…');
-  assert.equal(homeLine({ at: 1000 }, 1000 + 5 * 60_000), 'Copied online, checked 5 min ago');
-  assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'Copied online, checked 3 h ago');
+  assert.equal(homeLine({ at: 1000 }, 1000 + 5 * 60_000), 'Finished rides and lifts are copied online, checked 5 min ago');
+  assert.equal(homeLine({ at: 0 + 1 }, 3 * 3600_000 + 1), 'Finished rides and lifts are copied online, checked 3 h ago');
   assert.equal(roundLine({ did: 'all', sent: 2, got: 1 }), 'Done: 2 copied online, 1 came from your other devices.');
-  assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Everything is copied.');
+  assert.equal(roundLine({ did: 'all', sent: 0, got: 0 }), 'Every finished ride and lift is copied.');
   assert.match(roundLine({ did: 'later' }), /on this device stays here/);
   const out = pageHtml({ where, me: null, at: '', mark: {}, counts: { ride: 1, lift: 2 }, said: '', sure: false });
   assert.match(out, /1 ride and 2 lifts/);
@@ -421,7 +421,7 @@ test('"Am I still signed in?" Deleted or signed out, the page says so in its tit
 
 test('"Am I signed in?" First thing on the page; a copy that worked needs no button, one that didn’t has Try again', () => {
   assert.match(page(), /<h1[^>]*>You’re signed in<\/h1>/);
-  assert.match(page(), /Copied online, checked 1 min ago/);
+  assert.match(page(), /Finished rides and lifts are copied online, checked 1 min ago/);
   assert.doesNotMatch(page(), /Copy now|data-do="copy"|dv-google/);
   const failed = page({ round: { did: 'later', at: T + 50_000 } });
   assert.match(failed, /on this device stays here/);
@@ -492,4 +492,14 @@ test('a release with no usable invite list stops at once, saying so, with a fail
     assert.doesNotMatch(stderr + stdout, /sam-pretend/);
   }
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/home.yml', import.meta.url), 'utf8'), /-z "\$HOME_INVITED"/, 'a missing list is a failed run, not a quiet skip');
+});
+
+// Eric, Dec 29: signed in, "synced just now", and the laptop showed another workout than his phone.
+test('"Is all my data in there?" The badge and its page say what is copied, and what isn\u2019t yet', () => {
+  const now = T + 60_000, mark = { at: T, only: 0 };
+  assert.match(homeWay({ home: HOME }, { person: 1 }, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
+  for (const where of [{ home: HOME }, { home: HOME, door: 'https://site.test/devices.html#laptop' }]) {
+    const html = pageHtml({ where, me: { person: 1, email: 'rider@example.com' }, mark, counts: { ride: 1, lift: 1 }, said: '', at: '', now });
+    assert.match(html.replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
+  }
 });

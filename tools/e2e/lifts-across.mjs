@@ -126,7 +126,7 @@ export const liftsAcrossScenario = {
         await shot(lap, `${name}-back`);
         for (let i = 0; i < 30 && (await small.open()); i += 1) await sleep(100);
         must(!(await small.open()), 'the small window stayed open');
-        await lap.waitFor(`/^Signed in Synced/.test(${WAY})`, 'the lift to be copied, said on the same spot');
+        await lap.waitFor(`/^Signed in Past workouts synced/.test(${WAY})`, 'the lift to be copied, said on the same spot');
       };
       await pick('partner', '3-small-window-wrong');
       must(online('partner').join() === `lift ${monday}`, 'the wrong pick copied something else');
@@ -164,7 +164,7 @@ export const liftsAcrossScenario = {
       await shot(lap, '6-laptop-no-internet');
       net.on = true;
       await lap.go(`${at}strength.html?later`);
-      await lap.waitFor(`/^Signed in Synced/.test(${WAY})`, 'it to go by itself');
+      await lap.waitFor(`/^Signed in Past workouts synced/.test(${WAY})`, 'it to go by itself');
       await shot(lap, '7-laptop-synced');
       // and it comes while the phone has no room for its list: the next open puts it in
       await phone.go(`${site.base}strength.html?full`);

@@ -39,7 +39,7 @@ Once, on the laptop:
 3. Press **Sign in with Google**. A small window opens: pick the account your phone uses. It says which one that is and asks first. It closes by itself.
    Picked the wrong one? On the same page, **Use another account** takes your lifts out of it again. They all stay on the laptop.
 
-From then on there is nothing to do. A few seconds after a workout the same place says **Synced**, and the lift is on your phone the next time you open Lifting there.
+From then on there is nothing to do. A few seconds after a workout the same place says **Past workouts synced**, and the lift is on your phone the next time you open Lifting there.
 Keep the page and Terminal open until it does. With no internet it says **1 only on this laptop**, and the lift goes the next time you open the page.
 A practice run never copies anything.
 

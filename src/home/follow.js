@@ -26,8 +26,8 @@ const ago = (at, now) => {
   return min < 1 ? 'just now' : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} days ago`;
 };
 
-/** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark @param {number} [only] workouts on this device alone */
-export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `Copied online, checked ${ago(mark.at, now)}` : 'Copying…');
+/** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark @param {number} [only] workouts on this device alone @param {string} [what] what is copied from here */
+export const homeLine = (mark, now = Date.now(), only = 0, what = 'Finished rides and lifts') => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `${what} are copied online, checked ${ago(mark.at, now)}` : 'Copying…');
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
@@ -46,7 +46,7 @@ export function homeWay(where, me, mark, round = null, now = Date.now(), { off =
   if (did === 'later' || did === 'stopped' || did === 'part') return { state: 'waits', title, note: alone || 'Will sync later' };
   if (!mark.at || mark.unsure || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
   if (alone) return { state: 'waits', title, note: alone };
-  return { state: now - mark.at <= STALE ? 'copied' : 'going', title, note: `Synced ${ago(mark.at, now)}` };
+  return { state: now - mark.at <= STALE ? 'copied' : 'going', title, note: `Past workouts synced ${ago(mark.at, now)}` };
 }
 
 const FACE = '<circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
