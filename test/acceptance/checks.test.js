@@ -148,13 +148,13 @@ test('what the app sees by itself: how it was done, taken back at once, and time
   c.seen('hush', { act: 'hushed', by: 'voice' }, 1000); c.seen('hush', { act: 'back', by: 'tap' }, 5000); c.seen('hush', { act: 'hushed', by: 'tap' }, 60000); c.seen('hush', { act: 'back', by: 'tap' }, 90000);
   assert.match(c.report([]).join('\n'), /Hushing the coach \(used 2 times, 1 by tap, 1 by voice, 1 taken back at once\)/);
   c.on('dial'); c.on('dial'); c.on('overview'); c.stop(); assert.deepEqual(lines.at(-1), ['screens', { dial: 2, overview: 1 }]);
-  for (const [type, d, id] of [['talk:heard', { act: 'setting', why: 'marked a lap' }, 'laps'], ['talk-asked', { intent: 'hr' }, 'ask'], ['talk:feedback', {}, 'note'], ['resume', {}, 'pause'], ['coach-cue', {}, 'cues'], ['talk:question', { by: 'tap' }, 'taps'], ['view', {}, 'views'], ['ride-on', {}, 'start']]) assert.ok(of(id).used(type, d), id);
+  for (const [type, d, id] of [['talk:heard', { act: 'setting', why: 'marked a lap' }, 'laps'], ['talk-asked', { intent: 'hr' }, 'ask'], ['resume', {}, 'pause'], ['coach-cue', {}, 'cues'], ['talk:question', { by: 'tap' }, 'taps'], ['view', {}, 'views'], ['ride-on', {}, 'start']]) assert.ok(of(id).used(type, d), id);
   for (const [type, d, id] of [['talk:heard', { act: 'setting', why: 'undone' }, 'laps'], ['talk-asked', { intent: 'setting' }, 'ask'], ['pause', {}, 'pause'], ['talk:question', { by: 'voice' }, 'taps']]) assert.ok(!of(id).used(type, d), `${id} ${type}`);
 });
 
 test('every event an entry listens for is one the page really sends', () => {
   const src = ['app.js', 'talk-ui.js', 'talk-session.js', 'laps-ui.js', 'checks.js', 'quiz.js'].map((f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8')).join('\n');
-  for (const type of ['hush', 'lap-undone', 'talk-asked', 'coach-cue', 'resume', 'ride-on', 'view', 'heard', 'feedback', 'question']) assert.ok(src.includes(`'${type}'`), type);
+  for (const type of ['hush', 'lap-undone', 'talk-asked', 'coach-cue', 'resume', 'ride-on', 'view', 'heard', 'question']) assert.ok(src.includes(`'${type}'`), type);
 });
 
 test('"how did it go" is read as it is said; trouble wins over a polite start, and unclear words are kept to be read', () => {
@@ -191,12 +191,6 @@ test('doing what the offer says counts at once, and is not taken for the coach\'
   assert.ok(at && r.spoken.some((s) => / watts\. /.test(s.text)), 'answered');
 });
 
-test('an answer that has the word feedback in it is an answer; a new note is still a note', async () => {
-  const say = async (text) => { const r = await ride({ ...LONG, features: [of('note')], reply: (q) => (ASK[q] ? text : all(q)), cue: (x) => { if (x.elapsed === 4 * MIN) x.event('talk:feedback'); } }).go(9); return [r.of('check').find((x) => x.kind === 'ask')?.result, r.of('feedback').length]; };
-  assert.deepEqual(await say('the feedback was fine'), ['answered', 0]); assert.deepEqual(await say('feedback worked fine'), ['answered', 0]);
-  assert.deepEqual(await say('feedback the clock should be bigger on the overview'), ['other', 1]);
-});
-
 test('what got in the way stays on the phone, whatever words are in it, but a real symptom gets help', async () => {
   const say = (text) => ride({ ...LONG, features: [of('start')], reply: (q) => (ASK[q] ? { tap: 'So-so' } : q === WHY ? text : all(q)) }).go(7);
   const strap = await say('the chest strap kept dropping'); assert.equal(strap.of('check').at(-1).said, 'the chest strap kept dropping'); assert.equal(strap.calls.length, 0);
@@ -224,7 +218,7 @@ test('talking over the coach counts when it stopped for a line meant for it, not
   const uses = (r) => r.lines('heard').filter((d) => of('over').used('talk:heard', d)).length;
   const say = async (text, at, o) => { const r = desk({ reply: () => 'SKIP', ...o }); await r.wait(20000); r.director.answer(COACH); await r.wait(at); await r.talks(text); await r.wait(9000); return r; };
   for (const hears of ['near', 'even', 'headset']) {
-    assert.equal(uses(await say('feedback the numbers on this screen are too small to read', 1500, { hears })), 1, hears);
+    assert.equal(uses(await say("what's my heart rate", 1500, { hears })), 1, hears);
     assert.equal(uses(await say('how is my power', 9000, { hears })), 0, `${hears}: the coach had finished`);
     assert.equal(uses(await say('come on team we are almost at the top of this climb now', 1500, { hears })), 0, `${hears}: a class`);
     const r = desk({ hears }); await r.wait(20000); r.director.answer(of('over').try.say); await r.wait(2500); await r.talks("how's my power"); await r.wait(9000);

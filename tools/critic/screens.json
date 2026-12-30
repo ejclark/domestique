@@ -21,8 +21,6 @@
       "readers": ["looks", "bones", "talk"],
       "whole": "by size",
       "unwalked": {
-        "pause-notes": "shows only with feedback waiting: test/acceptance/send-feedback.test.js and the send step of tools/e2e",
-        "invite-note": "opens only from an invite link: the page audit",
         "power-view": "the Lab's own Power view, off unless switched on: the page audit",
         "trace": "the older Focus and All views, reached only from Settings: the page audit",
         "session": "the same older views",

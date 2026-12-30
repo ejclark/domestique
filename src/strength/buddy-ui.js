@@ -8,14 +8,14 @@ import { loadClaude } from '../talk-claude.js';
 import { createMind } from './mind.js';
 import { Buddy } from './buddy.js';
 import { BuddyLog } from './buddy-log.js';
-import { Remarks } from './send-remarks.js';
+import { WordsOut } from '../words-out.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
 import { framed } from './frame.js';
 import { tried } from './step-back.js';
-import { FOUR, micLook } from './mic-look.js';
+import { ALWAYS, micLook } from './mic-look.js';
 import { GOES_UNDER, UP_LINE } from './out-of-sight.js';
 
 const TICK_MS = 250;
@@ -41,15 +41,15 @@ export const TROUBLE = {
   unsupported: "This browser can't hear you. Use the buttons.",
 };
 
-/** The line beside the microphone: words only when something is wrong, being written down or still to be learned; then the last thing heard or said. */
+/** The line beside the microphone: words only when something is wrong or still to be learned; then the last thing heard or said. */
 export function liveLine(v, mic, now = Date.now()) {
   if (TROUBLE[mic]) return { state: 'trouble', title: TROUBLE[mic], sub: '' };
   if (mic === 'off' || mic === 'opening') return { state: mic, title: '', sub: '' };
-  if (v.wrap && v.rating && v.state !== 'feedback') return { state: v.state, title: 'How hard, 1 to 10?', sub: 'Say a number, like “seven”' };
-  if (v.wrap && v.state !== 'feedback') return { state: v.state, title: WRAP_LINE, sub: 'Say it, like “the rests are too long”' }; // the summary says the rest: this is the one thing it asks
-  const learn = v.first && v.state === 'listening' ? `Say ${FOUR.map((w) => `“${w}”`).join(' ')}` : ''; // the few words that always work, by the microphone that hears them
+  if (v.wrap && v.rating) return { state: v.state, title: 'How hard, 1 to 10?', sub: 'Say a number, like “seven”' };
+  if (v.wrap) return { state: v.state, title: WRAP_LINE, sub: 'Say it, like “the rests are too long”' }; // the summary says the rest: this is the one thing it asks
+  const learn = v.first && v.state === 'listening' ? `Say ${ALWAYS.map((w) => `“${w}”`).join(' ')}` : ''; // the few words that always work, by the microphone that hears them
   const about = micLook(v, now).title;
-  const title = about ? about : v.state === 'feedback' ? `Writing it all down · ${v.words} word${v.words === 1 ? '' : 's'}` : learn;
+  const title = about || learn;
   const sub = v.state === 'talking' || (v.state === 'listening' && v.saidIsNewer) ? v.said : v.heard ? `“${v.heard}”` : ''; // what it said stays up: a headset on a call may never have played it
   return { state: v.state, title, sub };
 }
@@ -62,7 +62,7 @@ export function micSwitch(v, mic, now = Date.now()) {
   const key = v.room ? ' (M key)' : '';
   if (TROUBLE[mic]) return { state: 'lost', sign: '', label: `The microphone can't hear. Tap to turn it off${key}` };
   if (mic === 'off') return { state: 'off', sign: '', label: `Microphone off. Tap to turn it on${key}` };
-  const sign = micLook(v, now).sign || ({ feedback: 'you', thinking: 'working', talking: 'answering' }[v.state] ?? '');
+  const sign = micLook(v, now).sign || ({ thinking: 'working', talking: 'answering' }[v.state] ?? '');
   return { state: 'on', sign, label: `${mic === 'opening' ? 'Microphone starting' : 'Microphone on'}. Tap to turn it off${key}` };
 }
 
@@ -90,13 +90,11 @@ export function setupBuddy({ storage, voice, wanted }) {
   const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
   let build = 'dev';
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
-  const remarks = new Remarks({ log, storage, build: () => build }); // what they say about the app, on its way (ADR 0116)
+  const words = new WordsOut({ log, kind: 'lift', storage, build: () => build }); // what they say, on its way to their account (ADR 0120)
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
-  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => remarks.line(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
-  let counted = 0; // pieces of feedback on screen
+  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => words.line(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
   const drawReport = () => {
-    counted = log.workouts.at(-1)?.feedback.length ?? 0;
     draws.forEach((d) => d());
   };
 
@@ -141,12 +139,9 @@ export function setupBuddy({ storage, voice, wanted }) {
     b.setAttribute('aria-label', wrap ? WRAP_NO : m.label);
     $('buddy-hears').dataset.moving = String(m.state === 'on' && look.moving);
     const live = !wrap && ['set', 'rest', 'ready', 'checkin'].includes(buddy.session.phase);
-    $('buddy-hears').hidden = $('buddy-note').hidden = !live;
+    $('buddy-hears').hidden = !live;
     const off = m.state !== 'on' || now !== 'listening';
     $('buddy-hears').dataset.off = String(off);
-    $('buddy-note').dataset.off = String(off || buddy.view().note !== null); // nothing to write down what is said, no button for it; its room stays, so the microphone never moves
-    $('buddy-note').disabled = off || buddy.view().note !== null;
-    $('buddy-note').setAttribute('aria-pressed', String(buddy.view().note !== null));
   };
 
   const close = () => {
@@ -155,7 +150,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     ear = null;
     mic = 'off';
     buddy = null;
-    remarks.tick({ all: true }).then(() => drawReport());
+    words.tick({ all: true }).then(() => drawReport());
     drawBar();
     drawReport();
   };
@@ -181,7 +176,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
   let hiddenAt = null;
   globalThis.document?.addEventListener?.('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') { remarks.tick({ all: true }); return void (hiddenAt = Date.now()); }
+    if (document.visibilityState !== 'visible') { words.tick({ all: true }); return void (hiddenAt = Date.now()); }
     const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
     hiddenAt = null;
     if (!buddy || micOff || (mic === 'listening' && away < 2000)) return;
@@ -190,11 +185,10 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
-  remarks.tick({ all: true }).then((n) => n && drawReport()); // said before the page closed, or with no signal then
-  globalThis.addEventListener?.('online', () => remarks.tick({ all: true }).then((n) => n && drawReport()));
+  words.back().then((n) => n && drawReport()); // said before the page closed, or with no signal then
+  globalThis.addEventListener?.('online', () => words.tick({ all: true }).then((n) => n && drawReport()));
 
   $('coach-said')?.addEventListener('click', () => buddy?.repeat());
-  $('buddy-note')?.addEventListener('click', () => { if (buddy && !buddy.endNote()) buddy.startNote(); drawBar(); }); // the word "note", by tap
   $('buddy-mic')?.addEventListener('click', () => {
     if (!buddy) return;
     if (buddy.mode === 'wrap') return buddy.stop();
@@ -218,9 +212,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** Is the microphone open and turning speech into words? */
     hears: () => Boolean(buddy) && mic === 'listening' && !buddy.deaf.why,
     drawReport,
-    remarks,
+    words,
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
-    notes: () => log.workouts.at(-1)?.feedback.length ?? 0,
     log,
     /** From the Start tap. @param {{session: object, name: string, kit: object, play: Function, onStart: Function, preflight?: string, again?: {brief: object|null}|null}} o again: carry on a workout the page closed on @returns {boolean} false: off, or nothing to listen with */
     start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }) {
@@ -235,9 +228,8 @@ export function setupBuddy({ storage, voice, wanted }) {
       clearInterval(timer);
       timer = setInterval(() => {
         buddy?.tick();
-        remarks.tick();
+        words.tick().then((n) => n && drawReport());
         drawBar();
-        if ((log.workouts.at(-1)?.feedback.length ?? 0) !== counted) drawReport();
       }, TICK_MS);
       drawBar();
       return true;
@@ -251,8 +243,6 @@ export function setupBuddy({ storage, voice, wanted }) {
     tapped: (id) => (buddy ? tried(buddy.session, () => buddy.tapped(id)) : false),
     /** One step back, by tap; false: there was none. */
     back: () => { if (buddy && voice.active()) buddy.cutOff(); return Boolean(buddy?.back()); },
-    /** "Done", by tap, to an open note. @returns {boolean} there was one */
-    noteDone: () => buddy?.endNote() ?? false,
     askAgain: () => buddy?.askAgain() ?? false,
     /** "End here?" is up by tap: a spoken yes or no counts for it too. */
     askEnd: () => { if (buddy && voice.active()) buddy.cutOff(); buddy?.askEnd(); },

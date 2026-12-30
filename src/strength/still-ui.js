@@ -23,8 +23,7 @@ const sets = (n) => `${n} set${n === 1 ? '' : 's'}`;
 export const keptWord = (n) => (n ? `${n === 1 ? 'Your set is' : `Your ${n} sets are`} kept` : 'No sets to keep yet');
 
 /** What stands on Paused. @param {{setsDone: number, setsTotal: number, phase: string, step: object, next: object|null}} v session.view() @param {string} [say] what the microphone waits for, when it hears */
-export function stillWords(v, say = '', note = null) {
-  if (note !== null) return { title: 'Note', sub: note ? `“${note}”` : 'What’s on your mind? The clock has stopped.', go: ['Note done', 'It is kept, and the workout goes on'], done: null, end: null }; // their words as they come in: that is how they see they are heard (note.js)
+export function stillWords(v, say = '') {
   const set = v.phase === 'set';
   return {
     title: 'Paused',
@@ -44,14 +43,11 @@ function restWord({ setsDone, setsTotal }, day, keeps) {
   return rest === 1 ? ' The other one is skipped.' : ` The other ${rest} are skipped.`;
 }
 
-/** What they said about the app itself. @param {number} n */
-export const notesWord = (n) => (n === 1 ? '1 note' : `${n} notes`);
-
-/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {number|null} [notes] what they told the coach to pass on, in the report that can be copied after it (buddy-report.js); null: there is none @param {string} [keeps] how long what is left stays open (visits.js) */
-export const endWords = (v, day = '', say = '', notes = null, keeps = '') => ({
+/** Before it ends for good. @param {{setsDone: number, setsTotal: number}} v @param {string} [day] @param {string} [say] how to answer out loud @param {string} [keeps] how long what is left stays open (visits.js) */
+export const endWords = (v, day = '', say = '', keeps = '') => ({
   title: 'End here?',
   sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day, keeps)}${say ? ` ${say}` : ''}`,
-  go: ['End workout', notes === null || !v.setsDone ? keptWord(v.setsDone) : `${keptWord(v.setsDone)}. Next, copy your report${notes ? ` with ${notesWord(notes)} in it` : ''}`],
+  go: ['End workout', keptWord(v.setsDone)],
   stay: ['Keep going', ''],
   out: ['Step out', 'It waits for you on today’s page'],
 });
@@ -107,15 +103,14 @@ export function wireStill(act) {
 }
 
 /** @param {object|null} session or null: no workout on @param {object|null} v session.view() @param {{kit: object, say: string}} [o] say: the words that carry it on, when the microphone hears */
-export function drawStill(session, v = null, { kit, say = '', note = null } = {}) {
-  const on = Boolean(v?.still) || note !== null;
+export function drawStill(session, v = null, { kit, say = '' } = {}) {
+  const on = Boolean(v?.still);
   if (on && sure) sureOff();
-  const w = on ? stillWords(v, say, note) : null;
+  const w = on ? stillWords(v, say) : null;
   if (on && $('still-sub').textContent !== w.sub) $('still-sub').textContent = w.sub; // the microphone may come or go meanwhile
   if ($('still').hidden === !on && (!on || $('still-title').textContent === w.title)) return;
   $('still').hidden = !on;
   if (!on) return;
-  $('still').dataset.note = String(note !== null);
   $('still-title').textContent = w.title;
   drawMarks($('still-marks'), session);
   drawWhere($('still-pic'), $('still-where'), v.phase === 'rest' ? v.next : v.phase === 'set' ? v.step : null, kit);
