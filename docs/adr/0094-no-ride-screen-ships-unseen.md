@@ -25,7 +25,9 @@ single picture shows: a sensor that drops out, a pause, a line said at the wrong
   the same open points: heart rate near its limit, a ride without sensors, Discard beside Resume. The lifting page keeps its count: there the whole readings did
   find about a dozen new points, on getting off a heavy bench press.
 - **A reader of a change opens what changed**: nine releases in a row changed none or one of the lifting page's 37 pictures. Two planted faults, read this way by
-  one fresh reader each, were both caught, for 203,000 and 218,000 tokens against 254,000. Most of what is left is a helper's opening (ADR 0070), not reading.
+  one fresh reader each, were both caught, for 203,000 and 218,000 tokens against 254,000. On the ride page four faults in one copy (`plants.mjs --ride`), two of
+  them in no word: a first reader named all four, and called the Dial's number gone pale only slow, which holds nothing back. Told which pictures the change drew
+  differently, a second fresh reader called all four worse, for 209,000 against 608,000 by three readers. Most of what is left is a helper's opening (ADR 0070), not reading.
 - **The words are noted when a picture is taken**: a view fades in on real time, so the same page's walk now and then lacked one, and paid.
 
 ## Options weighed

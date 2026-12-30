@@ -104,6 +104,9 @@ export function stoodAlike(was, is) {
 /** What every picture of a walk shows, a short hash each, kept with the receipt so the next reader opens only what changed. */
 export const shotsOf = (rows) => rows.filter((r) => r.who === 'PICTURE').map((r) => r.look.slice(0, 8));
 
+/** The pictures that show something the version before never showed. */
+export const redrawn = (rows, was) => { const old = new Set(was ?? []); return was ? rows.filter((r) => r.who === 'PICTURE' && !old.has(r.look.slice(0, 8))).map((r) => r.what) : []; };
+
 /**
  * The pictures a reader of a change opens: those that show something else than before, those beside a line that came, and the neighbours of each.
  * Nine releases in a row changed none or one of 37, and every reader opened them all (Dec 29). All of them when it isn't known what the version
@@ -149,6 +152,12 @@ export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2
 /** What the walk of the lifting page doesn't show: a flat figure stands in for the 3D lifter, and a sound is only named. When one of these changed, "nothing changed" is not ours to say. */
 const UNSEEN = /lifter3d|\.glb$|\.(mp3|wav|ogg)$/;
 export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n'));
+
+/** The lines of a ride's walk that show a phrase the version before never showed. Line by line the clock makes nearly all of them new. */
+export function newOnes(was, is) {
+  const had = phrases(was, 4, true).all;
+  return is.split('\n').filter((l) => /^\d+:\d\d  ON SCREEN NOW/.test(l) && [...phrases(l, 4, true).all].some((p) => !had.has(p))).map((l) => l.replace(/^\d+:\d\d  /, ''));
+}
 
 /** How much of what stood on the screen differs between two walks, in percent of their phrases. Not by lines: the ride's clock and legs make 15% of those new in the same version. */
 export function share(was, is) {
@@ -281,8 +290,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('recheck')) {
     const d = changed(kept(mode.of.id) ?? '', heard);
     writeFileSync(join(dir, 'changed.txt'), `GONE SINCE THE VERSION BEFORE\n${d.gone.join('\n')}\n\nNEW IN THIS VERSION\n${d.come.join('\n')}\n`);
-    const open = touched(seen, mode.of.unseen === sig.unseen ? mode.of.shots : undefined, text, d.come);
-    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: open, alike: names.length - open.length, out: join(dir, 'recheck.json'), before: before.recheck }), Object.fromEntries(open.map((n) => [n, codes[n]])));
+    const open = touched(seen, mode.of.unseen === sig.unseen ? mode.of.shots : undefined, text, spoken === null ? d.come : newOnes(kept(mode.of.id) ?? '', text));
+    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: open, alike: names.length - open.length, redrawn: redrawn(seen, mode.of.shots), out: join(dir, 'recheck.json'), before: before.recheck }), Object.fromEntries(open.map((n) => [n, codes[n]])));
   }
   if (who.includes('looks')) set('looks', looksPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
   if (who.includes('bones')) {

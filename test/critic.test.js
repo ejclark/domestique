@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
-import { alike, changed, closest, glances, LIFT_LIKE, modeFor, needed, readAnswer, saidAlike, share, shotsOf, sawTheControl, settles, signature, stills, stoodAlike, tally, touched } from '../tools/critic/critic.mjs';
+import { alike, changed, closest, glances, LIFT_LIKE, modeFor, newOnes, needed, readAnswer, redrawn, saidAlike, share, shotsOf, sawTheControl, settles, signature, stills, stoodAlike, tally, touched } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -235,6 +235,7 @@ test('cost: a page judged by size is read whole again when much of it changed, n
   const seen = (...phrases) => phrases.map((x, i) => `0:0${i}  ON SCREEN NOW (new): ${x}`).join('\n');
   assert.equal(share(seen('Warm-up', '128 W'), seen('131 W', 'Warm-up')), 0, 'the legs are no change');
   assert.equal(share(seen('Warm-up', 'Pause'), seen('Warm-up', 'Stop')), 50);
+  assert.deepEqual(newOnes(seen('Warm-up', '128 W'), seen('131 W', 'Warm-up | Stop')), ['ON SCREEN NOW (new): Warm-up | Stop']);
 });
 
 test('cost: the reader of a change opens the pictures that changed and their neighbours', () => {
@@ -246,8 +247,11 @@ test('cost: the reader of a change opens the pictures that changed and their nei
   assert.equal(touched(now, undefined, text, []).length, 10, 'all, when nobody knows what it showed before');
   assert.equal(touched(walk([...'abcdefghij']), was, text, []).length, 10, 'all, when no picture explains the change');
   assert.equal(touched(walk([...'aXcdXfgXij']), was, text, []).length, 10, 'all, when most would be opened anyway');
-  const p = recheckPrompt({ as: 'lift', dir: '/d', pictures: ['04.png'], alike: 36, out: '/o', before: [] });
+  assert.deepEqual(redrawn(now, was), ['05.png']);
+  assert.deepEqual(redrawn(now, undefined), []);
+  const p = recheckPrompt({ as: 'lift', dir: '/d', pictures: ['04.png'], alike: 36, redrawn: ['05.png'], out: '/o', before: [] });
   assert.match(p, /36 more pictures/);
+  assert.match(p, /drew 05\.png differently/, 'a number gone pale was found and called slow, and slow holds nothing back (Dec 29)');
 });
 
 test('a line gone before it can be read is a change', () => {
