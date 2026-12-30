@@ -1,0 +1,744 @@
+{
+ "size": "laptop",
+ "rows": [
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 6
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Thighs and calves.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 8
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 6,
+    "pic": "first"
+   },
+   "coach": [
+    "-0.1 s: First up, dumbbell squat, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | 6:48 | Done by 7:19 | End workout | Say “ready” | Dumbbell squat | 8 | reps | 7.5 | lb | each hand | How to do it | Swap this lift | Skip this lift | − | Lighter | 15 | lb each | 7.5 to warm up | + | Heavier | Say | ready | start | wait | more time | back | undo the last thing | I'm ready",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 15,
+   "pic": "laptop-01-first.png"
+  },
+  {
+   "step": {
+    "set": 2
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 8,
+     "lift": "",
+     "waited": 162
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 5,
+     "lift": "",
+     "waited": 31
+    }
+   ],
+   "coach": [
+    "-250.1 s: No Claude key, so I run the sets and write down what you say.",
+    "-94.8 s: 8 reps. Say done.",
+    "-59.6 s: Rest 45.",
+    "-49.6 s: Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-26.1 s: 5 reps.",
+    "-0.1 s: Put both back in their cradles. Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:52 | Done by 7:21 | End workout | Rest | 0:43 | Dumbbell squat | set 1 of 3 | 10 | reps | 15 | lb | each hand | Say “ready” to go now, or “options”",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-squat 10 15",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 274
+  },
+  {
+   "step": {
+    "say": "how do I do this",
+    "wait": 5
+   },
+   "coach": [
+    "0.1 s: Put both back in their cradles. Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:53 | Done by 7:21 | End workout | Rest | Thighs level with the floor | Breathe out as you stand | Keep your chest up | Avoid: chest dropping | 0:36 | Dumbbell squat | set 1 of 3 | 10 | reps | 15 | lb | each hand",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-squat 10 15",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 281
+  },
+  {
+   "step": {
+    "say": "back",
+    "wait": 4,
+    "pic": "back"
+   },
+   "coach": [
+    "0.0 s: Get the fixed pair of 15s."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:53 | Done by 7:21 | End workout | Rest | 0:31 | Dumbbell squat | set 1 of 3 | 10 | reps | 15 | lb | each hand | Say “ready” to go now, or “options”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 17,
+     "next": "work db-squat 10 15",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 286,
+   "pic": "laptop-02-back.png"
+  },
+  {
+   "step": {
+    "set": 2
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 19
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 1
+    }
+   ],
+   "coach": [
+    "-97.3 s: 10 reps. Leave 2 or 3 in the tank.",
+    "-55.6 s: Put the 15s down.",
+    "-53.6 s: Did you get them all? (CUT OFF)",
+    "-51.6 s: Now leg curl, 5 pounds, a 2.5 on each peg. 13 reps. Leave 2 or 3 in the tank.",
+    "-0.3 s: Put the bar down. Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:19 | End workout | Rest | 1:13 | Dumbbell squat | set 2 of 3 | 10 | reps | 15 | lb | each hand | Leg curl | 13 reps | Leg curl: how many more? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-squat 10 15",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null",
+      "db-squat 10 15 left null",
+      "leg-curl 13 5 left null"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 405
+  },
+  {
+   "step": {
+    "say": "maybe one or two",
+    "wait": 4
+   },
+   "coach": [
+    "0.1 s: Leg curl, 1 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:19 | End workout | Rest | 1:07 | Dumbbell squat | set 2 of 3 | 10 | reps | 15 | lb | each hand | Dumbbell squat: how many more? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “maybe one or two”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-squat 10 15",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null",
+      "db-squat 10 15 left null",
+      "leg-curl 13 5 left 1"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 411
+  },
+  {
+   "step": {
+    "say": "make it twenty",
+    "wait": 4,
+    "pic": "weight"
+   },
+   "coach": [
+    "-0.1 s: Dumbbell squat, 20 pounds each hand."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:55 | Done by 7:19 | End workout | Rest | 1:01 | Dumbbell squat | set 2 of 3 | 10 | reps | 20 | lb | each hand | Dumbbell squat: how many more? | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 17,
+     "next": "work db-squat 10 20",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null",
+      "db-squat 10 15 left null",
+      "leg-curl 13 5 left 1"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 416,
+   "pic": "laptop-03-weight.png"
+  },
+  {
+   "step": {
+    "all": true,
+    "pic": "end"
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 50
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 63
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 62
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 14,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 61
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 14,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 60
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 14,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 61
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 58
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "One-leg calf raise",
+     "waited": 57
+    }
+   ],
+   "coach": [
+    "-1131.4 s: Then dumbbell squat. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-1087.7 s: 10 reps.",
+    "-1045.9 s: Put both back in their cradles.",
+    "-1043.2 s: Did you get them all? (CUT OFF)",
+    "-1041.9 s: Now leg curl. 13 reps.",
+    "-990.7 s: Put the bar down. Rest 75.",
+    "-970.7 s: Then dumbbell squat.",
+    "-969.2 s: Leg curl first: how many were left on each?",
+    "-935.4 s: Dumbbell squat. 10 reps at 20. Last set.",
+    "-884.2 s: Put both back in their cradles.",
+    "-881.4 s: Did you get them all? (CUT OFF)",
+    "-880.2 s: Now leg curl. 13 reps.",
+    "-828.9 s: Put the bar down. Rest 75.",
+    "-808.9 s: Romanian deadlift next. Get the fixed pair of 15s. A dumbbell in each hand, against your thighs. Palms face you.",
+    "-800.9 s: Leg curl first: how many were left on each?",
+    "-764.9 s: 10 reps. Leave 2 or 3 in the tank.",
+    "-723.2 s: Put the 15s down.",
+    "-721.2 s: Did you get them all? (CUT OFF)",
+    "-719.2 s: Now leg extension, 10 pounds, a 5 on each peg. 14 reps. Leave 2 or 3 in the tank.",
+    "-664.7 s: Put the bar down. Rest 75.",
+    "-644.7 s: Then Romanian deadlift.",
+    "-643.2 s: Leg extension first: how many were left on each?",
+    "-611.4 s: Romanian deadlift. 10 reps at 15.",
+    "-559.9 s: Put the 15s down.",
+    "-557.9 s: Did you get them all? (CUT OFF)",
+    "-555.9 s: Now leg extension. 14 reps.",
+    "-501.4 s: Put the bar down. Rest 75.",
+    "-481.7 s: Then Romanian deadlift.",
+    "-480.2 s: Leg extension first: how many were left on each?",
+    "-448.4 s: Romanian deadlift. 10 reps at 15. Last set.",
+    "-396.7 s: Put the 15s down.",
+    "-394.7 s: Did you get them all? (CUT OFF)",
+    "-392.7 s: Now leg extension. 14 reps.",
+    "-338.2 s: Put the bar down. Rest 75.",
+    "-318.2 s: One-leg calf raise next. Dial one dumbbell to 20 pounds. On your standing-leg side. Palm faces your leg.",
+    "-310.9 s: Leg extension first: how many were left on each?",
+    "-274.4 s: 13 reps each side. Leave 2 or 3 in the tank.",
+    "-223.2 s: Rest 60.",
+    "-202.9 s: How many more could you have done?",
+    "-172.9 s: Same again. 13 reps each side.",
+    "-111.4 s: Rest 60.",
+    "-61.2 s: Same again. 13 reps each side. Last set.",
+    "-0.2 s: Last set done."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 15 of 15 sets · 23:04 | End workout | Last set done | One-leg calf raise | 13 | 20 lb dumbbell | 13 reps each side | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | − | 13 | reps | + | − | 20 | lb | +",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 16,
+     "of": 17,
+     "next": "work calf-raise 13 20",
+     "log": [
+      "db-squat 8 7.5 left null",
+      "db-squat 5 10 left null",
+      "db-squat 10 15 left null",
+      "leg-curl 13 5 left 1",
+      "db-squat 10 20 left null",
+      "leg-curl 13 5 left null",
+      "db-squat 10 20 left null",
+      "leg-curl 13 5 left null",
+      "rdl 10 15 left null",
+      "leg-extension 14 10 left null",
+      "rdl 10 15 left null",
+      "leg-extension 14 10 left null",
+      "rdl 10 15 left null",
+      "leg-extension 14 10 left null",
+      "calf-raise 13 20 left null",
+      "calf-raise 13 20 left null",
+      "calf-raise 13 20 left null"
+     ]
+    },
+    "finished": 13,
+    "last": [
+     "db-bench 12 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 11 25 left 2",
+     "db-bench 10 25 left 2",
+     "row 12 25 left 2",
+     "row 11 25 left 2",
+     "row 11 25 left 2",
+     "row 10 25 left 2",
+     "close-press 12 15 left 4",
+     "close-press 12 15 left 3",
+     "close-press 12 15 left 2",
+     "close-press 12 15 left 2",
+     "hammer-curl 12 15 left 4",
+     "hammer-curl 12 15 left 3",
+     "hammer-curl 12 15 left 2",
+     "hammer-curl 12 15 left 2",
+     "lateral-raise 20 5 left 5",
+     "lateral-raise 20 5 left 4",
+     "lateral-raise 20 5 left 4"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1561,
+   "pic": "laptop-04-end.png"
+  },
+  {
+   "step": {
+    "run": 10,
+    "pic": "finish"
+   },
+   "coach": [
+    "9.3 s: How hard was it, 1 to 10?"
+   ],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 7:14 | Thighs and calves done | 15 sets in 23 minutes | Squat | Leg curl | Romanian deadlift | Leg extension | One-leg | calf raise | Squat, set 1: 10 reps? | Say “I got 9” · 5 more to answer | Fewer | 5 | 6 | 7 | 8 | 9 | All 10 | How hard was it? | Say a number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Done | Copy report | Details › | Don’t count this workout",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 10 15 left null",
+     "leg-curl 13 5 left 1",
+     "db-squat 10 20 left null",
+     "leg-curl 13 5 left null",
+     "db-squat 10 20 left null",
+     "leg-curl 13 5 left null",
+     "rdl 10 15 left null",
+     "leg-extension 14 10 left null",
+     "rdl 10 15 left null",
+     "leg-extension 14 10 left null",
+     "rdl 10 15 left null",
+     "leg-extension 14 10 left null",
+     "calf-raise 13 20 left null",
+     "calf-raise 13 20 left null",
+     "calf-raise 13 20 left null"
+    ],
+    "lifts": "{\"db-squat\":{\"weight\":20,\"reps\":10,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"leg-curl\":{\"weight\":5,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"rdl\":{\"weight\":15,\"reps\":10,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"leg-extension\":{\"weight\":10,\"reps\":15,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"calf-raise\":{\"weight\":20,\"reps\":14,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1571,
+   "pic": "laptop-05-finish.png"
+  }
+ ],
+ "errors": []
+}
