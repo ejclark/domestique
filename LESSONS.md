@@ -44,13 +44,13 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop"; orders hold amid talk [101, 103, 115, 128, 184, 205, 206, 227, 230, 242]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data, readers
-- Compute a judgment or number once for every reader [31, 44, 51, 188]
+- Compute a judgment once for all [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
 - Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
-- Ledger tools pick paths with ??; sparks lead with subject [75, 77]
+- Ledger tools take paths by ??; spark: subject first [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
 - ls before creating; git status after mutate; live = files today; scratch /tmp/<v>/; public: listed words; secrets: gate [48, 61, 77, 78, 110, 195, 241]
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; keep what a role loads short [83, 84, 137, 148]
+- Bank before/after; keep role loads short [83, 84, 137, 148]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -1022,3 +1022,7 @@ Rule: "today" in a comparison is the real page's own picture, in the same state 
 ## 241. "Already in" by git's word, and gone from the app (Dec 29, sorting the open drafts)
 32 drafts were called live because their lines had stood on main at some time. In one, two fixes had been merged on Dec 27 and thrown away by a later join that took the other side whole; git still counts them as in, so merging the draft again would bring nothing.
 Rule: whether work is live is read from today's files, line by line, and a fix that git says is merged is put back as a patch, not as a merge.
+
+## 242. "Pause" was lost while the coach was answering (Dec 30, breaking Lifting on purpose)
+Every spoken order had a test, each said into silence. Two seconds after "two left", as the answer came in, the same words were taken for more talk: pause, back, the reps, the pounds. The fix for each order alone had been right.
+Rule: a spoken order is tested in the moments around other talk too: just after an answer, while it thinks, while it speaks, and as the screen changes.

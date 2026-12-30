@@ -43,6 +43,8 @@ import { WORDS, notCountedIn } from './not-counted.js';
 
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
+/** Said with the coach's name on top of a thought, these are done at once: Claude's answer has no field for them, so there they were lost. */
+const ORDERS = ['pause', 'back', 'undo', 'finish', 'repsby', 'poundsby', 'weight', 'used', 'more', 'skiplift', 'swap', 'quiet'];
 /** Words that never became a finished line are taken as they stand after this: Android can end a session mid-sentence. */
 export const PARTIAL_MS = 3000;
 /** An answer to what should change, or to what went wrong, gets longer pauses: people stop to think. */
@@ -756,7 +758,7 @@ export class Buddy {
     let cmd = hint ?? (this.room ? null : parseHeard(mine) ?? wholeLine(mine, at));
     if (!this.room && cmd && !parseHeard(mine) && this.tooSoon(cmd, mine, t)) cmd = null;
     if (this.turn && cmd) {
-      if (['ready', 'skip', 'done'].includes(cmd.type)) this.endTurn(); // "that was heavy ... okay, ready": both count
+      if (['ready', 'skip', 'done'].includes(cmd.type) || (named && ORDERS.includes(cmd.type))) this.endTurn(); // "that was heavy ... okay, ready", "two left ... coach, pause": both count
       else cmd = null;
     }
     if (cmd && this.command(cmd, mine)) {
@@ -795,8 +797,8 @@ export class Buddy {
     if (this.checking && !this.hurt?.open && (liftOnly(text) || askedBack(text))) return true;
     if (this.tankOf().length === 1) { const left = moreLeft(text); if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true; }
     if (this.checking && !this.hurt?.open && (startsLight(text) || (this.usual && thatsAll(text)) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
-    if (normal(text).split(' ').length > 4) return false;
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
+    if (normal(text).split(' ').length > 4) return false;
     if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
     if (this.openRow() && !(this.room && this.busy(t)) && (this.room ? yesNo(text) : parseHeard(text)?.type) === 'yes') return true; // "Last set 10? reps" asks on the screen all rest long
     if (this.doubt === this.session.i && t - this.doubtAt < 2 * ANSWER_MS && this.session.phase === 'set' && parseHeard(text)?.type === 'done') return true; // "Tell me again"
