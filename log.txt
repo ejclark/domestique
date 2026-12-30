@@ -1,0 +1,4 @@
+FAIL  someone new sets their weights: seen at once, a little or a lot, and kept  9198 ms  the workout begins at "8 reps each side × 7.5 lb each hand7.5lb", not at 15; 1 did not load, first 404 http://127.0.0.1:45585/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":17949,"results":[{"name":"someone new sets their weights: seen at once, a little or a lot, and kept","device":"pixel6","ok":false,"ms":9198,"why":"the workout begins at \"8 reps each side × 7.5 lb each hand7.5lb\", not at 15; 1 did not load, first 404 http://127.0.0.1:45585/favicon.ico","errors":[]}]}
+(node:2926) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
