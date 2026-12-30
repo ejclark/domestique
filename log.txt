@@ -1,0 +1,5 @@
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  18850 ms
+FAIL  every lifting screen: a dozen words, nothing cut, lifts they know  3161 ms  page: TypeError: Cannot read properties of null (reading 'click'); 1 did not load, first 404 http://127.0.0.1:44283/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":33166,"results":[{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":18850,"detail":{"looked":45,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":false,"ms":3161,"why":"page: TypeError: Cannot read properties of null (reading 'click'); 1 did not load, first 404 http://127.0.0.1:44283/favicon.ico","errors":[]}]}
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
