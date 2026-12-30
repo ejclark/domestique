@@ -1,0 +1,11 @@
+floor-press: 44 s
+triceps: 53 s
+ez-row: 29 s
+ez-reverse-curl: 26 s
+incline-curl: 30 s
+incline-press: 56 s
+curl: 44 s
+row: 36 s
+8 lifts
+(node:3344) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
