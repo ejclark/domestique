@@ -1,0 +1,16 @@
+[
+ {
+  "name": "strength.412x785.png",
+  "errors": []
+ },
+ {
+  "name": "strength.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "strength.844x390.png",
+  "errors": []
+ }
+]
+(node:3112) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
