@@ -1,0 +1,6 @@
+ez-reverse-curl film: 301 s
+ez-row film: 304 s
+incline-press film: 183 s
+3 lifts
+(node:2636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
