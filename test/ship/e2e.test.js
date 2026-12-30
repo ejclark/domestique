@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { partOf, shares } from '../../tools/e2e/parts.mjs';
-import { e2e, findChrome, liveToo, serve, SCENARIOS, turns } from '../../tools/e2e/run.mjs';
+import { Cdp, waited, e2e, findChrome, liveToo, serve, SCENARIOS, turns } from '../../tools/e2e/run.mjs';
 import { traffic } from '../../tools/lifter3d/phone.mjs';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
@@ -167,4 +167,20 @@ test('what has to catch an old bug is proven before anything goes live, and noth
   const at = (f) => readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8');
   const nights = readdirSync(new URL('../../.github/workflows/', import.meta.url)).filter((f) => f.endsWith('.yml') && /^  schedule:/m.test(at(f)));
   assert.deepEqual(nights, ['icu-contract.yml'], 'the one that asks a service of somebody else whether it changed');
+});
+
+// Dec 30: one walk in seven took 230 s in place of 60 and still passed, until one ran into the gate's limit. Nothing said where the time went.
+test('a walk that waited long for one answer says which', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const c = new Cdp();
+  Object.assign(c, { next: 1, pending: new Map(), longest: new Map(), ws: { send() {} } });
+  const answer = async (asked, ms) => { const said = c.send('Runtime.evaluate', { expression: asked }, 'a'); t.mock.timers.tick(ms); c.pending.get(c.next - 1).resolve({}); await said; };
+  const page = { longest: () => c.longest.get('a') };
+  await answer('workout()', 90000);
+  assert.equal(waited(page), undefined, 'a slow machine is not worth a word');
+  await answer('slow()', 171000);
+  await answer('quick()', 20);
+  assert.equal(waited(page), 'one answer took 171 s: Runtime.evaluate slow()');
+  assert.equal(waited({ beside: page }), 'one answer took 171 s: Runtime.evaluate slow()', 'the other device counts too');
+  assert.equal(waited({}), undefined);
 });
