@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/loops.mjs",
+  "--only",
+  "row-side,split-squat-side",
+  "--frames",
+  "0-1",
+  "--man",
+  "film",
+  "--outfit",
+  "tank",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 25
+}
