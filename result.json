@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/stills.mjs",
+  "seated-ohp,ohp,rear-delt-fly,cs-row,floor-press,triceps,ez-row,ez-reverse-curl,incline-press,incline-curl,curl,row",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 82
+}
