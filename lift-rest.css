@@ -97,7 +97,7 @@
   /* What time it is, beside when it ends: how long is left is read off the two */
   body.st-lift #live#live > .st-bar > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
   .st-now:not(:empty) { display: block; color: var(--muted); font: 700 24px/1.1 var(--font-num); letter-spacing: -0.01em; }
-  .st-lift #live#live > .st-track { left: 336px; }
+  .st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) ~ .st-track { left: 336px; }
 
   /* The steps while he goes through them: the one he is at, large, in one place; asked for, all of them stand there to press (part-film.js) */
   .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) { display: grid; }

@@ -99,7 +99,7 @@
 
   /* The last seconds run on into the count: they stand where the clock did, and the lift, the weight and the reps stay */
   .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in { grid-area: clock; place-self: end start; translate: none; display: flex; align-items: baseline; gap: 10px; font: 600 20px/1 var(--font-text); }
-  .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in > b { color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); }
+  .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in > b { overflow: visible; color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); }
 }
 /* A small phone: smaller figures, and the question's row a little lower, so he keeps his room */
 @media (orientation: portrait) and (max-width: 599px) and (max-height: 700px) {
