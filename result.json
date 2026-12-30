@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop,tv,side",
+  "--walk",
+  "later-rests,rest-touched,asked"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 54
+}
