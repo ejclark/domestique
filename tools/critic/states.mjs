@@ -579,9 +579,9 @@ export const WALKS = [
   } },
   { name: 'day-list', now: FIRST, saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h, snap) { // the day before it starts: names, weights, and a weight changed on its tile (lift-tile.js, tile-weight.js)
     await snap('day-list', 'You are about to lift and look at what is coming.');
-    await h.press('#plan .st-tile-set'); await h.run(1);
-    await snap('day-list-weight', 'You tapped the weight of the first lift.');
-    await h.press('#plan .st-tile-more'); await h.run(1); await h.press('#plan .st-tile-more'); await h.run(1);
+    await h.press('#plan [data-aim="split-squat+"]'); await h.run(1);
+    await snap('day-list-weight', 'You tapped + on the weight of the first lift.');
+    await h.press('#plan [data-aim="split-squat+"]'); await h.run(1);
     await snap('day-list-big-step', 'You tapped + twice on the first lift.');
   } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
