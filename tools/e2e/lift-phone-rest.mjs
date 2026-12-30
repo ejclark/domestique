@@ -17,7 +17,7 @@ const LEAST = 33;
 /** Page code: draws each rest and measures it, all in one go, so the page's own clock never draws in between. */
 const WALK = (rests, base) => `(async () => {
   const ui = await import('${base}src/strength/live-ui.js'), { EXERCISES, weightsFor, DEFAULT_KIT: kit } = await import('${base}src/strength/library.js'), { benchFor } = await import('${base}src/strength/bench-set.js');
-  const $ = (id) => document.getElementById(id), live = $('live'), bad = [], tops = {}, W = innerWidth;
+  const $ = (id) => document.getElementById(id), live = $('live'), bad = [], tops = {}, W = innerWidth; let picks = 0;
   const step = (ex, weight, reps, set = 2, of = 3, warm = 0) => ({ kind: warm ? 'warmup' : 'work', ex, name: EXERCISES[ex].name, load: EXERCISES[ex].load, side: EXERCISES[ex].side, weight, reps, set, of, restSec: 90 });
   const far = (ex) => weightsFor(EXERCISES[ex], kit).toSorted((a, b) => String(b).length - String(a).length || b - a)[0] ?? 0;
   const lifts = Object.keys(EXERCISES), list = [];
@@ -35,26 +35,29 @@ const WALK = (rests, base) => `(async () => {
     ui.drawKept($('set-was'), ask ? null : { ex: pEx, name: from.name, load: from.load, weight: pW, reps: pReps }, { hears: Boolean(mic), next: ex });
     const box = $('ask-box'); box.hidden = !ask; box.dataset.kind = 'coach';
     if (ask) box.innerHTML = '<p class="st-ask-line">Last set: ' + (ask === 'all' ? 'did you get all ' + pReps + '?' : 'how many more could you have done?') + '</p><p class="st-ask-say">Say “yes” or “I got eight”</p><div class="st-ask-ways" data-n="' + (ask === 'all' ? 2 : 5) + '">' + (ask === 'all' ? ['Yes, all ' + pReps, 'No, fewer'] : [0, 1, 2, 3, '4+']).map((x) => '<button type="button">' + x + '</button>').join('') + '</div>';
+    const all = weightsFor(EXERCISES[pEx], kit), pick = !ask && !mic && all.length > 1; // buttons up and nothing asked: the weight can be changed (drawLoads), also of a lift that comes after the other of its pair
+    ui.drawLoads($('load-pick'), from.name, pick ? { id: pEx, weight: pW, reps: pReps, unit: from.load === 'each' ? 'lb each' : 'lb', weights: all, set: () => {}, up: () => {}, down: () => {} } : null, newLift); if (pick) picks += 1;
     $('steps').hidden = true; $('works').hidden = true; $('can-say').hidden = true; $('stage').hidden = false;
-    ui.drawFoot($('foot'), ask ? { say: '', hint: '' } : newLift ? { say: 'Weights to your chest, then knees up, sit up', hint: '' } : { say: '', hint: 'Say “ready” to go now, or “options”' });
+    ui.drawFoot($('foot'), ask || pick ? { say: '', hint: '' } : newLift ? { say: 'Weights to your chest, then knees up, sit up', hint: '' } : { say: '', hint: 'Say “ready” to go now, or “options”' });
     const what = ex + ' ' + w + (newLift ? ' after ' + pEx : ' again') + (ask ? ', a question up' : '') + (gate ? ', waiting' : '') + (mic ? '' : ', no microphone');
-    const q = (s) => live.querySelector(s), parts = { name: q('.st-next-name'), weight: q('.st-load-say'), time: $('clock'), reps: q('.st-next-target > .st-cell:first-child .st-n'), 'under the time': $('label'), 'the last set': $('set-was'), 'last time': q('.st-last'), 'the line': q('#foot > b, #foot > span'), question: ask ? box : null, bench: q('.st-bench-say'), hold: q('.st-hold'), set: q('.st-next-set'), done: $('left') };
+    const q = (s) => live.querySelector(s), parts = { name: q('.st-next-name'), weight: q('.st-load-say'), time: $('clock'), reps: q('.st-next-target > .st-cell:first-child .st-n'), 'under the time': $('label'), 'the last set': $('set-was'), 'last time': q('.st-last'), 'the line': q('#foot > b, #foot > span'), question: ask ? box : null, 'the weight to set': pick ? q('.st-lbs') : null, 'whose weight': pick && newLift ? q('.st-load-pick > .st-q') : null, bench: q('.st-bench-say'), hold: q('.st-hold'), set: q('.st-next-set'), done: $('left') };
     const at = Object.entries(parts).filter(([, e]) => seen(e)).map(([k, e]) => [k, ink(e), parseFloat(getComputedStyle(e).fontSize)]);
     for (const k of ['name', 'weight', 'time', 'reps']) { const p = at.find(([n]) => n === k); if (!p) { bad.push(what + ': no ' + k); continue; }
       const mid = Math.round((p[1].y + p[1].b) / 2); if (!(k === 'time' && gate)) { tops[k] ??= mid; if (Math.abs(tops[k] - mid) > 1.5) bad.push(what + ': ' + k + ' stands ' + (mid - tops[k]) + ' px off its place'); }
       if (p[2] < ${LEAST} * Math.min(1, W / 412)) bad.push(what + ': ' + k + ' is only ' + p[2].toFixed(0) + ' px'); }
     for (const [k, r] of at) if (r.x < -0.5 || r.r > W + 0.5) bad.push(what + ': ' + k + ' runs off the page');
     at.forEach(([a, p], i) => at.slice(i + 1).forEach(([b, q]) => { const x = Math.min(p.r, q.r) - Math.max(p.x, q.x), y = Math.min(p.b, q.b) - Math.max(p.y, q.y); if (x > 1.5 && y > 1.5) bad.push(what + ': ' + a + ' lies over ' + b); }));
+    if (pick) for (const b of live.querySelectorAll('.st-lbs button, .st-lbs select')) { const r = b.getBoundingClientRect(); if (r.width < 44 || r.height < 44 || !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) bad.push(what + ': ' + (b.ariaLabel || b.tagName) + " can't be pressed"); }
     const him = $('stage').getBoundingClientRect(), page = live.getBoundingClientRect().height; if (!parts.bench && !parts.hold) { const feet = Math.round(him.bottom); tops.feet ??= feet; if (Math.abs(tops.feet - feet) > 1.5) bad.push(what + ': the lifter stands ' + (feet - tops.feet) + ' px off his place'); } tops.him = Math.min(tops.him ?? 1, him.height / page);
   }
   for (const [k, v] of kept) live.setAttribute(k, v);
-  return { bad, n: list.length, him: tops.him };
+  ui.drawLoads($('load-pick'), '', null); return { bad, n: list.length, him: tops.him, picks };
 })()`;
 
 export const liftPhoneRestScenario = {
   name: "a phone's rest, lifter first: every lift and 240 messy rests keep their places",
   async run(p, base) {
-    const bad = [], him = []; let n = 0;
+    const bad = [], him = []; let n = 0, picks = 0;
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     for (const [size, width, height] of SIZES) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
@@ -67,7 +70,7 @@ export const liftPhoneRestScenario = {
       for (let i = 0; i < 3 && await on() === 'set'; i += 1) { await run(15000); await say('done'); await run(4000); }
       if (await on() !== 'rest' || !await p.evaluate(`Boolean(document.querySelector('.st-lift #live:not([hidden]) .st-load-say')?.getClientRects().length)`)) throw new Error(`${size}: no rest to look at, it is a ${await on()}`);
       const got = await p.evaluate(WALK(RESTS, base));
-      n += got.n; him.push(`${size} ${Math.round(100 * got.him)}%`);
+      n += got.n; picks += got.picks; him.push(`${size} ${Math.round(100 * got.him)}%`);
       if (got.him < (height < 700 ? 0.2 : 0.33)) bad.push(`${size}: the lifter is left ${Math.round(100 * got.him)}% of the height`);
       bad.push(...got.bad.map((b) => `${size}: ${b}`));
       if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/phone-rest-${width}x${height}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
@@ -76,7 +79,8 @@ export const liftPhoneRestScenario = {
       if (ways.shut.some(Boolean) || !ways.open.every(Boolean) || ways.again.some(Boolean)) bad.push(`${size}: the way out: ${JSON.stringify(ways)}`);
     }
     if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/phone-rest.json`, JSON.stringify({ n, him, bad }, null, 1));
+    if (!picks) bad.push('no rest had the weight to set');
     if (bad.length) throw new Error(`${bad.length} of ${n}: ${bad.slice(0, 12).join('; ')}`);
-    return { rests: n, him };
+    return { rests: n, picks, him };
   },
 };
