@@ -7,6 +7,7 @@
  *   node tools/lifter3d/how.mjs --check                                  names the lifts whose pictures no longer show what he does (a test asks the same)
  * What each step shows: how/scenes.js. No ids: the ones that are out of date; --all: every lift there is.
  * There is a set for each thing he can have on top (outfits.js TOPS), and a phone only fetches the one that was chosen: the tank's lie in how/, the bare ones in how/bare/.
+ * --side 1080: the films that big, for a page that shows them big.
  * --outfit takes any other name in outfits.js too, for a look only.
  */
 import { createHash } from 'node:crypto';
@@ -15,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readBody } from './body.mjs';
-import { momentsOf, filesOf, viewOf } from './how/scenes.js';
+import { momentsOf, shownOf, viewOf } from './how/scenes.js';
 import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
@@ -41,11 +42,11 @@ const made = async () => (existsSync(INDEX) ? (await import(`${pathToFileURL(IND
 /** The lifts that have pictures which show something else by now, or lack one. */
 export async function stale(outfit = 'tank') { const then = await made(), ids = Object.keys(then), now = await namesOf(ids, outfit), has = (f) => existsSync(join(dirOf(outfit), f)); return ids.filter((id) => now[id] !== then[id].shows[outfit] || Object.values(then[id].steps).some((f) => !has(`${f}.webp`)) || (then[id].film && !has(`${id}.mp4`))); }
 
-async function shoot(ids, out, { films = true, stills = true, outfit }) {
+async function shoot(ids, out, { films = true, stills = true, outfit, side = FILM }) {
   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve(), todo = ids.flatMap((id) => [...(stills ? [[id, false]] : []), ...(films ? [[id, true]] : [])]);
   mkdirSync(out, { recursive: true });
   const lane = async () => { for (let job = todo.shift(); job; job = todo.shift()) {
-    const [id, film] = job, big = film ? FILM : SIZE * 2, t = Date.now(), p = await open(`${site.url}tools/lifter3d/how.html?lift=${id}&quality=${film ? 'film' : 'laptop'}${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}&outfit=${outfit}`, big, big);
+    const [id, film] = job, big = film ? side : SIZE * 2, t = Date.now(), p = await open(`${site.url}tools/lifter3d/how.html?lift=${id}&quality=${film ? 'film' : 'laptop'}${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}&outfit=${outfit}`, big, big);
     const save = async (file, how) => writeFileSync(join(out, file), Buffer.from((await p.send('Page.captureScreenshot', how)).result.data, 'base64'));
     try {
       if (film) { const n = Math.round((await p.run('secs')) * FPS); mkdirSync(join(out, id), { recursive: true }); for (let i = 0; i < n; i++) { await p.run(`rep(${i / FPS})`); await save(`${id}/${String(i).padStart(4, '0')}.jpg`, { format: 'jpeg', quality: 93 }); } } else for (const card of JSON.parse(await p.run('JSON.stringify(cards)'))) { await p.run(`picture('${card}')`); await save(`${id}-${card}.png`, { format: 'png' }); }
@@ -68,7 +69,7 @@ function boxOf(id, dir, files) {
 async function keep(ids, from, outfit) {
   const DIR = dirOf(outfit), body = await readBody(), all = await made(), now = await namesOf(ids, outfit); mkdirSync(DIR, { recursive: true });
   for (const id of ids) {
-    const steps = await filesOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
+    const steps = await shownOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
     for (const f of pngs.map((x) => x.slice(0, -4)).filter((x) => mine.has(x))) run('python3', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=${QUALITY}, method=6)`, join(from, `${f}.png`), join(DIR, `${f}.webp`));
     const film = existsSync(frames) && readdirSync(frames).length > 0; if (film) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '25', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
     const missing = [...mine].filter((f) => !existsSync(join(DIR, `${f}.webp`))); if (missing.length) throw new Error(`${id}: no picture of ${missing.join(', ')}`);
@@ -82,10 +83,10 @@ function write(kept) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), out = folder('--out'), from = folder('--from'), outfit = folder('--outfit') ?? 'tank', named = args.find((a) => !a.startsWith('--'))?.split(',');
+  const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), out = folder('--out'), from = folder('--from'), side = +(folder('--side') ?? FILM), outfit = folder('--outfit') ?? 'tank', named = args.find((a) => !a.startsWith('--'))?.split(',');
   if (args.includes('--check')) { const old = (await Promise.all(Object.keys(TOPS).map(async (o) => (await stale(o)).map((id) => `${id} (${o})`)))).flat(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every how-to picture shows what he does'); process.exit(old.length ? 1 : 0); }
   if (args.includes('--boxes')) { const all = await made(); for (const [id, l] of Object.entries(all)) l.box = boxOf(id, DIR, [...new Set(Object.values(l.steps))]); write(all); process.exit(0); }
   const ids = named ?? (args.includes('--all') ? MOVED : await stale(outfit));
-  if (out) await shoot(ids, out, { films: !args.includes('--stills'), stills: !args.includes('--films'), outfit }); else if (from) await keep(ids, from, outfit);
+  if (out) await shoot(ids, out, { films: !args.includes('--stills'), stills: !args.includes('--films'), outfit, side }); else if (from) await keep(ids, from, outfit);
   console.log(`${ids.length} lifts`); process.exit(0);
 }

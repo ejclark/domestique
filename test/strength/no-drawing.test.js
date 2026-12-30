@@ -9,7 +9,7 @@ import { angledSvg } from '../../src/strength/angled.js';
 import { filmOf } from '../../src/strength/film.js';
 import { GEAR, gearSvg } from '../../src/strength/gear.js';
 import { stillPic, nearPic, frame } from '../../src/strength/stills.js';
-import { howPic, standIn, wrongIn } from '../../src/strength/how-pics.js';
+import { standIn, wrongIn } from '../../src/strength/how-pics.js';
 import { partFilm, AVOID_AT } from '../../src/strength/part-film.js';
 import { faults } from '../../tools/e2e/lift-screens.mjs';
 
@@ -26,7 +26,7 @@ test('no file that writes to a page can draw the old figure', () => {
   assert.match("host.innerHTML = cardSvg(move, 1)", DRAWS, 'and this check would see one'); assert.match('host.innerHTML = film.svg(t)', DRAWS);
 });
 test('what a page asks for a lift is a picture of the 3D lifter, or his name: never a line of the drawing', () => {
-  for (const id of Object.keys(MOVES)) { const m = moveFor(id); for (const html of [stillPic(m), nearPic(m), frame(m), standIn(m, 0.2), standIn(m, 0.9), wrongIn(m), howPic(id, 'start')].filter(Boolean)) assert.doesNotMatch(html, /data-drawn|<(path|line|polyline|polygon|circle|ellipse)/, id); assert.equal(partFilm(id, AVOID_AT, { ask: { rounds: () => null, lesson: () => null } }).svg, undefined, id); }
+  for (const id of Object.keys(MOVES)) { const m = moveFor(id); for (const html of [stillPic(m), nearPic(m), frame(m), standIn(m, 0.2), standIn(m, 0.9), wrongIn(m)].filter(Boolean)) assert.doesNotMatch(html, /data-drawn|<(path|line|polyline|polygon|circle|ellipse)/, id); assert.equal(partFilm(id, AVOID_AT, { ask: { rounds: () => null, lesson: () => null } }).svg, undefined, id); }
   const ways = gearSvg(GEAR.find((g) => g.id === 'leg-positions')); assert.match(ways, /<image href="[^"]*leg-extension-start\.webp"[\s\S]*<image href="[^"]*leg-curl-[\w-]+\.webp"/, 'the two ways to use the leg attachment, with him on it');
 });
 test('the drawing carries a mark, so a browser finds it wherever it is, and says so (tools/e2e/lift-screens.mjs)', () => {
