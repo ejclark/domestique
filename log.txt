@@ -1,0 +1,14 @@
+asked {"screen":"set","count":"follow","reps":"0 / 8 reps right arm × 10 lb dumbbell","up":false,"box":[0,0,0,0],"words":""}
+down {"screen":"set","count":"follow","reps":"0 / 8 reps right arm × 10 lb dumbbell","up":true,"box":[84,400,422,338],"words":""}
+buttons {"screen":"set","count":"follow","reps":"1 / 8 reps right arm × 10 lb dumbbell","up":true,"box":[84,400,422,338],"words":""}
+held {"screen":"set","count":"follow","reps":"1 / 8 reps right arm × 10 lb dumbbell","up":true,"box":[84,400,422,338],"words":""}
+front {"screen":"set","count":"follow","reps":"1 / 8 reps right arm × 10 lb dumbbell","up":true,"box":[84,400,422,338],"words":""}
+front-later {"screen":"set","count":"follow","reps":"2 / 8 reps right arm × 10 lb dumbbell","up":true,"box":[84,400,769,338],"words":"elbow close to your ribs"}
+second {"screen":"set","count":"follow","reps":"2 / 8 reps right arm × 10 lb dumbbell","up":true,"box":[84,400,422,338],"words":""}
+gone {"screen":"set","count":"follow","reps":"5 / 8 reps right arm × 10 lb dumbbell","up":false,"box":[0,0,0,0],"words":"elbow close to your ribs"}
+written down: [{"kind":"work","ex":"row","name":"One-arm dumbbell row","load":"one","set":1,"of":1,"reps":8,"weight":10,"rir":null,"t":131100,"by":"count","wait":43900,"ready":45400,"go":48000}] 
+the same set in both tabs, to the last moment | errors: [] | after it: {"screen":"rest","count":"","reps":""}
+(node:2901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
