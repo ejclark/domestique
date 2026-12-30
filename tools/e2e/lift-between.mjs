@@ -47,8 +47,11 @@ export const liftBetweenScenario = {
       const lift = async (off = 'done') => { await until(['held', 'set']); if (await stage() === 'held') { await say('ready'); await until(['set'], 30); } await run(50); if (off) await say(off, 3); };
       await say('ready'); await until(['set'], 30); await run(52);
       await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
-      await look('through and not said'); await say('done', 3);
+      await look('through and not said'); await say('done', 8);
+      await say('go back to fifteen', 4); await look('a weight said, and the long answer');
       for (let k = 0; k < 3; k += 1) await lift();
+      await until(['set']); await run(3); await say('make it twenty', 3); await say('make it forty', 2); await look('a weight asked about in the count');
+      await run(75); await look('and still there when the reps are done'); await say('no', 3); await say('done', 3);
       const had = await sets();
       await say('how do I do this', 5); await look('how it is done'); await say('back', 3);
       if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
@@ -56,7 +59,7 @@ export const liftBetweenScenario = {
       if (!mobile) { await tap('#options'); await look('the options'); await tap('#options'); }
       await p.evaluate(`history.back()`); await p.waitFor(`document.getElementById('pick').dataset.going === 'true'`, 'the first screen with the workout on it'); await run(1);
       await look('the workout still on'); await tap('#open-go', 1);
-      await until(['held'], 200); await run(420);
+      await until(['held', 'set'], 200); await run(420); if (await stage() === 'set') await say('done', 12);
       await look('minutes behind');
       if (!await p.evaluate(`Boolean(document.querySelector('.st-offer')?.checkVisibility())`)) { await say('ready'); await until(['set'], 30); await run(50); await say('done', 25); await look('minutes behind, a set later'); if (!await p.evaluate(`Boolean(document.querySelector('.st-offer')?.checkVisibility())`)) bad.push(`${size}: never told it is behind`); }
     }

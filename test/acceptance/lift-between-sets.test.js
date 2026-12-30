@@ -193,6 +193,28 @@ test('Q: I go back to a weight: "go back to twenty", "back to twenty", "I went b
   for (const t of ['back to two', 'go back to step two', 'go back', 'back to the last set']) assert.notEqual(parseHeard(t)?.type, 'weight', t);
 });
 
+test('Q: The weight was only ever our guess. I set it to twenty, go down, and want twenty back. Is that asked about? No, twenty was mine', async () => {
+  for (const line of ['actually twenty was fine', 'back to twenty']) {
+    const g = await resting(4, { workout: { ...PAIR, items: PAIR.items.map((x) => ({ ...x, weight: 15, guess: true })) } });
+    await g.wait(8);
+    for (const t of ['make it twenty', 'go back to fifteen', line]) { await g.say(t); await g.wait(5); }
+    assert.deepEqual(ahead(g, 'incline-press'), [20], line);
+    assert.equal(g.b.limits.open, null, line);
+  }
+});
+
+test('Q: It asks about a big jump, and I say another weight instead. Does the question still stand there? No', async () => {
+  const g = await resting(4);
+  await g.wait(8);
+  await g.say('make it forty five');
+  await g.wait(5);
+  assert.ok(g.b.limits.open);
+  await g.say('I went back to fifteen');
+  await g.wait(5);
+  assert.deepEqual(ahead(g, 'incline-press'), [15]);
+  assert.equal(g.b.limits.open, null);
+});
+
 test('Q: "Ten was fine", and ten was never the weight. Is my weight changed? It asks', async () => {
   const g = await resting(4);
   await g.wait(8);

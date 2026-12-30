@@ -5,6 +5,7 @@
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor, nextWeight, prevWeight } from './library.js';
 import { numbersIn, MOST_REPS } from './heard.js';
+import { cameFrom } from './limits.js';
 import { followSet, found, mostOf, putOn, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
@@ -609,7 +610,8 @@ export const commands = {
     if (to > mostOf(step)) return `Staying at ${load(step.weight)}: this one stays light today.`;
     const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     const set = (lb) => {
-      if (!step.guess) (this.stood[ex] ??= new Set()).add(step.weight); // a guess of ours was never theirs
+      if (cameFrom(step) !== 'guess') (this.stood[ex] ??= new Set()).add(step.weight); // a guess of ours was never theirs
+      if (this.limits.open?.ex === ex) this.limits.drop(); // another weight than it asked about: that question is over
       putOn(s, ex, lb, this.kit);
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
