@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "any file of the lifting page"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 26
+}
