@@ -1,16 +1,17 @@
 /**
- * Light in the room beside him, in place of chalk (drawn.js, chalk.js). It says two things, and the shape says which, never a color:
+ * Light in the room beside him: every mark there is (drawn.js says when). It says two things, and the shape says which, never a color:
  *   go      it moves: go this way, at this pace. A bright head with a tail, a moment ahead of the weight or the joint, on a thin line that is there on the way out and gone on the way home
  *   lands   it holds still, on the floor: be here. Where a knee comes down, how wide the feet stand
  * So there is no arrow, no second line for the way back, no stroke for where it stops, no frame round him; and while he holds, no light runs. It lies behind him or beside him, hidden by his body and
  * the weight, never over him: no light falls on his skin. A mark that says no more than its words is left out.
  *
- *   LIGHTS[id] = { side: [mark], front: [mark] }, as MARKS: front only when he is seen from the front
+ *   LIGHTS[id] = { side: [mark], front: [mark] }: one mark a rep, round and round; front only when he is seen from the front, else side
  *     { light: { of, off, home, lands: [[from, to], ..], say: { text, at, from } } }
  *       of, off   what it runs ahead of ('weight' or a joint) and metres from there to where it lies: farther from the camera than what it goes with, or beside it
  *       home      false: no light on the way home, where it would come out from behind him
  *       lands     lines on the floor, metres in the room; say: the words, under a place, while the rep is past `from`
- *   makeLive(canvas, ids, { hand: LIGHT_HAND })     draws in light; left out, in chalk
+ *   still(pts, ink, wide)     a light that holds still, for whoever draws one of his own (way-in/scene.js)
+ *   makeLight(scene).draw(strokes, from)     puts them in the room
  */
 import * as T from './vendor/three.js';
 import { sub, add, mul, cross, unit, len, clamp, mix, smooth } from './maths.js';
@@ -22,16 +23,18 @@ export const LIGHT = { line: 0.007, still: 0.011, head: 0.03, glow: 5, tail: 0.4
 export const leadAt = (p, takes) => mix(LIGHT.lead[0], takes > LIGHT.slow ? LIGHT.lead[1] : LIGHT.lead[0], smooth(0, 0.25, p) * (1 - smooth(0.97, 1, p)));
 
 const some = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)), fade = (x, on, by) => clamp(x + (on ? by : -by) / 220);
-function light({ of, off, home = true, lands = [], say }, { at: place }) {
+/** soft: its ends fade, or the glow would stop as if cut with a knife. */
+export const still = (pts, ink = 1, wide = LIGHT.still, soft = true) => ({ pts, wide: () => wide, ink: (u) => ink * (soft ? smooth(0, 0.15, u) * smooth(0, 0.15, 1 - u) : 1), look: 'line' });
+export function light({ of, off, home = true, lands = [], say }, { at: place }) {
   const pts = some(60, (k) => add(place(of, k), off)); let line = 1, said = 0;
   const at = (k) => { const n = clamp(k) * 60, i = Math.min(59, Math.floor(n)); return pts[i].map((v, a) => mix(v, pts[i + 1][a], n - i)); };
-  const floor = lands.map(([a, b]) => some(10, (u) => a.map((v, i) => mix(v, b[i], u)))), soft = (u) => smooth(0, 0.15, u) * smooth(0, 0.15, 1 - u); // soft ends, or the glow would stop as if cut with a knife
+  const floor = lands.map(([a, b]) => some(10, (u) => a.map((v, i) => mix(v, b[i], u))));
   return {
     keep: () => [...lands.flat(), ...(say ? [[say.at[0], say.at[1] - 0.1, say.at[2]]] : [])],
     clear() { line = 1; said = 0; },
     draw({ k, back, by, soon, takes = 1 }, ink) {
-      const go = clamp(soon ? soon(leadAt(back ? 1 - k : k, takes)) : k + (back ? -0.25 : 0.25)), way = Math.sign(go - k) || 1, run = back && !home ? 0 : smooth(0.02, 0.1, Math.abs(go - k));
-      line = clamp(line + (back ? -by : by) / 400); const much = 0.85 * line * ink, list = floor.map((p) => ({ pts: p, wide: () => LIGHT.still, ink: (u) => ink * soft(u), look: 'line' }));
+      const gone = back ? 1 - k : k, go = clamp(soon ? soon(leadAt(gone, takes)) : k + (back ? -0.25 : 0.25) * smooth(0, 0.15, gone)), way = Math.sign(go - k) || 1, run = back && !home ? 0 : smooth(0.02, 0.1, Math.abs(go - k));
+      line = clamp(line + (back ? -by : by) / 400); const much = 0.85 * line * ink, list = floor.map((p) => still(p, ink));
       if (much > 0.02) list.push({ pts, wide: () => LIGHT.line, ink: (u) => much * smooth(0.15, 0.75, u), look: 'line' });
       if (run > 0.02) {
         const from = clamp(go - way * LIGHT.tail * run);
@@ -68,7 +71,7 @@ function picture(look) {
 }
 
 const MOST = 80;
-/** As makeChalk (chalk.js): bands and dots turned to the camera, out of a pool. draw([{ pts, wide, ink, look }], from) */
+/** Bands and dots turned to the camera, out of a pool. draw([{ pts, wide, ink, look }], from) */
 export function makeLight(scene) {
   const maps = {}, pool = {};
   const one = (look) => {
@@ -91,5 +94,3 @@ export function makeLight(scene) {
     for (const [look, list] of Object.entries(pool)) list.forEach((m, i) => { if (i >= (used[look] ?? 0)) m.visible = false; });
   } };
 }
-/** What makeLive is given to draw in light. */
-export const LIGHT_HAND = { kinds: { light }, marks: LIGHTS, pen: makeLight };

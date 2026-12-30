@@ -78,19 +78,15 @@ test('Q: "What is worth knowing about a lift I did?" That it beat last time, or 
   assert.ok(plain.menu.every((l) => !l.brief && l.dose && l.said), 'as planned: no word, and all of it a tap away');
 });
 
-test('Q: "I might actually be adjusting that." A tap on the weight, then a step at a time with what I own; a big step is said before it is taken, and small ones add up to a big one', () => {
+test('Q: "I might actually be adjusting that." A step at a time with what I own; a big step is said before it is taken, and small ones add up to a big one', () => {
   const it = { ex: 'row', weight: 20, sets: 3, low: 8, high: 12, reps: 10, last: 'hold' }, kept = [];
-  let drawn = 0;
-  const w = tileWeight({ save: (ex, lb) => { it.weight = lb; kept.push(lb); }, draw: () => { drawn += 1; } });
+  const w = tileWeight({ save: (ex, lb) => { it.weight = lb; kept.push(lb); }, draw: () => {} });
   const of = () => w.of(it, { kit, history: () => ({ best: { row: 20 } }) });
-  assert.equal(of().open, false);
-  of().toggle(); assert.deepEqual([of().open, w.open, drawn], [true, 'row', 1]);
   const [one, two] = [nextWeight(EXERCISES.row, kit, 20), nextWeight(EXERCISES.row, kit, nextWeight(EXERCISES.row, kit, 20))];
   of().up(); assert.deepEqual(kept, [one]);
-  of().up(); assert.deepEqual([kept, of().ask], [[one], `${two} is a big step: + again`]);
-  of().up(); assert.deepEqual([kept, of().ask], [[one, two], '']);
+  of().up(); assert.deepEqual([kept, of().ask.line], [[one], `${two} is a big step`]);
+  of().up(); assert.deepEqual([kept, of().ask], [[one, two], null]);
   of().down(); of().down(); of().down(); assert.ok(it.weight < 20, 'lighter is never asked about');
-  of().toggle(); assert.equal(w.open, null);
   assert.equal(w.of({ ex: 'push-up', weight: 0 }, { kit }), null, 'nothing to set');
 });
 
