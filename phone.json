@@ -1,0 +1,822 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-goblet-squat'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='goblet-squat' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-goblet-squat"
+   },
+   "got": {
+    "lift": "goblet-squat",
+    "at": 0.75,
+    "src": "189eeb25-89e6-4117-a28b-dfeeacf150c6",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Goblet squat | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-goblet-squat"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 3,
+   "pic": "phone-01-how-goblet-squat.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-hammer-curl'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='hammer-curl' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=2; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-hammer-curl"
+   },
+   "got": {
+    "lift": "hammer-curl",
+    "at": 2,
+    "src": "e590c3a4-a498-40b3-9eea-d6cfed564b7d",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Hammer curl | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-hammer-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 4,
+   "pic": "phone-02-how-hammer-curl.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-incline-curl'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='incline-curl' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-incline-curl"
+   },
+   "got": {
+    "lift": "incline-curl",
+    "at": 0.75,
+    "src": "1d98a32b-801d-4c57-9011-7bcb1f03ad2b",
+    "halves": [
+     [
+      "right",
+      16,
+      84,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      84,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Incline dumbbell curl | Back to 60. Seat to 10. | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-incline-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 5,
+   "pic": "phone-03-how-incline-curl.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-incline-press'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='incline-press' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-incline-press"
+   },
+   "got": {
+    "lift": "incline-press",
+    "at": 0.75,
+    "src": "9b379a71-0226-4f84-aa49-5c17fac063df",
+    "halves": [
+     [
+      "right",
+      16,
+      84,
+      202,
+      504
+     ],
+     [
+      "wrong",
+      210,
+      84,
+      396,
+      504
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Incline dumbbell press | Back to 30. Seat to 10. | The lift | Knees kick the weights up | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-incline-press"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 5,
+   "pic": "phone-04-how-incline-press.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-kickback'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='kickback' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-kickback"
+   },
+   "got": {
+    "lift": "kickback",
+    "at": 0.75,
+    "src": "50aaa90f-35ad-45ec-b8f8-86552d2d2591",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Dumbbell kickback | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-kickback"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 6,
+   "pic": "phone-05-how-kickback.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-lateral-raise'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='lateral-raise' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=2; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-lateral-raise"
+   },
+   "got": {
+    "lift": "lateral-raise",
+    "at": 2,
+    "src": "5f8165e9-fee4-47cb-87c0-21fc51a3826f",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Lateral raise | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-lateral-raise"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 7,
+   "pic": "phone-06-how-lateral-raise.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-lean-lateral-raise'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='lean-lateral-raise' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-lean-lateral-raise"
+   },
+   "got": {
+    "lift": "lean-lateral-raise",
+    "at": 0.75,
+    "src": "46a8e5d8-26ac-47ab-a708-903af421f411",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Lean-away lateral raise | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-lean-lateral-raise"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 8,
+   "pic": "phone-07-how-lean-lateral-raise.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-leg-curl'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='leg-curl' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-leg-curl"
+   },
+   "got": {
+    "lift": "leg-curl",
+    "at": 0.75,
+    "src": "ac279c21-677a-4a90-baf5-67453debbe7a",
+    "halves": [
+     [
+      "right",
+      16,
+      84,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      84,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Lying leg curl (bench attachment) | Back to 15. Seat down 15. | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-leg-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 8,
+   "pic": "phone-08-how-leg-curl.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-leg-extension'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='leg-extension' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-leg-extension"
+   },
+   "got": {
+    "lift": "leg-extension",
+    "at": 0.75,
+    "src": "fb9f042a-7d9e-46ca-9473-f971d3ee575b",
+    "halves": [
+     [
+      "right",
+      16,
+      84,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      84,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Leg extension (bench attachment) | Back to 15. Seat down 15. | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-leg-extension"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 9,
+   "pic": "phone-09-how-leg-extension.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-ohp'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='ohp' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-ohp"
+   },
+   "got": {
+    "lift": "ohp",
+    "at": 0.75,
+    "src": "32bf31e1-e291-4b1f-9792-2606f57e34a6",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Standing dumbbell shoulder press | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-ohp"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 10,
+   "pic": "phone-10-how-ohp.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-preacher-curl'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='preacher-curl' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-preacher-curl"
+   },
+   "got": {
+    "lift": "preacher-curl",
+    "at": 0.75,
+    "src": "157b241e-ad5b-4362-8be1-3bbe831a3bcd",
+    "halves": [
+     [
+      "right",
+      16,
+      80,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      80,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Preacher curl (EZ bar on the preacher pad) | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-preacher-curl"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 10,
+   "pic": "phone-11-how-preacher-curl.png"
+  },
+  {
+   "step": {
+    "js": "(async()=>{location.hash='#how-push-up'; for (let i=0;i<150;i++){ if(document.querySelector('#tech lift-loop')?.getAttribute('lift')==='push-up' && document.querySelector('#tech lift-loop').film?.currentTime>0 && document.querySelector('#tech lift-loop').pair?.lines) break; await fetch('version.json?'+i,{cache:'no-store'}).catch(()=>0); } const l=document.querySelector('#tech lift-loop'), v=l?.film; if(!v) return {none:true, stage:document.getElementById('live').dataset.screen, words:document.getElementById('steps')?.innerText}; l.waitAt=null; v.pause(); await new Promise(ok=>{ v.addEventListener('seeked',ok,{once:true}); v.currentTime=0.75; }); l.say(v.currentTime); const b=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}; return {lift:l.getAttribute('lift'), at:v.currentTime, src:v.currentSrc.split('/').pop(), halves:[...document.querySelectorAll('#tech .lift-half')].map(h=>[h.dataset.kind,...b(h)]), lines:!!l.pair?.lines, page:[innerWidth,innerHeight,document.documentElement.scrollHeight,document.documentElement.scrollWidth]};})()",
+    "wait": 0.1,
+    "pic": "how-push-up"
+   },
+   "got": {
+    "lift": "push-up",
+    "at": 0.75,
+    "src": "5eae1a94-441d-48a9-9bdd-f0cef25a8096",
+    "halves": [
+     [
+      "right",
+      16,
+      56,
+      202,
+      524
+     ],
+     [
+      "wrong",
+      210,
+      56,
+      396,
+      524
+     ]
+    ],
+    "lines": true,
+    "page": [
+     412,
+     813,
+     813,
+     412
+    ]
+   },
+   "coach": [],
+   "screen": {
+    "top": "tech",
+    "stage": "none",
+    "words": "Push-up | The lift | Back to the program",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html#how-push-up"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 11,
+   "pic": "phone-12-how-push-up.png"
+  }
+ ],
+ "errors": []
+}
