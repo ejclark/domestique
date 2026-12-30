@@ -7,6 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { clear } from './swap.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const COME_BACK = `document.dispatchEvent(new Event('visibilitychange'))`;
@@ -19,7 +20,7 @@ export const updateScenario = (serve, leaveRideOpen) => ({
   long: true,
   async run(p) {
     const out = mkdtempSync(join(tmpdir(), 'domestique-update-'));
-    const release = (sha) => execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, sha], { stdio: 'pipe' });
+    const release = (sha) => { clear(out); execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, sha], { stdio: 'pipe' }); };
     release('aaaaaaa');
     const site = await serve(out);
     /** The page says which build it runs; a mark on the window is gone once it has reloaded. */

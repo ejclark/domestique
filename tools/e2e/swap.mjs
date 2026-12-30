@@ -3,8 +3,8 @@
  * the pilot rehearsal (tools/rehearse/world.js). A whole ride, start to saved, with the update taken by voice in interval 2; the
  * same with the signal gone at the tap, a version that is not all there, and one that doesn't start; and a practice ride, by tap.
  */
-import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +85,8 @@ export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap',
   pauseCounted(a, b, what);
 };
 
+/** A release starts from an empty folder: a page left there from the last one names pieces that are gone. */
+export const clear = (out) => { for (const f of readdirSync(out)) if (f !== 'raw') rmSync(join(out, f), { recursive: true, force: true }); };
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on @param {object} [world] for the made-up one */
 export async function stage(p, serve, first = repo, world = {}) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
@@ -92,9 +94,9 @@ export async function stage(p, serve, first = repo, world = {}) {
   const release = async (sha, broken = {}, from = repo) => {
     const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
     if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
-    rmSync(join(out, 'b'), { recursive: true, force: true }); // a new release takes the last one's bundles off the site
     const before = mkdtempSync(join(tmpdir(), 'domestique-before-')); cpSync(out, before, { recursive: true, filter: (f) => !/\/raw$|\.(mp4|webp|jpg|png)$/.test(f) });
-    execFileSync('bash', [join(from, '.github/workflows/build-site.sh'), other ?? from, out, sha], { stdio: 'pipe' }); // the live version by its own way of building: what is on his phone now
+    clear(out);
+    const { stderr } = spawnSync('bash', [join(from, '.github/workflows/build-site.sh'), other ?? from, out, sha], { encoding: 'utf8' }); check(!/NOT bundled/.test(stderr), stderr); // the live version by its own way of building: what is on his phone now
     if (from === repo) await keep(out, async (f) => (existsSync(join(before, f)) ? readFileSync(join(before, f)) : null), sources); // as deploy.yml does it
     rmSync(before, { recursive: true, force: true });
     if (other) rmSync(other, { recursive: true, force: true });
