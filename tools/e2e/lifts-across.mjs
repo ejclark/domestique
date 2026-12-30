@@ -11,6 +11,7 @@ import { before } from './home.mjs';
 import { findChrome, launch, Cdp } from './run.mjs';
 import { MAC_LAPTOP } from './devices.mjs';
 import { TAP_MS } from '../../src/home/page.js';
+import { K } from '../../src/saved.js';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -167,11 +168,12 @@ export const liftsAcrossScenario = {
       await lap.waitFor(`/^Signed in Past workouts synced/.test(${WAY})`, 'it to go by itself');
       await shot(lap, '7-laptop-synced');
       // and it comes while the phone has no room for its list: the next open puts it in
+      const { identifier } = await phone.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const { setItem } = Storage.prototype; Storage.prototype.setItem = function (k, v) { if (k === ${JSON.stringify(K.strength)}) throw new DOMException('full', 'QuotaExceededError'); return setItem.call(this, k, v); }; }` }); // from its first moment: the copy comes at once
       await phone.go(`${site.base}strength.html?full`);
       await phone.waitFor(READY, 'the phone');
-      await phone.evaluate(`import('./src/saved.js').then(({ K }) => { const { setItem } = Storage.prototype; Storage.prototype.setItem = function (k, v) { if (k === K.strength) throw new DOMException('full', 'QuotaExceededError'); return setItem.call(this, k, v); }; })`);
       await phone.waitFor(`import('./src/saved.js').then(({ records }) => records('lift').ids()).then((l) => l.length === 2)`, 'the lift itself on a full phone');
       must((await phone.evaluate(LISTED)).length === 1, 'the phone was not full');
+      await phone.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await phone.go(`${site.base}strength.html?later`);
       await phone.waitFor(`${LISTED}.then((l) => l.length === 2)`, 'the second lift on the phone, with nothing tapped');
       must((await phone.evaluate(LISTED)).join() === `${later},${monday}`, 'the phone has them twice, or in the wrong order');

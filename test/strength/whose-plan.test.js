@@ -15,6 +15,8 @@ test('a browser with nothing of its own says so, with the way to his; one that h
   assert.equal(say({ me }).waits, true, 'signed in: his own is on its way, before any other is shown');
   assert.match(say({ me, did: 'later' }).sub, /didn’t come/);
   for (const o of [{ starter: false }, { copies: false }, { me, did: 'all' }]) assert.equal(say(o), null);
+  for (const o of [{ starter: false }, { me, did: 'all' }]) assert.match(say({ ...o, guesses: true }).title, /Starter weights/, 'days of his own, and no weight of his: it says so before he lifts');
+  assert.equal(say({ me, did: 'all', guesses: true }).at, '#usual', 'one tap to set them');
   for (const change of [(d) => d.setLifts({ 'db-bench': { weight: 30 } }), (d) => d.setPrefs({ days: 4 }), (d) => d.setKit({ bench: false }), (d) => d.setUsual({}), (d) => d.addSession({ at: 5, lifts: [] })]) {
     const used = new StrengthStore(memoryStorage());
     change(used);

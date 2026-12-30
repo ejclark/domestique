@@ -196,7 +196,7 @@ export const sameWorkoutScenario = {
       await signIn(laptop);
       await laptop.waitFor(`document.documentElement.dataset.ready === 'strength' && /Bench/.test(document.getElementById('today-title').innerText) && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone’s workout on the laptop', 20000);
       const there = await first(laptop);
-      check(JSON.stringify([there.title, there.lifts]) === JSON.stringify([his.title, his.lifts]) && !there.note, `the phone has ${JSON.stringify(his)}, the laptop ${JSON.stringify(there)}`);
+      check(JSON.stringify([there.lifts, there.note]) === JSON.stringify([his.lifts, his.note]) && /Bench and rows/.test(there.title), `the phone has ${JSON.stringify(his)}, the laptop ${JSON.stringify(there)}`);
       await shot(laptop, 'whose-his');
 
       p.doing = 'a weight changed on the phone';

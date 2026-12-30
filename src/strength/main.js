@@ -362,7 +362,11 @@ function drawDay(workout) {
 
 /** How the last round with their account ended (home/follow.js), null before the first on this page. */
 let roundDid = null;
-const whoseNow = () => whosePlan({ starter: isStarter(store.data), copies: hasSets(), me: phone.getItem(K.homeOff) ? null : signedIn(phone), did: roundDid });
+/** The first screen isn't shown while it could still turn into another one: his plan is on its way, or it isn't known yet what is left of the last workout. Each on its own. */
+const holds = new Set();
+const waitFor = (why) => (on) => { if (on) holds.add(why); else holds.delete(why); $('pick').dataset.wait = String(holds.size > 0); };
+const waits = { plan: waitFor('plan'), left: waitFor('left') };
+const whoseNow = () => whosePlan({ starter: isStarter(store.data), copies: hasSets(), me: phone.getItem(K.homeOff) ? null : signedIn(phone), did: roundDid, guesses: Boolean(vm?.today.hint) && !vm.note && !loadOpen(phone) });
 
 /** The one note a week can carry: the plan changed (and the way back), a day was missed (what got in the way?), or the answer to that. */
 function drawNote() {
@@ -370,7 +374,7 @@ function drawNote() {
   $('week-note').hidden = !note;
   if (!note) return;
   $('note-title').textContent = note.title;
-  $('note-sub').replaceChildren(note.sub, ...(note.way ? [el('a', { href: 'devices.html', textContent: note.way })] : []));
+  $('note-sub').replaceChildren(note.sub, ...(note.way ? [el('a', { href: note.at ?? 'devices.html', textContent: note.way })] : []));
   $('note-options').replaceChildren(...note.options.map(([id, label]) => {
     const b = el('button', { type: 'button', textContent: label });
     b.addEventListener('click', () => {
@@ -1883,18 +1887,18 @@ drawPick();
 if (!inWorkout()) look(); // the screen the address names; one in a workout waits for goOn
 goOn();
 watch.check();
-globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { $('pick').dataset.wait = 'false'; drawAgain(); } }); // a lift from another device (home/follow.js)
-globalThis.addEventListener?.('domestique:round', ({ detail }) => { const first = roundDid === null; roundDid = detail.did === 'kept' ? roundDid : detail.did; if (first && !run && !$('pick').hidden) { $('pick').dataset.wait = 'false'; drawPick(); } });
+globalThis.addEventListener?.('domestique:came', () => { if (!run && $('summary').hidden) { waits.plan(false); drawAgain(); } }); // a lift from another device (home/follow.js)
+globalThis.addEventListener?.('domestique:round', ({ detail }) => { const first = roundDid === null; roundDid = detail.did === 'kept' ? roundDid : detail.did; if (first && !run && !$('pick').hidden) { waits.plan(false); drawPick(); } });
 globalThis.addEventListener?.('storage', (e) => { if (e.key === K.strength && !run && $('summary').hidden) drawAgain(); }); // changed in another tab, or his own plan came there
 if (whoseNow()?.waits && !run) { // signed in, and nothing here yet: his own plan before any other (Eric, Dec 29)
-  $('pick').dataset.wait = 'true';
-  setTimeout(() => { $('pick').dataset.wait = 'false'; }, PLAN_MS);
+  waits.plan(true);
+  setTimeout(() => waits.plan(false), PLAN_MS);
 }
 tookIn = takeIn(store, liftRows);
 // The list knows that one may be open before its sets are read: nothing is shown in between, or the first screen would change under their finger
 if (!run && !loadOpen(phone) && store.data.sessions.some((s) => s.coached && s.setsDone < s.setsPlanned && Date.now() < closesAt(rootOf(s)))) {
-  $('pick').dataset.wait = 'true';
-  const show = () => { $('pick').dataset.wait = 'false'; };
+  waits.left(true);
+  const show = () => waits.left(false);
   readGoes().then(show, show);
   setTimeout(show, WAIT_MS);
 } else readGoes();
