@@ -132,11 +132,11 @@ export class TalkLog {
     return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && !s.thrown && s.at >= from && s.at <= to);
   }
 
-  /** Take them out: the ride is being discarded. What they said in it still goes to their account. @returns {object[]} for give() */
+  /** Take them out: the ride is being discarded. What they said in it still goes to their account; where nobody ever signed in, it is gone. @returns {object[]} for give() */
   take(from, to) {
     this.refresh();
     const out = this.of(from, to);
-    const left = out.filter((s) => this.holds(s)).map((s) => ({ kind: s.kind, at: s.at, goes: true, thrown: true, dropped: 0, lines: unsent(s) }));
+    const left = out.filter((s) => this.holds({ ...s, thrown: true })).map((s) => ({ kind: s.kind, at: s.at, goes: true, thrown: true, dropped: 0, lines: unsent(s) }));
     for (const s of out) if (!left.some((l) => l.at === s.at)) this.wiped(s.at);
     if (out.length) this.#keep([...this.sessions.filter((s) => !out.includes(s)), ...left].sort((a, b) => a.at - b.at));
     return out;

@@ -24,7 +24,7 @@ ways out, two readers, for one thing: somebody talking to the coach.
   So do words said while the switch was off. Nobody who signs in later gets somebody else's.
 - **Never signed in on this device (changed Dec 30): the words wait, up to a month, for the first sign-in there, and the page says so before the workout.** They used to stay for good, and nothing
   said it: a whole workout of remarks on the laptop reached nobody. The price: on a device two people share, what was said before anybody signed in goes to whoever signs in first.
-- **A discarded ride's words stay in the account**, and the account page says so; deleting the account deletes them.
+- **A discarded ride's words stay in the account** (where nobody ever signed in, they are gone), and the account page says so; deleting the account deletes them.
 - **"What went wrong?"** after a workout that isn't counted is still asked, and answered "Got it".
 
 ## What it costs

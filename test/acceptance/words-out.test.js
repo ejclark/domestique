@@ -125,6 +125,18 @@ both('never signed in on this device: the page says so, and what was said goes o
   assert.deepEqual(p.said(), ['the rest is too long']);
 });
 
+test('never signed in, and the ride discarded: its words are gone from the device', async () => {
+  const p = await phone({ kind: 'ride', signedIn: false });
+  p.say('the clock is too small');
+  p.on(60);
+  p.log.end({});
+  assert.equal(p.log.take(0, 9e12).length, 1);
+  assert.deepEqual(p.log.all(), []);
+  p.signIn();
+  await p.words.tick({ all: true });
+  assert.deepEqual(p.said(), []);
+});
+
 both('never signed in, and switched off then: that stays, also after a sign-in', async (make) => {
   const p = await make({ signedIn: false });
   p.words.set(false);

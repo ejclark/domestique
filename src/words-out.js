@@ -76,7 +76,7 @@ export class WordsOut {
     this.going = new Set();
     log.wrote = (w, line) => { if (wordsOf(line) && this.on()) safe.keep({ ...w, of: w.of ?? this.whose() }, line); };
     log.wiped = (w) => safe.wipe(w);
-    log.holds = (w) => this.on() && Boolean(this.at.home) && (Boolean(this.door() || this.wasIn()) || this.now() - w.at < WAIT_MS) && unsent(w).length > 0; // signed out for a week: none of it is pushed out
+    log.holds = (w) => this.on() && Boolean(this.at.home) && (Boolean(this.door() || this.wasIn()) || !w.thrown && this.now() - w.at < WAIT_MS) && unsent(w).length > 0; // signed out for a week: none of it is pushed out. Discarded with no account: gone
   }
 
   /** What the record lost when the browser was killed comes back into it, and then all of it may go. Once, as the page opens. @returns {Promise<number>} as tick() */
