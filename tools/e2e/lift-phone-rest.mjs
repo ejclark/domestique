@@ -29,7 +29,7 @@ const WALK = (rests, base) => `(async () => {
   for (const [ex, w, reps, set, of, warm, pEx, pW, pReps, left, gate, ask, mic] of list) {
     const from = step(pEx, pW, pReps), next = step(ex, w, reps, set, of, warm), newLift = ex !== pEx, bench = newLift ? benchFor(ex) : null;
     live.dataset.screen = 'rest'; live.dataset.buttons = String(!mic); live.dataset.fix = live.dataset.into = live.dataset.soon = 'false'; live.dataset.held = String(Boolean(gate));
-    $('left').textContent = 'Done by 12:24'; $('progress').textContent = '11 min early';
+    $('left').textContent = 'Done by 12:24'; $('progress').textContent = '12 min behind';
     ui.drawClock($('clock'), gate ? (mic ? 'Say “ready”' : 'Tap “ready”') : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), false); $('label').textContent = gate ? 'Stay standing' : 'Rest';
     ui.drawNext($('next'), next, { from, kit, bench: bench ? { ...bench, say: bench.back ? 'Back to ' + bench.back + '. Seat to ' + bench.seat + '.' : 'Bench flat.' } : null, last: 'last time ' + (w ? w + ' lb × 9' : '9 reps'), hold: newLift ? ui.setupLines(from, next, false) : [] });
     ui.drawKept($('set-was'), ask ? null : { ex: pEx, name: from.name, load: from.load, weight: pW, reps: pReps }, { hears: Boolean(mic), next: ex });
@@ -40,7 +40,7 @@ const WALK = (rests, base) => `(async () => {
     $('steps').hidden = true; $('works').hidden = true; $('can-say').hidden = true; $('stage').hidden = false;
     ui.drawFoot($('foot'), ask || pick ? { say: '', hint: '' } : newLift ? { say: 'Weights to your chest, then knees up, sit up', hint: '' } : { say: '', hint: 'Say “ready” to go now, or “options”' });
     const what = ex + ' ' + w + (newLift ? ' after ' + pEx : ' again') + (ask ? ', a question up' : '') + (gate ? ', waiting' : '') + (mic ? '' : ', no microphone');
-    const q = (s) => live.querySelector(s), parts = { name: q('.st-next-name'), weight: q('.st-load-say'), time: $('clock'), reps: q('.st-next-target > .st-cell:first-child .st-n'), 'under the time': $('label'), 'the last set': $('set-was'), 'last time': q('.st-last'), 'the line': q('#foot > b, #foot > span'), question: ask ? box : null, 'the weight to set': pick ? q('.st-lbs') : null, 'whose weight': pick && newLift ? q('.st-load-pick > .st-q') : null, bench: q('.st-bench-say'), hold: q('.st-hold'), set: q('.st-next-set'), done: $('left') };
+    const q = (s) => live.querySelector(s), parts = { name: q('.st-next-name'), weight: q('.st-load-say'), time: $('clock'), reps: q('.st-next-target > .st-cell:first-child .st-n'), 'under the time': $('label'), 'the last set': $('set-was'), 'last time': q('.st-last'), 'the line': q('#foot > b, #foot > span'), question: ask ? box : null, 'the weight to set': pick ? q('.st-lbs') : null, 'whose weight': pick && newLift ? q('.st-load-pick > .st-q') : null, bench: q('.st-bench-say'), hold: q('.st-hold'), set: q('.st-next-set'), done: $('left'), 'how early': $('progress') };
     const at = Object.entries(parts).filter(([, e]) => seen(e)).map(([k, e]) => [k, ink(e), parseFloat(getComputedStyle(e).fontSize)]);
     for (const k of ['name', 'weight', 'time', 'reps']) { const p = at.find(([n]) => n === k); if (!p) { bad.push(what + ': no ' + k); continue; }
       const mid = Math.round((p[1].y + p[1].b) / 2); if (!(k === 'time' && gate)) { tops[k] ??= mid; if (Math.abs(tops[k] - mid) > 1.5) bad.push(what + ': ' + k + ' stands ' + (mid - tops[k]) + ' px off its place'); }

@@ -17,6 +17,8 @@
   .st-lift #live#live[data-screen="rest"][data-ways="true"] > .st-bar > :is(#leave, #finish) { display: flex; align-items: center; width: auto; min-width: 0; min-height: 48px; margin: 0; padding: 0 16px; border-color: var(--rule); opacity: 1; visibility: visible; pointer-events: auto; font: 600 17px/1 var(--font-text); }
   .st-lift #live#live[data-screen="rest"][data-ways="true"] > .st-bar > .st-time, .st-lift #live#live[data-screen="rest"][data-ways="true"] .st-next-set { visibility: hidden; position: absolute; }
   .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time, .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time > b { margin: 0 auto 0 0; color: var(--text); font: 600 16px/1.3 var(--font-text); letter-spacing: 0; }
+  .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } /* how early or late on the same line: under it the lift's name lay over it */
+  .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time > #progress { margin: 0; color: var(--muted); font: 600 14px/1.3 var(--font-text); }
   .st-lift #live#live[data-screen="rest"] .st-next-set, .st-lift #live#live[data-screen="rest"] .st-next-set.st-warm { grid-area: bar; align-self: center; justify-self: end; margin: 0; color: var(--text); font: 600 16px/1.3 var(--font-text); text-transform: none; }
   .st-lift #live#live[data-screen="rest"] .st-next-set::first-letter { text-transform: uppercase; }
   .st-lift #live#live[data-screen="rest"] .st-next-set::before { display: none; }
