@@ -66,8 +66,14 @@
   #live#live[data-screen="rest"][data-tall="true"] .st-last { display: none; } /* it ran across him, and a line lower it meets the steps: the set's bar marks it */
   #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin: 59px 0 0; font: 700 20px/27px var(--font-text); }
 
+  /* Right beside wrong is two frames wide, so there it stands where it does for every lift: under its name and its weight, not beside them */
+  #live#live[data-tall="true"]:is([data-screen="rest"], [data-screen="ready"]) .st-pair-over:not([hidden]) { padding-top: 128px; }
+
   /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 27px; width: 433px; max-width: none; height: auto; margin: 22px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
+  /* A step on two lines takes the air over the list, so that the last one's little more stays clear of the line at the foot */
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"]) { height: calc(100% - 37px); margin-top: 0; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"])::before { content: ""; flex: 0 1 22px; margin-bottom: -27px; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }
