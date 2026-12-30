@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/how.mjs",
+  "leg-extension,db-bench,dead-bug",
+  "--films",
+  "--side",
+  "1080",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 915
+}
