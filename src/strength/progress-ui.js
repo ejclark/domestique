@@ -120,6 +120,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-why').replaceChildren(...HOW(v.from).map((t) => el('li', { textContent: t })));
     for (const part of ['arm', 'chest']) $(`tape-${part}-last`).textContent = v.tape[part] ? `Last: ${v.tape[part].last} in, ${dayWords(v.tape[part].to)}` : 'Your first one';
     drawSave();
+    delete $('progress-sheet').dataset.reading;
   }
 
   /** Is it working, in one line. */
@@ -200,6 +201,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     if (!canOpen() || !$('progress-sheet').hidden) return;
     for (const id of ['pick', 'body', 'tech', 'gear', 'summary']) $(id).hidden = true;
     $('progress-sheet').hidden = false;
+    $('progress-sheet').dataset.reading = 'true'; // the saved workouts come a moment later: until then one line says so, not half a page that is pushed down (progress.css)
     $('tape-day').value = $('tape-day').max = dayOf(Date.now());
     $('tape-kept').textContent = '';
     for (const part of ['arm', 'chest']) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
