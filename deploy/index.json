@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b005903",
+    "at": "2026-12-30T14:37:04.163Z",
+    "run": "52771139813",
+    "note": "Say which answer a slow browser walk waited for; Time what the two-device walk stands still on (to be taken out); Count only the home's requests in the two-device walk; +12 more. Look at screens: lift-remark, lift-next."
+  },
+  {
     "sha": "ca5bb4d",
     "at": "2026-12-30T11:45:35.499Z",
     "run": "52742870083",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T06:26:14.194Z",
     "run": "52694216461",
     "note": "Time the first word of the hearing test by the page's own clock; Give \"the voice stopped\" a line of its own in a phone's rest; Take the blocked microphone's warning off the clock in a rest; +9 more. Look at screens: lift-taps-rest."
-  },
-  {
-    "sha": "4478253",
-    "at": "2026-12-30T06:13:48.023Z",
-    "run": "52692554568",
-    "note": "Pack the film man in half the download, every number kept; Fetch the film man as soon as the body he rides on is here; Leave the film man's file alone once nobody waits for him; +7 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
