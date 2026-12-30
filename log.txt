@@ -1,0 +1,6 @@
+glute-bridge film: 265 s
+reverse-crunch film: 265 s
+dead-bug film: 111 s
+3 lifts
+(node:2444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
