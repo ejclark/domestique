@@ -12,12 +12,20 @@ single picture shows: a sensor that drops out, a pause, a line said at the wrong
 ## Decision
 - **`ride.html` is judged at every push**, by the same gate and the same ledger. The walk rides through every state a real ride passes (`tools/critic/ride-walk.mjs`).
 - **Three readers**: the ride lived through (looks), what stands where and for how long (bones), and the coach's words alone over five rides (talk).
-- **Only the reader whose material changed reads again.** Words alone: one, about 100,000 tokens. A screen: one, about 190,000. Every fourth change, or `--full`: all three, about 430,000.
+- **Only the reader whose material changed reads again.** Words alone: one, about 100,000 tokens. A screen: one, about 190,000. When a fifth of the page differs from every whole
+  reading so far, or `--full`: all three, about 430,000 (608,000 on Dec 29). Until Dec 29 that was every fourth change.
 - **A reader settles only what it can see.** A point about the talk goes back to the talk reader, or stands. A reader of pictures had called one gone because it
   stood in a ride it never read.
 - **Two walks are the same when their phrases are**, live numbers left out (`alike`), because the ride's clock never falls twice on the same half second.
 - **What the critics changed for good**: the coach says one thing at a time and nothing while all is well; a pause, a lost sensor and a target look the same on every view.
   When the coached sensor is lost, what to ride by stands where the target stood.
+
+- **Size, not a count, calls for a whole reading** (Dec 29). Of 24 paid readings none found a change that made the page worse, and the six whole ones kept naming
+  the same open points: heart rate near its limit, a ride without sensors, Discard beside Resume. The lifting page keeps its count: there the whole readings did
+  find about a dozen new points, on getting off a heavy bench press.
+- **A reader of a change opens what changed**: nine releases in a row changed none or one of the lifting page's 37 pictures. Two planted faults, read this way by
+  one fresh reader each, were both caught, for 203,000 and 218,000 tokens against 254,000. Most of what is left is a helper's opening (ADR 0070), not reading.
+- **The words are noted when a picture is taken**: a view fades in on real time, so the same page's walk now and then lacked one, and paid.
 
 ## Options weighed
 - By hand, as before: nobody ran it.

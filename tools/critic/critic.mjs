@@ -28,6 +28,8 @@ import { codeHash, walk } from './walk.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const KINDS = ['missing', 'words', 'layout', 'timing', 'flow', 'teaching', 'idea'];
 const MOST_RECHECKS = 3;
+/** Percent of a page's lines that differ before the whole of it is read again. */
+const BIG = 20;
 const MOST_GLANCES = 11;
 const LIFT = 'strength.html';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -99,6 +101,29 @@ export function stoodAlike(was, is) {
   return [...a].every(([k, s]) => !b.has(k) || Math.abs(b.get(k) - s) <= STAY);
 }
 
+/** What every picture of a walk shows, a short hash each, kept with the receipt so the next reader opens only what changed. */
+export const shotsOf = (rows) => rows.filter((r) => r.who === 'PICTURE').map((r) => r.look.slice(0, 8));
+
+/**
+ * The pictures a reader of a change opens: those that show something else than before, those beside a line that came, and the neighbours of each.
+ * Nine releases in a row changed none or one of 37, and every reader opened them all (Dec 29). All of them when it isn't known what the version
+ * before showed, when nothing visible explains the change, or when over half would be opened anyway.
+ * @param {object[]} rows the walk @param {string[]|undefined} was shotsOf the version before @param {string} text walk.txt @param {string[]} come lines new in it
+ */
+export function touched(rows, was, text, come) {
+  const names = rows.filter((r) => r.who === 'PICTURE').map((r) => r.what), now = shotsOf(rows);
+  if (!was) return names;
+  const old = new Set(was), hit = new Set(now.flatMap((h, i) => (old.has(h) ? [] : [i])));
+  const lines = text.split('\n'), fresh = new Set(come), pic = (l) => names.findIndex((n) => /  PICTURE\b/.test(l) && l.includes(n));
+  lines.forEach((l, i) => {
+    if (/^\d+:\d\d  GONE AGAIN/.test(l) || !fresh.has(l.replace(/^\d+:\d\d  /, ''))) return; // how long a line stood never falls twice alike, and the reader has it in words
+    const after = lines.slice(i).map(pic).find((k) => k >= 0);
+    if (after !== undefined) hit.add(after);
+  });
+  const open = new Set([...hit].flatMap((i) => [i - 1, i, i + 1]).filter((i) => i >= 0 && i < names.length));
+  return !open.size || open.size > names.length / 2 ? names : names.filter((_, i) => open.has(i));
+}
+
 /** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from @param {boolean} seen the screens showed the same */
 export const needed = (sig, was, seen) => (sig.talk === undefined ? ['recheck'] : [...(seen && sig.looks === was.looks ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
 
@@ -125,14 +150,25 @@ export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2
 const UNSEEN = /lifter3d|\.glb$|\.(mp3|wav|ogg)$/;
 export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n'));
 
-/** How this version gets judged, going by the receipts of its page so far. seen: did that receipt's walk show the same, where the words never fall twice alike? */
-export function modeFor(rows, page, sig, full = false, seen = () => false) {
+/** How much of what a person meets differs between two walks, in percent of their lines. */
+export function share(was, is) {
+  const d = changed(was, is);
+  return Math.round((100 * (d.gone.length + d.come.length)) / Math.max(1, was.split('\n').length + is.split('\n').length));
+}
+
+/**
+ * How this version gets judged, going by the receipts of its page so far. seen: did that receipt's walk show the same, where the words never fall twice alike?
+ * far: how much of the page (percent) differs from the whole reading nearest to it. With that known, size decides when the whole page is read again and not a count:
+ * on the ride page every whole reading of a small change named the points of the one before (docs/critics.md). It measures from a whole reading, so small steps add up.
+ */
+export function modeFor(rows, page, sig, full = false, seen = () => false, far = null) {
   const mine = rows.filter((r) => r.page === page);
   const same = mine.filter((r) => r.kind !== 'same' && r.unseen === sig.unseen && r.looks === sig.looks && r.talk === sig.talk && (r.walk === sig.walk || seen(r.id))).at(-1);
   if (same) return { kind: 'same', of: same };
   const judged = mine.filter((r) => r.kind !== 'same');
   const whole = judged.map((r) => r.kind).lastIndexOf('full');
-  if (full || whole < 0 || judged.length - 1 - whole >= MOST_RECHECKS) return { kind: 'full' };
+  const due = far ? far(judged.filter((r) => r.kind === 'full')) >= BIG : judged.length - 1 - whole >= MOST_RECHECKS;
+  if (full || whole < 0 || due) return { kind: 'full' };
   return { kind: 'recheck', of: judged };
 }
 
@@ -213,7 +249,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
   const text = read(join(dir, 'walk.txt'));
   const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, LIFT_LIKE) && saidAlike(was, text) && stoodAlike(was, text); };
-  const mode = modeFor(rows, page, sig, full, showed);
+  const far = (whole) => Math.min(...whole.map((r) => kept(r.id)).filter(Boolean).map((was) => share(was.split('\nROOM ON THE SCREEN')[0], text)));
+  const mode = modeFor(rows, page, sig, full, showed, s.whole === 'by size' ? far : null);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
   if (mode.kind === 'same') {
     const id = nextId(rows);
@@ -224,7 +261,7 @@ async function run({ root, ledger, page, full, at, walked }) {
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
   if (mode.kind === 'recheck') mode.of = closest(mode.of, kept, heard);
-  const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, sections, readers: {} };
+  const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, shots: shotsOf(seen), sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');
     writeFileSync(join(dir, `${name}.md`), prompt);
@@ -239,7 +276,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('recheck')) {
     const d = changed(kept(mode.of.id) ?? '', heard);
     writeFileSync(join(dir, 'changed.txt'), `GONE SINCE THE VERSION BEFORE\n${d.gone.join('\n')}\n\nNEW IN THIS VERSION\n${d.come.join('\n')}\n`);
-    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'recheck.json'), before: before.recheck }), codes);
+    const open = touched(seen, mode.of.unseen === sig.unseen ? mode.of.shots : undefined, text, d.come);
+    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: open, alike: names.length - open.length, out: join(dir, 'recheck.json'), before: before.recheck }), Object.fromEntries(open.map((n) => [n, codes[n]])));
   }
   if (who.includes('looks')) set('looks', looksPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
   if (who.includes('bones')) {

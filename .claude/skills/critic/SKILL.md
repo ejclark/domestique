@@ -18,8 +18,9 @@ owner still finds himself makes the critics better.
    The rest is in `metrics/critic/K-3.json`: take the "slows" two readers share, leave the taste.
 4. Commit `metrics/critic.jsonl` and `metrics/critic/` with the change.
 
-Cost, lifting: whole reading about 260k tokens, recheck about 150k. Ride: whole about 430k, a changed screen about 190k, changed words about 100k. Every
-fourth change a whole one again, so finish a batch of small changes first and judge it once.
+Cost, lifting: whole reading about 260k tokens, recheck about 150k. Ride: whole about 430k, a changed screen about 190k, changed words about 100k. A recheck
+opens only the pictures that changed and their neighbours. The lifting page is read whole at every fourth change, the ride page when a fifth of it
+differs from every whole reading so far. So finish a batch of small changes first and judge it once.
 
 A point on the lifting page that comes back after a release can't be answered in words again (ADR 0113): fix it, or `critic.mjs answer <id> <n> --ask
 "<one question for the owner>"` and put that question in your hand-back. His decision, in generic words: `--his "<it>"`.
