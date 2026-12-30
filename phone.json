@@ -1,0 +1,1097 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 6
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Incline and curls.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 8
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 6
+   },
+   "coach": [
+    "-0.1 s: First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:27 | End workout | Say “ready” | Incline press | 8 | reps | 7.5 | lb | Bench | 30° | seat to 10 | How to do it | Swap this lift | Skip this lift | − | Lighter | 15 | lb each | 7.5 to warm up | + | Heavier | I'm ready",
+    "bar": "First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 15,
+   "words": [
+    "\"First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.\" is cut in its height by buddy-words"
+   ]
+  },
+  {
+   "step": {
+    "set": 4
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 8,
+     "lift": "",
+     "waited": 162
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 5,
+     "lift": "",
+     "waited": 31
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 32
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 1
+    }
+   ],
+   "coach": [
+    "-368.3 s: No Claude key, so I run the sets and write down what you say.",
+    "-219.8 s: 8 reps. Say done. Follow my count.",
+    "-213.5 s: Go.",
+    "-210.0 s: 1.",
+    "-206.0 s: 2.",
+    "-202.0 s: 3.",
+    "-198.0 s: 4.",
+    "-194.0 s: 5.",
+    "-190.0 s: 6.",
+    "-186.0 s: 7.",
+    "-184.5 s: Weights to your chest, then knees up, sit up. Rest 45.",
+    "-174.5 s: Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-150.5 s: 5 reps.",
+    "-145.5 s: Go.",
+    "-142.0 s: 1.",
+    "-138.0 s: 2.",
+    "-134.0 s: 3.",
+    "-130.0 s: 4.",
+    "-126.0 s: 5. (CUT OFF)",
+    "-124.8 s: Put both back in their cradles. Rest 45.",
+    "-114.8 s: Get the fixed pair of 15s.",
+    "-90.8 s: 10 reps. Leave 2 or 3 in the tank.",
+    "-83.8 s: Go.",
+    "-80.3 s: 1.",
+    "-76.3 s: 2.",
+    "-72.3 s: 3.",
+    "-68.3 s: 4.",
+    "-64.3 s: 5.",
+    "-60.3 s: 6.",
+    "-56.3 s: 7.",
+    "-52.3 s: 8.",
+    "-49.0 s: Weights to your chest, then knees up, sit up. Put the 15s down. (CUT OFF)",
+    "-45.3 s: Now curl, 12.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. 11 reps. Leave 2 or 3 in the tank.",
+    "-0.3 s: Put both back in their cradles. Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 1:13 | Incline press | set 2 of 4 | 10 | reps | Curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left null",
+      "curl 11 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 399
+  },
+  {
+   "step": {
+    "say": "maybe one or two",
+    "wait": 3,
+    "pic": "early"
+   },
+   "coach": [
+    "-0.1 s: Curl, 1 left.",
+    "1.4 s: Put both back in their cradles. Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 1:08 | Incline press | set 2 of 4 | 10 | reps | Incline press: how many more? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “maybe one or two”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left null",
+      "curl 11 12.5 left 1"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 403,
+   "pic": "phone-01-early.png"
+  },
+  {
+   "step": {
+    "run": 18
+   },
+   "coach": [
+    "12.4 s: Then incline press."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 0:50 | Incline press | set 2 of 4 | 10 | reps | Incline press: how many more? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left null",
+      "curl 11 12.5 left 1"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 422
+  },
+  {
+   "step": {
+    "say": "maybe one or two",
+    "wait": 4,
+    "pic": "asked-pair"
+   },
+   "coach": [
+    "-0.1 s: Incline press, 1 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | Rep 2 | 0:44 | Incline press | set 2 of 4 | 10 | reps | Incline press, 1 left.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 427,
+   "pic": "phone-02-asked-pair.png"
+  },
+  {
+   "step": {
+    "set": 2
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 29
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 2
+    }
+   ],
+   "coach": [
+    "-97.2 s: Incline press. 10 reps at 15.",
+    "-87.2 s: Sit, kick, lie down, weights up. I'll count you in.",
+    "-72.5 s: Go.",
+    "-69.0 s: 1.",
+    "-65.0 s: 2.",
+    "-61.0 s: 3.",
+    "-57.0 s: 4.",
+    "-53.0 s: 5.",
+    "-49.0 s: 6.",
+    "-45.7 s: Weights to your chest, then knees up, sit up. Put the 15s down. (CUT OFF)",
+    "-41.7 s: Now curl. 10 reps.",
+    "-0.2 s: Put both back in their cradles. Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 1:13 | Incline press | set 3 of 4 | 10 | reps | Curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left null",
+      "curl 10 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 546
+  },
+  {
+   "step": {
+    "run": 22
+   },
+   "coach": [
+    "17.2 s: Then incline press.",
+    "18.7 s: Curl first: how many were left on each?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 0:51 | Incline press | set 3 of 4 | 10 | reps | Curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left null",
+      "curl 10 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 568
+  },
+  {
+   "step": {
+    "say": "two and one",
+    "wait": 4
+   },
+   "coach": [
+    "0.0 s: Curl 2, incline press 1 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | Rep 2 | 0:45 | Incline press | set 3 of 4 | 10 | reps | Curl 2, incline press 1 left.",
+    "bar": "Got “two and one”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 2"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 573
+  },
+  {
+   "step": {
+    "set": 2
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 31
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 1
+    }
+   ],
+   "coach": [
+    "-97.6 s: Incline press. 10 reps at 15.",
+    "-87.6 s: Sit, kick, lie down, weights up. I'll count you in.",
+    "-72.8 s: Go.",
+    "-69.3 s: 1.",
+    "-65.3 s: 2.",
+    "-61.3 s: 3.",
+    "-57.3 s: 4.",
+    "-53.3 s: 5.",
+    "-49.3 s: 6.",
+    "-45.8 s: Weights to your chest, then knees up, sit up. Put the 15s down. (CUT OFF)",
+    "-41.8 s: Now curl. 10 reps.",
+    "-0.3 s: Put both back in their cradles. Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 1:13 | Incline press | set 4 of 4 | 10 | reps | Curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 2",
+      "incline-press 10 15 left null",
+      "curl 10 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 694
+  },
+  {
+   "step": {
+    "run": 22
+   },
+   "coach": [
+    "17.2 s: Then incline press.",
+    "18.7 s: Curl first: how many were left on each?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 0:51 | Incline press | set 4 of 4 | 10 | reps | Curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 2",
+      "incline-press 10 15 left null",
+      "curl 10 12.5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 716
+  },
+  {
+   "step": {
+    "say": "one or two on both",
+    "wait": 4
+   },
+   "coach": [
+    "-0.0 s: Curl 1, incline press 1 left."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | Rep 2 | 0:44 | Incline press | set 4 of 4 | 10 | reps | Curl 1, incline press 1 left.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 2",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 1"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 722
+  },
+  {
+   "step": {
+    "say": "two",
+    "wait": 4
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | Rep 3 | 0:40 | Incline press | set 4 of 4 | 10 | reps | Curl 1, incline press 1 left.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 22,
+     "next": "work incline-press 10 15",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 2",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 1"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 727
+  },
+  {
+   "step": {
+    "set": 14
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 24
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 9,
+     "lift": "",
+     "waited": 2
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 61
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 16,
+     "lift": "",
+     "waited": 12
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 63
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 16,
+     "lift": "",
+     "waited": 33
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 62
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 16,
+     "lift": "",
+     "waited": 33
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 63
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 62
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 18,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 72
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 18,
+     "lift": "",
+     "waited": 13
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 13,
+     "lift": "",
+     "waited": 73
+    }
+   ],
+   "coach": [
+    "-1309.3 s: Incline press. 10 reps at 15. Last set.",
+    "-1299.3 s: Sit, kick, lie down, weights up. I'll count you in.",
+    "-1284.5 s: Go.",
+    "-1281.0 s: 1.",
+    "-1277.0 s: 2.",
+    "-1273.0 s: 3.",
+    "-1269.0 s: 4.",
+    "-1265.0 s: 5.",
+    "-1261.0 s: 6.",
+    "-1257.5 s: Weights to your chest, then knees up, sit up. Put the 15s down. (CUT OFF)",
+    "-1253.5 s: Now curl. 9 reps.",
+    "-1215.3 s: Rest 75.",
+    "-1195.3 s: Chest-supported row next. Back to 45. Seat to 0. Dial both to 20. Dial both ends in the cradle. Shake it: no plate moves. Palms face each other.",
+    "-1184.5 s: Curl first: how many were left on each?",
+    "-1151.5 s: 10 reps. Leave 2 or 3 in the tank.",
+    "-1144.5 s: Go.",
+    "-1141.0 s: 1.",
+    "-1137.0 s: 2.",
+    "-1133.0 s: 3.",
+    "-1129.0 s: 4.",
+    "-1125.0 s: 5.",
+    "-1121.0 s: 6.",
+    "-1117.0 s: 7.",
+    "-1113.0 s: 8.",
+    "-1109.8 s: Logged.",
+    "-1109.0 s: Did you get them all?",
+    "-1095.8 s: Now lateral raise, 5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. 16 reps. Leave 2 or 3 in the tank.",
+    "-1034.8 s: Rest 75.",
+    "-1014.8 s: Then chest-supported row. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-1009.0 s: Lateral raise first: how many were left on each?",
+    "-979.5 s: Chest-supported row. 10 reps at 20.",
+    "-969.5 s: I'll count you in.",
+    "-959.5 s: Go.",
+    "-956.0 s: 1.",
+    "-952.0 s: 2.",
+    "-948.0 s: 3.",
+    "-944.0 s: 4.",
+    "-940.0 s: 5.",
+    "-936.0 s: 6.",
+    "-932.0 s: 7.",
+    "-928.0 s: 8.",
+    "-927.3 s: Logged.",
+    "-926.5 s: Did you get them all?",
+    "-907.8 s: Now lateral raise, 16 reps. Both arms out and a little forward, elbows leading, thumbs level or slightly up. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-831.3 s: Rest 75.",
+    "-811.5 s: Then chest-supported row. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-805.8 s: Lateral raise first: how many were left on each?",
+    "-776.3 s: Chest-supported row. 10 reps at 20.",
+    "-766.3 s: I'll count you in.",
+    "-756.3 s: Go.",
+    "-752.8 s: 1.",
+    "-748.8 s: 2.",
+    "-744.8 s: 3.",
+    "-740.8 s: 4.",
+    "-736.8 s: 5.",
+    "-732.8 s: 6.",
+    "-728.8 s: 7.",
+    "-724.8 s: Logged.",
+    "-724.0 s: Did you get them all?",
+    "-704.8 s: Now lateral raise, 16 reps. Both arms out and a little forward, elbows leading, thumbs level or slightly up. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-628.5 s: Rest 75.",
+    "-608.5 s: Then chest-supported row. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-602.8 s: Lateral raise first: how many were left on each?",
+    "-573.3 s: Chest-supported row. 10 reps at 20. Last set.",
+    "-563.3 s: I'll count you in.",
+    "-553.5 s: Go.",
+    "-550.0 s: 1.",
+    "-546.0 s: 2.",
+    "-542.0 s: 3.",
+    "-538.0 s: 4.",
+    "-534.0 s: 5.",
+    "-530.0 s: 6.",
+    "-526.0 s: 7.",
+    "-522.0 s: 8.",
+    "-521.3 s: Put both back in their cradles. Rest 75.",
+    "-517.8 s: Did you get them all?",
+    "-501.8 s: Overhead triceps next. Back to 75. Seat to 10. Get one fixed 8. One dumbbell hanging on end. Both palms under its top plate.",
+    "-457.8 s: 13 reps. Leave 2 or 3 in the tank.",
+    "-406.3 s: Put the 8 down.",
+    "-402.6 s: Now pull-apart, the medium band. 18 reps. Leave 2 or 3 in the tank.",
+    "-335.3 s: Put the band down. Rest 75.",
+    "-315.3 s: Then overhead triceps.",
+    "-313.8 s: Pull-apart first: how many were left on each?",
+    "-270.1 s: Overhead triceps. 13 reps at 8.",
+    "-209.1 s: Put the 8 down.",
+    "-193.8 s: Now pull-apart. 18 reps.",
+    "-126.5 s: Put the band down. Rest 75.",
+    "-106.5 s: Then overhead triceps.",
+    "-105.0 s: Pull-apart first: how many were left on each?",
+    "-61.3 s: Overhead triceps. 13 reps at 8. Last set.",
+    "-0.3 s: Last set done."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 20 of 20 sets · 31:16 | End workout | Last set done | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | Most people guess about one rep low. | Logged Overhead dumbbell triceps extension: 13 reps × 8 lb dumbbell | − | 13 | reps | + | − | 8 | lb | + | in the range | range 10–15 reps",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 21,
+     "of": 22,
+     "next": "work triceps 13 8",
+     "log": [
+      "incline-press 8 7.5 left null",
+      "incline-press 5 10 left null",
+      "incline-press 10 15 left 1",
+      "curl 11 12.5 left 1",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 2",
+      "incline-press 10 15 left 1",
+      "curl 10 12.5 left 1",
+      "incline-press 10 15 left null",
+      "curl 9 12.5 left null",
+      "cs-row 10 20 left null",
+      "lateral-raise 16 5 left null",
+      "cs-row 10 20 left null",
+      "lateral-raise 16 5 left null",
+      "cs-row 10 20 left null",
+      "lateral-raise 16 5 left null",
+      "cs-row 10 20 left null",
+      "triceps 13 8 left null",
+      "band-pull-apart 18 1 left null",
+      "triceps 13 8 left null",
+      "band-pull-apart 18 1 left null",
+      "triceps 13 8 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 2053,
+   "words": [
+    "\"Logged Overhead dumbbell triceps extension: 13 reps × 8 lb dumbbell\" runs off the screen, to 472 of 412",
+    "\"Logged Overhead dumbbell triceps extension: 13 reps × 8 lb dumbbell\" is cut at the side by logged",
+    "\"Logged Overhead dumbbell triceps extension: 13 reps × 8 lb dumbbell\" is cut at the side by live"
+   ]
+  }
+ ],
+ "errors": []
+}
