@@ -48,7 +48,7 @@ export async function names(ids = MOVED, outfit = 'tank') {
   const body = await readBody(), lifts = await loadLifts(ids), out = {};
   for (const id of ids) {
     const lift = dialCup(onLegPiece(lifts[id])), show = perform(lift, body), near = (v) => Math.round(v * 200) / 200 + 0;
-    const at = [0, 0.5, 1].map((k) => Object.values(show.by(k).joints).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
+    const at = [0, 0.5, 1].map((k) => [show.by(k)].flatMap((s) => [...Object.values(s.joints), ...Object.values(s.hinge)]).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
     out[id] = createHash('sha256').update(JSON.stringify([at, SPOTS[id]?.main, lift.bench ?? null, lift.gear?.map((g) => g.kind) ?? [], SMALL[id] ?? null, SIZE, ...worn(outfit)])).digest('hex').slice(0, 12);
   }
   return out;

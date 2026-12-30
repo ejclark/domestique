@@ -35,7 +35,7 @@ const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8' });
 export async function namesOf(ids = MOVED, outfit = 'tank') {
   const body = await readBody(), near = (v) => Math.round(v * 200) / 200 + 0, out = {};
   for (const id of ids) {
-    const all = await momentsOf(id, body), points = (s) => Object.values(s.joints).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near);
+    const all = await momentsOf(id, body), points = (s) => [...Object.values(s.joints), ...Object.values(s.hinge)].flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near);
     const each = Object.entries(all).map(([card, m]) => [card, m.empty ? null : points(m.solved), viewOf(m, (SPOTS[id] ?? PLAIN).main), m.bench, m.gear.map((g) => g.kind), (m.stands ?? []).length]);
     out[id] = createHash('sha256').update(JSON.stringify([each, moveFor(id).tempo, SMALL[id] ?? null, SIZE, FILM, dress(outfit), ...worn(outfit)])).digest('hex').slice(0, 12);
   }

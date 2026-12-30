@@ -13,7 +13,7 @@ function reaching(k, breath, y) {
     leg[s] = legBy(s, hips, pelvis, t, shin, [shin[1], -shin[0], sign(s) * 0.08], mix(16, 6, go));
     // the arm: straight up, then back past the head in one long arc; the other one wavers a degree to keep balance
     const back = s === 'R' ? k ** 0.97 : 0, u = 90 - 66 * back - (s === 'L' ? 1.2 * k : 0), out = mix(0.05, 0.16, back), e = mix(9, 7, back);
-    const dir = (a, w) => [Math.cos(rad(a)), Math.sin(rad(a)), sign(s) * w], fore = dir(u + e, out - 0.06);
+    const dir = (a, w) => [Math.cos(rad(a)), Math.sin(rad(a)), sign(s) * w], fore = dir(u - e, out - 0.06);
     arm[s] = { ...limb(dir(u, out), fore), ...openHand(fore, way(s, Math.sin(rad(u)) * 0.35, -Math.cos(rad(u)) * 0.35, -1), 0.14), level: undefined, blade: { up: 26 * back } };
   }
   return { hips, pelvis, chest: facing(90 + 0.6 * (1 - breath)), head: facing(99.3 + 0.3 * k), blades: { back: -2, up: 0 }, legs: leg, arms: arm };

@@ -41,7 +41,7 @@ export function makeLegPiece(paint) {
   g.add(mesh([rod([px, py, -0.05], [px, py, 0.05], 0.014), rod([post - 0.05, 0.36, 0], [post - 0.032, 0.36, 0], 0.012)], paint.bright));
   const cushion = both((s) => { const c = slab(pad.deep, pad.wide, 0.062, { soft: 0.022, r: 0.03 }); c.rotateZ(rad(6)); return moved(c, pad.x + 0.015, pad.top, s * (0.055 + pad.wide / 2)); }); g.add(mesh(cushion, paint.pad));
   for (const s of [1, -1]) { // the handles, back and down along the bench's slope
-    const a = [pad.x + 0.01, pad.top - 0.09, s * 0.29], b = [pad.x - 0.06, pad.top - 0.105, s * 0.325], [ex, ey] = down(b[0], b[1], 0.03), [fx, fy] = down(b[0], b[1], 0.24);
+    const a = [pad.x + 0.01, pad.top - 0.06, s * 0.29], b = [pad.x - 0.06, pad.top - 0.075, s * 0.325], [ex, ey] = down(b[0], b[1], 0.03), [fx, fy] = down(b[0], b[1], 0.24);
     g.add(mesh([rod(a, b, 0.012), rod(b, [ex, ey, b[2]], 0.012)], paint.steel), mesh([rod([ex, ey, b[2]], [fx, fy, b[2]], 0.0165, 22)], paint.dark));
   }
   // the lever, drawn at rest about its axle
