@@ -3,8 +3,8 @@
    Everything keeps its place and its size from rest to rest, whatever comes up: a question, the three steps and the line of words share one row that is always there.
    What was a color, a pill or a bar with no word to it is gone from here. A laptop, a TV and a phone on its side have their own (lift-rest.css, strength-wide.css). */
 @media (orientation: portrait) and (max-width: 599px) {
-  .st-lift #live#live#live[data-screen="rest"]:not([hidden]) { --foot: 84px; --say-row: 108px; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 56px minmax(120px, 1fr) minmax(var(--say-row), auto) 58px auto calc(0.8 * var(--foot)) 22px auto;
-    grid-template-areas: "bar bar" "name name" "stage stage" "said said" "load load" "also also" "clock reps" "label reps" "act act"; }
+  .st-lift #live#live#live[data-screen="rest"]:not([hidden]) { --foot: 84px; --say-row: 108px; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 56px minmax(120px, 1fr) minmax(var(--say-row), auto) 58px auto auto calc(0.8 * var(--foot)) 22px auto;
+    grid-template-areas: "bar bar" "name name" "stage stage" "said said" "load load" "bench bench" "hold hold" "clock reps" "label reps" "act act"; }
   .st-lift #live#live[data-screen="rest"] :is(.st-next, .st-next-target) { display: contents; --bg: inherit; --strong: inherit; --text: inherit; --muted: inherit; --mark-cyan: inherit; --kit: inherit; --rule: inherit; }
 
   /* The bar: the ways out behind one button, when it will be over, which set comes */
@@ -15,7 +15,7 @@
   .st-lift #live#live[data-screen="rest"]:not([data-ways="true"]) > .st-bar > :is(#leave, #finish) { display: none; }
   .st-lift #live#live[data-screen="rest"][data-ways="true"] > .st-bar > :is(#leave, #finish) { display: flex; align-items: center; width: auto; min-width: 0; min-height: 48px; margin: 0; padding: 0 16px; border-color: var(--rule); opacity: 1; visibility: visible; pointer-events: auto; font: 600 17px/1 var(--font-text); }
   .st-lift #live#live[data-screen="rest"][data-ways="true"] > .st-bar > .st-time, .st-lift #live#live[data-screen="rest"][data-ways="true"] .st-next-set { visibility: hidden; position: absolute; }
-  .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time, .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time > b { margin: 0; color: var(--text); font: 600 16px/1.3 var(--font-text); letter-spacing: 0; }
+  .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time, .st-lift #live#live[data-screen="rest"] > .st-bar > .st-time > b { margin: 0 auto 0 0; color: var(--text); font: 600 16px/1.3 var(--font-text); letter-spacing: 0; }
   .st-lift #live#live[data-screen="rest"] .st-next-set, .st-lift #live#live[data-screen="rest"] .st-next-set.st-warm { grid-area: bar; align-self: center; justify-self: end; margin: 0; color: var(--text); font: 600 16px/1.3 var(--font-text); text-transform: none; }
   .st-lift #live#live[data-screen="rest"] .st-next-set::first-letter { text-transform: uppercase; }
   .st-lift #live#live[data-screen="rest"] .st-next-set::before { display: none; }
@@ -26,9 +26,11 @@
   /* The lifter: his room goes on a little behind the words over and under him */
   .st-lift #live#live[data-screen="rest"] > .st-stage:not([hidden]) { grid-area: stage; margin: -6px 0 -14px; }
   /* What the last set is kept as, and what this one was last time: quiet, in the corners over him */
-  .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: stage; z-index: 2; align-self: start; justify-self: start; display: grid; justify-items: start; gap: 0; margin: 0; padding: 0; text-align: left; }
+  .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: stage; z-index: 2; align-self: start; justify-self: start; display: block; width: auto; max-width: 62%; margin: 0; padding: 0; text-align: left; }
   .st-lift #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift, .st-kept-lb) { color: var(--muted); font: 600 15px/1.35 var(--font-text); }
   .st-lift #live#live[data-screen="rest"] > .st-kept > .st-past { padding: 0; background: none; box-shadow: none; color: var(--muted); font: 600 15px/1.35 var(--font-text); letter-spacing: 0; text-transform: none; }
+  .st-lift #live#live[data-screen="rest"] > .st-kept > * { display: inline; margin: 0 0.3em 0 0; }
+  .st-lift #live#live[data-screen="rest"] > .st-kept > .st-fix-word { display: block; font: 600 15px/1.35 var(--font-text); }
   .st-lift #live#live[data-screen="rest"] .st-last { grid-area: stage; z-index: 2; align-self: start; justify-self: end; margin: 0; color: var(--muted); font: 600 15px/1.35 var(--font-text); }
 
   /* One row for all that is said or asked: the three steps, a line of words, a question with its answers. It is there in every rest, so nothing makes room for it */
@@ -38,6 +40,11 @@
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin: 0 0 4px; font-size: 14px; line-height: 18px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 58px; }
 
+  .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"] > .st-ask:not([hidden]) { display: grid; gap: 4px; }
+  .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > :is(.st-past-row, .st-q, .st-rir-row) { grid-area: auto; align-self: auto; justify-self: stretch; height: auto; margin: 0; text-align: left; }
+  .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
+
   /* The weight: one line, one place, one size. New or not is its first word and its color */
   .st-lift #live#live[data-screen="rest"] .st-load-say { grid-area: load; display: block; align-self: center; justify-self: center; margin: 0; white-space: nowrap; font: 700 min(50px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/58px var(--font-num); letter-spacing: -0.02em; }
   .st-lift #live .st-load-say::after { content: attr(data-say); }
@@ -45,20 +52,21 @@
   .st-lift #live#live[data-screen="rest"] .st-next-target > :is(.st-load-mark, .st-by, .st-cell:not(:first-child)) { display: none; }
   .st-lift #live#live[data-screen="rest"] :is(.st-bench, .st-over, .st-why-rest) { display: none; }
   /* How the bench stands and how to hold it, in the rest before a lift that needs saying */
-  .st-lift #live#live[data-screen="rest"] :is(.st-bench-say, .st-hold) { grid-area: also; display: block; align-self: center; justify-self: center; margin: 0; color: var(--text); font: 600 17px/24px var(--font-text); }
+  .st-lift #live#live[data-screen="rest"] :is(.st-bench-say, .st-hold) { grid-area: bench; display: block; justify-self: center; margin: 0; color: var(--text); font: 600 17px/22px var(--font-text); text-align: center; }
+  .st-lift #live#live[data-screen="rest"] .st-bench-say::first-letter { text-transform: uppercase; }
+  .st-lift #live#live[data-screen="rest"] .st-hold { grid-area: hold; }
 
   /* Along the foot: how long, and how many */
   .st-lift #live#live[data-screen="rest"] .st-clock, .st-lift #live#live#live[data-screen="rest"][data-soon="true"] .st-clock:not([data-big=""]) { grid-area: clock; align-self: end; margin: 0; color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .st-lift #live#live[data-screen="rest"][data-held="true"] .st-clock { font-size: 38px; line-height: 1; letter-spacing: -0.02em; color: var(--mark-cyan); }
   .st-lift #live#live[data-screen="rest"] > .st-label:not(:empty) { grid-area: label; align-self: end; margin: 0; padding: 0; background: none; color: var(--muted); font: 600 16px/20px var(--font-text); letter-spacing: 0; text-transform: none; }
-  .st-lift #live#live[data-screen="rest"] .st-rest-line { display: none; }
-  .st-lift #live#live[data-screen="rest"] .st-next-target > .st-cell:first-child { grid-area: reps; align-self: end; justify-self: end; display: grid; justify-items: end; }
-  .st-lift #live#live[data-screen="rest"] .st-next-target > .st-cell:first-child .st-n { font: 700 var(--foot)/0.8 var(--font-num); letter-spacing: -0.04em; color: var(--strong); }
-  .st-lift #live#live[data-screen="rest"] .st-next-target > .st-cell:first-child :is(.st-u, .st-per) { margin: 0; color: var(--muted); font: 600 16px/20px var(--font-text); }
-  .st-lift #live#live[data-screen="rest"] .st-tempo { grid-area: also; justify-self: end; }
+  .st-lift #live#live[data-screen="rest"] .st-rest-line, .st-lift #live#live[data-screen="rest"] > :is(.st-target, .st-set-line, .st-exercise, .st-set-say, .st-set-togo, .st-set-what, .st-set-cue, .st-tank, .st-works, .st-count-ctl) { display: none; } /* a set's own parts: one of them made a column of its own */
+  .st-lift #live#live[data-screen="rest"] .st-next-target > .st-cell:first-child { grid-area: reps; align-self: end; justify-self: end; display: grid; grid-template: auto 22px / auto auto; justify-content: end; column-gap: 4px; }
+  .st-lift #live#live[data-screen="rest"] .st-next-target > .st-cell:first-child .st-n { grid-area: 1 / 1 / 2 / -1; justify-self: end; font: 700 var(--foot)/0.8 var(--font-num); letter-spacing: -0.04em; color: var(--strong); }
+  .st-lift #live#live[data-screen="rest"] .st-next-target > .st-cell:first-child :is(.st-u, .st-per) { grid-row: 2; align-self: end; justify-self: end; margin: 0; color: var(--muted); font: 600 16px/20px var(--font-text); }
+  .st-lift #live#live[data-screen="rest"] .st-tempo { grid-area: bench; justify-self: end; }
 
   /* The last seconds run on into the count: they stand where the clock did, and the lift, the weight and the reps stay */
-  .st-lift #live#live[data-screen="rest"][data-into="true"] > :is(.st-target, .st-set-line) { display: none; }
   .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in { grid-area: clock; place-self: end start; translate: none; display: flex; align-items: baseline; gap: 10px; font: 600 20px/1 var(--font-text); }
   .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in > b { color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); }
 }
