@@ -26,7 +26,7 @@ const PLAYS = { 'split-squat': {
 } };
 /**
  * How real the weights are, 0..1: everything a lift uses is in the picture from its first moment, and nothing comes, goes or jumps (Eric, Dec 27). Until he bends down for them, and
- * once he has put them down again, they are chalk on the floor where they lie; in between they are iron. Both changes come while he kneels still beside them.
+ * once he has put them down again, they are an outline of light on the floor where they lie; in between they are iron. Both changes come while he kneels still beside them.
  */
 export function solidAt(part, t, sec, empty = false) {
   if (empty || part === 'kneel' || part === 'out') return 0;

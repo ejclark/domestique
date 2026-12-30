@@ -2,18 +2,18 @@
  * A lift going round for ever: one contained part, the same wherever a lift is shown. He does the rep at a set's own pace and it ends exactly where it began, so nobody
  * can say where the round starts.
  *
- *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/); plain: no chalk; lead: the one that matters on this page (today's first lift)
+ *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/); plain: no light; lead: the one that matters on this page (today's first lift)
  *   loop.waitAt = 2.25; loop.hurry()                            he stands still a beat longer at that second of every round (null: nowhere), and gets there fast this once
  *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
  *   - Always a square (seen from close by: upright), as wide as its place. The page gives it room, never another crop.
- *   - A still picture first: the far end of the rep, chalk and all. It is the round's own first picture, so it starts and stops without a jump.
+ *   - A still picture first: the far end of the rep, light and all. It is the round's own first picture, so it starts and stops without a jump.
  *   - One at a time on a page: the one touched, else the lead, else the only one there. The others stand still in their best pose.
  *   - It plays while it is in view. Sent to rest, it finishes its round first. A tap on the one that plays rests it, a tap on another plays that one.
  *   - Every round is the same: the same marks at the same moments, nothing kept for a first time. Who missed it watches four seconds more.
  *   - A device that asks for less motion gets the still; a tap still plays it.
- *   - The words of the chalk stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
+ *   - The words of the light stand on the page, not in the film: sharp at any size, and gone where they'd be too small to read (lift-loop.css).
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';

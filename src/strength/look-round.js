@@ -1,9 +1,9 @@
 /**
- * Looking at the 3D lifter from any side, on the page: the words for it, the hand on his picture, and when the chalk beside him is drawn.
+ * Looking at the 3D lifter from any side, on the page: the words for it, the hand on his picture, and when the light beside him is drawn.
  * The camera itself is ../lifter3d/around.js; the count, the clock and the lesson never hear of any of this.
  *
  *   viewIn(text)       "side view", "from the front", "zoom in" -> the name of a view, or null. "Back" is heard as any other "back": a turned lifter goes back first (buddy-commands.js)
- *   drawsNow(o)        may the chalk be there now? While they learn and while they rest; wiped before a set gets hard
+ *   drawsNow(o)        may the light be there now? While they learn and while they rest; wiped before a set gets hard
  *   wireLook(o)        a finger, a mouse or a wheel on his picture, and a small button for each view beside it
  */
 

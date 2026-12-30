@@ -1135,7 +1135,7 @@ function drawWireNow(v, seen) {
   wire.draw({ moment, tec: rest && $('live').dataset.held !== 'true' ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
 }
 
-/** When he last turned the lifter: in a set the chalk beside him comes back for a moment. */
+/** When he last turned the lifter: in a set the light beside him comes back for a moment. */
 let turnedAt = -Infinity;
 /** Another side of the lifter, by a word or a button. "Back" with nothing turned is about something else. @returns {boolean} */
 function lookFrom(name) {
