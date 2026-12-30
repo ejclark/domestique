@@ -1,0 +1,4 @@
+pass  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  45905 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":56635,"results":[{"name":"no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size","device":"pixel6","ok":true,"ms":45905,"detail":{"looked":195}}]}
+(node:2445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
