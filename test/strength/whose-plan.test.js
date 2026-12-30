@@ -25,6 +25,6 @@ test('a browser with nothing of its own says so, with the way to his; one that h
 });
 test('on a phone it is the one line on top, before an offer to start easy', () => {
   const vm = { today: { rest: null, part: '' }, note: null, easy: { offer: true, title: 'Start easy' } };
-  assert.deepEqual(frontLine(vm, { whose: whosePlan({ starter: true, copies: true, me: null, did: null }) }), { say: 'Starter plan. Sign in for your own', to: 'in' });
+  assert.deepEqual(frontLine(vm, { whose: whosePlan({ starter: true, copies: true, me: null, did: null }) }), { say: 'Starter plan. Sign in', to: 'in' });
   assert.equal(frontLine(vm).say, 'Start easy');
 });

@@ -12,7 +12,7 @@ export const isStarter = (d) => !d.sessions.length && !Object.keys(d.lifts).leng
 /** The days are his and every weight is still the app's guess (Eric, Dec 29: a whole workout at 20 and 12.5 lb): said before the first set, with the way to his own in one tap. */
 const guessed = (me) => (me
   ? { kind: 'whose', title: 'Starter weights, not yours yet', sub: '', way: 'Set your own', at: '#usual', short: 'Starter weights. Set your own' }
-  : { kind: 'whose', title: 'Starter weights, not yours yet', sub: '', way: 'Sign in for your own', short: 'Starter weights. Sign in for your own' });
+  : { kind: 'whose', title: 'Starter weights, not yours yet', sub: '', way: 'Sign in for your own', short: 'Starter weights. Sign in' });
 
 /**
  * What stands beside it, or null: it is theirs, or there is nowhere to keep one.
@@ -22,7 +22,7 @@ const guessed = (me) => (me
 export function whosePlan({ starter, guesses = false, copies, me, did }) {
   if (!copies) return null;
   if (!starter) return guesses ? guessed(me) : null;
-  if (!me) return { kind: 'whose', title: 'This is a starter plan', sub: '', way: 'Sign in to see your own', short: 'Starter plan. Sign in for your own' };
+  if (!me) return { kind: 'whose', title: 'This is a starter plan', sub: '', way: 'Sign in to see your own', short: 'Starter plan. Sign in' };
   if (did === null) return { kind: 'whose', title: 'Getting your plan', sub: '', way: '', short: 'Getting your plan', waits: true };
   if (['all', 'ask'].includes(did)) return guesses ? guessed(me) : null; // nothing online: it is theirs from here on
   return { kind: 'whose', title: 'This is a starter plan', sub: 'Your own didn’t come: no answer from your account. It tries again by itself.', way: '', short: 'Starter plan. Yours didn’t come yet' };
