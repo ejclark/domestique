@@ -2,7 +2,7 @@
 /**
  * How long until the 3D lifter stands on a phone? The workout page on a slow phone and a slow network: from opening it, and from the tap that
  * starts the workout, to the moment he can be drawn, and what each part took.
- *   node tools/lifter3d/phone.mjs [slow|fast] [day] [--wait ms] [--cpu 4] [--json]     --wait: how long he looks at the start page
+ *   node tools/lifter3d/phone.mjs [slow|fast] [day] [--wait ms] [--cpu 4] [--json] [--files]     --wait: how long he looks at the start page
  * The site is served as Pages does it: squeezed, many files at once over one connection. There is no graphics card here, so nothing is really
  * drawn: a phone's own time to draw the first pictures comes on top.
  */
@@ -84,7 +84,7 @@ export function traffic(clock = Date.now) {
 }
 
 /** One visit. @param {{ net?: string, day?: string, cpu?: number, wait?: number, root?: string, ex?: string }} o wait: ms on the start page before the tap; change: he picks the easy day by hand first */
-export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, root = ROOT, change = false, ex = 'bodyweight-squat', froze = 0 } = {}) {
+export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, root = ROOT, change = false, ex = 'bodyweight-squat', froze = 0, list = false } = {}) {
   const site = await host(root), { down, wait: latency } = NETS[net], t = traffic();
   const p = await open(`${site.url}strength.html${day ? `?day=${day}` : ''}`, 412, 915, {
     heard: t.heard, before: CARD.replace('SLOWER', cpu), ready: `document.documentElement?.dataset.ready === 'strength'`, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],
@@ -94,7 +94,7 @@ export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, 
       await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }); await send('Emulation.setTouchEmulationEnabled', { enabled: true }); await send('Emulation.setCPUThrottlingRate', { rate: cpu });
     },
   }).catch((e) => { site.close(); if (froze || !t.frozen()) throw e; return null; });
-  if (!p) return visit({ net, day, cpu, wait, root, change, ex, froze: 1 });
+  if (!p) return visit({ net, day, cpu, wait, root, change, ex, froze: 1, list });
   try {
     const now = () => p.run('performance.now()'), page = await p.run(`performance.now()`), state = async () => JSON.parse(await p.run(STATE.replace('IDEA', JSON.stringify(ex))));
     await new Promise((ok) => setTimeout(ok, wait)); if (change) await p.run(`document.getElementById('easy-row').click()`); const tap = await now(); await p.run(`document.getElementById('start').click()`);
@@ -102,12 +102,12 @@ export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, 
     const there = await now(), files = JSON.parse(await p.run(`JSON.stringify(performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime, r.responseEnd]))`)), stood = JSON.parse(await p.run('JSON.stringify(stood)')).filter(([at]) => at > page).map(([, ms]) => ms);
     const solid = files.filter(([f]) => f.includes('/lifter3d/')), kb = (is) => Math.round([...site.sent].reduce((a, [f, b]) => a + (is(f) ? b : 0), 0) / 1024), his = (f) => f.includes('/lifter3d/');
     return { net, day, cpu, froze, page: Math.round(page), tap: Math.round(tap), there: s.has ? Math.round(there) : null, afterTap: s.has ? Math.max(0, Math.round(there - tap)) : null, why: s.why, loads: s.loads, loadMs: s.loadMs,
-      longest: Math.round(Math.max(0, ...stood)), kb: { page: kb((f) => !his(f)), solid: kb(his) }, files: { page: files.length - solid.length, solid: solid.length }, solidFrom: Math.round(Math.min(...solid.map((f) => f[1]))), solidIn: Math.round(Math.max(...solid.map((f) => f[2]))), ...(process.env.FILES && { list: solid }) };
+      longest: Math.round(Math.max(0, ...stood)), kb: { page: kb((f) => !his(f)), solid: kb(his) }, files: { page: files.length - solid.length, solid: solid.length }, solidFrom: Math.round(Math.min(...solid.map((f) => f[1]))), solidIn: Math.round(Math.max(...solid.map((f) => f[2]))), ...(list && { list: files.map(([f, a, b]) => [f, Math.round(a), Math.round(b), site.sent.get(f) ?? 0]) }) };
   } finally { await p.close(); site.close(); }
 }
 if (process.argv[1]?.endsWith('phone.mjs')) {
-  const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a === '--json' || a === '--change') o[a.slice(2)] = true; else if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
-  const r = await visit({ net: words[0], day: words[1] ?? 'easy', ...(o.cpu && { cpu: +o.cpu }), ...(o.wait && { wait: +o.wait }), ...(o.root && { root: o.root }), change: Boolean(o.change) });
+  const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a === '--json' || a === '--change' || a === '--files') o[a.slice(2)] = true; else if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
+  const r = await visit({ net: words[0], day: words[1] ?? 'easy', ...(o.cpu && { cpu: +o.cpu }), ...(o.wait && { wait: +o.wait }), ...(o.root && { root: o.root }), change: Boolean(o.change), list: Boolean(o.files) });
   console.log(o.json ? JSON.stringify(r) : `${r.net}, ${r.day || 'the next'} day: the page answers after ${(r.page / 1000).toFixed(1)} s; Start at ${(r.tap / 1000).toFixed(1)} s; he stands ${r.there ? `at ${(r.there / 1000).toFixed(1)} s, ${(r.afterTap / 1000).toFixed(1)} s after Start` : `never: ${r.why || 'two minutes gone'}`}. Page ${r.kb.page} KB in ${r.files.page} files; he is ${r.kb.solid} KB in ${r.files.solid} files, fetched from ${(r.solidFrom / 1000).toFixed(1)} to ${(r.solidIn / 1000).toFixed(1)} s; loaded ${r.loads} time(s), the last took ${(r.loadMs / 1000).toFixed(1)} s; the page stood still for ${(r.longest / 1000).toFixed(1)} s at the longest`);
   process.exit(0);
 }

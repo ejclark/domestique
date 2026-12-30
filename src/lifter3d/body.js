@@ -20,6 +20,8 @@ export async function opened(bin) {
   const b = new Uint8Array(bin, 0, 2);
   return b[0] !== 0x1f || b[1] !== 0x8b ? bin : new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
+/** Let the page do what waits: a tap, the count, a word. Not a timer: those wait a second in a page that isn't looked at. */
+export const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 const longest = (info) => Math.max(...info.hi.map((h, a) => h - info.lo[a]));
 /** What unpack() undoes. Each value is kept as its step from the one before, low bytes apart from high ones: steps are small and squeeze to half. */
 export function pack(info, { pos, index, who, how, tone }) {

@@ -23,7 +23,9 @@ and the tank was made for one body and not the other. Teams that make 3D for man
 
 ## Consequences
 - Easier: a fix to his body, hair or skin reaches the films and the app in one build.
-- Harder: 1.9 MB to fetch on a phone in place of 0.3 MB, and more work for each picture. On a phone two years old or so (Dec 29) both men came at 60 a second for four minutes in one run, and at 34 to 60 in another, where the card was reached another way (ANGLE); a picture took 15 to 23 ms.
+- His shape is packed so that every shared part is stored once and the rest is worked out from it, with every number kept (Dec 29, `tools/lifter3d/film-man/squeeze.mjs`): 1.5 MB became 0.7 on a phone, 2.9 became 1.5 on a laptop. It costs
+  some 90 ms of reading on a laptop, in pieces, so the page answers in between. The next model goes through the same step. Weighed: a ready-made packer (meshoptimizer, Draco) keeps no more than about half of that gain on his skin, none on his hair, and is one more thing to load.
+- Harder: 1.1 MB more to fetch on a phone (1.9 at first), and more work for each picture. On a phone two years old or so (Dec 29) both men came at 60 a second for four minutes in one run, and at 34 to 60 in another, where the card was reached another way (ANGLE); a picture took 15 to 23 ms.
 - The app leans on places inside three.js's own shader text. A new three.js could move them, so a test checks that each of our lines still lands.
 - Pictures made ahead (the list, the how-to pages, the lessons, the start screen) are drawn with whoever `who.js` names, and a picture's name holds his files, so a new face asks for new pictures. The start screen's two and the film of the way onto the bench have no such name: draw them again with him.
 - Going back to the drawn man for good means taking this change back whole, pictures included; `?man=drawn` shows him on one page.

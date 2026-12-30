@@ -5,20 +5,21 @@
  * all lifts, the tank, the shoes, a breath and a swelling muscle are the ones the app already has.
  */
 import * as T from './vendor/three.js';
-import { opened } from './body.js';
-import { column, facing, points, ribbons, long } from './film-man-file.js';
+import { opened, turn } from './body.js';
+import { facing, points, ribbons, unfold } from './film-man-file.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
 
 const HERE = new URL('./man/', import.meta.url);
+/** His shape, read while the pictures are still on their way. */
+async function shape(got) { const [meta, bin] = await Promise.all([got('shape.json').then((r) => r.json()), got('shape.bin').then((r) => r.arrayBuffer()).then(opened)]); return unfold(meta, new Uint8Array(bin), turn); }
 /** His files and how to put him on the stage (stage.js be()), or null where they are not here: then the drawn lifter stays. size: 'phone' or 'laptop'. */
 export async function loadMan(size = 'phone', base = HERE) {
   try {
     const at = new URL(`${size}/`, base), got = async (name, from = at) => { const r = await fetch(new URL(name, from)); if (r.ok === false) throw new Error(`${name} is not here`); return r; };
     const picture = async (name, from) => { const b = await (await got(name, from)).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', imageOrientation: 'flipY' }); return i; };
-    const [meta, bin, color, normal, shade, iris, pores] = await Promise.all([got('man.json').then((r) => r.json()), got('man.bin').then((r) => r.arrayBuffer()).then(opened), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
-    if (bin.byteLength !== long(meta)) throw new Error('two versions of him');
-    return { meta, bin: new Uint8Array(bin), color, normal, shade, iris, pores, make: makeMan };
+    const [him, color, normal, shade, iris, pores] = await Promise.all([shape(got), ...['color', 'normal', 'shade', 'iris'].map((n) => picture(`${n}.webp`)), picture('pores.webp', base)]);
+    return { ...him, color, normal, shade, iris, pores, make: makeMan };
   } catch { return null; }
 }
 const SRGB = T.SRGBColorSpace;
@@ -43,15 +44,15 @@ const TUCK = 0.007, TUCK_LEG = 0.012;
  * @param {{ hairs?: number, lamps?: object[] }} [more] hairs: share of the strands; lamps: the stage's lights, for the hairs
  */
 export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
-  const { meta: { head, parts }, bin } = files, { flesh } = lifter, group = new T.Group(), out = {}, wearing = { value: 0 };
+  const { head, parts } = files, { flesh } = lifter, group = new T.Group(), out = {}, wearing = { value: 0 };
   const solid = (name, material, { shadow = true } = {}) => {
-    const part = parts[name], g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(points(bin, part), 3)); g.setAttribute('normal', new T.BufferAttribute(facing(bin, part), 4, true)); g.setIndex(new T.BufferAttribute(column(bin, part.I), 1));
-    g.setAttribute('skinIndex', new T.BufferAttribute(column(bin, part.Q), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(column(bin, part.W), 4, true)); if (part.U) g.setAttribute('uv', new T.BufferAttribute(column(bin, part.U), 2, true));
+    const part = parts[name], g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(points(part), 3)); g.setAttribute('normal', new T.BufferAttribute(facing(part), 4, true)); g.setIndex(new T.BufferAttribute(part.I, 1));
+    g.setAttribute('skinIndex', new T.BufferAttribute(part.Q, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(part.W, 4, true)); if (part.U) g.setAttribute('uv', new T.BufferAttribute(part.U, 2, true));
     const m = new T.SkinnedMesh(g, material); m.bind(flesh.skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = shadow; m.name = `man-${name}`; group.add(m); out[name] = m; return m;
   };
   const { wear } = flesh, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`;
   /** How far inside the shorts' waist and leg edges a point at rest is, metres: they hang a little lower than the ones drawn on the app's body. */
-  const hung = points(bin, parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
+  const hung = points(parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
   /** How far under the shorts' own top edge, metres: at his back it hangs lower than the drawn shorts' did, and a strip of his skin there had the cloth's color. */
   const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.002).toFixed(4)};`;
   /** Every part of him moves as the skin of the app's body does there: what swells, breathes and creases. */
@@ -81,12 +82,12 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))) * 0.9;');
   };
   solid('skin', skin);
-  const near = column(bin, parts.skin.A), many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
+  const near = parts.skin.A, many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
   { const n4 = g.attributes.normal.array, grow = new Uint8Array(many), under = new Float32Array(many); for (let i = 0; i < many; i++) { grow[i] = Math.max(n4[i * 4 + 3], 0) * 2; under[i] = flesh.tank ? flesh.tank.edge[near[i]] : -1; } g.setAttribute('grow', new T.BufferAttribute(grow, 1, true)); g.setAttribute('under', new T.BufferAttribute(under, 1)); }
   // while he wears the tank, the skin well under it isn't drawn: the same line as on the app's own body (tank-file.js)
   const all = g.index, left = flesh.tank ? new T.BufferAttribute(all.array.filter((_, i, a) => { const t = i - (i % 3); return [0, 1, 2].some((k) => { const v = near[a[t + k]]; return flesh.tank.edge[v] <= hidden(body.pos, v); }); }), 1) : all;
 
-  const top = points(bin, parts.shorts), waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
+  const top = points(parts.shorts), waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
   const shorts = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide });
   shorts.onBeforeCompile = (sh) => {
     moves(sh); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
@@ -102,7 +103,7 @@ diffuseColor.rgb = mix(mix(cloth, stripe, line), trim * (0.85 + 0.15 * knit(3500
   const suns = lamps.filter((l) => l.isDirectionalLight), round = lamps.find((l) => l.isHemisphereLight), n = Math.max(suns.length, 1);
   const hu = { sunD: { value: Array.from({ length: n }, () => new T.Vector3(0, 1, 0)) }, sunC: { value: Array.from({ length: n }, () => new T.Color(0)) }, sky: { value: new T.Color(0) }, ground: { value: new T.Color(0) }, head: { value: new T.Matrix4() }, eye: { value: new T.Vector3() }, dot1: { value: 0.0004 } };
   {
-    const r = ribbons(bin, parts.hair, hairs), h = new T.BufferGeometry(); h.setIndex(new T.BufferAttribute(r.I, 1));
+    const r = ribbons(parts.hair, hairs), h = new T.BufferGeometry(); h.setIndex(new T.BufferAttribute(r.I, 1));
     for (const [name, a, wide, unit] of [['position', r.P, 3, false], ['along', r.T, 4, true], ['wide', r.R, 1, false], ['tint', r.C, 4, true], ['open4', r.S, 4, true]]) h.setAttribute(name, new T.BufferAttribute(a, wide, unit));
     const m = new T.MeshBasicMaterial({ side: T.DoubleSide }); // its program is all our own: only the frame round it is three.js's
     m.onBeforeCompile = (sh) => {
