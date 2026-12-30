@@ -1,0 +1,37 @@
+quiet: ended by itself, 42 min, 19 sets saved, 0 unlike the quiet one  (28 s)
+mic-1: ended by itself, 43 min, 19 sets saved, 0 unlike the quiet one  (54 s)
+mic-2: ended by itself, 44 min, 19 sets saved, 1 unlike the quiet one  (81 s)
+   set 4: row 10 15, not row 3 15
+mic-3: ended by itself, 42 min, 19 sets saved, 1 unlike the quiet one  (108 s)
+   set 4: row 4 15, not row 3 15
+music-1: ended by itself, 49 min, 19 sets saved, 5 unlike the quiet one  (138 s)
+   set 1: db-bench 10 20, not db-bench 9 20
+   set 4: row 10 20, not row 3 15
+   set 6: row 8 20, not row 10 15
+   set 7: db-bench 10 20, not db-bench 8 20
+   set 8: row 10 20, not row 10 15
+music-2: ended by itself, 52 min, 19 sets saved, 1 unlike the quiet one  (170 s)
+   set 7: db-bench 10 20, not db-bench 8 20
+music-3: ended by itself, 47 min, 19 sets saved, 5 unlike the quiet one  (199 s)
+   set 3: db-bench 9 20, not db-bench 10 20
+   set 4: row 10 15, not row 3 15
+   set 5: db-bench 9 20, not db-bench 10 20
+   set 6: row 8 15, not row 10 15
+   set 7: db-bench 9 20, not db-bench 8 20
+both-1: ended by itself, 47 min, 19 sets saved, 3 unlike the quiet one  (229 s)
+   set 4: row 10 15, not row 3 15
+   set 6: row 8 15, not row 10 15
+   set 7: db-bench 10 20, not db-bench 8 20
+both-2: ended by itself, 54 min, 19 sets saved, 4 unlike the quiet one  (262 s)
+   set 4: row 3 5, not row 3 15
+   set 6: row 10 5, not row 10 15
+   set 7: db-bench 10 20, not db-bench 8 20
+   set 8: row 10 5, not row 10 15
+both-3: ended by itself, 47 min, 19 sets saved, 5 unlike the quiet one  (291 s)
+   set 3: db-bench 9 20, not db-bench 10 20
+   set 4: row 10 15, not row 3 15
+   set 5: db-bench 9 20, not db-bench 10 20
+   set 6: row 8 15, not row 10 15
+   set 7: db-bench 9 20, not db-bench 8 20
+(node:2906) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
