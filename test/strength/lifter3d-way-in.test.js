@@ -39,10 +39,10 @@ test('the dumbbells wait on the floor, then hang in his hands, and never go thro
   }
 });
 test('the pictures asked for: a list, or every frame', () => { assert.deepEqual(moments({ at: '1,2.5', total: 9 }), [1, 2.5]); assert.deepEqual(moments({ fps: 2, total: 1.6 }), [0, 0.5, 1]); });
-test('the weights are there from the first moment: chalk until he bends for them, iron in his hands, chalk again on the floor', () => {
+test('the weights are there from the first moment: an outline of light until he bends for them, iron in his hands, light again on the floor', () => {
   const parts = partsOf('split-squat'), lesson = Object.fromEntries(parts.map((p) => [p, lessonOf(way, p)])), solid = (p, t) => lesson[p].at(t).solid, end = (p) => solid(p, lesson[p].sec);
   assert.deepEqual([solid('kneel', 0), end('kneel'), solid('take', 0), end('take'), solid('stand', 0), end('freeze'), solid('put', 0), end('put'), solid('out', 0)], [0, 0, 0, 1, 1, 1, 1, 0, 0]);
-  for (const p of parts) { const l = lesson[p]; for (let t = 0; t <= l.sec; t += 0.02) { const m = l.at(t), held = ['L', 'R'].some((s) => off(m.bells[s].at, way.rest[s].at) > 1e-6); if (held) assert.equal(m.solid, 1, `${p} at ${t.toFixed(2)}: never chalk in his hands`); assert.equal(l.at(t, { empty: true }).solid, 0); } }
+  for (const p of parts) { const l = lesson[p]; for (let t = 0; t <= l.sec; t += 0.02) { const m = l.at(t), held = ['L', 'R'].some((s) => off(m.bells[s].at, way.rest[s].at) > 1e-6); if (held) assert.equal(m.solid, 1, `${p} at ${t.toFixed(2)}: never an outline in his hands`); assert.equal(l.at(t, { empty: true }).solid, 0); } }
   for (const [a, b] of [['kneel', 'take'], ['take', 'stand'], ['freeze', 'put'], ['put', 'out']]) { assert.equal(end(a), solid(b, 0), `${a} to ${b}`); for (const s of ['L', 'R']) assert.ok(off(lesson[a].at(lesson[a].sec).bells[s].at, lesson[b].at(0).bells[s].at) < 0.004, `${a} to ${b}: they stay where they are`); }
 });
 test('where they wait, neither the back knee nor a foot can come down on them', () => {

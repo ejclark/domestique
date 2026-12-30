@@ -1,8 +1,8 @@
 /** The light beside the lifter (src/lifter3d/light-line.js): does it say which way, how fast and when to hold still, without a color, and stay off his skin? */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIGHT, LIGHTS, LIGHT_HAND, leadAt, shine } from '../../src/lifter3d/light-line.js';
-import { makeHand, MARKS } from '../../src/lifter3d/drawn.js';
+import { LIGHT, LIGHTS, leadAt, shine } from '../../src/lifter3d/light-line.js';
+import { makeHand } from '../../src/lifter3d/drawn.js';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { readBody } from '../../tools/lifter3d/body.mjs';
@@ -14,7 +14,7 @@ const backAt = (t) => { const s = t % REP; return s > UP + HOLD / 2 && s < REP -
 /** Where the lifter's own joints are, and the weight in his hand. */
 const placeOf = (ex) => { const show = perform(lifts[ex], body); return (name, k) => { const s = show.by(k), [side, joint] = name.split('.'); return joint ? s.joints[side][joint] : s.grip.R.at; }; };
 const run = (ex, from, to, front = false) => {
-  const hand = makeHand(ex, { at: placeOf(ex), good: () => null, speed: () => 1 }, LIGHTS[ex], LIGHT_HAND.kinds), out = [];
+  const hand = makeHand(ex, { at: placeOf(ex) }), out = [];
   for (let t = 0; t < to; t += 1 / 60) { const back = backAt(t), v = hand.at({ k: kAt(t), back, by: 1000 / 60, front, always: true, soon: (dt) => kAt(t + dt), takes: back ? DOWN : UP }); if (t >= from) out.push({ t, k: kAt(t), back, ...v }); }
   return out;
 };
@@ -51,4 +51,17 @@ test('what lies on the floor is true: his back knee comes down on the line under
   assert.ok(Math.abs((a[0] + b[0]) / 2 - hip[0]) < 0.02 && knee[0] > a[0] && knee[0] < b[0] && Math.abs(knee[2] - a[2]) < 0.03); for (const [i, side] of ['R', 'L'].entries()) for (const joint of ['hip', 'ankle']) assert.ok(Math.abs(at(`${side}.${joint}`, 0)[2] - lanes[i][0][2]) < 0.02, `${side} ${joint}`);
 });
 test('the words stand there long enough to read, from both sides', () => { for (const [ex, front] of VIEWS) { const v = run(ex, REP, 2 * REP, front).filter((x) => x.say?.show > 0.5); assert.ok(v.length >= 40, `${ex} ${front}: ${v.length} pictures`); assert.equal(new Set(v.map((x) => x.say.text)).size, 1); } });
-test('every lift that has marks in chalk has them in light, from the same sides', () => { for (const [ex, m] of Object.entries(MARKS)) assert.deepEqual(Object.keys(LIGHTS[ex]).sort(), Object.keys(m).sort()); });
+test('and where nobody knows how the next second goes (the lesson, the small replay)? the light still goes before him, and none runs while he waits or holds', () => {
+  for (const [ex, front] of VIEWS) { const hand = makeHand(ex, { at: placeOf(ex) }), at = headK(ex, front), one = (k, back) => { let v; for (let i = 0; i < 30; i++) v = hand.at({ k, back, by: 30, front }); return v; }; assert.ok(!dot(one(0, false)), `${ex}: he stands`); assert.ok(at(one(0.4, false)) > 0.55); assert.ok(!dot(one(1, false)), `${ex}: he holds`); }
+});
+test('turned to the side in the middle of a rep, the words of the front go: they stand where only the front is read from, and were cut off at the edge of the picture', () => {
+  const hand = makeHand('row', { at: placeOf('row') }), go = (k, front, n) => { let v; for (let i = 0; i < n; i++) v = hand.at({ k, back: false, by: 33, front }); return v; }; assert.equal(go(0.9, true, 20).say.text, 'elbow close to your ribs'); assert.ok(go(0.95, false, 3).say.show < 0.6, 'they fade'); assert.ok(!(go(0.95, false, 10).say?.show > 0)); assert.ok(go(0.95, true, 20).say.show > 0.9, 'and are there again');
+});
+test('resting before the row he is shown the whole rep slowly: the light is there, from the view the set has too', async () => {
+  const { mayDraw } = await import('../../src/lifter3d/live.js'), { roundsOf } = await import('../../src/lifter3d/rounds.js'), rounds = roundsOf('row'), whole = rounds.at(rounds.sec + 1);
+  assert.ok(mayDraw({ draws: true, round: whole, read: false })); assert.ok(!mayDraw({ draws: true, round: { step: 0 }, read: true }), 'a step has a line of its own'); assert.ok(!mayDraw({ draws: true, round: rounds.at(-9), read: false }), 'he waits'); assert.ok(!mayDraw({ draws: true, round: { step: -1, go: 0.5 }, read: true }), 'the camera swings past his front');
+  assert.ok(!mayDraw({ draws: true, round: whole, turned: true, read: false }), 'turned by hand to where it is not read'); assert.ok(!mayDraw({ draws: true, read: false })); assert.ok(mayDraw({ draws: true })); assert.ok(!mayDraw({ draws: false, round: whole }));
+});
+test('one hand everywhere: he is drawn beside in light in a set, a rest, the small replay and a lesson, and there is no chalk left to come back', async () => {
+  const { readFileSync, existsSync } = await import('node:fs'), src = (f) => new URL(`../../src/${f}`, import.meta.url); for (const f of ['lifter3d/live.js', 'lifter3d/way-in/scene.js']) assert.match(readFileSync(src(f), 'utf8'), /beam = makeLight\(stage\.scene\)/, f); for (const f of ['lifter3d/chalk.js', 'chalk-line.js']) assert.ok(!existsSync(src(f)), f);
+});

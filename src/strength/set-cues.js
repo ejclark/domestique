@@ -18,7 +18,7 @@ const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clam
  * going to exhaustion says so, one of 21 trained men saw no loss of range (docs/strength.md). Curl: twelve people curling until they were
  * tired moved more at the shoulder (arXiv 2402.11421), so "Only your forearms move" is one of its three. The other last ones are our own judgement.
  * Never one that nobody has shown them: the first is a step of the rest before the lift, and the rest before a later set shows that set's own (../lifter3d/rounds.js).
- * No spot: the chalk beside him shows that one already (../lifter3d/drawn.js), in the first two reps, so the words light there with it and no second mark is drawn.
+ * No spot: the light beside him shows that one already (../lifter3d/light-line.js), in the first two reps, so the words light there with it and no second mark is drawn.
  */
 export const SET_CUES = {
   'bodyweight-squat': [

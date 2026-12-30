@@ -33,11 +33,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 239]
+- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 240]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; buttons look it; know a line's job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238]
+- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -1011,7 +1011,11 @@ Rule: a replacement in someone else's text is checked for having happened; looki
 Tests, critics and the browser walk all pressed the weight by its class name, so none of them had to find it. The owner did, and couldn't: a dotted line in the color of the row lines was all there was.
 Rule: a control stands there as a control before anything is tapped, and someone told nothing is asked what they would do. Plain code holds the look he named: test/lessons/a-faint-line-is-no-button.js.
 
-## 239. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
+## 239. The marks were right from the front and from the side, and wrong on the way between (Dec 29, the marks in light)
+Every picture of the line beside the row came from one of its two views. A walk that turned him in the middle of a rep showed the words of the front cut off at the edge, and a camera from between the two hung the line beside his other arm.
+Rule: a mark is drawn only from where it is read, and its words fade with that view; look at each mark from between its views too.
+
+## 240. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
 **What happened:** on the leg extension's clip the owner saw at once that the legs were bad: his shorts gaped like a pipe and tore, his bent knee had flat corners, his calf lay inside the seat. I had
 looked at every lift, small, and called them right. **Why:** a loose cloth keeps the gap it has on a standing man; a slimmed skin keeps few points where a straight leg is flat, and those are the ones that
 bend; the seat had been wrong for days under a dark, tight pair of shorts. **Do instead:** pose him, don't only stand him: `test/strength/lifter3d-bend.test.js` measures hem, knee and seat in every lift.
