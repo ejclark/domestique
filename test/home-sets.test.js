@@ -1,5 +1,5 @@
 /**
- * The rider's numbers and lifting setup online (ADR 0125). A rider's questions: "I cleared my browser: are my FTP, weight, kit, working
+ * The rider's numbers and lifting setup online (ADR 0126). A rider's questions: "I cleared my browser: are my FTP, weight, kit, working
  * weights and program back when I sign in?", "Can an empty phone wipe what I had?", "My two phones differ: which counts, and can I take
  * that back?", "What of mine is never sent?". The real server, copying and lifting list; made-up people and numbers.
  */

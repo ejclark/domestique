@@ -54,4 +54,4 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
 - Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
 - Where the browser can't read one stored ride, Past rides shows the others and says how many it can't. A best taken back meanwhile is worked
   out from the rides that can be read.
-- Known: what is under way, and settings but the ones in ADR 0125, still live on this phone only.
+- Known: what is under way, and settings but the ones in ADR 0126, still live on this phone only.

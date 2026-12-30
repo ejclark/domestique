@@ -1,5 +1,5 @@
 /**
- * The rider's numbers and lifting setup online, in a real browser (ADR 0125): typed and ticked on the pages, the browser's data for
+ * The rider's numbers and lifting setup online, in a real browser (ADR 0126): typed and ticked on the pages, the browser's data for
  * the site cleared, signed in again, and all of it back where he set it, with nothing asked. Then a second device with other numbers:
  * asked once, both shown, nothing moved before the answer, and the answer taken back. Made-up people and numbers; the real server, here.
  */
