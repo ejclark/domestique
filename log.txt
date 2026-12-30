@@ -1,0 +1,56 @@
+rfe-split-squat: 37 s
+rfe-split-squat-wrong film: 379 s
+rfe-split-squat-right film: 361 s
+1 lifts
+tools/lifter3d/how.mjs rfe-split-squat --pairs --out /tmp/f-tank/how --outfit tank: 399 s, 0
+rfe-split-squat-angles: 301
+tools/lifter3d/loops.mjs --only rfe-split-squat-angles --out /tmp/f-tank/loops --outfit tank: 573 s, 0
+1 lifts
+tools/lifter3d/how.mjs rfe-split-squat --from /tmp/f-tank/how --outfit tank: 9 s, 0
+rfe-split-squat-angles: seam 0, a step at rest 0.150251, a step on the move 0.14566
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 13 s, 0
+rfe-split-squat: 33 s
+rfe-split-squat-wrong film: 367 s
+rfe-split-squat-right film: 351 s
+1 lifts
+tools/lifter3d/how.mjs rfe-split-squat --pairs --out /tmp/f-bare/how --outfit bare: 385 s, 0
+rfe-split-squat-angles: 301
+tools/lifter3d/loops.mjs --only rfe-split-squat-angles --out /tmp/f-bare/loops --outfit bare: 555 s, 0
+1 lifts
+tools/lifter3d/how.mjs rfe-split-squat --from /tmp/f-bare/how --outfit bare: 9 s, 0
+rfe-split-squat-angles: seam 0, a step at rest 0.154906, a step on the move 0.151812
+tools/lifter3d/loops.mjs --from /tmp/f-bare/loops --outfit bare: 12 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3630) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6317) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
