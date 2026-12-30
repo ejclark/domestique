@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f67c322",
+    "at": "2026-12-30T06:26:14.194Z",
+    "run": "52694216461",
+    "note": "Time the first word of the hearing test by the page's own clock; Give \"the voice stopped\" a line of its own in a phone's rest; Take the blocked microphone's warning off the clock in a rest; +9 more. Look at screens: lift-taps-rest."
+  },
+  {
     "sha": "4478253",
     "at": "2026-12-30T06:13:48.023Z",
     "run": "52692554568",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T19:35:36.277Z",
     "run": "52597504799",
     "note": "Show him getting onto the bench before the first press (#187). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "5dc98c4",
-    "at": "2026-12-29T19:15:30.412Z",
-    "run": "52593976184",
-    "note": "Hold the next set after a call for help, and give words and pictures their place (#194); Let the server keep a lifter's private notes (#195). Nothing to rate: no screen or spoken line differs."
   }
 ]
