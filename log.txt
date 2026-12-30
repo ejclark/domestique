@@ -1,0 +1,5 @@
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  34979 ms
+FAIL  every lifting screen: a dozen words, nothing cut, lifts they know  35921 ms  putting a set right (rest , Squat): buttons while the microphone works: options, more, skip [1000x700 1280x744 1512x860 1920x1200 2560x1080]; 1 did not load, first 404 http://127.0.0.1:34259/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":44531,"results":[{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":34979,"detail":{"looked":43,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":false,"ms":35921,"why":"putting a set right (rest , Squat): buttons while the microphone works: options, more, skip [1000x700 1280x744 1512x860 1920x1200 2560x1080]; 1 did not load, first 404 http://127.0.0.1:34259/favicon.ico","errors":[]}]}
+(node:2671) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
