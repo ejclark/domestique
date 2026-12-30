@@ -10,7 +10,7 @@ import { AREAS } from './areas.js';
 import { normal } from '../talk.js';
 import { dayAt, longDay } from './week-plan.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
-import { areaIn, dayWith, isJustTired, sayGreat, sayHurt } from './hurt.js';
+import { areaIn, dayWith, isJustTired, sayGreat, sayHurt, plainHurt } from './hurt.js';
 import { torn } from './torn.js';
 import { liftName } from './buddy-words.js';
 import { BANDS, EXERCISES } from './library.js';
@@ -39,7 +39,7 @@ export const JOINTS = { back: 'upper, lower', shoulders: 'neck', chest: 'ribs', 
 /** The parts as answers. One already told stays where it was: naming it again changes the answer. @type {[string, string][]} */
 const PARTS = Object.keys(AREAS).map((a) => [a, AREAS[a].name]);
 const YES = /^(yes|yeah|yep|yup|a bit|a little|kind of|kinda|sort of|it does|sure)\b/;
-const NO = /^(no|nope|nah|nothing|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
+const NO = /^(no|nope|nah|nothing|nowhere( else)?|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
 /** When it hurts, as people say it: any time it moves, or not until there is a weight on it. The second goes first: "it doesn't hurt to move" is no all clear. */
 const STILL_MOVES = /^(?!.*\b(even|when (i|im|i am) (dont|not))\b).*\b(not|dont|doesnt|isnt|arent|never)\b.*\bmov(e|es|ing)\b/;
 const MOVES = /\b(any ?time|always|constantly|all the time|mov(e|es|ing)|even)\b/;
@@ -223,6 +223,12 @@ export class HurtAsk {
 
   /** Delete every answer kept, today's too; what today's changed stays for this workout. */
   wipe() { return clearHurt(this.storage); }
+
+  /** Without the coach's name: only an answer, and its own buttons' words only on their own question. Said by somebody else at another, "it doesn't hurt" is no all clear. @param {string} text */
+  plain(text) {
+    const own = { move: /^(any ?time i move (it|them)|(it|they) (doesnt|dont) hurt)$/, where: /^nowhere else$/, more: /^nowhere else$/ }[this.step];
+    return Boolean(own?.test(normal(text))) || plainHurt(text);
+  }
 
   /**
    * A line heard while the question is open. Nothing said here goes on to anyone.

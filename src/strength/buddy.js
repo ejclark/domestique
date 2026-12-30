@@ -127,6 +127,7 @@ export class Buddy {
     this.wonderedAt = null;
     this.toldWords = new Set(); // words the coach has taught out loud
     this.lineAt = null; // the line coming in began then
+    this.orderedAt = -Infinity; // the last order done at once (ORDERS)
     this.earAt = -Infinity; // the microphone's own session opened then
     this.missedAt = -Infinity; // "ready" was heard, and not taken for theirs
     this.calledAt = -Infinity; // by name alone: what comes next is for the coach
@@ -761,6 +762,7 @@ export class Buddy {
       if (['ready', 'skip', 'done'].includes(cmd.type) || (named && ORDERS.includes(cmd.type))) this.endTurn(); // "that was heavy ... okay, ready", "two left ... coach, pause": both count
       else cmd = null;
     }
+    if (cmd && ORDERS.includes(cmd.type)) this.orderedAt = t;
     if (cmd && this.command(cmd, mine)) {
       this.wordsAt = -Infinity; // handled: no pause to wait out
       if (over) this.cutOff();
@@ -927,17 +929,18 @@ export class Buddy {
     const { why } = r;
     if (this.talking() && !this.turn?.tells) {
       // they went on: hold this reply, and answer the whole thought once
-      this.kept = { said, reply: { reply, error, why, unsure } };
+      this.kept = { said, reply: { reply, error, why, unsure, from } };
       this.turn = { loose: [...loose, ...(this.turn?.loose ?? [])], unsure: unsure && (this.turn?.unsure ?? true), texts: [...texts, ...(this.turn?.texts ?? [])], notes: [...notes, ...(this.turn?.notes ?? [])] };
       return;
     }
-    this.deliver(said, { reply, error, why, unsure }, notes, !lifting && this.session.phase === 'set');
+    this.deliver(said, { reply, error, why, unsure, from }, notes, !lifting && this.session.phase === 'set');
   }
 
-  /** Do what the answer's fields may do, then say its words. late: the next set has started, so say nothing. */
-  deliver(said, { reply, error, why, unsure = false }, notes = [], late = false) {
+  /** Do what the answer's fields may do, then say its words. late: the next set has started, so say nothing; from: when it was asked. */
+  deliver(said, { reply, error, why, unsure = false, from = Infinity }, notes = [], late = false) {
     this.kept = null;
-    if (this.room && this.hold(said, { reply, error, why, unsure }, notes)) return;
+    if (reply && this.orderedAt >= from) reply = { ...reply, act: 'none', weight: 'same', sets: reply.sets.map((s) => ({ ...s, reps: null })) }; // they gave an order since: it isn't done twice, nor undone
+    if (this.room && this.hold(said, { reply, error, why, unsure, from }, notes)) return;
     if (!reply) {
       if (why && this.told.has(error)) return void this.reply(why); // asked again: silence would look like a coach that didn't hear
       if (why || error === 'key' || error === 'limit' || error === 'cap') return void this.once(error, `${why ?? WHY[error]} I'll keep running the sets.`);
