@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "page moves, on a phone",
+  "--longest",
+  "70"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 87
+}
