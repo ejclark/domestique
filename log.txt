@@ -1,0 +1,6 @@
+ohp film: 272 s
+seated-ohp film: 284 s
+rear-delt-fly film: 149 s
+3 lifts
+(node:2711) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
