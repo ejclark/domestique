@@ -1,0 +1,5 @@
+FAIL  the one asked for (65cc0ff)  132 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ fetch -q --depth 1 origin 65cc0ff
+FAIL  ended early in the one asked for (65cc0ff)  134 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ fetch -q --depth 1 origin 65cc0ff
+FAIL  loaded again in the middle of the one asked for (65cc0ff)  138 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ fetch -q --depth 1 origin 65cc0ff
+(node:2453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
