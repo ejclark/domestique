@@ -147,6 +147,4 @@ What gets easier, what gets harder, what to watch.
 | [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
 | [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
 | [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | accepted |
-| [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | proposed |
-| [0125](0125-the-same-files-are-tested-once.md) | A merge that leaves main with the very files its pull request passed `test` with ships at once; anything else is tested again on main | accepted |
 | [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |

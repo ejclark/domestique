@@ -7,9 +7,7 @@ breaks. Confidence in the process, not a frozen demo build.
 ## The path of a push (`.github/workflows/deploy.yml`)
 1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
    job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
-   starts only when both pass. A pull request runs the same two. A merge that
-   leaves main with the very files its pull request passed `test` with isn't
-   tested again and ships at once (job `same`, `tools/ci/tested.mjs`, ADR 0125).
+   starts only when both pass. A pull request runs the same two.
 2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
    with the commit; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
