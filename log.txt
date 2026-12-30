@@ -1,0 +1,30 @@
+fast | today (built in 165 ms) | strength.html | first: ready 2444 ms his shape in 9751 ms, 5443 KB in 459 files | same version: ready 539 ms his shape in 2071 ms, 0 KB in 2 files | after a small release: ready 594 ms his shape in 6554 ms, 4010 KB in 54 files
+fast | today (built in 165 ms) | ride.html | first: ready 1053 ms, 704 KB in 245 files | same version: ready 371 ms, 0 KB in 2 files | after a small release: ready 1175 ms, 678 KB in 237 files
+fast | today (built in 165 ms) | today.html | first: ready 1510 ms, 643 KB in 238 files | same version: ready 469 ms, 0 KB in 1 files | after a small release: ready 399 ms, 16 KB in 10 files
+fast | by hand (224) (built in 1936 ms) | strength.html | first: ready 1515 ms his shape in 4346 ms, 3602 KB in 441 files | same version: ready 564 ms his shape in 1706 ms, 0 KB in 2 files | after a small release: ready 616 ms his shape in 2846 ms, 2579 KB in 53 files
+fast | by hand (224) (built in 1936 ms) | ride.html | first: ready 965 ms, 431 KB in 242 files | same version: ready 399 ms, 0 KB in 2 files | after a small release: ready 1108 ms, 421 KB in 237 files
+fast | by hand (224) (built in 1936 ms) | today.html | first: ready 1444 ms, 392 KB in 229 files | same version: ready 451 ms, 0 KB in 1 files | after a small release: ready 410 ms, 11 KB in 10 files
+fast | esbuild (built in 2905 ms) | strength.html | first: ready 1113 ms his shape in 4037 ms, 3372 KB in 117 files | same version: ready 492 ms his shape in 1492 ms, 0 KB in 2 files | after a small release: ready 983 ms his shape in 1849 ms, 197 KB in 5 files | later: 4 KB in 1 files
+fast | esbuild (built in 2905 ms) | ride.html | first: ready 588 ms, 310 KB in 57 files | same version: ready 344 ms, 0 KB in 2 files | after a small release: ready 532 ms, 148 KB in 7 files
+fast | esbuild (built in 2905 ms) | today.html | first: ready 795 ms, 265 KB in 44 files | same version: ready 359 ms, 0 KB in 1 files | after a small release: ready 432 ms, 41 KB in 6 files
+fast | rspack (built in 3069 ms) | strength.html | first: ready 1103 ms his shape in 3804 ms, 3359 KB in 131 files | same version: ready 529 ms his shape in 1265 ms, 0 KB in 2 files | after a small release: ready 792 ms his shape in 1552 ms, 65 KB in 9 files
+fast | rspack (built in 3069 ms) | ride.html | first: ready 637 ms, 326 KB in 59 files | same version: ready 366 ms, 0 KB in 2 files | after a small release: ready 450 ms, 52 KB in 9 files
+fast | rspack (built in 3069 ms) | today.html | first: ready 806 ms, 182 KB in 53 files | same version: ready 353 ms, 0 KB in 1 files | after a small release: ready 419 ms, 35 KB in 6 files
+(node:2647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+(node:2647) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2647) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2647) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2647) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGHUP listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
