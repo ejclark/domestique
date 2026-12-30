@@ -459,3 +459,4 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 }
 /* What they did last time, for the lift that is next: one quiet line under its weight (last-time.js) */
 .st-next > .st-last { margin-top: 8px; color: var(--muted); font: 600 17px/1.25 var(--font-text); }
+#live button { padding: 26px !important }
