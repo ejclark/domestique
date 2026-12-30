@@ -53,6 +53,8 @@ const DOWN = [0, -1, 0], AHEAD = [0, 0, 1], LEFT = [1, 0, 0], STRAIGHT = 30, sid
 const tip = (a, b) => deg(Math.atan2(a, b)), lean = (v) => deg(Math.asin(clamp(v, -1, 1)));
 /** The signed angle from a to b about the direction n. */
 const around = (n, a, b) => tip(dot(cross(a, b), n), dot(a, b));
+/** How far a joint opens sideways, off the way its hinge folds, degrees. */
+const aside = (axis, above, below) => Math.abs(lean(dot(unit(below), axis)) - lean(dot(unit(above), axis)));
 /** One trunk part against the one under it: how far its top goes ahead (+), to his left (+), and how far it is turned to his left (+). */
 function part(under, over) {
   const q = qmul(qinv(under), over), up = turn(q, [0, 1, 0]), k = Math.hypot(q[1], q[3]) || 1, t = 2 * tip(q[1] / k, q[3] / k);
@@ -69,7 +71,8 @@ function rolled(bone, fold, was, o) {
 }
 /**
  * The joint angles of a solved pose, degrees, each in the terms of the part it hangs on, so it does not matter which way he lies or faces.
- * null where a turn can't be told: a straight limb has no hinge to read it from, an arm straight up no front.
+ * null where a turn can't be told: an arm straight up has no front. A nearly straight limb is read off its bones' own hinge (solved.hinge), never skipped:
+ * a thigh and shin that rolled in at the top of a leg extension passed for as long as straight limbs were left out.
  * @returns {{ L: object, R: object, spine: object, neck: object }}
  */
 export function readJoints(rig, solved) {
@@ -77,16 +80,17 @@ export function readJoints(rig, solved) {
   for (const s of sides) {
     const o = signOf(s), j = solved.joints[s], arm = rig[s].hand, In = (q, v) => turn(qinv(q), v);
     const u = unit(In(chest, sub(j.elbow, j.shoulder))), f = unit(In(chest, sub(j.wrist, j.elbow))), bend = between(u, f), hinge = square(f, u);
-    const H = solved.grip[s].q, fore = unit(sub(j.wrist, j.elbow)), inHand = In(H, fore), thumb = square(mul(turn(H, arm.row), -1), fore), shut = square(sub(j.shoulder, j.elbow), fore);
+    const H = solved.grip[s].q, fore = unit(sub(j.wrist, j.elbow)), inHand = In(H, fore), thumb = square(mul(turn(H, arm.row), -1), fore), shut = bend < STRAIGHT ? cross(solved.hinge[s].elbow, fore) : square(sub(j.shoulder, j.elbow), fore);
     const th = unit(In(hips, sub(j.knee, j.hip))), shin = In(hips, sub(j.ankle, j.knee)), knee = between(th, shin), up = unit(In(Q(`foot.${s}`), sub(j.knee, j.ankle)));
+    const axis = solved.hinge[s], long = unit(sub(j.ankle, j.knee)), cap = cross(long, axis.knee), toes = turn(Q(`foot.${s}`), AHEAD); // cap: the way his kneecap faces
     out[s] = {
-      shoulder: { up: between(u, DOWN), back: lean(-u[2]), across: lean(-o * u[0]), turnedOut: bend < STRAIGHT ? null : rolled(u, hinge, AHEAD, o) },
+      shoulder: { up: between(u, DOWN), back: lean(-u[2]), across: lean(-o * u[0]), turnedOut: rolled(u, bend < STRAIGHT ? In(chest, cross(axis.elbow, sub(j.elbow, j.shoulder))) : hinge, AHEAD, o) },
       arm: { turnedOut: bend < STRAIGHT ? rolled(u, In(chest, thumb), AHEAD, o) : null }, // a straight arm turns in the shoulder and the forearm at once, and only the sum shows
-      elbow: { bend },
-      forearm: { palmUp: bend < STRAIGHT ? null : -o * around(fore, unit(shut), unit(thumb)) },
+      elbow: { bend, aside: aside(axis.elbow, sub(j.elbow, j.shoulder), sub(j.wrist, j.elbow)) },
+      forearm: { palmUp: -o * around(fore, unit(shut), unit(thumb)) },
       wrist: { back: tip(dot(inHand, arm.palm), dot(inHand, arm.point)), thumb: lean(dot(inHand, arm.row)), bend: solved.off[s].wristBend },
-      hip: { fold: tip(th[2], -th[1]), out: lean(o * th[0]), turnedOut: knee < STRAIGHT ? null : rolled(th, mul(square(shin, th), -1), AHEAD, o) },
-      knee: { bend: knee },
+      hip: { fold: tip(th[2], -th[1]), out: lean(o * th[0]), turnedOut: rolled(th, knee < STRAIGHT ? In(hips, cross(sub(j.knee, j.hip), axis.knee)) : mul(square(shin, th), -1), AHEAD, o) },
+      knee: { bend: knee, aside: aside(axis.knee, sub(j.knee, j.hip), long), toesOut: len(square(toes, long)) < 0.2 ? null : o * around(long, unit(cap), unit(square(toes, long))) },
       ankle: { up: tip(up[2], up[1]), rollIn: lean(-o * up[0]) },
     };
   }

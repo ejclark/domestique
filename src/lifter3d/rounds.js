@@ -59,11 +59,11 @@ const hangs = ({ good }) => { const [s, w] = ['shoulder', 'wrist'].map((n) => j(
 const gap = ({ s }) => ({ guide: [], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'wrist')]] });
 
 const HEAD_UP = (up) => ({ round: 90, up });
-/** A press on his back: from high over his feet for the shoulders and elbows, then round to his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. */
+/** A press on his back, from his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. Only the elbows are looked at from high over his feet: how far out they go can't be seen from anywhere else. */
 const press = (up) => [
-  { say: 'Shoulders back and down', view: HEAD_UP(up), near: fromKnees, at: 0, move: 1.7, hold: 2.6, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
-  { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
-  { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
+  { say: 'Shoulders back and down', view: { round: 180, up: 6 }, near: fromKnees, at: 0, move: 1.7, hold: 2, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
+  { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
+  { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 2.6, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
 ];
 /** From behind his right arm: he looks to the right, so the light comes to his elbow from the back and crosses nothing. */
 const CURL = { round: 140, up: 5 }, ROW = { round: -66, up: 9 }, RIGHT = { round: 176, up: 2 };

@@ -5,14 +5,17 @@
  * all lifts, the tank, the shoes, a breath and a swelling muscle are the ones the app already has.
  */
 import * as T from './vendor/three.js';
-import { opened, turn } from './body.js';
+import { opened, theBody, turn } from './body.js';
 import { facing, points, ribbons, unfold } from './film-man-file.js';
+import { finer, fitted, lain, lieCode, overCode } from './film-man-bend.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
 
 const HERE = new URL('./man/', import.meta.url);
-/** His shape, read while the pictures are still on their way. */
-async function shape(got, late) { const [meta, bin] = await Promise.all([got('shape.json').then((r) => r.json()), got('shape.bin').then((r) => r.arrayBuffer()).then(opened)]); const still = async () => { await turn(); if (late()) throw new Error('nobody waits for him'); }; await still(); return unfold(meta, new Uint8Array(bin), still); }
+/** A part of him with its places in metres. */
+const read = (part) => ({ ...part, P: points(part), N: facing(part) });
+/** His shape, read and fitted while the pictures are still on their way. */
+async function shape(got, late) { const [meta, bin] = await Promise.all([got('shape.json').then((r) => r.json()), got('shape.bin').then((r) => r.arrayBuffer()).then(opened)]); const still = async () => { await turn(); if (late()) throw new Error('nobody waits for him'); }; await still(); const him = await unfold(meta, new Uint8Array(bin), still); const body = await theBody().catch(() => null); return { ...him, fits: body && await fitted(read(him.parts.skin), read(him.parts.shorts), body, still) }; }
 /** His files and how to put him on the stage (stage.js be()), or null where they are not here: then the drawn lifter stays. size: 'phone' or 'laptop'. late(): true once nobody waits for him. */
 export async function loadMan(size = 'phone', base = HERE, late = () => false) {
   try {
@@ -45,16 +48,16 @@ const TUCK = 0.007, TUCK_LEG = 0.012;
  */
 export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
   const { head, parts } = files, { flesh } = lifter, group = new T.Group(), out = {}, wearing = { value: 0 };
-  const solid = (name, material, { shadow = true } = {}) => {
-    const part = parts[name], g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(points(part), 3)); g.setAttribute('normal', new T.BufferAttribute(facing(part), 4, true)); g.setIndex(new T.BufferAttribute(part.I, 1));
-    g.setAttribute('skinIndex', new T.BufferAttribute(part.Q, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(part.W, 4, true)); if (part.U) g.setAttribute('uv', new T.BufferAttribute(part.U, 2, true));
+  const solid = (name, material, { shadow = true, made = read(parts[name]) } = {}) => {
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(made.P, 3)); g.setAttribute('normal', new T.BufferAttribute(made.N, 4, true)); g.setIndex(new T.BufferAttribute(made.I, 1));
+    g.setAttribute('skinIndex', new T.BufferAttribute(made.Q, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(made.W, 4, true)); if (made.U) g.setAttribute('uv', new T.BufferAttribute(made.U, 2, true));
     const m = new T.SkinnedMesh(g, material); m.bind(flesh.skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = shadow; m.name = `man-${name}`; group.add(m); out[name] = m; return m;
   };
   const { wear } = flesh, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`;
   /** How far inside the shorts' waist and leg edges a point at rest is, metres: they hang a little lower than the ones drawn on the app's body. */
   const hung = points(parts.shorts), legs = hung.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), 9), topAt = (there) => { let y = 0; for (let i = 0; i < hung.length; i += 3) if (there(hung[i + 2])) y = Math.max(y, hung[i + 1]); return y; }, fore = topAt((z) => z > 0.12), aft = topAt((z) => z < -0.055);
   /** How far under the shorts' own top edge, metres: at his back it hangs lower than the drawn shorts' did, and a strip of his skin there had the cloth's color. */
-  const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.002).toFixed(4)};`;
+  const COVERED = `float covered = ${(aft - 0.003).toFixed(4)} + ${((fore - aft) / 0.19).toFixed(4)} * (at.z + 0.06) - at.y;`, INSIDE = `vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = at.y - ${(legs + 0.018).toFixed(4)};`;
   /** Every part of him moves as the skin of the app's body does there: what swells, breathes and creases. */
   const moves = (sh, more = '', tucked = '') => {
     Object.assign(sh.uniforms, flesh.uniforms);
@@ -81,21 +84,27 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
       .replace('#include <aomap_fragment>', 'vec3 ao3 = pow(vec3(open1), vec3(0.62, 0.95, 1.1)); reflectedLight.indirectDiffuse *= ao3; reflectedLight.directDiffuse *= mix(vec3(1.0), ao3, 0.55); reflectedLight.indirectSpecular *= open1 * open1; reflectedLight.directSpecular *= smoothstep(0.1, 0.7, open1);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))) * 0.9;');
   };
-  solid('skin', skin);
-  const near = parts.skin.A, many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
+  const whole = files.fits?.skin ?? finer(read(parts.skin), body), near = whole.A;
+  solid('skin', skin, { made: whole });
+  const many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
   { const n4 = g.attributes.normal.array, grow = new Uint8Array(many), under = new Float32Array(many); for (let i = 0; i < many; i++) { grow[i] = Math.max(n4[i * 4 + 3], 0) * 2; under[i] = flesh.tank ? flesh.tank.edge[near[i]] : -1; } g.setAttribute('grow', new T.BufferAttribute(grow, 1, true)); g.setAttribute('under', new T.BufferAttribute(under, 1)); }
   // while he wears the tank, the skin well under it isn't drawn: the same line as on the app's own body (tank-file.js)
   const all = g.index, left = flesh.tank ? new T.BufferAttribute(all.array.filter((_, i, a) => { const t = i - (i % 3); return [0, 1, 2].some((k) => { const v = near[a[t + k]]; return flesh.tank.edge[v] <= hidden(body.pos, v); }); }), 1) : all;
 
-  const top = points(parts.shorts), waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
+  const sewn = read(parts.shorts), top = sewn.P, laid = files.fits?.laid ?? lain(sewn, whole), waist = top.reduce((a, v, i) => (i % 3 === 1 ? Math.max(a, v) : a), 0);
   const shorts = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide });
   shorts.onBeforeCompile = (sh) => {
-    moves(sh); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
+    // he sits, squats or lies: the cloth lies down on his thigh. What swells or turns under it moves the cloth as it moves his skin there, not each fold its own way
+    moves(sh, ' attribute vec3 onSkin; attribute vec3 skinWay; attribute float mayLie; uniform vec2 drape;', ' vRest = onSkin; vRestN = skinWay;');
+    sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+${lieCode} objectNormal = normalize(mix(objectNormal, skinWay, 0.6 * lie));`)
+      .replace('#include <skinning_vertex>', `transformed += (onSkin + skinWay * ${overCode} - position) * lie; vRest = position;\n#include <skinning_vertex>`)
+      .replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 cloth; uniform vec3 trim; uniform vec3 stripe; uniform float striped;\n' + KNIT).replace('#include <color_fragment>', `#include <color_fragment>
 { float band = smoothstep(${(waist - 0.036).toFixed(4)}, ${(waist - 0.034).toFixed(4)}, vRest.y), seam = smoothstep(0.0012, 0.0004, abs(vRest.y - 0.672)), line = striped * smoothstep(0.0125, 0.0115, abs(vRest.z - 0.036)) * smoothstep(0.1, 0.12, abs(vRest.x));
 diffuseColor.rgb = mix(mix(cloth, stripe, line), trim * (0.85 + 0.15 * knit(3500.0)), band) * (1.0 - 0.45 * seam); }`);
   };
-  solid('shorts', shorts);
+  solid('shorts', shorts, { made: { ...sewn, Q: laid.Q, W: laid.W } }); for (const [name, a, wide] of [['onSkin', laid.at, 3], ['skinWay', laid.out, 3], ['mayLie', laid.lies, 1]]) out.shorts.geometry.setAttribute(name, new T.BufferAttribute(a, wide));
   solid('white', new T.MeshStandardMaterial({ color: 0x8d7f77, roughness: 0.3 })); solid('iris', new T.MeshStandardMaterial({ map: texture(files.iris, { color: true }), color: 0x9a9a9a, roughness: 0.6 }), { shadow: false });
   solid('dome', new T.MeshStandardMaterial({ color: 0x000000, roughness: 0.04, transparent: true, opacity: 0.06, depthWrite: false }), { shadow: false }).renderOrder = 2;
 
