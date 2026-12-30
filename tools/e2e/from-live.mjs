@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { lifter } from '../rehearse/lifter.js';
 import { ANSWERS, check, clean, connect, note, realRide, ride, same, stage } from './swap.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -79,7 +80,7 @@ export const fromLiveScenario = (serve) => ({
       await p.evaluate(`localStorage.setItem('domestique:weight', '{"value":170,"unit":"lb"}'); localStorage.setItem('domestique:bests', '{"60":999}')`);
       await ride(p, { min: 14, script: [{ at: 300, open: true, say: 'lap' }], answers: ANSWERS });
       await s.pause();
-      s.release('bbbbbbb');
+      await s.release('bbbbbbb');
       const waits = (await p.evaluate(KEPT)).form < carries(repo);
       if (waits) {
         for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
@@ -126,5 +127,47 @@ export const fromLiveScenario = (serve) => ({
       s.close();
       rmSync(live.dir, { recursive: true, force: true });
     }
+  },
+});
+
+/** The workout under way, as it is kept: every set so far, and where he stands. */
+const OPEN = `(() => { const o = JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null'); return o && { day: o.dayId, at: o.session.i, log: o.session.log.map((x) => [x.ex, x.kind, x.set, x.reps, x.weight].join(' ')) }; })()`;
+/**
+ * The same in the middle of a workout. The page he has open goes on after the release, and still gets what it asks for by its own names; loaded again it is the new version, with every
+ * set where it was; and it opens like that with no signal too.
+ */
+export const fromLiveLiftScenario = (serve) => ({
+  name: 'from the live version, mid-workout',
+  long: true,
+  async run(p) {
+    const live = await liveCheckout(), s = await stage(p, serve, live.dir), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
+    const lift = async (sets, what) => { const { sets: did, timedOut, over } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, again: true, setSec: [1, 2] })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}`); };
+    /** Loaded again: on with the lift by itself, or by Carry on. */
+    const back = async (what) => {
+      await p.evaluate('window.old = true; window.keepSets = window.lifterSets'); await p.send('Page.reload'); await p.waitFor(`!window.old && ${ready}`, what);
+      for (let i = 0; i < 10 && (await p.evaluate(`document.getElementById('live').hidden`)); i++) { await p.evaluate('rehearsal.run(500)'); if (i === 5) await p.tap('#start'); }
+      check(!(await p.evaluate(`document.getElementById('live').hidden`)), `${what}: the workout is not on the screen`);
+      return p.evaluate(OPEN);
+    };
+    const same = (a, b, what) => check(b && a.day === b.day && a.at === b.at && JSON.stringify(a.log) === JSON.stringify(b.log), `${what}: it was ${JSON.stringify(a)} and is ${JSON.stringify(b)}`);
+    const bundled = `Boolean(document.querySelector('script[src^="b/"]'))`;
+    try {
+      await p.go(`${s.url}strength.html`); await p.waitFor(ready, 'the live lifting page');
+      await p.evaluate(`localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real'); localStorage.setItem('domestique:strength:v2', JSON.stringify({ usual: { at: Date.now(), weights: {} } }))`);
+      await p.waitFor('navigator.serviceWorker.controller', 'the service worker'); await p.go(`${s.url}strength.html?go`); await p.waitFor(`location.search === '?go' && ${ready}`, 'the live lifting page again');
+      await p.tap('#start'); await lift(2, 'on the live version');
+      await s.release('bbbbbbb');
+      await lift(3, 'on the live version, after the release'); // the page is the old one, the site is not
+      const late = await p.evaluate(`Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(src|b)\\/.*\\.js/.test(n)))].slice(-40).map((n) => fetch(n, { cache: 'reload' }).then((r) => r.ok || n))).then((all) => all.filter((x) => x !== true))`);
+      check(!late.length, `the open page can't get ${late.length} of its own scripts any more, first ${late[0]}`);
+      const was = await p.evaluate(OPEN); check(was?.log.length >= 3, `too little done before the update: ${JSON.stringify(was)}`);
+      same(was, await back('the new version'), 'taken in the middle of a workout'); check(await p.evaluate(bundled), 'the page that loaded is not the new one');
+      await p.evaluate('window.lifterSets = 3'); await lift(4, 'on the new version');
+      const then = await p.evaluate(OPEN); same(then, await back('the new version, loaded again'), 'loaded again'); await new Promise((r) => setTimeout(r, 12000)); // it fetches what it may ask for later once it is quiet
+      s.down(true); same(await p.evaluate(OPEN), await back('the new version with no signal'), 'with no signal');
+      await p.evaluate('window.lifterSets = 4'); await lift(5, 'with no signal'); s.down(false);
+      await clean(p);
+      return { live: live.sha, sets: (await p.evaluate(OPEN)).log.length };
+    } finally { s.close(); rmSync(live.dir, { recursive: true, force: true }); }
   },
 });

@@ -88,7 +88,7 @@ import { lostFileScenario } from './lost-file.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
-import { fromLiveScenario } from './from-live.mjs';
+import { fromLiveLiftScenario, fromLiveScenario } from './from-live.mjs';
 import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
 import { pausedScenario } from './paused.mjs';
@@ -944,7 +944,7 @@ export const SCENARIOS = [
   swapBareScenario(serve),
   swapDemoScenario(serve),
   sensorViewsScenario(serve),
-  releaseShotsScenario, fromLiveScenario(serve),
+  releaseShotsScenario, fromLiveScenario(serve), fromLiveLiftScenario(serve),
 ];
 
 /**

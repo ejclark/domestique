@@ -4,14 +4,16 @@
  * same with the signal gone at the tap, a version that is not all there, and one that doesn't start; and a practice ride, by tap.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldSource } from '../rehearse/world.js';
 import { rider } from '../rehearse/rider.js';
+import { keep } from '../weight/keep.mjs';
+import { filesIn } from '../weight/slim.mjs';
 
-const repo = fileURLToPath(new URL('../..', import.meta.url));
+const repo = fileURLToPath(new URL('../..', import.meta.url)), sources = filesIn(join(repo, 'src')).filter((f) => f.endsWith('.js')).map((f) => relative(repo, f));
 export const check = (ok, why) => {
   if (!ok) throw new Error(why);
 };
@@ -87,15 +89,18 @@ export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap',
 export async function stage(p, serve, first = repo) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
   /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null leaves out a script that this page can't start without. */
-  const release = (sha, broken = {}, from = repo) => {
+  const release = async (sha, broken = {}, from = repo) => {
     const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
     if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
     rmSync(join(out, 'b'), { recursive: true, force: true }); // a new release takes the last one's bundles off the site
-    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), other ?? from, out, sha], { stdio: 'pipe' });
+    const before = mkdtempSync(join(tmpdir(), 'domestique-before-')); cpSync(out, before, { recursive: true, filter: (f) => !/\/raw$|\.(mp4|webp|jpg|png)$/.test(f) });
+    execFileSync('bash', [join(from, '.github/workflows/build-site.sh'), other ?? from, out, sha], { stdio: 'pipe' }); // the live version by its own way of building: what is on his phone now
+    if (from === repo) await keep(out, async (f) => (existsSync(join(before, f)) ? readFileSync(join(before, f)) : null), sources); // as deploy.yml does it
+    rmSync(before, { recursive: true, force: true });
     if (other) rmSync(other, { recursive: true, force: true });
     for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, /modulepreload" href="([^"]+)/.exec(readFileSync(join(out, file), 'utf8'))[1])); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);
   };
-  release('aaaaaaa', {}, first);
+  await release('aaaaaaa', {}, first);
   // our own scripts beside the bundled site, for the made-up rider's heart and for a test that reads what was saved with the app's own reader
   cpSync(join(repo, 'src'), join(out, 'raw'), { recursive: true, filter: (f) => !/\.(mp4|webp|jpg|bin)$/.test(f) });
   const site = await serve(out);
@@ -204,7 +209,7 @@ export const swapScenario = (serve) => ({
     try {
       await realRide(p, s);
       await ride(p, { min: 23, script: [{ at: 690, open: true, say: 'lap' }, { at: 1300, tap: '#effort-up' }], answers: ANSWERS });
-      s.release('bbbbbbb');
+      await s.release('bbbbbbb');
       await s.marked('the first new version');
       await s.pause();
       const words = await s.offer('a pause');
@@ -228,9 +233,9 @@ export const swapScenario = (serve) => ({
       await s.run(1000);
       check(!(await s.offered()), 'the news stayed up on Resume');
       await p.evaluate('Object.assign(rehearsal.ble, { watts: 180, rpm: 85 })'); // the pause stopped the legs
-      s.release('ccccccc');
+      await s.release('ccccccc');
       await s.marked('one more, after the page was loaded again');
-      s.release('bbbbbbb');
+      await s.release('bbbbbbb');
       await s.run(65000);
       check(/Pause to finish/.test(await p.evaluate(`document.getElementById('pause').innerText`)), 'a version taken back is still said to be ready');
       const two = await ride(p, { min: 26, answers: ANSWERS });
@@ -273,12 +278,12 @@ export const swapFailsScenario = (serve) => ({
       await p.tap(':is(#talk-hush, #gear-voice)');
       await s.run(500);
       // not all there: a file is missing, so it is never offered
-      s.release('bbbbbbb', { 'ride.html': null });
+      await s.release('bbbbbbb', { 'ride.html': null });
       await s.pause();
       for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
       check(!(await s.offered()), 'a version with a file missing was offered');
       // whole, but the signal goes at the tap: every file is on the phone by then, so it opens all the same
-      s.release('ccccccc');
+      await s.release('ccccccc');
       await s.offer('a pause');
       check(!(await s.says()).some((x) => /^A newer version/.test(x)), 'hushed, it still said a version is ready');
       const was = await s.see();
@@ -292,12 +297,12 @@ export const swapFailsScenario = (serve) => ({
       same(was, await s.see(), 'after the signal went');
       s.down(false);
       // the site hands out the old page after all: the same ride, on the version he had, and a word that nothing was lost
-      s.release('ddddddd');
+      await s.release('ddddddd');
       await s.offer('a second update');
       const before = await s.see();
       await connect(p, s); // the last page load let go of them
       const all = await p.evaluate(ALL);
-      s.release('ccccccc', { 'version.json': '{"version":"ddddddd 2026-12-22T20:00Z"}' }); // version.json is ahead of the pages
+      await s.release('ccccccc', { 'version.json': '{"version":"ddddddd 2026-12-22T20:00Z"}' }); // version.json is ahead of the pages
       await p.evaluate(`window.old = true; ${note}.click()`);
       await s.back('ccccccc');
       await s.run(3000);
@@ -307,7 +312,7 @@ export const swapFailsScenario = (serve) => ({
       await connect(p, s);
       nothingHappened(all, await p.evaluate(ALL), 'after the page loaded again');
       // one that doesn't start: the page says the ride is kept, and once a working one is live, it is
-      s.release('eeeeeee', { 'src/swap.js': 'throw new Error("a broken build");' });
+      await s.release('eeeeeee', { 'src/swap.js': 'throw new Error("a broken build");' });
       await s.offer('the broken version');
       const last = await s.see();
       await new Promise((r) => setTimeout(r, 1500));
@@ -316,7 +321,7 @@ export const swapFailsScenario = (serve) => ({
       const told = await p.waitFor(failed, 'the page to say it did not load', 30000);
       check(/ride you were on is kept/.test(told), `a broken version says: ${told}`);
       p.errors.length = 0; // the broken build's own
-      s.release('fffffff');
+      await s.release('fffffff');
       await p.go(`${s.url}ride.html`);
       await s.back('fffffff');
       await s.run(4000);
@@ -350,7 +355,7 @@ export const swapBareScenario = (serve) => ({
       await p.evaluate(`document.getElementById('setup-bike')?.click(); document.getElementById('start').click()`);
       await s.run(40000);
       // Resume while the new page is still on its way: the ride goes on here, and no page comes later
-      s.release('bbbbbbb');
+      await s.release('bbbbbbb');
       await p.tap('#pause');
       await s.offer('a ride with no sensors');
       s.slow(2500);
@@ -370,7 +375,7 @@ export const swapBareScenario = (serve) => ({
       check(!(await p.evaluate(`[...document.querySelectorAll('#platform-note [data-note="power"], #platform-note [data-note="hr"]')].some((b) => b.getClientRects().length)`)), 'it asks for sensors this ride never had');
       // a version whose workout has other steps: it goes on as a free ride at his own band, and says so
       const plan = readFileSync(join(repo, 'src/plan.js'), 'utf8').replace('aim(intervals(3, 480, 240)', 'aim(intervals(4, 480, 240)');
-      s.release('ccccccc', { 'src/plan.js': plan });
+      await s.release('ccccccc', { 'src/plan.js': plan });
       await s.offer('a version with another workout');
       await p.evaluate(`window.old = true; ${note}.click()`);
       await s.back('ccccccc');
@@ -406,7 +411,7 @@ export const swapDemoScenario = (serve) => ({
         await s.run(1500);
         await p.evaluate(`document.getElementById('${id}').click()`);
         await s.run(secs);
-        s.release(next);
+        await s.release(next);
         await p.tap('#pause');
         await s.offer(id);
         const box = await p.evaluate(`(() => { const r = ${note}.getBoundingClientRect(), c = document.getElementById('paused-sign').getBoundingClientRect(); return { h: r.height, top: r.top, gap: c.top - r.bottom, hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button')?.id }; })()`);
