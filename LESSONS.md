@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 240]
+- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 241]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes; load()/main() read [28, 79]
 ### Screens and copy
@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge pictures: new reader, plain ask, likeness first; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231]
+- Judge pictures: new reader, plain ask, likeness; draw what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231, 240]
 - A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -1015,7 +1015,11 @@ Rule: a control stands there as a control before anything is tapped, and someone
 Every picture of the line beside the row came from one of its two views. A walk that turned him in the middle of a rep showed the words of the front cut off at the edge, and a camera from between the two hung the line beside his other arm.
 Rule: a mark is drawn only from where it is read, and its words fade with that view; look at each mark from between its views too.
 
-## 240. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
+## 240. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
+The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
+Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
+
+## 241. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
 **What happened:** on the leg extension's clip the owner saw at once that the legs were bad: his shorts gaped like a pipe and tore, his bent knee had flat corners, his calf lay inside the seat. I had
 looked at every lift, small, and called them right. **Why:** a loose cloth keeps the gap it has on a standing man; a slimmed skin keeps few points where a straight leg is flat, and those are the ones that
 bend; the seat had been wrong for days under a dark, tight pair of shorts. **Do instead:** pose him, don't only stand him: `test/strength/lifter3d-bend.test.js` measures hem, knee and seat in every lift.

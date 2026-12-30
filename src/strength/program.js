@@ -254,7 +254,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
 export function withNumbers(base, day, { kit, lifts, told, fresh }) {
   const { ex } = base;
   const mine = lifts[ex];
-  const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold(base, told, kit) : null;
+  const said = !mine || (!mine.own && (mine.wasLight || mine.guess || fresh[ex])) ? startTold(base, told, kit) : null; // set by hand on the day's list: that number, on a light day too
   if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
   if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
   const high = Math.max(base.high, mine.high ?? 0);
