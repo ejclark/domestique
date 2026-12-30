@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/rehearse/headset.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "weeks",
+  "--days",
+  "28",
+  "--lines",
+  "tools/rehearse/headset-test.json",
+  "--url",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 23
+}
