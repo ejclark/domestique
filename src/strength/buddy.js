@@ -14,7 +14,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.js';
 import { costUsd, WHY, KEEP } from '../talk-claude.js';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, UNDER_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.js';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.js';
-import { parseHeard, liftOnly, askedBack, moreLeft, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
+import { parseHeard, liftOnly, askedBack, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import { NAME_MS, afterName } from './buddy-name.js';
 import { HALF, room, roomLine } from './room.js';
 import { STOP, wholeLine, yesNo } from './plain-talk.js';
@@ -796,7 +796,7 @@ export class Buddy {
       this.turn.tells = true;
       return;
     }
-    const left = this.listensFor().length === 1 ? moreLeft(mine) : null; // 0 to 4 are commands by themselves
+    const left = this.leftIn(mine); // 0 to 4 are commands by themselves
     if (left && left.n > 4 && (left.named || !this.tank.quiet)) {
       this.wordsAt = -Infinity;
       tried(this.session, () => this.hadMore(left.n));
@@ -876,7 +876,8 @@ export class Buddy {
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
     if (this.checking && !this.hurt?.open && (liftOnly(text) || askedBack(text))) return true;
-    if (this.listensFor().length === 1) { const left = moreLeft(text); if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true; }
+    const left = this.leftIn(text);
+    if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true;
     if (this.checking && !this.hurt?.open && (startsLight(text) || (this.usual && thatsAll(text)) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
     if (normal(text).split(' ').length > 4) return false;
@@ -1180,7 +1181,7 @@ export class Buddy {
         return;
       }
       if (step.quiet) return; // light on purpose: how much was left says nothing
-      if (!checksGuess(step) && !two && (step.set !== 1 || (this.room && this.busy(t)))) return void (this.tank = { at: t, rows: tank.slice(-1), quiet: true }); // out loud once a lift, on the screen after every set (Eric, Dec 27: he had five or ten more in him, and nothing asked)
+      if (!checksGuess(step) && !two && (step.set !== 1 || (this.room && this.busy(t)))) return void (this.tank = { at: t, rows: tank.slice(-1), quiet: true }); // out loud once a lift, on the screen after every set (the owner, Dec 27: there was more in him, and nothing asked)
       const text = W.howLine(this.asked, two);
       this.asked += 1;
       this.queue.push({ kind: 'ask', tank, line: () => text, ok: () => this.session.phase !== 'set', open: () => !two && this.session.pending !== null });

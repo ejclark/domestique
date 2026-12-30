@@ -481,7 +481,8 @@ export const commands = {
 
   /** Numbers for the last working set. With a key they start the conversation; without, a short yes. */
   numbers({ reps = null, rir = null }, text) {
-    const i = this.session.log.findLastIndex((r) => r.kind === 'work');
+    const asked = reps == null ? this.tankOf().at(-1) : null; // of a pair: how hard it was is about the one the question names
+    const i = asked ?? this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
     const owed = this.inAll === 'soon' && reps == null; // "one", "two left", and we haven't asked yet: that still comes
@@ -680,7 +681,7 @@ export const commands = {
     row.weight = atOrBelow(EXERCISES[row.ex], this.kit, was);
     this.log.add('weight', { lift: row.name, used: was, to: row.weight });
     this.log.sets(s.log);
-    s.chosen = null;
+    s.choose(row.ex, null);
     let limit = null;
     if (row.rir != null) limit = this.limits.follow(row);
     else if (ahead) {

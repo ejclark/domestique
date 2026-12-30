@@ -175,7 +175,7 @@ export class Limits {
 
   followed(row) {
     const step = this.ahead(row.ex);
-    if (step && row.weight > step.weight && this.session.chosen !== row.ex) {
+    if (step && row.weight > step.weight && !this.session.picked(row.ex)) {
       const line = this.ask({ ex: row.ex, to: row.weight, row, apply: (lb) => {
         this.session.raised.add(row.ex);
         if (lb === row.weight) followSet(this.session, row, this.kit);
@@ -209,7 +209,7 @@ export class Limits {
     const coming = this.ahead(row.ex);
     if (!coming || weight > mostOf(coming)) return null; // held light for what hurts: no tap gets round it (next-load.js offers none)
     this.drop();
-    const take = (lb) => { takeLoad(this.session, row, lb, this.kit); this.session.chosen = row.ex; };
+    const take = (lb) => { takeLoad(this.session, row, lb, this.kit); this.session.choose(row.ex, this.session.phase === 'set' ? this.session.i : -1); };
     const up = weight > Math.max(row.weight, coming.weight) ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
     const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? { ...up, code: up.code ?? 'plan' } : null, apply: take }); // a light day has no code of its own: asked as by voice
     if (!line) take(weight);

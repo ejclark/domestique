@@ -65,7 +65,7 @@ test('Q: "Does it stick?" The workout begins at that weight', () => {
   assert.equal(items['db-bench'].weight, 50, 'Start asks what they usually lift, and leaves what they set');
 });
 
-test('Q: "I need 45 in each hand, and it says 10." Before the first set, and in the rest before a lift not done yet today, its weight stands there: any other is one pick, and the warm-up follows', () => {
+test('Q: "It starts me far too light. Where do I set mine?" Before the first set, and in the rest before a lift not done yet today, its weight stands there: any other is one pick, and the warm-up follows', () => {
   const pick = byId['load-pick'], number = () => pick.all().find((e) => e.className === 'st-lbs-n').children[0].textContent;
   const list = () => pick.all().find((e) => e.tagName === 'SELECT'), to = (lb) => { const l = list(); l.value = String(lb); l.change(); mock.timers.tick(1000); };
   assert.deepEqual([byId.live.dataset.screen, pick.hidden, number()], ['ready', false, '10'], 'before the first set: the weight itself, though a lighter one goes first');
@@ -255,6 +255,36 @@ test('A tap in a set leaves that set alone, so what is written down is what was 
   assert.ok(s.steps.slice(s.i + 1).filter((x) => x.ex === ex && x.kind === 'work').every((x) => x.weight < was));
   await g.wait(20); await g.say('done');
   assert.equal(s.log.at(-1).weight, was);
+});
+
+test('What they picked during a set stays when they answer how many more they had', async () => {
+  for (const [to, id] of [[10, 'r0'], [15, 'r3'], [25, 'r2']]) {
+    const g = gym({ workout: { name: 'One lift', items: [{ ex: 'curl', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] } }), s = g.session;
+    await g.wait(3); await g.say('ready');
+    for (let k = 0; k < 60 && s.phase !== 'set'; k += 1) await g.wait(1);
+    await g.wait(25);
+    g.limits.pickNext('curl', to); if (g.limits.open) g.limits.take('anyway');
+    await g.wait(30); await g.say('done'); await g.wait(2);
+    assert.ok(g.buddy.tapped(id), 'asked at once');
+    if (g.limits.open) g.limits.take('no');
+    assert.deepEqual([s.log[0].weight, ...s.steps.slice(1).map((x) => x.weight)], [20, to, to]);
+  }
+});
+
+test('In a pair each lift keeps the weight picked for it, and an answer goes to the lift the question names', async () => {
+  const items = ['curl', 'row'].map((ex) => ({ ex, sets: 3, low: 8, high: 12, reps: 10, weight: 20 }));
+  const g = gym({ workout: { name: 'A pair', items }, superset: true }), s = g.session, rows = () => s.log.filter((r) => r.kind === 'work');
+  const set = async () => { for (let k = 0; k < 90 && s.phase !== 'set'; k += 1) { await g.wait(3); if (k > 12 || s.phase === 'ready') await g.say('ready'); } await g.wait(50); await g.say('done'); await g.wait(3); };
+  while (rows().length < 2) await set();
+  g.limits.pickNext('curl', 15); g.limits.pickNext('row', 10);
+  assert.match(g.buddy.view().ask.line, /row/i, 'the one just done first');
+  await g.say('two left'); await g.wait(2);
+  assert.deepEqual(rows().map((r) => r.rir), [null, 2]);
+  assert.match(g.buddy.view().ask.line, /curl/i);
+  await g.say('three left'); await g.wait(2);
+  assert.deepEqual(rows().map((r) => r.rir), [3, 2]);
+  const next = (ex) => s.steps.slice(s.i + 1).find((x) => x.ex === ex && x.kind === 'work').weight;
+  assert.deepEqual([next('curl'), next('row')], [15, 10]);
 });
 
 test('Another weight tapped over a question about one is a no to it: its answers never put on what was left behind', async () => {

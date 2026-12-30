@@ -103,7 +103,7 @@ export class Session {
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
-    this.chosen = null; // the lift whose next weight was picked by hand or voice since its last set
+    this.chosen = {}; // the lifts whose next weight was picked by hand or voice since their last set, each with the set it was picked during, or -1
     this.raised = new Set(); // lifts that already went up a step today (buddy-plan.js), by voice or by tap
     this.limits = []; // what was asked about a raise and what they answered (limits-live.js)
     this.times = {}; // of the set to come, kept with it once done: wait (a lift not done yet began to be set up), ready (they said so), go (GO was called)
@@ -134,7 +134,8 @@ export class Session {
    */
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
-    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, undone: data.undone ?? [], taught: data.taught ?? null, chosen: data.chosen ?? null, raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
+    Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, undone: data.undone ?? [], taught: data.taught ?? null, chosen: typeof data.chosen === 'string' ? { [data.chosen]: -1 } : data.chosen ?? {}, // one lift's name, before a pair could have two
+       raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
     if (s.phase === 'set') s.reopened = s.i;
     if (data.short) Object.assign(s, data.short, { quick: true }); // "did you get them all?" is still open
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
@@ -326,7 +327,7 @@ export class Session {
     this.got = counted ? null : this.shortBy(s, now);
     this.quick = this.got !== null;
     this.dropped = null;
-    if (this.chosen === s.ex) this.chosen = null;
+    if (this.picked(s.ex) && this.chosen[s.ex] !== this.i) this.choose(s.ex, null); // what was picked during this set is for the next one
     this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
@@ -487,6 +488,17 @@ export class Session {
     return true;
   }
 
+  /** This lift's next weight is theirs, not the plan's. @param {string} ex @param {number|null} during the set under way, for the one after it; -1: for the next; null: no longer */
+  choose(ex, during) {
+    const { [ex]: _, ...rest } = this.chosen;
+    this.chosen = during === null ? rest : { ...rest, [ex]: during };
+  }
+
+  /** Did they pick this lift's next weight themselves? @param {string} ex */
+  picked(ex) {
+    return Object.hasOwn(this.chosen, ex);
+  }
+
   /**
    * A new weight for the working sets of a lift still to come; warm: what a warm-up set then weighs, by its number.
    * @param {string} ex @param {number} weight @param {((set: number) => number)|null} [warm]
@@ -494,7 +506,7 @@ export class Session {
    */
   setWeight(ex, weight, warm = null, { now = false } = {}) {
     const from = this.phase === 'ready' || (now && this.phase === 'set') ? this.i : this.i + 1;
-    this.chosen = ex;
+    this.choose(ex, this.phase === 'set' && !now ? this.i : -1);
     this.steps = this.steps.map((s, k) => {
       if (k < from || s.ex !== ex || s.fixed) return s;
       if (s.kind === 'work') return { ...s, weight, day: dayOf(s) }; // still a guess until it has been lifted: the program may still raise it

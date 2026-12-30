@@ -1,6 +1,6 @@
 /**
- * What a rest says in writing, second by second, on a laptop with the microphone listening: "three things to text here", "waiting to show the text",
- * and a film that came after the words about it (a real workout, Dec 30). Every rest of one workout: how many things stand there to be read at once,
+ * What a rest says in writing, second by second, on a laptop with the microphone listening. In a real workout (Dec 30) it said too much at once, some
+ * of it late, and the film came after the words about it. Every rest of one workout: how many things stand there to be read at once,
  * whether one of them turns up late, and whether the next lift is seen moving from the first second.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "a rest is read at a glance" --shots "{out}"
  */

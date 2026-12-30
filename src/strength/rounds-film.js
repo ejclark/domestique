@@ -2,7 +2,7 @@
  * The last part of a rest as a film (film.js), for the lifts the lifter can do step by step (../lifter3d/rounds.js): two slow rounds of the three steps, then one
  * plain rep. Unlike a film that plays from the rest's first second, this one is told how much of the rest is left, so it ends when the rest does: more rest, and it
  * waits longer; the clock stands still, and so does he. Until it begins he does the lift at its own speed, over and over, in the set's own view: what is next is seen
- * from the rest's first second (a real workout, Dec 30: "you could have shown me this the whole time").
+ * from the rest's first second (a real workout, Dec 30).
  *
  *   filmRounds(ex, o) -> a film with rounds: true, or null: the lift, or the rest, has none
  *   film.at(t), step(t), solid(t), svg(t)   as every film; t is 0 when the first step lights up, less before it

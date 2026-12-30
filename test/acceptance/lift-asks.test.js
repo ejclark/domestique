@@ -116,10 +116,10 @@ test('Q: It asks about two lifts at once. Can I press both?', async () => {
   const [a, b] = g.session.log.slice(-2);
   const first = view(g).ask.line;
   assert.ok(g.buddy.tapped('r1'));
-  assert.equal(a.rir, 1);
+  assert.deepEqual([a.rir, b.rir], [null, 1], 'the one just done first');
   assert.notEqual(view(g).ask.line, first, 'then the other one');
   assert.ok(g.buddy.tapped('r3'));
-  assert.equal(b.rir, 3);
+  assert.equal(a.rir, 3);
   assert.equal(view(g).ask, null);
 });
 

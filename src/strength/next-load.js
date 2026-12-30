@@ -163,7 +163,7 @@ export function found(session, row, kit) {
 export function followSet(session, row, kit) {
   if (!row || row.kind !== 'work' || (row.rir == null && !(row.aim && missedLow(session, row)))) return;
   const plan = later(session, row.ex);
-  if (plan && session.chosen === row.ex) return takeLoad(session, row, plan.weight, kit);
+  if (plan && session.picked(row.ex)) return takeLoad(session, row, plan.weight, kit);
   const down = missedLow(session, row) ? lighterTo(session, row, kit) : null;
   takeLoad(session, row, down ?? row.weight);
 }
