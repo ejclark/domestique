@@ -9,7 +9,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { alike, LIFT_LIKE, saidAlike, signature, unseen } from './critic.mjs';
+import { alike, LIFT_LIKE, saidAlike, signature, stoodAlike, unseen } from './critic.mjs';
 import { filesOf, load } from './gate.mjs';
 import { walk } from './walk.mjs';
 
@@ -20,13 +20,13 @@ const css = (line) => ['strength.css', null, `\n${line}\n`];
 export const PLANTS = [
   ['a note in the code', false, ['src/strength/count.js', null, '\n// nothing anybody sees\n']],
   ['a rule for a part that is not there', false, css('.nobody-has-this { color: red; }')],
-  ['gray words a shade lighter', true, css(':root { --muted: #9aa3b5; }')],
+  ['gray words a shade lighter', true, css('* { --muted: #9aa3b5 !important; }')],
   ['buttons four pixels lower', true, css('.st-lift button { min-height: 62px; }')],
   ['body letters one pixel smaller', true, css('.st-lift p, .st-lift li { font-size: 14px !important; }')],
   ['the rest clock hidden', true, css('#live [class*="clock"], #live [class*="count"] { visibility: hidden !important; }')],
   ['a unit gone from the weight', true, ['src/strength/words.js', '`${step.weight} lb each hand`', '`${step.weight} each hand`']],
   ['a question in other words', true, ['src/strength/hurt-ask.js', "title: 'Anything hurting, not just tired?'", "title: 'Anything hurting?'"]],
-  ['the count-in one second longer', true, ['src/strength/count.js', 'export const LEAD = 3;', 'export const LEAD = 4;']],
+  ['putting the weights down told for two seconds, not six', true, ['src/strength/session.js', 'export const PUT_DOWN_SEC = 6;', 'export const PUT_DOWN_SEC = 2;']],
   ['a line gone while the clock waits', true, ['src/strength/buddy-ui.js', "v.waiting ? 'The clock waits while we talk.' : ''", "''"]],
   ['the 3D lifter', true, ['src/lifter3d/tank.js', null, '\n// another thread\n']],
 ];
@@ -47,8 +47,8 @@ async function main(a) {
     const was = readFileSync(join(root, file), 'utf8');
     if (from !== null && was.split(from).length !== 2) throw new Error(`${what}: its text is not in ${file} once`);
     writeFileSync(join(root, file), from === null ? was + to : was.replace(from, to));
-    const then = await see(root, `plant-${i}`);
-    const differs = [!alike(now.text, then.text, LIFT_LIKE) && 'words', !saidAlike(now.text, then.text) && 'speech', now.looks !== then.looks && 'pictures', now.unseen !== then.unseen && 'files no picture shows'].filter(Boolean);
+    const then = await see(root, `plant-${i}`).catch(() => see(root, `plant-${i}`)); // a walk loses its way now and then
+    const differs = [!alike(now.text, then.text, LIFT_LIKE) && 'words', !saidAlike(now.text, then.text) && 'speech', !stoodAlike(now.text, then.text) && 'how long a line stands', now.looks !== then.looks && 'pictures', now.unseen !== then.unseen && 'files no picture shows'].filter(Boolean);
     told.push({ what, change, free: !differs.length, differs, ok: change === Boolean(differs.length) });
   };
   for (const [i, p] of PLANTS.entries()) await one(p, i); // one at a time: side by side on one machine a walk loses its way

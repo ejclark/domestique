@@ -86,6 +86,19 @@ export function saidAlike(was, is) {
   return a.size === b.size && [...a].every(([k, n]) => b.get(k) === n);
 }
 
+/** Seconds a line may stand longer or shorter from one walk to the next, on the same page. */
+const STAY = 2;
+/** Did every line that went again stand about as long? How long there was to read something is what a reader judges, and no hash holds it. */
+export function stoodAlike(was, is) {
+  const longest = (text) => {
+    const m = new Map();
+    for (const l of text.split('\n')) if (/^\d+:\d\d  GONE AGAIN/.test(l)) for (const [, what, s] of l.matchAll(/"(.*?)" after ([\d.]+) s/g)) { const k = what.replace(/\d+:\d\d/g, '#'); m.set(k, Math.max(m.get(k) ?? 0, Number(s))); }
+    return m;
+  };
+  const [a, b] = [longest(was), longest(is)];
+  return [...a].every(([k, s]) => !b.has(k) || Math.abs(b.get(k) - s) <= STAY);
+}
+
 /** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from @param {boolean} seen the screens showed the same */
 export const needed = (sig, was, seen) => (sig.talk === undefined ? ['recheck'] : [...(seen && sig.looks === was.looks ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
 
@@ -199,7 +212,7 @@ async function run({ root, ledger, page, full, at, walked }) {
   const sig = { ...signature(seen, read(join(dir, 'walk.txt')), spoken), ...(spoken === null && { unseen: unseen(root, filesOf(root, page, s.also)) }) };
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
   const text = read(join(dir, 'walk.txt'));
-  const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, LIFT_LIKE) && saidAlike(was, text); };
+  const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, LIFT_LIKE) && saidAlike(was, text) && stoodAlike(was, text); };
   const mode = modeFor(rows, page, sig, full, showed);
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
   if (mode.kind === 'same') {

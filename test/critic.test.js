@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
-import { alike, changed, closest, glances, LIFT_LIKE, modeFor, needed, readAnswer, saidAlike, sawTheControl, settles, signature, stills, tally } from '../tools/critic/critic.mjs';
+import { alike, changed, closest, glances, LIFT_LIKE, modeFor, needed, readAnswer, saidAlike, sawTheControl, settles, signature, stills, stoodAlike, tally } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -223,6 +223,12 @@ test('two walks of the same lifting page show the same: a clock and a flash asid
   assert.equal(saidAlike(walk(), walk('20 lb', '', '0:57')), true);
   assert.equal(saidAlike(walk(), walk('20 lb', '0:14  IT SAYS: Does anything hurt?')), false, 'a new spoken line');
   assert.equal(saidAlike(walk('20 lb', '0:14  IT SAYS: Go.\n0:15  IT SAYS: Go.'), walk('20 lb', '0:14  IT SAYS: Go.')), false, 'said once instead of twice');
+});
+
+test('a line gone before it can be read is a change', () => {
+  const walk = (s) => `0:10  GONE AGAIN: "Down to your chest" after ${s} s`;
+  assert.equal(stoodAlike(walk('12'), walk('12.8')), true);
+  assert.equal(stoodAlike(walk('12'), walk('4')), false);
 });
 
 test('nothing changed is never said of what no picture shows: the 3D lifter owes a reader', () => {
