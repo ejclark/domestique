@@ -234,7 +234,7 @@ test('Q: I say pause at rep 4. When I carry on, am I still on 4?', () => {
   assert.equal(early.view(62000).left, 8, 'still getting in: the same seconds as before');
 });
 
-test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet, keep my note, and give me the same set back?', async () => {
+test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet, keep what I said, and give me the same set back?', async () => {
   const g = gym({ workout: S, room: true, key: null });
   await g.wait(16);
   await g.say('coach ready');
@@ -245,9 +245,9 @@ test('Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet
   const n = g.spoken.length;
   await g.wait(600);
   assert.equal(g.spoken.length, n, 'not a word for ten minutes');
-  await g.say('coach, feedback, the text is too small');
+  await g.say('coach, the text is too small');
   await g.wait(12);
-  assert.equal(g.session.asked, true, 'a note is no reason to go on');
+  assert.equal(g.session.asked, true, 'a remark is no reason to go on');
   await g.say('coach, ready');
   await g.wait(2);
   assert.deepEqual([g.session.phase, g.session.asked, g.session.log.length], ['set', false, 0]);

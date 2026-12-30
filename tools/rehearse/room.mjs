@@ -31,10 +31,10 @@ function dice(seed) {
 /** What Claude would make of a line, at its best: this stand-in never gets one wrong, so what is lost is lost before it. */
 const UNDERSTOOD = {
   done: () => ({ act: 'done' }), done_n: (n, sets) => ({ act: 'done', sets: [{ n: sets + 1, reps: n, left: null }] }), more: () => ({ act: 'more' }), resume: () => ({ act: 'resume' }),
-  feedback: () => ({ feedback: true }), heavy: () => ({ weight: 'lighter' }), light: () => ({ weight: 'heavier' }), left_n: (n, sets) => ({ sets: [{ n: sets, reps: null, left: n }] }),
+  heavy: () => ({ weight: 'lighter' }), light: () => ({ weight: 'heavier' }), left_n: (n, sets) => ({ sets: [{ n: sets, reps: null, left: n }] }),
 };
 /** What a line can move, as it stands. */
-const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, notes: g.log.workouts?.at(-1)?.feedback?.length ?? 0, rest: g.session.restEnd ?? 0 });
+const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, rest: g.session.restEnd ?? 0 });
 /** What changed between two of them, worst first. */
 function moved(a, b) {
   if (a.phase !== b.phase) return b.phase.startsWith('set') ? 'a set began' : a.phase.startsWith('set') ? 'a set ended' : 'the workout moved on';
@@ -42,7 +42,6 @@ function moved(a, b) {
   if (a.plan !== b.plan) return 'the plan changed';
   if (a.paused !== b.paused) return 'paused or went on';
   if (a.hush !== b.hush) return 'hushed';
-  if (a.notes !== b.notes) return 'noted as feedback';
   if (b.calls > a.calls) return 'sent to Claude';
   if (b.rest > a.rest + 20000) return 'more rest';
   return null;
@@ -53,7 +52,7 @@ const SERIOUS = ['a set began', 'a set ended', 'the workout moved on', 'the reco
 export async function workout({ lines, gym, seed, room, by, speakers }) {
   const d = dice(seed);
   let telling = null; // what the lifter is saying: a line of theirs that goes to Claude is understood there, every time
-  const g = gym({ workout: { name: 'S', items: ITEMS }, named: by === 'name', room: by !== 'phone', key: 'k', replyMs: 1500, reply: (body) => ({ text: JSON.stringify({ say: 'About even with the last one.', sets: [], weight: 'same', act: 'none', feedback: false, ...(telling && JSON.stringify(body).includes(JSON.stringify(telling.line).slice(1, -1)) && UNDERSTOOD[telling.intent]?.(telling.n, g.session.log.length)) }) }) });
+  const g = gym({ workout: { name: 'S', items: ITEMS }, named: by === 'name', room: by !== 'phone', key: 'k', replyMs: 1500, reply: (body) => ({ text: JSON.stringify({ say: 'About even with the last one.', sets: [], weight: 'same', act: 'none', ...(telling && JSON.stringify(body).includes(JSON.stringify(telling.line).slice(1, -1)) && UNDERSTOOD[telling.intent]?.(telling.n, g.session.log.length)) }) }) });
   const out = { room, seed, said: [], fooled: [], own: [], asked: 0, askedMine: 0, sent: 0, kept: 0, talk: 0, begun: [], cut: 0 };
   const t0 = g.now();
   const sec = () => (g.now() - t0) / 1000;
@@ -218,7 +217,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
       else if (extra < 0.58) await tell('next', d.one(say.next), answered);
       else if (extra < 0.72) await tell('chat', d.one(say.chat), () => g.calls.length > was.calls);
       else if (extra < 0.77) { await tell('pause', d.one(say.pause), () => g.session.stillFrom !== null); await wait(d.from(10, 40)); if (g.session.stillFrom !== null) await tell('resume', d.one(say.resume), () => g.session.stillFrom === null, () => g.play(g.session.carryOn(g.now()))); }
-      else if (extra < 0.81) await tell('feedback', d.one(say.feedback), () => state(g).notes > was.notes || g.b.turn?.kind === 'feedback');
+      else if (extra < 0.81) await tell('feedback', d.one(say.feedback), (line) => g.log.workouts.at(-1).lines.some(([, type, x]) => type === 'heard' && x.text === line));
       if (phase() !== 'rest' || g.session.i !== i) { if (phase() === 'set') out.begun.push({ at: sec(), what: 'a set began before I was ready', i }); continue; }
       const set = d.from(15, 55);
       const from = sec();

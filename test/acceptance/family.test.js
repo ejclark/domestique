@@ -31,7 +31,7 @@ test('"Which app am I in?" The top line spells the same name as the tile, and th
 });
 
 test('"What do I press?" One go lime in every app: no page fills its main button with anything else', () => {
-  const main = { 'apps.css': '.ap-go', 'from.css': '.fr-over .fr-go', 'strength.css': ':is(.st-primary, .st-go)', 'today.css': '.td button.td-go', 'theme.css': 'button.start, .sheet-done', 'finish.css': '.fin-main', 'send.css': '.send-row .send-go', 'dinner.css': '.go' };
+  const main = { 'apps.css': '.ap-go', 'from.css': '.fr-over .fr-go', 'strength.css': ':is(.st-primary, .st-go)', 'today.css': '.td button.td-go', 'theme.css': 'button.start, .sheet-done', 'finish.css': '.fin-main', 'dinner.css': '.go' };
   for (const [f, sel] of Object.entries(main)) {
     const rule = [...strip(read(f)).matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => m[1].trim().endsWith(sel) && /background/.test(m[2]));
     assert.ok(rule, `${f}: ${sel}`);

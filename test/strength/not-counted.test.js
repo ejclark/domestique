@@ -55,7 +55,7 @@ test('One tap: my weights are what they were, to the pound, it is off the list, 
   reopened(); await settle();
   const as = counts();
   await press();
-  assert.equal($('sum-not-said').textContent, 'Not counted. Your weights and progress stay as they were. Your notes are kept.');
+  assert.equal($('sum-not-said').textContent, 'Not counted. Your weights and progress stay as they were. What you said is kept.');
   assert.equal($('sum-not').textContent, 'Count it');
   assert.deepEqual(value().sessions, []);
   assert.deepEqual(value().lifts, { 'db-bench': bench }, 'also the one I had set by hand');
@@ -193,7 +193,7 @@ test('Online only the word that it is gone goes, as for one thrown away: no set,
 test('What I said is marked, in both halves of a workout the page closed on, and a week of training doesn’t push it out', () => {
   let now = T;
   const log = new BuddyLog({ storage: memoryStorage(), now: () => now });
-  const workout = (name, note) => { log.begin({ name, build: 'b' }); now += 1000; log.feedback(note, { where: 'rest' }); log.add('heard', { text: note }); now += 60_000; };
+  const workout = (name, note) => { log.begin({ name, build: 'b' }); now += 1000; log.add('heard', { text: note }); now += 60_000; };
   workout('first half', 'the rests are too long'); workout('second half', 'and too loud');
   log.markNotCounted(T + 500, now, true);
   now += DAY;
@@ -216,7 +216,7 @@ test('The words, as they come: only as the whole of what is said', () => {
 
 const ONE = { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 20 }] };
 for (const room of [false, true]) {
-  test(`Out loud${room ? ', across a room' : ''}: said once at the end, it is done, answered, and my next words are still a note`, async () => {
+  test(`Out loud${room ? ', across a room' : ''}: said once at the end, it is done, answered, and my next words are still heard`, async () => {
     const did = [], g = gym({ workout: ONE, room }), { finished } = g.buddy;
     g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: () => ({ kept: true }), rated: () => false, not: async (on) => { did.push(on); return true; } });
     await g.wait(16); await g.say('ready'); await g.wait(50); await g.say('done'); await g.wait(12); await g.say('two left'); await g.wait(16);
@@ -234,6 +234,6 @@ for (const room of [false, true]) {
     await g.wait(4);
     await g.say('the rests are too long');
     await g.wait(8);
-    assert.ok(g.log.workouts.at(-1).feedback.some((f) => /too long/.test(f.text)), JSON.stringify(g.log.workouts.at(-1).lines.slice(-6)));
+    assert.ok(g.log.workouts.at(-1).lines.some(([, , d]) => /too long/.test(d.text) && d.act === 'told'), JSON.stringify(g.log.workouts.at(-1).lines.slice(-6)));
   });
 }

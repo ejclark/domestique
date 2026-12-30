@@ -56,7 +56,7 @@ export function memoryRows() {
 }
 
 /** Rows in the phone's IndexedDB. @param {{db: string, store: string}} at @param {IDBFactory} [idb] */
-export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
+export function idbRows({ db: name, store, durability = 'default' }, idb = globalThis.indexedDB) {
   const open = () =>
     new Promise((ok, fail) => {
       const req = idb.open(name, 1);
@@ -68,7 +68,7 @@ export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
     const db = await open();
     try {
       return await new Promise((ok, fail) => {
-        const tx = db.transaction(store, mode);
+        const tx = db.transaction(store, mode, { durability });
         const req = fn(tx.objectStore(store));
         tx.oncomplete = () => ok(req?.result ?? null);
         tx.onerror = tx.onabort = () => fail(tx.error); // a full store can abort at the commit, with no error event
@@ -84,6 +84,14 @@ export function idbRows({ db: name, store }, idb = globalThis.indexedDB) {
     ids: () => run('readonly', (s) => s.getAllKeys()),
     remove: (id) => run('readwrite', (s) => s.delete(id)).then(() => undefined),
   };
+}
+
+/**
+ * Lines said to a coach, on the disk the moment they are heard (words-safe.js): the browser writes localStorage out in its own time, up to half a minute later, and loses it if it is killed
+ * before (ADR 0120). A copy in passing, not a record: a line leaves it once it has gone, or after a day. Null where the browser keeps none.
+ */
+export function saidRows() {
+  try { return globalThis.indexedDB ? idbRows({ db: 'domestique-said', store: 'said', durability: 'strict' }) : null; } catch { return null; }
 }
 
 /**

@@ -14,11 +14,12 @@ import { speechMs } from '../director.js';
 import { NAME_MS, afterName } from './buddy-name.js';
 import { hardIn } from './finish/hard.js';
 import { sayGreat, sayHurt } from './hurt.js';
-import { isFeedback, isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
+import { isOffDay, numbersIn, parseHeard, usualIn } from './heard.js';
 import { aboutLife, aboutLifting, elsewhere, gymTalk, meantFor, namesLifting, only, surelyLifting, yesNo } from './plain-talk.js';
-import { unhappy } from './note.js';
+import { unhappy } from './why.js';
 import { notCountedIn } from './not-counted.js';
-import { isPrivate } from './private.js';
+import { isPrivate } from '../private.js';
+import { aboutScreen } from '../stays.js';
 import { setMs } from './session.js';
 import { TO_WHOM } from './to-whom.js';
 import { scoreOf } from './to-whom-score.js';
@@ -191,7 +192,6 @@ export const room = {
     if (this.answering(text, t)) return coach(this.readsAs(text) ?? parseHeard(text));
     if (this.hurt?.open && at === 'ready') return !busy && (sayHurt(normal(text)) || (sayGreat(normal(text)) && /^(no|nope|nah|nothing|im|i)\b/.test(normal(text))) || SAYS_GO.test(normal(text))) ? coach() : { to: 'other' }; // it takes any line for its answer
     if (at === 'ready' && !busy && ((this.check?.asks && usualIn(text)) || isOffDay(text))) return coach();
-    if (isFeedback(text) && (!busy || /^(\w+ ){0,7}(feedback|note)\b/.test(normal(text)))) return coach();
     if (this.mode === 'wrap') {
       const since = t - (this.wrapAsked ?? -Infinity);
       if (since > (busy ? YES_MS : WRAP_TALK_MS)) return { to: 'other' };
@@ -199,7 +199,7 @@ export const room = {
       return { to: busy || elsewhere(text) ? 'other' : 'ask' };
     }
     if (this.toldWhy(t) && isDialogue(text)) return coach(this.readsAs(text));
-    if (!busy && unhappy(text)) return coach();
+    if (!busy && (unhappy(text) || aboutScreen(text))) return coach(); // finds fault with the app, by name
     const cmd = this.readsAs(text);
     if (cmd?.type === 'back' && this.turned()) return coach(cmd); // he had turned the lifter: only that goes back, so there is nothing to ask
     if (cmd?.type === 'back' && at === 'set' && t - (this.session.setAt ?? this.setAt) > BEGUN_MS) return { to: 'ask', cmd, line: BACK_LINE }; // some reps are in: one word could be about the lift
@@ -425,7 +425,6 @@ export const room = {
       if (cmd?.type === 'done' && cmd.reps == null && n >= this.session.step.reps / 2 && n <= this.session.step.reps + FAR_OVER) cmd.reps = n; // "coach, twelve and they're racked"
       return { text: line, cmd, named: true };
     }
-    if (this.turn?.note) return { text, cmd: null }; // a note is open: all of it is theirs until they say done
     const settled = this.settledBy(text);
     if (settled === 'no') return { act: 'not theirs' };
     if (settled) return settled;
@@ -433,9 +432,9 @@ export const room = {
     if (again) return again;
     if (this.mode === 'wrap' && this.how?.not && notCountedIn(text) !== null) return { text, cmd: null }; // nobody says that to a friend
     const { to, cmd = null, line, unsure = false } = this.whoFor(text, t);
-    if (!cmd && isPrivate(text) && !isFeedback(text) && this.turn?.kind !== 'feedback') return this.overheard(text, t), null; // whoever it was for: not asked about, kept or sent
+    if (!cmd && isPrivate(text)) return this.overheard(text, t), null; // whoever it was for: not asked about, kept or sent
     if (to === 'coach') {
-      if (!cmd && !this.turn && !isFeedback(text) && !ASKS.test(normal(text))) this.overheard(text, t, 3); // "I do three sets of ten" can be said to a friend: two of those, and what comes next is weighed
+      if (!cmd && !this.turn && !ASKS.test(normal(text))) this.overheard(text, t, 3); // "I do three sets of ten" can be said to a friend: two of those, and what comes next is weighed
       return { text, cmd, unsure };
     }
     this.overheard(text, t, to === 'ask' ? 3 : Infinity, to === 'ask'); // until they say it was for the coach
