@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "glute-bridge,reverse-crunch,dead-bug,db-bench,incline-press,close-press,floor-press,ez-floor-press,push-up,seated-ohp,ohp,ez-ohp,lateral-raise,lean-lateral-raise,band-lateral-raise,triceps",
+  "--man",
+  "film",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 86
+}
