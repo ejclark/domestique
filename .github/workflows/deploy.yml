@@ -123,6 +123,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Broken on purpose, a trial of pull request 238
+        if: matrix.part == '1/3'
+        run: exit 1
       # The layout check it holds failed for a night while changes went live,
       # because only a run at night had it (docs/adr/0049)
       - name: End to end on the owner's phone size
