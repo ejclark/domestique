@@ -1039,3 +1039,4 @@ Rule: a spoken order is tested in the moments around other talk too: just after 
 ## 244. The smaller file made the stand-in slower (Dec 30, the film man's file)
 Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
 file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
+- **245. A workflow file GitHub couldn't read (Dec 30):** an `if:` with ": " inside its quotes broke the file; every push failed it and mailed the owner, while a test that only searched its text passed. Rule: after the first push of a new workflow, look at the list of runs; a hand-run measurement ends green and prints its score.

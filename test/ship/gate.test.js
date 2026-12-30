@@ -77,3 +77,10 @@ test('no workflow waits for an event GitHub turns away: pull_request_target on a
   const dir = new URL('../../.github/workflows/', import.meta.url);
   for (const file of readdirSync(dir)) assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8').replace(/^\s*#.*\n/gm, ''), /pull_request_target/, `${file} would fail at startup every time, and nothing in it would run`);
 });
+
+test('every workflow file can be read: a value with ": " in it, outside quotes, breaks the whole file, and GitHub then fails it on every push (Dec 30)', () => {
+  const broken = (text) => text.split('\n').filter((l) => /^\s*(- )?[\w-]+: +(?!['"|>&*[{#]).*(: |:$)/.test(l.replace(/ #.*/, '')));
+  assert.equal(broken("    if: github.event.issue.title == 'Bell, never close it: the app rings here'").length, 1, 'the one that got through');
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml'))) assert.deepEqual(broken(readFileSync(new URL(f, dir), 'utf8')), [], f);
+});

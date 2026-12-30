@@ -9,7 +9,8 @@ permissions: {}
 
 jobs:
   file:
-    if: github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner && github.event.issue.title == 'Bell, never close it: the app rings here'
+    if: >-
+      github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner && github.event.issue.title == 'Bell, never close it: the app rings here'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
