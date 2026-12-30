@@ -16,7 +16,7 @@ export const isStarter = (d) => !d.sessions.length && !Object.keys(d.lifts).leng
  */
 export function whosePlan({ starter, copies, me, did }) {
   if (!starter || !copies) return null;
-  if (!me) return { kind: 'whose', title: 'This is a starter plan', sub: 'Lifted with Domestique on another device?', way: 'Sign in to see your own', short: 'Starter plan. Sign in for your own' };
+  if (!me) return { kind: 'whose', title: 'This is a starter plan', sub: '', way: 'Sign in to see your own', short: 'Starter plan. Sign in for your own' };
   if (did === null) return { kind: 'whose', title: 'Getting your plan', sub: '', way: '', short: 'Getting your plan', waits: true };
   if (['all', 'ask'].includes(did)) return null; // nothing online: it is theirs from here on
   return { kind: 'whose', title: 'This is a starter plan', sub: 'Your own didn’t come: no answer from your account. It tries again by itself.', way: '', short: 'Starter plan. Yours didn’t come yet' };

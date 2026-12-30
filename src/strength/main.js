@@ -370,7 +370,7 @@ function drawNote() {
   $('week-note').hidden = !note;
   if (!note) return;
   $('note-title').textContent = note.title;
-  $('note-sub').replaceChildren(note.sub, ...(note.way ? [' ', el('a', { href: 'devices.html', textContent: note.way })] : []));
+  $('note-sub').replaceChildren(note.sub, ...(note.way ? [el('a', { href: 'devices.html', textContent: note.way })] : []));
   $('note-options').replaceChildren(...note.options.map(([id, label]) => {
     const b = el('button', { type: 'button', textContent: label });
     b.addEventListener('click', () => {

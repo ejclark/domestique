@@ -149,7 +149,7 @@ export const homeSetsScenario = {
 };
 
 /** What the first lifting screen says: whether it is held back, the day, each lift's weight, and what stands beside it about whose plan it is. */
-const FIRST = `JSON.stringify({ wait: document.getElementById('pick').dataset.wait === 'true', title: document.getElementById('today-title').innerText.replace(/\\s+/g, ' ').trim(), lifts: [...document.querySelectorAll('#day-lifts li')].map((l) => l.textContent), note: document.getElementById('week-note').hidden ? '' : document.getElementById('week-note').innerText.replace(/\\s+/g, ' ').trim() })`;
+const FIRST = `JSON.stringify({ wait: document.getElementById('pick').dataset.wait === 'true', title: document.getElementById('today-title').innerText.replace(/\\s+/g, ' ').trim(), lifts: [...document.querySelectorAll('#day-lifts li')].map((l) => [(l.querySelector('.st-tile-name') ?? l.querySelector('b')).textContent.trim(), l.querySelector('select')?.value ?? ''].join(' ')), note: document.getElementById('week-note').hidden ? '' : document.getElementById('week-note').innerText.replace(/\\s+/g, ' ').trim() })`;
 
 /**
  * Eric, Dec 29: his phone had Bench, his laptop, signed in at the same address, "a completely different workout". A phone some days into four days a week, and a laptop
