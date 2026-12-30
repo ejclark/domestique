@@ -31,9 +31,11 @@ export const homeSetsScenario = {
     const online = () => h.db.prepare("SELECT id, changed FROM rows WHERE kind = 'set' ORDER BY id").all();
     const ride = async (x, q = '') => { await x.go(`${base}ride.html${q}`); await x.waitFor(`document.getElementById('ftp')?.value`, 'the ride page'); };
     const lifting = async (x, q = '') => { await x.go(`${base}strength.html${q}`); await x.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page'); };
+    // from one of our pages by a link, as anyone gets there: by its address Chrome on GitHub's machines may never answer once a film has played on the lifting page (run.mjs go)
     const signIn = async (x) => {
-      await x.go(`${base}devices.html`);
-      await x.waitFor(`document.getElementById('google')`, 'Google’s button').catch(async (err) => { throw new Error(`${err.message}, ${p.doing}; the page has: ${await x.evaluate(`document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300)`)}`); });
+      if (await x.evaluate(`location.origin === ${JSON.stringify(origin)}`)) await x.evaluate(`setTimeout(() => location.assign('devices.html'))`, { userGesture: true });
+      else await x.go(`${base}devices.html`);
+      await x.waitFor(`document.getElementById('google')`, 'Google’s button');
       await x.tap('#google');
     };
     try {
@@ -62,24 +64,24 @@ export const homeSetsScenario = {
 
       for (const opened of [true, false]) {
         p.doing = `the browser cleared, ${opened ? 'pages opened before' : 'straight to'} signing in`;
-        await p.go('about:blank');
-        await p.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
-        // answered before the row stores are really gone: a page opened in that moment waited on one for good, one run in six
-        await p.go(`${base}package.json`); // of the site, with no page of ours in it
-        await p.waitFor(`Promise.race([indexedDB.databases(), new Promise((ok) => setTimeout(ok, 500, ['?']))]).then((l) => !l.length)`, 'the row stores to be gone');
+        // a browser that kept nothing, and not this one wiped: Chrome on GitHub's machines sometimes left the page after a wipe empty for good (Dec 30)
+        const c = await cdp.page(device);
+        await c.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client', notes: true }, h.card('rider@example.com')) });
         if (opened) {
-          await ride(p, '?cleared');
-          check(/^200 190/.test(await p.evaluate(BOXES)), `nothing was cleared: ${await p.evaluate(BOXES)}`);
-          await lifting(p, '?cleared');
+          await ride(c, '?cleared');
+          check(/^200 190/.test(await c.evaluate(BOXES)), `nothing was cleared: ${await c.evaluate(BOXES)}`);
+          await lifting(c, '?cleared');
         }
-        await signIn(p);
-        await p.waitFor(`/your numbers and lifting setup are here/.test(${SAID})`, 'the page to say that they are back');
-        check(!(await p.evaluate(`document.querySelector('.dv-differ')`)), 'it asked');
-        await shot(p, `sets-back-${opened}`);
-        await ride(p, '?back');
-        check((await p.evaluate(BOXES)) === boxes, `after clearing, the boxes read ${await p.evaluate(BOXES)}`);
-        await lifting(p, '?back');
-        check((await p.evaluate(LIFTING)) === setup, `after clearing, lifting has ${await p.evaluate(LIFTING)}, not ${setup}`);
+        await signIn(c);
+        await c.waitFor(`/your numbers and lifting setup are here/.test(${SAID})`, 'the page to say that they are back');
+        check(!(await c.evaluate(`document.querySelector('.dv-differ')`)), 'it asked');
+        await shot(c, `sets-back-${opened}`);
+        await ride(c, '?back');
+        check((await c.evaluate(BOXES)) === boxes, `after clearing, the boxes read ${await c.evaluate(BOXES)}`);
+        await lifting(c, '?back');
+        check((await c.evaluate(LIFTING)) === setup, `after clearing, lifting has ${await c.evaluate(LIFTING)}, not ${setup}`);
+        check(!c.errors.length, `the cleared browser: ${c.errors[0]}`);
+        await c.close();
       }
       check(JSON.stringify(online()) === first, 'a cleared browser wrote over what was online');
 

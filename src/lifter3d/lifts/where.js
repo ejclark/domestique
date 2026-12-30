@@ -13,6 +13,7 @@ export function whereIs(g, solved, k) {
   const { L, R } = solved.grip;
   if (g.kind === 'band') return { points: [L.at, R.at] };
   if (g.hand === 'both') return { at: mul(add(L.at, R.at), 0.5), axis: unit(sub(L.at, R.at)) };
+  if (g.hand && solved.bells) return solved.bells[g.hand]; // on the way into a lift a weight can still lie on the floor
   if (g.hand) return { at: add(solved.grip[g.hand].at, mul(unit(solved.grip[g.hand].axis), 0.011)), axis: solved.grip[g.hand].axis };
   return { at: g.at };
 }
