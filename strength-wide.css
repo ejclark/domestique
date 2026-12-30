@@ -156,9 +156,8 @@
   #live[data-screen="rest"] > #rest-ctl > #options { grid-column: 1 / -1; }
   .st-lift #live[data-screen="rest"] > .st-kept { margin-top: 2px; gap: 1px; }
   #live[data-screen="rest"][data-buttons="true"] > .st-shown, #live[data-screen="rest"][data-buttons="true"] .st-fix-word, #live[data-screen="rest"][data-options="true"] > .st-kept { display: none; }
-  .st-lift #live[data-screen="rest"] .st-loads:not(.st-offer) { grid-auto-flow: column; gap: 6px; }
-  .st-lift #live[data-screen="rest"] .st-loads:not(.st-offer) button { padding: 2px; }
-  #live[data-screen="rest"] .st-loads:not(.st-offer) .st-aim:last-child { display: none; }
+  #live[data-screen="rest"] .st-load-pick > .st-lbs { --high: 44px; --lb: 20px; grid-template-columns: 52px minmax(0, 1fr) 52px; }
+  #live[data-screen="rest"] .st-load-pick .st-lbs small { display: none; }
   #live[data-screen="rest"] > .st-shown { grid-area: act; font-size: 18px; } /* no room for it over the floor */
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger

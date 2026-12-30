@@ -8,7 +8,7 @@
  * the load (legs) or a lever is (the leg attachment): there the plan's reps stand.
  * Which weights are offered is the program's rule, not this file's (buddy-plan.js). Pure.
  */
-import { EXERCISES, RIR, atOrBelow, nextWeight } from './library.js';
+import { EXERCISES, RIR, atOrBelow, nextWeight, prevWeight, weightsFor } from './library.js';
 import { MOST as FAR } from './program.js';
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 
@@ -51,6 +51,26 @@ export function nextLoads(session, row, kit) {
     weight, on: weight === plan.weight, way: weight < row.weight ? 'down' : weight > row.weight ? 'up' : 'same',
     reps: aimAt(row, plan, weight),
   }));
+}
+
+/**
+ * The same weight as something to set (lift-tile.js weightWays): a step each way, or any weight the kit has, so a first guess that was far
+ * off is one pick away and not a set for every step. Whatever is picked goes the way a step does, with its question (limits-live.js).
+ * @param {import('./session.js').Session} session @param {object|null} row its last logged set, reps left answered
+ * @param {(weight: number) => void} take @returns {object|null} null: nothing to choose
+ */
+export function loadAim(session, row, kit, take) {
+  const near = nextLoads(session, row, kit);
+  if (!near.length) return null;
+  const ex = EXERCISES[row.ex], plan = later(session, row.ex), at = plan.weight;
+  const [up, down] = [nextWeight(ex, kit, at), prevWeight(ex, kit, at)];
+  return {
+    id: row.ex, weight: at, reps: aimAt(row, plan, at), unit: ex.load === 'each' ? 'lb each' : 'lb',
+    weights: [...new Set([...weightsFor(ex, kit), at])].sort((a, b) => a - b),
+    set: (lb) => { if (lb !== at) take(lb); },
+    up: up == null || (at >= row.weight && !near.some((l) => l.way === 'up')) ? null : () => take(up), // a day that keeps the lift light offers no step up; picked from the list it is their word
+    down: down < at ? () => take(down) : null,
+  };
 }
 
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. */

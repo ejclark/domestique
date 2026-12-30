@@ -10,6 +10,7 @@ import { formCue, shortName } from './buddy-words.js';
 import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
+import { weightWays } from './lift-tile.js';
 import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
 import { putsDown, downStep } from './put-down.js';
@@ -484,20 +485,14 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
 }
 
 /**
- * The other weights the lift could go on with (next-load.js), a button each: what it felt like, then the weight and its reps.
- * The one it will use already stands in what comes next, so it isn't offered: two buttons, one of them lit, left it open which was on.
- * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so the name is said
+ * The weight of the lift's next set, to change by a step or by a jump (next-load.js loadAim): the same control as on the day's list, with what each step
+ * is for and the reps to shoot for at the weight that stands there. @param {object|null} aim null: nothing to choose
+ * @param {boolean} [after] the other lift of the pair comes first, so the name is said
  */
-export function drawLoads(host, name, loads, onPick, after = false) {
-  const others = loads.filter((l) => !l.on);
-  host.hidden = !others.length;
-  const why = (l) => (l.way === 'down' ? 'Too heavy?' : l.way === 'up' ? 'Too easy?' : 'Or stay at');
-  show(host, others.length ? JSON.stringify([name, others, after]) : '', () => (others.length ? [...(after ? [el('p', 'st-q', `${name} after this`)] : []), el('div', 'st-loads', ...others.map((l) => {
-    const b = el('button', 'st-load', el('span', 'st-aim', why(l)), el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
-    b.type = 'button';
-    b.addEventListener('click', () => onPick(l.weight));
-    return b;
-  }))] : []));
+export function drawLoads(host, name, aim, after = false) {
+  host.hidden = !aim;
+  show(host, aim ? JSON.stringify([name, aim.weight, aim.reps, Boolean(aim.up), after]) : '', () => (!aim ? [] : [...(after ? [el('p', 'st-q', `${name} after this`)] : []),
+    weightWays({ name, weight: aim.weight, aim, why: ['Too heavy?', 'Too easy?'], under: `about ${aim.reps} reps` })]));
 }
 
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */
