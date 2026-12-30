@@ -88,3 +88,8 @@
 @media (orientation: portrait) and (max-width: 599px) and (max-height: 700px) {
   .st-lift #live#live#live[data-screen="rest"]:not([hidden]) { --foot: 64px; }
 }
+/* A narrow one: the line on top in smaller letters, or "Set 1 of 3" meets "12 min behind" */
+@media (orientation: portrait) and (max-width: 399px) {
+  .st-lift #live#live#live[data-screen="rest"] > .st-bar > .st-time { gap: 5px; }
+  .st-lift #live#live#live[data-screen="rest"] :is(.st-bar > .st-time > b, .st-bar > .st-time > #progress, .st-next-set, .st-next-set.st-warm) { font-size: 13.5px; }
+}
