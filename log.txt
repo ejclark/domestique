@@ -1,0 +1,5 @@
+pass  Back comes back to the spot, from every lifting screen [pixel6]  50177 ms
+pass  Back comes back to the spot, from every lifting screen [mac]  50264 ms
+{"ok":true,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6","mac"],"ms":101477,"results":[{"name":"Back comes back to the spot, from every lifting screen [pixel6]","device":"pixel6","ok":true,"ms":50177,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,337,337,337,337,337,517,337,337,337,337,337,337]}}},{"name":"Back comes back to the spot, from every lifting screen [mac]","device":"mac","ok":true,"ms":50264,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,337,337,337,337,337,517,337,337,337,337,337,337]}}}]}
+(node:2526) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

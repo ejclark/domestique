@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--device",
+  "all",
+  "--only",
+  "Back comes back to the spot",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 105
+}
