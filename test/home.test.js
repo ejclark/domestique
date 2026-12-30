@@ -493,3 +493,15 @@ test('a release with no usable invite list stops at once, saying so, with a fail
   }
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/home.yml', import.meta.url), 'utf8'), /-z "\$HOME_INVITED"/, 'a missing list is a failed run, not a quiet skip');
 });
+
+// Eric, Dec 29: signed in, "synced just now", and the laptop showed another workout than his phone.
+test('"Is all my data in there?" It says synced where all he sets goes; the laptop\u2019s own page, which copies lifts alone, says what doesn\u2019t', () => {
+  const now = T + 60_000, mark = { at: T, only: 0 }, me = { person: 1, email: 'rider@example.com' };
+  const page = (where) => pageHtml({ where, me, mark, counts: { ride: 1, lift: 1 }, said: '', at: '', now });
+  assert.match(homeWay({ home: HOME }, me, mark, null, now).note, /^Synced/);
+  assert.match(page({ home: HOME }), /Copied too:<\/b> your lifting plan, days, weights and equipment/);
+  assert.match(page({ home: HOME }), /Stays here:.*body or health.*still open.*ride screens, sensors and dinner picks/, 'and what stays is named');
+  const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
+  assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
+  assert.match(page(own).replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
+});

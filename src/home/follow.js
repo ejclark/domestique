@@ -12,6 +12,8 @@ import { wayTo } from './return.js';
 
 /** Long enough for the page to have drawn and said what is under way, or for a save's own work to end. */
 const SOON = 4000;
+/** The lifting page asks at once as it opens: whose plan it shows waits for it (strength/whose-plan.js). */
+const AT_ONCE = 150;
 /** Looked at again: ask for news when the last answer is older than this. */
 const STALE = 10 * 60_000;
 
@@ -26,27 +28,28 @@ const ago = (at, now) => {
   return min < 1 ? 'just now' : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} days ago`;
 };
 
-/** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark @param {number} [only] workouts on this device alone */
-export const homeLine = (mark, now = Date.now(), only = 0) => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `Copied online, checked ${ago(mark.at, now)}` : 'Copying…');
+/** Where this device stands, once signed in, as a sentence (devices.html). @param {{at: number|null}} mark @param {number} [only] workouts on this device alone @param {string} [what] where not everything is, what is copied from here */
+export const homeLine = (mark, now = Date.now(), only = 0, what = '') => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `${what ? `${what} are copied` : 'Copied'} online, checked ${ago(mark.at, now)}` : 'Copying…');
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
  * @param {{home: string|null, door?: string, place?: string}} where @param {object|null} me signedIn() @param {{at: number|null, only?: number, unsure?: number}} mark
  * @param {{did: string, at: number}|null} [round] this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
- * @param {{off?: boolean, was?: boolean}} [o] off: copying is switched off; was: someone was signed in here before
+ * @param {{off?: boolean, was?: boolean, sets?: string}} [o] off: copying is switched off; was: someone was signed in here before; sets: setsNews()
  * @returns {{state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null}
  */
-export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false } = {}) {
+export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false, sets = '' } = {}) {
   if (!where.home) return null;
   if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'Signed in';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
+  if (sets === 'ask') return { state: 'waits', title, note: 'Two devices differ' };
   const did = round && round.at >= (mark.at ?? 0) ? round.did : ''; // this page's own may end within the same millisecond; another page's round may have ended well since
   const alone = mark.only ? `${mark.only} only on this ${where.place ?? 'phone'}` : '';
   if (did === 'later' || did === 'stopped' || did === 'part') return { state: 'waits', title, note: alone || 'Will sync later' };
-  if (!mark.at || mark.unsure || did === 'kept') return { state: 'going', title, note: 'Syncing…' };
+  if (!mark.at || mark.unsure || did === 'kept' || sets) return { state: 'going', title, note: 'Syncing…' };
   if (alone) return { state: 'waits', title, note: alone };
-  return { state: now - mark.at <= STALE ? 'copied' : 'going', title, note: `Synced ${ago(mark.at, now)}` };
+  return { state: now - mark.at <= STALE ? 'copied' : 'going', title, note: `${hasSets(where) ? 'Synced' : 'Past workouts synced'} ${ago(mark.at, now)}` };
 }
 
 const FACE = '<circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
@@ -76,10 +79,77 @@ export async function protect(store = globalThis.navigator?.storage) {
 }
 
 /** What another tab may change about being signed in. */
-export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff];
+export const HOME_KEYS = [K.homeSignIn, K.homeMark, K.homeOff, K.homeSets];
 
 /** Not while another tab of this browser copies. @param {() => Promise<any>} run */
 export const alone = (run) => (navigator.locks ? navigator.locks.request('domestique-home', run) : run());
+
+/** Are the numbers and lifting setup copied from here too (sets.js)? Not from a place that names its kinds without them. */
+export const hasSets = (where = WHERE) => Boolean(where.home) && (!where.kinds || where.kinds.includes('set'));
+let sets = null; // sets.js, once someone is signed in here: a stranger's front door doesn't load it
+const loadSets = async () => (sets ??= await import('./sets.js'));
+/** @returns {''|'ask'|'going'} */
+const setsState = (storage, me, where = WHERE) => (me && sets && hasSets(where) ? sets.setsNews(storage, me.person) : '');
+
+/**
+ * Everything once: the numbers and lifting setup are taken first, then the rides and lifts have their round (sync.js), then the numbers from here go.
+ * That way the weights a device takes have the lifts of before in them, and those it sends have all it knows of.
+ * @param {{ask: ReturnType<typeof asker>, storage: Storage, person: number, rows: Record<string, object|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}} o
+ *   both: the numbers too; came: something from another device is in place, told as it happens
+ */
+export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }) {
+  const [{ rideCame }, { settleLift, settleLifts, unlisted }, { syncSets, settled, inWeights, setsWaiting }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js'), loadSets()]);
+  let some = false;
+  const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
+  const seqs = new Map(); // each lift's number on the home's list
+  const known = (l) => both && seqs.has(String(l.id)) && inWeights(storage, person, l.id, seqs.get(String(l.id)));
+  const settle = (fn) => (both ? settled(storage, person, fn) : fn());
+  const any = async (kind) => Boolean((await rows[kind]?.ids().catch(() => [0]))?.length);
+  const used = both && { ride: await any('ride'), lift: await any('lift') };
+  const setsRound = async (send) => {
+    const { had = {} } = markOf(storage, person);
+    const late = new Set(unlisted(storage, [...lifts.values()]).map((l) => String(l.id))); // here, but not in the list or the weights yet: a full phone
+    const r = await syncSets({ ask, storage, person, busy, used, send, handheld, has: (id, changed) => had[`lift:${id}`] >= changed && !late.has(id) });
+    for (const [id, seq] of r.lifts) seqs.set(id, seq);
+    // the weights just taken don't know of these: a workout on a device that sends none, or one still on its way then
+    const unknown = [...lifts.values()].filter((l) => r.took.includes('weights') && !l.discarded && seqs.has(String(l.id)) && !known(l)).sort((x, y) => x.id - y.id);
+    for (const row of unknown) settle(() => settleLift(storage, row, [...lifts.values()]));
+    if (r.took.length) came(); // now: a workout may be started while the rest still comes
+    return r;
+  };
+  let sets = both ? await setsRound(false) : null;
+  const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
+  const r = await sync({
+    ask, storage, person, rows, busy,
+    // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
+    came: (kind, row, had, seq) => {
+      some = true;
+      if (kind === 'lift') {
+        lifts.set(row.id, row);
+        seqs.set(String(row.id), seq);
+        settle(() => settleLift(storage, row, [...lifts.values()], known(row)));
+      } else if (row.discarded) gone.push([row, had]);
+      else rideCame(storage, row, had);
+    },
+  });
+  const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
+  if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
+  const now = await rows.lift?.readable().catch(() => null);
+  if (now) lifts.clear();
+  for (const l of now?.rows ?? []) lifts.set(l.id, l);
+  if (now && settle(() => settleLifts(storage, now.rows, known))) some = true; // what an earlier round, or a full phone, left undone
+  if (sets && !['stopped', 'signed-out'].includes(r.did) && sets.did !== 'stopped' && (sets.toSend.length || setsWaiting(storage, person))) {
+    const { took } = sets;
+    sets = await setsRound(true);
+    sets.took = [...new Set([...took, ...sets.took])];
+  }
+  if (some) came();
+  if (r.did === 'all' && ['part', 'later', 'signed-out'].includes(sets?.did)) return { ...r, did: sets.did === 'part' ? 'part' : 'later', why: sets.why };
+  return { ...r, ...(sets && { sets }) };
+}
+
+/** Is this a phone? A laptop with a touch screen isn't one. */
+export const isPhone = (nav = globalThis.navigator) => nav?.userAgentData?.mobile ?? /iPhone|Android.+Mobile/.test(nav?.userAgent ?? '');
 
 let going = null;
 /** One round at a time, across this browser's tabs too. @returns {Promise<{did: string, sent?: number, got?: number, why?: string}>} */
@@ -88,45 +158,30 @@ export function copyNow({ doc = document, storage = phone, where = WHERE } = {})
     const me = signedIn(storage);
     if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
-    const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).map((k) => [k, records(k)]));
-    const [{ rideCame }, { settleLift, settleLifts }] = await Promise.all([import('./arrive.js'), import('../strength/settle.js')]);
+    const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).filter((k) => k !== 'set').map((k) => [k, records(k)]));
     if (where.door) rows.lift &&= (await import('./another.js')).tagged(rows.lift, me.person);
-    const run = async () => {
-      let some = false;
-      const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
-      const gone = []; // discarded elsewhere: what each had set is taken back once all the others are here to compare with
-      const r = await sync({
-        ask: asker(where.home, me.token), storage, person: me.person, rows,
-        busy: () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token,
-        // told at once: a page closed halfway through a first copy must not leave lifts that no list shows
-        came: (kind, row, had) => {
-          some = true;
-          if (kind === 'lift') {
-            lifts.set(row.id, row);
-            settleLift(storage, row, [...lifts.values()]);
-          } else if (row.discarded) gone.push([row, had]);
-          else rideCame(storage, row, had);
-        },
-      });
-      const kept = gone.length ? await rows.ride.readable().catch(() => null) : null;
-      if (kept) for (const [row, had] of gone) rideCame(storage, row, had, kept.rows.filter((x) => !x.discarded).map((x) => x.sum ?? {}));
-      const now = await rows.lift?.readable().catch(() => null);
-      if (now && settleLifts(storage, now.rows)) some = true; // what an earlier round, or a full phone, left undone
+    const busy = () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token;
+    return alone(async () => {
+      const r = await oneRound({ ask: asker(where.home, me.token), storage, person: me.person, rows, busy, both: hasSets(where), handheld: isPhone(), came: () => dispatchEvent(new CustomEvent('domestique:came')) });
       if (r.did === 'signed-out' && signedIn(storage)?.token === me.token) storage.removeItem(K.homeSignIn);
-      if (some) dispatchEvent(new CustomEvent('domestique:came'));
       return r;
-    };
-    return alone(run);
+    });
   })().catch((err) => ({ did: 'later', why: String(err?.message ?? err) })).finally(() => { going = null; });
   return going;
 }
 /** Asked before each row, so without reading a whole ride's log. */
 const busyNowCheap = (doc, storage) => Boolean(storage.getItem(K.liftOpen)) || (doc.documentElement?.dataset.ready === 'strength' && doc.getElementById('live')?.hidden === false);
 
+/** Where the numbers stand, and a workout ends: that nobody copies them, while nobody is signed in. Small, and only then. */
+export function drawOnly(doc = document, me = signedIn(phone), where = WHERE) {
+  for (const at of doc.querySelectorAll('[data-only]')) at.hidden = Boolean(me) || !hasSets(where);
+}
+
 /** Fill the page's place for it. @param {{did: string, at: number}} [o.round] as in homeWay */
 export function drawWay({ doc = document, storage = phone, where = WHERE, round } = {}) {
   const me = signedIn(storage);
-  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)) });
+  drawOnly(doc, me, where);
+  const way = homeWay(where, me, markOf(storage, me?.person), round, Date.now(), { off: Boolean(storage.getItem(K.homeOff)), was: Boolean(storage.getItem(K.homeWas)), sets: setsState(storage, me, where) });
   for (const at of doc.querySelectorAll('[data-home]')) {
     at.hidden = !way;
     at.innerHTML = way ? wayHtml(way, doc.location?.href) : '';
@@ -146,7 +201,7 @@ if (globalThis.document?.querySelector && WHERE.home) {
     drawWay({ round });
     if (did && did !== 'nothing') dispatchEvent(new CustomEvent('domestique:round', { detail: round })); // the account page says it too
   };
-  const soon = () => {
+  const soon = (ms = SOON) => {
     if (!signedIn(phone)) return;
     if (going) return void (again = true);
     clearTimeout(timer);
@@ -156,11 +211,14 @@ if (globalThis.document?.querySelector && WHERE.home) {
         draw(again && r.did === 'all' ? 'kept' : r.did);
         if (again) soon();
       });
-    }, SOON);
+    }, ms);
   };
   draw();
-  soon();
+  soon(document.documentElement.dataset.app === 'lift' ? AT_ONCE : SOON);
+  if (signedIn(phone) && hasSets()) loadSets().then(() => draw()).catch(() => {}); // is anything of the numbers only here, or to be chosen?
   addEventListener('domestique:kept', (e) => { if (!e.detail?.came) { doubt(phone); draw('kept'); soon(); } }); // one that came from the home needn't go back
+  // a number or the lifting setup was changed here. Looked at a moment later: one that a round just put in place is no news by then
+  addEventListener('domestique:set', () => queueMicrotask(() => { if (!busyNow(document, phone) && setsState(phone, signedIn(phone)) === 'going') { draw(); soon(); } }));
   addEventListener('pageshow', (e) => { if (e.persisted) { draw(); soon(); } }); // back from signing in, or out
   addEventListener('storage', (e) => { if (HOME_KEYS.includes(e.key)) draw(); }); // signed in or out in another tab
   document.addEventListener('visibilitychange', () => {
