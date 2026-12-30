@@ -283,7 +283,7 @@ export class Cdp {
         this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
         return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
       },
-      /** The one answer this page took longest over: a walk four times as long as usual that passes says where the time went (Dec 30: 230 s in place of 60, one run in five). */
+      /** The one answer this page took longest over: a walk four times as long as usual that passes says where the time went (Dec 30: 230 s in place of 60, one run in seven). */
       longest: () => this.longest.get(sessionId),
       /** Which page it is and the first of what it says, or that it doesn't answer. */
       shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
@@ -986,7 +986,7 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
-const LONG_WAIT_MS = 10000; // no page should take this long over one answer
+const LONG_WAIT_MS = 100000; // a whole workout inside one page takes up to 81 s on a slow machine
 /** The one answer a walk's pages took longest over, when it was long: said also of a walk that passes. @param {{longest?: Function, beside?: object}} p */
 export function waited(p) {
   const w = [p, p.beside].map((x) => x?.longest?.()).filter(Boolean).sort((a, b) => b.ms - a.ms)[0];

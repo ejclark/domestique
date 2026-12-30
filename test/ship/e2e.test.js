@@ -169,14 +169,14 @@ test('what has to catch an old bug is proven before anything goes live, and noth
   assert.deepEqual(nights, ['icu-contract.yml'], 'the one that asks a service of somebody else whether it changed');
 });
 
-// Dec 30: one walk in five took 230 s in place of 60 and still passed, until one ran into the gate's limit. Nothing said where the time went.
+// Dec 30: one walk in seven took 230 s in place of 60 and still passed, until one ran into the gate's limit. Nothing said where the time went.
 test('a walk that waited long for one answer says which', async (t) => {
   t.mock.timers.enable({ apis: ['Date'] });
   const c = new Cdp();
   Object.assign(c, { next: 1, pending: new Map(), longest: new Map(), ws: { send() {} } });
   const answer = async (asked, ms) => { const said = c.send('Runtime.evaluate', { expression: asked }, 'a'); t.mock.timers.tick(ms); c.pending.get(c.next - 1).resolve({}); await said; };
   const page = { longest: () => c.longest.get('a') };
-  await answer('quick()', 9000);
+  await answer('workout()', 90000);
   assert.equal(waited(page), undefined, 'a slow machine is not worth a word');
   await answer('slow()', 171000);
   await answer('quick()', 20);
