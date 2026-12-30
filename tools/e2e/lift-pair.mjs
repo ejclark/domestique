@@ -1,7 +1,7 @@
 /**
  * Right beside wrong on a lift's how-to page (src/lift-pair.js), in a real Chrome: two frames as big as each other fill the page, both are drawn from the first moment, they go round in step, the lines come, no
  * words under them, nothing scrolls. What it shows is tested in test/strength/lift-pair.test.js and test/acceptance/clip-teaches.test.js.
- *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--all | --lifts rdl,row] [--clip rdl]     the same, with pictures; --clip: a whole round of that lift, 15 a second
+ *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--all | --lifts rdl,row] [--clip rdl] [--url <the live site>]     the same, with pictures; --clip: a whole round of that lift, 15 a second
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -109,7 +109,7 @@ async function pictures() {
   for (const size of opt('--size', clip ? 'phone' : 'phone,360x640,side,laptop,tv').split(',')) {
     const p = await cdp.page(deviceOf(size)), snap = async (name) => writeFileSync(join(out, `${size}-${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     try {
-      if (clip) { await open(p, site.url, clip); for (let i = 0; i < 60; i += 1) { await stand(p, i / 15); await snap(`${clip}-${String(i).padStart(3, '0')}`); } } else for (const one of [liftPairScenario, liftPairRestScenario, liftPairWideScenario].filter((o) => !only || o.name.includes(only))) console.log(size, JSON.stringify(await one.run(p, site.url, null, snap)), p.errors.join(' '));
+      if (clip) { await open(p, site.url, clip); for (let i = 0; i < 60; i += 1) { await stand(p, i / 15); await snap(`${clip}-${String(i).padStart(3, '0')}`); } } else for (const one of [liftPairScenario, liftPairRestScenario, liftPairWideScenario].filter((o) => !only || o.name.includes(only))) console.log(size, JSON.stringify(await one.run(p, opt('--url', site.url), null, snap)), p.errors.join(' '));
     } catch (e) { process.exitCode = 1; console.error(size, e.message, p.errors.join(' ')); await snap('stopped-here'); }
     await p.close();
   }
