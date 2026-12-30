@@ -1,0 +1,7 @@
+{
+ "pictures": 37,
+ "trouble": [],
+ "seconds": 45
+}
+(node:2421) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
