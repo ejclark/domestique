@@ -31,6 +31,13 @@ export const OUTFITS = {
 };
 /** The tank he comes in: dark blue green, washed many times, the bars small over his heart and large in the cloth's own tone on his back, chalk where he wipes his hand. */
 export const TANK = { cloth: 0x0e373f, mark: 0xa9c2c1, worn: 0.8, heart: 0.8, back: 0.6, chalk: 1 };
+/** What the film man (film-man.js) wears under either top: slate blue, light enough that shorts and tank are two things from across a room, and neither is his skin (test: apart()). */
+export const FILM = { shorts: 0x5f7090, waist: 0x39465f };
+/** How far apart two colors look, as [in lightness alone, in all], on the scale where black to white is 100 (CIELAB). Lightness comes first: it is what is left in a dim room and in a small picture. */
+export function apart(a, b) {
+  const lab = (c) => { const [r, g, v] = [16, 8, 0].map((s) => { const x = ((c >> s) & 255) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), [x, y, z] = [(0.4124 * r + 0.3576 * g + 0.1805 * v) / 0.9505, 0.2126 * r + 0.7152 * g + 0.0722 * v, (0.0193 * r + 0.1192 * g + 0.9505 * v) / 1.089].map(f); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  const [p, q] = [lab(a), lab(b)]; return [Math.abs(p[0] - q[0]), Math.hypot(...p.map((v, i) => v - q[i]))];
+}
 /** What the app's choice is called, and what it puts on him: `tank` for everybody who hasn't chosen, `bare` for those who would rather see the muscles. */
 export const TOPS = { tank: { top: TANK }, bare: { top: null } };
 /** A whole outfit from a name, or from data that says only what differs from plain. */

@@ -14,7 +14,9 @@ const NO_DRAWING = `for (const c of [WebGL2RenderingContext]) for (const f of ['
 /** Ways to go wrong. mode: the switch in the address; before: put in the page first; when: the moment to act, act: what happens then; why: what in3d.js must say. */
 export const WAYS = {
   flat: { mode: 'flat' },
-  'all of it in 3D': { mode: '3d-any', stays: true },
+  'all of it in 3D': { mode: '3d-any', stays: true, man: 'drawn' },
+  'the film man, all of it': { mode: '3d-any&man=film', stays: true, man: 'film' },
+  'the film man, his files missing': { mode: '3d-any&man=film', stays: true, man: 'drawn', before: `const f0 = window.fetch; window.fetch = (u, o) => (/lifter3d\\/man/.test(String(u)) ? Promise.reject(new Error('no such file')) : f0(u, o));` },
   'mid-set': { mode: '3d-any', when: `document.getElementById('live').dataset.screen === 'set' && document.getElementById('live').dataset.count === 'follow'`, act: `document.querySelector('#demo-fig canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`, why: /let go/ },
   'mid-rest': { mode: '3d-any', when: `document.getElementById('live').dataset.screen === 'rest'`, act: 'window.breakIt = true', why: /driver broke/ },
   'at load, file missing': { mode: '3d-any', before: `const f0 = window.fetch; window.fetch = (u, o) => (/lifter3d\\/body/.test(String(u)) ? Promise.reject(new Error('no such file')) : f0(u, o));`, why: /no such file/ },
@@ -52,6 +54,7 @@ export function faults(got, flat) {
   if (w.why && !w.why.test(got.end.why)) out.push(`it should have stopped, and says: "${got.end.why}"`);
   if (w.when && (!got.seen.broke || got.seen.solid > got.seen.solidThen + 3)) out.push(`he was still there in 3D after it broke (${JSON.stringify(got.seen)})`);
   if ((w.stays || w.when) && !got.seen.solid) out.push('he never showed in 3D');
+  if (w.man && got.loaded?.man !== w.man) out.push(`it should be the ${w.man} man, and is: ${got.loaded?.man}`);
   if (w.stays && got.end.why) out.push(`3D stopped by itself: ${got.end.why}`);
   if (w.mode !== 'flat' && !w.stays && !got.seen.flat) out.push('the flat figure never came back');
   return out;

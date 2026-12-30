@@ -64,6 +64,9 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
 #settings-panel input[type="checkbox"]:checked { border-color: var(--mark-cyan); background: var(--mark-cyan); }
 #settings-panel input[type="checkbox"]:checked::after { content: ''; width: 6px; height: 12px; margin-top: -3px; border: solid var(--bg); border-width: 0 3px 3px 0; rotate: 45deg; }
 .st-switch b { display: block; color: var(--strong); font: 700 17px/1.4 var(--font-text); }
+.st-lift .st-set .st-credit { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.st-credit a { color: inherit; }
+.st-credit:empty { display: none; }
 .st-lift .st-set .st-set-under { margin: -4px 0 4px 38px; font-size: 13px; line-height: 1.35; }
 .st-lift .st-set > #kit { margin-top: 10px; }
 #kit summary > b { font: 700 17px/1.4 var(--font-text); }

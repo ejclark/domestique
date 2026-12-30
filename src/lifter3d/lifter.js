@@ -103,8 +103,8 @@ return vec3(much, (vRest.z + mix(${FLANK.body.toFixed(3)}, ${FLANK.arm.toFixed(3
 vec4 level(vec2 at, float view) { vec4 m = texture2D(now, vec2((view * 2.0 + (vRest.x > 0.0 ? 0.0 : 1.0) + clamp(at.x, 0.004, 0.996)) / 6.0, at.y)); return vec4(m.xy, m.z * ${MOST.toFixed(3)}, 1.0 + m.w); }
 `;
   // how the muscles, a breath and a bent elbow move the surface: for his skin, and for the cloth over it
-  const swells = `{ vec2 at = onSheet(); vec4 s = texture2D(soft, at), a = level(at, 0.0), b = level(at, 1.0); vec3 o = outside(normalize(vRestN)); vec4 q = texture2D(side, o.yz), c = level(o.yz, 2.0);
-transformed += ${own ? 'objectNormal' : 'normalize(vRestN)'} * (crook(normalize(vRestN)) * ${FOLD.toFixed(3)} + even(normalize(vRestN)) + breathes(normalize(vRestN)) + mix(mix(pow(s.a, b.w) * b.z, pow(s.b, a.w) * a.z, smoothstep(-0.6, 0.6, normalize(vRestN).z)), pow(q.g, c.w) * c.z, o.x)); }`;
+  const swellsAlong = (out) => `{ vec2 at = onSheet(); vec4 s = texture2D(soft, at), a = level(at, 0.0), b = level(at, 1.0); vec3 o = outside(normalize(vRestN)); vec4 q = texture2D(side, o.yz), c = level(o.yz, 2.0);
+transformed += ${out} * (crook(normalize(vRestN)) * ${FOLD.toFixed(3)} + even(normalize(vRestN)) + breathes(normalize(vRestN)) + mix(mix(pow(s.a, b.w) * b.z, pow(s.b, a.w) * a.z, smoothstep(-0.6, 0.6, normalize(vRestN).z)), pow(q.g, c.w) * c.z, o.x)); }`; const swells = swellsAlong(own ? 'objectNormal' : 'normalize(vRestN)');
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
   const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
   const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, hairColor = { value: new T.Color(COLOR.hair) }, trim = { value: new T.Color(COLOR.band) }, head = makeFace(wear);
@@ -209,5 +209,7 @@ float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRes
   };
   /** What a shader on the body calls the skin's place at rest, and what it must declare first (the skin's own shader already has). */
   const atRest = own ? { name: 'rest', declare: (part) => (part === 'skin' ? '' : 'attribute vec3 rest;') } : { name: 'position', declare: () => '' };
-  return { group, meshes, pose, wear: dressed, air, load, light, work, tense, worked, grown, tint: hueOf, atRest, sore, hurt, material: meshes.skin.material };
+  /** What another skin on these bones needs to move as this one does (film-man.js): the muscles that swell, the breath, the creases, and the colors he wears. */
+  const flesh = { skeleton, pos, tank: body.tank, wearsTank: () => Boolean(shirt?.mesh.visible), uniforms: { now, soft, side, bunch, bent, sits, kneels, creaseAt, creaseBack, creaseOn, air, cloth, trim, sore, hurt, red, ...worn }, declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side;${crease.declare}${onBody}`, moved: swellsAlong('normalize(vRestN)'), bent: crease.bent, wear };
+  return { flesh, group, meshes, pose, wear: dressed, air, load, light, work, tense, worked, grown, tint: hueOf, atRest, sore, hurt, material: meshes.skin.material };
 }

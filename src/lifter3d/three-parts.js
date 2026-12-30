@@ -3,5 +3,5 @@ export {
   WebGLRenderer, Scene, PerspectiveCamera, SkinnedMesh, Skeleton, Bone, Mesh, Group, BufferGeometry, BufferAttribute,
   MeshStandardMaterial, ShadowMaterial, MeshBasicMaterial, DirectionalLight, HemisphereLight, SpotLight, Color, Matrix4, Vector3, Quaternion, Shape, Path,
   ExtrudeGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, LatheGeometry, PlaneGeometry, BoxGeometry, Vector2,
-  PCFShadowMap, ACESFilmicToneMapping, NeutralToneMapping, SRGBColorSpace, DoubleSide, BackSide, LessEqualDepth, AdditiveBlending, PMREMGenerator, CanvasTexture,
+  PCFShadowMap, ACESFilmicToneMapping, NeutralToneMapping, SRGBColorSpace, DoubleSide, BackSide, LessEqualDepth, AdditiveBlending, PMREMGenerator, CanvasTexture, ShaderChunk,
 } from 'three';
