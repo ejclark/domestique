@@ -1,0 +1,11 @@
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #1  25372 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #2  25374 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #3  25383 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #4  25760 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #5  25375 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #6  25377 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #7  9169 ms  {"sizes":5}
+pass  someone new sets their weights: seen at once, a little or a lot, and kept #8  9262 ms  {"sizes":5}
+0 of 8 went wrong
+(node:2934) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
