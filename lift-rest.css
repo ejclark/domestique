@@ -93,7 +93,7 @@
   #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 2 / 7 / -1; z-index: 1; justify-self: start; max-width: 433px; margin: 0; font-size: 21px; text-align: left; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
   #live#live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 5; margin-left: var(--him); }
   #live#live[data-screen="rest"]:is([data-options="true"], :has(> .st-can-say:not([hidden]))) .st-foot { visibility: hidden; } /* the options, or the words that open them, have its place */
-  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]) { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* with the words, on the left: across the middle it ran over his feet and the floor */
+  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]), #live#live[data-screen="rest"][data-buttons="true"] .st-foot { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* with the words, on the left: across the middle it ran over his feet; beside the buttons nearly every line takes two, and the page's end cut the lower one and the floor */
 
   /* Before the first set there is no clock yet: what to say has its place */
   .st-lift #live#live[data-screen="ready"] > .st-label { grid-area: 2 / 2 / 4 / 4; align-self: end; margin: 0; font-size: 34px; line-height: 64px; white-space: nowrap; }
