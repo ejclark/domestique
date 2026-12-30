@@ -152,7 +152,7 @@ test('Show me never opens the microphone', async () => {
   assert.equal(recs.length, 1);
 });
 
-test('a set done early, and End workout pressed before "did you get them all?" is answered: the number it writes down is said', async () => {
+test('a set done early, and End workout pressed before "did you get them all?" is answered: it puts no number down by itself, and the last screen asks', async () => {
   $('again').click();
   $('listen').checked = true;
   $('listen').change();
@@ -168,7 +168,8 @@ test('a set done early, and End workout pressed before "did you get them all?" i
   $('finish').click();
   await advance(30000);
   assert.equal($('summary').hidden, false);
-  assert.match(said.slice(from).join(' '), /I'll (keep|put) \d+ reps for that set\./, said.slice(from - 3).join(' | '));
+  assert.doesNotMatch(said.slice(from).join(' '), /I'll (keep|put) \d+ reps/);
+  assert.equal($('sum-open').hidden, false, 'it asks how many that was');
 });
 
 test('Q: I take two minutes to get ready for a new lift. Is how deep to go still there to read?', async () => {
