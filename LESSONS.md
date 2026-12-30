@@ -28,7 +28,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - A default (gear too) says it's a guess, how to fix it; who set a value needs a record; a record needs an earlier best [22, 27, 39, 204]
 - Know why a source leads [68, 89]
 ### Tests and checks
+<<<<<<< HEAD
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
+=======
+- Shortest real case, both modes, his screen, window, server, day; cold, wrong; cap waits [4, 10, 159, 162, 170, 189, 199, 203]
+>>>>>>> origin/main
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
 - Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
@@ -997,7 +1001,10 @@ Rule: a stand-in that can't fail proves nothing about the part it stands in for.
 The owner saw it in the first picture he opened. I had made cloth draw over skin, which hid the tear and left the cause: the strap turned with the arm. The sheet showed each lift 2 cm high, and the
 test measured only skin under the middle of the cloth, so both agreed with me.
 Rule: a patch that hides a fault isn't the fix; ask what moves wrong. Then measure the thing he would point at, in every pose, and see the measure fail on the version he saw.
+<<<<<<< HEAD
 
 ## 236. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
 The walk through every lifting address went through about:blank between two loads. Once a clip had been fetched, the test's Chrome never came back from there, and the gate ran out of time without a word. Five ways a person has of leaving never did it.
 Rule: a walk moves between pages the way a person does, and each of its steps says its name, so a wait that never ends points at itself.
+=======
+>>>>>>> origin/main
