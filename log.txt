@@ -1,0 +1,23 @@
+slow | today (built in 132 ms) | strength.html | first: ready 6425 ms his shape in 57749 ms, 5434 KB in 456 files | same version: ready 568 ms his shape in 51809 ms, 0 KB in 2 files | after a small release: ready 1051 ms his shape in 51533 ms, 4006 KB in 53 files
+slow | today (built in 132 ms) | ride.html | first: ready 3978 ms, 704 KB in 245 files | same version: ready 432 ms, 0 KB in 2 files | after a small release: ready 3820 ms, 678 KB in 237 files
+slow | today (built in 132 ms) | today.html | first: ready 4310 ms, 640 KB in 237 files | same version: ready 479 ms, 0 KB in 1 files | after a small release: ready 594 ms, 16 KB in 10 files
+slow | by hand (224) (built in 1670 ms) | strength.html | first: ready 4517 ms his shape in 55487 ms, 3609 KB in 446 files | same version: ready 548 ms his shape in 51983 ms, 0 KB in 2 files | after a small release: ready 932 ms his shape in 51145 ms, 2579 KB in 53 files
+slow | by hand (224) (built in 1670 ms) | ride.html | first: ready 2703 ms, 431 KB in 242 files | same version: ready 409 ms, 0 KB in 2 files | after a small release: ready 2639 ms, 421 KB in 237 files
+slow | by hand (224) (built in 1670 ms) | today.html | first: ready 3126 ms, 392 KB in 229 files | same version: ready 487 ms, 0 KB in 1 files | after a small release: ready 566 ms, 11 KB in 10 files
+slow | bundled (built in 1519 ms) | strength.html | first: ready 3064 ms his shape in 14829 ms, 3373 KB in 118 files | same version: ready 521 ms his shape in 1152 ms, 134 KB in 181 files | after a small release: ready 1784 ms his shape in 2449 ms, 201 KB in 6 files
+slow | bundled (built in 1519 ms) | ride.html | first: ready 1980 ms, 310 KB in 57 files | same version: ready 373 ms, 0 KB in 2 files | after a small release: ready 1327 ms, 148 KB in 7 files
+slow | bundled (built in 1519 ms) | today.html | first: ready 1976 ms, 265 KB in 44 files | same version: ready 368 ms, 0 KB in 1 files | after a small release: ready 807 ms, 41 KB in 6 files
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
