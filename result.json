@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/look/opens.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html"
+ ],
+ "code": 2,
+ "ran": true,
+ "seconds": 0
+}
