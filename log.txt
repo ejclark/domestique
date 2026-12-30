@@ -1,0 +1,44 @@
+split-squat: 41 s
+split-squat-wrong film: 330 s
+split-squat-right film: 302 s
+1 lifts
+tools/lifter3d/how.mjs split-squat --pairs --out /tmp/f-tank/how --outfit tank: 344 s, 0
+1 lifts
+tools/lifter3d/how.mjs split-squat --from /tmp/f-tank/how --outfit tank: 12 s, 0
+split-squat: 36 s
+split-squat-wrong film: 311 s
+split-squat-right film: 293 s
+1 lifts
+tools/lifter3d/how.mjs split-squat --pairs --out /tmp/f-bare/how --outfit bare: 329 s, 0
+1 lifts
+tools/lifter3d/how.mjs split-squat --from /tmp/f-bare/how --outfit bare: 12 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:4324) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6252) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
