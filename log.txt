@@ -1,0 +1,11 @@
+band-row: 38 s
+leg-curl: 49 s
+preacher-curl: 20 s
+close-press: 36 s
+ohp: 22 s
+seated-ohp: 32 s
+rear-delt-fly: 19 s
+cs-row: 20 s
+8 lifts
+(node:2457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
