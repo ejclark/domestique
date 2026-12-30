@@ -1,0 +1,12 @@
+[
+ {
+  "what": "what to do when stuck, on screen for 1.8 seconds and not 4.8",
+  "change": true,
+  "free": false,
+  "differs": [
+   "how long a line stands",
+   "pictures"
+  ],
+  "ok": true
+ }
+]
