@@ -1,0 +1,41 @@
+triceps: 47 s
+triceps-wrong film: 400 s
+triceps-right film: 381 s
+1 lifts
+tools/lifter3d/how.mjs triceps --pairs --out /tmp/f-tank/how --outfit tank: 428 s, 0
+triceps-angles: 301
+tools/lifter3d/loops.mjs --only triceps-angles --out /tmp/f-tank/loops --outfit tank: 606 s, 0
+1 lifts
+tools/lifter3d/how.mjs triceps --from /tmp/f-tank/how --outfit tank: 9 s, 0
+triceps-angles: seam 0, a step at rest 0.0548783, a step on the move 0.0684705
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 12 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3763) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
