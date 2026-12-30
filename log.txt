@@ -1,0 +1,4 @@
+pass  no buttons while the microphone works, and back at once when it dies  12806 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":23337,"results":[{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":12806,"detail":{"sizes":3}}]}
+(node:2437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
