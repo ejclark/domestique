@@ -1,0 +1,8 @@
+leg-extension-wrong film: 295 s
+leg-extension film: 296 s
+db-bench-wrong film: 293 s
+db-bench film: 294 s
+dead-bug film: 112 s
+3 lifts
+(node:2500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
