@@ -94,10 +94,11 @@ export const liftWeightsScenario = {
     const screen = `document.getElementById('live').dataset.screen`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
     const trail = `(window.trail ??= [])`;
     await p.waitFor(`(() => {
-      const last = document.getElementById('set-was'), was = ${up('set-was')} ? last.textContent : '', now = [${screen}, document.getElementById('next').textContent.slice(0, 40), was, ${up('ask')} ? 'asked' : '', document.getElementById('live').dataset.lesson === 'true' ? 'lesson' : ''].filter(Boolean).join(' | ');
+      const at = ${screen}, now = [at, at === 'set' ? ${step} : document.getElementById('next').textContent.slice(0, 40), ${up('ask')} ? 'asked' : ''].filter(Boolean).join(' | ');
       if (${trail}.at(-1) !== now) ${trail}.push(now);
-      if (${screen} === 'rest' && was.includes('${two} lb')) return true;
-      if (${screen} !== 'rest' || !/Split squat/.test(was)) [...document.querySelectorAll('#skip, #done')].find((b) => b.checkVisibility())?.click();
+      if (at === 'rest' && window.liftedIt) return true;
+      window.liftedIt = at === 'set' && /(^|\\D)${two} lb/.test(${step}); // the set they are in, not "Last set": that line gives way to a blocked microphone or a voice that stopped, as here
+      [...document.querySelectorAll('#skip, #done')].find((b) => b.checkVisibility())?.click();
       return false;
     })()`, 'the rest after the first working set', 60000).catch(async (e) => { await shot('phone-rest-after-lost'); throw new Error(`${e.message}: ${(await p.evaluate(trail)).join(' > ')}`); });
     await shot('phone-rest-after');
