@@ -115,3 +115,7 @@ test('from the front the row has a line his elbow stays inside of: straight, bes
   assert.ok(pts[0][1] > elbow(1)[1] && pts.at(-1)[1] < elbow(0)[1], 'over and under where the elbow goes'); assert.ok(Array.from({ length: 11 }, (_, i) => elbow(i / 10)[2]).every((z) => z + 0.05 < pts[0][2]), 'the arm itself stays inside');
   assert.ok(said.filter(([k]) => k < 0.5).every(([, s]) => !s) && said.at(-1)[1] > 0.9); assert.match(d.say.text, /elbow close/);
 });
+test('on the way round to his front the picture never jumps: what is drawn there needs other room, and it comes bit by bit', async () => {
+  const src = await (await import('node:fs/promises')).readFile(new URL('../../src/lifter3d/live.js', import.meta.url), 'utf8');
+  assert.match(src, /between\(from\(false\), from\(true\), toFront\)/); assert.doesNotMatch(src, /keptOf\(id, l, isFront/);
+});
