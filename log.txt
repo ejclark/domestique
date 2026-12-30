@@ -1,0 +1,6 @@
+db-bench-wrong film: 225 s
+db-bench film: 231 s
+db-bench-right film: 117 s
+1 lifts
+(node:2648) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
