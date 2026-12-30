@@ -1,7 +1,8 @@
 /**
- * Getting onto the bench for a press, on its own, before any rep: he stands at its foot end with a dumbbell in each hand, sits, stands them on his thighs, rolls back
- * while one knee and then the other kicks its dumbbell to the shoulder, sets both feet down, and presses up. It is how coaches teach it: sit with the weights on your
- * thighs, kick them to your shoulders, lie back (University of Sussex Sport, dumbbell bench press sheet).
+ * Getting onto the bench for a press, on its own, before any rep: the dumbbells lie on the floor beside his feet, he folds down to them with a flat back, takes both and
+ * stands up, sits, stands them on his thighs, rolls back while one knee and then the other kicks its dumbbell to the shoulder, sets both feet down, and presses up. It is
+ * how coaches teach it: pick both up from the floor, sit with their ends on your thighs, kick them to your shoulders, lie back (Muscle & Strength, dumbbell bench press;
+ * University of Sussex Sport, dumbbell bench press sheet).
  *
  * The lift (../lifts/db-bench.js) owns the feet, where his hips are and both ends of the rep; this ends in its first moment. No page and no three.js: tests run it.
  *
@@ -20,7 +21,7 @@ import { BENCH } from '../bench.js';
 import { DIAL } from '../dial-stack.js';
 
 /** Seconds a step takes. */
-export const TIMES = [['stand', 0.5], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.1], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
+export const TIMES = [['empty', 0.5], ['reach', 1.7], ['take', 0.35], ['lift', 1.6], ['stand', 0.4], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.2], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
 /** Seconds of the way down, after the last rep: the weights to his chest, then the knees up under them and he sits up with them on his thighs. The first is as long as the coach's own first line. */
 export const DOWN = [1.5, 3.6];
 /** Where his ankles are while he sits at the end of the seat, along the bench and out from the middle; and his hips' middle there. */
@@ -31,6 +32,10 @@ const ON = { u: 0.62, up: 0.092 + DIAL.half };
 const OFF = 0.011;
 /** A dumbbell held at the shoulder, from the shoulder joint: out to the side, up the trunk, out of the chest, metres. */
 const RACK = [0.115, -0.07, 0.2];
+/** The dumbbells wait on the floor beside his shoes: ahead of his ankles and out from the middle, metres, as high as the widest plate. */
+const WAIT = { ahead: 0.14, out: 0.345, y: DIAL.r + 0.0005 };
+/** Down there: his hips behind his ankles and how high, how far the trunk leans, and how much of its curve he can't help. */
+const FOLD = { behind: 0.185, high: 0.573, lean: 64.5, round: 12, blades: { back: -10, up: -8 } };
 /** How far the pad gives. */
 const SUNK = 0.012;
 
@@ -52,8 +57,14 @@ export function lieBack(body, lift) {
     return [s, { ankle: add(lerp(base.ankle, up.ankle, k), [-0.09 * Math.sin(Math.PI * k), 0, sign(s) * 0.05 * Math.sin(Math.PI * k)]), foot: slerp(base.foot, up.foot, k), pole: lerp(base.pole, up.pole, k) }];
   }));
 
+  /** Standing (0) to both hands at the floor (1): hips back and down, the back long, the eyes on the floor ahead. */
+  const folding = (v) => {
+    const at = through([[0, [stood + 0.055, 0.945]], [0.5, [stood + 0.055 + FOLD.behind * 0.62, mix(0.945, FOLD.high, 0.42)]], [1, [stood + FOLD.behind, FOLD.high]]])(v), lean = through([[0, 2], [0.5, FOLD.lean * 0.62], [1, FOLD.lean]])(v), r = FOLD.round * smooth(0.3, 1, v);
+    return { hips: [...at, 0], ...trunkOf({ pelvis: -(lean - r), chest: -(lean + r), head: -(lean * 0.55) }), legs: legs(), blades: { back: mix(3, FOLD.blades.back, v), up: mix(-3, FOLD.blades.up, v) }, rest: false };
+  };
   /** One moment without the hands. */
   const bodyAt = {
+    empty: () => folding(0), reach: (u) => folding(glide(u)), take: () => folding(1), lift: (u) => folding(1 - glide(u)),
     stand: () => ({ hips: [stood + 0.055, 0.945, 0], ...trunkOf({ pelvis: -2, chest: -2, head: -2 }), legs: legs(), rest: false }),
     sit: (u) => {
       const v = glide(u), a = [stood + 0.055, 0.945], path = through([[0, a], [0.35, [-0.25, 0.84]], [0.7, [-0.1, 0.66]], [1, [SAT.hips[0], SAT.hips[1]]]])(v), lean = through([[0, -2], [0.45, -36], [0.8, -24], [1, -3]])(v);
@@ -97,8 +108,17 @@ export function lieBack(body, lift) {
   const racked = (p, solved, s) => { const q = p.chest, S = solved.joints[s].shoulder, o = sign(s); return { at: add(S, turn(q, [o * RACK[0], RACK[1], RACK[2]])), axis: unit(turn(q, [0, -1, -0.12])), pole: turn(q, [o * 0.45, -0.75, -0.55]), level: 0.93 }; };
   const inHand = (p, own) => { const solved = solve(rig, { ...p, arms: own }); return Object.fromEntries(SIDES.map((s) => { const j = solved.joints[s]; return [s, { ...bellOf(solved, s), pole: sub(j.elbow, mul(add(j.shoulder, j.wrist), 0.5)), level: 0.93 }]; })); };
 
+  const rest = Object.fromEntries(SIDES.map((s) => [s, { at: [stood - WAIT.ahead, WAIT.y, sign(s) * WAIT.out], axis: [1, 0, 0] }]));
+  /** A hand on its way between hanging and its handle on the floor. */
+  const toFloor = (p, u) => { const from = inHand(p, arm0), { joints } = solve(rig, { ...p, arms: arm0 });
+    return Object.fromEntries(SIDES.map((s) => {
+      if (u <= 0) return [s, { own: arm0[s] }]; const S = joints[s].shoulder, long = len(sub(from[s].at, S)), to = between(from[s], { ...rest[s], at: add(rest[s].at, [0, 0.003, 0]), pole: [0.3, 0.2, sign(s) * 0.4] }, u, [0, 0, sign(s) * 0.05]), v = sub(to.at, S); // a long arm all the way, and never a longer one
+      return [s, { ...to, at: add(S, mul(unit(v), Math.min(len(v), long - 0.024 * smooth(0, 0.5, u)))) }];
+    }));
+  };
   const off = {}; // where each left its thigh: it slows down with it and stays there, so the hand's own way begins without a jerk
   const armsAt = {
+    empty: (p) => toFloor(p, 0), reach: (p, u) => toFloor(p, glide(u)), take: (p) => toFloor(p, 1), lift: (p, u) => toFloor(p, 1 - glide(u)),
     stand: (p) => Object.fromEntries(SIDES.map((s) => [s, { own: arm0[s] }])),
     sit: () => Object.fromEntries(SIDES.map((s) => [s, { own: arm0[s] }])),
     load: (p, u) => { const from = inHand(p, arm0), bare = solve(rig, { ...p, arms: arm0 }); return Object.fromEntries(SIDES.map((s) => { const w = glide(clamp((u - (s === 'L' ? 0.08 : 0)) / 0.92)); return [s, between(from[s], { ...onThigh(bare, s), pole: POLE.thigh(s) }, w, [-0.05, 0.13, sign(s) * 0.1])]; })); },
@@ -111,16 +131,20 @@ export function lieBack(body, lift) {
     feet: (p, u) => { const bare = solve(rig, { ...p, arms: arm0 }), end = inHand(p, low.arms); return Object.fromEntries(SIDES.map((s) => [s, between(racked(p, bare, s), end[s], glide((u - 0.1) / 0.9))])); },
   };
 
+  /** Him with his fingers anywhere between open and closed. */
+  const opened = (p, shut) => { const made = (curl) => solve(rig, { ...p, arms: Object.fromEntries(SIDES.map((s) => [s, { ...p.arms[s], curl }])) }), closed = made(1), open = made(0.3); return { ...closed, bones: closed.bones.map((b, i) => (/^finger/.test(rig.bones[i].name) ? { p: lerp(open.bones[i].p, b.p, shut), q: slerp(open.bones[i].q, b.q, shut) } : b)) }; };
   const steps = []; let t0 = 0; for (const [id, sec] of TIMES) { steps.push({ id, from: t0, to: t0 + sec }); t0 += sec; }
   const K = { ready: () => 1, press: (u) => 1 - glide(u), top: () => 0 };
   const moment = (id, u, { breath = 1 } = {}) => {
     let p, k = null;
     if (K[id]) { k = K[id](u); p = { ...kept(lift.pose(k, { push: 0, breath }), k), hips: LYING }; } else {
-      const b = bodyAt[id](u), v = id === 'back' ? roll(u) : id === 'feet' ? 1 : 0; p = { ...b, blades: blades(v), arms: arm0 }; if (b.rest) p = landed(p);
+      const b = bodyAt[id](u), v = id === 'back' ? roll(u) : id === 'feet' ? 1 : 0; p = { blades: blades(v), ...b, arms: arm0 }; if (b.rest) p = landed(p);
       p = held(p, armsAt[id](p, u));
     }
-    const solved = capped(rig, solve(rig, p));
-    return { solved: { ...solved, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }, bells: Object.fromEntries(SIDES.map((s) => [s, bellOf(solved, s)])), k, step: id, u };
+    const shut = id === 'empty' || id === 'reach' ? 0 : id === 'take' ? smooth(0, 0.85, u) : 1, solved = capped(rig, shut < 1 ? opened(p, shut) : solve(rig, p));
+    // on the floor until his fingers are round them: the handle turns the last few degrees into his palm as it closes
+    const bells = Object.fromEntries(SIDES.map((s) => { const b = bellOf(solved, s); if (shut === 1) return [s, b]; const at = lerp(rest[s].at, b.at, shut), axis = unit(lerp(rest[s].axis, b.axis, shut)), { q } = solved.grip[s]; return [s, { at, axis, palm: unit(lerp([0, 0, -sign(s)], turn(q, rig[s].hand.palm), shut)) }]; }));
+    return { solved: { ...solved, feet: { L: p.legs.L.foot, R: p.legs.R.foot } }, bells, k, step: id, u };
   };
   const at = (sec) => { const t = clamp(sec, 0, t0 - 1e-6), { id, from, to } = steps.find((s) => t < s.to); return moment(id, (t - from) / (to - from)); };
   /** The way back, so many seconds after the last rep: the same way the other end first (Muscle & Strength's bench press: the knees come up to the weights, and he rocks up with them). It stays sitting. */
@@ -128,5 +152,5 @@ export function lieBack(body, lift) {
     const [chest, up] = DOWN, a = clamp(sec / chest), b = clamp((sec - chest) / up); if (b <= 0) return moment('press', 1 - a);
     return at(mix(from('feet').to - 1e-6, from('set').to - 0.01, b));
   };
-  return { lift: lift.id, at, moment, steps, total: t0, down };
+  return { lift: lift.id, at, moment, steps, total: t0, rest, down };
 }
