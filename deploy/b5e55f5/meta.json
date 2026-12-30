@@ -1,29 +1,35 @@
 {
-  "before": "957784c25fccf14689a1454d4f35028451abd8db",
-  "after": "bfa6715dd744b0f98c2aee3d309d3a0f3c5fbe74",
-  "paths": 16,
+  "before": "27795a547f8dec11a3ec21219bdee475c89858a6",
+  "after": "b5e55f58afa6f7e9418d4f19917bfcd336752dd9",
+  "paths": 24,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength.md",
+      "LESSONS.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-140.json",
-      "metrics/critic/K-140.txt",
-      "metrics/findings.jsonl",
-      "metrics/reviews.jsonl",
-      "test/acceptance/mic-off-waits.test.js",
-      "tools/e2e/lift-mic.mjs",
-      "tools/e2e/lift-screens.mjs"
+      "metrics/critic/K-164.json",
+      "metrics/critic/K-164.txt",
+      "metrics/critic/K-165.json",
+      "metrics/critic/K-165.txt",
+      "test/acceptance/lift-recap.test.js",
+      "test/acceptance/lift-weight-control.test.js",
+      "test/acceptance/strength.test.js",
+      "test/lessons/a-faint-line-is-no-button.js",
+      "test/ship/e2e.test.js",
+      "test/strength/page.test.js",
+      "tools/critic/states.mjs",
+      "tools/e2e/lift-weights.mjs",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 99895,
-    "total": 101454
+    "screens": 91455,
+    "total": 93018
   },
   "skipped": [],
   "screens": [
@@ -93,11 +99,16 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 126721,
+      "strong": 37934,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 42,
+        "y0": 1797,
+        "x1": 1010,
+        "y1": 2400
+      }
     },
     {
       "screen": "demo-warmup",
@@ -219,11 +230,16 @@
     {
       "screen": "lift-today",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
-      "dh": 0,
-      "box": null
+      "kept": true,
+      "changed": 1801115,
+      "strong": 571511,
+      "dh": 84,
+      "box": {
+        "x0": 42,
+        "y0": 1595,
+        "x1": 1023,
+        "y1": 7071
+      }
     },
     {
       "screen": "lift-body",
@@ -262,7 +278,7 @@
       "box": null
     },
     {
-      "screen": "lift-feedback",
+      "screen": "lift-remark",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -379,5 +395,8 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "strength-day:changed",
+    "lift-today-day:changed"
+  ]
 }

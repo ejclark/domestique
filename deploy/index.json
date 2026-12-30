@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b5e55f5",
+    "at": "2026-12-30T02:44:16.029Z",
+    "run": "52664872954",
+    "note": "Show that a weight can be changed, on every lift; Center the weight in its control and fit it on small screens; Walk someone new from their own weight into the first set; +5 more. Look at screens: strength, lift-today."
+  },
+  {
     "sha": "27795a5",
     "at": "2026-12-30T02:11:28.777Z",
     "run": "52660242732",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T21:48:11.980Z",
     "run": "52392451377",
     "note": "Give the 3D lifter 23 seconds to stand, for now (#188). Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "bfa6715",
-    "at": "2026-12-28T21:02:30.294Z",
-    "run": "52384440587",
-    "note": "Keep a rest waiting when the microphone is turned off (#183); Let the coach finish before the screens check says it again (#186). Nothing to rate: no screen or spoken line differs."
   }
 ]
