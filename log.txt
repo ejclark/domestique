@@ -1,0 +1,4 @@
+FAIL  numbers and lifting setup on two devices  2564 ms  No document for given frame found, at the browser cleared, pages opened before signing in; 1 did not load, first 404 http://127.0.0.1:44345/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":3418,"results":[{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":false,"ms":2564,"why":"No document for given frame found, at the browser cleared, pages opened before signing in; 1 did not load, first 404 http://127.0.0.1:44345/favicon.ico","errors":[]}]}
+(node:2735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
