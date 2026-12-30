@@ -1,0 +1,101 @@
+incline-curl: 52 s
+incline-curl-wrong film: 635 s
+incline-curl-right film: 608 s
+1 lifts
+tools/lifter3d/how.mjs incline-curl --pairs --out /tmp/f-bare/how --outfit bare: 660 s, 0
+incline-curl-angles: 301
+tools/lifter3d/loops.mjs --only incline-curl-angles --out /tmp/f-bare/loops --outfit bare: 942 s, 0
+tools/lifter3d/how.mjs incline-curl --from /tmp/f-bare/how --outfit bare: 13 s, 1
+incline-curl-angles: seam 0, a step at rest 0.0509791, a step on the move 1.96921
+tools/lifter3d/loops.mjs --from /tmp/f-bare/loops --outfit bare: 18 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:4295) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4296) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    i=Image.open(f).convert('RGB').resize((160,160),Image.BOX); p=i.load()
+      ~~~~~~~~~~^^^
+  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3518, in open
+    fp = builtins.open(filename, "rb")
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-mistake.webp'
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: python3 -c import sys
+from PIL import Image
+u=[1,1,0,0]
+for f in sys.argv[1:]:
+    i=Image.open(f).convert('RGB').resize((160,160),Image.BOX); p=i.load()
+    on=[(x,y) for y in range(1,160) for x in range(160) if max(p[x,y])>95]
+    u=[min([u[0]]+[x/160 for x,_ in on]),min([u[1]]+[y/160 for _,y in on]),max([u[2]]+[(x+1)/160 for x,_ in on]),max([u[3]]+[(y+1)/160 for _,y in on])]
+print(*u) /home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-start.webp /home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-top.webp /home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-mistake.webp
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    i=Image.open(f).convert('RGB').resize((160,160),Image.BOX); p=i.load()
+      ~~~~~~~~~~^^^
+  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3518, in open
+    fp = builtins.open(filename, "rb")
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-mistake.webp'
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at run (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/how.mjs:35:31)
+    at boxOf (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/how.mjs:70:22)
+    at keep (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/how.mjs:92:103)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/how.mjs:106:176 {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    '',
+    'Traceback (most recent call last):\n' +
+      '  File "<string>", line 5, in <module>\n' +
+      "    i=Image.open(f).convert('RGB').resize((160,160),Image.BOX); p=i.load()\n" +
+      '      ~~~~~~~~~~^^^\n' +
+      '  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3518, in open\n' +
+      '    fp = builtins.open(filename, "rb")\n' +
+      "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-mistake.webp'\n"
+  ],
+  pid: 6983,
+  stdout: '',
+  stderr: 'Traceback (most recent call last):\n' +
+    '  File "<string>", line 5, in <module>\n' +
+    "    i=Image.open(f).convert('RGB').resize((160,160),Image.BOX); p=i.load()\n" +
+    '      ~~~~~~~~~~^^^\n' +
+    '  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3518, in open\n' +
+    '    fp = builtins.open(filename, "rb")\n' +
+    "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/domestique/domestique/job/src/lifter3d/how/incline-curl-mistake.webp'\n"
+}
+
+Node.js v22.24.0
