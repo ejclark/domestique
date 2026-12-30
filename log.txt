@@ -1,0 +1,43 @@
+{
+  'html text/html; charset=utf-8 gzip 200': [ 10, 105928, 32956 ],
+  'css text/css; charset=utf-8 gzip 200': [ 74, 543225, 166454 ],
+  'png image/png - 200': [ 5, 75471, 75471 ],
+  'webp image/webp - 200': [ 521, 7612996, 7612996 ],
+  'mp4 video/mp4 - 200': [ 100, 32028325, 32028325 ],
+  'webmanifest application/manifest+json; charset=utf-8 gzip 200': [ 1, 1060, 322 ],
+  'json application/json; charset=utf-8 gzip 200': [ 144, 2192890, 707722 ],
+  'jsonl application/octet-stream gzip 200': [ 13, 976969, 141843 ],
+  'txt text/plain; charset=utf-8 gzip 200': [ 135, 6904496, 1490346 ],
+  'md text/markdown; charset=utf-8 gzip 200': [ 7, 33736, 15327 ],
+  'txt text/plain; charset=utf-8 - 200': [ 2, 0, 0 ],
+  'json application/json; charset=utf-8 - 200': [ 3, 52, 52 ],
+  'js application/javascript; charset=utf-8 gzip 200': [ 718, 5653582, 2093104 ],
+  'jpg image/jpeg - 200': [ 18, 1730131, 1730131 ],
+  'bin application/octet-stream gzip 200': [ 4, 4718660, 4718256 ],
+  'LICENSE application/octet-stream gzip 200': [ 1, 1081, 662 ],
+  'js application/javascript; charset=utf-8 - 200': [ 13, 1014, 1014 ]
+} Set(3) {
+  'Wed, 30 Dec 2026 02:41:05 GMT',
+  'Wed, 30 Dec 2026 02:41:06 GMT',
+  'Wed, 30 Dec 2026 02:41:09 GMT'
+} {
+  f: 'src/app.js',
+  raw: 62663,
+  code: 200,
+  n: 20490,
+  enc: 'gzip',
+  type: 'application/javascript; charset=utf-8',
+  etag: 'W/"6b346f41-f4c7"',
+  mod: 'Wed, 30 Dec 2026 02:41:05 GMT',
+  cc: 'max-age=600'
+}
+index open 141 files 595 KB, last at 820
+ride.html open 250 files 809 KB, last at 622
+strength.html?day=easy open 473 files 3833 KB, last at 3946
+strength.html?day=easy start 3 files 0 KB, last at 9584
+today.html open 242 files 746 KB, last at 1394
+dinner.html open 53 files 1836 KB, last at 615
+devices.html open 40 files 248 KB, last at 699
+(node:2635) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.

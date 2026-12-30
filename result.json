@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/weight/probe.mjs",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 89
+}
