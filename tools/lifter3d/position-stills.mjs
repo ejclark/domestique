@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readBody } from './body.mjs';
-import { worn } from './stills.mjs';
+import { whom, worn } from './stills.mjs';
 import { LESSONS } from '../../src/strength/position.js';
 import { stepFile } from '../../src/strength/position-pics.js';
 import { WAYS } from '../../src/lifter3d/way-in/scene.js';
@@ -37,7 +37,7 @@ export async function stale() { const then = existsSync(INDEX) ? (await import(p
 async function shoot(out) {
   const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
   try { await Promise.all(OUTFITS.map(async (outfit) => { for (const lift of Object.keys(LESSONS)) {
-    mkdirSync(join(out, outfit), { recursive: true }); const p = await open(`${site.url}tools/lifter3d/position-still.html?lift=${lift}&outfit=${outfit}`, SIZE * 2, SIZE * 2);
+    mkdirSync(join(out, outfit), { recursive: true }); const p = await open(`${site.url}tools/lifter3d/position-still.html?lift=${lift}&outfit=${outfit}${whom()}`, SIZE * 2, SIZE * 2);
     try { for (const [file, a] of Object.entries(ALL)) if (a.lift === lift) { await p.run(`still('${a.part}', ${a.bells})`); writeFileSync(join(out, outfit, `${file}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')); console.log(outfit, file); } } finally { await p.close(); }
   } })); } finally { site.close?.(); }
 }

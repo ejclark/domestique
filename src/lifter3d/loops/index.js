@@ -16,7 +16,7 @@ export const LOOPS = {
     "x": 0.5,
     "y": 0.867,
     "from": 5.9,
-    "to": 7.317
+    "to": 7.3
    }
   ],
   "views": [
@@ -32,8 +32,8 @@ export const LOOPS = {
    }
   ],
   "shows": {
-   "bare": "393219d2cd9e",
-   "tank": "974870a93f0d"
+   "bare": "2f95f975cd66",
+   "tank": "70bf21e44745"
   }
  },
  "split-squat-angles": {
@@ -68,8 +68,8 @@ export const LOOPS = {
    }
   ],
   "shows": {
-   "bare": "c0bbb61e5d9b",
-   "tank": "4ac2b56a89cf"
+   "bare": "094b2a15bd7e",
+   "tank": "259ae9a9764d"
   }
  }
 };
@@ -77,14 +77,14 @@ export const LOOPS = {
 export const SIDES = {
  "row-side": {
   "shows": {
-   "bare": "b3b1608c35be",
-   "tank": "082eefdb9c21"
+   "bare": "5c091db65d0b",
+   "tank": "a832eb3a3aa5"
   }
  },
  "split-squat-side": {
   "shows": {
-   "bare": "217b8cde4ea1",
-   "tank": "0ddff2831eb8"
+   "bare": "2081fc887a06",
+   "tank": "eb9b7a9725b9"
   }
  }
 };

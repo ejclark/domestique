@@ -36,5 +36,5 @@ test('a straight knee is as it was, and the front of a bent one too', () => {
 });
 test('Q: "Do I see on my laptop what the checks saw?" where the graphics card bends the skin, what stands out follows the skin at rest, and turns with the bones once', () => {
   const code = readFileSync(new URL('../../src/lifter3d/lifter.js', import.meta.url), 'utf8');
-  assert.match(code, /transformed \+= \$\{own \? 'objectNormal' : 'normalize\(vRestN\)'\}/); assert.doesNotMatch(code, /transformed \+= objectNormal/);
+  assert.match(code, /swellsAlong\(own \? 'objectNormal' : 'normalize\(vRestN\)'\)/); assert.doesNotMatch(code, /transformed \+= objectNormal/);
 });

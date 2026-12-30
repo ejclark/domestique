@@ -30,7 +30,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Tests and checks
 - Shortest real case, both modes, his screen, window, server, day; cold, wrong, waits [4, 10, 159, 162, 170, 189, 199, 203, 236]
 - Pin numbers, timing edges both sides, file formats by field; odd timing [11, 13, 14]
-- Test outcome or every writer of a field; find lines by what they are; hit? [21, 52, 190, 191, 192]
+- Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
 - A new check fails first; edges hold that; phone bugs by phone; count scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
@@ -1001,3 +1001,8 @@ Rule: a patch that hides a fault isn't the fix; ask what moves wrong. Then measu
 ## 236. A check waited in silence, and the reason was the way it left a page (Dec 29, the how-to page is one clip)
 The walk through every lifting address went through about:blank between two loads. Once a clip had been fetched, the test's Chrome never came back from there, and the gate ran out of time without a word. Five ways a person has of leaving never did it.
 Rule: a walk moves between pages the way a person does, and each of its steps says its name, so a wait that never ends points at itself.
+
+## 237. The light under his skin was gone in the app, and every picture still looked fine (Dec 29, the film man)
+Our lines are put into three.js's own text by looking for a sentence in it. The app's three.js words one of them differently, so nothing was found, nothing was put in, and nothing was said.
+I had looked at 48 lifts and called the skin good. A test that asks "did each of our lines land?" found it on its first run.
+Rule: a replacement in someone else's text is checked for having happened; looking at the result only shows what is there.

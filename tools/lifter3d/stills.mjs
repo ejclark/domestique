@@ -12,7 +12,7 @@
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,7 +22,8 @@ import { perform } from '../../src/lifter3d/lifts/move.js';
 import { dialCup } from '../../src/lifter3d/dial-cup.js';
 import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
 import { SPOTS } from '../../src/lifter3d/spots.js';
-import { TOPS } from '../../src/lifter3d/outfits.js';
+import { FILM, TOPS } from '../../src/lifter3d/outfits.js';
+import { FILMED } from '../../src/lifter3d/who.js';
 import { MOVED } from '../../src/strength/in3d.js';
 
 /** Where the pictures of him in one outfit live: the tank's lie in stills/, any other in a folder of its own name. */
@@ -35,8 +36,12 @@ const BIG_QUALITY = 72;
 export const SMALL = { triceps: 8, 'lateral-raise': 5, 'rear-delt-fly': 5, kickback: 5, 'lean-lateral-raise': 5 };
 
 export const KINDS = ['far'];
+/** Which man it is: the drawn one adds nothing, the film man all of his files and his shorts, so a new face asks for new pictures. */
+/** Which man a page draws: the one the app shows, or `--man film` for his pictures before he is switched on (who.js). For a page's address. */
+export const whom = (args = process.argv) => (args.includes('--man') ? `&man=${args[args.indexOf('--man') + 1]}` : '');
+const MAN = new URL('../../src/lifter3d/man/', import.meta.url), him = FILMED ? [FILM, createHash('sha256').update(Buffer.concat(['pores.webp', ...readdirSync(new URL('laptop/', MAN)).sort().map((f) => `laptop/${f}`)].map((f) => readFileSync(new URL(f, MAN))))).digest('hex')] : [];
 /** What he has on top, for the name of a picture: another cloth or another fit, another picture. @param {string} outfit a name in TOPS */
-export const worn = (outfit) => { const { top } = TOPS[outfit]; return top ? [top, createHash('sha256').update(readFileSync(new URL('../../src/lifter3d/body/tank.bin', import.meta.url))).digest('hex')] : []; };
+export const worn = (outfit) => { const { top } = TOPS[outfit]; return [...him, ...(top ? [top, createHash('sha256').update(readFileSync(new URL('../../src/lifter3d/body/tank.bin', import.meta.url))).digest('hex')] : [])]; };
 
 /** What he does and where it is seen from, as one short name a lift: another name, another picture. To the half centimetre, so rounding never asks for new ones. */
 export async function names(ids = MOVED, outfit = 'tank') {
@@ -58,7 +63,7 @@ async function shoot(ids, dir, outfit, stance) {
   const site = await serve(), todo = [...ids], big = SIZE * 2; // drawn twice as big, then made small: smooth edges
   mkdirSync(dir, { recursive: true });
   const lane = async () => { for (let id = todo.shift(); id; id = todo.shift()) {
-    const p = await open(`${site.url}tools/lifter3d/swing.html?lift=${id}&words=0&even&quality=laptop&outfit=${outfit}${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}`, big, big);
+    const p = await open(`${site.url}tools/lifter3d/swing.html?lift=${id}&words=0&even&quality=laptop&outfit=${outfit}${whom()}${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}`, big, big);
     if (stance) await p.run(`import('/src/lifter3d/lifts/split-squat.js').then((m) => { Object.assign(m.STANCE, ${stance}); return true; })`);
     await p.run(`import('/tools/lifter3d/still-page.js').then((m) => { m.ready(); return true; })`);
     for (const k of KINDS) { await p.run(`stillOf('${k}')`); writeFileSync(join(dir, `${id}-${k}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')); }
@@ -79,9 +84,9 @@ async function small(ids, dir, outfit) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), out = folder('--out'), from = folder('--from'), stance = folder('--stance'), outfit = folder('--outfit') ?? 'tank', named = args.find((a) => !a.startsWith('--'))?.split(',');
+  const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), _ = folder('--man'), out = folder('--out'), from = folder('--from'), stance = folder('--stance'), outfit = folder('--outfit') ?? 'tank', named = args.find((a) => !a.startsWith('--'))?.split(',');
   if (!TOPS[outfit]) throw new Error(`no outfit called ${outfit}: ${Object.keys(TOPS).join(', ')}`);
-  const old = await stale(outfit);
+  void _; const old = await stale(outfit);
   if (args.includes('--check')) { console.log(old.length ? `out of date: ${old.join(', ')}` : 'every still shows what he does'); process.exit(old.length ? 1 : 0); }
   const ids = named ?? (args.includes('--all') ? MOVED : old); if (out && ids.length) await shoot(ids, out, outfit, stance);
   else if (from && ids.length) await small(ids, from, outfit);
