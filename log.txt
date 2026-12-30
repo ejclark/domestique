@@ -1,0 +1,48 @@
+goblet-squat: 53 s
+goblet-squat-wrong film: 474 s
+goblet-squat-right film: 448 s
+1 lifts
+tools/lifter3d/how.mjs goblet-squat --pairs --out /tmp/f-tank/how --outfit tank: 501 s, 0
+goblet-squat-angles: 301
+tools/lifter3d/loops.mjs --only goblet-squat-angles --out /tmp/f-tank/loops --outfit tank: 708 s, 0
+1 lifts
+tools/lifter3d/how.mjs goblet-squat --from /tmp/f-tank/how --outfit tank: 10 s, 0
+goblet-squat-angles: seam 0, a step at rest 0.163657, a step on the move 0.101703
+tools/lifter3d/loops.mjs --from /tmp/f-tank/loops --outfit tank: 15 s, 0
+goblet-squat: 46 s
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3808) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3809) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6581) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+spawnSync /opt/hostedtoolcache/node/22.24.0/x64/bin/node ETIMEDOUT
