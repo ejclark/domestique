@@ -66,7 +66,7 @@ test('Q: "What do I do now?" Before a new lift the screen has that lift, its wei
   for (let n = 0; n < 60 && $('live').dataset.lesson === 'true'; n++) { const line = $('steps').hidden ? '' : text('steps'); if (line && seen.at(-1) !== line) seen.push(line); await advance(1000); }
   assert.deepEqual(seen, [right, why], 'its lesson, one line at a time while the one figure shows it, once (ADR 0089)');
   assert.equal(under(), first, 'what stands under the weight is there from the first second: a line that comes later reads as a new screen, and pushes the bench down');
-  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: elbows straight out'], 'then clean reps, and its three short steps to read, to the end of the rest');
+  assert.deepEqual(listed(), [...stepsOf('db-bench'), 'Avoid: elbows too wide'], 'then clean reps, and its three short steps to read, to the end of the rest');
   assert.equal([...$('steps').children].some((li) => li.dataset.on === 'true'), false, 'none of them lit');
   assert.equal($('steps').dataset.list, 'true', 'all three up at once');
   assert.equal($('foot').dataset.aside, 'true', 'and they have the foot of the screen to themselves: the line there is for a phone on its side, which has no room for them');

@@ -382,7 +382,7 @@ export const HOW = {
     0.802,
     0.49
    ],
-   "says": "Elbows straight out"
+   "says": "Elbows too wide"
   },
   "box": [
    0.5,
