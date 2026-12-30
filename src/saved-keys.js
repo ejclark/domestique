@@ -55,6 +55,7 @@ const LIST = {
   sendAuto: ['ride-coach:send-as-i-ride', 'device', 'left by older versions: feedback went on the public list as it was said'],
   sendNotes: ['ride-coach:send-notes', 'device', 'left by older versions: feedback that waited to be sent'],
   homeMark: ['domestique:home-mark', 'device', 'which rides and lifts the home online has'],
+  homeSets: ['domestique:home-sets', 'device', 'numbers and lifting setup as last agreed with the home online, and what they were before'],
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
@@ -64,7 +65,7 @@ const LIST = {
   homeSignIn: ['domestique:home-sign-in', 'key', 'this device’s sign-in to the home online'],
   invite: ['ride-coach:invite', 'key', 'left by older versions: an invite to send feedback'],
   // lifting, dinner. Kit, program, weights and the last lifts share one value, so it stays here as it is; each lift is a row too
-  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],
+  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts; what of it goes online is named in home/sets-fit.js'],
   liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
   liftHere: ['domestique:strength:here', 'scratch', 'the lift under way is on in this tab (this tab)'],
   liftDone: ['domestique:strength:done', 'scratch', 'the workout just finished, for its summary after a refresh (this tab)'],

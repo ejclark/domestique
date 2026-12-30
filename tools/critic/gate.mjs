@@ -68,7 +68,7 @@ export function receipts(text) {
   const byId = new Map();
   for (const line of text.split('\n').filter((l) => l.trim())) {
     const r = JSON.parse(line);
-    if (r.page) byId.set(r.id, { ...r, answers: {} });
+    if (r.page) byId.set(byId.has(r.id) ? `${r.id} ${r.fingerprint}` : r.id, { ...r, answers: {} }); // two branches gave the same number: neither pushes the other out
     else if (r.stop && byId.has(r.id)) byId.get(r.id).answers[r.stop] = r.answer;
   }
   return [...byId.values()];

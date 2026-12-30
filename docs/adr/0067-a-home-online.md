@@ -58,6 +58,6 @@ He then agreed a map of the whole app: what one app uses stays in it, what sever
 ## Consequences
 - Whoever runs the account, and Cloudflare, could read the copies; the page says so before anyone signs in.
 - Deleting removes a person's rows, devices and email at once; Cloudflare's go-back copies run out in 7 days on the free plan.
-- Settings, personal bests with no ride behind them, dinner and the kit don't travel yet.
+- Personal bests with no ride behind them, dinner and most settings don't travel yet. The numbers, kit, working weights and lifting plan do: ADR 0127.
 - Every page under ejclark.github.io shares one browser storage, so another project there could read the sign-in, as it could the coach's key today. An address of our own would end that.
 - A database change may only add. The server must answer the site version before and after it.
