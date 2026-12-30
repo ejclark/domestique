@@ -1,0 +1,7 @@
+phone {"rdl":[186,648],"db-bench":[186,468],"leg-extension":[186,620]} 
+360x640 {"rdl":[160,475],"db-bench":[160,327],"leg-extension":[160,423]} 
+side {"rdl":[262,245],"db-bench":[262,245],"leg-extension":[262,217]} 
+laptop {"rdl":[512,715],"db-bench":[512,715],"leg-extension":[512,666]} 
+tv {"rdl":[651,897],"db-bench":[651,897],"leg-extension":[651,836]} 
+(node:2640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
