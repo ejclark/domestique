@@ -1,0 +1,4 @@
+pass  Back comes back to the spot, from every lifting screen  53234 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":54338,"results":[{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":true,"ms":53234,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,337,337,337,337,337,517,337,337,337,337,337,337]}}}]}
+(node:2714) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
