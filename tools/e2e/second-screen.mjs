@@ -75,7 +75,7 @@ export const secondScreenScenario = {
       await wait(2500);
       const [a, b] = await Promise.all([mob, laptop].map((x) => x.evaluate(`document.getElementById('exercise').textContent`)));
       check(a.endsWith(b) || a.toLowerCase().includes(b.toLowerCase()), `the phone lifts ${a}, the laptop shows ${b}`);
-      check(await laptop.evaluate(`[...document.querySelectorAll('#live button')].every((e) => getComputedStyle(e).visibility === 'hidden')`), 'something on the laptop can be pressed');
+      check(await laptop.evaluate(`[...document.querySelectorAll('#live :is(button, select)')].every((e) => getComputedStyle(e).visibility === 'hidden' || !e.getClientRects().length)`), 'something on the laptop can be pressed');
       check(await laptop.evaluate(`document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1`), 'the laptop’s page scrolls');
       await clear('a set');
 
@@ -94,6 +94,7 @@ export const secondScreenScenario = {
         await wait(700);
       }
       check(apart.every((x) => x <= 1), `the two clocks are apart by ${apart.join(', ')} s`);
+      check(await laptop.evaluate(`[...document.querySelectorAll('#live :is(button, select)')].every((e) => getComputedStyle(e).visibility === 'hidden' || !e.getClientRects().length)`), 'something in the laptop’s rest can be pressed');
       await clear('a rest');
       await shot(mob, 'second-rest-phone');
 

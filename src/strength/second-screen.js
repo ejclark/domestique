@@ -13,7 +13,7 @@ const pickOf = (o, names) => Object.fromEntries(names.filter((k) => o[k] !== und
 const STEP = ['kind', 'ex', 'name', 'load', 'side', 'set', 'of', 'reps', 'low', 'high', 'weight', 'restSec', 'rir', 'guess', 'tempo', 'pair', 'own', 'open', 'assume', 'fixed', 'told', 'by', 'quiet', 'light'];
 const ITEM = ['ex', 'sets', 'low', 'high', 'slotHigh', 'reps', 'weight', 'guess', 'tempo', 'addSets', 'slot', 'pair', 'own', 'light', 'known', 'told', 'by'];
 const DONE = ['kind', 'ex', 'name', 'load', 'side', 'set', 'of', 'reps', 'low', 'high', 'weight', 'rir', 'aim', 'by', 'byCount', 'toldReps', 'told', 't', 'go', 'open', 'guess'];
-const STANDS = ['phase', 'i', 'pending', 'startedAt', 'awayMs', 'chosen', 'stillFrom', 'asked', 'quick', 'got', 'setSec', 'setReps', 'restSec', 'restEnd', 'restAt', 'setAt', 'calledBack'];
+const STANDS = ['phase', 'i', 'pending', 'startedAt', 'awayMs', 'stillFrom', 'asked', 'quick', 'got', 'setSec', 'setReps', 'restSec', 'restEnd', 'restAt', 'setAt', 'calledBack'];
 /** A lift held light because something hurts looks like any other (as in home/sync.js HUSH). */
 const plainly = (o, names) => { const { asIs, light, ...rest } = o; return pickOf(!light || (asIs && asIs !== 'light') ? rest : { ...rest, light }, names); };
 
