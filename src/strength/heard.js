@@ -49,7 +49,7 @@ const LEFT = [
 /** Number words as digits, up to ninety nine, for lines about a weight: "twenty five" is 25, "seventeen and a half" is "17 5". */
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
-const digits = (t) => t
+export const digits = (t) => t
   .replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1ys') // "forties": the forty pounders
   .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
@@ -203,6 +203,7 @@ const SHORT = [
   ['nextset', /^(start |on to |go to )?(the )?next set$/],
   ['repeat', /^((can|could) you )?(say (that|it) again|repeat( that| it)?|come again)( please)?$|^what (did you (just )?say|was that)$|^i (didnt|did not|couldnt) (catch|hear|get|read) (that|it|you)$/],
   ['again', /^(how (do|should|am) i (supposed to |meant to )?hold (it|them|this|these|the (dumbbells?|weights?|bar))( again)?|whats (next|the next (set|lift|one)|the weight|my weight|up next)|what is next|what (weight|lift)( is it| now| next)?|how (many reps|much weight|heavy)( is it| again| now)?|what am i (doing|lifting)( next| now)?)$/],
+  ['timeleft', /^(so )?(how (much )?long(er)?( is| have i got| do i have| until i (go|start))?( left| to go)?( now)?|how much (time|rest)( is| have i got| do i have)?( left| to go)?|time left|when do i (go|start)( again)?)$/],
   ['down', /\b(next|one) (weight|step|size|one) (down|lighter)\b|^how many (reps )?(if i go|at the next one) (down|lighter)/],
   ['lighter', /^((its |thats |that was |it was |this is |way |a bit |a little |bit )*too heavy|(go |lets go |a bit )?lighter( please)?|(drop|lower) (it|the weight)( down)?|(reduce|decrease) the weight|(turn|bring|take) the weight down|take (some|a little|a bit of)( of the)? weight off|take some off|less weight)$/],
   ['easy', /^(that|it|this)( one)?(s| was| is| felt)? (pretty |really |so |very |super |kind of |a bit |a little |way )*(easy|light)( for me)?$|^(pretty |really |super )?easy$/],

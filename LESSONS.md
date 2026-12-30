@@ -879,6 +879,10 @@ The coach said "Stop with 2 or 3 left." His "stop", said over it, was dropped as
 ## 206. The microphone heard him and the app never said what it did with it (Dec 27, his first whole workout)
 Lines it took for talk in the room were left alone in silence: "I was completely blind to that". Rule: anything that listens shows three states, each its own look: nothing heard, heard and left alone, heard and done.
 
+Again Dec 30: with no key every line nothing understood got "Got it.", 72 times in one workout, four of them to a weight that never changed. Rule: a word
+that says "done" is said only by the code that did it; a line nobody understood gets the number it asked about, what does work, or silence. And a command said
+in two breaths, or in the middle of a sentence, is still a command: test it in pieces.
+
 ## 207. Every way led forward (Dec 27, his first whole workout)
 A tap by mistake had its own small undo in one state and none in the others. Rule: anything the user does in a run can be taken back by one control in one place, and what was logged is put aside, never lost.
 
