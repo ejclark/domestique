@@ -212,7 +212,7 @@ export function drawCount(v, on, { beat = null, say = '', showing = false } = {}
 export function drawOffer(host, offer, onPick) {
   host.hidden = false;
   show(host, JSON.stringify(offer.choices.map((c) => [c.id, c.doneAt])), () => [el('p', 'st-q', `About ${offer.behindMin} minutes behind`), el('div', 'st-loads st-offer', ...offer.choices.map((c) => {
-    const b = el('button', 'st-load', el('b', '', choiceText(c)), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
+    const b = el('button', 'st-load', el('b', '', choiceText(c, c.lift && shortName(c.lift))), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
     b.type = 'button';
     b.addEventListener('click', () => onPick(c.id));
     return b;

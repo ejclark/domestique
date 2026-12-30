@@ -92,7 +92,7 @@ export const overWord = (v) => (v?.over ? 'Say “done”' : '');
 /** Under the rest clock, when it is standing still. */
 export function waitLine(v) {
   if (v.gate) return ''; // the one ask is in the clock's place once it waits (heldWord), its button under it
-  return v.waiting ? 'The clock waits while we talk.' : '';
+  return v.story ? 'It waits while you talk. Or say “ready”.' : v.waiting ? 'The clock waits while we talk.' : '';
 }
 
 /**

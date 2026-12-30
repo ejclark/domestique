@@ -850,6 +850,7 @@ function teachDo(what) {
     return peek.open(step.ex, `set${run.session.i}`);
   }
   if (PART_OF[what] !== undefined) return partGo(PART_OF[what]);
+  if (what === 'view:back' && !peek.up() && !viewNow() && showing()) return putAway();
   if (what.startsWith('view:')) return lookFrom(what.slice(5));
   if (what !== 'show') {
     if (what !== 'known' && !teaching()) return false;
@@ -1099,7 +1100,8 @@ function heardLive(snap) {
 /** Drawn on the workout's own screens, with nothing to press: no word, no sound and nothing kept comes from here. */
 function startFollow(snap) {
   const now = Date.now(), { session, count } = standsAs(snap);
-  run = { demo: false, follows: true, session, workout: snap.workout, kit: store.kit, dayId: snap.dayId, partOf: null, watch: false, swapped: {}, count, gate: snap.gate, buddy: null, pace: new Pace([], now), past: [] };
+  run = { demo: false, follows: true, session, workout: snap.workout, kit: store.kit, dayId: snap.dayId, partOf: null, watch: false, swapped: {}, count, gate: snap.gate, buddy: null, pace: new Pace(session.steps, now), past: [] };
+  paceOfPhone(snap);
   run.limits = limitsFor(session, snap.workout, {});
   run.lessons = lessonsFor(session, now);
   prepare3d(session.steps.map((x) => x.ex));
@@ -1117,6 +1119,12 @@ function followAs(snap) {
   const { count } = standsAs(snap, run.session);
   run.count = count && run.count?.start === count.start ? Object.assign(run.count, count) : count;
   Object.assign(run, { workout: snap.workout, gate: snap.gate });
+  paceOfPhone(snap);
+}
+/** "Done by" as the phone has it; one from before it said so: from what is still to come here. */
+function paceOfPhone(snap) {
+  if (snap.pace) Object.assign(run.pace, snap.pace);
+  else run.pace.tick(run.session, Date.now());
 }
 function followTick(now) {
   figureClock.check(now);
@@ -1178,7 +1186,7 @@ function swapDo() {
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
   technique: { asks: (text) => asker.asks(text), answer: (text) => { const s = run?.session; return s ? asker.answer(text, [s.phase === 'rest' ? s.next?.ex : s.step?.ex, s.step?.ex].filter(Boolean))?.say ?? null : null; } },
-  turned: () => peek.up() || Boolean(viewNow()),
+  turned: () => peek.up() || Boolean(viewNow()) || showing(),
   count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, counting,
   /** "Back" with nothing to undo: out to today's page, and the workout goes on. */
   leave: () => { leave(); return true; },
@@ -1296,6 +1304,17 @@ function drawWireNow(v, seen) {
 /** When he last turned the lifter: in a set the light beside him comes back for a moment. */
 let turnedAt = -Infinity;
 /** Another side of the lifter, by a word or a button. "Back" with nothing turned is about something else. @returns {boolean} */
+/** Is something up that they asked for: the options, what they can say, or how a lift is done? Then "back" is about that, not about the last set (Dec 30: it threw the set away). */
+const showing = () => Boolean(run && (listAt || optionsAt !== null || run.look || run.film?.shown));
+/** The last of it goes. @returns {boolean} */
+function putAway() {
+  if (listAt) listAt = 0;
+  else if (optionsAt !== null) return restOpen('options');
+  else if (run.look) return teachDo('show');
+  else run.film = null; // the lift's own film again
+  draw();
+  return true;
+}
 function lookFrom(name) {
   if (peek.look(name)) return true; // the small picture is up: the word is for that one, and he stays as he is
   if (name === 'back' && !viewNow()) return false;
@@ -1329,7 +1348,7 @@ function partGo(which) {
   const room = v.phase === 'rest' && !(run.buddy && buddy.view()?.gate && buddy.view()?.waiting) ? leftNow() : Infinity, was = run.film;
   if (!was) return false;
   const film = partFilm(step.ex, n, { now: was.film, t: was.t, room });
-  Object.assign(was, { film, t: film.begins ?? 0, line: null, held: false, last: n, hidden: teach(step.ex).hidden });
+  Object.assign(was, { film, t: film.begins ?? 0, line: null, held: false, last: n, shown: true, hidden: teach(step.ex).hidden });
   taughtOf(step.ex).asked = (taughtOf(step.ex).asked ?? 0) + 1;
   draw();
   return true;
@@ -1398,7 +1417,7 @@ function draw() {
   const seen = run.buddy ? buddy.view() : null, early = seen?.ask?.early && !framed() && !upright(); // a phone on its side has room for him or for the question: he goes first there, till it is asked
   const rising = comingDown(Date.now()) && !oneLayout(); // they are getting up with the weights: how is what a phone's one place says first
   const asked = questionOf(run, { view: early || rising ? { ...seen, ask: null } : seen, hears: buddy.hears() });
-  const question = asked?.kind === 'coach' && (run.open === run.session.i || (v.toGoSec <= SOON_SEC && !buddy.view().gate)) ? null : asked; // the stepper has its place, or the set is about to begin
+  const question = asked?.kind === 'coach' && (run.open === run.session.i || optionsAt !== null || (v.toGoSec <= SOON_SEC && !buddy.view().gate)) ? null : asked; // the stepper has its place, or the set is about to begin
   drawHands(v, question);
   drawAsk(question);
   drawLiftCtl(v, question);
@@ -1479,6 +1498,7 @@ function draw() {
   if (!own) cueLight?.clear();
   drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, own ? own.say : lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c)); // the last thing the rest showed
   const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
+  $('done').dataset.asks = String(Boolean(setAsk)); // two lines on it
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : setAsk ? `${setAsk}\nSet done` : 'Set done'; // asked out loud, and answered here
   const c3 = run.count && !run.count.isOff && !run.count.own ? run.count.view(Date.now()) : null, draws = !run.demo && drawsNow({ phase: v.phase, reps: c3 && c3.state !== 'finished' ? c3.reps ?? 0 : null, turnedAt, now: Date.now() });
   const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)), draws });

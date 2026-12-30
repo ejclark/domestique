@@ -18,11 +18,12 @@ const STANDS = ['phase', 'i', 'pending', 'startedAt', 'awayMs', 'stillFrom', 'as
 const plainly = (o, names) => { const { asIs, light, ...rest } = o; return pickOf(!light || (asIs && asIs !== 'light') ? rest : { ...rest, light }, names); };
 
 /** How the workout stands, as another screen of theirs may have it. @param {{session: Session, workout: object, count?: RepCount|null, dayId?: string|null}} run @param {boolean} gate the clock waits for "ready" */
-export function snapshotOf({ session: s, workout, count = null, dayId = null }, gate = false) {
+export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null }, gate = false) {
   return {
     form: FORM, dayId, gate, getIn: s.next || s.step ? s.getIn(s.next ?? s.step) : 0, workout: { ...pickOf(workout, ['id', 'name', 'straight']), items: workout.items.map((it) => plainly(it, ITEM)) },
     session: { ...pickOf(s, STANDS), steps: s.steps.map((x) => plainly(x, STEP)), log: s.log.map((l) => pickOf(l.cut ? { ...l, toldReps: true, told: true } : l, DONE)) },
     count: count && { ...count },
+    ...(pace && { pace: pickOf(pace, ['shown', 'promise']) }), // when it will be over, and when it was going to be: moments, so they are no news by themselves (timeless)
   };
 }
 

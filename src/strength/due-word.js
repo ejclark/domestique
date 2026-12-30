@@ -9,7 +9,8 @@ import { normal } from '../talk.js';
 const TWICE = /^(done|ready|yes|yeah|no|next|finished|skip|wait|okay|go)( \1){1,2}$/;
 /** @param {string} text @param {boolean} [room] others may be heard @returns {string} "done" for "done done"; any other line as it is */
 export function once(text, room = false) {
-  const m = TWICE.exec(normal(text));
+  const m = TWICE.exec(normal(text)), all = normal(text).split(' '), half = all.length / 2;
+  if (Number.isInteger(half) && new Set(all).size > 1 && all.slice(0, half).join(' ') === all.slice(half).join(' ')) return all.slice(0, half).join(' '); // a whole line written twice: "five pounds heavier five pounds heavier" is one step
   return m && !(room && m[0].split(' ').length > 2) ? m[1] : text;
 }
 

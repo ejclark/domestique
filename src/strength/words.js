@@ -185,8 +185,8 @@ export const clockAt = (ms) => clockLabel(ms).replace(/\s?[AP]M$/i, '');
 /** On the promise, or how far from it, in a few words. @param {number} min behind it; below 0: early */
 export const paceWord = (min) => (min >= ON_PACE_MIN ? `${min} min behind` : min <= -ON_PACE_MIN ? `${-min} min early` : 'on pace');
 
-/** The ways to get time back, as buttons and as the coach says them. @param {{id: string, lift?: object}} c */
-export const choiceText = (c) => ({ rests: 'Shorter rests', last: `Drop ${c.lift?.name.toLowerCase()}`, keep: 'Keep going' })[c.id];
+/** The ways to get time back, as buttons and as the coach says them. @param {{id: string, lift?: object}} c @param {string} [name] the lift's name on the screen: a third of a phone has no room for the whole one */
+export const choiceText = (c, name = c.lift?.name ?? '') => ({ rests: 'Shorter rests', last: `Drop ${name.toLowerCase()}`, keep: 'Keep going' })[c.id];
 export const offerSay = (o) => `About ${o.behindMin} minutes behind. Say ${o.choices.map((c) => ({ rests: 'shorter rests', last: 'drop the last lift', keep: 'keep going' })[c.id]).join(', or ')}.`;
 
 /** Spoken rest length: "90 seconds", "2 minutes". */

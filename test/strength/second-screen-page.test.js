@@ -10,6 +10,7 @@ import { K } from '../../src/saved.js';
 import { WHERE } from '../../src/home/where.js';
 import { asker } from '../../src/home/sync.js';
 import { LiveOut } from '../../src/strength/second-screen.js';
+import { Pace } from '../../src/strength/pace.js';
 import { Session } from '../../src/strength/session.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { dayPlan } from '../../src/strength/build-up.js';
@@ -48,6 +49,12 @@ test('the workout of the phone comes up by itself, goes when they sign out, and 
   await out.tick(w, Date.now());
   await until(() => up().workout);
   assert.deepEqual(up(), { workout: true, plan: false, says: 'Following your phone' });
+  const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/ [AP]M/, '');
+  assert.notEqual(byId.left.textContent, `Done by ${clock(Date.now())}`, 'done by now, with a whole workout to come (Dec 30)');
+  w.pace = new Pace(w.session.steps, Date.now() + 7 * 60000); // the phone runs late
+  await out.tick(w, Date.now());
+  await until(() => byId.left.textContent === `Done by ${clock(w.pace.shown)}`);
+  assert.equal(byId.left.textContent, `Done by ${clock(w.pace.shown)}`, 'the time the phone has');
   const kept = storage.get(KEY);
 
   storage.delete(K.homeSignIn); // in another tab
