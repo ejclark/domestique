@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f38ef5f",
+    "at": "2026-12-30T08:28:38.135Z",
+    "run": "52711630435",
+    "note": "Keep his numbers and lifting setup online too; Fix nine ways the copied numbers could go wrong; Keep the lessons index inside its size; +26 more. Look at screens: stopped, settings, strength, reopened, lift-today, lift-watch."
+  },
+  {
     "sha": "3a75b28",
     "at": "2026-12-30T08:13:44.366Z",
     "run": "52709265413",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T01:24:47.181Z",
     "run": "52653705453",
     "note": "Keep what you say with the ride or workout, in private (#213). Look at screens: summary, summary (night), lift-ready, lift-ready (night), lift-set, lift-set (night), lift-rest, lift-rest (night), lift-remark, lift-remark (night), lift-next, lift-next (night), lift-bar, lift-bar (night), lift-last, lift-last (night)."
-  },
-  {
-    "sha": "52e71f5",
-    "at": "2026-12-30T00:47:56.180Z",
-    "run": "52648683116",
-    "note": "Let an unchanged lifting page have its free reading (#214). Nothing to rate: docs/test/tooling only."
   }
 ]

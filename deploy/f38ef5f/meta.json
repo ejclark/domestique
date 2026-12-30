@@ -1,0 +1,462 @@
+{
+  "before": "3a75b28be14badec0f22da6f8c19a168491754cc",
+  "after": "f38ef5f8be9b3988ebe7a2780afa9bbb89351990",
+  "paths": 53,
+  "kinds": {
+    "visual": true,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".github/workflows/home.yml",
+      "LESSONS.md",
+      "docs/adr/0067-a-home-online.md",
+      "docs/adr/0085-copied-means-seen-there.md",
+      "docs/adr/0127-his-numbers-are-kept-online-too.md",
+      "docs/adr/README.md",
+      "docs/gym-laptop.md",
+      "home/server.js",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-190.json",
+      "metrics/critic/K-190.txt",
+      "test/critic.test.js",
+      "test/home-sets.test.js",
+      "test/home.test.js",
+      "test/plan-everywhere.test.js",
+      "test/saved.test.js",
+      "test/ship/e2e.test.js",
+      "test/strength/page.test.js",
+      "test/strength/whose-plan.test.js",
+      "tools/critic/gate.mjs",
+      "tools/e2e/home-cut.mjs",
+      "tools/e2e/home-sets.mjs",
+      "tools/e2e/lifts-across.mjs",
+      "tools/e2e/run.mjs",
+      "tools/e2e/times.json",
+      "tools/home/trial.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "screens": 82842,
+    "total": 84360
+  },
+  "skipped": [],
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": false,
+      "changed": 4574,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 78,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2242
+      }
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": true,
+      "changed": 11034,
+      "strong": 9460,
+      "dh": 0,
+      "box": {
+        "x0": 44,
+        "y0": 1492,
+        "x1": 993,
+        "y1": 1528
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 1310814,
+      "strong": 446553,
+      "dh": 68,
+      "box": {
+        "x0": 32,
+        "y0": 806,
+        "x1": 1039,
+        "y1": 4522
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": true,
+      "changed": 8573,
+      "strong": 6392,
+      "dh": 0,
+      "box": {
+        "x0": 180,
+        "y0": 59,
+        "x1": 749,
+        "y1": 99
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 5234,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2323
+      }
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 5724,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 4143,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 4347,
+      "strong": 0,
+      "dh": 0,
+      "box": {
+        "x0": 76,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2324
+      }
+    },
+    {
+      "screen": "reopened",
+      "theme": "day",
+      "kept": true,
+      "changed": 13651,
+      "strong": 9460,
+      "dh": 0,
+      "box": {
+        "x0": 44,
+        "y0": 1492,
+        "x1": 993,
+        "y1": 1528
+      }
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-today",
+      "theme": "day",
+      "kept": true,
+      "changed": 563952,
+      "strong": 397630,
+      "dh": 215,
+      "box": {
+        "x0": 42,
+        "y0": 59,
+        "x1": 1023,
+        "y1": 5661
+      }
+    },
+    {
+      "screen": "lift-body",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-set",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-remark",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-next",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-last",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-done",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "day",
+      "kept": true,
+      "changed": 94414,
+      "strong": 26295,
+      "dh": 0,
+      "box": {
+        "x0": 42,
+        "y0": 186,
+        "x1": 1026,
+        "y1": 1918
+      }
+    },
+    {
+      "screen": "lift-taps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    }
+  ],
+  "kept": [
+    "stopped-day:changed",
+    "settings-day:changed",
+    "strength-day:changed",
+    "reopened-day:changed",
+    "lift-today-day:changed",
+    "lift-watch-day:changed"
+  ]
+}
