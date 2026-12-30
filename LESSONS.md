@@ -33,7 +33,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 242]
+- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 244]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes; load()/main() read [28, 79]
 ### Screens and copy
@@ -44,16 +44,16 @@ and the page audit (`npm run audit`) are our fast loop.
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
 ### Voice
 - Speak effort in the unit the screen coaches; held-state timers survive noise (test) [33, 36, 96]
-- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop" [101, 103, 115, 128, 184, 205, 206, 227, 230]
+- The rider's words win: keep, stop; test long talk, others; heard = to its end; no coach line has "stop"; orders hold amid talk [101, 103, 115, 128, 184, 205, 206, 227, 230, 243]
 - A longer line fits its time or moves to screen; an ignored act-now line returns in 30 s [47, 53]
 ### Data, readers
-- Compute a judgment or number once for every reader [31, 44, 51, 188]
+- Compute a judgment once for all [31, 44, 51, 188]
 - New input, word, view, switch reaches all callers (app, screens, replay, links, gates) [40, 42, 45, 95, 104, 121, 132, 138, 139, 160, 180, 187, 222, 232]
 - Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
-- Ledger tools pick paths with ??; sparks lead with subject [75, 77]
+- Ledger tools take paths by ??; spark: subject first [75, 77]
 ### Git, push
 - Gate pushes on npm’s exit code; pick ADR and spark ids after the last pull --rebase (conflict: renumber) [50, 57, 59]
-- ls before creating; git status after mutate; scratch: /tmp/<v>/; public repo: listed words only; secrets: hard last gate [48, 61, 77, 78, 110, 195]
+- ls before creating; git status after mutate; live = files today; scratch /tmp/<v>/; public: listed words; secrets: gate [48, 61, 77, 78, 110, 195, 242]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; keep what a role loads short [83, 84, 137, 148]
+- Bank before/after; keep role loads short [83, 84, 137, 148]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -124,6 +124,7 @@ Step 3 read `$('mode')`, an id that doesn't exist, so it always said "FTP" even 
 
 ## 29. No route for the rider without the gear (Dec 19, W3 first run)
 With nothing connected, or on a phone without Bluetooth, step 1 gave a count or "Needs Chrome on Android", never the way to see a ride at all (Simulate, one tap away). Rule: walk the first run as a rider with no sensors and an iPhone, not only as one who has both.
+
 ## 30. A shape or a dash with no words is a riddle mid-ride (Dec 19, W2 rounds 1-3)
 Heuristic walkthrough of Focus, not yet blind-checked: the next step showed as an unlabelled dashed box, a missing power meter as a huge "--" over an empty bar on the top row, and the uncoached heart-rate row as a bare "below guide". Each asks the rider to work out what it means. Rule: every mark that answers a rider question carries its answer in words (what, how much, when), the coached row sits on top, and a cue on a metric the rider shouldn't act on says which metric to follow.
 
@@ -162,8 +163,10 @@ The replay rider's heart rate is 95 + 0.42 W plus up to 18-25 bpm of drift, so a
 
 ## 42. The renderer showed a screen the page never drew (Dec 19, W3 start, F-23/F-41/F-33)
 The blind-rider start screen stacked all three setup steps at once, while the page showed one step at a time and hid Start until step 3; it also dropped the cards' load the page showed. So "Start without power" was asked about on a screen where the rider could see the pedal row, which the page never allowed, and "no load on the cards" was a renderer gap. Rule: the screen builder renders the page's state for the task (which parts show, in which order), and a new page word lands in screens.mjs in the same push; read both side by side before trusting a finding about layout.
+
 ## 43. A variant name became a layout class (Dec 19, parts)
 Pieces tagged their outer element `pt-${variant}`, so a variant called "grid" or "bento" picked up the inner grid's layout rules and squeezed everything into half the width; it took a screenshot to see it. Rule: name a piece's own classes with a prefix no layout class uses (`pt-c-`, `pt-s-`, `pt-view-`), and test that no outer element carries a layout class.
+
 ## 44. Two judges of one step drifted after the workout ended (Dec 19, live8)
 After the last step the watch line judged a heart rate near max as a steady ride (no step) while the coach still held the cool-down's "easing" effort, so the replay heard "stay under 255 watts" over a screen that showed no near-max state. The replay's line-vs-screen check caught it once the screen carried the near-max state. Rule: every input a shared judgment reads (here the step's effort) changes in the same place for every reader, including the plan finishing, and the replay screen carries every state a spoken line can refer to.
 
@@ -211,6 +214,7 @@ The bail line made flagged moves' cards three caption lines taller, and the PNG 
 
 ## 59. Spark ids collided on a rebase (Dec 19, kit)
 I logged ten sparks, then pulled: another builder had appended P-150..P-152 meanwhile, so `metrics/findings.jsonl` conflicted and my ids clashed (the audit doc and commit message named them too). Rule: log sparks and findings after the last `git pull --rebase`, right before the push; on a findings conflict keep main's lines, rerun `spark.mjs` for yours (never renumber by hand), and grep docs and the message for the old ids.
+
 ## 60. A new file nobody staged (Dec 19, parts state words)
 `git commit -a` stages changes to tracked files only. The vocabulary commit imported a brand-new src/state-words.js that stayed untracked, so every local test passed (the file was on disk) while main could not load it; the deploy gate held the site. Run the tests on a clean checkout (`git worktree add /tmp/clean HEAD`) or refuse to push with untracked files under src/, test/ and tools/.
 
@@ -665,6 +669,7 @@ The laptop coach passed every check, and he hit ten things in twenty minutes: a 
 before he could read it, "bodyweight" in small print, no word on how to hold anything, 8 lb turning into 20 with only the number moving. The
 sizes tested were a TV's, Claude was a stand-in, and every reader knew the lift. "Leave site?" hid the same way: the rig said yes to every dialog.
 Rule: before he does, stand where he stands: his window at 100%, the real sign-in, sound off, someone told nothing asking what, how much, how, how many, what next.
+
 ## 160. A new calendar knew its own days, and four older rules did not (Dec 24, the four short days)
 Twelve tests of the week passed, and an outside read still found ten faults, nearly all where the new calendar met something older: the Today
 page showed a lift before the plan began, a page left open overnight kept yesterday, a link picked the same day again on every load, a lift
@@ -1023,7 +1028,15 @@ Rule: "today" in a comparison is the real page's own picture, in the same state 
 A page of 1,200 green tests had its first look in a real browser only after it was whole. An older sheet's square shape won over the new frame, a phone turned on its side kept the upright tiles, the large film never played because less than half of it fits its frame, and the way out of "can't chat" had gone with a row nobody listed.
 Rule: a new layout is looked at in a real browser before its second part is built, at each size and turned from one to another; and what the old page said and offered is listed by hand, each line with where it went.
 
-## 242. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
+## 242. "Already in" by git's word, and gone from the app (Dec 29, sorting the open drafts)
+32 drafts were called live because their lines had stood on main at some time. In one, two fixes had been merged on Dec 27 and thrown away by a later join that took the other side whole; git still counts them as in, so merging the draft again would bring nothing.
+Rule: whether work is live is read from today's files, line by line, and a fix that git says is merged is put back as a patch, not as a merge.
+
+## 243. "Pause" was lost while the coach was answering (Dec 30, breaking Lifting on purpose)
+Every spoken order had a test, each said into silence. Two seconds after "two left", as the answer came in, the same words were taken for more talk: pause, back, the reps, the pounds. The fix for each order alone had been right.
+Rule: a spoken order is tested in the moments around other talk too: just after an answer, while it thinks, while it speaks, and as the screen changes.
+
+## 244. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
 **What happened:** on the leg extension's clip the owner saw at once that the legs were bad: his shorts gaped like a pipe and tore, his bent knee had flat corners, his calf lay inside the seat. I had
 looked at every lift, small, and called them right. **Why:** a loose cloth keeps the gap it has on a standing man; a slimmed skin keeps few points where a straight leg is flat, and those are the ones that
 bend; the seat had been wrong for days under a dark, tight pair of shorts. **Do instead:** pose him, don't only stand him: `test/strength/lifter3d-bend.test.js` measures hem, knee and seat in every lift.
