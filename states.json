@@ -1,0 +1,602 @@
+{
+ "rows": [
+  {
+   "state": "choose-weight",
+   "size": "laptop",
+   "moment": "You are resting after a set of rows.",
+   "picture": "laptop/choose-weight.png",
+   "words": [
+    "[Back]",
+    "Done by 3:31 3 min early",
+    "[End workout]",
+    "Rest",
+    "1:24",
+    "Row set 2 of 2 10 reps each side 15 lb dumbbell",
+    "[10 reps]",
+    "[− Too heavy?]",
+    "15 lb about 10 reps",
+    "[+ Too easy?]",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Row , set 2 of 2 : 10 reps each side × 15 lb dumb",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Row",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31 3 min early 7 of 13 sets · 17:28",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button − Too heavy?",
+      "share": 1.5,
+      "letters": 44,
+      "box": [
+       84,
+       368,
+       254,
+       483
+      ],
+      "cut": false
+     },
+     {
+      "what": "button + Too easy?",
+      "share": 1.5,
+      "letters": 44,
+      "box": [
+       474,
+       368,
+       644,
+       483
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       480,
+       776,
+       667,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       84,
+       776,
+       271,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       282,
+       776,
+       469,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 reps",
+      "share": 0.5,
+      "letters": 29,
+      "box": [
+       84,
+       272,
+       252,
+       312
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rest",
+      "share": 0.2,
+      "letters": 32,
+      "box": [
+       84,
+       102,
+       153,
+       147
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 58
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "choose-weight",
+   "size": "phone",
+   "moment": "You are resting after a set of rows.",
+   "picture": "phone/choose-weight.png",
+   "words": [
+    "[Back]",
+    "Done by 3:31 3 min early",
+    "[End workout]",
+    "Rest",
+    "1:24",
+    "Row set 2 of 2 10 reps each side 15 lb",
+    "[Last set 10 reps · 15 lb]",
+    "[− Too heavy?]",
+    "15 lb about 10 reps",
+    "[+ Too easy?]",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 23.1,
+      "letters": 0,
+      "box": [
+       67,
+       262,
+       345,
+       540
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Row , set 2 of 2 : 10 reps each side × 15 lb dumb",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "button − Too heavy?",
+      "share": 2.3,
+      "letters": 25,
+      "box": [
+       16,
+       663,
+       131,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button + Too easy?",
+      "share": 2.3,
+      "letters": 25,
+      "box": [
+       281,
+       663,
+       396,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       137,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       145,
+       739,
+       267,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       275,
+       739,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Row",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 10 reps · 15 lb",
+      "share": 1.5,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       126,
+       239
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31 3 min early 7 of 13 sets · 17:28",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1,
+      "letters": 0,
+      "box": [
+       299,
+       145,
+       388,
+       181
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 52
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "choose-weight",
+   "size": "tv",
+   "moment": "You are resting after a set of rows.",
+   "picture": "tv/choose-weight.png",
+   "words": [
+    "[Back]",
+    "Done by 3:31 3 min early",
+    "[End workout]",
+    "Rest",
+    "1:24",
+    "Row set 2 of 2 10 reps each side 15 lb dumbbell",
+    "[10 reps]",
+    "[− Too heavy?]",
+    "15 lb about 10 reps",
+    "[+ Too easy?]",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.3,
+      "letters": 0,
+      "box": [
+       1147,
+       409,
+       1796,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Row , set 2 of 2 : 10 reps each side × 15 lb dumb",
+      "share": 14.2,
+      "letters": 35,
+      "box": [
+       838,
+       128,
+       1885,
+       409
+      ],
+      "cut": false
+     },
+     {
+      "what": "Row",
+      "share": 7.1,
+      "letters": 150,
+      "box": [
+       834,
+       185,
+       1885,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31 3 min early 7 of 13 sets · 17:28",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "button − Too heavy?",
+      "share": 1.5,
+      "letters": 55,
+      "box": [
+       106,
+       462,
+       319,
+       607
+      ],
+      "cut": false
+     },
+     {
+      "what": "button + Too easy?",
+      "share": 1.5,
+      "letters": 55,
+      "box": [
+       596,
+       462,
+       809,
+       607
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       603,
+       974,
+       838,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       106,
+       974,
+       341,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       354,
+       974,
+       589,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 reps",
+      "share": 0.5,
+      "letters": 37,
+      "box": [
+       106,
+       342,
+       316,
+       392
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rest",
+      "share": 0.2,
+      "letters": 40,
+      "box": [
+       106,
+       128,
+       193,
+       185
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 58
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Rest 90 seconds."
+   ]
+  }
+ ],
+ "trouble": []
+}
