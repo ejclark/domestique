@@ -143,3 +143,9 @@ test('several walks of one version, held together: what comes and goes between t
   }
   assert.equal(alikeIn(walk('Your progress | Reading your workouts'), [walk('Your progress')], false), true, 'a line that only says wait');
 });
+
+test('the line that only says wait is the page\'s own, word for word', async () => {
+  const { WAITING } = await import('../tools/critic/critic.mjs');
+  const html = readFileSync(new URL('../strength.html', import.meta.url), 'utf8');
+  for (const line of WAITING) assert.ok(html.includes(`>${line}<`), `"${line}" isn't on the page any more: change WAITING in tools/critic/critic.mjs`);
+});

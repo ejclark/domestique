@@ -71,7 +71,7 @@ export function alike(was, is, { flash = 4, live = true } = {}) {
 }
 
 /** A line that only says "wait": how long it stands is the machine's doing. It stood 1.0 to 1.5 s on one and the same version (Dec 30), and was most of what differed. */
-const WAITING = ['Reading your workouts'];
+export const WAITING = ['Reading your workouts'];
 
 /**
  * Do several walks of one version, taken together, show what the read one did? No two walks of a page fall quite alike: of 45 pairs on the lifting page, each of
