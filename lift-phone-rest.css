@@ -48,9 +48,19 @@
      for it: a question that is taller reaches up over the floor he stands on */
   .st-lift #live#live[data-screen="rest"] > .st-foot, .st-lift #live#live[data-screen="rest"] .st-foot, .st-lift #live#live[data-screen="rest"] > :is(.st-steps-3, .st-ask, .st-ask-box, .st-lift-ctl, .st-load-pick, .st-can-say):not([hidden]) { grid-area: said; align-self: center; margin: 0; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([hidden]) { align-self: end; z-index: 2; padding: 0; border: 0; background: none; }
+  /* What it asks takes the row and no more, or its words lie on his shoes: two answers beside each other, and no word that is on a button as well */
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-line { margin: 0 0 3px; font-size: 17px; line-height: 20px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-choice { display: none; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways button { grid-column: span 2; min-height: 44px; padding: 2px 6px; font-size: 16px; line-height: 17px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways:is([data-n="2"], [data-n="4"]) button { grid-column: span 3; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways[data-n="2"] button { min-height: 50px; font-size: 18px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways[data-n="1"] button { grid-column: 1 / -1; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-line { margin: 0; font-size: 20px; line-height: 24px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin: 0 0 2px; font-size: 14px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"][data-buttons="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { display: none; } /* the answers are there to press */
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 56px; }
+  .st-lift #live#live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) > .st-shown { display: none; } /* the picture's own count stood in the question's first line */
 
   .st-lift #live#live[data-screen="rest"] > :is(.st-ask, .st-load-pick):not([hidden]) { align-self: end; z-index: 2; margin-bottom: 6px; }
   .st-lift #live#live[data-screen="rest"] > .st-load-pick:not([hidden]) { padding: 0; border: 0; }
