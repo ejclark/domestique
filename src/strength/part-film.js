@@ -22,8 +22,8 @@ import { repSec } from './count.js';
 export const AVOID_AT = 3;
 /** Don't cards whose name is too long to stand on one line, said shorter. */
 const SHORT = {
-  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Arms over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
-  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
+  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'reverse-crunch': 'Legs swinging', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
+  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
   triceps: 'Elbows flaring out', 'calf-raise-bw': 'Knees bending', 'calf-raise': 'Knee bending', kickback: 'Upper arm dropping',
 };
 /** A card says what happens ("Heels come up"); after "Avoid" it is what not to do. */

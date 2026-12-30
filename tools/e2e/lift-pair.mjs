@@ -62,7 +62,7 @@ export const liftPairRestScenario = {
       await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await stand(p, 3.7, '#pair-over'); await snap(`rest-${other}`);
       await tap(0);
     }
-    await tap(0); must(!(await at()).shown, 'the next line brings him back'); await say('what should I avoid'); must((await at()).shown, 'asked for by voice'); await snap('rest-asked');
+    await tap(0); must(!(await at()).shown, 'the next line brings him back'); await say('what should I avoid'); await p.waitFor(`!document.querySelector('#pair-over').hidden`, 'asked for by voice'); await snap('rest-asked');
     return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t] };
   },
 };

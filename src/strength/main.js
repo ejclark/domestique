@@ -506,6 +506,7 @@ function stopRun() {
   isHere(false);
   buddy.stop();
   drawStill(null);
+  pairOver($('pair-over'), null);
   goOff();
   showDemo(null);
   $('live').hidden = true;
@@ -1946,6 +1947,7 @@ function end({ not = false } = {}) {
   buddy.drawReport();
   run = null;
   drawStill(null);
+  pairOver($('pair-over'), null);
   sureOff();
   $('live').hidden = true;
   showDone({ workout, log: session.log, kit, times, demo, kept, dayId, rates, endedAt: session.endedAt, row, ending, spent: sum.spent, line, beat, steps: session.steps }, { sum, saved, not });
