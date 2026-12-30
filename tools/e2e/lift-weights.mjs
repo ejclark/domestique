@@ -71,9 +71,12 @@ export const liftWeightsScenario = {
     await shot('laptop-changed');
     await size(width, height, true);
     await p.evaluate(`document.getElementById('start').click()`);
-    await p.waitFor(`document.getElementById('live').checkVisibility()`, 'the workout');
-    const live1 = `document.getElementById('live').innerText + ' ' + document.getElementById('plates').textContent + ' ' + document.getElementById('target').textContent`;
-    must(new RegExp(`(^|\\D)${two.replace('.', '\\.')}(\\D|$)`).test(await p.evaluate(live1)), `the workout doesn't begin at ${two}`);
+    // a first workout asks what they usually lift, then what hurts: "not sure" and "no" leave what they set
+    await p.waitFor(`document.getElementById('usual-light').checkVisibility()`, 'the first question'); await p.evaluate(`document.getElementById('usual-light').click()`);
+    const step = `document.querySelector('#live:not([hidden]) #target')?.textContent ?? ''`;
+    await p.waitFor(`(() => { [...document.querySelectorAll('#ask-box:not([hidden]) button')].find((b) => /^No\\b/.test(b.textContent))?.click(); return document.getElementById('ask-box').hidden && /\\d/.test(${step}); })()`, 'the first set');
+    must(new RegExp(`(^|\\D)${two.replace('.', '\\.')}(\\D|$)`).test(await p.evaluate(step)), `the workout begins at "${await p.evaluate(step)}", not at ${two}`);
+    await shot('phone-workout');
     must(!bad.length, bad.join('; '));
     return { sizes: SIZES.length };
   },
