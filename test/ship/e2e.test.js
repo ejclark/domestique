@@ -29,7 +29,7 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
     assert.match(jobs[job], /^    if: \$\{\{ !inputs\.sha \}\}$/m, `${job} runs on every pull request, push and drill; only a rollback goes without`);
     assert.doesNotMatch(jobs[job], /continue-on-error/, `${job} can say no`);
   }
-  assert.match(jobs.test, /needs: \[unit, e2e, faults, home\]/, 'the one check a pull request has to pass waits for all of them');
+  assert.match(jobs.test, /needs: \[unit, e2e, faults, home, inside\]/, 'the one check a pull request has to pass waits for all of them');
   assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when they did');
 });
 
