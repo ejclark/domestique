@@ -23,7 +23,7 @@ writeFileSync(join(dir, 'try.js'), `import { read } from './remarks.js';
 export default { async fetch(req, env) {
   const note = await req.json(), at = Date.now();
   let used = null, raw = null;
-  const AI = { run: async (...a) => { const o = await env.AI.run(...a); used = o?.usage; raw = JSON.stringify(o).slice(0, 600); return o; } };
+  const AI = { run: async (...a) => { const o = await env.AI.run(...a); for (const k in o?.usage) (used ??= {})[k] = (used[k] ?? 0) + o.usage[k]; raw = JSON.stringify(o).slice(0, 600); return o; } };
   try { return Response.json({ got: await read(note, { AI }), ms: Date.now() - at, used }); } catch (err) { return Response.json({ err: String(err?.message), raw, ms: Date.now() - at, used }); }
 } };`);
 writeFileSync(join(dir, 'wrangler.toml'), 'name = "domestique-read-trial"\nmain = "try.js"\ncompatibility_date = "2026-12-01"\n[ai]\nbinding = "AI"\nremote = true\n');
@@ -41,7 +41,7 @@ try {
   }
   const all = cases.map((c) => ({ c }));
   const left = [...all];
-  await Promise.all(Array.from({ length: 6 }, async () => { for (let r; (r = left.shift());) Object.assign(r, await ask(r.c).catch((err) => ({ err: err.message }))); }));
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let r; (r = left.shift());) Object.assign(r, await ask(r.c).catch((err) => ({ err: err.message }))); }));
   const yes = all.filter((r) => r.c.part), no = all.filter((r) => !r.c.part), got = (r) => r.got?.length > 0;
   const right = yes.filter((r) => r.got?.some((w) => r.c.part.includes(w.split(' ')[0])));
   const leaks = all.filter((r) => r.c.priv?.some((p) => (r.got ?? []).some((what) => titleOf({ app: 'lift', what }).toLowerCase().includes(p.toLowerCase()))));

@@ -6,17 +6,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { home } from '../tools/home/stand-in.mjs';
-import { FAULTS, PARTS, SYSTEM, picked } from '../home/remarks.js';
+import { DOUBT, FAULTS, PARTS, SYSTEM, picked } from '../home/remarks.js';
 import { bodyOf, file, heard, titleOf } from '../tools/home/called-out.mjs';
 import { CASES } from '../tools/home/remarks-cases.mjs';
 
 const HOME = 'http://home.test';
 /** @param {(text: string) => any} reads what the reader answers to a stretch of talk */
-async function start(reads, { bell = '7' } = {}) {
+async function start(reads, { bell = '7', doubts = () => '{"who":"person","about":"app"}' } = {}) {
   const h = home(), rung = [];
   Object.assign(h.env, {
     BELL: bell, GITHUB_KEY: 'k', down: false,
-    AI: { run: async (_, { messages }) => ({ choices: [{ message: { content: await reads(messages[1].content) } }] }) },
+    AI: { run: async (_, { messages: [{ content: told }, { content: said }] }) => ({ choices: [{ message: { content: told === DOUBT ? doubts(said) : await reads(said) } }] }) },
     FETCH: async (url, o) => { if (h.env.down) return new Response('', { status: 502 }); rung.push({ url, method: o.method, body: JSON.parse(o.body).body }); return Response.json({}); },
   });
   const { token, person } = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card('rider@example.com') }) })).json();
@@ -99,15 +99,25 @@ test('talk with nothing in it starts nothing', async () => {
   assert.deepEqual([s.rows().length, s.rung.length], [0, 0]);
 });
 
+test('a find gets a second look: what a singer, a class or an order said is dropped, and no second answer lets the first stand', async () => {
+  const looks = [];
+  for (const [answer, n] of [['{"who":"singer","about":"app"}', 0], ['{"who":"person","about":"workout"}', 0], ['{"who":"person","about":"app"}', 1], ['sorry', 1]]) {
+    const s = await start(() => found('rest hard'), { doubts: (said) => { looks.push(said); return answer; } });
+    await s.say('0:58 rest: ready\n1:00 rest: too small');
+    assert.equal(s.rows().length, n, answer);
+  }
+  assert.equal(looks[0], '0:58 rest: ready\n>> 1:00 rest: too small');
+});
+
 test('the phone has its answer before anything is read, and a longer stretch only adds what is new', async () => {
-  let go;
-  const s = await start(() => new Promise((ok) => { go = ok; }));
+  let go, reads = () => new Promise((ok) => { go = ok; });
+  const s = await start(() => reads());
   const post = s.ask('/note', { method: 'POST', body: JSON.stringify({ op: 'keep', id: 'lift-1-1', text: 'a', by: 'lift', last: 1 }) });
   assert.deepEqual(await (await post).json(), { ok: true });
   assert.equal(s.rows().length, 0);
   go(found('rest hard'));
   await Promise.all(s.h.after.splice(0));
-  s.h.env.AI.run = async () => ({ response: JSON.parse(found('rest hard', 'voice much')) });
+  reads = () => found('rest hard', 'voice much');
   await s.say('a and b', { id: 'lift-1-1', last: 5 });
   await s.say('a and b', { id: 'lift-1-1', last: 5 });
   assert.deepEqual(s.rows().map((r) => r.what), ['rest hard', 'voice much']);
@@ -154,7 +164,7 @@ test('only the owner’s own bell starts the workflow, with no more rights than 
 test('the reader is told every part and fault, and answers in them alone', () => {
   for (const k of [...Object.keys(PARTS), ...Object.keys(FAULTS)]) assert.ok(SYSTEM.includes(`\n- ${k}: `), k);
   const said = (lines, ...remarks) => `Sure: ${JSON.stringify({ lines, remarks })}`, hard = { at: '4:10', part: 'rest', fault: 'hard' };
-  assert.deepEqual(picked(said([['4:10', 'app'], ['5:00', 'media']], hard, { ...hard, at: '4:10 rest' }, { ...hard, part: 'me' }, { ...hard, at: '5:00', part: 'text' }, { ...hard, at: '6:00', part: 'text' })), ['rest hard']);
+  assert.deepEqual(picked(said([['4:10', 'app'], ['5:00', 'media']], hard, { ...hard, at: '4:10 rest' }, { ...hard, part: 'me' }, { ...hard, at: '5:00', part: 'text' }, { ...hard, at: '6:00', part: 'text' })), [{ at: '4:10', what: 'rest hard' }]);
   assert.deepEqual(picked(said([['4:10', 'told']], hard)), []);
   assert.throws(() => picked('{"remarks":[]}'));
   assert.throws(() => picked('no'));
