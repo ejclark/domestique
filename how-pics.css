@@ -57,5 +57,7 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-stop-pic > .st-still { width: min(100cqw, 100cqh); height: auto; aspect-ratio: 1; } /* all of him, never his head cut off */
 @media (min-width: 900px) and (min-height: 560px) { .st-wk-pic > .st-still { width: auto; margin: 0 auto; aspect-ratio: 1; } }
 /* A set or a rest where he can't be drawn live: his picture, round at the corners like the others. */
+/* Right beside wrong in a workout (src/strength/pair-over.js): in his place, over him, and nothing there takes a finger from him */
+.st-pair-over:not([hidden]) { position: absolute; inset: 0; z-index: 1; display: grid; padding: 0 12px; background: var(--bg); pointer-events: none; }
 #live .st-demo-fig svg.st-stand-in { height: auto; max-height: 100%; clip-path: inset(0 round 12px); }
 .st-demo-fig:has(> .st-stand-in) { display: grid; grid-template-rows: minmax(0, 1fr); align-items: end; } /* on the same floor in a rest as in a set: he keeps his place and his size */

@@ -30,6 +30,7 @@ import { speechMs } from '../director.js';
 import { film3d } from './lesson3d.js';
 import { filmRounds } from './rounds-film.js';
 import { AVOID_AT, partFilm, partsOf } from './part-film.js';
+import { pairOver, pairReady } from './pair-over.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
 import { mark } from '../marks.js';
@@ -921,6 +922,7 @@ function begin(demo, picked = null, open = null, rest = null) {
     }
   }
   asker.prepare(run.session.steps.map((x) => x.ex));
+  pairReady(run.session.steps.map((x) => x.ex));
   prepare3d(run.session.steps.map((x) => x.ex));
   isHere(!demo);
   readPast(run);
@@ -1129,7 +1131,7 @@ let wire = null;
 /** The light from the bar to the joint, after the figure is drawn: only where the sheet has a place for it. */
 function drawWireNow(v, seen) {
   const { film, t } = run?.film ?? {}; wire ??= restWire($('wire'));
-  if (!film?.rounds || !seen || $('live').dataset.wired !== 'true') return wire.clear();
+  if (!film?.rounds || !seen || $('live').dataset.wired !== 'true' || !$('pair-over').hidden) return wire.clear(); // it would point at a joint that isn't in sight
   const rest = v.phase === 'rest', left = rest ? leftNow() + run.session.leadSec : 0, all = run.session.restSec;
   const m = film.moment(t), moment = Number.isInteger(film.one) && m?.step >= 0 ? { ...m, step: 0 } : m; // one line on the page, whatever its place in the lift's steps
   wire.draw({ moment, tec: rest && $('live').dataset.held !== 'true' ? 1 - (film.part + run.session.leadSec) / all : null, now: rest ? 1 - left / all : 0, light: lightNow() });
@@ -1297,6 +1299,7 @@ function draw() {
   const up = film?.parts && !run.look ? (slow ? slow.to ?? slow.step : film.part(run.film.t)) : list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit; // which line of the list
   const under = film?.parts && list.length && up >= 0 ? underOf(lift.ex, up) : ''; // the walk they asked for says a little more under the line that is on
   if (up >= 0 && list.length) run.film.last = up;
+  pairOver($('pair-over'), lesson && list.length && up === AVOID_AT && !run.look ? lift.ex : null); // what to avoid: right beside wrong, in his place
   if (!list.length || setUp) drawSteps($('steps'), list.length ? list : steps, up, Boolean(list.length), slow?.done ?? 0, { avoid, under, part }); // the list waits for what the foot line has to say (footNow)
   const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
   $('shown').textContent = counted ? `Rep ${counted}` : '';

@@ -10,6 +10,7 @@
  * mistake is his picture from the how-to page where he has none to act out, and the words alone where there is no picture.
  */
 import { roundsNow, lessonOf } from './in3d.js';
+import { HOW } from '../lifter3d/how/index.js';
 import { filmRounds, jumped } from './rounds-film.js';
 import { filmOf } from './film.js';
 import { taughtIn, threeOf } from './teach.js';
@@ -37,7 +38,7 @@ const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clam
 export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
   const r = rounds(ex, {}), l = r ? null : lesson(ex, {});
   const move = moveFor(ex), name = move && title(move, 'mistake');
-  return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
+  return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: HOW[ex]?.pair?.says ?? r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
 }
 
 /** The mistake as the how-to page says it, beside his picture of it. */

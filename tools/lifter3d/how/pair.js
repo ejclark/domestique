@@ -63,9 +63,9 @@ function seatSlice(s, [least, most]) {
 
 /** lines(solved, fold: null for the right one, body's own things) -> lines in the room; keeps: the joints that have to be in the picture ('R.elbow': that side's alone); room: past them, metres; measure: the check on its technique sheet; slice: where good form is a range, the range drawn: [{ of: [tip, edge, middle, edge], is }] */
 export const PAIRS = {
-  rdl: { measure: 'backBend', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12, make: spineOf, lines: (s, fold, spine) => { const p = spine(s), [a, b] = stick(p, s); return [fold == null ? [a, b] : lifted(p, s).map((q, i) => lerp(lerp(a, b, i / (p.length - 1)), q, fold))]; } },
-  'db-bench': { measure: 'armToTorso', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
-  'leg-extension': { measure: 'thighOverLevel', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.1, slice: seatSlice, lines: (s) => [[s.joints.R.hip, s.joints.R.knee]] },
+  rdl: { measure: 'backBend', says: 'Rounding your back', keeps: [...HEAD, 'shoulder', ...TRUNK], room: 0.12, make: spineOf, lines: (s, fold, spine) => { const p = spine(s), [a, b] = stick(p, s); return [fold == null ? [a, b] : lifted(p, s).map((q, i) => lerp(lerp(a, b, i / (p.length - 1)), q, fold))]; } },
+  'db-bench': { measure: 'armToTorso', says: 'Elbows straight out', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
+  'leg-extension': { measure: 'thighOverLevel', says: 'Hips lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.1, slice: seatSlice, lines: (s) => [[s.joints.R.hip, s.joints.R.knee]] },
 };
 
 /** His pose at a second of the lift's own rep, right (out 0) or with the mistake (1), as the film has it (lift.js liftFor). */

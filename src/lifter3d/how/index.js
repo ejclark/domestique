@@ -142,7 +142,8 @@ export const HOW = {
     0.041,
     0.734,
     0.577
-   ]
+   ],
+   "says": "Hips lifting"
   },
   "box": [
    0.615,
@@ -221,7 +222,8 @@ export const HOW = {
     0.047,
     0.716,
     0.656
-   ]
+   ],
+   "says": "Rounding your back"
   },
   "box": [
    0.525,
@@ -379,7 +381,8 @@ export const HOW = {
     0.1,
     0.802,
     0.49
-   ]
+   ],
+   "says": "Elbows straight out"
   },
   "box": [
    0.5,

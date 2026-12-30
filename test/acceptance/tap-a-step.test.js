@@ -85,6 +85,7 @@ test('Q: "Does tapping cost me rest?" The tapped step lights up at once, with it
   for (const n of [2, 0, 3, 1]) {
     const was = left(); tap(n); assert.equal(left(), was, 'the clock');
     await advance(2000);
+    assert.deepEqual($('pair-over').children.map((c) => [c.attrs.lift, c.attrs.view]), n === AVOID_AT ? [['db-bench', 'pair']] : [], 'what to avoid, on a lift that has the film: right beside wrong in his place, and he is back with the next line');
     assert.equal(lit(), n); assert.ok(lines()[n].dataset.under, 'a little more under it'); assert.equal(lines().filter((li) => li.dataset.under).length, 1); assert.equal(was - left(), 2);
   }
   $('skip').click(); await advance(500);
