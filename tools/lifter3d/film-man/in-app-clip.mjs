@@ -3,11 +3,10 @@
  * A set in the running app, filmed on a phone's screen: the page as it is, its clock turned by hand, a picture every 15th of a second. The way to look at a lifter in the app
  * before he goes live. The workout runs through without a picture until the lift comes, so it takes a few minutes.
  *   node tools/look/ask.mjs run tools/lifter3d/film-man/in-app-clip.mjs --out "{out}" [--lift db-bench,curl] [--man film|drawn] [--day easy] [--sec 9]
- * Writes <lift>-<man>.mp4 and a still of it for each lift, and says which man stood there.
+ * Writes <lift>-<man>/0000.jpg and on, a still, and <lift>-<man>.mp4 where there is ffmpeg (GitHub's machine has none: join them at home). Says which man stood there.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { serve } from '../../e2e/run.mjs';
 import { PIXEL_6 } from '../../e2e/devices.mjs';
@@ -34,9 +33,9 @@ try {
   for (let i = 0; i < 4000 && left.size; i++) {
     const v = await at(), s = await state(), ex = s.now?.ex; if (!v.screen || s.why) break;
     if (v.screen === 'set' && v.count === 'follow' && v.there && left.has(ex)) {
-      left.delete(ex); const dir = mkdtempSync(join(tmpdir(), 'set-')); await p.run('window.noDrawing = false');
+      left.delete(ex); const dir = join(out, `${ex}-${man}`); mkdirSync(dir, { recursive: true }); await p.run('window.noDrawing = false');
       for (let f = 0; f < sec * FPS; f++) { await step(1000 / FPS); await p.run(`new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }).then(() => 0)`); const pic = await shot(); writeFileSync(join(dir, `${String(f).padStart(4, '0')}.jpg`), pic); if (f === Math.round(sec * FPS * 0.4)) writeFileSync(join(out, `${ex}-${man}.jpg`), pic); }
-      await p.run('window.noDrawing = true'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', join(dir, '%04d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, `${ex}-${man}.mp4`)]);
+      await p.run('window.noDrawing = true'); try { execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', join(dir, '%04d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, `${ex}-${man}.mp4`)]); } catch (e) { if (e.code !== 'ENOENT') throw e; }
       console.log(`${ex}: ${sec} s filmed`); continue;
     }
     since = v.screen === 'rest' ? since + 1 : 0;

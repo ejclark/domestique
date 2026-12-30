@@ -29,7 +29,7 @@ for p in 1 2 3 4; do node tools/lifter3d/film-man/every-lift.mjs /tmp/gl /tmp/sh
 
 ## In the running app
 ```sh
-node tools/look/ask.mjs run tools/lifter3d/in-app.mjs film --out "{out}"          # a whole workout with him, and with his files missing, saves what the flat figure saves
+node tools/look/ask.mjs run tools/lifter3d/in-app.mjs "the film man, all of it; the film man, his files missing" --out "{out}"          # a whole workout with him, and with his files missing, saves what the flat figure saves
 node tools/look/ask.mjs run tools/rehearse/practice.mjs --out "{out}" --as quiet,mic --seeds 1 --at "strength.html?lifter=3d-any&man=film"   # the 19 sets by voice
 node tools/look/ask.mjs run tools/lifter3d/film-man/in-app-clip.mjs --out "{out}"  # a clip of a set on a phone's screen
 ```
