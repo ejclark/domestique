@@ -46,8 +46,8 @@ export function tipsOf(says, onMove = () => {}) {
     /** A swipe anywhere on this part moves the tips; the tap a mouse makes at the end of one is not a tap. */
     swipe(on) {
       if (!many) return; let from = null, moved = false; const undo = () => { from = null; };
-      on.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; moved = false; }); on.addEventListener('pointercancel', undo);
-      on.addEventListener('pointerup', (e) => { if (!from) return; const [x, y] = [e.clientX - from[0], e.clientY - from[1]]; undo(); if (Math.abs(x) < SWIPE || Math.abs(x) < Math.abs(y)) return; moved = true; to(at + (x < 0 ? 1 : -1)); });
+      on.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; moved = false; }); on.addEventListener('pointercancel', undo); on.addEventListener('dragstart', (e) => e.preventDefault()); // a mouse would carry the picture off
+      on.addEventListener('pointerup', (e) => { if (!from) return; const [x, y] = [e.clientX - from[0], e.clientY - from[1]]; undo(); if (Math.abs(x) < SWIPE || Math.abs(x) < Math.abs(y)) return; moved = true; setTimeout(() => { moved = false; }, 60); to(at + (x < 0 ? 1 : -1)); });
       on.addEventListener('click', (e) => { if (!moved) return; moved = false; e.stopPropagation(); e.preventDefault(); }, true);
     },
   };

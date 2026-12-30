@@ -25,6 +25,7 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-tips-dots > i { width: 9px; height: 9px; border-radius: 5px; background: #f2f5fa; opacity: .35; transition: width .28s ease-out, opacity .28s ease-out; }
 .st-tips-dots > [data-on="true"] { width: 24px; opacity: 1; }
 .st-show-big:has(.st-tips-dots) { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+@media (orientation: landscape) and (max-height: 480px) { .st-lift .st-tips-go { height: 36px; } .st-tips.st-tips { padding: 0 4px 6px; } .st-tips .st-show-say { padding: 0; } } /* a phone on its side: he keeps the height */
 @media (prefers-reduced-motion: reduce) { .st-show-say > span, .st-tips-dots > i { transition: none; } }
 .st-lift .st-show-small { display: grid; grid-template-rows: auto auto; align-content: start; justify-items: center; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--strong); text-align: center; }
 .st-show-small:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
