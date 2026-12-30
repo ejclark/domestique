@@ -3,7 +3,7 @@
  * shows two men. Loads nothing heavy by itself.
  */
 /** The film man in place of the drawn one, for everybody. In the address, for one page: ?man=film or ?man=drawn. */
-export const FILMED = false;
+export const FILMED = true;
 /** @param {string} [search] the address's own part */
 export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
 /** ms a page waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */

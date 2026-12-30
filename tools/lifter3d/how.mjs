@@ -7,7 +7,7 @@
  *   node tools/lifter3d/how.mjs --check                                  names the lifts whose pictures no longer show what he does (a test asks the same)
  * What each step shows: how/scenes.js. No ids: the ones that are out of date; --all: every lift there is.
  * There is a set for each thing he can have on top (outfits.js TOPS), and a phone only fetches the one that was chosen: the tank's lie in how/, the bare ones in how/bare/.
- * --man film: the film man before the app shows him (who.js). --side 1080: the films that big, for a page that shows them big.
+ * --man film: the film man before the app shows him (who.js). --side 480: smaller films, for a quick look.
  * --outfit takes any other name in outfits.js too, for a look only.
  */
 import { createHash } from 'node:crypto';
@@ -25,7 +25,7 @@ import { SMALL, worn } from './stills.mjs';
 
 const DIR = fileURLToPath(new URL('../../src/lifter3d/how/', import.meta.url)), INDEX = join(DIR, 'index.js'), dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit));
 /** Side of a picture and of a film, dots; how hard a picture is squeezed; pictures a second. */
-export const SIZE = 640, FILM = 480, QUALITY = 76, FPS = 30;
+export const SIZE = 640, FILM = 1080, QUALITY = 76, FPS = 30;
 const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8' });
 
 /** What a lift's page shows and where from, as one short name: another name, other pictures. To the half centimetre, as stills.mjs has it. */
@@ -71,7 +71,7 @@ async function keep(ids, from, outfit) {
   for (const id of ids) {
     const steps = await shownOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
     for (const f of pngs.map((x) => x.slice(0, -4)).filter((x) => mine.has(x))) run('python3', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=${QUALITY}, method=6)`, join(from, `${f}.png`), join(DIR, `${f}.webp`));
-    const film = existsSync(frames) && readdirSync(frames).length > 0; if (film) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '25', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
+    const film = existsSync(frames) && readdirSync(frames).length > 0; if (film) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
     const missing = [...mine].filter((f) => !existsSync(join(DIR, `${f}.webp`))); if (missing.length) throw new Error(`${id}: no picture of ${missing.join(', ')}`);
     all[id] = { steps, film: film || existsSync(join(DIR, `${id}.mp4`)), box: boxOf(id, dirOf('tank'), [...mine]), shows: { ...all[id]?.shows, [outfit]: now[id] } };
   }

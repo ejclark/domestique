@@ -105,6 +105,6 @@ test('too slow with him, the drawn man is tried before the flat figure; fast eno
   const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };
   assert.deepEqual(await run([60, 12], 34), [12, 1, 2]); assert.deepEqual(await run([20], 34), [20, 0, 1]); assert.deepEqual(await run([34], 34), [34, 0, 1], 'just fast enough'); assert.deepEqual(await run([60], 34, false), [60, 0, 1], 'already the drawn one'); assert.deepEqual(await run([900], undefined), [900, 0, 1], 'a check that asks for him however slow');
 });
-test('he is off for everybody, and the address turns him on for one page', () => {
-  assert.equal(FILMED, false); assert.equal(filmed(''), false); assert.equal(filmed('?man=film'), true); assert.equal(filmed('?man=drawn', true), false); assert.equal(filmed('?lifter=3d', true), true); assert.equal(filmed('?man=toString'), false);
+test('he is on for everybody, and the address turns either man on for one page', () => {
+  assert.equal(FILMED, true); assert.equal(filmed(''), true); assert.equal(filmed('?man=drawn'), false); assert.equal(filmed('?man=film'), true); assert.equal(filmed('?man=drawn', true), false); assert.equal(filmed('?lifter=3d', true), true); assert.equal(filmed('?man=toString', false), false);
 });

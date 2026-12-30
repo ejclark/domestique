@@ -9,15 +9,15 @@ body that is already there, so he does every lift, wears the tank, breathes and 
 
 ## In the app
 - `src/lifter3d/film-man.js`: skin, eyes, shorts and hairs over the body of `lifter.js`, on the same bones. `film-man-file.js` reads his file.
-- `src/lifter3d/who.js`: `FILMED` is the switch, off. `?man=film` turns him on for one page.
-- **He never costs a workout.** No files, a broken file or a slow network: the drawn man stands there. Too slow a picture: the drawn man is tried before the flat figure.
+- `src/lifter3d/who.js`: `FILMED` is the switch for the live lifter, the lessons and every picture made ahead. `?man=drawn` shows the drawn man on one page.
+- **He never costs a workout.** No files, a broken file or a slow network: the drawn man stands there. Too slow a picture, at the start or later: the drawn man is tried before the flat figure.
 - On a phone either man is drawn 30 times a second (`calmly`), and `tryOut` times pictures one behind the other: with a wait after each, a phone that kept up at 60 was timed at 56 ms a picture.
 - Clothes are parts of their own. The tank is the app's (`tank.js`, `outfits.js`); the shorts are his. A new top goes in `outfits.js` and both men wear it.
 
 ## His files
 They go in `src/lifter3d/man/`: `pores.webp`, and in `phone/` and `laptop/` each `man.json`, `man.bin`, `color.webp`, `normal.webp`, `shade.webp`, `iris.webp`.
-The owner said yes to having them here (Dec 29). Going live is a yes of its own. The scripts that make them are kept apart, outside the repo.
-They rest on Google's GNM head (Apache 2.0) and "Infinite, 3D Head Scan" by Lee Perry-Smith (CC BY 3.0): `src/lifter3d/man/SOURCE.md`; the credit is due wherever he shows.
+The scripts that make them are kept apart, outside the repo.
+They rest on Google's GNM head (Apache 2.0) and "Infinite, 3D Head Scan" by Lee Perry-Smith (CC BY 3.0): `src/lifter3d/man/SOURCE.md`; the credit stands in the plan settings, by "Your lifter".
 
 ## Look at every lift after a change to him, his clothes or a lift
 Four parts side by side, about a minute; then the same with `top=bare`. Look at the sheets, near the shoulders above all: at this size a sunken strap was missed once, so the shirt is measured too (`../tank/wears.mjs`).
