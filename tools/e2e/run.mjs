@@ -38,6 +38,7 @@
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
+ *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mjs)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
@@ -79,6 +80,7 @@ import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
 import { liftTipsScenario } from './lift-tips.mjs';
 import { liftTopScenario } from './lift-top.mjs';
+import { liftFrontScenario } from './lift-front.mjs';
 import { liftPhoneRestScenario } from './lift-phone-rest.mjs';
 import { liftWeightsScenario } from './lift-weights.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
@@ -929,6 +931,7 @@ export const SCENARIOS = [
   liftTipsScenario,
   liftTopScenario,
   liftPhoneRestScenario,
+  liftFrontScenario,
   liftWeightsScenario,
   liftVisitsScenario,
   lostFileScenario,
