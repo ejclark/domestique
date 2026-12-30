@@ -19,11 +19,11 @@ export function partOf(text) {
 
 /** Every scenario in exactly one share. @template {{name: string, alone?: boolean}} S @param {S[]} list @param {number} of @returns {S[][]} each in the list's own order */
 export function shares(list, of, times = seconds) {
-  const cost = (s) => (times[s.name] ?? UNTIMED) * (s.alone ? ALONE : 1);
+  const cost = (s) => times[s.name] ?? UNTIMED;
   const parts = Array.from({ length: of }, () => ({ sum: 0, has: new Set() }));
   for (const s of list.toSorted((a, b) => cost(b) - cost(a) || (a.name < b.name ? -1 : 1))) {
     const least = parts.reduce((a, b) => (b.sum < a.sum ? b : a));
-    least.sum += cost(s);
+    least.sum += cost(s) * (s.alone ? ALONE : 1);
     least.has.add(s);
   }
   return parts.map((p) => list.filter((s) => p.has.has(s)));
