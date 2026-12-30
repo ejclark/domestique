@@ -1,0 +1,6 @@
+triceps film: 277 s
+skull-crusher film: 278 s
+kickback film: 147 s
+3 lifts
+(node:2935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
