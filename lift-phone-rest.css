@@ -43,6 +43,9 @@
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin: 0 0 2px; font-size: 14px; line-height: 18px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 56px; }
 
+  .st-lift #live#live[data-screen="rest"] > :is(.st-ask, .st-load-pick):not([hidden]) { align-self: end; z-index: 2; margin-bottom: 6px; }
+  .st-lift #live#live[data-screen="rest"] > .st-load-pick:not([hidden]) { padding: 0; border: 0; }
+  .st-lift #live#live[data-screen="rest"] > .st-load-pick > .st-q { margin: 0 0 4px; font-size: 17px; line-height: 20px; }
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"] > .st-ask:not([hidden]) { display: grid; gap: 4px; }
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > :is(.st-past-row, .st-q, .st-rir-row) { grid-area: auto; align-self: auto; justify-self: stretch; height: auto; margin: 0; text-align: left; }
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 18px; }
