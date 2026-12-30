@@ -38,11 +38,12 @@ export function tileName(l, day = [l]) {
 /**
  * A weight that can be changed where it stands: a step lighter, the number, a step heavier. A tap on the number opens the phone's own
  * list of every weight the kit can set, so a far one is as near as the next. Also on the laptop's list of words (main.js drawDay).
- * @param {{name: string, weight: number, aim: object, unit?: string}} o aim: tile-weight.js of()
+ * @param {{name: string, weight: number, aim: object, unit?: string, why?: string[], under?: string}} o aim: tile-weight.js of(), next-load.js loadAim();
+ *   why: what each step is for, lighter first; under: a line under the number
  */
-export function weightWays({ name, weight, aim, unit = aim.unit }) {
-  const step = (label, sign, onTap) => {
-    const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign);
+export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under = '' }) {
+  const step = (label, sign, onTap, what = '') => {
+    const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign, what ? el('small', '', what) : null);
     b.disabled = !onTap;
     b.dataset.aim = `${aim.id}${sign}`;
     return b;
@@ -52,7 +53,7 @@ export function weightWays({ name, weight, aim, unit = aim.unit }) {
   pick.dataset.aim = aim.id;
   pick.setAttribute('aria-label', `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`);
   pick.addEventListener('change', () => aim.set(Number(pick.value)));
-  return el('span', 'st-lbs', step('Lighter', '−', aim.down), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, pick), step('Heavier', '+', aim.up));
+  return el('span', 'st-lbs', step('Lighter', '−', aim.down, why[0]), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), step('Heavier', '+', aim.up, why[1]));
 }
 /** What a change leaves beside it: the big step to say yes to, or what the weight was. null: nothing */
 export function weightNews(aim) {

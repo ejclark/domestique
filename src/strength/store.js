@@ -118,7 +118,10 @@ export class StrengthStore {
 
   /** What they say they usually lift, lb by lift; none of them known is an answer too, and it isn't asked again. */
   setUsual(weights, now = Date.now()) {
-    this.edit((d) => { d.usual = { at: now, weights }; });
+    this.edit((d) => {
+      d.usual = { at: now, weights };
+      for (const ex of Object.keys(weights)) if (d.lifts[ex]) delete d.lifts[ex].own; // said later than set by hand: the newest word on it
+    });
   }
 
   /** Back to the program's starting numbers for these lifts. */

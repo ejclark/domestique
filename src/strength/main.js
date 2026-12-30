@@ -45,7 +45,7 @@ import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
-import { nextLoads } from './next-load.js';
+import { loadAim } from './next-load.js';
 import { againstLast, lastFor, lastLine, toBeat } from './last-time.js';
 import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
@@ -561,7 +561,7 @@ function labeled(node, text) {
 /** @param {string} ex a lift of the day on the screen */
 const aimOf = (ex) => aims.of(vm.workout.items.find((it) => it.ex === ex), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) });
 /** The weight on a lift's own tile (tile-weight.js). Drawn anew after each step, so the button under the finger or the keys is found again. */
-const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess } }); drawAims(); }, draw: () => drawAims() });
+const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess, own: !guess } }); drawAims(); }, draw: () => drawAims() });
 function drawAims() {
   const at = document.activeElement?.dataset?.aim;
   drawPick();
@@ -577,7 +577,7 @@ function drawEdit() {
       input.addEventListener('change', () => {
         const v = Number(input.value);
         if (!Number.isFinite(v)) return;
-        const keepIt = (n) => { store.setLifts({ [it.ex]: { [field]: n, ...(field === 'weight' ? { guess: false } : {}) } }); drawPick(); };
+        const keepIt = (n) => { store.setLifts({ [it.ex]: { [field]: n, ...(field === 'weight' ? { guess: false, own: true } : {}) } }); drawPick(); };
         if (field === 'weight') typedWeight(row, { ex: it.ex, lb: v, was: it, history: historyOf(store.sessions, Date.now()), kit: store.kit, keep: keepIt });
         else keepIt(v);
       });
@@ -1436,8 +1436,8 @@ function draw() {
   }
   const guessed = !run.demo && Boolean(lastSet()?.byCount); // a number the coach put down itself: up until they lift again, with how to put it right
   drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
-  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? [] : nextLoads(run.session, lastSet(), run.kit);
-  const chosen = loads.length && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
+  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? null : loadAim(run.session, lastSet(), run.kit, pickLoad);
+  const chosen = loads && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
   const still = !run.demo && v.phase === 'rest' && run.session.log.at(-1)?.unsure ? run.session.log.at(-1) : null; // nobody has said how many it was: it asks until they lift again
   const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen || still) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
   drawKept($('set-was'), keeps ? v.asking ?? chosen ?? still : null, { hears: buddy.hears() && !asks && Boolean(canFix(v) || still), open: Boolean(canFix(v) || (still && run.buddy)), next: v.next?.ex });
@@ -1472,8 +1472,8 @@ function draw() {
       if (run.buddy) buddy.tell(offerSay(offer));
       else speaker.say(`About ${offer.behindMin} minutes behind. The ways to get it back are on the screen.`, PRIORITY.step);
     }
-  } else drawLoads($('load-pick'), loads.length ? liftName(lastSet()) : '', loads, pickLoad, Boolean(loads.length) && v.next?.ex !== lastSet().ex);
-  $('answered').textContent = loads.length || offer || question ? '' : vm.answered ?? '';
+  } else drawLoads($('load-pick'), loads ? liftName(lastSet()) : '', loads, Boolean(loads) && v.next?.ex !== lastSet().ex);
+  $('answered').textContent = loads || offer || question ? '' : vm.answered ?? '';
   wired(slow, Boolean(question || offer) || (($('live').dataset.buttons !== 'false' || opened) && [$('ask'), $('load-pick')].some((n) => !n.hidden))); // while the microphone works they are asked out loud, and stand at the foot
 }
 /** Is the light on (rest-wire.js)? What they are asked, and what they opened, stands in the steps' place, and the light goes with them. */

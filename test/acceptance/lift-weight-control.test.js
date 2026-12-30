@@ -9,6 +9,12 @@ import { KEY } from '../../src/strength/store.js';
 import { byId, nothingHurts, storage } from '../strength/page-dom.js';
 import { tileWeight } from '../../src/strength/tile-weight.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
+import { loadAim } from '../../src/strength/next-load.js';
+import { gym } from '../strength/buddy-gym.js';
+import { EASY, resolveDay } from '../../src/strength/program.js';
+import { numbersOf } from '../../src/strength/build-up.js';
+import { StrengthStore } from '../../src/strength/store.js';
+import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-01-05T10:00:00') });
 await import('../../src/strength/main.js');
@@ -69,4 +75,45 @@ test('A big step for someone who has lifted it is named before it is taken: + ag
   of().set(20); assert.equal(of().was, '');
   of().set(50); of().set(20); assert.equal(of().ask, null, 'picked the old one: the question is gone');
   w.forget(); assert.equal(of().was, '');
+});
+
+/** Someone new does the first bench set at the app's guess with plenty left, then says what they really press. */
+async function firstBench(say) {
+  const workout = resolveDay(EASY, { kit }), g = gym({ workout, warmup: false, key: null }), s = g.session;
+  for (let n = 0; n < 60 && !(s.phase === 'rest' && s.log.at(-1)?.ex === 'db-bench' && s.log.at(-1).rir != null); n += 1) {
+    if (s.phase === 'ready') await g.say('ready');
+    else if (s.phase === 'set') { await g.wait(20); await g.say('done'); } else if (s.pending !== null) { await g.wait(3); await g.say('four left'); } else await g.say('ready');
+    await g.wait(1);
+  }
+  const row = s.log.at(-1);
+  assert.deepEqual([row.ex, row.weight], ['db-bench', 20]);
+  await say(g, row);
+  await g.wait(3);
+  return { s, workout, left: s.steps.slice(s.i + 1).filter((x) => x.ex === 'db-bench').map((x) => x.weight) };
+}
+
+test('Q: "Way too light!" After one set, 50 is one pick for every set that is left, the same as saying it, and it is where next time starts', async () => {
+  const byTap = await firstBench((g, row) => loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb)).set(50));
+  const byVoice = await firstBench((g) => g.say('make it 50'));
+  assert.ok(byTap.left.length >= 1 && byTap.left.every((w) => w === 50), byTap.left.join());
+  assert.deepEqual(byTap.left, byVoice.left, 'by voice and by tap');
+  const { s, workout } = byTap;
+  s.log.push(...byTap.left.map((weight, k) => ({ kind: 'work', ex: 'db-bench', set: k + 2, reps: 10, weight, rir: 2, load: 'each' })));
+  const next = resolveDay(EASY, { kit, lifts: liftUpdates(workout, nextForWorkout(workout, s.log, kit)) }).items.find((i) => i.ex === 'db-bench');
+  assert.ok(next.weight >= 50, `the next workout starts at ${next.weight}`);
+});
+
+test('Q: "I set 45. Why does it say 30?" What they set is what stands there, on every day, also the light one, whatever they said they usually lift', () => {
+  const kept = new Map(), store = new StrengthStore({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) });
+  store.setUsual({ row: 40, 'db-bench': 50 });
+  const at = (day, ex) => resolveDay(day, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === ex);
+  assert.ok(at(EASY, 'row').weight < 40, 'light on purpose until they say otherwise');
+  for (const ex of ['row', 'db-bench']) for (const lb of [45, 30, 12.5]) {
+    const w = tileWeight({ save: (id, weight, guess) => store.setLifts({ [id]: { weight, guess, own: !guess } }), draw: () => {} });
+    const aim = () => w.of(at(EASY, ex), { kit, history: () => ({ best: {} }) });
+    aim().set(lb); aim().ask?.take();
+    assert.deepEqual([EASY, 'f3a', 'u4a'].map((day) => at(day, ex).weight), [lb, lb, lb], `${ex} at ${lb}`);
+  }
+  store.setUsual({ row: 40 });
+  assert.equal(at('f3a', 'row').weight, 40, 'said again later: the newest word');
 });
