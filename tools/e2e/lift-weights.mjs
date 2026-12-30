@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs';
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** The day with the longest names beside a bench, the one with eight lifts, and the short one, whose names stand large. */
-const DAYS = ['easy', 'f3a', 'u4a', 'l4b'];
+const DAYS = [[3, 'easy', 'Curl'], [3, 'f3a', 'Split squat'], [4, 'u4a', 'Close-grip press'], [4, 'l4b', 'deadlift']];
 const SIZES = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
 /** Page code: every weight's control that shows, and what is wrong with it. A size is in the page's own px, as a thumb meets it. */
 const FAULTS = (thumb) => `(() => {
@@ -47,11 +47,15 @@ export const liftWeightsScenario = {
       bad.push(...b.map((x) => `${name}, ${day}, ${x}`));
       await shot(`${name}-${day}`);
     };
-    for (const day of DAYS) {
+    for (const [days, day, has] of DAYS) {
       await size(width, height, true);
+      if (days === 4) { await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`); }
       await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`);
+      must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
     }
+    must(!bad.length, bad.join('; '));
+    await p.evaluate('localStorage.clear()');
     await p.go(`${base}strength.html?day=f3a`); await p.waitFor(READY, 'the lifting page');
 
     await size(width, height, true);
@@ -76,12 +80,10 @@ export const liftWeightsScenario = {
     must(Number(await number('row')) > row + 2.5, `twice + with the keys: ${row} to ${await number('row')}`);
     await p.evaluate(`document.getElementById('start').click()`);
     // a first workout asks what they usually lift, then what hurts: "not sure" and "no" leave what they set
-    await p.waitFor(`document.getElementById('usual-light').checkVisibility()`, 'the first question'); await p.evaluate(`document.getElementById('usual-light').click()`);
     const step = `document.querySelector('#live:not([hidden]) #target')?.textContent ?? ''`;
-    await p.waitFor(`(() => { [...document.querySelectorAll('#ask-box:not([hidden]) button')].find((b) => /^No\\b/.test(b.textContent))?.click(); return document.getElementById('ask-box').hidden && /\\d/.test(${step}); })()`, 'the first set');
+    await p.waitFor(`(() => { [...document.querySelectorAll('#ask-box button, #usual-light')].find((b) => b.checkVisibility() && /^(No|Not sure)\\b/.test(b.textContent))?.click(); return document.getElementById('ask-box').hidden && /\\d/.test(${step}); })()`, 'the first set');
     must(new RegExp(`(^|\\D)${two.replace('.', '\\.')}(\\D|$)`).test(await p.evaluate(step)), `the workout begins at "${await p.evaluate(step)}", not at ${two}`);
     await shot('phone-workout');
-    must(!bad.length, bad.join('; '));
     return { sizes: SIZES.length };
   },
 };

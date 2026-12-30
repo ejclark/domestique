@@ -53,12 +53,12 @@
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
     /* The weight is set here too (tile-weight.js), from the same box; for a step on each side of it a row has no room, and a mouse needs none */
     .st-day-lifts li { grid-template-columns: minmax(0, 1fr); }
-    .st-day-lifts .st-lbs { --high: 28px; --lb: 21px; flex: none; grid-template-columns: 68px; margin: -4px 0 -3px auto; align-self: center; border-radius: 9px; }
+    .st-day-lifts .st-lbs { --high: 28px; --lb: 21px; flex: none; grid-template-columns: 62px; margin: -4px 0 -3px auto; align-self: center; border-radius: 9px; }
     .st-day-lifts .st-lbs > button { display: none; }
     .st-day-lifts .st-lbs-n { min-height: var(--high); border: 0; }
     .st-day-lifts .st-lbs-was, .st-day-lifts .st-lbs-ask { margin: 0 0 0 auto; font: inherit; color: var(--text); }
     .st-day-lifts li:has(.st-lbs-ask) .st-day-sets { display: none; }
-    .st-day-bench { width: 34px; margin-left: 10px; vertical-align: -3px; fill: none; stroke: var(--text); stroke-linecap: round; }
+    .st-day-bench { width: 34px; margin-left: 7px; vertical-align: -3px; fill: none; stroke: var(--text); stroke-linecap: round; }
     .st-day-area { min-width: 50px; margin-right: 8px; font-weight: 700; }
     /* long names or more than five lifts: all a step smaller */
     .st-day-lifts[data-tight="true"] li { padding: 8px 0; font-size: 13px; }
