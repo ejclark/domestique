@@ -207,7 +207,7 @@ export class Cdp {
   send(method, params = {}, sessionId) {
     const id = this.next++;
     this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId }));
   }
 
   /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser. */
@@ -221,6 +221,8 @@ export class Cdp {
     const asked = new Map();
     this.listeners.push((m) => {
       if (m.sessionId !== sessionId) return;
+      // a page that crashed answers nothing more: what waits for it is told so, or the whole run waits in silence
+      if (m.method === 'Inspector.targetCrashed') { errors.push('the page crashed'); for (const [id, w] of this.pending) if (w.sessionId === sessionId) { this.pending.delete(id); w.reject(new Error('the page crashed')); } }
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
       if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
       if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);

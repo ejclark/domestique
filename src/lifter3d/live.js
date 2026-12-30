@@ -34,13 +34,9 @@ import { makeHand, MARKS } from './drawn.js';
 import { DIAL } from './dial-stack.js';
 import { bellSize } from './gear.js';
 import { makeChalk } from './chalk.js';
+import { MAN_MS, coming, filmed } from './who.js';
 
-/** The film man (film-man.js) in place of the drawn one, for everybody. Off until he runs smoothly on a phone and his files are here; in the address, for one page: ?man=film or ?man=drawn. */
-export const FILMED = false;
-/** @param {string} [search] the address's own part */
-export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
-/** ms the workout waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */
-export const MAN_MS = 2500;
+export { FILMED, filmed, MAN_MS } from './who.js';
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
 export const FADE = { out: 220, back: 320 };
 /** The lifts he is shown getting into before the first set, each from the pose this workout draws it in; and where the camera stands for it. */
@@ -117,8 +113,8 @@ export function calmly(beat = CALM_MS) {
     const ms = owed; owed = 0; now = false; return ms; }, next() { now = true; } };
 }
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), hand: { kinds, marks: MARKED = MARKS, pen: penFor = makeChalk } = {} } = {}) {
-  const coming = man ? import('./film-man.js').then((m) => m.loadMan(quality)).catch(() => null) : null, [body, pictures] = await Promise.all([theBody(), paintings()]), files = await Promise.race([coming, new Promise((ok) => setTimeout(ok, coming ? MAN_MS : 0, null))]), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS, hand: { kinds, marks: MARKED = MARKS, pen: penFor = makeChalk } = {} } = {}) {
+  const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), chalk = penFor(stage.scene); // hand: LIGHT_HAND (light-line.js) draws in light; left out, in chalk
   if (files) stage.be(files);
   let filmMan = Boolean(files), calm = quality === 'phone'; const beat = calmly();

@@ -120,7 +120,7 @@ export function noCard(make = () => document.createElement('canvas')) {
 }
 
 /** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.js QUALITY). */
-const handheld = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
+export const handheld = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
 
 /** Him, the room and one lift: from here on he can be drawn. */
 async function load(first) {

@@ -52,7 +52,7 @@ async function shoot(keys, out, asked, outfit, hand) {
   try {
     for (const key of keys) {
       const f = filmOf(key), { sec, from: begins } = roundOf(f.lift, f.angles), from = f.at ?? begins, n = Math.round(sec * FPS), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
-      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${hand === 'chalk' ? '' : '&light'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
+      const tab = await open(`${site.url}tools/lifter3d/around.html?lift=${f.lift}&lb=${LB}&outfit=${outfit}${whom()}&loop&quality=film&room=0.05,0.05,0.07,0.05${f.plain ? '' : '&draws'}${hand === 'chalk' ? '' : '&light'}${f.view ? `&views=${f.view}@0` : ''}${f.angles ? `&angles=${f.angles}` : ''}${process.argv.includes('--cut') ? '&cut' : ''}`, SIZE, SIZE);
       try { for (const i of some(n, asked)) { const p = JSON.parse(await tab.run(`loopPicture(${2 * sec + from + i / FPS})`)); words.push([i, p.said]); writeFileSync(join(dir, `${String(i).padStart(4, '0')}.jpg`), Buffer.from(p.jpg.split(',')[1], 'base64')); } } finally { await tab.close(); }
       writeFileSync(join(dir, `words-${words[0][0]}.json`), JSON.stringify(words)); console.log(`${key}: ${n + 1}`);
     }

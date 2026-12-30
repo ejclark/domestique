@@ -16,8 +16,9 @@ import { moveFor } from './technique.js';
 import { ownPace, planSec } from './pace.js';
 import { atOwnPace } from './teach.js';
 import { spentLine } from './summary.js';
-import { steps as moveSteps, sheetCards, thumbLabel, LOAD_RULE } from './card.js';
-import { sheetMeta } from './getin.js';
+import { thumbLabel, LOAD_RULE } from './card.js';
+import { benchSays } from './bench-set.js';
+import { showsOf } from './how-show.js';
 import { buildSteps, estimates, groups, restText, PAIR_MOVE } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
@@ -26,6 +27,8 @@ import { sameLine, targetText, rirText, nextSetText, restWhy, minLeft, clock, we
 import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
+/** A how-to page's pictures in words (toText). */
+const SHOWN = { rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
 /** The switches in Plan settings that are about the workout itself: what each does. */
@@ -319,18 +322,10 @@ export function programView(s) {
   };
 }
 
-/** The technique sheet for a lift, as the page shows it (technique-ui.js openSheet); start: the plan's weight in words. */
-export function techView(id, start = null) {
+/** A lift's how-to page, as the page shows it (technique-ui.js openSheet): the bench, and the pictures with the few words each has. */
+export function techView(id) {
   const move = moveFor(id);
-  if (!move) return null;
-  return {
-    screen: 'tech',
-    title: move.name,
-    meta: sheetMeta(move),
-    cards: sheetCards(move),
-    start,
-    steps: moveSteps(move),
-  };
+  return move && { screen: 'tech', title: move.name, bench: benchSays(id), shows: showsOf(id) };
 }
 
 /** The end of a rest, when it is time to be back at the weights: as the ten-second call (session.js). */
@@ -498,12 +493,8 @@ export function toText(vm, { open = [] } = {}) {
     if (!vm.fresh) push(`[Button] ${vm.show}`);
   } else if (vm.screen === 'tech') {
     push(`# ${vm.title} [Close]`);
-    push(vm.meta);
-    push(`Pictures, left to right: ${vm.cards.join(' · ')}`);
-    if (vm.start) push(`Under the Set up picture: ${vm.start}`);
-    push('## In words');
-    vm.steps.forEach((st, k) => push(`${k + 1}. ${st.label}: ${st.text}`));
-    push('Standard coaching cues, not results from a study. Drawings are our own.');
+    if (vm.bench) push(vm.bench);
+    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.say.length ? `: ${x.say.join('. ')}` : ''}`));
     push('[Big button] Back to the workout');
   } else if (vm.screen === 'gear') {
     push(`# ${vm.title} [Close]`);

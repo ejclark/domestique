@@ -17,21 +17,3 @@ export function sidesLine(step) {
   const [a, b] = (step.side && moveFor(step.ex)?.sides) || [];
   return a ? `${step.reps} ${a}, then ${step.reps} ${b}, then Done.` : '';
 }
-
-const DIAL = /\bdials?\b|\bcradles?\b/i;
-const noDial = (s) => String(s ?? '').split(/(?<=\.)\s+/).filter((x) => !DIAL.test(x)).join(' ');
-/**
- * The move as its pictures and words read with a fixed pair in hand: no dial to test, turn or break, no cradle.
- * @param {object} move @param {string} get what to fetch: "Get the fixed pair of 8s."
- */
-export function withFixed(move, get) {
-  const frames = move.cards.setup?.frames?.map((f) => (DIAL.test(f.say ?? '') ? { ...f, say: 'Set the fixed pair beside your feet', kit: move.fixedKit ?? f.kit } : f));
-  return {
-    ...move,
-    setup: `${get} ${noDial(move.setup)}`.trim(),
-    finish: noDial(move.finish) || undefined,
-    ...(move.tooHeavy && { tooHeavy: `${move.tooHeavy.split(/[:.(]/)[0].trim()}: go one pair lighter.` }),
-    mistake: DIAL.test(move.mistake.fix) ? { ...move.mistake, fix: 'one pair lighter' } : move.mistake,
-    cards: { ...move.cards, ...(frames && { setup: { ...move.cards.setup, frames } }) },
-  };
-}

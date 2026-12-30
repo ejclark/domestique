@@ -3,10 +3,12 @@
  * mistake to avoid are here, most of them out of the shared parts (parts.js). A step with no moment here has its words alone on the page: never a drawing beside him.
  *
  *   await momentsOf(id, body) -> { card: { solved, gear, bench, k, stands?, view?, empty? } }     card: a step (src/strength/card.js cardsOf)
+ *   shownOf(id, body) -> { card: file name }                                               the pictures that are made
  *   samesOf(id) -> { card: card }                                                          steps that show the very picture of another
  */
 import { moveFor } from '../../../src/strength/technique.js';
-import { cardsOf, repCards } from '../../../src/strength/card.js';
+import { cardsOf, isSetup, repCards } from '../../../src/strength/card.js';
+import { teachingFor } from '../../../src/strength/teaching/index.js';
 import { loadLifts } from '../../../src/lifter3d/lifts/index.js';
 import { perform, settleOn, capped } from '../../../src/lifter3d/lifts/move.js';
 import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
@@ -43,4 +45,9 @@ export async function filesOf(id, body) {
   const drawn = Object.keys(await momentsOf(id, body)), same = samesOf(id), out = {};
   for (const card of cardsOf(moveFor(id))) { let c = card; for (let n = 0; same[c] && n < 5; n++) c = same[c]; if (drawn.includes(c)) out[card] = `${id}-${c}`; }
   return out;
+}
+/** Of those, the ones something shows (how-show.js, how-pics.js): both ends of the rep, the mistake, and the way in where that has to be learned. Only these are made and kept. */
+export async function shownOf(id, body) {
+  const [start, far] = repCards(moveFor(id)), way = teachingFor(id).stills.some((s) => !s.role && isSetup(s.at));
+  return Object.fromEntries(Object.entries(await filesOf(id, body)).filter(([card]) => [start, far, 'mistake'].includes(card) || (way && isSetup(card))));
 }
