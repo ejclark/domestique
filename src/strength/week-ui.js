@@ -21,11 +21,9 @@ export const el = (tag, props = {}, ...kids) => {
  *   from: the buttons that open it; close: those that close it
  */
 export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-panel', '')}-close`], canOpen, onShow = () => {}, onHide = () => {}, onChange = () => {} }) {
-  let top = 0; // where the start screen was
   const sheet = $(id);
   function show() {
     if (!canOpen() || !sheet.hidden) return;
-    top = globalThis.scrollY ?? 0;
     for (const x of ['pick', 'tech', 'summary']) $(x).hidden = true; // the other screens like this one hide themselves
     sheet.hidden = false;
     onShow();
@@ -39,19 +37,13 @@ export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-p
     if (here()) return; // on to another screen, which shows itself
     $('pick').hidden = false;
     onChange();
-    globalThis.scrollTo?.(0, top);
-    if (globalThis.history) history.scrollRestoration = 'auto';
+    globalThis.scrollTo?.(0, 0); // and from there to where it was left (places.js)
   }
   const look = () => (here() === hash ? show() : hide());
-  function open() {
-    if (globalThis.history) history.scrollRestoration = 'manual'; // where the start screen comes back to is ours to say (hide)
-    go(hash);
-  }
+  const open = () => go(hash);
   /** @param {{up?: boolean}} [o] up: to the top of the start screen, where Start is */
   function close({ up = false } = {}) {
-    if (sheet.hidden) return;
-    if (up) top = 0;
-    leave();
+    if (!sheet.hidden) leave({ up });
   }
   for (const b of from) $(b).addEventListener('click', open);
   for (const b of out) $(b).addEventListener('click', () => close());
