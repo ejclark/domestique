@@ -1,0 +1,29 @@
+fast | today (built in 90 ms) | strength.html | first: ready 1761 ms his shape in 53233 ms, 5434 KB in 456 files | same version: ready 401 ms his shape in 51634 ms, 0 KB in 2 files | after a small release: ready 488 ms his shape in 50967 ms, 4006 KB in 53 files
+fast | today (built in 90 ms) | ride.html | first: ready 1049 ms, 704 KB in 245 files | same version: ready 316 ms, 0 KB in 2 files | after a small release: ready 1045 ms, 678 KB in 237 files
+fast | today (built in 90 ms) | today.html | first: ready 1362 ms, 640 KB in 237 files | same version: ready 366 ms, 0 KB in 1 files | after a small release: ready 384 ms, 16 KB in 10 files
+fast | by hand (224) (built in 1378 ms) | strength.html | first: ready 1292 ms his shape in 52835 ms, 3609 KB in 446 files | same version: ready 392 ms his shape in 50962 ms, 0 KB in 2 files | after a small release: ready 483 ms his shape in 51213 ms, 2579 KB in 53 files
+fast | by hand (224) (built in 1378 ms) | ride.html | first: ready 758 ms, 501 KB in 288 files | same version: ready 302 ms, 0 KB in 2 files | after a small release: ready 1020 ms, 421 KB in 237 files
+fast | by hand (224) (built in 1378 ms) | today.html | first: ready 1298 ms, 392 KB in 229 files | same version: ready 338 ms, 0 KB in 1 files | after a small release: ready 350 ms, 11 KB in 10 files
+(node:2426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41
+  const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+                                                                                                                                                                              ^
+
+Error: TypeError: Cannot read properties of null (reading 'click')
+    at <anonymous>:1:33
+    at Object.run (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/film.mjs:41:175)
+    at async visit (file:///home/runner/work/domestique/domestique/job/tools/weight/race.mjs:39:42)
+    at async file:///home/runner/work/domestique/domestique/job/tools/weight/race.mjs:44:150
+
+Node.js v22.24.0
