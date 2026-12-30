@@ -117,3 +117,38 @@ test('Q: "I set 45. Why does it say 30?" What they set is what stands there, on 
   store.setUsual({ row: 40 });
   assert.equal(at('f3a', 'row').weight, 40, 'said again later: the newest word');
 });
+
+test('Q: "It hurts, so it is light today. Can I still raise it by mistake?" No tap gets past what the voice holds: no step, not on the list, and a pick does nothing', async () => {
+  const held = await firstBench(async (g, row) => {
+    g.session.steps = g.session.steps.map((x) => (x.ex === 'db-bench' ? { ...x, light: true, asIs: true } : x));
+    const aim = loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb));
+    assert.deepEqual([aim.up, aim.weights.at(-1)], [null, 20]);
+    aim.set(30); g.limits.pick(row, 30);
+    aim.down(); loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb)).set(20); // lighter is always theirs, and so is the way back
+  });
+  assert.ok(held.left.length >= 1 && held.left.every((w) => w === 20), held.left.join());
+});
+
+test('Q: "It is a light day and I want more." A pick asks what the voice asks', async () => {
+  const lightly = (g) => { g.session.steps = g.session.steps.map((x) => (x.ex === 'db-bench' ? { ...x, light: true, guess: false } : x)); };
+  let tap = null, voice = null;
+  await firstBench((g, row) => { lightly(g); tap = g.limits.pick(row, 22.5); });
+  await firstBench(async (g) => { lightly(g); await g.say('make it 22 and a half'); voice = g.limits.open?.line ?? null; });
+  assert.ok(voice, 'the voice asks'); assert.equal(tap, voice);
+});
+
+test('Q: "50, and how many?" A jump aims for the low end of the plan, never for one rep, by tap as by voice', async () => {
+  const reps = (g) => g.session.steps.slice(g.session.i + 1).find((x) => x.ex === 'db-bench' && x.kind === 'work');
+  let tap, shown, voice;
+  await firstBench((g, row) => { const aim = () => loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb)); aim().set(50); tap = reps(g); shown = aim().reps; });
+  await firstBench(async (g) => { await g.say('make it 50'); voice = reps(g); });
+  assert.deepEqual([tap.weight, tap.reps], [voice.weight, voice.reps]);
+  assert.equal(shown, tap.reps, 'the number under it is the one it goes for'); assert.ok(tap.reps >= 6);
+});
+
+test('Q: "I only told it my bench. Why did the row change?" Telling one lift leaves what they set for another', () => {
+  const store = new StrengthStore({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+  store.setUsual({ row: 40 }); store.setLifts({ row: { weight: 45, guess: false, own: true } });
+  store.setUsual({ row: 40, 'db-bench': 50 }, 1, { 'db-bench': 50 });
+  assert.equal(resolveDay(EASY, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === 'row').weight, 45);
+});
