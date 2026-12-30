@@ -1,0 +1,3 @@
+laptop {"half":[293,517],"stage":[642,517]} 
+(node:2901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
