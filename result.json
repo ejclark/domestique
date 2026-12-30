@@ -1,0 +1,20 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/how.mjs",
+  "glute-bridge,reverse-crunch,dead-bug",
+  "--films",
+  "--side",
+  "1080",
+  "--man",
+  "bends",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 412
+}
