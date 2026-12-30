@@ -56,20 +56,21 @@ export function nextLoads(session, row, kit) {
 /**
  * The same weight as something to set (lift-tile.js weightWays): a step each way, or any weight the kit has, so a first guess that was far
  * off is one pick away and not a set for every step. Whatever is picked goes the way a step does, with its question (limits-live.js).
- * @param {import('./session.js').Session} session @param {object|null} row its last logged set, reps left answered
+ * Nobody has to say first how many more they could have done: the control stood behind that question, and was missed (Dec 30).
+ * @param {import('./session.js').Session} session @param {object|null} row its last logged set
  * @param {(weight: number) => void} take @returns {object|null} null: nothing to choose
  */
 export function loadAim(session, row, kit, take) {
-  const near = nextLoads(session, row, kit);
-  if (!near.length) return null;
-  const ex = EXERCISES[row.ex], plan = later(session, row.ex), at = plan.weight;
+  const ex = EXERCISES[row?.ex], plan = row?.kind === 'work' && !['body', 'band'].includes(row.load) ? later(session, row.ex) : null;
+  if (!plan) return null;
+  const at = plan.weight;
   const most = plan.asIs ? Math.max(at, row.weight) : Infinity; // held for what hurts, or gone on with: never heavier than it was, by tap as by voice (buddy-commands.js weightTo)
   const [up, down] = [nextWeight(ex, kit, at), prevWeight(ex, kit, at)];
-  return {
-    id: row.ex, weight: at, reps: aimAt(row, plan, at, kit), unit: ex.load === 'each' ? 'lb each' : 'lb',
-    weights: [...new Set([...weightsFor(ex, kit), at])].filter((w) => w <= most).sort((a, b) => a - b),
+  const weights = [...new Set([...weightsFor(ex, kit), at])].filter((w) => w <= most).sort((a, b) => a - b);
+  return weights.length < 2 ? null : {
+    id: row.ex, weight: at, reps: aimAt(row, plan, at, kit), unit: ex.load === 'each' ? 'lb each' : 'lb', weights,
     set: (lb) => { if (lb !== at && lb <= most) take(lb); },
-    up: up == null || up > most || (at >= row.weight && !near.some((l) => l.way === 'up')) ? null : () => take(up), // a day that keeps the lift light offers no step up; picked from the list it is their word
+    up: up == null || up > most ? null : () => take(up), // also on a light day, or a second time: then it asks, and says why (limits-live.js pick)
     down: down < at ? () => take(down) : null,
   };
 }
