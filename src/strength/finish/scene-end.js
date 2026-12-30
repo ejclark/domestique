@@ -12,6 +12,13 @@ export function lettersInTwo(title) {
   return title.length <= 14 ? title.length : Math.min(title.length, ...gaps.map((i) => Math.max(i, title.length - i - 1)));
 }
 
+/** The line of result. Longer than this many letters it is set smaller: two lines of it then stand where one had its place (lift-frame.css), clear of the question under it. */
+const ONE_LINE = 22;
+export function sayLine(line) {
+  $('sum-line').textContent = line;
+  $('sum-line').dataset.long = String(line.length > ONE_LINE);
+}
+
 /**
  * @param {{steps: object[], log: object[], title: string, line: string, at: string}} o steps, log: the workout just ended, also after a refresh (done-again.js); line: finish/line.js; at: "Done at 7:05"
  * @param {boolean} framed the window has the frame (frame.js); elsewhere the page is the plain one, with the same line of result
@@ -21,7 +28,7 @@ export function openEnd({ steps, log, title, line, at }, framed) {
   const last = log.findLast((r) => r.reps > 0) ?? null, page = $('summary');
   page.dataset.scene = String(Boolean(last && framed));
   $('sum-title').setAttribute('style', `--letters: ${lettersInTwo(title)}`);
-  $('sum-line').textContent = last ? line : '';
+  sayLine(last ? line : '');
   $('sum-at').textContent = last ? at : '';
   if (!last || !framed) return false;
   drawMarks($('sum-track'), { steps, i: steps.findLastIndex((s) => s.ex === last.ex && s.set === last.set && s.kind === last.kind), phase: 'rest' });
