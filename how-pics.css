@@ -11,6 +11,9 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-show-pic { flex: 0 1 auto; width: 100%; aspect-ratio: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .st-show-pic > * { width: min(100cqw, 100cqh); aspect-ratio: 1; object-fit: cover; }
 .st-show-pic > [view="close"] { width: min(100cqw, 64cqh); aspect-ratio: 768 / 1200; }
+.st-show-big[data-kind="pair"] { background: none; border-radius: 0; overflow: visible; }
+.st-show-big[data-kind="pair"] > .st-show-pic { flex: 1 1 0; aspect-ratio: auto; }
+.st-show-pic > [view="pair"] { width: 100cqw; height: 100cqh; aspect-ratio: auto; }
 .st-tips { display: grid; grid-template: auto auto / 48px minmax(0, 1fr) 48px; align-items: center; padding: 6px 4px 12px; color: #f2f5fa; }
 .st-tips:not(:has(> .st-tips-dots)) { grid-template: auto / minmax(0, 1fr); }
 .st-show-say { display: grid; margin: 0; padding: 4px 0; overflow: clip; font: 700 24px/1.2 var(--font-num); text-align: center; text-wrap: balance; }

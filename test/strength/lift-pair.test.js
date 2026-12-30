@@ -1,0 +1,45 @@
+/** Right beside wrong on a how-to page (src/lift-pair.js, tools/lifter3d/how/pair.js): the lines are his own body's, right says right, wrong says wrong, and he is whole in every place it can stand in. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { sourceOf, lineAt } from '../../src/lift-pair.js';
+import { HOW } from '../../src/lifter3d/how/index.js';
+import { PAIRS, SAMPLES, pairOf } from '../../tools/lifter3d/how/pair.js';
+import { readBody } from '../../tools/lifter3d/body.mjs';
+
+const body = await readBody(), made = Object.fromEntries(await Promise.all(Object.keys(PAIRS).map(async (id) => [id, await pairOf(id, body)]))), PLACES = [[186, 660], [160, 490], [380, 380], [330, 660], [800, 420], [300, 370]];
+/** How far a line's middle is from the straight one between its ends, and how steep it is: share of its length, degrees. */
+const steep = ([x, y, ...rest]) => (Math.atan2(rest.at(-1) - y, rest.at(-2) - x) * 180) / Math.PI;
+const bend = (l) => { const [x, y] = l, [u, v] = l.slice(-2), long = Math.hypot(u - x, v - y); let most = 0; for (let i = 2; i < l.length; i += 2) most = Math.max(most, Math.abs((u - x) * (l[i + 1] - y) - (v - y) * (l[i] - x)) / long); return most / long; };
+
+test('every lift that has a pair has its lines as he moves today (else film it again: node tools/lifter3d/how.mjs)', () => {
+  for (const [id, { start, box, ...lines }] of Object.entries(made)) if (HOW[id].pair) {
+    assert.deepEqual(JSON.parse(readFileSync(new URL(`../../src/lifter3d/how/${id}-pair.json`, import.meta.url), 'utf8')), JSON.parse(JSON.stringify(lines)), id); assert.deepEqual(HOW[id].pair.box, box, id);
+  }
+});
+test('Q: when does it go wrong? The two start exactly alike; the wrong one folds into it on the way out, is all the way there where he stands still, and comes back out', () => {
+  for (const [id, { fold, right, wrong }] of Object.entries(made)) {
+    assert.equal(right.length, SAMPLES); assert.equal(fold[0], 100, id); const alike = fold.flatMap((f, i) => (f === 0 ? [i] : [])); assert.ok(alike.length > SAMPLES / 5, `${id}: alike for ${alike.length} of ${SAMPLES}`); assert.notDeepEqual(right[0], wrong[0], id);
+    for (const i of alike) { const [r, w] = [right[i][0], wrong[i][0]]; assert.deepEqual([w.slice(0, 2), w.slice(-2)], [r.slice(0, 2), r.slice(-2)], `${id} ${i}`); assert.ok(bend(w) < 0.01, `${id} ${i}: straight too`); }
+  }
+});
+test('Q: how far may my elbows go out? The range stands there as a slice, from the sheet: he is in it when he does it right, out of it when wrong', () => {
+  assert.deepEqual(Object.keys(made).filter((id) => made[id].slices), ['db-bench', 'leg-extension'], 'a back has no range: straight is straight');
+  for (const id of ['db-bench', 'leg-extension']) { const { right, wrong } = made[id].slices; for (const s of right[0]) assert.ok(s[8] > 70, `${id} right ${s[8]}`); for (const s of wrong[0]) assert.equal(s[8], 0, `${id} wrong`); }
+});
+test('Q: which way do I go wrong? The deadlift\'s back is a straight line, the thigh on the leg extension tips, the elbows on the bench go straight out', () => {
+  const { rdl, 'db-bench': bench, 'leg-extension': leg } = made;
+  assert.equal(rdl.right[0][0].length, 4, 'two ends: straight'); assert.ok(bend(rdl.wrong[0][0]) > 0.02);
+  const off = (l) => Math.min(Math.abs(steep(l)), 180 - Math.abs(steep(l))); // from level
+  assert.ok(off(bench.wrong[0][0]) < 15, `${off(bench.wrong[0][0])}`); assert.ok(off(bench.right[0][0]) > off(bench.wrong[0][0]) + 20);
+  assert.ok(Math.abs(steep(leg.right[0][0]) - steep(leg.wrong[0][0])) > 8);
+});
+test('what teaches is whole in every place: tall, wide, square, on a phone or a TV, and never seen past the sides of the film where he is', () => {
+  for (const [id, { box: [l, t, r, b] }] of Object.entries(made)) for (const [w, h] of PLACES) {
+    const [x, y, wide, high] = sourceOf([l, t, r, b], w, h), a = `${id} ${w}x${h}`; assert.ok(x <= l + 1e-9 && y <= t + 1e-9 && x + wide >= r - 1e-9 && y + high >= b - 1e-9, a); assert.ok(Math.abs(wide / high - w / h) < 1e-9, a);
+    if (high <= 1) assert.ok(y >= 0 && y + high <= 1 + 1e-9, a); if (wide <= 1) assert.ok(x >= 0 && x + wide <= 1 + 1e-9, a);
+  }
+});
+test('a line goes evenly from one written moment to the next, also over the end of the round', () => {
+  const times = [[[0, 0, 10, 0]], [[0, 10, 10, 10]]]; assert.deepEqual(lineAt(times, 0.25), [[0, 5, 10, 5]]); assert.deepEqual(lineAt(times, 0.75), [[0, 5, 10, 5]]); assert.deepEqual(lineAt(times, 1), times[0]);
+});

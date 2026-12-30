@@ -36,7 +36,7 @@ test('no drawing can stand on the page: nothing there draws one, whether a pictu
 test('each picture shows what he does today, in the tank and bare, and none is left over (else: node tools/lifter3d/how.mjs)', async () => {
   for (const top of MADE) assert.deepEqual(await stale(top), [], top);
   const body = await readBody(); for (const id of Object.keys(HOW)) assert.deepEqual(HOW[id].steps, await shownOf(id, body), id);
-  for (const dir of SETS) assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.values(HOW).flatMap((l) => Object.values(l.steps)))].map((f) => `${f}.webp`).sort());
+  for (const dir of SETS) assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.webp')).sort(), [...new Set(Object.entries(HOW).flatMap(([id, l]) => [...Object.values(l.steps), ...(l.pair ? [`${id}-pair`] : [])]))].map((f) => `${f}.webp`).sort());
 });
 test('Q: "Rounding your back, it says. Is that what he does?" the back is bent, and his hips and knees are where the good rep has them', async () => {
   const body = await readBody(), rounds = Object.keys(HOW).filter((id) => avoids(id) === 'Rounding your back'); assert.ok(rounds.includes('rdl'));
@@ -52,9 +52,9 @@ test('every lift moves on its how-to page: a rep from its own side, or from two,
   assert.deepEqual(MOVED.filter((id) => !hasLoop(id, { view: 'angles' }) && !hasLoop(id, { view: 'rep' })), []);
   for (const dir of SETS) for (const id of Object.keys(HOW)) if (HOW[id].film) assert.ok(statSync(new URL(`${id}.mp4`, dir)).size > 10_000, id);
 });
-test('light on a phone: a page of pictures under 250 KB, a film under 400 KB', () => {
+test('light on a phone: a page of pictures under 250 KB, a film under 400 KB, one that holds him twice under 600', () => {
   for (const dir of SETS) { const size = (f) => statSync(new URL(f, dir)).size;
-  for (const id of Object.keys(HOW)) { assert.ok([...new Set(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); } }
+  for (const id of Object.keys(HOW)) { assert.ok([...new Set(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); if (HOW[id].pair) { assert.ok(size(`${id}-pair.mp4`) < 600_000, `${id} pair`); assert.ok(size(`${id}-pair.webp`) < 40_000); } } }
 });
 test('bare is followed on the how-to too: pictures, the moving rep and the loop, and only that set is asked for', () => {
   const all = () => [howUrl('rdl', 'start'), loopFile('rdl-rep', 'mp4'), loopFile('rdl-rep', 'webp'), standIn(moveFor('rdl'), 0.2), loopFile('row-angles', 'mp4'), loopFile('row-side', 'webp')];

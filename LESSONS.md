@@ -65,7 +65,7 @@ and the page audit (`npm run audit`) are our fast loop.
 ### Pictures
 - Render the page, not a part; pixel diffs need a control; fixed clock, no animation; deploy cards: shot screens; one context each [37, 56, 65, 81, 87, 118, 152, 172]
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
-- Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
+- Fit-test strings, cards, big type; limbs reach marks; frames obey the body, read as lifts; shoot states; words measured; right by wrong; film motion; read pictures [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179, 241, 242]
 ### Performance
 - Bank before/after; keep what a role loads short [83, 84, 137, 148]
 - Script a step done twice; derived renders after paint [66, 74]
@@ -1024,3 +1024,8 @@ Rule: "today" in a comparison is the real page's own picture, in the same state 
 looked at every lift, small, and called them right. **Why:** a loose cloth keeps the gap it has on a standing man; a slimmed skin keeps few points where a straight leg is flat, and those are the ones that
 bend; the seat had been wrong for days under a dark, tight pair of shorts. **Do instead:** pose him, don't only stand him: `test/strength/lifter3d-bend.test.js` measures hem, knee and seat in every lift.
 Look at a joint so close that it fills the picture, bent as far as any lift bends it, before calling a body or a garment done.
+
+## 242. The strongest single picture lost to two weaker ones side by side (Dec 30, lines on the how-to)
+Seventeen designs were judged one at a time: how big he is, how soon the line reads. That ranked a big lifter whose line bends red for a second above two smaller ones, right and wrong together. The owner took the pair at once: it helps him spot the difference. Half the size had counted against it, and nobody had asked what the picture is for.
+The next round leaned the same way twice more: halves on top of each other because he is bigger so, and the slice of good angles dropped twice as clutter. He took next to each other, and the slice.
+Rule: when the job is to tell two things apart, both are in view at the same moment, next to each other, in step, from one camera, and what is allowed is drawn with them; size comes after that.

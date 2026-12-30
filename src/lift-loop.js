@@ -2,7 +2,7 @@
  * A lift going round for ever: one contained part, the same wherever a lift is shown. He does the rep at a set's own pace and it ends exactly where it began, so nobody
  * can say where the round starts.
  *
- *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/); plain: no light; lead: the one that matters on this page (today's first lift)
+ *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/), or "pair": the rep right and wrong at the same time (lift-pair.js); plain: no light; lead: the one that matters on this page (today's first lift)
  *   loop.waitAt = 2.25; loop.hurry()                            he stands still a beat longer at that second of every round (null: nowhere), and gets there fast this once
  *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
@@ -19,19 +19,22 @@
 import { LOOPS } from './lifter3d/loops/index.js';
 import { CLOSE, CREDIT } from './lifter3d/close/index.js';
 import { HOW } from './lifter3d/how/index.js';
+import { makePair } from './lift-pair.js';
 import { wears } from './strength/wears.js';
 
 export { CREDIT };
 /** A lift's rep, one side, no words of its own: the films of the how-to pages (tools/lifter3d/how.mjs). */
 const REPS = Object.fromEntries(Object.entries(HOW).filter(([, h]) => h.film).map(([id, h]) => [`${id}-rep`, { mp4: id, webp: h.steps.start, words: [], says: '' }]));
+/** A lift right and wrong together: one film from the far end of the rep round to it again, so its still is the moment that shows the difference. */
+const PAIRS = Object.fromEntries(Object.entries(HOW).filter(([, h]) => h.pair).map(([id, h]) => [`${id}-pair`, { mp4: `${id}-pair`, webp: `${id}-pair`, json: `${id}-pair`, pair: h.pair, words: [], says: '' }]));
 /** The way into a lift, as a film of its own (tools/lifter3d/way-in.mjs): its still is the how-to page's picture of that step. */
 const WAYS = { 'db-bench-in': { mp4: 'db-bench', webp: HOW['db-bench'].steps['setup-2'], words: [], says: '' } };
-const ALL = { ...LOOPS, ...CLOSE, ...REPS, ...WAYS };
+const ALL = { ...LOOPS, ...CLOSE, ...REPS, ...PAIRS, ...WAYS };
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(ALL[loopKey({ lift, ...o })]);
 /** Where a film or its still lies: of him in the tank, or bare if that was chosen, so only that one is ever fetched. */
-export const file = (key, end) => new URL((REPS[key] ?? WAYS[key]) ? `./lifter3d/${WAYS[key] && end === 'mp4' ? 'way-in' : 'how'}/${wears() === 'bare' ? 'bare/' : ''}${ALL[key][end]}.${end}` : CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
+export const file = (key, end) => new URL((REPS[key] ?? PAIRS[key] ?? WAYS[key]) ? `./lifter3d/${WAYS[key] && end === 'mp4' ? 'way-in' : 'how'}/${wears() === 'bare' && end !== 'json' ? 'bare/' : ''}${ALL[key][end]}.${end}` : CLOSE[key] ? `./lifter3d/close/${CLOSE[key].file}.${end}` : `./lifter3d/loops/${wears() === 'bare' ? 'bare/' : ''}${key}.${end}`, import.meta.url).href;
 
 /** The still of a lift's film from that view. */
 export const stillOf = (lift, view) => file(loopKey({ lift, view }), 'webp');
@@ -69,13 +72,20 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     this.asks.lead = this.hasAttribute('lead');
     this.still = Object.assign(new Image(...(this.is_.size ?? [1080, 1080])), { src: file(key, 'webp'), alt: this.is_.says, decoding: 'async' });
     this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; }); this.called = (this.is_.views ?? []).map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text, className: 'view' }); n.setAttribute('aria-hidden', 'true'); return n; });
-    this.replaceChildren(this.still, ...this.words, ...this.called); this.say(0); this.dataset.state = 'still';
+    this.replaceChildren(this.still, ...this.words, ...this.called); if (this.is_.pair) this.twice(key);
+    this.say(0); this.dataset.state = 'still';
     if (!this.wired) {
       this.wired = true; const touch = (on) => { Object.assign(this.asks, { touched: on ? performance.now() : 0, rested: false }); settle(); };
       this.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && touch(true)); this.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && touch(false));
       this.addEventListener('click', () => { if (this.dataset.state !== 'plays') return touch(true); Object.assign(this.asks, { touched: 0, rested: true }); settle(); });
     }
     page.all.add(this); eye().observe(this);
+  }
+  /** Both at once: the film and its still are only looked at, the page sees what is drawn from them. */
+  twice(key) {
+    const pair = (this.pair = makePair(this, this.is_.pair)), again = () => this.say(this.film?.currentTime ?? 0); this.still.addEventListener('load', again);
+    fetch(file(key, 'json')).then((r) => (r.ok ? r.json() : null)).then((lines) => { pair.lines = lines; again(); }, () => {});
+    (this.fits = new ResizeObserver(() => pair.sizes())).observe(this);
   }
   waitAt = null;
   hurry() { this.on(); if (this.film) this.film.playbackRate = this.waitAt == null || calm() ? 1 : HURRY; }
@@ -84,8 +94,8 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
   on() { if (!this.stands) return; clearTimeout(this.stands); this.stands = null; const v = this.film; if (!v || this.dataset.state === 'still') return; v.play().then(() => this.watch(v), () => {}); }
   /** Something else moves on the page: this one ends its round and rests, or may go on. */
   hold(on) { Object.assign(this.asks, { touched: 0, rested: on }); settle(); }
-  disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
-  say(t) { [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
+  disconnectedCallback() { page.all.delete(this); this.fits?.disconnect(); this.pair = this.fits = null; page.eye?.unobserve(this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
+  say(t) { this.pair?.draw(this.film?.readyState > 1 ? this.film : this.still, t); [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
   load() {
     return (this.coming ??= fetch(file(this.key, 'mp4')).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => {

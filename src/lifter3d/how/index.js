@@ -136,6 +136,14 @@ export const HOW = {
    "mistake": "leg-extension-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.252,
+    0.041,
+    0.734,
+    0.577
+   ]
+  },
   "box": [
    0.615,
    0.505,
@@ -207,6 +215,14 @@ export const HOW = {
    "mistake": "rdl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.299,
+    0.047,
+    0.716,
+    0.656
+   ]
+  },
   "box": [
    0.525,
    0.521,
@@ -357,6 +373,14 @@ export const HOW = {
    "mistake": "db-bench-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.453,
+    0.1,
+    0.802,
+    0.49
+   ]
+  },
   "box": [
    0.5,
    0.555,
