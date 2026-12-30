@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8dc7f5c",
+    "at": "2026-12-30T06:46:48.922Z",
+    "run": "52697048420",
+    "note": "Keep the reps you did when nobody answered the count; Accept the decision on releases that name their drafts; Record the lifting page with the rep fixes (K-174); +8 more. Look at screens: lift-done, lift-watch."
+  },
+  {
     "sha": "a42a453",
     "at": "2026-12-30T06:42:24.046Z",
     "run": "52696367715",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T20:31:50.311Z",
     "run": "52607340338",
     "note": "Fold 39 processes into the release check, and hold Pause still (#201). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "79c0512",
-    "at": "2026-12-29T20:07:34.449Z",
-    "run": "52602972815",
-    "note": "Keep notes private, hold after a call for help, trust the mic (#204). Nothing to rate: no screen or spoken line differs."
   }
 ]

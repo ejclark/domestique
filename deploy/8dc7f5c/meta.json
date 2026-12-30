@@ -1,37 +1,28 @@
 {
-  "before": "4c38bf3d13195657bbec46b2d6ee5f217d044ac4",
-  "after": "79c051296039efdeec55f0628bdf6c8c721e271c",
-  "paths": 34,
+  "before": "a42a453d831d4c00cdeff3fd0851327efd51f0d4",
+  "after": "8dc7f5cbbc5378088595c3231254470f650d0977",
+  "paths": 13,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
       "LESSONS.md",
-      "docs/adr/0100-you-talk-to-the-coach-as-to-a-trainer.md",
-      "docs/adr/0104-the-laptop-signs-in-through-the-public-page.md",
-      "docs/adr/0116-what-you-call-out-mid-lift-is-kept.md",
+      "docs/adr/0124-a-release-says-which-drafts-it-takes-in.md",
+      "docs/adr/README.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-149.json",
-      "metrics/critic/K-149.txt",
-      "test/acceptance/help-holds.test.js",
-      "test/acceptance/help-in-notes.test.js",
-      "test/acceptance/lift-remarks.test.js",
-      "test/acceptance/open-mic.test.js",
-      "test/fixtures/remarks/lines.json",
-      "test/local/lifts-across.test.js",
+      "test/acceptance/lift-open-count.test.js",
+      "test/acceptance/lift-rehearsal.test.js",
       "test/strength/buddy-page.test.js",
-      "tools/local/serve.mjs",
-      "tools/look/signed-out.json",
-      "tools/rehearse/remarks.mjs"
+      "test/strength/orders-in-talk.test.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 105531,
-    "total": 106854
+    "screens": 94161,
+    "total": 95701
   },
   "skipped": [],
   "screens": [
@@ -39,19 +30,29 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 6529,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 81,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2273
+      }
     },
     {
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4574,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 78,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2242
+      }
     },
     {
       "screen": "focus",
@@ -102,15 +103,10 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 9773,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 43,
-        "y0": 172,
-        "x1": 1023,
-        "y1": 2153
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -275,7 +271,7 @@
       "box": null
     },
     {
-      "screen": "lift-feedback",
+      "screen": "lift-remark",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -313,20 +309,30 @@
     {
       "screen": "lift-done",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 7674,
+      "strong": 6388,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 311,
+        "y0": 1137,
+        "x1": 761,
+        "y1": 1238
+      }
     },
     {
       "screen": "lift-watch",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 37134,
+      "strong": 6546,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 42,
+        "y0": 186,
+        "x1": 610,
+        "y1": 1918
+      }
     },
     {
       "screen": "lift-taps",
@@ -392,5 +398,8 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "lift-done-day:changed",
+    "lift-watch-day:changed"
+  ]
 }
