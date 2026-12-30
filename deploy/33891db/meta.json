@@ -1,34 +1,22 @@
 {
-  "before": "5959980b6675a574dcd9fa4208147b0b989e71fe",
-  "after": "e0190c9d93bf46c10152fc95653086ef478b7bf9",
-  "paths": 251,
+  "before": "8ef2854dfd16b952fcc7eb060ae2d9be0d6fb511",
+  "after": "33891db676499d340c1375ea2eb6c1dad1074316",
+  "paths": 7,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
-      "docs/adr/0111-the-garage-has-its-own-colors-and-one-hand.md",
-      "docs/adr/0115-clothes-are-a-layer-on-the-skin.md",
-      "docs/palette.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-158.json",
-      "metrics/critic/K-158.txt",
-      "test/strength/lifter3d-around.test.js",
-      "test/strength/lifter3d-light-line.test.js",
-      "test/strength/lifter3d-tank.test.js",
-      "tools/lifter3d/around.html",
-      "tools/lifter3d/loops.mjs",
-      "tools/lifter3d/tank/README.md",
-      "tools/lifter3d/tank/wears.mjs"
+      "tools/e2e/lift-top.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 103364,
-    "total": 104660
+    "screens": 90086,
+    "total": 91559
   },
   "skipped": [],
   "screens": [
@@ -99,15 +87,10 @@
       "screen": "strength",
       "theme": "day",
       "kept": false,
-      "changed": 6944,
-      "strong": 8,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 247,
-        "y0": 2344,
-        "x1": 285,
-        "y1": 2352
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -229,30 +212,20 @@
     {
       "screen": "lift-today",
       "theme": "day",
-      "kept": true,
-      "changed": 142655,
-      "strong": 167,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 161,
-        "y0": 2142,
-        "x1": 285,
-        "y1": 4489
-      }
+      "box": null
     },
     {
       "screen": "lift-body",
       "theme": "day",
-      "kept": true,
-      "changed": 137397,
-      "strong": 53,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 361,
-        "y0": 1397,
-        "x1": 870,
-        "y1": 1441
-      }
+      "box": null
     },
     {
       "screen": "lift-ready",
@@ -266,16 +239,11 @@
     {
       "screen": "lift-set",
       "theme": "day",
-      "kept": true,
-      "changed": 323026,
-      "strong": 227,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 685,
-        "y0": 735,
-        "x1": 812,
-        "y1": 771
-      }
+      "box": null
     },
     {
       "screen": "lift-rest",
@@ -287,7 +255,7 @@
       "box": null
     },
     {
-      "screen": "lift-feedback",
+      "screen": "lift-remark",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -298,11 +266,16 @@
     {
       "screen": "lift-next",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 23974,
+      "strong": 20433,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 43,
+        "y0": 1272,
+        "x1": 707,
+        "y1": 1372
+      }
     },
     {
       "screen": "lift-bar",
@@ -326,15 +299,10 @@
       "screen": "lift-done",
       "theme": "day",
       "kept": false,
-      "changed": 60781,
-      "strong": 34,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 118,
-        "y0": 548,
-        "x1": 669,
-        "y1": 962
-      }
+      "box": null
     },
     {
       "screen": "lift-watch",
@@ -410,8 +378,6 @@
     }
   ],
   "kept": [
-    "lift-today-day:changed",
-    "lift-body-day:changed",
-    "lift-set-day:changed"
+    "lift-next-day:changed"
   ]
 }
