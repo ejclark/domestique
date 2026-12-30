@@ -271,6 +271,7 @@ export class Cdp {
         this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
         return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
       },
+      /** Never about:blank and then a page of ours: once a clip was fetched this Chrome doesn't come back from there. A reload and a link do (Dec 30), so a person never meets it */
       go: (url) => this.send('Page.navigate', { url }, sessionId),
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),

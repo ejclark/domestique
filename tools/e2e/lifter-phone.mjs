@@ -12,9 +12,9 @@ export const lifterPhoneScenario = {
   async run() {
     const r = await visit({ net: 'slow', day: '', change: true }), sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
     if (!r.there) throw new Error(`he never stood: ${r.why || 'two minutes gone'}`);
-    const over = [r.there > SOON.stands && `he stands after ${sec(r.there)}, the limit is ${sec(SOON.stands)}`, r.longest > SOON.still && `the page stands still for ${sec(r.longest)}, the limit is ${sec(SOON.still)}`, r.loads > 1 && `he was loaded ${r.loads} times`, r.kb.solid > SOON.kb && `he is ${r.kb.solid} KB, the limit is ${SOON.kb}`].filter(Boolean);
+    const over = [r.there > SOON.stands && `he stands after ${sec(r.there)}, the limit is ${sec(SOON.stands)}`, r.longest > SOON.still && `the page stands still for ${sec(r.longest)}, the limit is ${sec(SOON.still)}`, r.loads > 1 && `he was loaded ${r.loads} times`, r.kb.solid > SOON.kb && `he is ${r.kb.solid} KB, the limit is ${SOON.kb}`, r.kb.pics > SOON.pics && `his pictures on the page are ${r.kb.pics} KB, the limit is ${SOON.pics}`].filter(Boolean);
     if (over.length) throw new Error(over.join('; '));
-    return { stands: sec(r.there), afterStart: sec(r.afterTap), still: sec(r.longest), kb: r.kb.solid, ...(r.froze && { again: 'the first Chrome\'s network hung' }) };
+    return { stands: sec(r.there), afterStart: sec(r.afterTap), still: sec(r.longest), kb: r.kb.solid, pics: r.kb.pics, ...(r.froze && { again: 'the first Chrome\'s network hung' }) };
   },
 };
 

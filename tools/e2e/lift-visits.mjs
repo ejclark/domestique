@@ -47,7 +47,7 @@ export const liftVisitsScenario = {
       must(!bad.length, `on ${name}: ${bad.slice(0, 3).join(', ')}`);
     }
     await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
-    await p.go('about:blank'); await p.go(`${base}strength.html`); await lands('by a bookmark');
+    await p.go(`${base}apps.html`); await p.go(`${base}strength.html`); await lands('by a bookmark');
 
     const kept = `localStorage.getItem('${KEY}')`, was = await p.evaluate(kept);
     await p.tap('#left-later');
