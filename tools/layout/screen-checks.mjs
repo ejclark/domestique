@@ -63,7 +63,7 @@ export const PROBE = `(() => {
       for (const o of document.elementsFromPoint(b.l + (b.r - b.l) * fx, b.t + (b.b - b.t) * fy)) {
         if (o === e || o.contains(e) || e.contains(o)) break;
         if (o instanceof SVGElement) continue;
-        const s = getComputedStyle(o);
+        const s = getComputedStyle(o); if (s.opacity === '0') continue; /* a phone's own list, clear, over the number it changes */
         if (alpha(s.backgroundColor) > 0.6 || /gradient|url/.test(s.backgroundImage)) { hits++; by.set(o, (by.get(o) ?? 0) + 1); break; }
       } }
     if (!hits) return null;
@@ -76,7 +76,7 @@ export const PROBE = `(() => {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const own = new Map();
     while (walk.nextNode()) { const t = walk.currentNode; const e = t.parentElement; if (t.data.trim() && !/^(SCRIPT|STYLE|TITLE|DESC|OPTION|NOSCRIPT|TEMPLATE)$/i.test(e.tagName)) own.set(e, [...(own.get(e) ?? []), t]); }
     for (const [e, nodes] of own) {
-      if (!seen(e)) continue;
+      if (!seen(e) || getComputedStyle(e).clipPath === 'inset(50%)') continue; /* words for a screen reader cover nothing and are covered by nothing */
       const range = document.createRange(); range.setStart(nodes[0], 0); range.setEnd(nodes.at(-1), nodes.at(-1).data.length);
       const r = range.getBoundingClientRect(); if (r.width < 1) continue; const shown = cut(e, r); const b = shown ?? { l: r.left, t: r.top, r: r.right, b: r.bottom }; /* scrolled out of its box: kept, as off screen */
       const s = getComputedStyle(e); const svg = e instanceof SVGElement; const m = svg ? e.getScreenCTM() : null;

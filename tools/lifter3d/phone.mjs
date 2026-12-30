@@ -27,7 +27,8 @@ export const NETS = { slow: { down: 1.6e6, wait: 150 }, fast: { down: 9e6, wait:
 // It goes back to 20000 in the change that makes the page open lighter; nothing else may use the room.
 // kb was 800 for the drawn man alone (670). The film man (docs/adr/0121) brings 1.9 MB of his own, fetched once and kept. He may not cost time: on a line too slow for him
 // the drawn man stands there within the same seconds, and he comes at the next visit.
-export const SOON = { stands: 23000, still: 4000, kb: 2700 };
+// pics: his pictures and the one moving film on the lifting page (lifter3d/how/, loops/), which come whether he stands or not: counted apart since the page opens on them (ADR 0123).
+export const SOON = { stands: 23000, still: 4000, kb: 2700, pics: 450 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain', '.bin': 'application/octet-stream' };
 /** The site over one connection, squeezed where that helps. line: { down, wait } makes the line itself slow, so that Chrome's own brake isn't needed. */
 export async function host(root = ROOT, line = null) {
@@ -100,14 +101,14 @@ export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, 
     await new Promise((ok) => setTimeout(ok, wait)); if (change) await p.run(`document.getElementById('easy-row').click()`); const tap = await now(); await p.run(`document.getElementById('start').click()`);
     let s; for (const end = Date.now() + 120000; Date.now() < end; ) { s = await state(); if (s.has || s.why) break; await new Promise((ok) => setTimeout(ok, 100)); }
     const there = await now(), files = JSON.parse(await p.run(`JSON.stringify(performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime, r.responseEnd]))`)), stood = JSON.parse(await p.run('JSON.stringify(stood)')).filter(([at]) => at > page).map(([, ms]) => ms);
-    const solid = files.filter(([f]) => f.includes('/lifter3d/')), kb = (is) => Math.round([...site.sent].reduce((a, [f, b]) => a + (is(f) ? b : 0), 0) / 1024), his = (f) => f.includes('/lifter3d/');
+    const solid = files.filter(([f]) => f.includes('/lifter3d/')), kb = (is) => Math.round([...site.sent].reduce((a, [f, b]) => a + (is(f) ? b : 0), 0) / 1024), pics = (f) => /\/lifter3d\/(how|loops)\/.*\.(webp|mp4)$/.test(f), his = (f) => f.includes('/lifter3d/') && !pics(f);
     return { net, day, cpu, froze, page: Math.round(page), tap: Math.round(tap), there: s.has ? Math.round(there) : null, afterTap: s.has ? Math.max(0, Math.round(there - tap)) : null, why: s.why, loads: s.loads, loadMs: s.loadMs,
-      longest: Math.round(Math.max(0, ...stood)), kb: { page: kb((f) => !his(f)), solid: kb(his) }, files: { page: files.length - solid.length, solid: solid.length }, solidFrom: Math.round(Math.min(...solid.map((f) => f[1]))), solidIn: Math.round(Math.max(...solid.map((f) => f[2]))), ...(process.env.FILES && { list: solid }) };
+      longest: Math.round(Math.max(0, ...stood)), kb: { page: kb((f) => !his(f) && !pics(f)), solid: kb(his), pics: kb(pics) }, files: { page: files.length - solid.length, solid: solid.length }, solidFrom: Math.round(Math.min(...solid.map((f) => f[1]))), solidIn: Math.round(Math.max(...solid.map((f) => f[2]))), ...(process.env.FILES && { list: solid }) };
   } finally { await p.close(); site.close(); }
 }
 if (process.argv[1]?.endsWith('phone.mjs')) {
   const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a === '--json' || a === '--change') o[a.slice(2)] = true; else if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
   const r = await visit({ net: words[0], day: words[1] ?? 'easy', ...(o.cpu && { cpu: +o.cpu }), ...(o.wait && { wait: +o.wait }), ...(o.root && { root: o.root }), change: Boolean(o.change) });
-  console.log(o.json ? JSON.stringify(r) : `${r.net}, ${r.day || 'the next'} day: the page answers after ${(r.page / 1000).toFixed(1)} s; Start at ${(r.tap / 1000).toFixed(1)} s; he stands ${r.there ? `at ${(r.there / 1000).toFixed(1)} s, ${(r.afterTap / 1000).toFixed(1)} s after Start` : `never: ${r.why || 'two minutes gone'}`}. Page ${r.kb.page} KB in ${r.files.page} files; he is ${r.kb.solid} KB in ${r.files.solid} files, fetched from ${(r.solidFrom / 1000).toFixed(1)} to ${(r.solidIn / 1000).toFixed(1)} s; loaded ${r.loads} time(s), the last took ${(r.loadMs / 1000).toFixed(1)} s; the page stood still for ${(r.longest / 1000).toFixed(1)} s at the longest`);
+  console.log(o.json ? JSON.stringify(r) : `${r.net}, ${r.day || 'the next'} day: the page answers after ${(r.page / 1000).toFixed(1)} s; Start at ${(r.tap / 1000).toFixed(1)} s; he stands ${r.there ? `at ${(r.there / 1000).toFixed(1)} s, ${(r.afterTap / 1000).toFixed(1)} s after Start` : `never: ${r.why || 'two minutes gone'}`}. Page ${r.kb.page} KB in ${r.files.page} files and ${r.kb.pics} KB of his pictures; he is ${r.kb.solid} KB in ${r.files.solid} files, fetched from ${(r.solidFrom / 1000).toFixed(1)} to ${(r.solidIn / 1000).toFixed(1)} s; loaded ${r.loads} time(s), the last took ${(r.loadMs / 1000).toFixed(1)} s; the page stood still for ${(r.longest / 1000).toFixed(1)} s at the longest`);
   process.exit(0);
 }

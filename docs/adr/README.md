@@ -147,3 +147,4 @@ What gets easier, what gets harder, what to watch.
 | [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
 | [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
 | [0122](0122-called-out-becomes-a-clean-issue.md) | Something wrong with the app, called out mid-workout, becomes a public issue by itself: picked from a fixed list of our own words, tied by a random ID to the words in the private database | proposed |
+| [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
