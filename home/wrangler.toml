@@ -7,6 +7,11 @@ preview_urls = false
 
 [vars]
 SITE = "https://ejclark.github.io"
+# The number of the standing issue the server writes on when something was called out (ADR 0122). Empty: it is noted in the database and nothing goes public.
+BELL = ""
+
+[ai]
+binding = "AI"
 
 [[d1_databases]]
 binding = "DB"

@@ -1,0 +1,32 @@
+# Something called out mid-workout becomes a clean issue, and the project's chat wakes (ADR 0122). The home online (home/remarks.js) writes on one standing
+# issue, the bell; that edit starts this. Nothing polls. Only the owner's own edit of an issue with that title counts, and only words from our own list get
+# through (tools/home/called-out.mjs). The list is written on by GitHub's bot, so no person's name stands on it.
+name: called-out
+on:
+  issues:
+    types: [edited]
+permissions: {}
+
+jobs:
+  file:
+    if: github.event.issue.user.login == github.repository_owner && github.event.sender.login == github.repository_owner && github.event.issue.title == 'Bell, never close it: the app rings here'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    # One at a time, or two of the same problem would become two issues
+    concurrency:
+      group: called-out
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            home
+            tools/home
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BELL: ${{ github.event.issue.body }}
+        run: node tools/home/called-out.mjs

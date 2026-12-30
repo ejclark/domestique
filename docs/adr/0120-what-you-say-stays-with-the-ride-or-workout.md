@@ -2,6 +2,7 @@
 
 - Status: accepted (the owner, Dec 29, 2026: a word to say first is one more thing to remember, all of a ride is private to its rider and what they say is part of it; the plan put to him was answered with a yes)
 - Date: 2026-12-29
+- Changed by: 0122 (a fault called out also makes an issue, in our own words; the words themselves still go nowhere else)
 - Structural: rides send words out by themselves for the first time, the public feedback list and everything that fed it goes, and the home online stops writing to GitHub
 - Replaces: 0053 (a ride's feedback, on a public list) whole. In 0116: "note" and "feedback" as the way in, and its 13 s. In 0036: a rider's notes as lines of their own in the report
 
