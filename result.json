@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop,phone",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"set\": 2}, {\"run\": 20}, {\"js\": \"[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')\"}, {\"say\": \"options\", \"wait\": 4, \"pic\": \"options-voice\"}, {\"js\": \"[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')\"}, {\"say\": \"how do I do this\", \"wait\": 6, \"pic\": \"how-voice\"}, {\"js\": \"[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')\"}, {\"say\": \"back\", \"wait\": 5, \"pic\": \"back-voice\"}, {\"js\": \"[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')\"}, {\"set\": 1}, {\"say\": \"options\", \"wait\": 4, \"pic\": \"options-with-question\"}, {\"js\": \"[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')\"}, {\"set\": 25}, {\"run\": 12}, {\"say\": \"I got 9\", \"wait\": 5, \"pic\": \"end-1\"}, {\"say\": \"all of them\", \"wait\": 5}, {\"say\": \"I got eight\", \"wait\": 5}, {\"say\": \"skip\", \"wait\": 4}, {\"say\": \"seven\", \"wait\": 5, \"pic\": \"end-2\"}, {\"js\": \"(()=>{const s=document.getElementById('summary'); s.scrollTop=99999; window.scrollTo(0,99999); return [s.scrollTop,scrollY,s.scrollHeight,s.clientHeight]})()\", \"pic\": \"end-bottom\"}, {\"js\": \"[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 42
+}
