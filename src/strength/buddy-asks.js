@@ -25,6 +25,12 @@ export const asks = {
     return this.tank.rows.filter((k) => log[k]?.rir == null && (this.tank.rows.length > 1 || k === pending));
   },
 
+  /** The set, or both of a pair, whose reps left are still to be told. @returns {number[]} places in the log */
+  tankRows() {
+    const { log, step } = this.session, last = log.length - 1, [a, b] = [log[last - 1], log[last]];
+    return b?.kind === 'work' && step.pair === 'B' && a?.kind === 'work' && a.rir == null ? [last - 1, last] : [last];
+  },
+
   /**
    * The open question of a rest. @returns {{id: string, line: string, words: string[], free?: boolean, buttons: [string, string][]}|null}
    *   words: what can be said back; free: no answer is fine
@@ -42,7 +48,7 @@ export const asks = {
     if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
     const back = this.again?.i === s.i && this.now() - this.again.at < TANK_MS && this.openRow() === row; // they pressed "10? reps"
     if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
-    if (back || (this.hurried && this.askedAll)) return { id: 'all', line: `Last set: did you get all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
+    if (back || this.hurried) return { id: 'all', line: `Last set: all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
     const [k] = this.tankOf();
     if (k == null) return null;
     const both = this.tank.rows.length > 1;

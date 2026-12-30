@@ -11,9 +11,8 @@
     grid-template-areas: "bar bar bar bar bar" ". label line . next" ". clock line . next" ". kept kept kept next" ". said said said stage" ". act act act stage"; }
   #live[data-wired="true"] > .st-wire { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-  /* The lifter, to the page's foot and its right edge. He steps back until the steps begin */
+  /* The lifter, to the page's foot and its right edge. He does the lift from the first second */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: var(--fr-him-from, 5) / 5 / -1 / -1; margin: 0 0 0 var(--fr-him-left, var(--him)); visibility: visible; transition: opacity 0.8s; }
-  #live#live[data-screen="rest"][data-idle="true"] > .st-stage { opacity: 0.6; }
   #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage::after { display: none; } /* the floor line: the camera goes over and round him here */
 
   /* How long */
@@ -94,6 +93,21 @@
   #live#live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 5; margin-left: var(--him); }
   #live#live[data-screen="rest"]:is([data-options="true"], :has(> .st-can-say:not([hidden]))) .st-foot { visibility: hidden; } /* the options, or the words that open them, have its place */
   #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]), #live#live[data-screen="rest"][data-buttons="true"] .st-foot { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* with the words, on the left: across the middle it ran over his feet; beside the buttons nearly every line takes two, and the page's end cut the lower one and the floor */
+
+  /* What time it is, beside when it ends: how long is left is read off the two */
+  body.st-lift #live#live > .st-bar > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
+  .st-now:not(:empty) { display: block; color: var(--muted); font: 700 24px/1.1 var(--font-num); letter-spacing: -0.01em; }
+  .st-lift #live#live > .st-track { left: 336px; }
+
+  /* The steps while he goes through them: the one he is at, large, in one place; asked for, all of them stand there to press (part-film.js) */
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) { display: grid; }
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li { grid-area: 1 / 1; padding-left: 0; background: none; color: var(--cue); font: 700 40px/43px var(--font-text); }
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li::before { display: none; }
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li:not([data-on="true"]) { visibility: hidden; }
+
+  /* What the coach asks: one line in the letters of everything else that is read here, and the answers. What to say is what they say */
+  #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-line { font: 700 26px/1.2 var(--font-text); letter-spacing: 0; }
+  #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"]:has(.st-ask-ways button) .st-ask-say { display: none; }
 
   /* Before the first set there is no clock yet: what to say has its place */
   .st-lift #live#live[data-screen="ready"] > .st-label { grid-area: 2 / 2 / 4 / 4; align-self: end; margin: 0; font-size: 34px; line-height: 64px; white-space: nowrap; }

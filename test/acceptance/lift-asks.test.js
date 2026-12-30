@@ -69,7 +69,7 @@ test('Q: "Did you get them all?" Can I press it, and how many if not?', async ()
   await g.wait(7);
   const { reps } = last(g);
   assert.ok(g.spoken.some((s) => s.text === 'Did you get them all?'));
-  assert.equal(view(g).ask.line, `Last set: did you get all ${reps}?`);
+  assert.equal(view(g).ask.line, `Last set: all ${reps}?`);
   assert.ok(g.buddy.tapped('no'));
   await g.wait(3);
   assert.equal(g.spoken.at(-1).text, 'How many did you get?');
@@ -95,7 +95,11 @@ test('Q: "How many more could you have done?" Can I press it, and does it go by 
     return g;
   };
   const g = await find();
-  assert.match(g.spoken.at(-1).text, /How many (more could you have done|were left on each)\?/);
+  assert.equal(view(g).ask.line, 'How many more could you have done?');
+  assert.doesNotMatch(g.spoken.at(-1).text, /How many/, 'on the screen at once');
+  const out = await find();
+  for (let k = 0; k < 40 && !/How many/.test(out.spoken.at(-1).text); k += 1) await out.wait(1);
+  assert.match(out.spoken.at(-1).text, /How many (more could you have done|were left on each)\?/, 'and out loud once they have their breath');
   assert.deepEqual(view(g).ask.buttons.map(([, label]) => label), ['0', '1', '2', '3', '4+']);
   const row = last(g);
   assert.ok(g.buddy.tapped('r2'));
@@ -108,7 +112,7 @@ test('Q: "How many more could you have done?" Can I press it, and does it go by 
 test('Q: It asks about two lifts at once. Can I press both?', async () => {
   const g = await rested({ workout: guessed, superset: true, n: 1 });
   for (let k = 0; k < 60 && view(g).ask?.id !== 'tank'; k += 1) await g.wait(1);
-  if (!/on each/.test(g.spoken.at(-1).text)) return assert.fail(`it asked ${g.spoken.at(-1).text}`);
+  assert.match(view(g).ask.line, /: how many more\?$/, 'it names the lift');
   const [a, b] = g.session.log.slice(-2);
   const first = view(g).ask.line;
   assert.ok(g.buddy.tapped('r1'));

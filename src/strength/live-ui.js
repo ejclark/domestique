@@ -444,7 +444,7 @@ export function restFoot({ ms, voice = false, soon = false, first = false, wait 
   if (down) return { say: down.replace(/\.$/, ''), hint: '' };
   if (wait) return { say: wait, hint: '' };
   const all = /all\?$/.test(asked);
-  const theirs = voice && asked && !soon ? ofLastSet(all ? `did you get all ${reps}?` : asked, all ? `“Yes” or “I got ${fewer(reps)}”` : '“Ten”') : null;
+  const theirs = voice && asked && !soon ? ofLastSet(all ? `all ${reps}?` : asked, all ? `“Yes” or “I got ${fewer(reps)}”` : '“Ten”') : null;
   if (theirs && askedMs < FRESH_MS) return theirs;
   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
   if (voice && fixing) return { say: '', hint: `Say “I got ${fewer(reps)}”, or “two left”`, asks: true };
