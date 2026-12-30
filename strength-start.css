@@ -30,6 +30,8 @@
     & #start { margin-top: 16px; min-height: 66px; font-size: 25px; padding: 0 8px; }
     & #start.st-goes-on { font-size: 20px; }
     & #start.st-early { min-height: 52px; font-size: 17px; }
+    &:has(#bonus-row:not([hidden])) #start.st-early { margin-top: 6px; }
+    &:has(#bonus-row:not([hidden])):has(#start.st-early) #today-title { margin-top: 6px; } /* a day that is done and has a bonus is the longest the column gets */
     & #start:not(.st-early, .st-goes-on) span { display: none; } /* the day's name is right above it */
     & :is(#buddy-row, #left-row, #easy-row, #bonus-row) { min-height: 0; margin-top: 5px; padding-block: 3px; border-bottom: 0; }
     & #buddy-row { border: 0; }
