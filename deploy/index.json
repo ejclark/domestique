@@ -1,5 +1,11 @@
 [
   {
+    "sha": "da886e7",
+    "at": "2026-12-30T11:05:58.394Z",
+    "run": "52736719852",
+    "note": "Check a microphone lost mid-rest, and name a run that hangs. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "147b4cd",
     "at": "2026-12-30T10:50:38.544Z",
     "run": "52734007871",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T06:00:34.670Z",
     "run": "52690802931",
     "note": "Name the drafts a release takes in, so they close with it; Name a taken-in draft by its new lines, and hold its green; Do what he says at once, also while the coach is answering; +3 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "898fc5c",
-    "at": "2026-12-30T05:56:34.613Z",
-    "run": "52690219843",
-    "note": "Keep a headset's music as it was while the hearing test listens. Nothing to rate: no screen or spoken line differs."
   }
 ]
