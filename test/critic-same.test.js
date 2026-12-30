@@ -93,7 +93,7 @@ test('planted, one at a time: other words, a page that throws, a walk that never
     r.put({ 'a.js': t });
     const tries = [];
     assert.deepEqual((await same({ root: r.root, walkOf, say: (l) => tries.push(l) })).owes, ['lift.html'], what);
-    assert.equal(tries.length, what === 'it throws' ? 2 : 5, 'asked a few times, no more');
+    assert.equal(tries.length, what === 'it throws' ? 2 : 3, 'asked a few times, no more');
   }
   r.put({ 'a.js': `${START['a.js']}\n// a comment` });
   assert.deepEqual((await same({ root: r.root, walkOf: async () => { throw new Error('no Chrome found'); }, say: quiet })).owes, ['lift.html'], 'nobody looked is a no');

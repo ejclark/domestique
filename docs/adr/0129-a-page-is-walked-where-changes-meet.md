@@ -25,8 +25,13 @@ ten times. Two branches also took the same number: 24 numbers stood for two read
 - GitHub's merge queue: only for a repository that an organization owns (0048); moving there changes the app's address, and what a browser keeps belongs to the old one.
 - Repeat only the tests that the other merge touched: saves part of a round, this saves the round.
 
+## Tried on GitHub
+A page with one word of comment more, never read: cleared by itself, a job of 37 s. Two planted changes, each walked by itself and then together: the joined page was like neither, and owed.
+
 ## Consequences
-- Easier: a finished change waits for nobody whose change it can't meet. Replayed on that night's 90 clashes, 41 are gone and 11 are the wanted kind.
-- Harder: whether a page may ship needs a browser now, about a minute beside longer jobs. `gate.mjs` by itself only says which pages have no reading of their own.
-- An odd walk is asked twice. A page that never walks twice alike would hold a release: then the comparison in `critic.mjs` is what to mend.
-- The index of decisions (`docs/adr/README.md`) is the last shared list: 15 of the 90.
+- Easier: a finished change waits for nobody whose change it can't meet. Replayed on that night's 90 clashes: 41 are gone; of the 49 left 23 are in files both really changed, 15 in the index of decisions, 11 the wanted kind.
+- Harder: whether a page may ship needs a browser now, half a minute to three, beside longer jobs. `gate.mjs` by itself only says which pages have no reading of their own.
+- No two walks fall quite alike. On 45 pairs of walks of one lifting version a third differed, and on the ride most did: a check that asked once would hold a good
+  release. So up to three walks of the lifting page and five of the ride are held together (`alikeIn`): what is in all of them counts. Then the lifting page passed in two walks 98 times of 100,
+  the ride in five 6 times of 6, and all 917 pairs of lifting versions that really differed still did. The ride's walk sometimes misses a whole screen: that is the walk's to mend.
+- The index of decisions (`docs/adr/README.md`) is the last shared list.
