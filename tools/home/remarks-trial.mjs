@@ -11,29 +11,30 @@ import { MODEL } from '../../home/remarks.js';
 import { CASES } from './remarks-cases.mjs';
 import { titleOf } from './called-out.mjs';
 import { WRANGLER_HERE } from './deploy.mjs';
+import { VARIANTS } from './variants.mjs';
 
 /** At least this share of remarks caught, and at most this share of the rest taken for one. Our own numbers. */
 const BAR = { caught: 0.85, false: 0.1 };
 const PORT = 8899;
 const args = process.argv.slice(2);
-const models = args.flatMap((a, i) => (args[i - 1] === '--model' ? [a] : []));
+const models = args.flatMap((a, i) => (args[i - 1] === '--how' ? [a] : []));
 const cases = CASES.filter((c) => Boolean(c.last) === args.includes('--last'));
 
 const dir = mkdtempSync(join(tmpdir(), 'read-'));
 cpSync(new URL('../../home/remarks.js', import.meta.url), join(dir, 'remarks.js'));
 writeFileSync(join(dir, 'try.js'), `import { read } from './remarks.js';
 export default { async fetch(req, env) {
-  const { model, ...note } = await req.json(), at = Date.now();
+  const { model, how, ...note } = await req.json(), at = Date.now();
   let used = null, raw = null;
   const AI = { run: async (...a) => { const o = await env.AI.run(...a); used = o?.usage; raw = JSON.stringify(o).slice(0, 600); return o; } };
-  try { return Response.json({ got: await read(note, { AI }, model), ms: Date.now() - at, used }); } catch (err) { return Response.json({ err: String(err?.message), raw, ms: Date.now() - at, used }); }
+  try { return Response.json({ got: await read(note, { AI }, model, how).catch(() => read(note, { AI }, model, how)), ms: Date.now() - at, used }); } catch (err) { return Response.json({ err: String(err?.message), raw, ms: Date.now() - at, used }); }
 } };`);
 writeFileSync(join(dir, 'wrangler.toml'), 'name = "domestique-read-trial"\nmain = "try.js"\ncompatibility_date = "2026-12-01"\n[ai]\nbinding = "AI"\nremote = true\n');
 const server = spawn(WRANGLER_HERE, ['dev', '--ip', '127.0.0.1', '--port', String(PORT)], { cwd: dir, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 for (const s of [server.stdout, server.stderr]) s.on('data', (d) => { log += d; });
 
-const ask = async (c, model) => (await fetch(`http://127.0.0.1:${PORT}`, { method: 'POST', body: JSON.stringify({ model, text: c.say, by: /rest|set|start|finish/.test(c.say) ? 'lift' : 'ride' }) })).json();
+const ask = async (c, how) => (await fetch(`http://127.0.0.1:${PORT}`, { method: 'POST', body: JSON.stringify({ model: MODEL, how: VARIANTS[how], text: c.say, by: /rest|set|start|finish/.test(c.say) ? 'lift' : 'ride' }) })).json();
 let ok = false;
 try {
   const until = Date.now() + 60_000;
@@ -41,7 +42,7 @@ try {
     if (Date.now() > until) throw new Error('the trial server did not start');
     await new Promise((r) => setTimeout(r, 250));
   }
-  for (const model of models.length ? models : [MODEL]) {
+  for (const model of models.length ? models : ['now']) {
     const all = cases.map((c) => ({ c }));
     const left = [...all];
     await Promise.all(Array.from({ length: 6 }, async () => { for (let r; (r = left.shift());) Object.assign(r, await ask(r.c, model).catch((err) => ({ err: err.message }))); }));

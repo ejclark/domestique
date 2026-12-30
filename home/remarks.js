@@ -93,8 +93,8 @@ export function picked(answer) {
 }
 
 /** One stretch of talk, read. @param {{text: string, by?: string}} note @param {{AI: {run: Function}}} env @returns {Promise<string[]>} */
-export async function read({ text, by }, env, model = MODEL) {
-  const ask = { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: `${by === 'ride' ? 'On a ride' : 'In a workout'}:\n<speech>\n${text}\n</speech>` }], max_tokens: 1200, temperature: 0 };
+export async function read({ text, by }, env, model = MODEL, { system = SYSTEM, more = {} } = {}) {
+  const ask = { messages: [{ role: 'system', content: system }, { role: 'user', content: `${by === 'ride' ? 'On a ride' : 'In a workout'}:\n<speech>\n${text}\n</speech>` }], max_tokens: 1200, temperature: 0, ...more };
   const late = new Promise((_, no) => { setTimeout(() => no(new Error('slow')), TIMEOUT_MS); });
   const out = await Promise.race([env.AI.run(model, ask), late]);
   return picked(out?.choices?.[0]?.message?.content ?? (typeof out?.response === 'object' ? JSON.stringify(out.response) : out?.response));
