@@ -1,0 +1,8 @@
+pass  stop a workout now and copy the report, from a set and from a rest  18870 ms
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves  14764 ms
+pass  nothing lies over anything else at the edges of a set and a rest  51747 ms
+pass  a phone's rest, lifter first: every lift and 240 messy rests keep their places  22851 ms
+pass  a rest is read at a glance  23702 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":62285,"results":[{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":18870,"detail":{"ways":4}},{"name":"in a rest, what to avoid is right beside wrong in his place, and nothing else moves","device":"pixel6","ok":true,"ms":14764,"detail":{"half":[186,392],"stage":[380,414]}},{"name":"nothing lies over anything else at the edges of a set and a rest","device":"pixel6","ok":true,"ms":51747,"detail":{"sizes":6}},{"name":"a phone's rest, lifter first: every lift and 240 messy rests keep their places","device":"pixel6","ok":true,"ms":22851,"detail":{"rests":1008,"picks":57,"him":["phone 38%","address bar gone 43%","small phone 25%"],"blocked":["phone 9 s in 4 rests","small phone 9 s in 4 rests"]}},{"name":"a rest is read at a glance","device":"pixel6","ok":true,"ms":23702,"detail":{"rests":9}}]}
+(node:3020) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
