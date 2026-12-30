@@ -169,7 +169,7 @@ function howLine(all, steps) {
 /** What to do about a weight that is a guess, in the day's own words; '' when none is. */
 function guessHint(workout) {
   const weighted = workout.items.filter((it) => !['body', 'band'].includes(EXERCISES[it.ex].load));
-  return weighted.length > 0 && weighted.every(isGuess) ? 'The weights are guesses: set your own.' : ''; // one among others says so on its tile
+  return weighted.length > 0 && weighted.every(isGuess) ? 'The weights are guesses: set your own, or find them in set 1.' : ''; // one among others says so on its tile
 }
 
 /** The workout done today, in a line: "Easy day: 13 sets in 36 min." */

@@ -111,7 +111,6 @@
   .st-tile-name { font-size: var(--name, 17px); }
   .st-tile-dose { font-size: 13px; }
   .st-tile-words > .st-lbs { --step: 36px; --lb: 20px; max-width: 176px; }
-  .st-tile-words > .st-lbs i { display: none; }
   .st-tile-gear { --tall: 14px; margin: 0 5px 0 0; vertical-align: -3px; }
   .st-tile-load { --tall: var(--pic, 24px); font-size: 14px; line-height: 1.15; }
   .st-lift-card .st-note { font-size: 12.5px; line-height: 1.15; }
@@ -132,6 +131,9 @@
   .st-lift .st-today-lifts > .st-plan { min-height: 0; column-gap: 12px; }
   .st-lift .st-lift-card { grid-template-columns: 76px minmax(0, 1fr); }
   .st-tile-words > .st-lbs { --high: 40px; }
+  .st-tile-words .st-lbs-n { grid-template: "n go" 20px "lb go" 13px / auto auto; justify-items: center; row-gap: 0; font-size: 11.5px; } /* the unit under its number */
+  .st-tile-words .st-lbs-n > span { grid-area: lb; }
+  .st-tile-words .st-lbs-n::after { grid-area: go; align-self: center; }
   .st-tile-dose span { margin-left: 3px; }
   .st-done-by { font-size: 14px; }
 }

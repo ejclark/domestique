@@ -9,6 +9,8 @@ import { writeFileSync } from 'node:fs';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
+/** The day with the longest names beside a bench, the one with eight lifts, and the short one, whose names stand large. */
+const DAYS = ['easy', 'f3a', 'u4a', 'l4b'];
 const SIZES = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
 /** Page code: every weight's control that shows, and what is wrong with it. A size is in the page's own px, as a thumb meets it. */
 const FAULTS = (thumb) => `(() => {
@@ -17,13 +19,13 @@ const FAULTS = (thumb) => `(() => {
   for (const n of seen) {
     const home = n.closest('li, .st-lift-card'), name = home.querySelector('.st-tile-name b, li b, b').textContent, say = (why) => bad.push(name + ': ' + why);
     const [less, mid, more] = [...n.children], box = (e) => e.getBoundingClientRect(), edge = box(home);
-    for (const b of [less, more]) { const r = box(b); if (${thumb} && Math.min(r.width, r.height) < ${thumb}) say(b.textContent + ' is ' + Math.round(r.width) + ' by ' + Math.round(r.height)); }
+    for (const b of [less, more].filter((e) => e.checkVisibility())) { const r = box(b); if (${thumb} && Math.min(r.width, r.height) < ${thumb}) say(b.textContent + ' is ' + Math.round(r.width) + ' by ' + Math.round(r.height)); }
     const words = [...mid.children].filter((e) => e.tagName !== 'SELECT').map(ink);
     if (Math.min(...words.map((r) => r.left)) < box(mid).left || Math.max(...words.map((r) => r.right)) > box(mid).right) say('the number spills out of its place');
-    if (box(n).right > edge.right + 9 || box(n).left < edge.left) say('the control leaves its lift');
+    if (box(n).right > edge.right + 9 || box(n).left < edge.left) say('the control leaves its lift'); if (box(n).right > innerWidth || edge.right > innerWidth) say('it is cut off at the edge of the window');
     const title = ink(home.querySelector('.st-tile-name, li > span > b')); if (Math.min(title.right, box(n).right) - Math.max(title.left, box(n).left) > 1 && Math.min(title.bottom, box(n).bottom) - Math.max(title.top, box(n).top) > 6) say('it lies over the name');
     const dose = [...home.querySelectorAll('.st-tile-dose, .st-day-sets')].find((e) => e.checkVisibility()); if (!dose || !/\\d × \\d/.test(dose.textContent)) say('no sets and reps beside it');
-    const hit = document.elementFromPoint((box(more).left + box(more).right) / 2, (box(more).top + box(more).bottom) / 2); if (hit && hit !== more && hit.closest('.st-lift-card, li') === home) say('something lies over +');
+    if (more.checkVisibility()) { const hit = document.elementFromPoint((box(more).left + box(more).right) / 2, (box(more).top + box(more).bottom) / 2); if (hit && hit !== more && hit.closest('.st-lift-card, li') === home) say('something lies over +'); }
   }
   return { n: seen.length, bad };
 })()`;
@@ -45,8 +47,12 @@ export const liftWeightsScenario = {
       bad.push(...b.map((x) => `${name}, ${day}, ${x}`));
       await shot(`${name}-${day}`);
     };
-    await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
-    for (const s of SIZES) await look(...s, 'first day');
+    for (const day of DAYS) {
+      await size(width, height, true);
+      await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`);
+      for (const s of SIZES) await look(...s, day);
+    }
+    await p.go(`${base}strength.html?day=f3a`); await p.waitFor(READY, 'the lifting page');
 
     await size(width, height, true);
     await p.evaluate(`${live('split-squat+')}.scrollIntoView({ block: 'center' })`);
@@ -63,13 +69,11 @@ export const liftWeightsScenario = {
     await again();
     must(await number('split-squat') === two && await number('db-bench') === '50', 'gone after a reload');
 
-    await size(1512, 860, false); // with the keys: the focus stays on + through each step
+    // with the keys: the focus stays on + through each step
     await p.evaluate(`${live('row+')}.focus()`);
     const row = Number(await number('row'));
     for (let k = 0; k < 2; k += 1) await p.evaluate('document.activeElement.click()');
     must(Number(await number('row')) > row + 2.5, `twice + with the keys: ${row} to ${await number('row')}`);
-    await shot('laptop-changed');
-    await size(width, height, true);
     await p.evaluate(`document.getElementById('start').click()`);
     // a first workout asks what they usually lift, then what hurts: "not sure" and "no" leave what they set
     await p.waitFor(`document.getElementById('usual-light').checkVisibility()`, 'the first question'); await p.evaluate(`document.getElementById('usual-light').click()`);

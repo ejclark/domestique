@@ -52,7 +52,7 @@ export function weightWays({ name, weight, aim, unit = aim.unit }) {
   pick.dataset.aim = aim.id;
   pick.setAttribute('aria-label', `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`);
   pick.addEventListener('change', () => aim.set(Number(pick.value)));
-  return el('span', 'st-lbs', step('Lighter', '−', aim.down), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit.split(' ')[0], unit.includes(' each') ? el('i', '', ' each') : null)) : null, pick), step('Heavier', '+', aim.up));
+  return el('span', 'st-lbs', step('Lighter', '−', aim.down), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, pick), step('Heavier', '+', aim.up));
 }
 /** What a change leaves beside it: the big step to say yes to, or what the weight was. null: nothing */
 export function weightNews(aim) {

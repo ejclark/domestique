@@ -324,8 +324,8 @@ function drawDay(workout) {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
     const aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
-    const lb = aim ? weightWays({ name: l.name, weight: Number(l.weight.n), aim, unit: '' }) : el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of);
-    const of = weightNews(aim) ?? say('of', aim ? `${l.weight.unit} ${l.weight.of}`.replace('each hand', 'each').trim() : l.weight.n ? l.weight.of : '');
+    const lb = aim ? weightWays({ name: l.name, weight: Number(l.weight.n), aim, unit: 'lb' }) : el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of);
+    const of = weightNews(aim) ?? say('of', l.weight.n ? l.weight.of : '');
     return el('li', {}, el('span', {}, name, lb), el('span', {}, say('area', l.area), say('sets', l.sets), of));
   }));
   const many = rows.length > 5;

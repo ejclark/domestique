@@ -306,8 +306,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-lbs-n { position: relative; display: grid; grid-auto-flow: column; align-items: baseline; align-content: center; justify-content: center; gap: 4px; padding: 0 2px; border-inline: 2px solid var(--bg); white-space: nowrap; color: var(--text); font: 600 calc(var(--lb, 26px) * 0.54)/1 var(--font-text); }
 .st-lbs-n > b { color: var(--strong); font: 700 var(--lb, 26px)/1 var(--font-num); }
 .st-lbs-n::after { content: ''; width: 0.36em; height: 0.36em; margin-left: 0.15em; border: solid var(--text); border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
-.st-lbs i { font-style: normal; }
-@media (max-width: 385px) { .st-lbs i { display: none; } } /* "each": the two dumbbells under it say so too */
+@media (max-width: 385px) { .st-tile-words > .st-lbs { --step: 44px; --lb: 22px; } .st-tile-words .st-lbs-n { gap: 3px; } } /* "12.5 lb each" stays whole */
 .st-lbs-n > select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
 .st-lbs-n:has(> select:focus-visible) { outline: 3px solid var(--mark-cyan); outline-offset: -1px; border-radius: 4px; }
 .st-lift .st-lbs-ask > button { min-height: 0; margin: -8px 0 -8px 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--track); color: var(--strong); font: inherit; }
