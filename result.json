@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/practice.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "quiet,both",
+  "--seeds",
+  "1",
+  "--url",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 74
+}
