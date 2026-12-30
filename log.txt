@@ -1,0 +1,15 @@
+(node:2614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/critic/states.mjs:643
+  const onLaptop = Boolean(walk.voice) && !device.metrics.mobile;
+                                                  ^
+
+TypeError: Cannot read properties of undefined (reading 'metrics')
+    at shoot (file:///home/runner/work/domestique/domestique/job/tools/critic/states.mjs:643:51)
+    at worker (file:///home/runner/work/domestique/domestique/job/tools/critic/states.mjs:686:82)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Promise.allSettled (index 1)
+    at async states (file:///home/runner/work/domestique/domestique/job/tools/critic/states.mjs:688:16)
+    at async file:///home/runner/work/domestique/domestique/job/tools/critic/states.mjs:704:13
+
+Node.js v22.24.0
