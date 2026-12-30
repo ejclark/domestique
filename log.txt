@@ -1,0 +1,4 @@
+FAIL  a tired lifter: every screen between two sets whole, and "back" keeps the set  20304 ms  3 in 26 looks: laptop: never told it is behind; small laptop: never told it is behind; phone: never told it is behind, at phone: minutes behind; 7 did not load, first 404 http://127.0.0.1:41289/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":26325,"results":[{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":false,"ms":20304,"why":"3 in 26 looks: laptop: never told it is behind; small laptop: never told it is behind; phone: never told it is behind, at phone: minutes behind; 7 did not load, first 404 http://127.0.0.1:41289/favicon.ico","errors":[]}]}
+(node:2901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
