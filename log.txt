@@ -1,0 +1,3 @@
+phone {"half":[186,290],"stage":[380,312]} 
+(node:3148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
