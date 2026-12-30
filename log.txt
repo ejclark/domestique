@@ -1,0 +1,8 @@
+by way of an empty page: 967 | 1 playing | late, loading | still open: nothing (0); pages: about:blank about:blank; answers: about:blankcomplete
+reloaded: 648 | 1 playing | 669 | 1 playing | 642 | 1 playing
+by a link to another page and back: 645 | 1 playing | 1074 | 1 playing | 1069 | 1 playing
+the empty page, no file fetched: 660 | 0 playing | 750 | 0 playing | 707 | 0 playing
+the empty page, fetched and not played: 631 | 0 playing | late, loading | still open: nothing (0); pages: about:blank about:blank; answers: about:blankcomplete
+the empty page, no blob: 619 | 1 playing | late, loading | still open: nothing (0); pages: about:blank about:blank; answers: about:blankcomplete
+(node:2722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
