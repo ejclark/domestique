@@ -1,0 +1,6 @@
+face-pull film: 205 s
+lean-lateral-raise film: 209 s
+skull-crusher film: 109 s
+3 lifts
+(node:2615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
