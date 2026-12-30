@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/lifter3d/next/film.mjs",
+  "{out}",
+  "band-curl",
+  "bare"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 568
+}
