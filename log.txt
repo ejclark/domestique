@@ -1,0 +1,24 @@
+laptop 1/22 4 s 
+laptop 2/22 5 s 
+laptop 3/22 7 s 
+laptop 4/22 8 s 
+laptop 5/22 8 s 
+laptop 6/22 8 s 
+laptop 7/22 8 s 
+laptop 8/22 8 s 
+laptop 9/22 8 s 
+laptop 10/22 8 s 
+laptop 11/22 8 s 
+laptop 12/22 9 s 
+laptop 13/22 9 s 
+laptop 14/22 9 s 
+laptop 15/22 9 s 
+laptop 16/22 9 s 
+laptop 17/22 9 s 
+laptop 18/22 9 s 
+laptop 19/22 9 s 
+laptop 20/22 10 s 
+laptop 21/22 10 s 
+laptop 22/22 10 s 
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
