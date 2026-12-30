@@ -1,4 +1,5 @@
 /** Getting onto the bench for a press (src/lifter3d/way-in/lie-back.js): it ends in the lift's own first moment, nothing slides or jumps, and a person can do it. */
+import { ELBOWS } from '../../src/lifter3d/drift.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readBody } from '../../tools/lifter3d/body.mjs';
@@ -10,7 +11,8 @@ import { add, turn } from '../../src/lifter3d/maths.js';
 import { lying, PRESS } from '../../src/lifter3d/poses.js';
 import { DIALED } from '../../src/lifter3d/lifts/where.js';
 import { BENCH } from '../../src/lifter3d/bench.js';
-import { lieBack } from '../../src/lifter3d/way-in/lie-back.js';
+import { lieBack, DOWN } from '../../src/lifter3d/way-in/lie-back.js';
+import { downSolid, downMs, putsDown } from '../../src/strength/put-down.js';
 import { roundsOf, withWay, WAITS, PACE } from '../../src/lifter3d/rounds.js';
 import { filmRounds, ENDS, FIRST } from '../../src/strength/rounds-film.js';
 import { cuts } from '../../src/lifter3d/live.js';
@@ -51,7 +53,7 @@ test('he rests on the pad and not in it, and the head comes down onto it', () =>
   for (const m of all) assert.ok(lowest(head, m, over) - BENCH.top > -0.01, `head at ${m.sec}`); assert.ok(lowest(head, way.moment('feet', 1), over) - BENCH.top < 0.03);
 });
 test('his shoes go round the pad, never into it, and never seem to stand on it', () => {
-  const workout = lieBack(body, { id: 'db-bench', pose: (k) => lying(k, { ...PRESS, open: 45 }) }), over = (w) => all.map((m) => ({ sec: m.sec, ...w.at(m.sec) })).filter((m) => ['back', 'feet'].includes(m.step)); // the running workout stands his feet a little nearer
+  const workout = lieBack(body, { id: 'db-bench', pose: (k) => lying(k, { ...PRESS, open: ELBOWS['db-bench'].good }) }), over = (w) => all.map((m) => ({ sec: m.sec, ...w.at(m.sec) })).filter((m) => ['back', 'feet'].includes(m.step)); // the running workout stands his feet a little nearer
   for (const m of [way, workout].flatMap(over)) for (const s of SIDES) for (const z of [-0.05, 0.02, 0.1, 0.18]) for (const x of [-0.04, 0.04]) {
     const [a, y, b] = add(m.solved.joints[s].ankle, turn(m.solved.feet[s], [x, -0.0715, z])); if (a < -BENCH.seat - 0.02 || Math.abs(b) > BENCH.wide / 2 + 0.005 || y < 0.15) continue; // low enough: under the seat, beside its foot
     assert.ok(y > BENCH.top + 0.08, `${s} shoe ${(100 * (y - BENCH.top)).toFixed(0)} cm over the pad at ${m.sec}`);
@@ -91,4 +93,18 @@ test('the page asks for it before a lift\'s first set of the day, and only while
   assert.ok(f.tOf(ENDS) === f.sec, 'it is over when the rest is'); assert.ok(f.part <= 90 - FIRST, 'and fits in a rest of a minute and a half');
   assert.equal(filmRounds('db-bench', { room: 90 }, ask).clock.gets, undefined); assert.equal(filmRounds('db-bench', { room: 90, same: true, first: true }, ask).clock.gets, undefined); assert.equal(filmRounds('db-bench', { level: 3, first: true }, ask), null);
   assert.deepEqual(asked, [true, false, false]);
+});
+
+/** Q: "Would be nice if you showed the weights to the chest and the knees up" while the coach says it. The way in, the other end first, once, and he stays sitting. */
+test('after the last rep of a bench press the weights come to his chest, the knees come up under them and he sits up with them on his thighs, as a person can', async () => {
+  const lifts = await loadLifts(['db-bench', 'close-press']), h = 1 / 30;
+  for (const id of ['db-bench', 'close-press']) {
+    const w = lieBack(body, lifts[id]), rep = perform(lifts[id], body, { brace: false }).by(0), last = DOWN[0] + DOWN[1]; assert.equal(downMs(id), last * 1000, 'the rest waits for it');
+    for (const s of SIDES) assert.ok(off(w.down(0).solved.joints[s].wrist, rep.joints[s].wrist) < 0.001, 'it begins where the rep ends');
+    assert.equal(w.down(DOWN[0]).k, 1); const sits = w.down(60), { joints: j } = sits.solved; assert.equal(sits.step, 'set'); assert.ok(j.neck[1] - j.hips[1] > 0.4, 'he sits up'); for (const s of SIDES) assert.ok(sits.bells[s].at[0] < j[s].hip[0] && sits.bells[s].at[0] > j[s].knee[0], 'on his thighs');
+    const knees = w.down(DOWN[0] + DOWN[1] * 0.35).solved.joints; assert.ok(knees.L.knee[1] > knees.L.hip[1] + 0.1, 'the knees are up before he is');
+    let a = w.down(0).solved; for (let t = h; t < last + 0.5; t += h) { const { solved: b } = w.down(t); assert.deepEqual(overLimit(readJoints(body.rig, b)), [], `${id} at ${t.toFixed(1)}`); for (const s of SIDES) for (const k of ['wrist', 'elbow', 'knee', 'ankle']) assert.ok(off(a.joints[s][k], b.joints[s][k]) / h < 1.6, `${id} ${s} ${k} at ${t.toFixed(2)}`); a = b; }
+  }
+  assert.equal(downSolid('db-bench', 2).down, 2); assert.equal(downSolid('incline-press', 2).down, undefined, 'on a tilted bench he can\'t yet'); assert.ok(putsDown('incline-press'));
+  assert.equal(cuts({ k: 0 }, { k: 0, down: 0 }), false, 'from the last rep into it without a cut'); assert.equal(cuts({ k: 1, down: 5 }, { k: 0 }), true, 'he doesn\'t fall back down');
 });
