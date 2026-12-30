@@ -1,0 +1,12 @@
+[
+ {
+  "what": "a unit gone from the weight",
+  "change": true,
+  "free": false,
+  "differs": [
+   "words",
+   "pictures"
+  ],
+  "ok": true
+ }
+]

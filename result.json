@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/critic/plants.mjs",
+  "--out",
+  "{out}",
+  "--only",
+  "unit"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 56
+}
