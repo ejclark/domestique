@@ -20,6 +20,9 @@ const BUTTONS = `(() => { const bad = [], vis = (e) => e.checkVisibility({ visib
 /** Page code: are the ways to get time back on the screen? */
 const OFFER = `Boolean(document.querySelector('.st-offer')?.checkVisibility())`;
 
+/** Page code: are the steps of the lift on the screen? On a phone what the coach just said has their place for a few seconds. */
+const HOW = `[...document.querySelectorAll('#steps li')].some((e) => e.checkVisibility({ visibilityProperty: true }))`;
+
 export const liftBetweenScenario = {
   name: 'a tired lifter: every screen between two sets whole, and "back" keeps the set',
   long: true,
@@ -66,7 +69,7 @@ export const liftBetweenScenario = {
       await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
       if (!mobile) { await tap('#options'); await look('the options, with a question up'); await tap('#options'); }
       await say('two and one', 2);
-      await say('how do I do this', 5); await look('how it is done'); if (!await p.evaluate(`[...document.querySelectorAll('#steps li')].some((e) => e.checkVisibility({ visibilityProperty: true }))`)) bad.push(`${size}: asked how it is done, and nothing shows it`);
+      await say('how do I do this', 2); for (let k = 0; k < 15 && !await p.evaluate(HOW); k += 1) await run(1); await look('how it is done'); if (!await p.evaluate(HOW)) bad.push(`${size}: asked how it is done, and nothing shows it`);
       await say('back', 3);
       if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
       await p.evaluate(`history.back()`); await p.waitFor(`document.getElementById('pick').dataset.going === 'true'`, 'the first screen with the workout on it'); await run(1);
