@@ -18,7 +18,6 @@ import { teachingFor } from '../../src/strength/teaching/index.js';
 import { stanceJoints } from '../../src/strength/ink-stance.js';
 import { angledView, angledSvg, ANGLED_H, STAND } from '../../src/strength/angled.js';
 import { camera } from '../../src/strength/solid.js';
-import { placeWords } from '../../src/strength/arrow-words.js';
 import { LOOK, setLook } from '../../src/strength/look.js';
 import { wayIn, waySvg } from '../../src/strength/getin.js';
 
@@ -92,7 +91,7 @@ test('every lift, card and way in draws whole in ink, light enough to redraw eac
 test('every lift says how it is held, in its own words, and its close-up shows that', () => {
   for (const m of all) {
     assert.ok(GRIPS[m.id], `${m.id} has no grip`);
-    const own = JSON.stringify([m.setup, m.up, m.cards.start.say]);
+    const own = JSON.stringify([m.grip, m.up]);
     const { grip } = gripOf(m.id);
     if (/palms? (forward|up)\b/i.test(own)) assert.ok(grip === 'up' || gripOf(m.id).press === 'front', `${m.id}: ${grip}`);
     if (/palms? (down|facing you)\b/i.test(own)) assert.equal(grip, 'down', m.id);
@@ -113,30 +112,6 @@ test('the words beside the ink pictures are the teaching’s own, and the hand d
     if (/forward|away/i.test(words)) assert.ok(told.grip === 'up' || told.press === 'front', m.id);
   }
   for (const id of ['bodyweight-squat', 'goblet-squat']) assert.equal(feetWords(id), teachingFor(id).cues[0].say, id);
-});
-
-test('an arrow’s words step off what is drawn, and hardly move where there is room', () => {
-  const shaft = [{ k: 'line', pts: [[100, 60], [100, 100]], w: 6 }];
-  const box = [110, 70, 30, 27];
-  assert.ok(Math.hypot(...placeWords(box, shaft, []).map((v, i) => v - box[i])) < 5, 'room enough: it hardly moves');
-  const wall = [{ k: 'line', pts: [[125, 20], [125, 170]], w: 8 }];
-  const [x] = placeWords(box, shaft, wall);
-  assert.ok(x >= 125 + 4 || x + 30 <= 125 - 4, `still on the wall, at ${x}`);
-});
-
-test('on a still, an arrow’s words are inside the frame, every lift', () => {
-  for (const look of ['flat', 'ink']) {
-    setLook(look);
-    for (const m of all) for (const card of cardsOf(m)) {
-      const P = scene(m, card, { mode: 'thumb' });
-      for (const w of P.filter((p) => p.k === 'text' && p.c === 'cyan' && p.size === 15)) {
-        const [x, y] = w.at;
-        const wide = w.s.length * 15 * 0.62;
-        assert.ok(x >= 5 && x + wide <= 195 && y <= 180, `${m.id} ${card}: "${w.s}" runs off the picture`);
-      }
-    }
-  }
-  setLook('flat');
 });
 
 test('the close-up shows only when asked for: before the set, never over a rep', () => inInk(() => {

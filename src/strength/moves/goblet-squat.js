@@ -33,12 +33,8 @@ export default {
   short: 'Goblet squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  // r8: these words lead Get in 1 (before "out of the cradle"), so only the shake-test; the grip is on Get in 2 and Start, beside its inset
-  setup: 'Shake-test the dial first: plates must not move.',
   depth: 'thighs about level, lower if your heels stay down; stop before your back rounds. Knees follow your toes',
   up: 'push through your whole foot and stand tall, the bell still on your chest.',
-  finish: 'Stop while you could still do 2-3 more good reps. Knees bent, back flat, set the bell down. Never drop it: it breaks the dials.',
-  tooHeavy: 'your chest drops or your back rounds: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   mistake: { fault: 'Chest drops, back rounds', fix: 'chest up; stop before your back rounds', parts: ['back'] },
   supports: [],
   sources: [],
@@ -55,34 +51,22 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Hug it to your chest: palms half under the top plate. Feet about shoulder width, toes out a little. Sit down over 2 s.',
-      cues: [{ word: 'Big breath,\nbrace', part: 'chest', at: [124, 92] }, { word: 'Heels\ndown', part: 'heel', at: [150, 150] }],
-      arrows: [{ a: [84, 122], b: [84, 164], label: 'down\n2 s', at: [50, 138] }],
       // front view of the grip: the bell upright, half of each palm under its top plate, the handle free
       extra: () => cupInset(4, 34),
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 62, x1: 132, y: 140 },
-      cues: [
-        { word: 'Elbows\ninside knees', part: 'elbow', at: [112, 50] },
-        { word: 'Heels\ndown', part: 'heel', at: [150, 156] },
-        { word: 'Chest\nup', part: 'chest', at: [142, 96] },
-      ],
       // from the front: knees out over the toes, not caving in
       extra: () => kneeInset(4, 34, { kind: 'squat', wrong: true, label: 'knees follow toes' }),
     },
     up: {
       pose: (() => { const m = tween(start, bottom, 0.45); return held(m.hip, m.lean, { head: m.head }); })(),
       ghost: 'bottom',
-      cues: [{ word: 'Push the\nwhole foot', part: 'foot', at: [134, 150] }, { word: 'Chest\nup', part: 'chest', at: [146, 64] }],
-      arrows: [{ a: [40, 110], b: [40, 60], label: 'up\n1 s', at: [50, 80] }],
     },
     finish: {
       pose: floorPick,
       title: 'Set it down',
-      cues: [{ word: 'Back\nflat', part: 'back', at: [8, 70] }, { word: 'Knees\nbent', part: 'knee', at: [140, 92] }],
-      arrows: [{ a: [146, 120], b: [146, 160], label: '', at: [0, 0] }],
     },
     mistake: {
       pose: pose([84, 132], 46, [134, 128], { upper: 68, head: -30 }),

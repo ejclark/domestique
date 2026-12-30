@@ -15,7 +15,7 @@ const OUT = join(process.env.CLIP_WORK ?? '/tmp/domestique-clips', 'setup');
 
 /** One line a lift: the words of the setup, every bench angle in its file, what each step says. @param {string} folder */
 export async function setups(folder) {
-  const list = [];
+  const list = [], { benchSays } = await import(pathToFileURL(join(folder, '../bench-set.js')).href); // the words he gets: the bench's numbers, and what the hands hold
   for (const f of readdirSync(folder).filter((x) => x.endsWith('.js') && !x.includes('.test.')).sort()) {
     const move = (await import(pathToFileURL(join(folder, f)).href)).default;
     if (!move?.id) continue;
@@ -23,7 +23,7 @@ export async function setups(folder) {
     const drawn = [...new Set([...code.matchAll(/\b(incline|seat): ?(-?\d+)/g)].map((m) => `${m[1]} ${m[2]}`))];
     const says = [...new Set([...code.matchAll(/\bsay: '((?:[^'\\]|\\.)+)'/g)].map((m) => m[1].replaceAll("\\'", "'")))];
     if (/leg-bench\.js/.test(code)) drawn.push(`incline ${SLOPE}`, `seat -${SLOPE}`); // the two leg lifts share one bench, on a slope
-    list.push({ id: move.id, words: typeof move.setup === 'string' ? move.setup : '', bench: /\bbench\w*\(|BENCH|legBench/.test(code), drawn, says });
+    list.push({ id: move.id, words: [benchSays(move.id), move.way, move.grip].filter(Boolean).join(' '), bench: /\bbench\w*\(|BENCH|legBench/.test(code), drawn, says });
   }
   return list;
 }

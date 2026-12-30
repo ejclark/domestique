@@ -19,26 +19,19 @@ export default {
   id: 'rfe-1half',
   short: 'Split squat 1½',
   up: 'rise halfway, sink back to the bottom, then stand all the way. That is one rep.',
-  perSide: 'Do all the reps on one leg, then switch. Each rep is down, halfway up, down, all the way up.',
   mistake: { fault: 'Second dip too shallow', fix: 'back knee near the floor twice', parts: [] },
   cards: {
     ...base.cards,
-    start: { ...base.cards.start, say: 'Lower straight down over 2 s, the same as the plain split squat.' },
+    start: { ...base.cards.start },
     up: {
       pose: half,
       ghost: 'bottom',
-      cues: [{ word: 'Halfway,\nthen down', part: 'hips', at: [140, 66] }, { word: 'Heel\ndown', part: 'heel', at: [155, 150] }],
       // the 1½ path: half up, back down, all the way up
       extra: () => [
         { k: 'line', pts: [[8, 50], [84, 50]], w: 1.5, c: 'rule', dash: [3, 3] },
         { k: 'line', pts: [[8, 106], [84, 106]], w: 1.5, c: 'rule', dash: [3, 3] },
         { k: 'text', at: [8, 46], s: 'top', size: 9, c: 'sub', anchor: 'start', weight: 700 },
         { k: 'text', at: [8, 117], s: 'bottom', size: 9, c: 'sub', anchor: 'start', weight: 700 },
-      ],
-      arrows: [
-        { a: [18, 104], b: [18, 76], label: '½', at: [12, 70] },
-        { a: [42, 74], b: [42, 104], label: '', at: [0, 0] },
-        { a: [66, 104], b: [66, 52], label: '1 s', at: [72, 84] },
       ],
     },
     mistake: {

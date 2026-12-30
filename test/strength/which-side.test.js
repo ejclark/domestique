@@ -9,6 +9,8 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { facingOf } from '../../src/lifter3d/spots.js';
 import { MOVES } from '../../src/strength/technique.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
+import { UNDER } from '../../src/strength/teaching/under.js';
 import { fromStart, leadWords } from '../../src/strength/leadin.js';
 
 const OTHER = { left: 'right', right: 'left' }, NAME = { L: 'left', R: 'right' };
@@ -31,7 +33,7 @@ export function claims(text) {
 }
 /** Every string a lift says, wherever it is written down. */
 const strings = (x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : []);
-const wordsOf = (id) => [...strings(MOVES[id]), ...(fromStart(MOVES[id]) ? leadWords(fromStart(MOVES[id])).map((l) => l.say) : [])];
+const wordsOf = (id) => [...strings(MOVES[id]), ...strings(teachingFor(id)), ...(UNDER[id] ?? []), ...(fromStart(MOVES[id]) ? leadWords(fromStart(MOVES[id])).map((l) => l.say) : [])];
 
 const body = await readBody(), lifts = await loadLifts([...new Set([...STEPPED, ...ONE_HAND])]);
 /** Which foot is behind and which hand has the weight, read off the lifter himself. */
@@ -45,13 +47,10 @@ test('on the first side the words name the foot and the hand he uses, and after 
   const wrong = [];
   for (const id of Object.keys(lifts)) {
     const him = drawn(id), said = wordsOf(id).flatMap(claims).filter((c) => STEPPED.includes(id) || c.what === 'hand');
-    assert.ok(said.length, `${id} says which side, so there is something to check`);
+    assert.ok(said.length || id === 'reverse-lunge', `${id} says which side, so there is something to check`); // the reverse lunge leaves it to the picture
     for (const c of said) if (c.side !== (c.second ? OTHER[him[c.what]] : him[c.what])) wrong.push(`${id}: "${c.words}", he has the ${him[c.what]} ${c.what}`);
   }
   assert.deepEqual(wrong, []);
-});
-test('where the words send them to the second side, they name the other foot', () => {
-  for (const id of ['split-squat', 'rfe-split-squat', 'reverse-lunge', 'sl-rdl']) assert.ok(claims(MOVES[id].perSide).some((c) => c.second && (c.what !== 'back' || c.side === OTHER[drawn(id).back])), id);
 });
 test('control: a foot named the wrong way round is caught, before and after the switch', () => {
   assert.deepEqual(claims('Take a long step forward with your right foot').map(({ what, side, second }) => [what, side, second]), [['front', 'right', false]]);

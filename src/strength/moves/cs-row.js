@@ -36,13 +36,9 @@ export default {
   paint: ['back'],
   tempo: { down: 2, up: 1 },
   bench: 'Bench: back to 45. Seat to 0.',
-  setup: 'Back to 45, seat to 0, dumbbells on the floor. Chest down, head clear; lift one at a time.',
   depth: 'elbows back past your ribs, chest still on the pad',
   up: 'pull both elbows back past your ribs and squeeze your shoulder blades together.',
-  down: 'let your arms hang straight down again, chest still on the pad.',
-  finish: 'Chest still on the pad, set the dumbbells on the floor one at a time. Then stand up off the bench.',
   mistake: { fault: 'Chest lifts off the pad', fix: 'chest stays down, or 2.5 lb lighter', parts: ['chest'] },
-  tooHeavy: 'the chest lifts off the pad to swing them: 2.5 lb lighter. Put them back in the cradles and turn the dials.',
   supports: [],
   sources: [],
   // set up and finish: the dumbbells that aren't in a hand sit on the floor under the pad's front
@@ -58,10 +54,6 @@ export default {
     setup: {
       // 2, the big figure: chest on the pad, the first dumbbell just lifted, the other still on the floor
       pose: oneUp,
-      cues: [
-        { word: 'Chest on pad,\nhead clear', part: 'chest', at: [96, 44] },
-        { word: 'One, then\nthe other', part: 'hands', at: [124, 112] },
-      ],
       // 1, small: standing behind the seat, the dumbbells waiting on the floor under the pad's front
       extra: () => [
         ...miniSide(standing, 4, 34, 76, 86, { label: 'stand behind', src: [-22, 20, 150, 182],
@@ -73,11 +65,6 @@ export default {
     },
     start: {
       pose: hang,
-      say: 'Arms hang straight down, palms in, chest on the pad. Stop each set while you could still do 2-3 more good reps.',
-      cues: [
-        { word: 'Arms hang\nstraight', part: 'hands', at: [130, 110] },
-        { word: 'Chest on\nthe pad', part: 'chest', at: [8, 52] },
-      ],
     },
     top: {
       pose: top,
@@ -89,28 +76,15 @@ export default {
         { k: 'text', at: [60, 104], s: 'elbow', size: 9, c: 'cyan', anchor: 'end', weight: 800 },
         { k: 'text', at: [60, 114], s: 'stops here', size: 9, c: 'cyan', anchor: 'end', weight: 800 },
       ],
-      cues: [
-        { word: 'Elbows back\npast your ribs', part: 'elbow', at: [8, 52] },
-        { word: 'Shoulders\ndown', part: 'shoulder', at: [126, 44] },
-        { word: 'Chest stays\non the pad', part: 'chest', at: [124, 112] },
-      ],
-      arrows: [{ a: [178, 168], b: [178, 120], label: 'row\n1 s', at: [170, 150], anchor: 'end' }],
     },
     down: {
       pose: blend(top, hang, 0.5),
       verb: 'lower',
       ghost: 'top',
-      cues: [{ word: 'Slow, arms\nget long', part: 'hands', at: [130, 104] }, { word: 'Chest still\non the pad', part: 'chest', at: [8, 52] }],
-      arrows: [{ a: [178, 120], b: [178, 168], label: 'lower\n2 s', at: [170, 150], anchor: 'end' }],
     },
     finish: {
       pose: oneUp,
       title: 'Put them down',
-      cues: [
-        { word: 'One at\na time', part: 'hands', at: [138, 104] },
-        { word: 'Chest stays\non the pad', part: 'chest', at: [8, 52] },
-      ],
-      arrows: [{ a: [150, 128], b: [150, 160], label: '', at: [150, 128] }],
     },
     mistake: {
       // the chest comes up off the pad to swing the weight; ghost: where the chest should stay
