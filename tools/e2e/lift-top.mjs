@@ -23,7 +23,7 @@ export const liftTopScenario = {
       const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/top-${`${size}-${n}`.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-      await p.go('about:blank');
+      await p.go(`${base}apps.html`);
       await p.go(`${base}strength.html#demo`);
       await p.waitFor(`document.getElementById('live').dataset.screen === 'ready' || document.getElementById('live').dataset.screen === 'set'`, 'the made-up workout');
       const tag = async (when) => {
