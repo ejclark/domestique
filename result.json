@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/how.mjs",
+  "ez-ohp,reverse-lunge,ez-floor-press",
+  "--films",
+  "--side",
+  "1080",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 447
+}

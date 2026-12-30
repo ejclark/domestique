@@ -1,0 +1,6 @@
+ez-ohp film: 268 s
+reverse-lunge film: 314 s
+ez-floor-press film: 179 s
+3 lifts
+(node:2661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
