@@ -138,6 +138,8 @@ export function same(a, b, unseen = ['white', 'dome']) {
   };
   return Object.keys(a.parts).filter((k) => ['lo', 'step', 'wide'].some((x) => String(a.parts[k][x]) !== String(b.parts[k]?.[x])) || digest(list(k, a.parts[k])) !== digest(list(k, b.parts[k])));
 }
+/** All his numbers as read, in one word: kept in shape.json, so that a changed guess in film-man-file.js that garbles the files we have fails a test. */
+export function sum({ parts }) { const h = createHash('sha256'); for (const [k, p] of Object.entries(parts)) for (const c of Object.keys(p).sort()) if (p[c].BYTES_PER_ELEMENT) h.update(`${k}.${c}`).update(new Uint8Array(p[c].buffer, p[c].byteOffset, p[c].byteLength)); return h.digest('hex'); }
 /** gzip, by zopfli where python has it. */
 export function gzip(bytes, quick = process.env.QUICK) {
   if (!quick) try { return execFileSync('python3', ['-c', 'import sys, zopfli.gzip as z; sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read()))'], { input: bytes, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'] }); } catch { /* no zopfli here */ }
@@ -146,8 +148,9 @@ export function gzip(bytes, quick = process.env.QUICK) {
 
 if (process.argv[1]?.endsWith('squeeze.mjs')) {
   const [from, to] = process.argv.slice(2); if (!from || !to || !existsSync(join(from, 'man.bin'))) { console.error('usage: squeeze.mjs <folder with man.json and man.bin> <out folder>'); process.exit(2); }
-  const man = whole(JSON.parse(readFileSync(join(from, 'man.json'))), gunzipSync(readFileSync(join(from, 'man.bin')))), { meta, bytes } = pack(man), wrong = same(man, await unfold(JSON.parse(JSON.stringify(meta)), bytes));
+  const man = whole(JSON.parse(readFileSync(join(from, 'man.json'))), gunzipSync(readFileSync(join(from, 'man.bin')))), { meta, bytes } = pack(man), back = await unfold(JSON.parse(JSON.stringify(meta)), bytes), wrong = same(man, back);
   if (wrong.length) { console.error(`not the same numbers: ${wrong.join(', ')}. Nothing was written.`); process.exit(1); }
+  meta.sum = sum(back);
   // who he is, whatever way he is written down: a picture made ahead has it in its name (tools/lifter3d/stills.mjs), and only another man asks for new pictures
   const pictures = [['pores.webp', join(from, '../pores.webp')], ...readdirSync(from).filter((x) => /^man\.|webp$/.test(x)).sort().map((x) => [x, join(from, x)])]; meta.of = createHash('sha256').update(Buffer.concat(pictures.map(([, x]) => readFileSync(x)))).digest('hex');
   const small = gzip(bytes); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'shape.bin'), small); writeFileSync(join(to, 'shape.json'), JSON.stringify(meta));

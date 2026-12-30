@@ -8,9 +8,14 @@ export const FILMED = true;
 export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
 /** ms a page waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */
 export const MAN_MS = 2500;
+const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun = {};
+/** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
+const fetched = (size) => Promise.all([import('./film-man.js'), import('./film-man-file.js')]).then(([m]) => m.loadMan(size)).catch(() => null);
+/** Begin with his files now, for whoever asks for him next: once the body he rides on is here, the line is free while the rest is still being worked out. */
+export function early(quality, man = filmed(), load = fetched) { if (man) begun[sizeOf(quality)] ??= load(sizeOf(quality)); }
 /** His files, on their way: nothing for the drawn man, or where they can't be had. @param {boolean} man @param {string} quality of the stage: a phone gets the small ones @returns {(ms?: number) => Promise<object | null>} ask with how long to wait */
-export function coming(man, quality) {
-  const files = man ? import('./film-man.js').then((m) => m.loadMan(quality === 'phone' ? 'phone' : 'laptop')).catch(() => null) : null;
+export function coming(man, quality, load = fetched) {
+  const size = sizeOf(quality), files = man ? begun[size] ?? load(size) : null; delete begun[size]; // not kept: once he stands, nobody needs them again
   return (ms = MAN_MS) => (files ? Promise.race([files, ...(Number.isFinite(ms) ? [new Promise((ok) => setTimeout(ok, ms, null))] : [])]) : Promise.resolve(null));
 }
 /** For a picture made beforehand: he is on the stage, or it is no picture. */

@@ -8,9 +8,10 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { body } from '../../tools/lifter3d/measure.mjs';
 import { long, points, ribbons, unfold } from '../../src/lifter3d/film-man-file.js';
-import { column, pack, same, whole } from '../../tools/lifter3d/film-man/squeeze.mjs';
+import { column, pack, same, sum, whole } from '../../tools/lifter3d/film-man/squeeze.mjs';
 import { loadMan, makeMan } from '../../src/lifter3d/film-man.js';
 import { filmed, tryBoth, each, calmly, FILMED } from '../../src/lifter3d/live.js';
+import { coming, early } from '../../src/lifter3d/who.js';
 import { BASE, makeBody } from '../../src/lifter3d/lifter.js';
 import { layers } from '../../src/lifter3d/tank-file.js';
 import { OVER } from '../../src/lifter3d/tank.js';
@@ -108,10 +109,18 @@ test('"does my workout still start?" without his files, or with a broken one, th
 test('his two files belong together, in both sizes: one left over from an older version is no film man, never a garbled one', async () => {
   const read = (f) => readFileSync(new URL(`../../src/lifter3d/man/${f}`, import.meta.url)), real = globalThis.fetch;
   for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(read(`${size}/shape.json`))), size);
+  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(read(`${size}/shape.json`)); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)'); }
   try { globalThis.createImageBitmap = async () => ({ width: 1, height: 1 });
     const from = (json) => async (url) => new Response(read(/shape\.json$/.test(url) ? json : String(url).split('/man/')[1]));
     globalThis.fetch = from('phone/shape.json'); assert.ok(await loadMan('phone')); globalThis.fetch = from('laptop/shape.json'); assert.equal(await loadMan('phone'), null);
   } finally { globalThis.fetch = real; delete globalThis.createImageBitmap; }
+});
+test('his files are fetched once, however early they were begun, and never for the drawn man', async () => {
+  const asked = [], load = async (size) => { asked.push(size); return { size, n: asked.length }; };
+  early('phone', true, load); early('phone', true, load); assert.deepEqual(asked, ['phone']);
+  assert.deepEqual(await coming(true, 'phone', load)(Infinity), { size: 'phone', n: 1 }); assert.equal(asked.length, 1, 'the ones already on their way');
+  assert.deepEqual(await coming(true, 'phone', load)(Infinity), { size: 'phone', n: 2 }, 'a second stage gets its own'); early('laptop', false, load); assert.equal(await coming(false, 'laptop', load)(Infinity), null); assert.equal(asked.length, 2);
+  assert.equal(await coming(true, 'laptop', () => new Promise(() => {}))(5), null, 'too slow a line: the drawn man, in time');
 });
 test('too slow with him, the drawn man is tried before the flat figure; fast enough, nobody swaps', async () => {
   const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };
