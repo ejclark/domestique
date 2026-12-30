@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2f35d0f",
+    "at": "2026-12-30T01:41:28.986Z",
+    "run": "52656218252",
+    "note": "Take the old step cards' words out of the lift files (#215). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9df7042",
     "at": "2026-12-30T01:24:47.181Z",
     "run": "52653705453",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T14:10:19.383Z",
     "run": "52311598652",
     "note": "Teach a set's cue in the rest right before it (#93). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "54c4255",
-    "at": "2026-12-28T13:59:32.774Z",
-    "run": "52309766394",
-    "note": "Give a raised weight the second go it was promised (#174). Nothing to rate: no screen or spoken line differs."
   }
 ]
