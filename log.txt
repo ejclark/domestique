@@ -1,0 +1,4 @@
+FAIL  a rest is read at a glance  14819 ms  rest 3, Bench press: he doesn't do the lift in its first seconds: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00; rest 9, Incline press: he doesn't do the lift in its first seconds: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00; 5 did not load, first 404 http://127.0.0.1:36925/apps.html
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":15988,"results":[{"name":"a rest is read at a glance","device":"pixel6","ok":false,"ms":14819,"why":"rest 3, Bench press: he doesn't do the lift in its first seconds: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00; rest 9, Incline press: he doesn't do the lift in its first seconds: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00; 5 did not load, first 404 http://127.0.0.1:36925/apps.html","errors":[]}]}
+(node:2678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
