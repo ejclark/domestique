@@ -3,7 +3,7 @@
  * can say where the round starts.
  *
  *   <lift-loop lift="row" view="angles"></lift-loop>      attributes: view="front", or "angles": a rep from the front, then one from the side, or "close": a rep seen from close by (lifter3d/close/), or "rep": one rep from the lift's own side (lifter3d/how/), or "in": getting into it (lifter3d/way-in/); plain: no chalk; lead: the one that matters on this page (today's first lift)
- *   'round'                                                    an event, as each round begins again: he stands still then, so that is when a page changes its words
+ *   loop.waitAt = 2.25; loop.hurry()                            he stands still a beat longer at that second of every round (null: nowhere), and gets there fast this once
  *   hasLoop('row', { view: 'angles' })                          is there one? Without one the page shows its still picture (strength/stills.js)
  *
  * The rules, the same everywhere:
@@ -51,6 +51,11 @@ export function wordAt({ from, to }, t, sec, ease = 0.25) {
   return into > long ? 0 : Math.min(1, into / ease, (long - into) / ease);
 }
 
+/** How long he waits at the second a page asked for, ms, and how fast he gets there when it has just asked. */
+export const WAIT = 1200, HURRY = 2.5;
+/** Did the film just pass that second? A picture may come late, and the round begin again in between. */
+export const passed = (at, was, t) => at != null && (t >= was ? was < at && at <= t : was < at || at <= t);
+
 const page = { all: new Set(), eye: null };
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const inOrder = () => [...page.all].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
@@ -72,9 +77,14 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     }
     page.all.add(this); eye().observe(this);
   }
+  waitAt = null;
+  hurry() { this.on(); if (this.film) this.film.playbackRate = this.waitAt == null || calm() ? 1 : HURRY; }
+  /** He stands here a beat, then goes on. */
+  stand(v) { v.pause(); v.playbackRate = 1; this.stands = setTimeout(() => this.on(), WAIT); }
+  on() { if (!this.stands) return; clearTimeout(this.stands); this.stands = null; const v = this.film; if (!v || this.dataset.state === 'still') return; v.play().then(() => this.watch(v), () => {}); }
   /** Something else moves on the page: this one ends its round and rests, or may go on. */
   hold(on) { Object.assign(this.asks, { touched: 0, rested: on }); settle(); }
-  disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
+  disconnectedCallback() { page.all.delete(this); page.eye?.unobserve(this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
   say(t) { [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
   load() {
@@ -89,11 +99,18 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     if (this.dataset.state === 'plays') { if (this.film) this.film.loop = true; return; }
     this.dataset.state = 'plays'; await this.load(); const v = this.film; if (!v) { this.dataset.state = 'still'; return; } if (this.dataset.state !== 'plays') return;
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
-    // the words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side
-    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)), tick = (_, shown) => { if (v !== this.film || v.paused || mine !== this.ticks) return; const t = shown?.mediaTime ?? v.currentTime; if (t < was - 0.5) this.dispatchEvent(new Event('round')); was = t; this.say(t); next(tick); }; let was = 0; tick();
+    this.watch(v);
+  }
+  /** The words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side. */
+  watch(v) {
+    const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)); let was = v.currentTime;
+    const tick = (_, shown) => {
+      if (v !== this.film || v.paused || mine !== this.ticks) return; const t = shown?.mediaTime ?? v.currentTime, here = passed(this.waitAt, was, t);
+      was = t; this.say(t); if (here) this.stand(v); else next(tick);
+    }; tick();
   }
   rest() {
-    if (this.dataset.state !== 'plays') return; const v = this.film;
+    if (this.dataset.state !== 'plays') return; const v = this.film; if (this.asks.seen) this.on(); else { clearTimeout(this.stands); this.stands = null; }
     if (v && this.asks.seen && !v.paused) { v.loop = false; this.dataset.state = 'ends'; return; } // it finishes its round: 'ended' puts it back
     v?.pause(); if (v) v.currentTime = 0; this.say(0); this.dataset.state = 'still';
   }
