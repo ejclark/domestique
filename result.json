@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/position-stills.mjs",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 267
+}
