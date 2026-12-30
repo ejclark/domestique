@@ -1,0 +1,12 @@
+rfe-split-squat: 22 s
+split-squat: 27 s
+rfe-1half: 21 s
+goblet-squat: 24 s
+db-squat: 24 s
+bodyweight-squat: 19 s
+leg-extension: 24 s
+reverse-lunge: 30 s
+leg-curl: 19 s
+9 lifts
+(node:2444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
