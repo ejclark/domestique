@@ -72,7 +72,7 @@ const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.in
  *   near: the picture stands large (stills.js nearPic); grows: framed by its whole rep, and followed by this name when it grows (rep-box.js); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
  */
 export function liftTile(l, kit, { day, onTap = null, aim = null, near = false, grows = '' } = {}) {
-  const move = moveFor(l.id), rep = grows && move ? repPic(l.id, grows) : null, pic = rep ?? el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
+  const move = moveFor(l.id), rep = grows && move ? repPic(l.id, grows, { soon: true }) : null, pic = rep ?? el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
   if (move && !rep) pic.innerHTML = near ? nearPic(move) : stillPic(move);
   const said = `${l.tag ? `${l.tag} ` : ''}${l.name}${l.said ? `: ${l.said}` : ''}`;
   const drawn = () => {

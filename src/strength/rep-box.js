@@ -31,13 +31,13 @@ export function repBox(id) {
 }
 export const repStyle = (id) => { const b = repBox(id); return b ? Object.entries(b).map(([k, v]) => `--${k}: ${v}`).join('; ') : ''; };
 export const repUrl = (id) => howUrl(id, farCard(moveFor(id))) ?? howUrl(id, 'start');
-/** @param {string} id @param {string} [name] what the browser follows it by when it grows out of its tile */
-export function repPic(id, name = '') {
+/** @param {string} id @param {string} [name] what the browser follows it by when it grows out of its tile @param {{soon?: boolean}} [o] soon: it stands on the first screen, so it doesn't wait for the page to be laid out */
+export function repPic(id, name = '', { soon = false } = {}) {
   const url = repBox(id) && repUrl(id); if (!url) return null;
   const pic = Object.assign(document.createElement('span'), { className: 'st-tile-pic st-rep' });
   pic.setAttribute('style', `${repStyle(id)}${name ? `; view-transition-name: ${name}` : ''}`);
   const img = Object.assign(document.createElement('img'), { className: 'st-still', src: url, alt: '', width: 640, height: 640 });
-  Object.assign(img, { loading: 'lazy', decoding: 'async' }); pic.append(img);
+  Object.assign(img, { loading: soon ? 'eager' : 'lazy', decoding: 'async' }); pic.append(img);
   img.dataset.lift = id; // a picture that doesn't come gives its place to the lift's name (stills.js framed)
   return pic;
 }

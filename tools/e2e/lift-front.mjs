@@ -19,7 +19,7 @@ const FAULTS = `(() => {
   const start = box($('start')), mic = box($('buddy-row')), one = $('pick').dataset.one, cards = [...document.querySelectorAll('#plan .st-lift-card')].filter(seen);
   for (const c of cards) {
     const name = c.querySelector('.st-tile-name b'), say = (why) => bad.push(name.textContent + ': ' + why), edge = box(c), title = ink(name), dose = c.querySelector('.st-tile-dose b'), lb = c.querySelector('.st-lbs, .st-tile-load'), note = c.querySelector('.st-note'), pic = c.querySelector('.st-rep');
-    if (!pic) { say('no picture'); continue; }
+    if (!pic || box(pic).height < 40) { say('no picture'); continue; }
     const s = getComputedStyle(pic), v = (k) => parseFloat(s.getPropertyValue('--' + k)), him = pic.querySelector('lift-loop') ?? pic.querySelector('img'), r = box(him), clear = parseFloat(getComputedStyle(c).getPropertyValue('--clear'));
     const at = { left: r.left + r.width * v('l'), right: r.left + r.width * v('r'), top: r.top + r.height * v('t'), low: r.top + r.height * v('low') };
     if (at.left < edge.left - 1 || at.right > edge.right + 1 || at.top < edge.top - 1 || at.low > edge.bottom - clear + 2) say('part of the rep leaves the picture ' + JSON.stringify([at.left - edge.left, edge.right - at.right, at.top - edge.top, edge.bottom - clear - at.low].map(Math.round)));
@@ -60,6 +60,8 @@ export const liftFrontScenario = {
         await p.evaluate('history.back()'); await p.waitFor(`!document.getElementById('pick').dataset.one`, 'all lifts again');
       }
     }
+    const tell = () => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/front.json`, JSON.stringify({ tops, bad }, null, 1)); if (bad.length) throw new Error(`${bad.length}: ${bad.slice(0, 14).join('; ')}`); };
+    tell();
     // the page under it, and the change as he sees it: he grows out of his tile, and + leaves the picture shut
     await p.send('Emulation.setEmulatedMedia', { features: [] }); await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height: 846, deviceScaleFactor: 2, mobile: true });
     await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, was: 3, startAt: Date.now(), planAt: Date.now(), lifts: {}, sessions: [] })); })()`);
@@ -72,8 +74,7 @@ export const liftFrontScenario = {
     await p.tap('#front-back'); await p.waitFor(`!document.getElementById('pick').dataset.one`, 'all lifts, by the button');
     await p.evaluate(`document.getElementById('front-plan').click(); new Promise((ok) => setTimeout(ok, 900))`); must((await p.evaluate(`document.getElementById('front-week').getBoundingClientRect().top`)) < 200, 'Plan does not go to the plan'); await shot('phone, the plan');
     await p.evaluate(`scrollBy(0, 700); new Promise((ok) => setTimeout(ok, 200))`); await shot('phone, further down');
-    if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/front.json`, JSON.stringify({ tops, bad }, null, 1));
-    if (bad.length) throw new Error(`${bad.length}: ${bad.slice(0, 14).join('; ')}`);
+    tell();
     return { screens: DAYS.length * SIZES.length * 2, firstPictureAt: Math.max(...tops) };
   },
 };

@@ -4,7 +4,7 @@
 .st-front, .st-front-week, .st-plan-row { display: none; }
 
 /* A picture framed by the whole rep (rep-box.js): --l --t --r --b is where he is in it, --low the lowest thing that moves, --clear what words cover at the foot of its place */
-.st-lift .st-rep { position: absolute; inset: 0; aspect-ratio: auto; overflow: hidden; container-type: size; }
+.st-lift .st-rep { position: absolute; inset: 0; place-self: stretch; aspect-ratio: auto; overflow: hidden; container-type: size; }
 .st-lift .st-rep > :is(img, lift-loop) { --free: calc(100cqh - var(--clear, 0px)); --side: min((100cqw - 10px) / (var(--r) - var(--l)), (var(--free) - 10px) / (var(--low) - var(--t)));
   position: absolute; inset: auto; width: var(--side); height: var(--side); max-width: none; border-radius: 0; object-fit: fill;
   left: calc(50cqw - var(--side) * (var(--l) + var(--r)) / 2); top: calc(5px - var(--side) * var(--t) + max(0px, (var(--free) - 10px - var(--side) * (var(--b) - var(--t))) * 0.45));
