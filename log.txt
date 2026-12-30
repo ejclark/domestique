@@ -1,0 +1,4 @@
+pass  a phone's rest, lifter first: every lift and 240 messy rests keep their places  10414 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":18473,"results":[{"name":"a phone's rest, lifter first: every lift and 240 messy rests keep their places","device":"pixel6","ok":true,"ms":10414,"detail":{"rests":1008,"picks":57,"him":["phone 38%","address bar gone 43%","small phone 25%"],"blocked":["phone 9 s in 4 rests","small phone 9 s in 4 rests"]}}]}
+(node:2430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
