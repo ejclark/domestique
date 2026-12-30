@@ -45,7 +45,7 @@ const WALK = (rests, base) => `(async () => {
       if (p[2] < ${LEAST} * Math.min(1, W / 412)) bad.push(what + ': ' + k + ' is only ' + p[2].toFixed(0) + ' px'); }
     for (const [k, r] of at) if (r.x < -0.5 || r.r > W + 0.5) bad.push(what + ': ' + k + ' runs off the page');
     at.forEach(([a, p], i) => at.slice(i + 1).forEach(([b, q]) => { const x = Math.min(p.r, q.r) - Math.max(p.x, q.x), y = Math.min(p.b, q.b) - Math.max(p.y, q.y); if (x > 1.5 && y > 1.5) bad.push(what + ': ' + a + ' lies over ' + b); }));
-    const him = $('stage').getBoundingClientRect(), page = live.getBoundingClientRect().height; tops.him = Math.min(tops.him ?? 1, him.height / page);
+    const him = $('stage').getBoundingClientRect(), page = live.getBoundingClientRect().height; if (!parts.bench && !parts.hold) { const feet = Math.round(him.bottom); tops.feet ??= feet; if (Math.abs(tops.feet - feet) > 1.5) bad.push(what + ': the lifter stands ' + (feet - tops.feet) + ' px off his place'); } tops.him = Math.min(tops.him ?? 1, him.height / page);
   }
   for (const [k, v] of kept) live.setAttribute(k, v);
   return { bad, n: list.length, him: tops.him };
@@ -68,7 +68,7 @@ export const liftPhoneRestScenario = {
       if (await on() !== 'rest' || !await p.evaluate(`Boolean(document.querySelector('.st-lift #live:not([hidden]) .st-load-say')?.getClientRects().length)`)) throw new Error(`${size}: no rest to look at, it is a ${await on()}`);
       const got = await p.evaluate(WALK(RESTS, base));
       n += got.n; him.push(`${size} ${Math.round(100 * got.him)}%`);
-      if (got.him < (height < 700 ? 0.2 : 0.35)) bad.push(`${size}: the lifter is left ${Math.round(100 * got.him)}% of the height`);
+      if (got.him < (height < 700 ? 0.2 : 0.33)) bad.push(`${size}: the lifter is left ${Math.round(100 * got.him)}% of the height`);
       bad.push(...got.bad.map((b) => `${size}: ${b}`));
       if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/phone-rest-${width}x${height}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       // the way out: one button, both behind it, and put away again

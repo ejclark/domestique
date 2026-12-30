@@ -3,8 +3,9 @@
    Everything keeps its place and its size from rest to rest, whatever comes up: a question, the three steps and the line of words share one row that is always there.
    What was a color, a pill or a bar with no word to it is gone from here. A laptop, a TV and a phone on its side have their own (lift-rest.css, strength-wide.css). */
 @media (orientation: portrait) and (max-width: 599px) {
-  .st-lift #live#live#live[data-screen="rest"]:not([hidden]) { --foot: 84px; --say-row: 108px; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 58px 20px minmax(120px, 1fr) minmax(var(--say-row), auto) auto auto 58px calc(0.8 * var(--foot)) 22px auto;
+  .st-lift #live#live#live[data-screen="rest"]:not([hidden]) { --foot: 84px; --say-row: 98px; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 54px 20px minmax(80px, 1fr) var(--say-row) auto auto 54px calc(0.8 * var(--foot)) 20px auto;
     grid-template-areas: "bar bar" "name name" "past past" "stage stage" "said said" "bench bench" "hold hold" "load load" "clock reps" "label reps" "act act"; }
+  .st-lift #live#live#live[data-screen="rest"][data-fix="true"]:not([hidden]) { --say-row: auto; } /* they opened it to put the last set right: as tall as it needs */
   .st-lift #live#live[data-screen="rest"] :is(.st-next, .st-next-target) { display: contents; --bg: inherit; --strong: inherit; --text: inherit; --muted: inherit; --mark-cyan: inherit; --kit: inherit; --rule: inherit; }
 
   /* The bar: the ways out behind one button, when it will be over, which set comes */
@@ -21,10 +22,10 @@
   .st-lift #live#live[data-screen="rest"] .st-next-set::before { display: none; }
 
   /* The lift, on one line whatever its name */
-  .st-lift #live#live[data-screen="rest"] .st-next-name { grid-area: name; z-index: 2; align-self: center; margin: 0; white-space: nowrap; color: var(--strong); font: 700 min(54px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/56px var(--font-num); letter-spacing: -0.02em; }
+  .st-lift #live#live[data-screen="rest"] .st-next-name { grid-area: name; z-index: 2; align-self: center; margin: 0; white-space: nowrap; color: var(--strong); font: 700 min(54px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/54px var(--font-num); letter-spacing: -0.02em; }
 
   /* The lifter: his room goes on a little behind the words over and under him */
-  .st-lift #live#live[data-screen="rest"] > .st-stage:not([hidden]) { grid-area: stage; margin: 0 0 -14px; }
+  .st-lift #live#live[data-screen="rest"] > .st-stage:not([hidden]) { grid-area: stage; margin: 0 0 -4px; }
   /* What the last set is kept as, and what this one was last time: quiet, on one line under its name; how to put it right hangs in his corner */
   .st-lift #live#live[data-screen="rest"] > .st-kept:not([hidden]) { grid-area: past; z-index: 2; align-self: start; justify-self: start; display: block; width: auto; height: 20px; min-height: 0; white-space: nowrap; margin: 0; padding: 0; text-align: left; }
   .st-lift #live#live[data-screen="rest"] > .st-kept :is(b, .st-kept-lift, .st-kept-lb) { color: var(--muted); font: 600 14px/20px var(--font-text); }
@@ -32,13 +33,15 @@
   .st-lift #live#live[data-screen="rest"] > .st-kept > * { display: inline; margin: 0 0.3em 0 0; }
   .st-lift #live#live[data-screen="rest"] > .st-kept > .st-fix-word { display: block; font: 600 14px/20px var(--font-text); }
   .st-lift #live#live[data-screen="rest"] .st-last { grid-area: past; z-index: 2; align-self: start; justify-self: end; margin: 0; color: var(--muted); font: 600 14px/20px var(--font-text); }
+  .st-lift #live#live[data-screen="rest"]:has(> .st-kept:not([hidden]) .st-kept-lift) .st-last { margin-top: 20px; } /* the last set names its lift: the line is taken */
 
-  /* One row for all that is said or asked: the three steps, a line of words, a question with its answers. It is there in every rest, so nothing makes room for it */
+  /* One row for all that is said or asked: the three steps, a line of words, a question with its answers. It is as high in every rest, so he never makes room
+     for it: a question that is taller reaches up over the floor he stands on */
   .st-lift #live#live[data-screen="rest"] > .st-foot, .st-lift #live#live[data-screen="rest"] .st-foot, .st-lift #live#live[data-screen="rest"] > :is(.st-steps-3, .st-ask, .st-ask-box, .st-lift-ctl, .st-load-pick, .st-can-say):not([hidden]) { grid-area: said; align-self: center; margin: 0; }
-  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([hidden]) { padding: 0; border: 0; background: none; }
-  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-line { margin: 0; font-size: 22px; line-height: 26px; }
-  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin: 0 0 4px; font-size: 14px; line-height: 18px; }
-  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 58px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([hidden]) { align-self: end; z-index: 2; padding: 0; border: 0; background: none; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-line { margin: 0; font-size: 20px; line-height: 24px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin: 0 0 2px; font-size: 14px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 56px; }
 
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"] > .st-ask:not([hidden]) { display: grid; gap: 4px; }
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > :is(.st-past-row, .st-q, .st-rir-row) { grid-area: auto; align-self: auto; justify-self: stretch; height: auto; margin: 0; text-align: left; }
@@ -46,11 +49,11 @@
   .st-lift #live#live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
 
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.5fr); }
-  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; min-height: 58px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; min-height: 56px; }
   .st-lift #live#live[data-screen="rest"]:has(> :is(.st-ask-box, .st-ask, .st-lift-ctl, .st-load-pick):not([hidden]))[data-buttons="true"] .st-foot { visibility: hidden; } /* one thing at a time in it */
 
   /* The weight: one line, one place, one size. New or not is its first word and its color */
-  .st-lift #live#live[data-screen="rest"] .st-load-say { grid-area: load; display: block; align-self: center; justify-self: center; margin: 0; white-space: nowrap; font: 700 min(50px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/58px var(--font-num); letter-spacing: -0.02em; }
+  .st-lift #live#live[data-screen="rest"] .st-load-say { grid-area: load; display: block; align-self: center; justify-self: center; margin: 0; white-space: nowrap; font: 700 min(50px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/54px var(--font-num); letter-spacing: -0.02em; }
   .st-lift #live .st-load-say::after { content: attr(data-say); }
   .st-lift #live#live[data-screen="rest"] .st-load-say[data-fresh="true"] { color: var(--mark-cyan); }
   .st-lift #live#live[data-screen="rest"] .st-next-target > :is(.st-load-mark, .st-by, .st-cell:not(:first-child)) { display: none; }
@@ -75,4 +78,8 @@
   /* The last seconds run on into the count: they stand where the clock did, and the lift, the weight and the reps stay */
   .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in { grid-area: clock; place-self: end start; translate: none; display: flex; align-items: baseline; gap: 10px; font: 600 20px/1 var(--font-text); }
   .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in > b { color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); }
+}
+/* A small phone: smaller figures, and the question's row a little lower, so he keeps his room */
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 700px) {
+  .st-lift #live#live#live[data-screen="rest"]:not([hidden]) { --foot: 64px; }
 }
