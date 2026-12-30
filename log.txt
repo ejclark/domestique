@@ -1,0 +1,4 @@
+FAIL  Back comes back to the spot, from every lifting screen  46523 ms  412 wide: nothing opens progress; 360 wide: nothing opens progress; 5 did not load, first 404 http://127.0.0.1:43893/apps.html
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":59963,"results":[{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":false,"ms":46523,"why":"412 wide: nothing opens progress; 360 wide: nothing opens progress; 5 did not load, first 404 http://127.0.0.1:43893/apps.html","errors":[]}]}
+(node:2610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
