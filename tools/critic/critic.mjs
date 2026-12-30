@@ -76,25 +76,39 @@ export const WAITING = ['Reading your workouts'];
 /**
  * Do several walks of one version, taken together, show what the read one did? No two walks of a page fall quite alike: of 45 pairs on the lifting page, each of
  * one version, a third differed (Dec 30). So a phrase counts as new only when every walk shows it, and as gone only when none does. A change is in every walk:
- * all 917 pairs of versions of it that really differed still did.
+ * all 1,101 pairs of versions of it that differed walk by walk still did.
  * @param {string} was the walk that was read @param {string[]} walks @param {boolean} ride
  */
 export function alikeIn(was, walks, ride) {
-  const o = ride ? { flash: 4, live: true } : LIFT_LIKE;
-  const a = phrases(was, o.flash, o.live), all = walks.map((w) => phrases(w, o.flash, o.live));
-  const gone = a.stayed.filter((p) => !WAITING.includes(p) && !all.some((b) => b.all.has(p)));
-  const come = all[0].stayed.filter((p) => !WAITING.includes(p) && !a.all.has(p) && all.every((b) => b.stayed.includes(p)));
+  const { gone, come } = unlike(was, walks, ride);
   return !gone.length && !come.length && (ride || (walks.some((w) => saidAlike(was, w)) && walks.some((w) => stoodAlike(was, w))));
 }
 
+/** What no walk explains: phrases of the read walk that none of these shows, and new ones that all of them do; and what only some showed. */
+export function unlike(was, walks, ride) {
+  const o = ride ? { flash: 4, live: true } : LIFT_LIKE;
+  const a = phrases(was, o.flash, o.live), all = walks.map((w) => phrases(w, o.flash, o.live));
+  const waits = (p) => WAITING.includes(p) && a.all.has(p); // one that turns up new is a change like any other
+  const fresh = (b) => b.stayed.filter((p) => !a.all.has(p));
+  return {
+    gone: a.stayed.filter((p) => !waits(p) && !all.some((b) => b.all.has(p))),
+    come: fresh(all[0]).filter((p) => all.every((b) => b.stayed.includes(p))),
+    odd: [...new Set(all.flatMap(fresh))].filter((p) => !all.every((b) => b.stayed.includes(p))),
+  };
+}
+
 /**
- * The reading these walks of one version may stand on: the newest whose pictures, talk and words they show. Nothing else about it is asked anew.
+ * The reading these walks of one version may stand on: the newest whose words they show together, and whose pictures, talk and spoken lines one of them shows by itself.
  * @param {object[]} rows @param {string} page @param {{sig: object, text: string}[]} walks @param {(id: string) => string|null} kept what a reading's walk said
  */
 export function standsOn(rows, page, walks, kept) {
-  const some = (k, r) => walks.some((w) => w.sig[k] === r[k]);
-  return rows.filter((r) => r.page === page && r.kind !== 'same' && some('unseen', r) && some('looks', r) && some('talk', r)
-    && (some('walk', r) || (kept(r.id) && alikeIn(kept(r.id).split('\nROOM ON THE SCREEN')[0], walks.map((w) => w.text), r.talk !== undefined)))).at(-1) ?? null;
+  const twice = new Set(rows.map((r) => r.id).filter((id, i, all) => all.indexOf(id) !== i)); // an old number two readings share: whose answers are they?
+  return rows.filter((r) => {
+    if (r.page !== page || r.kind === 'same' || twice.has(r.id)) return false;
+    const was = kept(r.id)?.split('\nROOM ON THE SCREEN')[0], ride = r.talk !== undefined;
+    const whole = walks.filter((w) => ['unseen', 'looks', 'talk'].every((k) => w.sig[k] === r[k]));
+    return whole.some((w) => w.sig.walk === r.walk) || (Boolean(was) && whole.some((w) => ride || saidAlike(was, w.text)) && alikeIn(was, walks.map((w) => w.text), ride));
+  }).at(-1) ?? null;
 }
 
 /** What is said and done in a walk, clock times left out: every line, and how often. */
@@ -237,7 +251,7 @@ export async function hold({ root, ledger, page, full = false, walked, dir = nul
   else await walk({ root, out: dir, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) && existsSync(join(root, 'tools/local/serve.mjs')) });
   const seen = read(join(dir, 'walk.jsonl')).trim().split('\n').map((l) => JSON.parse(l));
   const broke = seen.find((r) => r.who === 'PAGE ERROR');
-  if (broke) throw new Error(`the page threw during the walk, fix that first: ${broke.what}`);
+  if (broke) throw Object.assign(new Error(`the page threw during the walk, fix that first: ${broke.what}`), { page: true });
   const spoken = existsSync(join(dir, 'talk.txt')) ? read(join(dir, 'talk.txt')) : null;
   const sig = { ...signature(seen, read(join(dir, 'walk.txt')), spoken), ...(spoken === null && { unseen: unseen(root, filesOf(root, page, s.also)) }) };
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);

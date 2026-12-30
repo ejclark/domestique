@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { check, fingerprint, load, together } from '../tools/critic/gate.mjs';
-import { alikeIn, idFor } from '../tools/critic/critic.mjs';
+import { alikeIn, idFor, standsOn, unlike } from '../tools/critic/critic.mjs';
 import { same } from '../tools/critic/same.mjs';
 import { joinedOnly } from '../tools/ci/push.mjs';
 
@@ -19,7 +19,7 @@ const words = (root) => ['a.js', 'b.js'].map((f) => /SAYS: (.*)/.exec(readFileSy
 /** What a walk of it gives: every word that is on the screen. The real walk is a browser's; what counts as the same is the critics' own. */
 const walkOf = async ({ root, page }) => {
   const [a, b] = words(root);
-  if (/BOOM/.test(a + b)) throw new Error('the page threw during the walk');
+  if (/BOOM/.test(a + b)) throw Object.assign(new Error('the page threw during the walk'), { page: true });
   const text = `0:01  ON SCREEN NOW: ${a} | ${a.length + b.length > 60 ? '(cut off)' : b}`;
   const kept = (id) => { try { return readFileSync(join(root, `metrics/critic/${id}.txt`), 'utf8'); } catch { return null; } };
   return { now: fingerprint(root, page), sections: ['live'], sig: { walk: sha(text), looks: sha(`box ${text.length}`), unseen: sha('') }, text, kept };
@@ -93,11 +93,13 @@ test('planted, one at a time: other words, a page that throws, a walk that never
     r.put({ 'a.js': t });
     const tries = [];
     assert.deepEqual((await same({ root: r.root, walkOf, say: (l) => tries.push(l) })).owes, ['lift.html'], what);
-    assert.equal(tries.length, what === 'it throws' ? 2 : 3, 'asked a few times, no more');
+    assert.equal(tries.length, what === 'it throws' ? 1 : 3, 'asked a few times, no more');
   }
   r.put({ 'a.js': `${START['a.js']}\n// a comment` });
   assert.deepEqual((await same({ root: r.root, walkOf: async () => { throw new Error('no Chrome found'); }, say: quiet })).owes, ['lift.html'], 'nobody looked is a no');
   let n = 0;
+  let k = 0;
+  assert.deepEqual((await same({ root: r.root, walkOf: async (o) => { k += 1; if (k === 1) throw Object.assign(new Error('the page threw'), { page: true }); return walkOf(o); }, say: quiet })).owes, ['lift.html'], 'a page that throws now and then is broken: the next walk clears nothing');
   assert.deepEqual((await same({ root: r.root, walkOf: async (o) => { n += 1; if (n === 1) throw new Error('slow machine'); return walkOf(o); }, say: quiet })).owes, [], 'one odd walk is asked again');
   r.done();
 });
@@ -142,10 +144,20 @@ test('several walks of one version, held together: what comes and goes between t
     assert.equal(alikeIn(was, Array(n).fill(`${was}\n0:09  THE COACH SAYS: Go.`), false), false, `${n}: something said`);
   }
   assert.equal(alikeIn(walk('Your progress | Reading your workouts'), [walk('Your progress')], false), true, 'a line that only says wait');
+  assert.equal(alikeIn(walk('Your progress'), [walk('Your progress | Reading your workouts')], false), false, 'unless it is new');
+  assert.deepEqual(unlike(was, [odd, short], false).odd, ['Now loading'], 'what only some showed is named, not swallowed');
 });
 
 test('the line that only says wait is the page\'s own, word for word', async () => {
   const { WAITING } = await import('../tools/critic/critic.mjs');
   const html = readFileSync(new URL('../strength.html', import.meta.url), 'utf8');
   for (const line of WAITING) assert.ok(html.includes(`>${line}<`), `"${line}" isn't on the page any more: change WAITING in tools/critic/critic.mjs`);
+});
+
+test('one walk has to be right by itself in its pictures and its spoken lines: halves of two walks don\'t make a good one', () => {
+  const text = '0:01  ON SCREEN NOW: Bench press\n0:02  THE COACH SAYS: Go.', walk = (looks, t = text) => ({ sig: { looks, walk: sha(t) }, text: t });
+  const rows = [{ id: 'K-1', page: 'p', kind: 'full', looks: 'good', walk: 'w' }], on = (...w) => standsOn(rows, 'p', w, () => text)?.id ?? null;
+  assert.equal(on(walk('good')), 'K-1');
+  assert.equal(on(walk('good', text.replace('Go.', 'Stop.')), walk('bad')), null, 'pictures from one, the voice from the other');
+  assert.equal(standsOn([...rows, { ...rows[0], page: 'q' }], 'p', [walk('good')], () => text), null, 'a number two readings share: nobody can say whose answers they are');
 });

@@ -13,13 +13,13 @@ import { appendFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { hold, standsOn } from './critic.mjs';
+import { hold, standsOn, unlike } from './critic.mjs';
 import { check, load, owed } from './gate.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /**
  * No two walks fall quite alike, so up to this many are held together against each reading (alikeIn), half a minute each, and it stops at the first that settles it.
- * Measured on walks of one and the same version (Dec 30): lifting settles in one 89 times of 100, in two 98; the ride 31, 63, 81, 90, then 6 of 6 in five.
+ * Measured on walks of one and the same version (Dec 30): lifting settles in one 83 times of 100, in two 98; the ride 31, 63, 81, 91, then 6 of 6 in five.
  */
 const WALKS = { lift: 3, ride: 5 };
 
@@ -33,8 +33,8 @@ export async function same({ root = ROOT, walkOf = hold, say = console.log } = {
   for (const page of owed(check(root))) {
     const most = WALKS[screens[page].walk] ?? 3;
     const walks = [];
-    let threw = 0;
-    for (let n = 1; n <= most && threw < 2; n += 1) {
+    let broke = 0;
+    for (let n = 1; n <= most && broke < 2; n += 1) {
       try {
         const w = await walkOf({ root, ledger: root, page, dir: mkdtempSync(join(tmpdir(), 'same-')) });
         walks.push(w);
@@ -42,10 +42,15 @@ export async function same({ root = ROOT, walkOf = hold, say = console.log } = {
         if (of) {
           walked.push({ id: `${of.id}, walked again`, page, kind: 'same', of: of.id, fingerprint: w.now, sections: w.sections });
           say(`${page}: shows and says what it did at ${of.id}, so it stands on that reading (${n} walk${n === 1 ? '' : 's'}).`);
+          const { odd } = unlike(w.kept(of.id)?.split('\nROOM ON THE SCREEN')[0] ?? w.text, walks.map((x) => x.text), w.sig.talk !== undefined);
+          if (odd.length) say(`::notice title=In some walks only::${page}: ${odd.slice(0, 12).join(' | ')}`);
           break;
         }
         say(`${page}: ${n} of at most ${most} walks, not like any that was read so far.`);
-      } catch (e) { threw += 1; say(`${page}: walk ${n} failed: ${e.message}`); }
+      } catch (e) {
+        say(`${page}: walk ${n} failed: ${e.message}`);
+        broke += e.page ? WALKS.ride : 1; // a page that threw once is broken, whatever the next walk shows; a machine that did gets one more go
+      }
     }
   }
   const bad = check(root, walked);

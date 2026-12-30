@@ -1,6 +1,6 @@
 # 0128 Break the lifting coach on purpose: rules that always hold, believable faults, no AI
 
-- Status: proposed (a draft pull request; the owner's idea, Dec 24, 2026)
+- Status: accepted
 - Date: 2026-12-30 (drafted Dec 24 as 0088)
 - Structural: test method (`tools/chaos/`, a slice of it in `npm test`)
 - Extends: 0038 (the gym buddy), 0049 (what blocks a release), 0069 (scripts first, one plain question after)

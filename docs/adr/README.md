@@ -6,6 +6,9 @@ structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
 changes by a new record that supersedes the old; the old one stays, with its
 status set to `superseded by NNNN`.
 
+The table below ends with 0127: later records have no row, `npm run info` lists them all from
+their own title and status.
+
 Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
 `.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer
@@ -149,8 +152,6 @@ What gets easier, what gets harder, what to watch.
 | [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | accepted |
 | [0125](0125-a-lesson-is-a-file-of-its-own.md) | A new lesson is a file of its own, so that two pull requests never clash over the last line of LESSONS.md | accepted |
 | [0126](0126-the-same-files-are-tested-once.md) | A merge that leaves main with the very files its pull request passed `test` with ships at once; anything else is tested again on main | accepted |
-| [0128](0128-break-the-lifting-coach-on-purpose.md) | The lifting coach is broken on purpose: twelve rules that always hold, believable faults, whole workouts on the real page, no AI; a fixed set runs with every change | proposed, in draft |
 | [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0127](0127-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | accepted |
-| [0129](0129-a-page-is-walked-where-changes-meet.md) | Each reading of a page is a file of its own; a page nobody read is walked by the release check, and passes if it shows what a read one did | proposed, in draft |
