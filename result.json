@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/next.mjs",
+  "lateral-raise",
+  "--outfit",
+  "bare",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 261
+}
