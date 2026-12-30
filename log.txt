@@ -1,0 +1,8 @@
+pass  a new version  34527 ms
+pass  a new version mid-ride, by voice  47233 ms
+pass  a new version mid-ride that fails  55459 ms
+pass  a new version mid-ride, no sensors  33273 ms
+pass  a new version in a practice ride, by tap  27271 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":72785,"results":[{"name":"a new version","device":"pixel6","ok":true,"ms":34527,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":47233,"detail":{"minutes":52,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version mid-ride that fails","device":"pixel6","ok":true,"ms":55459,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":33273,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version in a practice ride, by tap","device":"pixel6","ok":true,"ms":27271,"detail":{"done":["demo-workout free at 71 s","demo free at 42 s","show-ride free at 72 s"],"sha":"ddddddd"}}]}
+(node:2615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
