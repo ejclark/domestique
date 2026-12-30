@@ -1,0 +1,12 @@
+ez-row: 20 s
+band-row: 21 s
+face-pull: 16 s
+band-pull-apart: 22 s
+rear-delt-fly: 16 s
+curl: 25 s
+hammer-curl: 26 s
+incline-curl: 17 s
+preacher-curl: 13 s
+9 lifts
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
