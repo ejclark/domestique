@@ -1,0 +1,5 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a phone  50291 ms  33 flips. phone, putting the last set right: "20" is cut in its height by 
+phone, address bar gone, putting the last set right: "20" is cut in its height by ; 37 did not load, first 404 http://127.0.0.1:36627/apps.html
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":51623,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":false,"ms":50291,"why":"33 flips. phone, putting the last set right: \"20\" is cut in its height by \nphone, address bar gone, putting the last set right: \"20\" is cut in its height by ; 37 did not load, first 404 http://127.0.0.1:36627/apps.html","errors":[]}]}
+(node:2661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
