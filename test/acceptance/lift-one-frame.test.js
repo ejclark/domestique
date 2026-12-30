@@ -95,8 +95,7 @@ test('a lift he may be cut off in is cut the same in the rest’s rounds as in t
 
 test('Q: I want to stop now and send my notes. Is the way out in sight while I lift by voice, and does it say what happens?', () => {
   const words = endWords({ setsDone: 3, setsTotal: 13 }, '', 'Say “yes” or “no”.', 2);
-  assert.equal(words.go.join(': '), 'End workout: Your 3 sets are kept. Next, copy your report with 2 notes in it');
-  assert.equal(endWords({ setsDone: 1, setsTotal: 13 }, '', '', 0).go[1], 'Your set is kept. Next, copy your report');
+  assert.equal(words.go.join(': '), 'End workout: Your 3 sets are kept');
   assert.equal(endWords({ setsDone: 3, setsTotal: 13 }).go[1], 'Your 3 sets are kept'); // no coach, no report
   const hides = readFileSync(new URL('../../strength.css', import.meta.url), 'utf8').split('\n').filter((l) => /data-buttons="false"/.test(l) && /visibility: hidden/.test(l)).join('\n');
   assert.match(hides, /#rest-ctl/);

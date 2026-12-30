@@ -59,7 +59,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
   let offline = false;
   const seven = new Date(2030, 0, 7, 7).getTime(); // a Monday far off
   const [saved] = monday ? Object.values(weekendSaved(seven, monday === 'done')).map((s) => ({ ...s, buddy: true, ...(days === 3 && { days, planAt: s.startAt }) })) : [{ days }];
-  const ask = async ({ said }) => (offline ? { error: 'offline', parts: { allMs: 900 } } : { text: JSON.stringify({ say: '(The coach answers here in its own words.)', sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 2500 }, said });
+  const ask = async ({ said }) => (offline ? { error: 'offline', parts: { allMs: 900 } } : { text: JSON.stringify({ say: '(The coach answers here in its own words.)', sets: [], weight: 'same', act: 'none' }), parts: { allMs: 2500 }, said });
   let local, port;
   for (let left = 8; ; left -= 1) {
     port = 20000 + Math.floor(Math.random() * 10000);
@@ -144,7 +144,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     const files = readdirSync(kept).filter((f) => LIFT.test(f)).sort((a, b) => a.length - b.length || a.localeCompare(b));
     const row = files.length ? JSON.parse(readFileSync(join(kept, files.at(-1)), 'utf8')) : null;
     log = [...g.log, ...pics].sort((a, b) => a.s - b.s);
-    const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: g.report?.feedback ?? [], heard: g.report?.lines?.filter((l) => l[1] === 'heard').map((l) => l[2].text) ?? [], time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };
+    const result = { name, who: lifter.who, minutes: Math.round(state.at / 6) / 10, end: state.why, stuck: Boolean(state.stuck), taps: g.taps, sets: g.sets, notes: g.notes, pauses: g.pauses, wrote: (g.report?.lines ?? []).filter((l) => l[1] === 'heard' && l[2].act !== 'echo').map((l) => ({ text: l[2].mine ?? l[2].text ?? '' })), heard: g.report?.lines?.filter((l) => l[1] === 'heard').map((l) => l[2].text) ?? [], time: minutes(log), saved: row?.log ?? null, files: files.length, errors: [...g.errors, ...p.errors].slice(0, 3) };
     const found = faults(result, log);
     writeFileSync(join(out, 'walk.jsonl'), `${log.map((l) => JSON.stringify(l)).join('\n')}\n`);
     writeFileSync(join(out, 'walk.txt'), `${lifter.who}\n\n${log.map(lineOf).filter(Boolean).join('\n')}\n`);

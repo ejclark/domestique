@@ -60,7 +60,7 @@ export const homeCutScenario = (serve) => ({
     const ids = (kind) => online().filter((r) => r.kind === kind).map((r) => Number(r.id));
     try {
       const cdp = await Cdp.open(browser.ws);
-      const source = before({ home: home.url.slice(0, -1), google: 'trial-client', notes: true }, h.card('rider@example.com'));
+      const source = before({ home: home.url.slice(0, -1), google: 'trial-client' }, h.card('rider@example.com'));
       const as = async (page) => { await page.send('Page.addScriptToEvaluateOnNewDocument', { source }); return page; };
       const T = Date.now() - 9 * 86400000;
       const save = (page, rides, lifts = []) => page.evaluate(`import('./src/saved.js').then(async ({ records }) => {

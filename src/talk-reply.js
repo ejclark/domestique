@@ -102,13 +102,12 @@ export class Reply {
 
   /**
    * One signal, worked out and never kept, so no light can get stuck.
-   * @param {{asking: boolean, waiting: boolean, speaking: boolean, writing: boolean, by?: string}} s asking: Claude has it; waiting: the answer waits for its turn; writing: a note is being taken
+   * @param {{asking: boolean, waiting: boolean, speaking: boolean, by?: string}} s asking: Claude has it; waiting: the answer waits for its turn
    * @returns {{sign: 'working'|'answering'|'noted'|null, by: 'voice'|'tap'}}
    */
-  signal({ asking, waiting, speaking, writing }) {
+  signal({ asking, waiting, speaking }) {
     if (this.giving && !speaking && this.now() - this.giving.at > HEARD_MS) this.giving = null; // said to its end
     const by = this.owed?.by ?? this.giving?.by ?? this.wait?.by ?? 'voice';
-    if (writing) return { sign: 'noted', by: 'voice' };
     if (this.giving) return { sign: 'answering', by };
     if (this.owed || ((asking || waiting) && this.wait)) return { sign: 'working', by };
     return { sign: this.now() - this.notedAt < NOTED_MS ? 'noted' : null, by: 'voice' };

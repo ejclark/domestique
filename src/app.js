@@ -50,8 +50,6 @@ import { stepFacts, renderClusters, stripsNow, setupClusterTaps, catchUpClusters
 import { groupRows } from './lab.js';
 import { says } from './says.js';
 import { setupTalk } from './talk-ui.js';
-import { Outbox } from './send-note.js';
-import { setupSend } from './send-ui.js';
 import { keepVoiceError } from './voice-errors.js';
 import { setupUpdateNote, pageBuild } from './update-note.js';
 import { BACK_SHOWN, CHANGED_SAID, CHANGED_SHOWN, FAILED_SHOWN, NO_ROOM, READY_SAID, arrive, backSaid, leave, onPhone, readyShown, stayHere, wholeVersion } from './swap.js';
@@ -534,7 +532,6 @@ function showPause(news = null) {
   showSign();
   effortPop?.settle();
   if (!coach.paused) stay();
-  if (!coach.paused) sending?.rideOn();
   updates?.look(); // over a pause a newer version is offered, and gone again on Resume
 }
 
@@ -649,7 +646,6 @@ let updates = null; // looks for a newer version (update-note.js)
 let leaving = null; // the page is being loaded again on purpose, with the ride put away: how the coach was (talk-ui.js leave)
 let returned = null; // this page came back to a ride it left (swap.js): { changed, free }, free: its workout is not in this version
 let open = null;
-let sending = null; // feedback on its way out (send-ui.js)
 
 /** Resume: the same ride goes on. One stopped in this page keeps its workout, laps and totals; one the page closed on is rebuilt from its log. */
 async function resumeRide() {
@@ -784,7 +780,7 @@ function showOpen(o) {
   open = o;
   const its = o.here ? null : talk?.report.of(...spanOf(o.ride, o.ride.startedAt)) ?? []; // the page was loaded again since: its report is on the phone
   if (its) talk?.report.show(its);
-  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, lead: coach.mode, waited: !o.here, talked: its ? its.length > 0 : Boolean(talk?.talked?.()), notes: sending?.waiting() ?? 0, asked: o.here ? talk?.asked?.() : [] });
+  finish.open({ sum: o.ride.sum, samples: o.ride.samples, ftp: coach.anchors.power, maxHr: coach.anchors.hr, lead: coach.mode, waited: !o.here, talked: its ? its.length > 0 : Boolean(talk?.talked?.()), asked: o.here ? talk?.asked?.() : [] });
 }
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */
@@ -1057,7 +1053,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
-  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: handOver, onCopy: () => talk.copyReport(), onNotes: () => sending.open() });
+  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: handOver, onCopy: () => talk.copyReport() });
   pastList = setupPast({ onOpen: openPast, onDiscard: moveRide(discardPast), onBack: moveRide(putBack) });
   $('sum-discard').addEventListener('click', discardShown);
   renderHistory();
@@ -1080,9 +1076,7 @@ async function main() {
   setupWeight(phone);
   setupWhy();
   laps = setupLaps({ storage: phone, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
-  const outbox = new Outbox({ storage: phone, build: () => version });
-  sending = setupSend({ outbox, storage: phone, onWaiting: (n) => finish.waiting(n), onPauseSend: (n) => note('notes-sent-paused', { n }) });
-  talk = setupTalk({ storage: phone, outbox, director: voice, facts: rideFacts, note, laps, version: () => version, onUpdate: () => Boolean(updates?.take('voice')), onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); }, onGear: showGear, sign: (s) => gear.sign(s), hold: (s) => gear.hold(s) });
+  talk = setupTalk({ storage: phone, director: voice, facts: rideFacts, note, laps, version: () => version, onUpdate: () => Boolean(updates?.take('voice')), onTap: unlockAudio, warn: () => { chime('warn'); buzz('alert'); }, onGear: showGear, sign: (s) => gear.sign(s), hold: (s) => gear.hold(s) });
   setupCurve();
   preflight = setupPreflight({ isRiding: () => riding, onReady: () => chime('good') }); // after the coach, so FTP shows at once
   $('preflight').addEventListener('click', unlockAudio, { capture: true }); // a tap lets the ready chime play
@@ -1127,7 +1121,7 @@ async function main() {
     if (document.hidden && riding && !demoSource) saveLog(); // the phone may never come back to this page
     if (!document.hidden) holdWakeLock(() => riding, note, wakeOpts);
   });
-  // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors, an open mic and feedback half typed
+  // a reload would drop the workout a stopped ride can still resume, a deleted ride's Undo, paired sensors, and an open mic
   // a paused ride is written down and come back to, so there a newer version is on offer; a replay of a saved ride can't be, and is left alone
   const pause = {
     isPaused: () => coach.paused && (!demoSource || Boolean(demoSource.place)),
@@ -1147,7 +1141,7 @@ async function main() {
     },
     onTake: takeUpdate,
   };
-  updates = setupUpdateNote({ isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('send-text')?.value || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  updates = setupUpdateNote({ isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   if (returned) updates.tell(!returned.changed ? FAILED_SHOWN : returned.free ? CHANGED_SHOWN : BACK_SHOWN);
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down

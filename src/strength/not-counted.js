@@ -9,7 +9,7 @@ import { settleLift } from './settle.js';
 
 export const WORDS = {
   tap: 'Don’t count this workout',
-  kept: 'Not counted. Your weights and progress stay as they were. Your notes are kept.',
+  kept: 'Not counted. Your weights and progress stay as they were. What you said is kept.',
   /** In a list, by the name of the workout. */
   short: 'Don’t count it',
   undo: 'Count it',

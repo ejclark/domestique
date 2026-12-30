@@ -24,7 +24,6 @@ export const PAGES = {
   curve: { title: 'Your power', question: 'What do my targets rest on, and am I getting stronger?', line: 'Your best power for each length, and what targets rest on' },
   prefs: { title: 'Settings', question: 'Where do I change my numbers, the coach or a connection?', line: 'Your numbers, the coach, ride screens, experiments, intervals.icu' },
   demo: { title: 'Demo', question: 'What is a ride like, with no bike or sensors?', line: 'Watch a ride, no bike or sensors needed' },
-  feedback: { title: 'Send feedback', question: 'How do I say what is wrong or missing?', line: 'What was wrong, missing or annoying' },
   why: { title: 'Why Domestique', question: 'What is this, and can I trust it?', line: 'What it is and what it rests on' },
   build: { title: 'Build & test', question: 'What can I try or check while building the app?', line: 'For building the app: samples, parts, logs' },
   ride: { title: 'Your ride', question: 'How did that ride go?' },

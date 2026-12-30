@@ -4,11 +4,9 @@
 @media (orientation: portrait) and (max-width: 599px) {
   .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]):not([hidden]) { position: relative; overflow: visible; }
   .st-lift main:has(> .st-buddy:not([hidden]) ~ #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) { overflow: clip; }
-  /* the strip is 72 px high, 10 px under the workout; the microphone and Note have the right end of it. What the microphone shows in words waits while the buttons are there */
-  .st-lift .st-buddy .gears { gap: 6px; }
-  .st-lift .st-buddy .st-note-key { width: 52px; min-width: 0; padding: 0; }
+  /* the strip is 72 px high, 10 px under the workout; the microphone has the right end of it. What the microphone shows in words waits while the buttons are there */
   .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"])[data-buttons="true"]:not([hidden])) > .st-buddy:not([data-state="trouble"]) :is(.st-buddy-text, .st-hears) { visibility: hidden; }
-  .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > :is(#rest-ctl, .st-done) { position: absolute; z-index: 1; top: calc(100% + 20px); right: 118px; left: 0; width: auto; height: 56px; min-height: 0; margin: 0; padding: 0; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > :is(#rest-ctl, .st-done) { position: absolute; z-index: 1; top: calc(100% + 20px); right: 60px; left: 0; width: auto; height: 56px; min-height: 0; margin: 0; padding: 0; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > #rest-ctl button { height: 56px; min-height: 56px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > #rest-ctl { right: auto; width: 92px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > .st-done { left: 100px; border-radius: 18px; }

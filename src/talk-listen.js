@@ -230,10 +230,12 @@ export class Listener {
     if (partial) this.hold(partial, 0, null);
   }
 
-  /** Pass on whatever is still settling, now: before the microphone closes on a note. */
-  flush() {
-    this.unfinished();
-    this.pass();
+  /** The microphone closes: what is still settling is nobody's question any more. @returns {string} those words, to keep */
+  letGo() {
+    const text = this.partial || this.held?.text || '';
+    this.clearTimer(this.settle);
+    this.partial = this.held = null;
+    return text;
   }
 
   /** Hold a line until it stops growing, then pass it on once. */
