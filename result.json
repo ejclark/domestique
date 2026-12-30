@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/practice.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "quiet,mic",
+  "--seeds",
+  "1",
+  "--at",
+  "strength.html?lifter=3d-any"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 324
+}
