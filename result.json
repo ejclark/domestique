@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/lifter3d/pair-look.mjs",
+  "split-squat,rfe-split-squat,rfe-1half,goblet-squat,calf-raise-bw,ez-rdl,ez-hip-thrust,glute-bridge,dead-bug,lean-lateral-raise,band-lateral-raise,skull-crusher,kickback,ez-row,band-row,face-pull,rear-delt-fly,incline-curl,preacher-curl,ez-curl,ez-reverse-curl,band-curl",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 531
+}
