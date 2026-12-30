@@ -257,3 +257,8 @@ test('bench felt in the shoulder, and it doesn\'t hurt: the one moment to say bl
   g.q.tap('not');
   assert.deepEqual(g.said, ['Bench press, next time: blades back and down.']);
 });
+
+test('pain is never taken for an answer: it goes to whoever asks about pain', () => {
+  for (const [ex, text] of [['row', 'my neck hurts'], ['row', 'sharp pain at the top of my shoulder'], ['hammer-curl', 'my forearm hurts'], ['split-squat', 'my back knee hurts'], ['leg-extension', 'my hip hurts']]) assert.equal(ask(ex).q.mine(text), false, text);
+  for (const [ex, text] of [['row', 'top of my shoulder'], ['hammer-curl', 'mostly my forearm']]) assert.equal(ask(ex).q.mine(text), true, text);
+});
