@@ -105,7 +105,7 @@ test('Q: "How many more could you have done?" Can I press it, and does it go by 
   assert.ok(g.buddy.tapped('r2'));
   assert.equal(row.rir, 2);
   const quiet = await find();
-  await quiet.wait(TANK_MS / 1000 + 1);
+  await quiet.wait((2 * TANK_MS) / 1000 + 5); // once on the screen, and once more as it is said
   assert.equal(view(quiet).ask, null);
 });
 

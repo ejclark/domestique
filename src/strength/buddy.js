@@ -520,6 +520,7 @@ export class Buddy {
     if (!this.canHear || !this.session.quick) return;
     this.wantReps = true;
     this.hurried = true;
+    this.tank = null; // how many it was comes first
     this.askedAll = false;
     this.ending = 0;
     this.confirm = () => { this.settled(true); };

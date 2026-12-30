@@ -320,6 +320,7 @@
         <div id="phase" class="st-seg" role="radiogroup" aria-labelledby="phase-title"></div>
         <p id="phase-line" class="st-sub"></p>
         <h2>Your weights</h2>
+        <p data-only class="st-sub" hidden><b>Weights, plan and equipment are on this device only.</b> <a href="devices.html">Sign in to keep a copy</a></p>
         <button id="usual-row" class="st-row-btn" type="button"><b>What you usually lift ›</b><span id="usual-row-sub"></span></button>
       </div>
       <div class="st-set-part">
@@ -438,6 +439,7 @@
       <p id="sum-weights"></p><!-- the weights next time, in one line, in the end's own frame; "Each lift today" has them lift by lift -->
       <button id="sum-not" class="st-ghost st-wide" type="button" hidden></button><!-- "Don't count this workout" (not-counted.js): not pressed, it counts -->
       <p id="sum-saved" class="st-saved"></p>
+      <p data-only class="st-saved" hidden>Lifts are kept in this device only. <a href="devices.html">Sign in to keep a copy</a></p><!-- while nobody is signed in (src/home/follow.js) -->
       <div id="sum-climb" class="st-climb" hidden></div><!-- his own climb since day one (src/strength/finish/) -->
       <div id="watch-sum" class="st-report" hidden></div>
       <div id="buddy-report" class="st-report" hidden></div>
