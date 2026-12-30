@@ -1,4 +1,4 @@
-# 0127 Break the lifting coach on purpose: rules that always hold, believable faults, no AI
+# 0128 Break the lifting coach on purpose: rules that always hold, believable faults, no AI
 
 - Status: proposed (a draft pull request; the owner's idea, Dec 24, 2026)
 - Date: 2026-12-30 (drafted Dec 24 as 0088)
