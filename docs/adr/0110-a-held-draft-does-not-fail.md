@@ -39,7 +39,9 @@ marked ready too early; 11 were cut off because the test's own browser hung (men
 to see what fails. Each mailed the owner, who can do nothing with it: the job that pushed is the one that reads it.
 - **On a draft every job may fail without failing the run** (`continue-on-error`, for a draft alone). Each failed part stays red on the
   pull request, by name, with its log. The run passes, so no mail.
-- **A draft's last check is always "held, still a draft", never `test`**, even when everything passed. GitHub may call a job that was let
-  off a success, so a draft's result is worth nothing to a merge. Marking it ready runs the whole gate again, with nothing let off.
+- **A draft's last check is "held, still a draft" (or "held, something is owed"), never `test`**, even when everything passed: its result is
+  worth nothing to a merge. Marking it ready runs the whole gate again, with nothing let off.
+- **That last check is red when a part failed.** GitHub calls a job that was let off a success in `needs` (seen on pull request 238), so the
+  check asks for how each part really ended. Jobs merge their own work: nothing broken may look green to them.
 - Weighed: mute the mails (the real ones go too), a filter in the mailbox (hides a broken release with the rest); both rejected.
-- Harder: whoever watches a draft reads its jobs, not the run's own mark.
+- Harder: the run's own mark is green on a broken draft. Read the checks, or follow.mjs, which does.

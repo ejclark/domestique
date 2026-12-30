@@ -220,11 +220,22 @@ jobs:
   test:
     if: always() && github.ref != 'refs/heads/main'
     needs: [unit, e2e, faults, home, inside]
-    name: ${{ github.event.pull_request.draft == true && 'held, still a draft' || ((needs.unit.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
+    name: ${{ github.event.pull_request.draft == true && (needs.unit.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes' && 'held, still a draft' || 'held, something is owed') || ((needs.unit.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     continue-on-error: ${{ github.event.pull_request.draft == true }}
+    permissions:
+      actions: read
     steps:
+      # GitHub calls a job that was let off a success, here and in `needs`. So a draft's last check asks how each part really ended, and is
+      # red when one failed: the job that is building it must never see green on something broken. No answer is red too.
+      - name: How each part of a draft really ended
+        if: github.event.pull_request.draft == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 9 ]
       - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:

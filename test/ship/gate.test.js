@@ -1,7 +1,10 @@
 /** The check a pull request has to pass (ADR 0048): the owner's rule on main asks for it by the name `test`. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replace(/^\s*#.*\n/gm, '');
 /** One job's text. */
@@ -49,8 +52,8 @@ test('ready and really broken is red, by the name a merge asks for, whether or n
 });
 
 test('a draft still being built mails nobody and can never be merged by what it ran: whatever passed or failed, it has no `test`', () => {
-  for (const owed of ['', 'strength.html']) for (const how of ['success', 'failure', 'cancelled', 'skipped']) for (const which of NEEDED) {
-    assert.equal(named({ draft: true, owed, [which]: how }), 'held, still a draft', `${which} ${how}, owes "${owed}"`);
+  for (const owed of ['', 'strength.html']) for (const unsaid of ['', 'yes']) for (const how of ['success', 'failure', 'cancelled', 'skipped']) for (const which of NEEDED) {
+    assert.equal(named({ draft: true, owed, unsaid, [which]: how }), owed || unsaid ? 'held, something is owed' : 'held, still a draft', `${which} ${how}, owes "${owed}${unsaid}"`);
   }
   const lets = (name, github) => new Function('github', `return ${(job(name).match(/^    continue-on-error: \$\{\{ (.*) \}\}$/m)?.[1] ?? 'false').replace('pull_request.draft', 'pull_request?.draft')}`)(github);
   for (const name of [...NEEDED, 'test']) {
@@ -59,6 +62,28 @@ test('a draft still being built mails nobody and can never be merged by what it 
   }
   assert.equal(lets('ship', { event: {} }), false);
   assert.equal(yml.match(/^    continue-on-error/gm).length, NEEDED.length + 1, 'no other job');
+});
+
+test('a draft with a broken part ends on a red check: GitHub calls a part that was let off a success, so the last check asks how each really ended', () => {
+  const step = job('test').match(/- name: How each part of a draft really ended\n        if: github\.event\.pull_request\.draft == true\n[^]*?        run: \|\n((?: {10}.*\n)+)/)[1].replace(/^ {10}/gm, '');
+  const dir = mkdtempSync(join(tmpdir(), 'gate-'));
+  /** What the step ends with when GitHub lists these. gh is made up; its --jq is really run, so the shape asked for is the shape GitHub gives. */
+  const ends = (jobs, answers = true) => {
+    writeFileSync(join(dir, 'jobs.json'), JSON.stringify({ jobs }));
+    writeFileSync(join(dir, 'gh'), answers ? '#!/bin/bash\njq -r "${@: -1}" jobs.json\n' : '#!/bin/bash\nexit 1\n', { mode: 0o755 });
+    return spawnSync('bash', ['-e', '-c', step], { cwd: dir, env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, encoding: 'utf8' });
+  };
+  const part = (name, conclusion = 'success') => ({ name, status: conclusion ? 'completed' : 'in_progress', conclusion });
+  const nine = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'e2e (1/3)', 'e2e (2/3)', 'e2e (3/3)', 'faults', 'home', 'inside'].map((n) => part(n));
+  const rest = [part('held, still a draft', null), part('ship', 'skipped')];
+  assert.equal(ends([...nine, ...rest]).status, 0, 'all passed');
+  for (const how of ['failure', 'cancelled', 'timed_out']) {
+    const r = ends([...nine.with(3, part('e2e (1/3)', how)), ...rest]);
+    assert.notEqual(r.status, 0, how); assert.match(r.stdout, /e2e \(1\/3\)/, 'and says which');
+  }
+  assert.notEqual(ends([...nine.slice(1), ...rest]).status, 0, 'a part that is not there');
+  assert.notEqual(ends(nine, false).status, 0, 'GitHub gave no answer');
+  rmSync(dir, { recursive: true });
 });
 
 test('marked ready, read or not, nothing waits: the reading step runs for a draft alone, and what it names is all the tests let by', () => {
