@@ -314,7 +314,7 @@ test('Q: After the last set, can I say what should change before it hangs up? An
   await g.wait(9);
   await g.say(RAMBLE);
   await g.wait(6);
-  assert.equal(g.last(), 'Got it.');
+  assert.equal(g.last(), 'Written down.');
   assert.equal(g.log.workouts[0].lines.find(([, , d]) => d.text === RAMBLE)[2].about, 'after the workout');
   assert.equal(g.stopped, 0);
   await g.wait(20);
