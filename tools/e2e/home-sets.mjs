@@ -65,8 +65,8 @@ export const homeSetsScenario = {
         await p.go('about:blank');
         await p.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
         // answered before the row stores are really gone: a page opened in that moment waited on one for good, one run in six
-        for (let i = 0; i < 50 && (await p.send('IndexedDB.requestDatabaseNames', { securityOrigin: origin })).databaseNames.length; i += 1) await new Promise((r) => setTimeout(r, 100));
-        await new Promise((r) => setTimeout(r, 500));
+        await p.go(`${base}package.json`); // of the site, with no page of ours in it
+        await p.waitFor(`Promise.race([indexedDB.databases(), new Promise((ok) => setTimeout(ok, 500, ['?']))]).then((l) => !l.length)`, 'the row stores to be gone');
         if (opened) {
           await ride(p, '?cleared');
           check(/^200 190/.test(await p.evaluate(BOXES)), `nothing was cleared: ${await p.evaluate(BOXES)}`);
