@@ -4,9 +4,9 @@
  * same with the signal gone at the tap, a version that is not all there, and one that doesn't start; and a practice ride, by tap.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldSource } from '../rehearse/world.js';
 import { rider } from '../rehearse/rider.js';
@@ -86,10 +86,14 @@ export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap',
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on */
 export async function stage(p, serve, first = repo) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
-  /** break: { file: contents }, null to leave the file out */
+  /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null leaves out the built file whose name begins so. */
   const release = (sha, broken = {}, from = repo) => {
-    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), from, out, sha], { stdio: 'pipe' });
-    for (const [file, text] of Object.entries(broken)) text === null ? rmSync(join(out, file)) : writeFileSync(join(out, file), text);
+    const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
+    if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
+    rmSync(join(out, 'b'), { recursive: true, force: true }); // a new release takes the last one's bundles off the site
+    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), other ?? from, out, sha], { stdio: 'pipe' });
+    if (other) rmSync(other, { recursive: true, force: true });
+    for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, dirname(file), readdirSync(join(out, dirname(file))).find((f) => f.startsWith(basename(file))))); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);
   };
   release('aaaaaaa', {}, first);
   const site = await serve(out);
@@ -97,6 +101,8 @@ export async function stage(p, serve, first = repo) {
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('domestique:booted', () => { window.started = true; })` });
   const s = {
     release,
+    /** Our own scripts beside the bundled site, for a test that reads what was saved with the app's own reader. */
+    raw: () => cpSync(join(repo, 'src'), join(out, 'raw'), { recursive: true, filter: (f) => !/\.(mp4|webp|jpg|bin)$/.test(f) }),
     url: site.url,
     down: site.down,
     slow: site.slow,
@@ -267,7 +273,7 @@ export const swapFailsScenario = (serve) => ({
       await p.tap(':is(#talk-hush, #gear-voice)');
       await s.run(500);
       // not all there: a file is missing, so it is never offered
-      s.release('bbbbbbb', { 'src/coach.js': null });
+      s.release('bbbbbbb', { 'b/app-': null });
       await s.pause();
       for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
       check(!(await s.offered()), 'a version with a file missing was offered');
@@ -278,8 +284,7 @@ export const swapFailsScenario = (serve) => ({
       const was = await s.see();
       check(was.hushed, 'not hushed before the update');
       await p.evaluate(`navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller !== null)`).then((on) => check(on, 'the page has no service worker to open it with no signal'));
-      // the app gives the phone 5 seconds to store them, and this clock is turned faster than that
-      await p.waitFor(`caches.keys().then(async ([k]) => { const urls = (await (await caches.open(k)).keys()).map((r) => r.url); return urls.filter((u) => u.endsWith('?v=aaaaaaa')).every((u) => urls.includes(u.replace('aaaaaaa', 'ccccccc'))); })`, 'the phone to store every file of the version offered', 15000);
+      await p.waitFor(`caches.open('domestique-lists').then(async (c) => (await (await c.match(new URL('last/ride.html', document.baseURI).href))?.json())?.sha === 'ccccccc')`, 'the phone to have every file of the version offered', 15000);
       s.down(true);
       await p.evaluate(`window.old = true; ${note}.click()`);
       await s.back('ccccccc');
@@ -365,7 +370,7 @@ export const swapBareScenario = (serve) => ({
       check(!(await p.evaluate(`[...document.querySelectorAll('#platform-note [data-note="power"], #platform-note [data-note="hr"]')].some((b) => b.getClientRects().length)`)), 'it asks for sensors this ride never had');
       // a version whose workout has other steps: it goes on as a free ride at his own band, and says so
       const plan = readFileSync(join(repo, 'src/plan.js'), 'utf8').replace('aim(intervals(3, 480, 240)', 'aim(intervals(4, 480, 240)');
-      s.release('ccccccc', { 'src/plan.js': plan.replace(/(from '\.\/[a-z0-9-]+\.js)'/g, "$1?v=ccccccc'") });
+      s.release('ccccccc', { 'src/plan.js': plan });
       await s.offer('a version with another workout');
       await p.evaluate(`window.old = true; ${note}.click()`);
       await s.back('ccccccc');

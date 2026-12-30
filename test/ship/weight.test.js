@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { deflateSync, gunzipSync, gzipSync, inflateSync } from 'node:zlib';
 import { KNOWN_MOST, build, check, limits } from '../../tools/weight/check.mjs';
-import { slimCss, slimHtml, slimJs } from '../../tools/weight/slim.mjs';
+import { slimCss, slimHtml } from '../../tools/weight/slim.mjs';
 import { unfold } from '../../src/lifter3d/film-man-file.js';
 
 const at = (f) => new URL(`../../${f}`, import.meta.url), file = (f) => readFileSync(at(f));
@@ -80,12 +80,11 @@ test('a size limit goes up only with the answer beside it, and the answer has to
   assert.match((await limits([{ file: 'him.bin', now: 2e6, left: 330000 }], { held: held(800), set }))[0], /322 KB of its files could go now, it was 5/);
 });
 
-test('slimming takes out our notes and nothing else: every token, every line, every address of a script', () => {
-  const js = "/** why */\nimport { a } from '../a.js'; // where\nconst s = '// no', t = `/* ${a /* b */} */ // c`, r = /\\/\\*/g; const q = a /* x */ / 2;\nreturnless: {\n  /* two\n     lines */ q\n}\nexport { s, t, r };\n";
-  const out = slimJs(js, { address: (s) => `${s}?v=1` });
-  assert.equal(out, " \nimport { a } from '../a.js?v=1';  \nconst s = '// no', t = `/* ${a  } */ // c`, r = /\\/\\*/g; const q = a   / 2;\nreturnless: {\n  \n q\n}\nexport { s, t, r };\n");
-  assert.equal(out.split('\n').length, js.split('\n').length); // an error on his phone names the line in our own file
-  assert.throws(() => slimJs('const = 1'));
+test('slimming takes out our notes and nothing else', () => {
   assert.equal(slimCss('a{b:url(x/*y*/z)} /* n */\n\n.c::after{content:"/* s */"}'), 'a{b:url(x/*y*/z)} \n.c::after{content:"/* s */"}');
-  assert.equal(slimHtml('<!-- n --><pre><!-- k --></pre><script>// n\nvar a = "<!-- s -->";</script>'), '<pre><!-- k --></pre><script> \nvar a = "<!-- s -->";</script>');
+  assert.equal(slimHtml('<!-- n --><pre><!-- k --></pre><script>var a = "<!-- s -->";</script>'), '<pre><!-- k --></pre><script>var a = "<!-- s -->";</script>');
+});
+test('a page that needs too many files before it can start is stopped', async () => {
+  const js = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`src/m${i}.js`, i < 79 ? `import"./m${i + 1}.js"` : '1'])); const { wrong } = await site({ 'p.html': '<script type="module" src="src/m0.js"></script>', ...js });
+  assert.match(wrong.join('\n'), /p\.html: 80 files before it can start, and 70 is the most/);
 });

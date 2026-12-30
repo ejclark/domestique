@@ -1,46 +1,22 @@
 #!/usr/bin/env node
 /**
- * What only we read stays home: notes in the scripts, styles and pages, and the room in data files. build-site.sh runs it on the folder it hands to Pages.
+ * What only we read stays home: notes in the pages and in styles, and the room in data files. build-site.sh runs it on the folder it hands to Pages.
  *   node tools/weight/slim.mjs <built site>
- * Nothing is rewritten. A script keeps every token and every line, so it runs the same and an error on his phone still names the line in our own file; one
- * whose tokens differ afterwards, or that can't be read, goes out as it was, and tools/weight/check.mjs then stops the release.
+ * Scripts are the bundler's (tools/bundle). A file that can't be read goes out as it was, and tools/weight/check.mjs then stops the release.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, relative } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import acorn from './vendor/acorn.cjs';
 
-const lines = (s) => '\n'.repeat(s.split('\n').length - 1);
-
-/** Every token of a script, and its notes. */
-function read(text, sourceType) {
-  const tokens = [], notes = [];
-  acorn.parse(text, { ecmaVersion: 'latest', sourceType, allowHashBang: true, onToken: tokens, onComment: (block, words, start, end) => notes.push([start, end]) });
-  return { tokens, notes };
-}
-const word = (t) => `${t.type.label} ${t.value instanceof Object ? `${t.value.pattern}/${t.value.flags}` : t.value}`;
-
-/** @param {string} text @param {{ sourceType?: string }} [o] */
-export function slimJs(text, { sourceType = 'module' } = {}) {
-  const { tokens, notes } = read(text, sourceType), cuts = notes.map(([a, b]) => [a, b, lines(text.slice(a, b)) || ' ']);
-  let out = '', at = 0; for (const [a, b, put] of cuts) { out += text.slice(at, a) + put; at = b; }
-  out += text.slice(at);
-  const now = read(out, sourceType);
-  if (now.notes.length || now.tokens.length !== tokens.length || now.tokens.some((t, i) => word(t) !== word(tokens[i]))) throw new Error('the script would not be the same');
-  return out;
-}
 /** Quoted words and addresses stay as they are. */
 export const slimCss = (text) => text.replace(/"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'|url\([^)]*\)|\/\*[^]*?\*\//g, (m, at) => (!m.startsWith('/*') ? m : /[\s;{}]/.test(text[at - 1] ?? ' ') || /[\s;{}]/.test(text[at + m.length] ?? ' ') ? '' : '/**/')).replace(/\n\s*\n/g, '\n');
 export const slimJson = (text) => JSON.stringify(JSON.parse(text));
-/** A page: its own notes, and those in the scripts and styles that stand in it. */
-export const slimHtml = (text) => text.replace(/(<script\b[^>]*>)([^]*?)(<\/script>)|(<style\b[^>]*>)([^]*?)(<\/style>)|<(pre|textarea)\b[^]*?<\/\7>|<!--[^]*?-->/g, (m, a, js, z, c, css, y) => {
-  if (a) { const kind = /type="([^"]*)"/.exec(a)?.[1] ?? ''; return !js.trim() || (kind && !/^(module|text\/javascript)$/.test(kind)) ? m : a + slimJs(js, { sourceType: kind === 'module' ? 'module' : 'script' }) + z; }
-  return c ? c + slimCss(css) + y : m.startsWith('<!--') ? '' : m;
-});
+/** A page's own notes; what stands in a script, a style or a <pre> is not one. */
+export const slimHtml = (text) => text.replace(/<(script|style|pre|textarea)\b[^]*?<\/\1>|<!--[^]*?-->/g, (m) => (m.startsWith('<!--') ? '' : m));
 
-const BY = { '.js': slimJs, '.mjs': slimJs, '.css': slimCss, '.html': slimHtml, '.json': slimJson, '.webmanifest': slimJson };
-/** @param {string} name @param {string} text @param {object} [o] @returns {string|null} null: not a kind that this knows */
-export const slim = (name, text, o) => BY[extname(name)]?.(text, o) ?? null;
+const BY = { '.css': slimCss, '.html': slimHtml, '.json': slimJson, '.webmanifest': slimJson };
+/** @param {string} name @param {string} text @returns {string|null} null: not a kind that this knows */
+export const slim = (name, text) => BY[extname(name)]?.(text) ?? null;
 
 export const filesIn = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesIn(join(dir, e.name)) : [join(dir, e.name)]));
 

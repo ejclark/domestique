@@ -5,6 +5,7 @@
  */
 import { deflateRawSync, deflateSync, gunzipSync, gzipSync, inflateSync } from 'node:zlib';
 import { extname } from 'node:path';
+import { esbuild } from '../bundle/esbuild.mjs';
 import { slim } from './slim.mjs';
 import { unpack } from '../../src/lifter3d/body.js';
 import { unfold } from '../../src/lifter3d/film-man-file.js';
@@ -16,9 +17,13 @@ const gz = (b) => gzipSync(b).length, flat = (b) => deflateRawSync(b).length;
 export const sent = (name, bytes) => (SQUEEZED.test(name) ? Math.min(gz(bytes), bytes.length) : bytes.length);
 
 // ---- words
-const words = (name) => (b) => {
+const words = (name) => async (b) => {
   if (!b.length) return { left: 0 };
-  try { return { left: gz(b) - gz(Buffer.from(slim(name, `${b}`))), how: 'it carries notes or empty room: build-site.sh runs tools/weight/slim.mjs, so see what it said about this file' }; } catch (e) { return { stop: `can't be read, so its notes go out with it (${e.message})` }; }
+  const script = /\.m?js$/.test(name);
+  try {
+    const now = script ? (await (await esbuild()).transform(`${b}`, { minify: true, format: 'esm', charset: 'utf8', legalComments: 'none', logLevel: 'silent' })).code : slim(name, `${b}`);
+    return { left: gz(b) - gz(Buffer.from(now)), how: `it carries notes or empty room: ${script ? 'every script a page names goes through tools/bundle/bundle.mjs' : 'build-site.sh runs tools/weight/slim.mjs'}, so see what the build said about this one` };
+  } catch (e) { return { stop: `can't be read, so its notes go out with it (${e.message.split('\n')[0]})` }; }
 };
 
 // ---- pictures: what a file carries that no screen shows

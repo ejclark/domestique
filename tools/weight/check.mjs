@@ -35,7 +35,7 @@ export function twice(files, read) {
   const at = 'https://x/', by = new Map();
   for (const page of files.filter((f) => f.endsWith('.html'))) {
     const seen = new Set(), todo = [...read(page).toString().matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^":]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map((m) => new URL(m[1], at).href);
-    while (todo.length) { const u = todo.pop(), f = new URL(u).pathname.slice(1); if (seen.has(u) || !files.includes(f)) continue; seen.add(u); if (!by.has(f)) by.set(f, new Set()); by.get(f).add(u); if (f.endsWith('.js')) for (const m of read(f).toString().matchAll(/(?:\bfrom|\bimport)\s*\(?\s*'(\.[^']+)'/g)) todo.push(new URL(m[1], u).href); }
+    while (todo.length) { const u = todo.pop(), f = new URL(u).pathname.slice(1); if (seen.has(u) || !files.includes(f)) continue; seen.add(u); if (!by.has(f)) by.set(f, new Set()); by.get(f).add(u); if (f.endsWith('.js')) for (const m of read(f).toString().matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'](\.[^"']+)["']/g)) todo.push(new URL(m[1], u).href); }
   }
   return [...by].filter(([, u]) => u.size > 1).map(([f]) => f);
 }
@@ -53,8 +53,21 @@ export async function check(site, { known = kept().known } = {}) {
   }
   for (const [kind, k] of Object.entries(kinds)) if (over(k.left, k.now, MARK.many)) say(`all ${k.n} ${kind} files together`, k.left, k.now, k.how);
   if (excused > KNOWN_MOST) wrong.push(`known waste is ${Math.round(excused / KB)} KB by now, and ${KNOWN_MOST / KB} is the most: take some of it out (known in tools/weight/limits.json)`);
-  for (const f of twice(files, read)) wrong.push(`${f}: a page asks for it by two addresses, so it comes twice and runs twice. See address in tools/weight/slim.mjs`);
+  for (const f of twice(files, read)) wrong.push(`${f}: a page asks for it by two addresses, so it comes twice and runs twice. Name it one way in the page, and let tools/bundle put it in one file`);
+  wrong.push(...manyFiles(files, read));
   return { rows: rows.sort((a, b) => b.left - a.left), wrong };
+}
+
+/** Files a page can't start without: each is a request, and before bundles it was 360 of them on the lifting page. A page that is over isn't bundled, or shares its code in too many pieces. */
+export const START_FILES = 70;
+export function manyFiles(files, read) {
+  return files.filter((f) => /^[^/]+\.html$/.test(f)).map((f) => [f, (read(f).toString().match(/<(?:script|link)\b[^>]*?(?:src|href)="[^":]+\.(?:js|css)/g) ?? []).length + unbundled(f, files, read)]).filter(([, n]) => n > START_FILES).map(([f, n]) => `${f}: ${n} files before it can start, and ${START_FILES} is the most (tools/bundle/bundle.mjs)`);
+}
+/** Scripts that a script of this page asks for and the page itself doesn't name: each layer of them waits for the one before. */
+function unbundled(page, files, read) {
+  const at = 'https://x/', named = new Set([...read(page).toString().matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^":?]+\.js)/g)].map((m) => m[1])), todo = [...named], seen = new Set(named);
+  while (todo.length) { const f = todo.pop(); if (files.includes(f)) for (const m of read(f).toString().matchAll(/\b(?:from|import)\s*["'](\.[^"']+)["']/g)) { const g = new URL(m[1], at + f).pathname.slice(1); if (!seen.has(g)) { seen.add(g); todo.push(g); } } }
+  return seen.size - named.size;
 }
 
 /** Size limits that a person chose, and the files each is about. now(): the number as the check that holds it has it. */

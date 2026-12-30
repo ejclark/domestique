@@ -80,6 +80,7 @@ export const fromLiveScenario = (serve) => ({
       await ride(p, { min: 14, script: [{ at: 300, open: true, say: 'lap' }], answers: ANSWERS });
       await s.pause();
       s.release('bbbbbbb');
+      s.raw();
       const waits = (await p.evaluate(KEPT)).form < carries(repo);
       if (waits) {
         for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
@@ -118,7 +119,7 @@ export const fromLiveScenario = (serve) => ({
       await p.tap('[data-finish-act="done"]');
       await s.run(3000);
       await p.waitFor(`document.querySelectorAll('#history li').length === 1`, 'the ride in Past rides');
-      const kept = await p.evaluate(`import('./src/saved.js?v=bbbbbbb').then(({ records }) => records('ride').all()).then(([r]) => ({ first: r.samples[0], n: r.samples.length }))`);
+      const kept = await p.evaluate(`import('./raw/saved.js').then(({ records }) => records('ride').all()).then(([r]) => ({ first: r.samples[0], n: r.samples.length }))`);
       check(JSON.stringify(kept.first) === JSON.stringify(had.samples[0]) && kept.n >= had.samples.length + 150, `the ride was saved with ${kept.n} readings, after ${had.samples.length} before the update`);
       await clean(p);
       return { live: live.sha, readings: kept.n, step: was.step };

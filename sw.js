@@ -97,11 +97,10 @@ async function open(e, path) {
     if (res.status >= 500) return offline(e, path, id, res);
     if (!res.ok) return res;
     const bytes = await res.clone().arrayBuffer(), sha = /\?v=([0-9a-f]+)"/.exec(new TextDecoder().decode(bytes))?.[1], list = await listOf(sha);
-    if (!list) { keepLoose(e, e.request, res.clone()); return res; }
+    if (!list) { keepLoose(e, e.request, res.clone()); await (await caches.open(LISTS)).delete(at(`last/${path}`)); return res; }
     if ((await hashOf(bytes)) !== list.files[path]) continue; // the release is only half there: look once more, past every store
-    const was = (await read(`last/${path}`))?.sha;
     await Promise.all([setPage(id, { sha, since: Date.now() }), write(`last/${path}`, { sha }), caches.open(FILES).then((c) => c.put(at(`is/${list.files[path]}`), new Response(bytes, { headers: { 'content-type': 'text/html; charset=utf-8' } }))).catch(() => {})]);
-    e.waitUntil(ahead(list, was).then(tidy).catch(() => {}));
+    e.waitUntil(ahead(list, path).then(tidy).catch(() => {}));
     return res;
   }
   return loose(e);
@@ -112,17 +111,16 @@ async function offline(e, path, id, res = null) {
   if (page) { await setPage(id, { sha: last.sha, since: Date.now() }); return page; }
   return (await caches.match(e.request, { ignoreSearch: true })) ?? res ?? Response.error();
 }
-/** Code he had in the version before and that changed: all of it at once, not one import after the other. */
-async function ahead(list, was) {
-  const before = was && was !== list.version && await listOf(was); if (!before) return;
-  const have = await kept();
-  await Promise.all(Object.entries(list.files).filter(([path, hash]) => CODE.test(path) && hash !== before.files[path] && have.has(before.files[path]) && !have.has(hash)).map(([path, hash]) => file(path, hash).catch(() => null)));
+/** The scripts this page may ask for later (the 3D lifter, a lift's lesson): fetched once it is quiet, so a release in the middle of a workout, or no signal, takes none of them away. */
+async function ahead(list, path) {
+  await new Promise((ok) => setTimeout(ok, 8000));
+  const have = await kept(), want = (list.pages?.[path] ?? []).filter((f) => list.files[f] && !have.has(list.files[f]));
+  await Promise.all([1, 2, 3, 4].map(async () => { while (want.length) { const f = want.shift(); await file(f, list.files[f]).catch(() => { want.length = 0; }); } }));
 }
 const kept = async () => new Set((await (await caches.open(FILES)).keys()).map((r) => r.url.split('/is/')[1]));
 
 /** What no page can still need goes: lists older than a day that no open page and no page's last visit is held to, and files on no list that is left. */
 async function tidy() {
-  await new Promise((ok) => setTimeout(ok, 10000)); // the page first
   const store = await caches.open(LISTS), names = (await store.keys()).map((r) => r.url.slice(at('').length)), open = new Map((await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).map((c) => [c.id, c]));
   const held = new Set();
   for (const n of names.filter((x) => /^(page|last)\//.test(x))) { const is = await read(n); if (n.startsWith('page/') && !open.has(n.slice(5))) await store.delete(at(n)); else if (is) { held.add(is.sha); held.add(is.next); } }
