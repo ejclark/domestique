@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0374e47",
+    "at": "2026-12-30T07:12:39.001Z",
+    "run": "52700635345",
+    "note": "Change the weight or reps when asked, and never claim it otherwise; Record that the lifting page's walk is unchanged (K-178). Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "8dc7f5c",
     "at": "2026-12-30T06:46:48.922Z",
     "run": "52697048420",
@@ -112,11 +118,5 @@
     "at": "2026-12-29T21:22:39.740Z",
     "run": "52616179040",
     "note": "Let the lifting coach only move the workout: pause needs no reason (#207). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "1d124c8",
-    "at": "2026-12-29T20:31:50.311Z",
-    "run": "52607340338",
-    "note": "Fold 39 processes into the release check, and hold Pause still (#201). Nothing to rate: no screen or spoken line differs."
   }
 ]
