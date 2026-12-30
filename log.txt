@@ -1,0 +1,31 @@
+live: {"version":"ca5bb4d 2026-12-30T11:42Z","carries":1}
+
+laptop 1/27 3 s 
+laptop 2/27 3 s 
+laptop 3/27 20 s timed out waiting for the page after Back
+laptop 4/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 5/27 20 s page: TypeError: Cannot read properties of null (reading 'click')
+laptop 6/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 7/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 8/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 9/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 10/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 11/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 12/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 13/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 14/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 15/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 16/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 17/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 18/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 19/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 20/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 21/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 22/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 23/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 24/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 25/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+laptop 26/27 20 s page: TypeError: Cannot set properties of null (setting 'scrollTop')
+laptop 27/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+(node:2436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
