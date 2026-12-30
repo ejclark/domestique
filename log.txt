@@ -1,0 +1,58 @@
+{"kind":"lift","after":0,"died":28,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":null,"died":1003,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":null,"died":1001,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":null,"died":1002,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":0,"died":27,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":0,"died":36,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":1,"died":1077,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":1,"died":1039,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":1,"died":1020,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":3,"died":3023,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":3,"died":3080,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":3,"died":3081,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":8,"died":8027,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":8,"died":8017,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":8,"died":8024,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":15,"died":15022,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":15,"died":15031,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":15,"died":15019,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":30,"died":30030,"device":true,"online":true,"lost":false}
+{"kind":"lift","after":30,"died":30025,"device":true,"online":true,"lost":false}
+{"kind":"ride","after":null,"died":1003,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":null,"died":1001,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":null,"died":1001,"device":true,"online":false,"lost":false}
+{"kind":"lift","after":30,"died":30065,"device":true,"online":true,"lost":false}
+{"kind":"ride","after":0,"died":24,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":0,"died":41,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1021,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":0,"died":39,"device":false,"online":false,"lost":true}
+{"kind":"ride","after":1,"died":1020,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1037,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":3,"died":3031,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":3,"died":3029,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":3,"died":3028,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":8,"died":8021,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":8,"died":8023,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":8,"died":8027,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":15,"died":15142,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":15,"died":15029,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":15,"died":15028,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":30,"died":30036,"device":true,"online":true,"lost":false}
+{"kind":"ride","after":30,"died":30034,"device":true,"online":true,"lost":false}
+{"kind":"ride","after":30,"died":30041,"device":true,"online":true,"lost":false}
+lift, 0 s after the line: 0 of 3 lost; on the device 3, in the account 0
+lift, only the page died: 0 of 3 lost; on the device 3, in the account 0
+lift, 1 s after the line: 0 of 3 lost; on the device 3, in the account 0
+lift, 3 s after the line: 0 of 3 lost; on the device 3, in the account 0
+lift, 8 s after the line: 0 of 3 lost; on the device 3, in the account 0
+lift, 15 s after the line: 0 of 3 lost; on the device 3, in the account 0
+lift, 30 s after the line: 0 of 3 lost; on the device 3, in the account 3
+ride, 0 s after the line: 1 of 3 lost; on the device 2, in the account 0
+ride, only the page died: 0 of 3 lost; on the device 3, in the account 0
+ride, 1 s after the line: 0 of 3 lost; on the device 3, in the account 0
+ride, 3 s after the line: 0 of 3 lost; on the device 3, in the account 0
+ride, 8 s after the line: 0 of 3 lost; on the device 3, in the account 0
+ride, 15 s after the line: 0 of 3 lost; on the device 3, in the account 0
+ride, 30 s after the line: 0 of 3 lost; on the device 3, in the account 3
+(node:2438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
