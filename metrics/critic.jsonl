@@ -723,3 +723,4 @@
 {"id":"K-179","stop":4,"answer":"As at K-72: a ride without sensors has nothing to keep; the start button says it is not saved.","at":"2026-12-30"}
 {"id":"K-179","stop":5,"answer":"Feedback is said to the coach or on the ride's own page since #213, on purpose; the menu row went with it, not with this change.","at":"2026-12-30"}
 {"id":"K-179","stop":6,"answer":"The app's starting band shows until the first step sets its own, as before; this walk caught the half second. Nothing here draws or sets the band.","at":"2026-12-30"}
+{"id":"K-180","at":"2026-12-30","page":"strength.html","kind":"same","of":"K-174","fingerprint":"3f46721b450dd879","walk":"6292e7c872a80def","looks":"4f0c0048d20ed379","unseen":"b92168fa9e637468","sections":["live","pick","progress-sheet","settings-panel","summary","tech","usual","week-panel"]}
