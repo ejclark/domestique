@@ -1,0 +1,19 @@
+pass  the first program (Dec 19)  37442 ms  {"wentOn":false,"sets":12,"reports":0,"again":null}
+pass  the first gym buddy (Dec 22)  53938 ms  {"wentOn":false,"sets":12,"reports":2,"again":null}
+pass  the first to keep an open lift (Dec 22)  53071 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the first with a row for each lift (Dec 22)  52144 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the clock coach (Dec 24)  61158 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the corrected lifts (Dec 24)  63148 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the laptop version (Dec 24)  65668 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the laptop version that hears no name (Dec 26)  141650 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the laptop version with the four days (Dec 26)  161445 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+pass  the laptop version he first lifted on (Dec 26)  163400 ms  {"wentOn":true,"sets":22,"reports":2,"again":{"title":"Day A done","line":"22 sets in 23 minutes","tiles":["Split squat: 3 × 4?, 4?, 4? at 10 lb each hand, each side Split squat","One-arm dumbbell row: 3 × 10?, 10?, 10? at 20 lb dumbbell, each side One-arm row","Dumbbell bench press: 3 × 3?, 3?, 3? at 20 lb each hand Bench press","Dumbbell Romanian deadlift: 3 × 4?, 4?, 4? at 15 lb each hand Romanian deadlift","Leg extension: 3 × 4?, 5?, 5? at 10 lb of plates Leg extension","EZ-bar curl: 3 × 3?, 4?, 4? at 30 lb total on the EZ bar EZ curl","Lateral raise: 2 × 4?, 5? at 5 lb each hand Lateral raise","Band pull-apart: 2 × 5?, 4 with the medium band Pull-apart 5, 4 (aim 15)"]}}
+pass  the laptop version with the fixed frame (Dec 27)  158246 ms  {"wentOn":true,"sets":22,"reports":2,"again":{"title":"Day A done","line":"22 sets in 23 minutes","tiles":["Split squat: 3 × 4?, 4?, 4? at 10 lb each hand, each side Split squat","One-arm dumbbell row: 3 × 10?, 10?, 10? at 20 lb dumbbell, each side One-arm row","Dumbbell bench press: 3 × 3?, 3?, 3? at 20 lb each hand Bench press","Dumbbell Romanian deadlift: 3 × 4?, 4?, 4? at 15 lb each hand Romanian deadlift","Leg extension: 3 × 4?, 5?, 5? at 10 lb of plates Leg extension","EZ-bar curl: 3 × 3?, 4?, 4? at 30 lb total on the EZ bar EZ curl","Lateral raise: 2 × 4?, 5? at 5 lb each hand Lateral raise","Band pull-apart: 2 × 5?, 4 with the medium band Pull-apart 5, 4 (aim 15)"]}}
+pass  the public version (Dec 27)  139079 ms  {"wentOn":true,"sets":22,"reports":2,"again":null}
+FAIL  the one asked for (85e5f16)  421 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ fetch -q --depth 1 origin 85e5f16
+pass  ended early in the public version (Dec 27)  74244 ms  {"first":{"big":true,"row":false,"title":"7 left","sub":"Day A","go":"Carry onAbout 39 min","rowTitle":"7 lifts left in Day A ›"},"goes":[5,17],"again":null}
+FAIL  ended early in the one asked for (85e5f16)  464 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ fetch -q --depth 1 origin 85e5f16
+pass  loaded again in the middle of the public version (Dec 27)  40855 ms  {"seen":[["rest",3,"asks"],["rest",6,"asks"]],"sets":22}
+FAIL  loaded again in the middle of the one asked for (85e5f16)  416 ms  Command failed: git -C /home/runner/work/domestique/domestique/job/ fetch -q --depth 1 origin 85e5f16
+(node:2856) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
