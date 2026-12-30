@@ -28,9 +28,10 @@ const LOOK = `(() => {
   }
   const ctls = [...root.querySelectorAll('button, a[href], summary, select, input')].filter((e) => !gone(e) && e.getClientRects().length && getComputedStyle(e).opacity !== '0').map((e) => ({ e, say: (e.innerText || e.getAttribute('aria-label') || e.id).trim().replace(/\\s+/g, ' ').slice(0, 40), full: e.getBoundingClientRect(), b: shown(e, e.getBoundingClientRect()), stuck: stuck(e) })).filter((c) => c.b);
   const over = (p, q, px = PX) => Math.min(p.r, q.r) - Math.max(p.l, q.l) > px && Math.min(p.b, q.b) - Math.max(p.t, q.t) > px;
+  /* .st-tile-go: the clear button that is the whole of a lift's tile, its words with it */
   const kin = (a, b) => a === b || a.contains(b) || b.contains(a), bad = new Set();
   lines.forEach((a, i) => { for (const b of lines.slice(i + 1)) if (a.e !== b.e && a.stuck === b.stuck && over(a.b, b.b)) bad.add('"' + a.say + '" over "' + b.say + '"'); });
-  for (const a of lines) for (const c of ctls) if (!kin(a.e, c.e) && a.ctl !== c.e && a.stuck === c.stuck && over(a.b, c.b)) bad.add('"' + a.say + '" over the button "' + c.say + '"');
+  for (const a of lines) for (const c of ctls) if (!kin(a.e, c.e) && a.ctl !== c.e && a.stuck === c.stuck && !c.e.matches('.st-tile-go') && over(a.b, c.b)) bad.add('"' + a.say + '" over the button "' + c.say + '"');
   ctls.forEach((a, i) => { for (const b of ctls.slice(i + 1)) if (!kin(a.e, b.e) && a.stuck === b.stuck && over(a.b, b.b)) bad.add('the button "' + a.say + '" over "' + b.say + '"'); });
   const still = !$scrolls();
   function $scrolls() { const d = document.scrollingElement; return d.scrollHeight > d.clientHeight + 1 && getComputedStyle(document.documentElement).overflowY !== 'hidden'; }
@@ -54,7 +55,7 @@ export const liftWideScenario = {
   name: 'no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size',
   long: true,
   async run(p, base) {
-    const bad = []; let looked = 0;
+    const bad = [], seen = new Map(); let looked = 0; // the same fault at several sizes is told once
     await p.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/wide-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     /** At every size, as it stands. */
@@ -64,26 +65,32 @@ export const liftWideScenario = {
         if (prepare) await p.evaluate(prepare);
         const v = await p.evaluate(LOOK); looked += 1; p.doing = `${what} at ${width}x${height}`;
         if (v.n < 3) bad.push(`${what} at ${width}x${height}: nothing on the screen`);
-        if (v.bad.length) { bad.push(`${what} at ${width}x${height}: ${v.bad.slice(0, 3).join(', ')}`); await shot(`${what}-${width}`); } else if (width === 1270) await shot(`${what}-${width}`);
+        if (v.bad.length) { for (const b of v.bad) seen.set(`${what}: ${b}`, [...(seen.get(`${what}: ${b}`) ?? []), `${width}x${height}`]); await shot(`${what}-${width}`); } else if (width === 1270) await shot(`${what}-${width}`);
       }
     };
     // the finish, with a set that never got its count: opened once, then worded at its longest
-    const seed = seedOf({ days: 24 }), open = seed.open.session.log.filter((r) => r.kind === 'work')[1]; open.unsure = true;
+    const seed = seedOf({ days: 24 }), open = seed.open.session.log.filter((r) => r.kind === 'work')[1]; Object.assign(open, { unsure: true, set: 2 });
     await finishOn(p, base, seed);
     for (const [title, line, asks] of ENDS) await look(`the finish, "${line}"${asks ? ', a set still open' : ''}`, `(async () => { const m = await import(new URL('src/strength/finish/scene-end.js', document.baseURI).href), $ = (id) => document.getElementById(id);
       $('sum-title').textContent = ${JSON.stringify(title)}; $('sum-title').setAttribute('style', '--letters: ' + m.lettersInTwo(${JSON.stringify(title)})); m.sayLine ? m.sayLine(${JSON.stringify(line)}) : $('sum-line').textContent = ${JSON.stringify(line)};
       $('sum-copy').hidden = false; const h = document.querySelector('#hard h2'); if (h && !h.querySelector('small')) h.append(Object.assign(document.createElement('small'), { textContent: ' Say a number' }));
       if (!$('sum-open').children.length) throw new Error('no set is asked about'); $('sum-open').hidden = ${!asks}; })()`);
     // the first screen, and every other one with an address of its own; a workout's are looked at in lift-screens.mjs
-    const to = async (hash) => { await p.evaluate(`window.old = true; location.href = 'strength.html?v=${looked}${hash}'`).catch(() => {}); await p.waitFor(`!window.old && ${READY}`, `the lifting page at ${hash || 'its start'}`); await wait(300); };
+    const to = async (hash, more = '') => { await p.evaluate(`window.old = true; location.href = 'strength.html?v=${looked}${more}${hash}'`).catch(() => {}); await p.waitFor(`!window.old && ${READY}`, `the lifting page at ${hash || 'its start'}`); await wait(300); };
     await to('');
-    for (const rows of WITH) await look(`the start with ${rows.join(', ') || 'nothing more'}`, put(rows));
+    for (const rows of WITH) await look(`the start once today is done, with ${rows.join(', ') || 'nothing more'}`, put(rows));
     for (const place of [...PLACES.filter((x) => !['workout', 'demo', 'done'].includes(x)), 'how-goblet-squat', 'how-sl-rdl', 'position-split-squat']) {
       await p.evaluate(`location.hash = '#${place}'`); await wait(500);
       if ((await p.evaluate('location.hash')) !== `#${place}`) { bad.push(`#${place} didn't open`); continue; }
       await look(`#${place}`);
     }
+    // the days with the longest names, before anything is lifted
+    for (const day of ['u4a', 'l4a', 'easy']) {
+      await p.evaluate(`localStorage.clear(); sessionStorage.clear()`); await to('', `&day=${day}`);
+      for (const rows of WITH) await look(`the start on ${day} with ${rows.join(', ') || 'nothing more'}`, put(rows));
+    }
     await p.evaluate(`localStorage.clear(); sessionStorage.clear()`);
+    for (const [what, sizes] of seen) bad.push(`${what} (${sizes.join(', ')})`);
     if (bad.length) throw new Error(`${bad.length} of ${looked}: ${bad.slice(0, 14).join('; ')}`);
     return { looked };
   },
