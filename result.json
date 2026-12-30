@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/next/run.mjs",
+  "tools/lifter3d/next/film.mjs",
+  "{out}",
+  "db-hip-thrust"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 748
+}
