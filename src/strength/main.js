@@ -1322,7 +1322,7 @@ function draw() {
   const list = beside && !one && !over && (steps.length || film?.parts) ? (alone ? [steps[film.one]] : linesOf(lift.ex).steps) : []; // three to read while they get ready, all at once and to the end of the rest; a lesson's own line comes first
   const avoid = list.length && !alone ? linesOf(lift.ex).avoid : '', part = !alone ? 0 : film.one < AVOID_AT ? film.one : null;
   $('steps').dataset.alone = String(alone && list.length > 0);
-  $('steps').dataset.each = String(Boolean(film?.rounds && !film.parts && !run.look)); // while he goes through them by himself only the one he is at stands there (lift-rest.css)
+  $('steps').dataset.each = String(Boolean(film && !film.parts && !run.look && !standsStill())); // while he goes through them by himself only the one he is at stands there (lift-rest.css)
   $('steps').dataset.tone = one?.tone ?? '';
   if (steps.length) taughtOf(lift.ex)[lesson ? 'lesson' : 'steps'] = true;
   let lit = one ? 0 : film && lesson ? litNow(lift.ex) : -1; // a lesson's line is up from its first word
@@ -1535,7 +1535,7 @@ const comingDown = (now) => Boolean(run.down) && now - run.down.at < DOWN_MS;
 
 function footNow(v, { b, ask, said, now, step, list, more }) {
   if (said !== run.said?.text) run.said = { text: said, at: now };
-  const asked = (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
+  const asked = b?.ask || oneLayout() ? '' : (b?.saidIsNewer && ABOUT_SET.find((q) => b.said.endsWith(q))) || (b?.inAll ? IN_ALL_LINE : b?.counting ? FIND_LINE : '');
   if (asked !== run.asked?.text) run.asked = { text: asked, at: now };
   if (!b?.gate) run.outAt = null;
   else if (b.said?.includes(STUCK_SAY)) run.outAt ??= now;

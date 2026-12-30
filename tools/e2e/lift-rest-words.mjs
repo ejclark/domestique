@@ -17,7 +17,7 @@ const READ = `(() => {
   const rows = [], took = new Set();
   for (const e of parts) { if ([...took].some((t) => t.contains(e)) || (e.children.length && [...e.children].some((c) => parts.includes(c)))) continue; const t = text(e); if (!t) continue; took.add(e); const s = getComputedStyle(e.querySelector('b') ?? e), r = e.getBoundingClientRect(); rows.push({ id: e.id || e.className.toString().split(' ').at(-1), t, px: Math.round(parseFloat(s.fontSize) * (live.currentCSSZoom || 1)), y: Math.round(r.y), x: Math.round(r.x) }); }
   const stage = document.getElementById('stage');
-  return { screen: live.dataset.screen, clock: document.getElementById('clock').textContent, rows, stage: stage.checkVisibility() ? [stage.dataset.now ?? '', stage.querySelector('.st-3d') ? '3d' : 'drawn', stage.textContent.slice(0, 60)] : null, now: rehearsal.sec() };
+  return { screen: live.dataset.screen, clock: document.getElementById('clock').textContent, rows, stage: stage.checkVisibility() ? [stage.dataset.now ?? '', stage.querySelector('.st-3d') ? '3d' : 'drawn', document.querySelector('.st-demo-fig')?.filmed?.k ?? null] : null, steps: [...document.querySelectorAll('#steps li')].filter(seen).length, now: rehearsal.sec() };
 })()`;
 
 export const liftRestWordsScenario = {
@@ -45,6 +45,18 @@ export const liftRestWordsScenario = {
     }
     if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/rests.json`, JSON.stringify(rests));
     must(rests.length >= 6, `only ${rests.length} rests`);
+    const bad = [];
+    rests.forEach((rest, k) => {
+      const name = `rest ${k + 1}, ${rest[0].rows.find((r) => r.id === 'st-next-name')?.t}`, poses = rest.slice(1, 9).map((r) => r.stage?.[2]).filter((x) => x != null);
+      if (!(Math.max(...poses) - Math.min(...poses) > 0.6)) bad.push(`${name}: he doesn't do the lift in its first seconds: ${poses.map((x) => x.toFixed(2)).join(' ')}`);
+      for (const [s, r] of rest.entries()) {
+        const loose = r.rows.filter((x) => ['ask-box', 'set-was', 'foot', 'steps', 'talk', 'wait'].includes(x.id));
+        if (loose.length > 2 || r.steps > 1) { bad.push(`${name}, second ${s}: ${loose.map((x) => `"${x.t}"`).join(' and ')} to read at once`); break; }
+      }
+      const asked = rest.findIndex((r) => r.rows.some((x) => x.id === 'ask-box'));
+      if (asked > 2 && rest.slice(0, asked).some((r) => r.rows.some((x) => x.id === 'set-was' && x.t.includes('?')))) bad.push(`${name}: the question about the last set comes after ${asked} s`);
+    });
+    must(!bad.length, bad.join('; '));
     return { rests: rests.length };
   },
 };
