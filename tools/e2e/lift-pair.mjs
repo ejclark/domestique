@@ -13,7 +13,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const LOOK = `(() => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, big = document.querySelector('.st-show-big'), halves = [...big.querySelectorAll('.lift-half')];
   return { halves: halves.map(box), kinds: halves.map((h) => h.dataset.kind), inked: halves.map((h) => { const c = h.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 40) n += d[i] + d[i + 1] + d[i + 2] > 120; return n / (d.length / 40); }),
     lines: Boolean(big.querySelector('lift-loop').pair.lines), words: big.querySelectorAll('.st-show-say').length, heard: big.getAttribute('aria-label'), high: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, state: big.querySelector('lift-loop').dataset.state, page: [innerWidth, innerHeight] }; })()`;
-const LIFTS = ['rdl', 'db-bench', 'leg-extension'];
+const LIFTS = ['rdl', 'db-bench', 'leg-extension', 'close-press', 'hammer-curl', 'lateral-raise', 'row'];
 
 async function open(p, base, lift) {
   await p.go(`${base}strength.html#how-${lift}`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
@@ -57,7 +57,7 @@ export const liftPairRestScenario = {
     must(a && b && Math.abs(a[2] - a[0] - b[2] + b[0]) <= 1 && a[1] === b[1] && b[0] >= a[2] && a[0] >= l && b[2] <= r && a[1] >= t - 1 && a[3] <= u + 1, `${a} beside ${b} in ${pair.stands['#stage']}`);
     const kept = await p.evaluate(`(() => { const e = document.getElementById('set-was'); if (e.hidden || !e.getClientRects().length) return null; const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); })()`); must(!kept || kept[3] <= a[1] + 2 || kept[1] >= a[3] || kept[2] <= a[0] || kept[0] >= b[2], `the last set's line, ${kept}, lies under them, ${a}`);
     must(pair.inked.every((n) => n > 0.05), `drawn ${pair.inked}`); const off = Object.keys(before.stands).filter((k) => k !== '#steps' && String(before.stands[k]) !== String(pair.stands[k])); must(!off.length && pair.page <= Math.max(0, before.page), `moved: ${off.map((k) => `${k} ${before.stands[k]} to ${pair.stands[k]}`).join('; ')}, the page by ${pair.page}`);
-    if (pictures.on) for (const other of ['db-bench', 'rdl', 'leg-extension']) { // for the eye: each lift there, as he folds. The line is tapped again for each: the rest goes on by itself
+    if (pictures.on) for (const other of LIFTS) { // for the eye: each lift there, as he folds. The line is tapped again for each: the rest goes on by itself
       await tap(3); await p.evaluate(`document.querySelector('#pair-over').innerHTML = '<lift-loop lift="${other}" view="pair" lead></lift-loop>'`);
       await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await stand(p, 3.7, '#pair-over'); await snap(`rest-${other}`);
       await tap(0);

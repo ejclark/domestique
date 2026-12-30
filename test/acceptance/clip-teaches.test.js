@@ -55,12 +55,17 @@ test('Q: what must I not do? The mistake stands beside it as a picture; a tap ma
   const back = find((e) => e.dataset.kind === 'rep')[0]; assert.equal(back.tagName, 'BUTTON'); back.click(); assert.equal(page().children[0].dataset.kind, 'rep');
 });
 test('Q: what is the difference between right and wrong? Both go round together, in step, and there is no third picture and no words for what they show', async () => {
-  const paired = ids.filter((id) => showsOf(id)[0].kind === 'pair'); assert.deepEqual(paired.sort(), ['db-bench', 'leg-extension', 'rdl']);
+  const paired = ids.filter((id) => showsOf(id)[0].kind === 'pair'); assert.deepEqual(paired.sort(), ['close-press', 'db-bench', 'hammer-curl', 'lateral-raise', 'leg-extension', 'rdl', 'row']);
   for (const id of paired) {
     await open(mock, `#how-${id}`); const loops = find((e) => e.tagName === 'LIFT-LOOP'), [both] = showsOf(id); assert.deepEqual(loops.map((l) => [l.attrs.lift, l.attrs.view, l.waitAt]), [[id, 'pair', 0]], 'he stands where they differ most, the start of the film');
     assert.equal(find((e) => e.dataset.kind === 'wrong').length, 0, id); assert.match(page().children[0].attrs['aria-label'], /Right and wrong together\. The mistake: \w+/, 'said to who can\'t see it');
     assert.equal(find((e) => e.className === 'st-show-say' && !e.textContent.includes('Knees')).length, 0, `${id}: no words under it`); for (const c of teachingFor(id).taught.filter((x) => x.role !== 'breath')) assert.ok(page().children[0].attrs['aria-label'].includes(c.say), `${id}: "${c.say}" is still said to who can't see it`);
   }
+});
+test('Q: the row is seen from two sides. Do I still get both, now that right and wrong stand first? A tap away, with its own words on it, and each small picture says which it is', async () => {
+  assert.deepEqual(showsOf('row').map((s) => [s.kind, s.film]), [['pair', 'pair'], ['rep', 'angles'], ['in', null]]); await open(mock, '#how-row');
+  const small = (kind) => find((e) => e.tagName === 'BUTTON' && e.dataset.kind === kind)[0], name = (e) => e.all().find((x) => x.tagName === 'SPAN').textContent; assert.equal(name(small('rep')), 'The lift');
+  small('rep').click(); assert.deepEqual(find((e) => e.tagName === 'LIFT-LOOP').map((l) => l.attrs.view), ['angles']); assert.equal(name(small('pair')), 'Right and wrong');
 });
 test('Q: how do I get onto the bench with two dumbbells? He does it, in the tank and bare, and a phone can afford it', () => {
   assert.deepEqual(showsOf('db-bench').map((s) => [s.kind, s.film]), [['pair', 'pair'], ['in', 'in']]);
