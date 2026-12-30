@@ -1,5 +1,11 @@
 [
   {
+    "sha": "52e71f5",
+    "at": "2026-12-30T00:47:56.180Z",
+    "run": "52648683116",
+    "note": "Let an unchanged lifting page have its free reading (#214). Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "f0d2ac9",
     "at": "2026-12-30T00:37:04.593Z",
     "run": "52646775790",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T13:39:57.542Z",
     "run": "52306449231",
     "note": "Show the 3D lifter in his tank on every how-to page, and a rep from two sides (#172). Look at screens: strength, lift-today, lift-body, lift-set, lift-rest, lift-feedback, lift-next, lift-bar, lift-done, lift-taps, lift-taps-rest."
-  },
-  {
-    "sha": "a141075",
-    "at": "2026-12-28T04:47:54.082Z",
-    "run": "52226162042",
-    "note": "Make every tile on the front door a window into its night (#181). Look at screens: apps, apps (night)."
   }
 ]
