@@ -36,7 +36,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets');
   assert.match(text('done-by'), /^About 49 min\. Start now, done by \d+:\d\d\.$/);
   assert.match(text('plan-how'), /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses/);
-  assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand1ASplit squat3 × 10each side/);
+  assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand1ASplit squat−10lb each(?:[\d.]+ lb)+\+3 × 10each side/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
   assert.match(text('effort'), /^How hard: stop each set while you could still do 2 to 3 more good reps/);
