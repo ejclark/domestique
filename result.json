@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--longest",
+  "120",
+  "--only",
+  "comes back to the spot",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 65
+}
