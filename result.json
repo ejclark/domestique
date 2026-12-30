@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "dead-bug,db-bench,incline-press,close-press,floor-press,ez-floor-press,push-up,seated-ohp,ohp",
+  "--stills",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 107
+}
