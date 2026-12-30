@@ -11,7 +11,7 @@ import { moveFor } from '/src/strength/technique.js';
 const q = new URLSearchParams(location.search), id = q.get('lift') ?? 'row', lb = q.has('lb') ? +q.get('lb') : 25, $ = (s) => document.querySelector(s), tempo = { ...moveFor(id).tempo, hold: 0.5 };
 if (q.has('main')) { const [round, up] = q.get('main').split(',').map(Number); SPOTS[id].main = { round, up }; } // to try another view of its own, before it is written down
 if (q.has('front')) STANCE.front = +q.get('front'); // to try a stance before it is written down
-const live = await makeLive($('#c'), [id], { marks: $('#m'), font: 'system-ui, sans-serif', quality: q.get('quality') ?? 'laptop', outfit: q.get('outfit') ?? 'tank' });
+const live = await makeLive($('#c'), [id], { marks: $('#m'), font: 'system-ui, sans-serif', quality: q.get('quality') ?? 'laptop', wait: Infinity, outfit: q.get('outfit') ?? 'tank' });
 if (q.has('loop')) live.stage.floor.children[0].scale.set(4, 4, 1); // a loop's picture is whole: the edge of the mat drew a line across the bottom of it
 const wide = innerWidth > innerHeight * 1.2, side = wide ? Math.min(0.2, 230 / innerWidth) : 0.03, room = q.has('room') ? q.get('room').split(',').map(Number) : [side, side, 0.05, 0.05], asks = (q.get('views') ?? '').split(',').filter(Boolean).map((v) => { const [name, at = 0] = v.split('@'); return { name, at: +at }; });
 const angles = q.has('angles') ? anglesOf(tempo, q.get('angles').split(',')) : null; if (angles) asks.push(...angles.turns(120)); // &cut: with a cut in the middle of the stand in place of the camera's way round
