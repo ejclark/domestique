@@ -1,0 +1,59 @@
+pass  group ride sheet opens where it can be tapped  2705 ms
+pass  icu connect (mock)  1323 ms
+pass  talk (mock)  15520 ms
+pass  voice check (mock)  8445 ms
+pass  coach strip keeps every view clear (vo2)  28058 ms
+pass  stop, resume, done  6553 ms
+pass  what the phone already holds  6189 ms
+pass  a ride on two devices  228963 ms
+pass  numbers and lifting setup on two devices  54939 ms
+pass  the workout open on the phone, on the laptop  40505 ms
+pass  lifts from the laptop, on the phone  46747 ms
+pass  the hearing test, start to verdict  67427 ms
+pass  signed in, back where it began  16141 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  177253 ms
+pass  stop a workout now and copy the report, from a set and from a rest  19913 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  39331 ms
+pass  nothing lies over anything else at the edges of a set and a rest  53254 ms
+pass  a workout left halfway: every way into Lifting lands on what is left  8661 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  121113 ms
+pass  a whole lift, closed midway  84026 ms
+pass  hush the coach (mock)  31835 ms
+pass  a new version  21029 ms
+pass  a new version mid-ride, by voice  79016 ms
+pass  from the live version, mid-ride  44481 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":327311,"results":[{"name":"group ride sheet opens where it can be tapped","device":"pixel6","ok":true,"ms":2705,"detail":{"note":"demo, build"}},{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":1323,"detail":{"head":"Connected. Read today at 11:33 AM.","calls":5,"blobBytes":3399}},{"name":"talk (mock)","device":"pixel6","ok":true,"ms":15520,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":8445,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":28058,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":6553,"detail":{"h":915,"page":915,"last":875}},{"name":"what the phone already holds","device":"pixel6","ok":true,"ms":6189,"detail":{"lifts":3,"readings":900}},{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":228963,"detail":{"readings":900},"waited":"one answer took 176 s: Runtime.evaluate (async () => {\n        const { records } = await import('./src/saved.js');\n        const {"},{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":true,"ms":54939,"detail":{"online":5}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":40505,"detail":{"late":820,"apart":0}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":46747,"detail":{"lifts":2}},{"name":"the hearing test, start to verdict","device":"pixel6","ok":true,"ms":67427},{"name":"signed in, back where it began","device":"pixel6","ok":true,"ms":16141,"detail":{"endKept":true}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":177253,"detail":{"flips":33}},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":19913,"detail":{"ways":4}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":39331,"detail":{"screens":10}},{"name":"nothing lies over anything else at the edges of a set and a rest","device":"pixel6","ok":true,"ms":53254,"detail":{"sizes":6}},{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"pixel6","ok":true,"ms":8661,"detail":{"ways":4}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":121113,"detail":{"looked":43,"sizes":7,"most":13}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":84026,"detail":{"sets":22,"minutes":37,"missed":[]},"waited":"one answer took 56 s: Runtime.evaluate (window.lifterSets = 6, (async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90"},{"name":"hush the coach (mock)","device":"pixel6","ok":true,"ms":31835,"detail":{"hot":"Heart rate 180, near your max of 185. Stay under 155 watts and let it come down."},"waited":"one answer took 19 s: Runtime.evaluate rehearsal.run(840000)"},{"name":"a new version","device":"pixel6","ok":true,"ms":21029,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":79016,"detail":{"minutes":52,"before":"3 / 1 / 0,1,0,1,0,1,0"},"waited":"one answer took 34 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {\n  const r = window."},{"name":"from the live version, mid-ride","device":"pixel6","ok":true,"ms":44481,"detail":{"live":"da886e7","readings":1042,"step":"1 / 1 / 0,1,0,1,0,1,0"},"waited":"one answer took 20 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {\n  const r = window."}]}
+(node:2649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 24 s  talk (mock)  15520 ms
+ended after 37 s  coach strip keeps every view clear (vo2)  28058 ms
+ended after 49 s  the workout open on the phone, on the laptop  40505 ms
+ended after 64 s  numbers and lifting setup on two devices  54939 ms
+ended after 69 s  hush the coach (mock)  31835 ms  one answer took 19 s: Runtime.evaluate rehearsal.run(840000)
+ended after 71 s  a new version  21029 ms
+ended after 74 s  group ride sheet opens where it can be tapped  2705 ms
+ended after 76 s  icu connect (mock)  1323 ms
+ended after 84 s  voice check (mock)  8445 ms
+ended after 91 s  stop, resume, done  6553 ms
+ended after 98 s  what the phone already holds  6189 ms
+ended after 109 s  a whole lift, closed midway  84026 ms  one answer took 56 s: Runtime.evaluate (window.lifterSets = 6, (async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90
+ended after 114 s  from the live version, mid-ride  44481 ms  one answer took 20 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {
+  const r = window.
+home full
+home full
+ended after 130 s  every lifting screen: a dozen words, nothing cut, lifts still new  121113 ms
+ended after 143 s  a new version mid-ride, by voice  79016 ms  one answer took 34 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {
+  const r = window.
+ended after 146 s  signed in, back where it began  16141 ms
+ended after 156 s  lifts from the laptop, on the phone  46747 ms
+ended after 163 s  stop a workout now and copy the report, from a set and from a rest  19913 ms
+ended after 172 s  a workout left halfway: every way into Lifting lands on what is left  8661 ms
+ended after 183 s  the hearing test, start to verdict  67427 ms
+ended after 186 s  the microphone on, off or gone: nothing on the lifting page moves, on a phone  177253 ms
+ended after 186 s  every lifting screen at its own address: Back, refresh, links, a second tab  39331 ms
+ended after 210 s  nothing lies over anything else at the edges of a set and a rest  53254 ms
+SEEN ["domestique-history open 4","domestique-lifts open 4","nothing-yet open 8","domestique-history read 12","domestique-lifts read 13","4004: turns 752 held 0 pending 0 visible Copied online, checked just now","8006: turns 1514 held 0 pending 0 visible Copied online, checked just now","12002: turns 2263 held 0 pending 0 visible Copied online, checked just now","16018: turns 3023 held 0 pending 0 visible Copied online, checked just now","20004: turns 3775 held 0 pending 0 visible Copied online, checked just now","24011: turns 4530 held 0 pending 0 visible Copied online, checked just now","28004: turns 5289 held 0 pending 0 visible Copied online, checked just now","32003: turns 6051 held 0 pending 0 visible Copied online, checked just now","36005: turns 6813 held 0 pending 0 visible Copied online, checked just now","40001: turns 7580 held 0 pending 0 visible Copied online, checked just now","44006: turns 8357 held 0 pending 0 visible Copied online, checked just now","48008: turns 9116 held 0 pending 0 visible Copied online, checked just now","52005: turns 9876 held 0 pending 0 visible Copied online, checked just now","56003: turns 10662 held 0 pending 0 visible Copied online, checked just now","60005: turns 11447 held 0 pending 0 visible Copied online, checked just now","64004: turns 12235 held 0 pending 0 visible Copied online, checked just now","68002: turns 13007 held 0 pending 0 visible Copied online, checked just now","72003: turns 13770 held 0 pending 0 visible Copied online, checked just now","76004: turns 14538 held 0 pending 0 visible Copied online, checked just now","80003: turns 15326 held 0 pending 0 visible Copied online, checked just now","84005: turns 16115 held 0 pending 0 visible Copied online, checked just now","88002: turns 16903 held 0 pending 0 visible Copied online, checked just now","92004: turns 17692 held 0 pending 0 visible Copied online, checked just now","96005: turns 18481 held 0 pending 0 visible Copied online, checked just now","100002: turns 19269 held 0 pending 0 visible Copied online, checked just now","104005: turns 20058 held 0 pending 0 visible Copied online, checked just now","108001: turns 20846 held 0 pending 0 visible Copied online, checked just now","112002: turns 21635 held 0 pending 0 visible Copied online, checked just now","116003: turns 22424 held 0 pending 0 visible Copied online, checked just now","120001: turns 23212 held 0 pending 0 visible Copied online, checked just now","124003: turns 24001 held 0 pending 0 visible Copied online, checked just now","128005: turns 24790 held 0 pending 0 visible Copied online, checked just now","132002: turns 25578 held 0 pending 0 visible Copied online, checked just now","136003: turns 26367 held 0 pending 0 visible Copied online, checked just now","140004: turns 27156 held 0 pending 0 visible Copied online, checked just now","144002: turns 27943 held 0 pending 0 visible Copied online, checked just now","148004: turns 28732 held 0 pending 0 visible Copied online, checked just now","152005: turns 29521 held 0 pending 0 visible Copied online, checked just now","156003: turns 30309 held 0 pending 0 visible Copied online, checked just now","160001: turns 31097 held 0 pending 0 visible Copied online, checked just now","164003: turns 31886 held 0 pending 0 visible Copied online, checked just now","168005: turns 32675 held 0 pending 0 visible Copied online, checked just now","172002: turns 33463 held 0 pending 0 visible Copied online, checked just now","fetch 175521","asked 175526","put 175528"]
+home full
+ended after 327 s  a ride on two devices  228963 ms  one answer took 176 s: Runtime.evaluate (async () => {
+        const { records } = await import('./src/saved.js');
+        const {
