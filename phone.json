@@ -1,0 +1,7023 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 6
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Bench and rows.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 8
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 6,
+    "pic": "ready"
+   },
+   "coach": [
+    "0.1 s: First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:27 | End workout | Say “ready” | Bench press | Your lifter is on the way | 8 | reps | 10 | lb | Bench | How to do it | Swap this lift | Skip this lift | − | Lighter | 20 | lb each | 10 to warm up | + | Heavier | I'm ready",
+    "bar": "First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 15,
+   "words": [
+    "\"First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.\" is cut in its height by buddy-words"
+   ],
+   "pic": "phone-01-ready.png"
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.1 s: 8 reps. Say done. Follow my count."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 0 | / 8 | Starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 8 10",
+     "log": []
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 19
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 0 | / 8 | Starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 8 10",
+     "log": []
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 19
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set1-a"
+   },
+   "coach": [
+    "3.2 s: Go.",
+    "6.7 s: 1."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 1 | / 8",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 8 10",
+     "log": []
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 26,
+   "pic": "phone-02-set1-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set1-b"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 1 | / 8",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 8 10",
+     "log": []
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 29,
+   "pic": "phone-03-set1-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [
+    "1.4 s: 2.",
+    "5.4 s: 3.",
+    "9.4 s: 4.",
+    "13.4 s: 5.",
+    "17.4 s: 6.",
+    "21.4 s: 7.",
+    "25.4 s: 8.",
+    "26.1 s: Weights to your chest.",
+    "28.1 s: Knees up, sit up."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 8 | / 8 | Say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 8 10",
+     "log": []
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 61
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest1"
+   },
+   "coach": [
+    "-0.2 s: Put both back in their cradles. Rest 45.",
+    "9.8 s: Get the fixed pair of 15s."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:27 | Rest | 0:32 | Bench press | Warm-up 2 of 2 | 5 | reps | Say “ready” to go now, or “options”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 5 15",
+     "log": [
+      "db-bench 8 10 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 75,
+   "pic": "phone-04-rest1.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:27 | In place? | Rep 1 | Say “ready” | Bench press | Warm-up 2 of 2 | 5 | reps | Say “ready” to go now, or “options”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 21,
+     "next": "warmup db-bench 5 15",
+     "log": [
+      "db-bench 8 10 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 95
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.3 s: 5 reps."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 0 | / 5 | Starts in | 2",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 1,
+     "of": 21,
+     "next": "warmup db-bench 5 15",
+     "log": [
+      "db-bench 8 10 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 98
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 0 | / 5 | Starts in | 2",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 1,
+     "of": 21,
+     "next": "warmup db-bench 5 15",
+     "log": [
+      "db-bench 8 10 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 98
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.7 s: Go.",
+    "5.2 s: 1.",
+    "9.2 s: 2.",
+    "13.2 s: 3.",
+    "17.2 s: 4.",
+    "21.2 s: 5.",
+    "22.0 s: Weights to your chest.",
+    "24.0 s: Knees up, sit up."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 5 | / 5 | Say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 1,
+     "of": 21,
+     "next": "warmup db-bench 5 15",
+     "log": [
+      "db-bench 8 10 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 139
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest2"
+   },
+   "coach": [
+    "-0.1 s: Put the 15s down. Rest 45.",
+    "9.9 s: Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:27 | Rest | 0:32 | Bench press | set 1 of 4 | 10 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 153,
+   "pic": "phone-05-rest2.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:27 | In place? | Rep 5 | Say “ready” | Bench press | set 1 of 4 | 10 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 1,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 173
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.3 s: 10 reps. Leave 2 or 3 in the tank."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 2,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 177
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 2,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 177
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set3-a"
+   },
+   "coach": [
+    "3.6 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Go",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 2,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 184,
+   "pic": "phone-06-set3-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set3-b"
+   },
+   "coach": [
+    "-0.1 s: 1."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 1 | / 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 2,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 187,
+   "pic": "phone-07-set3-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [
+    "1.8 s: 2.",
+    "5.8 s: 3.",
+    "9.8 s: 4.",
+    "13.8 s: 5.",
+    "17.8 s: 6.",
+    "21.8 s: 7.",
+    "25.8 s: 8.",
+    "29.8 s: 9."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 9 | / 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 2,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 219
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest3"
+   },
+   "coach": [
+    "-0.2 s: Weights to your chest, then knees up, sit up. Put one down."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:25 | Say “ready” | Row | set 1 of 4 | 10 | reps | each side | Palm faces the bench. | Palm faces the bench.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 233,
+   "pic": "phone-08-rest3.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:25 | Say “ready” | Row | set 1 of 4 | 10 | reps | each side | Palm faces the bench. | Palm faces the bench.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 2,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 233
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.3 s: Now one-arm row, one dumbbell, 20 pounds. 10 reps each side. Leave 2 or 3 in the tank."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Right arm first, starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 3,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 237
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Right arm first, starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 3,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 237
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set4-a"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Right arm first, starts in | 1",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 3,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 244,
+   "pic": "phone-09-set4-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set4-b"
+   },
+   "coach": [
+    "-0.1 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 10 | Go",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 3,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 246,
+   "pic": "phone-10-set4-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [
+    "1.1 s: 1.",
+    "5.1 s: 2.",
+    "9.1 s: 3.",
+    "13.1 s: 4.",
+    "17.1 s: 5.",
+    "21.1 s: 6.",
+    "25.1 s: 7.",
+    "29.1 s: 8."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 8 | / 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 3,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 278
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest4"
+   },
+   "coach": [
+    "-0.2 s: Rest 75.",
+    "1.0 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Rest | 1:02 | Bench press | set 2 of 4 | 10 | reps | Last set: all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 3,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 292,
+   "pic": "phone-11-rest4.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.5 s: Then bench press.",
+    "36.7 s: Bench press. 10 reps at 20."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Starts in | 15",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 4,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 339
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.1 s: Sit, kick, lie down, weights up. I'll count you in. (CUT OFF)",
+    "1.0 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 4,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 343
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 4,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 343
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set5-a"
+   },
+   "coach": [
+    "1.4 s: 1.",
+    "5.4 s: 2."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 2 | / 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 4,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 350,
+   "pic": "phone-12-set5-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set5-b"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 2 | / 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 4,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 352,
+   "pic": "phone-13-set5-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [
+    "-0.2 s: 3.",
+    "4.1 s: 4.",
+    "8.1 s: 5.",
+    "12.1 s: 6.",
+    "16.1 s: 7.",
+    "20.1 s: 8.",
+    "24.1 s: 9.",
+    "28.1 s: 10.",
+    "28.8 s: Weights to your chest.",
+    "30.8 s: Knees up, sit up."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 10 | / 10 | Knees up, sit up",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 4,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 384
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest5"
+   },
+   "coach": [
+    "-0.2 s: Put one down."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:23 | Get set | Starts in | 12 | Row | set 2 of 4 | 10 | reps | each side",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 4,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 398,
+   "pic": "phone-14-rest5.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "1.8 s: Now one-arm row. 10 reps each side."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Right arm first, starts in | 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 5,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 400
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "1.0 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 5,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 404
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 5,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 404
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.5 s: 1.",
+    "5.5 s: 2.",
+    "9.5 s: 3.",
+    "13.5 s: 4.",
+    "17.5 s: 5.",
+    "21.5 s: 6.",
+    "25.5 s: 7.",
+    "29.5 s: 8.",
+    "33.5 s: 9.",
+    "37.5 s: 10.",
+    "38.2 s: Left arm."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 10 | Now the left arm, starts in | 2",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 5,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 445
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest6"
+   },
+   "coach": [
+    "-0.1 s: Rest 75.",
+    "1.1 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:21 | Rest | 1:02 | Bench press | set 3 of 4 | 10 | reps | Last set: all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 5,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 459,
+   "pic": "phone-15-rest6.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.6 s: Then bench press.",
+    "36.8 s: Bench press. 10 reps at 20.",
+    "46.8 s: Sit, kick, lie down, weights up. I'll count you in."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Starts in | 15",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 6,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 506
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "1.0 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 6,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 510
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 6,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 510
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.5 s: 1.",
+    "5.5 s: 2.",
+    "9.5 s: 3.",
+    "13.5 s: 4.",
+    "17.5 s: 5.",
+    "21.5 s: 6.",
+    "25.5 s: 7.",
+    "29.5 s: 8.",
+    "33.5 s: 9.",
+    "37.5 s: 10.",
+    "38.3 s: Weights to your chest.",
+    "40.3 s: Knees up, sit up."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 10 | / 10 | Knees up, sit up",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 6,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 551
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest7"
+   },
+   "coach": [
+    "-0.3 s: Put one down."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:21 | Get set | Starts in | 12 | Row | set 3 of 4 | 10 | reps | each side",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 6,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 565,
+   "pic": "phone-16-rest7.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Right arm first, starts in | 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 7,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 567
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "0.1 s: Now one-arm row. 10 reps each side. (CUT OFF)",
+    "1.2 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 7,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 571
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 7,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 571
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.5 s: 1.",
+    "5.5 s: 2.",
+    "9.5 s: 3.",
+    "13.5 s: 4.",
+    "17.5 s: 5.",
+    "21.5 s: 6.",
+    "25.5 s: 7.",
+    "29.5 s: 8.",
+    "33.5 s: 9.",
+    "37.5 s: 10.",
+    "38.3 s: Left arm."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 10 | Now the left arm, starts in | 2",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 7,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 612
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest8"
+   },
+   "coach": [
+    "-0.1 s: Rest 75.",
+    "1.2 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:21 | Rest | 1:02 | Bench press | set 4 of 4 | 10 | reps | Last set: all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 7,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 626,
+   "pic": "phone-17-rest8.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.6 s: Then bench press.",
+    "36.9 s: Bench press. 10 reps at 20. Last set.",
+    "46.9 s: Sit, kick, lie down, weights up. I'll count you in."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Starts in | 15",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 8,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 673
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "1.0 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 8,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 677
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 8,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 677
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.4 s: 1.",
+    "5.4 s: 2.",
+    "9.4 s: 3.",
+    "13.4 s: 4.",
+    "17.4 s: 5.",
+    "21.4 s: 6.",
+    "25.4 s: 7.",
+    "29.4 s: 8.",
+    "33.4 s: 9.",
+    "37.4 s: 10.",
+    "38.2 s: Weights to your chest.",
+    "40.2 s: Knees up, sit up."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 10 | / 10 | Knees up, sit up",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 8,
+     "of": 21,
+     "next": "work db-bench 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 718
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest9"
+   },
+   "coach": [
+    "-0.1 s: Put one down."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Get set | Starts in | 12 | Row | set 4 of 4 | 10 | reps | each side",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 8,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 732,
+   "pic": "phone-18-rest9.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "1.8 s: Now one-arm row. 10 reps each side."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Right arm first, starts in | 10",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 9,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 734
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "1.0 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 9,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 738
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 9,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 738
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.5 s: 1.",
+    "5.5 s: 2.",
+    "9.5 s: 3.",
+    "13.5 s: 4.",
+    "17.5 s: 5.",
+    "21.5 s: 6.",
+    "25.5 s: 7.",
+    "29.5 s: 8.",
+    "33.5 s: 9.",
+    "37.5 s: 10.",
+    "38.3 s: Left arm."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 10 | Now the left arm, starts in | 2",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 9,
+     "of": 21,
+     "next": "work row 10 20",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 779
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest10"
+   },
+   "coach": [
+    "-0.1 s: Rest 75.",
+    "1.1 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 1:02 | Close-grip press | set 1 of 4 | 11 | reps | One dumbbell in each hand, close together. Palms face each other. Dial both ends in the cradle. Shake it: no plate moves. | Last set: all 10? | Say “yes” or “I got eight” | Yes, all 10 | No, fewer",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 793,
+   "pic": "phone-19-rest10.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.6 s: Close-grip press next. Dial both to 12.5. Dial both ends in the cradle. Shake it: no plate moves. Close together. Palms face each other. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:19 | In place? | Elbows close to your ribs | Finish over your shoulders | Tuck elbows and touch chest | Avoid: elbows flaring out | Rep 5 | Say “ready” | Close-grip press | set 1 of 4 | 11 | reps | One dumbbell in each hand, close together. Palms face each other. Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 9,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 843
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.3 s: 11 reps. Leave 2 or 3 in the tank."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 11 | Starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 10,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 847
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 11 | Starts in | 4",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 10,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 847
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set11-a"
+   },
+   "coach": [
+    "3.7 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 0 | / 11 | Go",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 10,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 854,
+   "pic": "phone-20-set11-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set11-b"
+   },
+   "coach": [
+    "-0.1 s: 1."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 1 | / 11",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 10,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 856,
+   "pic": "phone-21-set11-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [
+    "1.9 s: 2.",
+    "5.9 s: 3.",
+    "9.9 s: 4.",
+    "13.9 s: 5.",
+    "17.9 s: 6.",
+    "21.9 s: 7.",
+    "25.9 s: 8.",
+    "29.9 s: 9."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 9 | / 11",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 10,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 888
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest11"
+   },
+   "coach": [
+    "-0.2 s: Weights to your chest, then knees up, sit up.",
+    "5.8 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:19 | Say “ready” | Hammer curl | set 1 of 4 | 11 | reps | Palms face each other the whole time. | Last set: all 11? | Say “yes” or “I got eight” | Yes, all 11 | No, fewer",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 902,
+   "pic": "phone-22-rest11.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:19 | Say “ready” | Hammer curl | set 1 of 4 | 11 | reps | Palms face each other the whole time. | Last set: all 11? | Say “yes” or “I got eight” | Yes, all 11 | No, fewer",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 10,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 902
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.3 s: Now hammer curl, 12.5 pounds each hand. 11 reps. Leave 2 or 3 in the tank."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 11,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 906
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 11,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 906
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set12-a"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 11,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 913,
+   "pic": "phone-23-set12-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set12-b"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 11,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 915,
+   "pic": "phone-24-set12-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 4 | 11 | reps | At 11, say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 11,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 948
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest12"
+   },
+   "coach": [
+    "-0.1 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 1:02 | Close-grip press | set 2 of 4 | 11 | reps | Hammer curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 11,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 962,
+   "pic": "phone-25-rest12.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.6 s: Then close-grip press.",
+    "8.1 s: How many were left on each?",
+    "39.9 s: Close-grip press. 11 reps at 12.5."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 11 | Starts in | 12",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 12,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1012
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.9 s: Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer. (CUT OFF)",
+    "1.1 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 11 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 12,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1016
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 0 | / 11 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 12,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1016
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.6 s: 1.",
+    "5.6 s: 2.",
+    "9.6 s: 3.",
+    "13.6 s: 4.",
+    "17.6 s: 5.",
+    "21.6 s: 6.",
+    "25.6 s: 7.",
+    "29.6 s: 8.",
+    "33.6 s: 9.",
+    "37.6 s: 10."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 10 | / 11",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 12,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1057
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest13"
+   },
+   "coach": [
+    "-0.2 s: Weights to your chest, then knees up, sit up.",
+    "5.8 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Get set | 7 | Hammer curl | set 2 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 12,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1070,
+   "pic": "phone-26-rest13.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.5 s: Now hammer curl, 11 reps. Curl both arms together until the weights are near your shoulders, palms in."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 13,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1077
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 13,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1081
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 13,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1081
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 4 | 11 | reps | At 11, say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 13,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1122
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.2 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 1:02 | Close-grip press | set 3 of 4 | 11 | reps | Hammer curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 13,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1136
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.8 s: Then close-grip press.",
+    "8.3 s: How many were left on each?",
+    "40.0 s: Close-grip press. 11 reps at 12.5."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 11 | Starts in | 12",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 14,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1186
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "0.9 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 11 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 14,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1190
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 0 | / 11 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 14,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1190
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.4 s: 1.",
+    "5.4 s: 2.",
+    "9.4 s: 3.",
+    "13.4 s: 4.",
+    "17.4 s: 5.",
+    "21.4 s: 6.",
+    "25.4 s: 7.",
+    "29.4 s: 8.",
+    "33.4 s: 9.",
+    "37.4 s: 10."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 10 | / 11",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 14,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1231
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.4 s: 11.",
+    "0.3 s: Weights to your chest, then knees up, sit up.",
+    "5.8 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Get set | 7 | Hammer curl | set 3 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 14,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1245
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.8 s: Now hammer curl, 11 reps. Curl both arms together until the weights are near your shoulders, palms in."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 15,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1252
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 15,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1255
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 15,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1255
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 4 | 11 | reps | At 11, say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 15,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1296
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.1 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 1:02 | Close-grip press | set 4 of 4 | 11 | reps | Hammer curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 15,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1310
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.6 s: Then close-grip press.",
+    "8.1 s: How many were left on each?",
+    "39.9 s: Close-grip press. 11 reps at 12.5. Last set."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 11 | Starts in | 12",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 16,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1360
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "0.9 s: Go."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 11 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 16,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1364
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 0 | / 11 | Go",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 16,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1364
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [
+    "1.4 s: 1.",
+    "5.4 s: 2.",
+    "9.4 s: 3.",
+    "13.4 s: 4.",
+    "17.4 s: 5.",
+    "21.4 s: 6.",
+    "25.4 s: 7.",
+    "29.4 s: 8.",
+    "33.4 s: 9.",
+    "37.4 s: 10."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 10 | / 11",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 16,
+     "of": 21,
+     "next": "work close-press 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1405
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.4 s: 11.",
+    "0.3 s: Weights to your chest, then knees up, sit up.",
+    "5.8 s: Did you get them all?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Get set | 7 | Hammer curl | set 4 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 16,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1419
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.8 s: Now hammer curl, 11 reps. Curl both arms together until the weights are near your shoulders, palms in."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 11 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 17,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1426
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 17,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1430
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 11 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 17,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1430
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 4 of 4 | 11 | reps | At 11, say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 17,
+     "of": 21,
+     "next": "work hammer-curl 11 12.5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1471
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13,
+    "pic": "rest18"
+   },
+   "coach": [
+    "-0.1 s: Rest 75."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 1:02 | Lateral raise | set 1 of 3 | 16 | reps | A light dumbbell in each hand. Palms face your thighs. Dial both ends in the cradle. Shake it: no plate moves. | Hammer curl: how many more? | Say “two and one”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 17,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1485,
+   "pic": "phone-27-rest18.png"
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "6.6 s: Lateral raise next. Dial both to 5. Dial both ends in the cradle. Shake it: no plate moves. A light dumbbell in each hand. Palms face your thighs.",
+    "17.3 s: How many were left on each?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:19 | Rep 12 | Say “ready” | Lateral raise | set 1 of 3 | 16 | reps | A light dumbbell in each hand. Palms face your thighs. Dial both ends in the cradle. Shake it: no plate moves. | A light dumbbell in each hand. Palms face your thighs.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 17,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1535
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [
+    "-0.2 s: 16 reps. Leave 2 or 3 in the tank."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 3 | 16 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 18,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1538
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 3 | 16 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 18,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1538
+  },
+  {
+   "step": {
+    "run": 7,
+    "pic": "set19-a"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 18,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1545,
+   "pic": "phone-28-set19-a.png"
+  },
+  {
+   "step": {
+    "run": 2,
+    "pic": "set19-b"
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 18,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1548,
+   "pic": "phone-29-set19-b.png"
+  },
+  {
+   "step": {
+    "run": 32
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 1 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 18,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1580
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.1 s: Rest 60."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 0:47 | Lateral raise | set 2 of 3 | 16 | reps | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 18,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1594
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "7.1 s: How many more could you have done?",
+    "37.1 s: Same again. 16 reps."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 19,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1641
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 3 | 16 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 19,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1645
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 3 | 16 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 19,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1645
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 2 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 19,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1686
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.3 s: Rest 60."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 0:47 | Lateral raise | set 3 of 3 | 16 | reps | How many more could you have done? | Say “two left”, or nothing | 0 | 1 | 2 | 3 | 4+",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 19,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1700
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [
+    "36.9 s: Same again. 16 reps. Last set."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 20,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1747
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 3 | 16 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 20,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1750
+  },
+  {
+   "step": {
+    "until": "set|end",
+    "max": 90
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 3 | 16 | reps",
+    "bar": "Got “ready”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 20,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1750
+  },
+  {
+   "step": {
+    "run": 41
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Set 3 of 3 | 16 | reps",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 20,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1791
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 13
+   },
+   "coach": [
+    "-0.3 s: Last set done."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 19 of 19 sets · 29:49 | End workout | Last set done | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | Most people guess about one rep low. | Logged Lateral raise: 16 reps × 5 lb each hand | − | 16 | reps | + | − | 5 | lb | + | in the range | range 12–20 reps",
+    "bar": "Last set done.",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 20,
+     "of": 21,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 16,
+    "last": [
+     "db-hip-thrust 12 30 left 5",
+     "db-hip-thrust 12 30 left 4",
+     "db-hip-thrust 12 30 left 3",
+     "db-hip-thrust 12 30 left 3",
+     "calf-raise 13 25 left 2",
+     "calf-raise 12 25 left 2",
+     "reverse-lunge 12 12.5 left 3",
+     "reverse-lunge 12 12.5 left 2",
+     "reverse-lunge 11 12.5 left 2",
+     "reverse-crunch 13  left 2",
+     "reverse-crunch 12  left 2",
+     "reverse-crunch 11  left 2",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5",
+     "sl-rdl 12 17.5 left 5"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 1805
+  },
+  {
+   "step": {
+    "until": "held|set|end",
+    "max": 200
+   },
+   "came": true,
+   "coach": [],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Bench and rows done | Bench press | One-arm | row | Close-grip | press | Hammer curl | Lateral raise | One-arm row, set 1: 10 reps? | Say “I got 9” · 7 more to answer | Fewer | 5 | 6 | 7 | 8 | 9 | All 10 | How hard was it? | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Squat, leg curl and extension | Done | Copy report | Don’t count this workout | Saved on this device. | Lifts are kept in this device only. | Sign in to keep a copy",
+    "bar": "How hard, 1 to 10? | Say a number, like “seven” | Nothing",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 17,
+    "last": [
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "lateral-raise 16 5 left null",
+     "lateral-raise 16 5 left null",
+     "lateral-raise 16 5 left null"
+    ],
+    "lifts": "{\"db-bench\":{\"weight\":20,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"row\":{\"weight\":20,\"reps\":10,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"close-press\":{\"weight\":12.5,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"hammer-curl\":{\"weight\":12.5,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"lateral-raise\":{\"weight\":5,\"reps\":17,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1809,
+   "words": [
+    "\"How hard, 1 to 10?\" lies over \"Lifts are kept in this device only.\"",
+    "\"Say a number, like “seven”\" lies over \"Sign in to keep a copy\""
+   ]
+  },
+  {
+   "step": {
+    "run": 8,
+    "pic": "finish"
+   },
+   "coach": [
+    "0.1 s: How hard was it, 1 to 10?"
+   ],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Bench and rows done | Bench press | One-arm | row | Close-grip | press | Hammer curl | Lateral raise | One-arm row, set 1: 10 reps? | Say “I got 9” · 7 more to answer | Fewer | 5 | 6 | 7 | 8 | 9 | All 10 | How hard was it? | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Next, tomorrow | Squat, leg curl and extension | Done | Copy report | Don’t count this workout | Saved on this device. | Lifts are kept in this device only. | Sign in to keep a copy | Lifting about 18% more",
+    "bar": "How hard, 1 to 10? | Say a number, like “seven” | Nothing",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 17,
+    "last": [
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "db-bench 10 20 left null",
+     "row 10 20 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "close-press 11 12.5 left null",
+     "hammer-curl 11 12.5 left null",
+     "lateral-raise 16 5 left null",
+     "lateral-raise 16 5 left null",
+     "lateral-raise 16 5 left null"
+    ],
+    "lifts": "{\"db-bench\":{\"weight\":20,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"row\":{\"weight\":20,\"reps\":10,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"close-press\":{\"weight\":12.5,\"reps\":11,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"hammer-curl\":{\"weight\":12.5,\"reps\":12,\"tempo\":false,\"guess\":false,\"last\":\"hold\"},\"lateral-raise\":{\"weight\":5,\"reps\":17,\"tempo\":false,\"guess\":false,\"last\":\"hold\"}}"
+   },
+   "sec": 1817,
+   "words": [
+    "\"How hard, 1 to 10?\" lies over \"Lifts are kept in this device only.\"",
+    "\"Say a number, like “seven”\" lies over \"Sign in to keep a copy\""
+   ],
+   "pic": "phone-30-finish.png"
+  }
+ ],
+ "errors": []
+}
