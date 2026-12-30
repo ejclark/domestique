@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "lift|microphone on|someone new sets|hearing test"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 11
+}

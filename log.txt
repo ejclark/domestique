@@ -1,0 +1,3 @@
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":7927,"results":[]}
+(node:3125) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
