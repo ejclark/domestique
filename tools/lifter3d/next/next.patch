@@ -1023,36 +1023,56 @@ index 7f2be5c..f7c85c7 100644
    for (const id of TAUGHT) {
      const dont = OTHER[id] ?? SHEETS[id]?.dont; if (!dont || SECOND.includes(id) || ['db-bench', 'incline-press'].includes(id)) continue; // the two presses: drift.js, held to the sheet in lifter3d-hold
 diff --git a/tools/lifter3d/how.mjs b/tools/lifter3d/how.mjs
-index 24244ad..339d6dd 100644
+index 24244ad..4824346 100644
 --- a/tools/lifter3d/how.mjs
 +++ b/tools/lifter3d/how.mjs
-@@ -25,7 +25,7 @@ import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
+@@ -8,7 +8,8 @@
+  * What each step shows: how/scenes.js. No ids: the ones that are out of date; --all: every lift there is.
+  * There is a set for each thing he can have on top (outfits.js TOPS), and a phone only fetches the one that was chosen: the tank's lie in how/, the bare ones in how/bare/.
+  * A lift in PAIRS (how/pair.js) is filmed twice, right and with its one mistake, in step, into <dir>/<lift> and <dir>/<lift>-wrong (and <lift>-right, where the two are seen from another side than the lift: PAIRS seat): --from joins the two in one film, <lift>-pair, with its lines in <lift>-pair.json.
+- * A lift with a round from two sides (loops.mjs) has no film of its rep alone: nothing shows one.
++ * --pairs: his good rep is as it was, so of a lift whose pair is seen from another side only the pair is filmed, and the film of its rep stays.
++ * The two lifts whose round from two sides has chalk on it (loops.mjs DRAWN) have no film of their rep alone. The others keep theirs: the first lifting screen plays it.
+  * --man film: the film man before the app shows him (who.js). --side 480: smaller films, for a quick look.
+  * --outfit takes any other name in outfits.js too, for a look only.
+  */
+@@ -25,7 +26,7 @@ import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
  import { moveFor } from '../../src/strength/technique.js';
  import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
  import { MOVED } from '../../src/strength/in3d.js';
 -import { LOOPS } from '../../src/lifter3d/loops/index.js';
-+import { FILMS } from './loops.mjs';
++import { DRAWN } from './loops.mjs';
  import { SMALL, worn } from './stills.mjs';
  
  const DIR = fileURLToPath(new URL('../../src/lifter3d/how/', import.meta.url)), INDEX = join(DIR, 'index.js'), dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit));
-@@ -48,7 +48,7 @@ const made = async () => (existsSync(INDEX) ? (await import(`${pathToFileURL(IND
+@@ -47,8 +48,8 @@ const made = async () => (existsSync(INDEX) ? (await import(`${pathToFileURL(IND
+ /** The lifts that have pictures which show something else by now, or lack one. */
  export async function stale(outfit = 'tank') { const then = await made(), ids = Object.keys(then), now = await namesOf(ids, outfit), has = (f) => existsSync(join(dirOf(outfit), f)); return ids.filter((id) => now[id] !== then[id].shows[outfit] || Object.values(then[id].steps).some((f) => !has(`${f}.webp`)) || (then[id].film && !has(`${id}.mp4`)) || (then[id].pair && !['mp4', 'webp'].every((e) => has(`${id}-pair.${e}`)))); }
  
- async function shoot(ids, out, { films = true, stills = true, outfit, side = FILM, man }) {
+-async function shoot(ids, out, { films = true, stills = true, outfit, side = FILM, man }) {
 -  const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve(), todo = ids.flatMap((id) => [...(stills ? [[id, false]] : []), ...(films ? [[id, true], ...(PAIRS[id] ? [[id, true, 'wrong'], ...(PAIRS[id].seat ? [[id, true, 'right']] : [])] : [])] : [])]);
-+  const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve(), todo = ids.flatMap((id) => [...(stills ? [[id, false]] : []), ...(films ? [...(FILMS[`${id}-angles`] && PAIRS[id]?.seat ? [] : [[id, true]]), ...(PAIRS[id] ? [[id, true, 'wrong'], ...(PAIRS[id].seat ? [[id, true, 'right']] : [])] : [])] : [])]);
++async function shoot(ids, out, { films = true, stills = true, pairs = false, outfit, side = FILM, man }) {
++  const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve(), todo = ids.flatMap((id) => [...(stills ? [[id, false]] : []), ...(films ? [...(pairs && PAIRS[id]?.seat ? [] : [[id, true]]), ...(PAIRS[id] ? [[id, true, 'wrong'], ...(PAIRS[id].seat ? [[id, true, 'right']] : [])] : [])] : [])]);
    mkdirSync(out, { recursive: true });
    const lane = async () => { for (let job = todo.shift(); job; job = todo.shift()) {
      const [id, film, half = null] = job, to = half ? `${id}-${half}` : id, big = film ? side : SIZE * 2, t = Date.now(), p = await open(`${site.url}tools/lifter3d/how.html?lift=${id}&quality=${film ? 'film' : 'laptop'}${SMALL[id] ? `&lb=${SMALL[id]}&bells=fixed` : ''}&outfit=${outfit}${man ? `&man=${man}` : ''}`, big, big);
-@@ -84,7 +84,7 @@ async function keep(ids, from, outfit) {
+@@ -84,7 +85,7 @@ async function keep(ids, from, outfit) {
    for (const id of ids) {
      const steps = await shownOf(id, body), pngs = readdirSync(from).filter((f) => f.endsWith('.png') && f.startsWith(`${id}-`)), mine = new Set(Object.values(steps)), frames = join(from, id);
      for (const f of pngs.map((x) => x.slice(0, -4)).filter((x) => mine.has(x))) run('python3', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=${QUALITY}, method=6)`, join(from, `${f}.png`), join(DIR, `${f}.webp`));
 -    const film = existsSync(frames) && readdirSync(frames).length > 0, alone = film && !LOOPS[`${id}-angles`]; if (alone) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
-+    const has = (dir) => existsSync(dir) && readdirSync(dir).length > 0, film = has(frames) || has(`${frames}-wrong`), turns = Boolean(FILMS[`${id}-angles`]), alone = has(frames) && !turns; if (turns) rmSync(join(DIR, `${id}.mp4`), { force: true }); if (alone) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
++    const has = (dir) => existsSync(dir) && readdirSync(dir).length > 0, film = has(frames) || has(`${frames}-wrong`), alone = has(frames) && !DRAWN.includes(id); if (alone) run('ffmpeg', '-v', 'error', '-y', '-framerate', `${FPS}`, '-i', join(frames, '%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-x264-params', 'aq-mode=3:aq-strength=1.1:deblock=1,1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(DIR, `${id}.mp4`));
      const wrong = `${frames}-wrong`, right = PAIRS[id]?.seat ? `${frames}-right` : frames, { start, sec, box, check, ...lines } = PAIRS[id] ? await pairOf(id, body) : {}; if (film && box && !(existsSync(wrong) && existsSync(right))) throw new Error(`${id}: his rep was filmed, the pair was not (${wrong}, ${right}): its lines would be newer than its film`); if (film && box) twice(right, wrong, start, join(DIR, `${id}-pair`));
      if (box) writeFileSync(join(dirOf('tank'), `${id}-pair.json`), `${JSON.stringify({ sec, ...lines })}\n`); const pair = box && existsSync(join(DIR, `${id}-pair.mp4`)) && { box, says: PAIRS[id].says };
      const missing = [...mine].filter((f) => !existsSync(join(DIR, `${f}.webp`))); if (missing.length) throw new Error(`${id}: no picture of ${missing.join(', ')}`);
+@@ -102,6 +103,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+   if (args.includes('--check')) { const old = (await Promise.all(Object.keys(TOPS).map(async (o) => (await stale(o)).map((id) => `${id} (${o})`)))).flat(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every how-to picture shows what he does'); process.exit(old.length ? 1 : 0); }
+   if (args.includes('--boxes')) { const all = await made(); for (const [id, l] of Object.entries(all)) l.box = boxOf(id, DIR, [...new Set(Object.values(l.steps))]); write(all); process.exit(0); }
+   const ids = named ?? (args.includes('--all') ? MOVED : await stale(outfit));
+-  if (out) await shoot(ids, out, { films: !args.includes('--stills'), stills: !args.includes('--films'), outfit, side, man }); else if (from) await keep(ids, from, outfit);
++  if (out) await shoot(ids, out, { films: !args.includes('--stills'), stills: !args.includes('--films'), pairs: args.includes('--pairs'), outfit, side, man }); else if (from) await keep(ids, from, outfit);
+   console.log(`${ids.length} lifts`); process.exit(0);
+ }
 diff --git a/tools/lifter3d/how/pair-checks.js b/tools/lifter3d/how/pair-checks.js
 new file mode 100644
 index 0000000..66dc04a
@@ -1364,7 +1384,7 @@ index d7597e9..7ab207a 100644
    }
    return { sec, start, check, box: box.map(two), fold: Array.from({ length: SAMPLES }, (_, i) => Math.round(100 * foldAt(move, start + (i / SAMPLES) * sec))), ...out, ...(slices && { slices }) };
 diff --git a/tools/lifter3d/loops.mjs b/tools/lifter3d/loops.mjs
-index 106f5d8..0548584 100644
+index 106f5d8..f1753bb 100644
 --- a/tools/lifter3d/loops.mjs
 +++ b/tools/lifter3d/loops.mjs
 @@ -17,6 +17,7 @@ import { moveFor } from '../../src/strength/technique.js';
@@ -1375,10 +1395,12 @@ index 106f5d8..0548584 100644
  import { TOPS } from '../../src/lifter3d/outfits.js';
  import { anglesOf, seenFrom, STANDS, BEFORE } from './angles.js';
  
-@@ -27,11 +28,15 @@ export const FILMS = {
+@@ -27,11 +28,17 @@ export const FILMS = {
    'row-angles': { lift: 'row', angles: ['front', 'side'], says: 'One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.' },
    'split-squat-angles': { lift: 'split-squat', angles: ['front', 'side'], says: 'Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.' },
  };
++/** The ones with chalk on them. */
++export const DRAWN = Object.values(FILMS).map((f) => f.lift);
 +/** The other lifts' own film: the same round with nothing drawn on it, lighter (a page has one, and there are many), its other side taken out of the film itself. Added as they are filmed: a side that would hide the lift or adds nothing leaves its lift out. */
 +export const TURNING = ['incline-press', 'bodyweight-squat', 'db-squat', 'curl', 'cs-row', 'triceps', 'band-pull-apart', 'reverse-lunge', 'sl-rdl', 'rdl', 'db-bench', 'close-press', 'hammer-curl', 'lateral-raise', 'leg-extension'];
 +for (const lift of TURNING) FILMS[`${lift}-angles`] = { lift, angles: ['front', 'side'], bare: true, fps: 30, crf: 27, says: `${EXERCISES[lift].name}, going round: one rep from the front, then one from the side.` };
@@ -1392,7 +1414,7 @@ index 106f5d8..0548584 100644
  const KEPT = { ...FILMS, ...STILLS }, filmOf = (key) => KEPT[key] ?? TRIALS[key];
  /** Seconds: one round, and where in the rep it begins: at the far end, in the middle of the stop there, a moment before he turns back. A round from two sides is a lesson: it begins where the rep does. */
  export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: angles ? -BEFORE : (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
-@@ -40,7 +45,7 @@ const CALLED = { front: 'From the front', side: 'From the side' };
+@@ -40,7 +47,7 @@ const CALLED = { front: 'From the front', side: 'From the side' };
  /** What a film shows, as a short name: another name, another film. */
  export async function nameOf(keys, outfit = 'tank') {
    const poses = await names([...new Set(keys.map((k) => KEPT[k].lift))], outfit);
@@ -1401,7 +1423,7 @@ index 106f5d8..0548584 100644
  }
  export async function stale(outfit = 'tank') { const { LOOPS, SIDES } = await import('../../src/lifter3d/loops/index.js'), then = { ...LOOPS, ...SIDES }, now = await nameOf(Object.keys(KEPT), outfit); return Object.keys(KEPT).filter((k) => then[k]?.shows[outfit] !== now[k] || (STILLS[k] ? ['webp'] : ['mp4', 'webp']).some((e) => !existsSync(join(dirOf(outfit), `${k}.${e}`)))); }
  
-@@ -49,12 +54,13 @@ const some = (n, asked) => { const all = Array.from({ length: n + 1 }, (_, i) =>
+@@ -49,12 +56,13 @@ const some = (n, asked) => { const all = Array.from({ length: n + 1 }, (_, i) =>
  async function shoot(keys, out, asked, outfit) {
    const [{ serve }, { open }] = await Promise.all([import('../e2e/run.mjs'), import('./film.mjs')]), site = await serve();
    try {
@@ -1420,7 +1442,7 @@ index 106f5d8..0548584 100644
    } finally { site.close(); }
  }
  
-@@ -78,15 +84,19 @@ const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'err
+@@ -78,15 +86,19 @@ const apart = (a, b) => +/YAVG=([\d.]+)/.exec(execFileSync('ffmpeg', ['-v', 'err
  function saidIn(dir, n) { const said = Array(n).fill(null); for (const file of readdirSync(dir).filter((x) => /^words.*json$/.test(x))) JSON.parse(readFileSync(join(dir, file), 'utf8')).forEach((x, i) => { const [k, v] = Array.isArray(x) ? x : [i, x]; if (k < n) said[k] = v; }); return said; }
  async function join_(from, outfit) {
    const DIR = dirOf(outfit);
@@ -1444,7 +1466,7 @@ index 106f5d8..0548584 100644
    }
    const kept = (which) => Object.fromEntries(Object.keys(which).filter((k) => all[k]).map((k) => [k, all[k]]));
    writeFileSync(join(dirOf('tank'), 'index.js'), `/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */\nexport const LOOPS = ${JSON.stringify(kept(FILMS), null, 1)};\n/** The other side as a still, for less motion. */\nexport const SIDES = ${JSON.stringify(kept(STILLS), null, 1)};\n`);
-@@ -94,6 +104,6 @@ async function join_(from, outfit) {
+@@ -94,6 +106,6 @@ async function join_(from, outfit) {
  
  if (process.argv[1]?.endsWith('loops.mjs')) {
    const args = process.argv.slice(2), opt = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null), outfit = opt('--outfit') ?? 'tank';

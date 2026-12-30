@@ -8,7 +8,7 @@ if (spawnSync('python3', ['-c', 'import PIL']).status !== 0) { execSync('sudo ap
 const { TURNING } = await import('../loops.mjs');
 for (const o of outfits.split(',')) {
   const turn = ids.split(',').filter((x) => TURNING.includes(x)).map((x) => `${x}-angles`).join(), at = `/tmp/f-${o}`;
-  await Promise.all([turn && ['tools/lifter3d/loops.mjs', '--only', turn, '--out', `${at}/loops`, '--outfit', o], ['tools/lifter3d/how.mjs', ids, '--out', `${at}/how`, '--outfit', o]].filter(Boolean).map((a) => new Promise((ok, no) => { import('node:child_process').then(({ spawn }) => spawn(process.execPath, a, { stdio: 'inherit' }).on('exit', (c) => (c ? no(new Error(`${a.join(' ')}: ${c}`)) : ok()))); })));
+  await Promise.all([turn && ['tools/lifter3d/loops.mjs', '--only', turn, '--out', `${at}/loops`, '--outfit', o], ['tools/lifter3d/how.mjs', ids, '--pairs', '--out', `${at}/how`, '--outfit', o]].filter(Boolean).map((a) => new Promise((ok, no) => { import('node:child_process').then(({ spawn }) => spawn(process.execPath, a, { stdio: 'inherit' }).on('exit', (c) => (c ? no(new Error(`${a.join(' ')}: ${c}`)) : ok()))); })));
   if (turn) run(process.execPath, 'tools/lifter3d/loops.mjs', '--from', `${at}/loops`, '--outfit', o);
   run(process.execPath, 'tools/lifter3d/how.mjs', ids, '--from', `${at}/how`, '--outfit', o);
   execSync(`rm -rf /tmp/f-${o}`);
