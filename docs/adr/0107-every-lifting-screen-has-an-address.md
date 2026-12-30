@@ -20,6 +20,8 @@ Your progress led nowhere: it stepped forward and back at once. No test saw it, 
 - **Nothing of the lifter's is in an address:** no weight, set or note. A link shows its reader their own screen.
 - **One tab counts a lift.** The tab that carries on takes it and the other lets go; a copied tab asks first and waits.
 - **The summary comes back after a refresh** from a copy kept in that tab alone. It draws the screen and never saves.
+- **Back lands where you were, not at the top** (Eric, Dec 30). The spot is kept with the step that is left, never in the address, and put back once
+  the screen is up again, in one place for every screen (`spot.js`, `places.js`). Out of a workout it is the top: the first screen is another one then.
 - **The way back you can see:** Close on every screen that had it, Done on the summary, and an arrow at the left of the workout's top line. The
   browser's own isn't enough there: an installed app has none.
 
