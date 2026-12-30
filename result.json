@@ -1,0 +1,20 @@
+{
+ "ask": [
+  "tools/look/opens.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html",
+  "--part",
+  "night-ride",
+  "--size",
+  "phone",
+  "--seed",
+  "tools/look/lifting-week.json",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 106
+}
