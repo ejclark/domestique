@@ -1,0 +1,11 @@
+leg-extension: 30 s
+db-bench: 39 s
+dead-bug: 16 s
+lean-lateral-raise: 15 s
+face-pull: 13 s
+skull-crusher: 16 s
+ez-curl: 18 s
+kickback: 16 s
+8 lifts
+(node:2435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
