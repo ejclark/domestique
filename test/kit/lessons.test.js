@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { parse, entriesOf, entryDate, entryId, citations, nextId, check, archive, missingDeltas, oneLine, listed, forBrief, INDEX_MAX, LESSONS, ARCHIVE } from '../../tools/kit/lessons.mjs';
+import { parse, entriesOf, entryDate, entryId, citations, nextId, check, archive, missingDeltas, oneLine, listed, forBrief, INDEX_MAX, LESSONS, ARCHIVE, LAST, RULE_MAX, own, ownOnes, wrongWith, rulesOf, idsIn } from '../../tools/kit/lessons.mjs';
 
 const FX = `# Lessons
 
@@ -51,7 +51,7 @@ test('citations: the trailing [n, m] of a rule line; none is []', () => {
 test('check: every entry cited by a rule line, every cite names an entry, across both files', () => {
   const ok = check(FX);
   assert.equal(ok.ok, true, ok.message);
-  assert.match(ok.message, /4 lessons, all cited by 3 rule lines; next id 5/);
+  assert.match(ok.message, /4 lessons, all cited by 3 rule lines; a new one goes in docs\/lessons/);
   const uncited = check(`${FX}\n## 5. Another (Dec 20)\nBody.\n`);
   assert.equal(uncited.ok, false);
   assert.match(uncited.message, /not cited by any rule line: 5\b.*matching theme/);
@@ -103,7 +103,7 @@ test('archive: entries older than 7 days move with their text; every rule stays;
 });
 
 test('the real LESSONS.md cites every lesson from its themed Rules index', () => {
-  const c = check(readFileSync(LESSONS, 'utf8'), existsSync(ARCHIVE) ? readFileSync(ARCHIVE, 'utf8') : '');
+  const c = check(readFileSync(LESSONS, 'utf8'), existsSync(ARCHIVE) ? readFileSync(ARCHIVE, 'utf8') : '', ownOnes());
   assert.ok(c.ok, c.message);
 });
 
@@ -128,6 +128,7 @@ test('Q: Which past misses is this job likeliest to repeat? One line a lesson: w
 test('every real lesson has a line with words after its title, so the list can be picked from', () => {
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
   const lines = listed(read(LESSONS), read(ARCHIVE)).split('\n');
+  for (const l of listed('', '', ownOnes()).split('\n').filter(Boolean)) assert.match(l, /^[a-z0-9-]+\. .+?\. .{12,}/, l);
   assert.equal(lines.length, nextId(read(LESSONS), read(ARCHIVE)) - 1);
   for (const l of lines) assert.match(l, /^\d+\. .+?\. .{12,}/, l);
 });
@@ -137,4 +138,30 @@ test('the picked lessons come out as a block for the brief: three at most, and a
   assert.throws(() => forBrief([1, 2, 3, 4], FX), /1 to 3/);
   assert.throws(() => forBrief([], FX), /1 to 3/);
   assert.throws(() => forBrief([1, 77], FX), /No lesson 77/);
+});
+
+const OWN_FILE = own('pause-was-lost', '# "Pause" was lost (Dec 30, by voice)\n\nSaid two seconds after an answer, it did nothing.\n\nRule: try an order right after an answer too.\n');
+
+test('Q: Two pull requests each learned something. Do they clash? A new lesson is a file of its own, and its rule is read with the others', () => {
+  assert.equal(check(FX, '', [OWN_FILE]).ok, true);
+  assert.match(check(FX, '', [OWN_FILE]).message, /and 1 in a file of their own/);
+  const rules = rulesOf(FX, [OWN_FILE]);
+  assert.match(rules, /- Rule three \[3\]/);
+  assert.match(rules, /### New.*\n- try an order right after an answer too\. \[pause-was-lost\]\n$/);
+  assert.doesNotMatch(rulesOf(FX), /### New/);
+  assert.equal(listed(FX, '', [OWN_FILE]).split('\n').at(-1), 'pause-was-lost. "Pause" was lost. Try an order right after an answer too.');
+  assert.deepEqual(idsIn('4, pause-was-lost'), [4, 'pause-was-lost']);
+  assert.match(forBrief(idsIn('4,pause-was-lost'), FX, '', [OWN_FILE]), /LESSONS 4\..*\n- LESSONS pause-was-lost\./);
+});
+
+test('a new lesson without a rule, a title or a plain name is refused, and so is one more number in LESSONS.md', () => {
+  assert.equal(wrongWith(OWN_FILE), '');
+  assert.match(wrongWith(own('x', '# T\nno rule\n')), /Rule: /);
+  assert.match(wrongWith(own('x', 'Rule: r.\n')), /first line/);
+  for (const bad of ['246', 'My Lesson', 'a--b']) assert.match(wrongWith(own(bad, '# T\nRule: r.\n')), /its name/, bad);
+  assert.match(wrongWith(own('x', `# T\nRule: ${'y'.repeat(RULE_MAX + 1)}\n`)), /say it shorter/);
+  assert.equal(check(FX, '', [own('x', '# T\n')]).ok, false);
+  const late = check(`${FX.replace('one [4, 1]', `one [4, 1, ${LAST + 1}]`)}\n## ${LAST + 1}. Late (Dec 31)\nBody.\n`);
+  assert.equal(late.ok, false);
+  assert.match(late.message, /takes no more entries.*docs\/lessons/);
 });
