@@ -1,0 +1,4 @@
+FAIL  the release's workout pictures  37704 ms  not taken: lift-today, lift-body, lift-ready, lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-done, lift-watch, lift-taps, lift-taps-rest: page: TypeError: Cannot read properties of undefined (reading 'click')
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":47330,"results":[{"name":"the release's workout pictures","device":"pixel6","ok":false,"ms":37704,"why":"not taken: lift-today, lift-body, lift-ready, lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-done, lift-watch, lift-taps, lift-taps-rest: page: TypeError: Cannot read properties of undefined (reading 'click')","errors":[]}]}
+(node:2667) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
