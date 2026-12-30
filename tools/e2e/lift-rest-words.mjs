@@ -29,6 +29,7 @@ export const liftRestWordsScenario = {
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 813, deviceScaleFactor: 1, mobile: false });
     await fresh(p, base);
     await p.evaluate(`document.getElementById('start').click()`); await run(12000);
+    await p.evaluate('rehearsal.held = true'); // only run() moves the clock from here: on a busy machine the looks came seconds apart, and his first rep, three seconds long, was over between two of them
     const at = () => p.evaluate(READ);
     for (let i = 0; i < 400 && rests.length < 9; i += 1) {
       const v = await at();
