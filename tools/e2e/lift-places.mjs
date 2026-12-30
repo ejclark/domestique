@@ -22,14 +22,16 @@ export const liftPlacesScenario = {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); if (location.protocol.startsWith('http') && !localStorage.getItem('domestique:strength:v2')) localStorage.setItem('domestique:strength:v2', ${JSON.stringify(SEED)});` });
     const at = () => p.evaluate(AT);
     const is = async (hash, seen, why) => {
+      p.doing = why;
       for (let i = 0; i < 40; i += 1) { const now = await at(); if (now.hash === hash && now.seen === seen) return now; await new Promise((ok) => { setTimeout(ok, 50); }); }
       throw new Error(`${why}: wanted ${hash || 'no hash'} and ${seen}, got ${JSON.stringify(await at())}`);
     };
     const press = (id) => p.tap(`#${id}`); // a person's own tap: Chrome keeps the step back it leaves
     const back = () => p.evaluate('history.back()');
     const forward = () => p.evaluate('history.forward()');
-    const refresh = async () => { await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); await p.waitFor(READY, 'the page after a refresh'); };
-    const load = async (hash = '') => { await p.go('about:blank'); await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
+    const refresh = async () => { p.doing = `a refresh at ${p.doing}`; await p.evaluate(`document.documentElement.dataset.ready = ''`); await p.send('Page.reload'); await p.waitFor(READY, 'the page after a refresh'); };
+    // by way of another page of ours, as a person comes back: from about:blank this Chrome never came back once a clip had been fetched (Dec 29), and no way a person has of leaving did that
+    const load = async (hash = '') => { p.doing = `leaving for ${hash}, from ${p.doing}`; await p.go(`${base}apps.html`); p.doing = `loading ${hash}`; await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
     await load('?day=easy');
 
@@ -93,8 +95,9 @@ export const liftPlacesScenario = {
 
     for (const hash of ['#nonsense', '#workout', '#done', '#how-nothing']) { await load(hash); if (hash !== '#done') await is('', 'pick', `the address ${hash}`); }
     await load('#how-goblet-squat'); await is('#how-goblet-squat', 'tech', 'a link to a lift');
+    await p.waitFor(`document.querySelector('#tech lift-loop')?.dataset.state === 'plays'`, 'the clip'); await refresh(); await is('#how-goblet-squat', 'tech', 'a refresh while the clip goes round');
     await load('#demo'); await is('#demo', 'live', 'a link to the made-up workout');
-    await back(); await p.evaluate(`localStorage.clear(); sessionStorage.clear()`).catch(() => {});
+    p.doing = 'Back out of the made-up workout'; await back(); await p.evaluate(`localStorage.clear(); sessionStorage.clear()`).catch(() => {});
     return { screens: SCREENS.length };
   },
 };

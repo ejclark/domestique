@@ -171,14 +171,10 @@ test('on a ride: the open mic changes laps on the phone, with no call to Claude,
   assert.deepEqual(r.traced.filter(([type]) => type === 'heard').map(([, d]) => [d.act, d.why]), [['setting', 'changed the lap setting'], ['setting', 'undone']]);
 });
 
-test("the coach's own voice never changes laps, nor does a line while a note is being taken", async () => {
+test("the coach's own voice never changes laps", async () => {
   const r = talking();
   await r.talk.heard('lap every ten minutes', 0.9);
   await r.talk.heard('undo that', 0.9, true); // over its own "say undo that"
-  assert.deepEqual(r.laps.rule, { every: 10, unit: 'min' });
-  r.wait(20000);
-  await r.talk.heard('feedback the laps are confusing', 0.9);
-  await r.talk.heard('lap every two miles', 0.9);
   assert.deepEqual(r.laps.rule, { every: 10, unit: 'min' });
 });
 

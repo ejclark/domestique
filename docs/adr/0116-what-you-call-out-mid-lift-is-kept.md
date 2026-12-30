@@ -4,6 +4,7 @@
   these notes stay private, in our own database, and said yes to going live)
 - Date: 2026-12-29
 - Structural: the lifting page sends words out by itself for the first time, the home online keeps them, and the laptop's own server passes one more thing on
+- Changed by: 0120 (Dec 29, 2026): no "note" or "feedback" to say, 20 s in place of 13, and rides go the same way
 - Extends: 0067 (a home online), 0038 (the lifting coach). Changes 0104's "never feedback". Leaves 0053 (a ride's feedback, on a public list) as it is
 
 ## Context

@@ -195,7 +195,7 @@ test('Q: "What does it say?" How many are left and until when, the lifts bright 
   assert.equal(end.say, 'Good work. The other three stay open today.');
   const menu = menuOf(open.goes, open, kit);
   assert.deepEqual(menu.map((l) => [l.did, l.brief ?? '']), [[true, ''], [true, ''], [false, '4 sets'], [false, '4 sets'], [false, '3 sets']]);
-  assert.match(endWords({ setsDone: 8, setsTotal: 19 }, 'Bench and rows', '', null, 'through tomorrow').sub, /The rest stays open through tomorrow\./);
+  assert.match(endWords({ setsDone: 8, setsTotal: 19 }, 'Bench and rows', '', 'through tomorrow').sub, /The rest stays open through tomorrow\./);
   assert.doesNotMatch(JSON.stringify([words, end, menu]), /only|miss|fail|didn|skip|incomplete|behind|early/i);
   assert.ok(open.left.every((x) => EXERCISES[x.item.ex]) && dayAt(now) === MON);
 });

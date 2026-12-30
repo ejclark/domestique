@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLASS_MS, POLITE_MS } from '../../src/talk-session.js';
 import { TalkLog, reportText, tally, KEEP_SESSIONS, KEEP_LINES } from '../../src/talk-log.js';
-import { opensNote, asksNoted, endsNote, addsMore, GOT_IT, NO_NOTE, NOTE_QUIET_MS, NOTE_FIRST_MS, NOTE_MAX_MS } from '../../src/talk-notes.js';
+import { unsent, wordsOf } from '../../src/words-out.js';
 import { EchoGuard } from '../../src/talk.js';
 import { SYSTEM, OPEN_MIC } from '../../src/talk-claude.js';
 import { freshLine } from '../../src/talk-ui.js';
@@ -46,13 +46,13 @@ test("a word stops it only when it's a word for stopping", async () => {
 test('near max heart rate nothing the rider says stops or holds back the coach', async () => {
   const r = wired(); r.s.hot = { kind: 'ease', hr: 186, over: false }; r.director.say('Heart rate near your max. Ease off.', 'nudge'); await r.wait(300);
   await r.talks('but I really want to keep going a bit longer here'); assert.ok(!r.spoken[0].cut);
-  r.talk.openNote('feedback the button is small'); assert.equal(r.talk.riderTalking(), false);
-  await r.wait(16000); assert.equal(r.director.say('Ease under 130 watts.', 'nudge'), true, 'a note does not hold it either');
+  assert.equal(r.talk.riderTalking(), false);
+  await r.wait(16000); assert.equal(r.director.say('Ease under 130 watts.', 'nudge'), true);
 });
 
-test('feeling unwell is answered at once, over the rider and in the middle of a note', async () => {
-  const r = wired(); await r.talks('feedback the screen is too dim'); await r.wait(1000); await r.talks('I feel dizzy'); await r.wait(900);
-  assert.match(r.said().at(-1), /Stop pedaling/); assert.match(r.lines('feedback')[0].text, /too dim/);
+test('feeling unwell is answered at once, over the rider', async () => {
+  const r = wired(); await r.talks('the screen is too dim'); await r.wait(1000); await r.talks('I feel dizzy'); await r.wait(900);
+  assert.match(r.said().at(-1), /Stop pedaling/);
 });
 
 test('words cut off when the phone ends a session, or never marked finished, still count', async () => {
@@ -101,67 +101,18 @@ test("the coach's questions wait for real quiet, and whole lines getting through
   assert.ok(r.talk.starter.scraps.length < 3);
 });
 
-// ---- feedback ----
+// ---- what he says is kept ----
 
-test('"feedback" is a note for the builders; asking the coach for its view is not', () => {
-  for (const q of ['feedback', 'I have some feedback', 'this is great feedback for later so far', 'log this for the diagnostics', 'can you file an issue about the lights', 'write this down', 'I want to give you feedback', 'that is a feature request']) assert.ok(opensNote(q), q);
-  for (const q of ['give me some feedback', 'any feedback on my pacing', 'do you have feedback for me', 'did you get my feedback', 'my legs feel heavy', 'what is my power']) assert.ok(!opensNote(q), q);
-  for (const q of ['did you get my feedback', 'are you taking notes', 'did you write down that note']) assert.ok(asksNoted(q), q);
-  assert.ok(!asksNoted('did you hear the news')); assert.ok(endsNote("okay that's it")); assert.ok(endsNote("I'm done")); assert.ok(!endsNote("that's it for the lights but the sound"));
-  assert.ok(addsMore('also the lights')); assert.ok(addsMore('the other thing is that it was far too loud')); assert.ok(!addsMore('should I go faster now or wait for the hill')); assert.ok(!addsMore('my legs are getting pretty tired after that one'));
+test('no word to say first: a remark is in the record that goes to his account, whether or not the coach took it for its own, and nothing answers it', async () => {
+  const r = wired({ reply: () => 'NOTED' });
+  const parts = ['the list of rides loads slowly when I open it', 'feedback the colours on the map are hard to tell apart', 'I wish you would show the next hill on the screen'];
+  for (const p of parts) { await r.talks(p); await r.wait(4000); }
+  assert.deepEqual(unsent(r.log.all()[0]).map(wordsOf), parts); assert.deepEqual(r.said(), []);
 });
 
-test('a long note with pauses and cues around it: silence from the coach, every word kept, then "Got it"', async () => {
-  const r = wired(); await r.wait(20000); r.director.answer(LONG); await r.wait(1000);
-  await r.talks('okay feedback'); await r.wait(3000); const from = r.now();
-  const parts = ['the first thing is the list of rides loads slowly when I open it', 'and then the colours on the map are hard to tell apart at night', 'what would be good is a bigger number for the distance'];
-  for (const p of parts) { await r.talks(p); r.director.say('Pick it up a little.', 'nudge'); await r.wait(3500); }
-  assert.equal(r.spoken.filter((x) => x.from >= from).length, 0, 'not a word over the note');
-  await r.wait(NOTE_QUIET_MS); assert.equal(r.said().at(-1), GOT_IT); assert.equal(r.asked.length, 0, 'and no call to Claude');
-  const [n] = r.lines('feedback'); for (const p of parts) assert.ok(n.text.includes(p), p);
-  assert.match(n.ride, /power 96 W.*heart rate 124/); assert.equal(n.n, 1); assert.ok(r.tones.includes('tick'), 'a tick says it is writing');
-});
-
-test('nothing after "feedback" is said as nothing, never as kept', async () => {
-  const r = wired(); await r.talks('feedback'); await r.wait(NOTE_QUIET_MS + 1000); assert.equal(r.said().length, 0, 'time to think first');
-  await r.wait(NOTE_FIRST_MS); assert.equal(r.said().at(-1), NO_NOTE); assert.equal(r.lines('feedback').length, 0);
-});
-
-test('"that\'s it" ends a note at once; more in the same breath joins; "did you get it" is answered with its first words', async () => {
-  const r = wired(); await r.talks("feedback the map is hard to read that's it"); await r.wait(3000); assert.equal(r.said().at(-1), GOT_IT);
-  await r.talks('oh and the font is small'); await r.wait(NOTE_QUIET_MS + 2000); assert.equal(r.lines('feedback').length, 2); assert.equal(r.said().filter((x) => x === GOT_IT).length, 1, 'a tick, not another line');
-  await r.talks('did you get my feedback'); await r.wait(2500); assert.match(r.said().at(-1), /^Yes, it's in your report\. It starts: oh and the font is small/);
-  assert.equal(r.asked.length, 0);
-});
-
-test('feedback with no such word: Claude knows it when it hears it, and it is written down, not answered', async () => {
-  const r = wired({ reply: () => 'FEEDBACK' }); await r.talks('I wish you would show the next hill on the screen'); await r.wait(NOTE_QUIET_MS + 4000);
-  assert.match(r.lines('feedback')[0].text, /next hill/); assert.deepEqual(r.said(), [GOT_IT]); assert.match(OPEN_MIC, /exactly FEEDBACK/);
-});
-
-test('what was passed over just before a note is kept with it, and "did you get it" saves it even with no note', async () => {
-  const r = wired(); await r.talks('the lights in this room are a funny colour'); await r.wait(3000); await r.talks('log that as feedback'); await r.wait(NOTE_QUIET_MS + 2000);
-  assert.match(r.lines('feedback')[0].before, /funny colour/);
-  const s = wired(); await s.talks('the lights in this room are a funny colour'); await s.wait(3000); await s.talks('did you get that feedback'); await s.wait(3000);
-  assert.match(s.lines('feedback')[0].before, /funny colour/); assert.equal(s.said().at(-1), GOT_IT);
-});
-
-test('a reply still on its way does not land on a note, and the ride ending keeps the note', async () => {
-  const r = wired({ ms: 3000 }); await r.talks('should I go a bit faster now'); await r.wait(800); await r.talks('feedback the start was confusing'); await r.wait(3000);
-  assert.equal(r.spoken.length, 0); r.talk.stop(); assert.match(r.lines('feedback')[0].text, /start was confusing/); assert.equal(r.talk.notes, null);
-});
-
-test('a class cannot hold a note open for ever', async () => {
-  const r = wired(); r.talk.openNote('feedback the lights'); for (let i = 0; i < NOTE_MAX_MS / 1000 + 5; i++) { r.talk.words('and up and down'); await r.wait(1000); }
-  assert.equal(r.talk.notes, null); assert.equal(r.lines('feedback').length, 1);
-});
-
-test('the report counts notes, and neither a talkative class nor later rides push one out', () => {
-  const log = new TalkLog({ storage: store() }); log.begin('ride', { build: 'x', openMic: true }); log.add('feedback', { n: 1, text: 'bigger map' });
-  for (let i = 0; i < KEEP_LINES + 20; i++) log.add('heard', { text: 'x', act: 'ignore' }); log.end({});
-  for (let i = 0; i < KEEP_SESSIONS + 1; i++) { log.begin('check', { build: 'x', openMic: true }); log.add('heard', { text: 'y', act: 'ignore' }); log.end({}); }
-  assert.equal(log.sessions.length, KEEP_SESSIONS + 1); assert.equal(tally(log.sessions[0]).notes, 1);
-  const text = reportText(log.sessions, { build: 'x', now: 0 }); assert.match(text, /^feedback: 1 /m); assert.match(text, /feedback \{"n":1,"text":"bigger map"\}/);
+test('the microphone goes off in the middle of a line: the words are there to keep, once, and nobody answers them', async () => {
+  const r = wired(); await r.talks('the lights in this room are', { finish: false });
+  assert.equal(r.mic.letGo(), 'the lights in this room are'); assert.equal(r.mic.letGo(), ''); await r.wait(5000); assert.equal(r.asked.length, 0);
 });
 
 // ---- what it says ----
@@ -192,8 +143,7 @@ test('hush: the phone stops, what was queued is dropped, and the next line still
 // ---- the ride itself ----
 
 test("the first real ride again, same timing and shape: nothing the rider says is lost, and the coach never talks over them", async () => {
-  const note = /slow|cut in|write|notes|again/i;
-  const r = wired({ ms: 1100, reply: (q) => (note.test(q.messages.at(-1).content.split('Heard: ').at(-1)) ? 'FEEDBACK' : 'Nice.') });
+  const r = wired({ ms: 1100, reply: () => 'Nice.' });
   const at = async (sec, text) => { if (sec * 1000 > r.now()) await r.wait(sec * 1000 - r.now()); await r.talks(text); };
   const mine = [];
   const spans = [];
@@ -209,10 +159,9 @@ test("the first real ride again, same timing and shape: nothing the rider says i
   await says(212, 'if you still hear me I stopped pedaling to say this because the point is that it gets written down so when the ride is over the notes turn into work');
   await says(270, 'I need to be able to get a whole idea out'); await says(318, 'this is still new to me'); await says(327, 'I keep having to say it again');
   await r.wait(15000); r.talk.stop();
-  const kept = [...r.lines('feedback').flatMap((n) => [n.text, n.before ?? '']), ...r.asked.flatMap((q) => q.messages.filter((m) => m.role === 'user').map((m) => m.content)), ...r.lines('heard').filter((h) => h.act === 'answer').map((h) => h.text)].join(' | ');
+  const kept = unsent(r.log.all()[0]).map(wordsOf).join(' | ');
   const lost = mine.filter((m) => m.split(' ').length > 2 && !kept.includes(m)); assert.deepEqual(lost, []);
-  assert.ok(r.lines('feedback').length >= 3, `${r.lines('feedback').length} notes`);
   const over = r.spoken.filter((x) => spans.some(([a, b]) => x.from > a && x.from < b)).map((x) => x.text); assert.deepEqual(over, []);
   assert.ok(!r.said().some((x) => /bits of words/.test(x)));
-  const said = r.lines('spoke').length; assert.ok(said > 3 && r.said().filter((x) => x === GOT_IT).length <= 4, 'and it is not chatty about it');
+  assert.ok(r.lines('spoke').length > 3);
 });

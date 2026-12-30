@@ -190,7 +190,7 @@ rest once there's breath. Talk over it any time.
   after the buddy said it is taken for the speaker, not the lifter.
 - **No name first, on the laptop too** (ADR 0100): its microphone hears calls, the TV and the coach's own voice, so each line is weighed by its words, the
   moment and the other talk in the room; alone in the room a question is just answered; in doubt it asks "Was that for me?". "Coach" in front settles it. `node tools/rehearse/room.mjs --runs 160` scores it in 15 s.
-- **"Note"** (or "feedback ...") stops the clock and keeps every word until "done"; then the workout goes on (`note.js`). The summary (and later the start screen) has Copy report.
+- **Anything said about the app is just said** (ADR 0120): it stays with the workout and goes to the lifter's private account by itself (`../words-out.js`). The summary (and later the start screen) has Copy report.
 - **"Back"** undoes the last thing, as often as wanted (`step-back.js`); **"wait"** gives more time; **"ready"** goes on. ADR 0108.
 - **The microphone shows what it heard** (`mic-look.js`): bars move with any voice, a tick for a line it took, an amber ? for one it left alone.
 - **The microphone turned off by a tap changes only who answers**: a rest that waits for "ready" goes on waiting, for the "I'm ready" button, also after it is on again. No set begins by itself for it. A microphone that breaks by itself lets the clock go on, with the buttons up,

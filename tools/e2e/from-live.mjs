@@ -63,7 +63,7 @@ const carries = (dir) => {
 const KEPT = `(() => {
   const all = Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]));
   const log = JSON.parse(all['ride-coach:current-log'] ?? 'null');
-  const lines = JSON.parse(all['ride-coach:talk-log'] ?? '[]').flatMap((s) => s.lines).map(([, type, x]) => type + JSON.stringify(x));
+  const lines = JSON.parse(all['ride-coach:talk-log'] ?? '[]').flatMap((s) => s.lines).map(([, type, { sent, ...x }]) => type + JSON.stringify(x)); // sent: whether it has gone to the account, which changes
   return { form: log?.form ?? 1, startedAt: log?.startedAt, samples: log?.samples ?? [], lines, reports: JSON.parse(all['ride-coach:talk-log'] ?? '[]').filter((s) => s.kind === 'ride').length,
     settings: ['ride-coach:coach', 'ride-coach:plan', 'ride-coach:claude', 'ride-coach:auto-lap', 'ride-coach:level:threshold', 'ride-coach:device:hr', 'ride-coach:device:power', 'domestique:weight', 'domestique:bests'].map((k) => k + ' ' + all[k]) };
 })()`;

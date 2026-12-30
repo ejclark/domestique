@@ -47,7 +47,7 @@ export function strengthScreens() {
   out['pick-4day'] = toText(programView({ ...base, days: 4 }), both);
   // one tap on the first lift's pictures
   const lead = programView(base).today.groups[0].lifts[0];
-  out.tech = toText(techView(lead.id, lead.start));
+  out.tech = toText(techView(lead.id));
   // one tap on "New to this gear? 30-second look"
   out.gear = toText(gearView());
 

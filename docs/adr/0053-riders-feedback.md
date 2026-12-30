@@ -1,6 +1,6 @@
 # 0053 Riders' feedback: one line, read back, to a public list, checked by plain code before it can start a build
 
-- Status: accepted for the app and the public list (the owner, Dec 22); proposed for builds, off until he turns them on. Until his relay is set up the app offers GitHub or the share sheet
+- Status: replaced by 0120 (Dec 29, 2026): nothing goes on a public list any more. Was: accepted for the app and the public list (the owner, Dec 22); proposed for builds, off until he turns them on. Until his relay is set up the app offers GitHub or the share sheet
 - Date: 2026-12-22
 - Structural: a new outside service (a Google Apps Script relay), a workflow, and strangers' words reaching an agent
 

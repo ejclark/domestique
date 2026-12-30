@@ -111,7 +111,7 @@ function plain(mobile) {
     const r = e.getBoundingClientRect();
     const words = e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!words || !r.width) continue;
-    if (r.right > W + 2 || r.left < -2) { if (!e.closest('#tech-cards, #gear-cards')) out.push(`"${words}" runs off the side`); }
+    if (r.right > W + 2 || r.left < -2) { if (!e.closest('#gear-cards')) out.push(`"${words}" runs off the side`); }
     if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).overflowX !== 'visible') out.push(`"${words}" is cut off`);
     if (mobile && e.tagName === 'BUTTON' && r.height < 44) out.push(`button "${words}" is ${Math.round(r.height)} px high`);
     if (!mobile && !e.children.length && parseFloat(getComputedStyle(e).fontSize) * k < 18 && r.top < innerHeight) out.push(`"${words}" is ${Math.round(parseFloat(getComputedStyle(e).fontSize) * k)} px`);
@@ -330,7 +330,7 @@ export const WALKS = [
     await h.until(counts('switch'), 120); await h.run(1);
     await snap('moment-switch', 'You finished one arm. The other one is still to do.');
   } },
-  { name: 'voice-looks', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // what the microphone shows, and the four words (mic-look.js, note.js, step-back.js)
+  { name: 'voice-looks', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // what the microphone shows, and the words that always work (mic-look.js, step-back.js)
     const coming = (t) => p.evaluate(`rehearsal.ear.coming(${JSON.stringify(t)}), rehearsal.run(250)`);
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
@@ -346,12 +346,8 @@ export const WALKS = [
     await h.run(12); await h.say('ready');
     await h.until(counts('finished'), 90); await h.say('done'); await h.run(0.3);
     await snap('voice-got', 'You said "done" after your set.');
-    await h.run(6); await h.say('note'); await h.run(1);
-    await snap('voice-note', 'You said "note" because you have an idea about the app.');
-    await h.say('the arm change could be a lot shorter'); await h.run(1);
-    await snap('voice-note-words', 'You are telling it your idea.');
-    await h.say('done'); await h.run(1);
-    await snap('voice-note-over', 'You said "done".');
+    await h.run(6); await h.say('the clock is hard to read from the bench'); await h.run(2);
+    await snap('voice-remark', 'You just told it what bothers you about the app.');
     await h.run(3); await h.say('back'); await h.run(1);
     await snap('voice-back', 'You ended the set by mistake, and said "back".');
   } },
@@ -436,8 +432,6 @@ export const WALKS = [
     if (await h.up('how')) await h.tap('how');
     await h.run(2);
     await snap('goblet-how', 'You asked how to do the goblet squat.');
-    await p.evaluate(`[...document.querySelectorAll('#tech-cards [data-card="start"]')][0]?.scrollIntoView({ block: 'center', inline: 'center' })`); await h.run(1);
-    await snap('goblet-hold', 'You look at how to hold it.');
   } },
   { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
     const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };

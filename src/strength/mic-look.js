@@ -15,10 +15,10 @@ export const GOT_MS = 4000;
 const SHORT = 22;
 
 /** The words that always work, in the order the screen names them. */
-export const FOUR = ['ready', 'wait', 'back', 'note'];
+export const ALWAYS = ['ready', 'wait', 'back'];
 /** With others talking nobody may have meant the coach: two words and a question, or the ? alone reads as a help button. */
 export const OTHERS_LINE = 'Not for me?';
-export const LEFT_LINE = 'Heard you, but not as mine. Say “note” first.';
+export const LEFT_LINE = 'Heard you, but not as mine. Say “coach” first.';
 
 /**
  * @param {ReturnType<import('./buddy.js').Buddy['view']>} v @param {number} now
@@ -26,8 +26,7 @@ export const LEFT_LINE = 'Heard you, but not as mine. Say “note” first.';
  */
 export function micLook(v, now) {
   const moving = Boolean(v.sounding);
-  if (v.note != null) return { sign: 'you', title: 'Writing it down. Say “done”.', moving };
   if (v.passed) return { sign: 'missed', title: v.passed === 'theirs' ? LEFT_LINE : OTHERS_LINE, moving };
-  if (v.heardAt != null && v.heard && now - v.heardAt < GOT_MS && v.state !== 'feedback') return { sign: 'noted', title: v.heard.length <= SHORT ? `Got “${v.heard}”` : 'Got that', moving };
+  if (v.heardAt != null && v.heard && now - v.heardAt < GOT_MS) return { sign: 'noted', title: v.heard.length <= SHORT ? `Got “${v.heard}”` : 'Got that', moving };
   return { sign: moving ? 'you' : '', title: '', moving };
 }

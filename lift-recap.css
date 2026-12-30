@@ -5,8 +5,6 @@
 :root { --done-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5.5 6L20 5'/%3E%3C/svg%3E"); }
 .st-lift .st-lift-card { align-items: start; }
 .st-lift .st-tile-pic { align-self: start; aspect-ratio: 1; }
-.st-tech-note { margin: 0 0 8px; color: var(--strong); font: 600 16px/1.35 var(--font-text); }
-.st-tech-note:empty { display: none; }
 
 /* ---------- the end: every lift of the day, two across ---------- */
 .st-recap { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px 14px; }

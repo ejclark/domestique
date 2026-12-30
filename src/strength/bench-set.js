@@ -22,6 +22,9 @@ function words(to, was) {
   return `${[back, seat].filter(Boolean).join('. ')}.`;
 }
 
+/** The same for a page that shows the lift alone: '' when it is flat, or no bench is used: that a picture shows. @param {string} ex */
+export function benchSays(ex) { const to = benchFor(ex); return to && (to.back || to.seat) ? words(to, null) : ''; }
+
 /** @param {{ex: string}[]} steps the workout's sets @param {number} i */
 export function benchChange(steps, i) {
   const to = steps[i] && benchFor(steps[i].ex);

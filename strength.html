@@ -85,7 +85,7 @@
   <link rel="stylesheet" href="lift-start.css"><!-- the start screen; last, over the shared sheets -->
   <link rel="stylesheet" href="lift-rest.css"><!-- a rest, and what stands before the first set, on a laptop or a TV: one layout, and one thing lit -->
   <link rel="stylesheet" href="lift-frame.css"><!-- one place for each thing from get set to the end, on a laptop or a TV; over the sheets above -->
-  <link rel="stylesheet" href="lift-mic.css"><!-- what the microphone shows, "note" and "back" by tap -->
+  <link rel="stylesheet" href="lift-mic.css"><!-- what the microphone shows, "back" by tap -->
   <link rel="stylesheet" href="lift-recap.css"><!-- the lifts of a day in pictures: even rows, and the recap at the end -->
   <link rel="stylesheet" href="lift-visits.css"><!-- what is left of a workout they stopped, on the first screen -->
   <link rel="stylesheet" href="lift-strip.css"><!-- a phone held upright: the buttons beside the microphone, so nothing above makes room for them -->
@@ -94,7 +94,7 @@
   <link rel="stylesheet" href="lift-peek.css"><!-- the lift once more, small, in a set -->
   <link rel="stylesheet" href="lift-loop.css"><!-- a lift going round for ever, one part for every page -->
   <link rel="stylesheet" href="lift-sides.css"><!-- where it stands on the how-to: a rep from the front, then from the side -->
-  <link rel="stylesheet" href="how-pics.css"><!-- the how-to: the 3D lifter at every step -->
+  <link rel="stylesheet" href="how-pics.css"><!-- the how-to page, and his picture wherever a lift stands small -->
   <link rel="stylesheet" href="marks.css"><!-- the family of marks and icons, shapes only (tools/palette/marks.mjs) -->
   <link rel="stylesheet" href="garage.css"><!-- the garage: where a mark of the family stands; last, over every sheet above -->
   <script type="module" src="src/strength/main.js"></script>
@@ -108,7 +108,7 @@
          outside the screens, because it stays on after the workout while they say what should change -->
     <div id="buddy-bar" class="st-buddy" hidden>
       <p class="st-buddy-text"><b id="buddy-state" role="status"></b><span id="buddy-words"></span></p>
-      <span class="gears"><span id="buddy-hears" class="st-hears" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span><button id="buddy-mic" class="gear-sw st-mic" data-gear="mic" type="button"></button><button id="buddy-note" class="st-note-key" type="button" title="Say “note”: the clock stops while you tell it" hidden>Note</button></span></div>
+      <span class="gears"><span id="buddy-hears" class="st-hears" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span><button id="buddy-mic" class="gear-sw st-mic" data-gear="mic" type="button"></button></span></div>
     <section id="pick">
       <!-- A workout the page closed on (open-lift.js) stands here alone until they say what becomes of it -->
       <div id="open-lift" class="st-stopped" hidden>
@@ -149,8 +149,8 @@
         <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
         <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
         <button id="buddy-row" class="st-row-btn st-buddy-row" type="button"><b id="buddy-title"></b><span id="buddy-sub"></span></button>
-        <!-- Signed out where they were signed in before, or on the laptop: said before the workout, when it can still be mended (send-remarks.js) -->
-        <p id="notes-out" class="st-sub" hidden>You’re not signed in, so your notes stay on this device. <a href="devices.html">Sign in</a></p>
+        <!-- Signed out where they were signed in before, or on the laptop: said before the workout, when it can still be mended (src/words-out.js) -->
+        <p id="notes-out" class="st-sub" hidden>You’re not signed in, so what you say stays on this device until you are. <a href="devices.html">Sign in</a></p>
         <!-- The easy day (program.js), offered after two weeks without a lift; the bonus, on a day with no workout -->
         <button id="easy-row" class="st-row-btn st-easy-row" type="button" hidden><b id="easy-title"></b><span id="easy-sub"></span></button>
         <button id="bonus-row" class="st-row-btn st-easy-row" type="button" hidden><b id="bonus-title"></b><span id="bonus-sub"></span></button>
@@ -324,7 +324,7 @@
         <h2>During a workout</h2>
         <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
-        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>Stays here:</b> the full record of what was said, and your answers about pain before the first set.</p>
+        <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>To your account, if you’re signed in:</b> what you say to the coach.<br><b>Stays here:</b> words that sound like they’re about your body or health (some may slip through), and your answers about pain before the first set.</p>
         <label class="st-switch"><input type="checkbox" id="sends"><span id="sends-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
       </div>
@@ -385,11 +385,8 @@
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
       <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-position" class="st-ghost" type="button" hidden>Practice the position</button><button id="tech-close" class="st-ghost" type="button">Close</button></div>
-      <p id="tech-meta" class="st-sub"></p>
-      <p id="tech-note" class="st-tech-note"></p><!-- what the day's list has to say about this lift: "Instead of ..." -->
-      <div id="tech-cards" class="st-tech-cards" aria-label="How to do it, in order"></div>
-      <p id="tech-steps" class="st-tech-side"></p>
-      <p class="st-sub">Standard coaching cues, not results from a study. Pictures are our own.</p>
+      <p id="tech-bench" class="st-sub"></p>
+      <div id="tech-cards" class="st-show"></div>
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the program</button></div>
     </section>
 

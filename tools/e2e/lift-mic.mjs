@@ -134,7 +134,7 @@ const onOffGone = (where, sizes) => ({
       // how to get it back stood on the strip of sets until Dec 28; put there again, this has to say so
       const onStrip = `(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('buddy-state')); const a = r.getBoundingClientRect(); return [...document.querySelectorAll('#track .st-mark')].filter((e) => { const b = e.getBoundingClientRect(); return getComputedStyle(e).visibility !== 'hidden' && b.width && Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top); }).length; })()`;
       const on = await p.evaluate(onStrip); if (on) bad.push(`${size}, a set: how to get the microphone back lies over ${on} marks of the strip`);
-      if (size === 'laptop' && !await p.evaluate(`(() => { const t = document.getElementById('track'); t.style.visibility = 'visible'; const n = ${onStrip}; t.style.visibility = ''; return n; })()`)) bad.push('the strip put back under those words, and this check says nothing');
+      if (size === 'laptop' && !await p.evaluate(`(() => { const t = document.getElementById('track'); t.style.visibility = 'visible'; const m = t.querySelector('.st-mark').getBoundingClientRect(), w = document.createRange(); w.selectNodeContents(document.getElementById('buddy-state')); const r = w.getBoundingClientRect(); t.style.transform = 'translate(' + (r.x + 4 - m.x) + 'px,' + (r.y + 4 - m.y) + 'px)'; const n = ${onStrip}; t.style.visibility = t.style.transform = ''; return n; })()`)) bad.push('the strip put back under those words, and this check says nothing');
     }
     if (bad.length) throw new Error(`${flips} flips. ${bad.join('\n')}`);
     return { flips };
@@ -169,16 +169,16 @@ export const liftStopScenario = {
         await run(15000); await say('done'); await run(4000);
         if (from === 'rest') break;
       }
-      await say('feedback the clock is too small'); await run(4000);
+      await say('the clock is too small'); await run(4000);
       await run(from === 'set' ? 12000 : 3000);
       must(await on() === from, `${what}: it is a ${await on()}`);
       await shot(`${what}-1`);
       await press('#finish'); await shot(`${what}-2`);
       const words = await p.evaluate(`document.getElementById('sure-go').textContent`);
-      must(/kept\. Next, copy your report with 1 note in it/.test(words), `${what}: ending says "${words}"`);
+      must(/kept$/.test(words), `${what}: ending says "${words}"`);
       await press('#sure-go'); await run(2500); await shot(`${what}-3`);
       await press('#sum-copy'); await shot(`${what}-4`);
-      must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: the note isn't in what was copied`);
+      must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: what was said isn't in what was copied`);
     }
     return { ways: 4 };
   },

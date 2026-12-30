@@ -35,15 +35,15 @@ export function roundLine({ did, sent = 0, got = 0 }) {
 export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
-/** Said while lifting (strength/send-remarks.js). */
-const NOTES = '<p><b>Notes about the app</b> you say while lifting are stored in your account, never on a public list. Whoever builds the app reads them. You can switch this off in Lifting’s settings.</p>';
+/** Said on a ride or in a workout (words-out.js). */
+const NOTES = '<p><b>What you say to the coach</b> is kept with that ride or workout in your account, never on a public list. Whoever builds the app reads it. It stays there if you discard the ride, and goes when you delete your account. You can switch this off in Settings.</p>';
+const HERE = 'words that sound like they are about your body or health (some may slip through)';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
   + NOTES
-  + '<p><b>Stays here:</b> your coach and intervals.icu keys, the rest of what you say to the coach, and a ride or lift still open.</p>'
-  + WHO
-  + (WHERE.notes ? '<p><b>Ride feedback you send</b> goes on a public list on GitHub, without your name, and stays there.</p>' : '');
+  + `<p><b>Stays here:</b> your coach and intervals.icu keys, ${HERE}, and a ride or lift still open.</p>`
+  + WHO;
 
-const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p>${NOTES}<p><b>Stays here:</b> the rest of what you say to the coach, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
+const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p>${NOTES}<p><b>Stays here:</b> ${HERE}, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
 
 const LEFT = {
   deleted: ['Your account is deleted', 'Everything copied online is gone, and you’re signed out on all your devices. The backups behind it run out within 7 days. Signing in again makes a new account and copies what is on this phone.'],
@@ -118,7 +118,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}
-      <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, and every ride and lift copied online. You’re signed out on all your devices.</p>
+      <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, every ride and lift copied online, and what you said to the coach there. You’re signed out on all your devices.</p>
       <p><b>Kept:</b> ${has} on this phone, and what is on your other devices.</p></div>
       <p>It can’t be undone. To clear one ride, <a href="ride.html#past">discard it in Past rides</a> instead.</p>${say()}
       <div class="dv-ends"><button class="dv-go" data-do="keep" type="button">Keep my account</button><button class="dv-bad" data-do="delete" type="button">Delete my account</button></div>`;
@@ -131,7 +131,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
     ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}
     ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
-    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off.</small></span></label>
+    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save. One you discard is taken off; what you said on it stays.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
     <div class="dv-ends"><button data-do="out" type="button">Sign out on this phone</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;

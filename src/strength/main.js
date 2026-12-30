@@ -545,9 +545,9 @@ function drawBuddyRow() {
   $('buddy-row').dataset.tone = l.tone;
   $('buddy-row').disabled = !buddy.ears;
   $('listen').checked = store.data.buddy;
-  $('sends').checked = buddy.remarks.on();
-  $('sends').disabled = buddy.remarks.stopped();
-  $('notes-out').hidden = !store.data.buddy || !buddy.remarks.shut();
+  $('sends').checked = buddy.words.on();
+  $('sends').disabled = buddy.words.stopped();
+  $('notes-out').hidden = !store.data.buddy || !buddy.words.shut();
   $('watch').checked = watch.on();
 }
 
@@ -623,7 +623,7 @@ function wirePick() {
     });
   }
   $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
-  $('sends').addEventListener('change', (e) => { buddy.remarks.set(e.target.checked); drawBuddyRow(); });
+  $('sends').addEventListener('change', (e) => { buddy.words.set(e.target.checked); drawBuddyRow(); });
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
@@ -1235,7 +1235,7 @@ function draw() {
   drawAsk(question);
   drawLiftCtl(v, question);
   if ($('live').hidden) drawOpen(); // seen from the first screen
-  else drawStill(run.session, run.demo ? null : v, { kit: run.kit, say: run.buddy && buddy.hears() ? 'carry on' : '', note: run.buddy ? buddy.view()?.note ?? null : null });
+  else drawStill(run.session, run.demo ? null : v, { kit: run.kit, say: run.buddy && buddy.hears() ? 'carry on' : '' });
   if (sureAbout() && (sureAbout() !== momentOf(v) || (sureSpoken() && !buddy.view()?.ending))) sureOff(); // the workout went on: they stayed
   if (run.buddy && !sureAbout() && buddy.view()?.ending) askEnd(v, true);
   const key = `${v.phase}${run.session.i}`;
@@ -1631,7 +1631,7 @@ const leftKeeps = () => Boolean(run && !run.demo && run.session.startedAt && Dat
 /** "End here?", asked by tap or out loud: one screen, and yes or no works both ways. @param {object} v session.view() @param {boolean} [spoken] */
 function askEnd(v, spoken = false) {
   const { session } = run;
-  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? 'Say “yes” or “no”.' : '', run.buddy ? buddy.notes() : null, leftKeeps() ? openWord(closesAt(run.partOf ?? session.startedAt), Date.now()) : ''), {
+  askSure(endWords(v, run.dayId && !DAYS[run.dayId]?.outside ? run.workout.name : '', run.buddy && buddy.hears() ? 'Say “yes” or “no”.' : '', leftKeeps() ? openWord(closesAt(run.partOf ?? session.startedAt), Date.now()) : ''), {
     session, spoken, about: momentOf(v),
     onGo: () => { if (run?.session === session && !(run.buddy && buddy.view()?.ending && buddy.tapped('yes'))) play(session.finish(Date.now())); },
     onStay: () => { if (run?.buddy && buddy.view()?.ending) buddy.tapped('no'); draw(); },
@@ -1666,7 +1666,7 @@ function wireLive() {
   const onStill = (act) => () => { if (run?.session.view(Date.now()).still) { play(act(run.session, Date.now())); draw(); } };
   const carryOn = onStill((s, now) => s.carryOn(now));
   const stillDone = onStill((s, now) => s.done(now, { counted: true }));
-  wireStill({ carryOn: () => (run?.buddy && buddy.noteDone() ? draw() : carryOn()), done: stillDone, finish: onStill((s, now) => s.finish(now)) });
+  wireStill({ carryOn, done: stillDone, finish: onStill((s, now) => s.finish(now)) });
   $('done').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (run.session.phase === 'ready') return run.go();

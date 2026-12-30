@@ -21,8 +21,8 @@ test('a right record is clean, and each way of being wrong is seen', () => {
   assert.deepEqual(of([did()], []), ['lost'], 'a set gone');
   assert.deepEqual(of([did()], null), ['lost'], 'the workout gone');
   assert.deepEqual(of([did()], [kept(), kept({ set: 2 })]), ['kept'], 'a set nobody did');
-  assert.deepEqual(of([did()], [kept()], { notes: [{ s: 50, said: 'feedback the 12 looked odd', screen: 'set' }], wrote: [] }), ['note']);
-  assert.deepEqual(of([did()], [kept()], { notes: [{ s: 50, said: 'feedback the 12 looked odd', screen: 'set' }], wrote: [{ text: 'Feedback, the 12 looked odd.' }] }), []);
+  assert.deepEqual(of([did()], [kept()], { notes: [{ s: 50, said: 'the 12 looked odd', screen: 'set' }], wrote: [] }), ['note']);
+  assert.deepEqual(of([did()], [kept()], { notes: [{ s: 50, said: 'the 12 looked odd', screen: 'set' }], wrote: [{ text: 'The 12 looked odd.' }] }), []);
 });
 
 test('the minutes add up, and only what goes past the rest it asked for counts as setting up', () => {

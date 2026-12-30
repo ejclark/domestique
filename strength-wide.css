@@ -99,7 +99,6 @@
   .st-lift .st-sheet-bar h1 { font-size: 20px; }
   .st-lift .st-tech-cards { grid-auto-columns: calc((100 * var(--dvh) - 84px) * 0.727); }
   .st-lift .st-sheet-foot { position: static; }
-  .st-lift .st-play-tag { top: 8px; bottom: auto; } /* beside the card's title: at the foot it lay over the words */
 }
 /* Before a new lift: what to do stands left of the lifter who shows it, and the eye goes on from the words to him: at the foot they were found late.
    All rest long, so that he never moves aside for them. A phone on its side has no room: there the foot line says it */

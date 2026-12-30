@@ -34,10 +34,10 @@ export const LIFTERS = {
   offline: { ...PLAIN, who: 'the laptop loses the internet in the third set and gets it back nine minutes later', breaks: { '3:set': { at: 20, what: 'offline', sec: 540 } } },
   sleeper: { ...PLAIN, who: 'the laptop sleeps in a rest, again in a set, and the page is opened again near the end', breaks: { '4:rest': { at: 20, what: 'sleep', sec: 180 }, '7:set': { at: 25, what: 'sleep', sec: 420 }, '10:set': { at: 22, what: 'reload' }, '11:rest': { at: 15, what: 'reload' } } },
   notes: { ...PLAIN, who: 'says what to change while lifting, and wants none of it to get in the way', says: {
-    '2:set': [[22, 'feedback the twelve on that screen looked odd', { note: true }]], '1:rest': [[41, 'feedback the last seconds crept up on me', { note: true }]],
-    '4:rest': [[20, 'feedback eight more would have been fine', { note: true }]], '6:set': [[3, 'feedback the drawing faces the wrong way', { note: true }]],
-    '7:rest': [[12, 'feedback so I was thinking', { note: true }], [16, 'the rest is sort of long here', { note: true }], [21.5, 'and it could show me seven things at once', { note: true }], [27, 'or ten I do not know', { note: true }], [33, 'anyway that is the idea', { note: true }]],
-    '9:set': [[30, 'I do not like that picture', { note: true }]], '11:set': [[24, 'take a note the voice is too loud when I lie down', { note: true }]], '12:rest': [[50, 'I have an idea it could dim the lights', { note: true }]] } },
+    '2:set': [[22, 'the twelve on that screen looked odd', { note: true }]], '1:rest': [[41, 'the last seconds crept up on me', { note: true }]],
+    '4:rest': [[20, 'eight more would have been fine', { note: true }]], '6:set': [[3, 'the drawing faces the wrong way', { note: true }]],
+    '7:rest': [[12, 'so I was thinking', { note: true }], [16, 'the rest is sort of long here', { note: true }], [21.5, 'and it could show me seven things at once', { note: true }], [27, 'or ten I do not know', { note: true }], [33, 'anyway that is the idea', { note: true }]],
+    '9:set': [[30, 'I do not like that picture', { note: true }]], '11:set': [[24, 'the voice is too loud when I lie down', { note: true }]], '12:rest': [[50, 'I have an idea it could dim the lights', { note: true }]] } },
   pauser: { ...PLAIN, who: 'pauses by voice at five different moments, a minute each', pauses: { '2:set': 24, '3:rest': 20, '5:rest': 41, '6:set': 4, '10:set': 60 }, away: {} },
   misspeaks: { ...PLAIN, who: 'says a wrong number and puts it right', says: {
     '1:rest': [[14, 'I got nine'], [20, 'no, I got thirteen']], '5:rest': [[13, 'four left'], [19, 'no, two left']], '6:rest': [[12, 'make it fifty'], [20, 'no, make it fifteen', { hands: 15 }]],
@@ -54,7 +54,7 @@ export function anyone(seed) {
   const breaks = {};
   const away = {};
   const add = (at, line) => { (says[at] ??= []).push(line); says[at].sort((x, y) => x[0] - y[0]); };
-  const talk = ['what is next', 'how long is left', 'two left', 'that was heavy', 'more time', '!not now I am busy', '!yes ten minutes', 'say that again', 'feedback the seven looked small', 'feedback I would like it darker', 'take a note three was too loud'];
+  const talk = ['what is next', 'how long is left', 'two left', 'that was heavy', 'more time', '!not now I am busy', '!yes ten minutes', 'say that again', 'the seven looked small', 'I would like it darker', 'three was too loud'];
   for (let n = from(3, 9); n; n -= 1) add(`${from(1, 14)}:${rnd() < 0.7 ? 'rest' : 'set'}`, [from(1, 60), one(talk)]);
   if (rnd() < 0.3) away[from(2, 12)] = from(60, 420, 10);
   if (rnd() < 0.3) breaks[`${from(2, 13)}:${rnd() < 0.6 ? 'rest' : 'set'}`] = { at: from(4, 30), what: one(['sleep', 'reload', 'reload']), sec: from(20, 500, 10) };

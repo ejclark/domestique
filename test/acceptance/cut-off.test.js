@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normal } from '../../src/talk.js';
+import { unsent, wordsOf } from '../../src/words-out.js';
 import { desk } from '../fixtures/desk.mjs';
 
 const COACH = [
@@ -14,10 +15,12 @@ const COACH = [
   'Interval 2. Five minutes at 150 to 170 watts, then a rest.',
   'Heart rate 124, right where it should be for this part of the ride.',
 ];
-const RIDER = ['what should I do about my sore knee when it starts to hurt', 'feedback the numbers on this screen are too small to read', 'how is my power', 'should I ease off a bit now because my legs are really heavy today'];
-/** Everything that got anywhere: answered, asked, or written down. */
-const reached = (r) => normal([...r.asked.map((q) => q.messages.at(-1).content.split('Heard: ').at(-1)), ...r.lines('feedback').map((n) => n.text), ...r.lines('heard').filter((h) => h.act === 'answer').map((h) => h.text)].join(' ')).split(' ');
-const share = (say, r) => { const got = reached(r); const words = normal(say).split(' '); return words.filter((w) => got.includes(w)).length / words.length; };
+/** Not a question: it only has to be in the record that goes to his account. */
+const REMARK = 'the numbers on this screen are too small to read';
+const RIDER = ['what should I do about my sore knee when it starts to hurt', REMARK, 'how is my power', 'should I ease off a bit now because my legs are really heavy today'];
+/** Everything that got anywhere: answered, asked, or kept. */
+const reached = (r, say) => normal([...r.asked.map((q) => q.messages.at(-1).content.split('Heard: ').at(-1)), ...(say === REMARK ? unsent(r.log.sessions.at(-1)).map(wordsOf) : []), ...r.lines('heard').filter((h) => h.act === 'answer').map((h) => h.text)].join(' ')).split(' ');
+const share = (say, r) => { const got = reached(r, say); const words = normal(say).split(' '); return words.filter((w) => got.includes(w)).length / words.length; };
 /** The rider starts `at` ms into a line of the coach's. */
 const talkOver = async (line, at, say, o) => {
   const r = desk({ ms: 1500, reply: () => 'Hold it there for now.', ...o });

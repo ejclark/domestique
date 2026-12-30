@@ -89,7 +89,7 @@ const HELD = `(async () => {
 })()`;
 
 /** The workouts whose words are kept: name, when, and how many lines. */
-const REPORTS = `(() => { const d = JSON.parse(localStorage.getItem('${K.buddyLog}') ?? '[]'); return (Array.isArray(d) ? d : d.workouts ?? []).map((w) => [w.name, w.at, w.lines.length, w.feedback.length]); })()`;
+const REPORTS = `(() => { const d = JSON.parse(localStorage.getItem('${K.buddyLog}') ?? '[]'); return (Array.isArray(d) ? d : d.workouts ?? []).map((w) => [w.name, w.at, w.lines.length]); })()`;
 
 async function picture(p, name) {
   const { data } = await p.send('Page.captureScreenshot', { format: 'png' });

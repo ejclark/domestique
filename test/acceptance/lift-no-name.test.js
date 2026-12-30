@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { ASK_LINE } from '../../src/strength/room.js';
-import { PRIVATE_LINE, isPrivate } from '../../src/strength/private.js';
+import { PRIVATE_LINE, isPrivate } from '../../src/private.js';
 import { meantFor } from '../../src/strength/plain-talk.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 import { countInWords } from '../../src/strength/live-ui.js';
@@ -170,11 +170,11 @@ for (const [words, reps] of [['done', 8], ['eight', 8], ['yes eight', 8], ['no n
   });
 }
 
-test('Q: I leave feedback, breathe, and go on. Is the second half kept?', async () => {
+test('Q: I say what bothers me, breathe, and go on. Is the second half kept?', async () => {
   const g = await lifting(38);
   await g.say('done');
   await g.wait(12);
-  await g.say('feedback the rests are too long for me on the bench press sets');
+  await g.say('the rests are too long for me on the bench press sets');
   await g.wait(2);
   await g.say('and the numbers are hard to read from over here');
   await g.wait(6);

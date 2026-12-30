@@ -66,7 +66,7 @@ test('Start opens the mic, shows the first lift to set up, and waits for "ready"
   assert.equal(said[0], 'Day A.');
   assert.match(said[1], /First up, split squat, 5 pounds each hand\. Dial both ends in the cradle\. Shake it: no plate moves\. A dumbbell in each hand, arms hanging\. Palms face your legs\. Say ready\.$/);
   assert.equal($('buddy-bar').hidden, false);
-  assert.equal(text('buddy-state'), 'Say “ready” “wait” “back” “note”', 'the words that always work, before the first set');
+  assert.equal(text('buddy-state'), 'Say “ready” “wait” “back”', 'the words that always work, before the first set');
   assert.equal($('buddy-mic').dataset.state, 'on');
   assert.equal(text('buddy-mic'), '', 'an icon, not a word');
   assert.equal(text('exercise'), 'Split squat');
@@ -108,10 +108,9 @@ test('between sets it asks Claude with the saved key, only at Anthropic, and nev
   assert.equal(said.at(-1), 'Two left is the plan.');
 });
 
-test('feedback is written down whole on screen, then in the report under the summary', async () => {
+test('every word is in the record, and in the report under the summary', async () => {
   await advance(6000);
-  await say('feedback the picture has the elbow bent the wrong way');
-  assert.match(text('buddy-state'), /^Writing it all down · 10 words$/);
+  await say('the picture has the elbow bent the wrong way');
   await advance(6000);
   $('finish').click(); $('finish').click();
   assert.equal($('summary').hidden, false);
@@ -128,8 +127,8 @@ test('feedback is written down whole on screen, then in the report under the sum
   assert.equal($('buddy-bar').hidden, true);
   assert.equal(recs.at(-1).aborted, true, 'the microphone is off');
   const [w] = JSON.parse(storage.get(BUDDY_LOG));
-  assert.deepEqual(w.feedback.map((f) => f.text), ['feedback the picture has the elbow bent the wrong way', 'and I want music under it']);
-  assert.match(text('buddy-report'), /2 pieces of feedback from your last workout, whole\./);
+  for (const said of ['the picture has the elbow bent the wrong way', 'and I want music under it']) assert.ok(w.lines.some(([, type, d]) => type === 'heard' && d.text === said), said);
+  assert.match(text('buddy-report'), /Everything said in your last workout\./);
   assert.equal($('buddy-reports').hidden, false, 'and on the start screen');
   assert.ok(html.indexOf('id="again"') < html.indexOf('id="buddy-report"') && html.indexOf('id="buddy-report"') < html.indexOf('id="sum-more"'), 'under the way out, never folded away');
 });
