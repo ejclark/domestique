@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--device",
+  "all",
+  "--only",
+  "every lifting screen"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 83
+}
