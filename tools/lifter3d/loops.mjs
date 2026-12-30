@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { moveFor } from '../../src/strength/technique.js';
 import { LIGHT, LIGHTS } from '../../src/lifter3d/light-line.js';
 import { SPOTS, OPENS } from '../../src/lifter3d/spots.js';
-import { names } from './stills.mjs';
+import { names, whom } from './stills.mjs';
 import { TOPS } from '../../src/lifter3d/outfits.js';
 import { anglesOf, seenFrom, STANDS, BEFORE } from './angles.js';
 
