@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "leg-extension,leg-curl,calf-raise",
+  "--films",
+  "--side",
+  "1080",
+  "--man",
+  "film",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 251
+}
