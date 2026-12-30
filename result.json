@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/how.mjs",
+  "ez-row,band-row,band-pull-apart,face-pull,rear-delt-fly,curl,hammer-curl,incline-curl,preacher-curl",
+  "--stills",
+  "--man",
+  "bends",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 162
+}
