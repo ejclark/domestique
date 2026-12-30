@@ -12,7 +12,7 @@ let on = null;
 
 export function pairOver(host, ex) {
   const want = ex && hasPair(ex) ? ex : null; if (want === on) return on; on = want; host.hidden = !want; if (!want) { host.replaceChildren(); return null; }
-  const node = document.createElement('lift-loop'); node.setAttribute('lift', want); node.setAttribute('view', 'pair'); node.setAttribute('lead', ''); node.waitAt = 0; // the line beside it is read out, and says it
+  const node = document.createElement('lift-loop'); node.setAttribute('lift', want); node.setAttribute('view', 'pair'); node.setAttribute('lead', '');
   host.replaceChildren(node); return on;
 }
 export function pairReady(lifts, get = globalThis.fetch) {
