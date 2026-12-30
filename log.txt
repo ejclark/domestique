@@ -1,0 +1,4 @@
+pass  lifts from the laptop, on the phone  34110 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":42605,"results":[{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":34110,"detail":{"lifts":2}}]}
+(node:2422) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
