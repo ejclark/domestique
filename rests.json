@@ -1,0 +1,216 @@
+{
+ "rows": [
+  {
+   "name": "07-row-29",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:29",
+   "left": 29,
+   "next": "Row",
+   "bar": "--left: 32.2%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "07-row-28",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:28",
+   "left": 28,
+   "next": "Row",
+   "bar": "--left: 31.1%; --part: 30.8%",
+   "lit": "Chest faces the floor",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Chest faces the floor",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "07-row-27",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:27",
+   "left": 27,
+   "next": "Row",
+   "bar": "--left: 30.0%; --part: 30.8%",
+   "lit": "Chest faces the floor",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Chest faces the floor",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "07-row-25",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:25",
+   "left": 25,
+   "next": "Row",
+   "bar": "--left: 27.8%; --part: 30.8%",
+   "lit": "Chest faces the floor",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Chest faces the floor",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "07-row-24",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Row",
+   "bar": "--left: 26.7%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "07-row-23",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:23",
+   "left": 23,
+   "next": "Row",
+   "bar": "--left: 25.6%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "07-row-22",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:22",
+   "left": 22,
+   "next": "Row",
+   "bar": "--left: 24.4%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "07-row-21",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:21",
+   "left": 21,
+   "next": "Row",
+   "bar": "--left: 23.3%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "Last set: how many more could you have done?“Two left”, or say nothing",
+   "kept": "Last set10 reps · 15 lb"
+  },
+  {
+   "name": "07-row-20",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:20",
+   "left": 20,
+   "next": "Row",
+   "bar": "--left: 22.2%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "07-row-19",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:19",
+   "left": 19,
+   "next": "Row",
+   "bar": "--left: 21.1%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "07-row-18",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:18",
+   "left": 18,
+   "next": "Row",
+   "bar": "--left: 20.0%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  },
+  {
+   "name": "07-row-17",
+   "screen": "rest",
+   "held": "false",
+   "wired": "true",
+   "busy": "false",
+   "clock": "0:17",
+   "left": 17,
+   "next": "Row",
+   "bar": "--left: 18.9%; --part: 30.8%",
+   "lit": "",
+   "steps": [
+    "Chest faces the floor"
+   ],
+   "foot": "",
+   "kept": "Last set10 reps · 15 lbFix: “I got 8”"
+  }
+ ],
+ "times": [],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
