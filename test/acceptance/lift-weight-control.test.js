@@ -65,6 +65,17 @@ test('Q: "Does it stick?" The workout begins at that weight', () => {
   assert.equal(items['db-bench'].weight, 50, 'Start asks what they usually lift, and leaves what they set');
 });
 
+test('Q: "That was light. Where do I change it?" After a set the weight stands in the rest with its − and +, without saying first how many more there were, and a tap on it is the next set', () => {
+  const work = () => byId.live.dataset.screen === 'rest' && byId['set-was'].textContent.includes('50 lb');
+  for (let n = 0; n < 40 && !work(); n += 1) { (byId.live.dataset.screen === 'rest' ? byId.skip : byId.done).click(); mock.timers.tick(1000); if (byId.live.dataset.screen === 'set') mock.timers.tick(30000); }
+  assert.ok(work(), `the first set at the weight they set: ${byId['set-was'].textContent}`);
+  assert.equal(byId.ask.hidden, true, 'nothing was asked: the weight is no guess');
+  const pick = byId['load-pick'], ways = () => pick.all().filter((e) => e.tagName === 'BUTTON');
+  assert.deepEqual([pick.hidden, ...ways().map((b) => b.attrs['aria-label'])], [false, 'Lighter: bench press', 'Heavier: bench press']);
+  ways()[0].click(); mock.timers.tick(1000);
+  assert.match(pick.textContent, /after this.*45lb each/, 'also with the other lift of the pair in between');
+});
+
 test('A big step for someone who has lifted it is named before it is taken: + again or the button takes it, and it is asked once, not at every step after', () => {
   const it = { ex: 'row', weight: 20, sets: 3, low: 8, high: 12, reps: 10, last: 'hold' }, kept = [];
   const w = tileWeight({ save: (ex, lb) => { it.weight = lb; kept.push(lb); }, draw: () => {} });
@@ -135,6 +146,28 @@ test('Q: "It is a light day and I want more." A pick asks what the voice asks', 
   await firstBench((g, row) => { lightly(g); tap = g.limits.pick(row, 22.5); });
   await firstBench(async (g) => { lightly(g); await g.say('make it 22 and a half'); voice = g.limits.open?.line ?? null; });
   assert.ok(voice, 'the voice asks'); assert.equal(tap, voice);
+});
+
+test('Q: "I said 4 more. Why can\'t I press +?" On a light day too + is there, and asks what the voice asks; answered or not, before the answer or after', async () => {
+  const seen = [];
+  for (const rir of [4, null]) await firstBench((g, row) => {
+    g.session.steps = g.session.steps.map((x) => (x.ex === 'db-bench' ? { ...x, light: true, guess: false } : x));
+    row.rir = rir;
+    const aim = () => loadAim(g.session, row, kit, (lb) => g.limits.pick(row, lb));
+    aim().up(); seen.push([g.limits.open?.line, aim().weight]);
+    g.limits.take('anyway'); seen.push(aim().weight);
+    if (rir == null) { row.rir = 4; g.limits.follow(row); seen.push(aim().weight); }
+  });
+  assert.match(seen[0][0], /next time/); assert.deepEqual(seen, [[seen[0][0], 20], 22.5, [seen[0][0], 20], 22.5, 22.5], 'and an answer after it leaves what they picked');
+});
+
+test('At the end of the gear there is no step further, and picking what already stands there changes nothing', async () => {
+  await firstBench((g, row) => {
+    const took = [], aim = () => loadAim(g.session, row, kit, (lb) => { took.push(lb); g.limits.pick(row, lb); });
+    aim().set(5); assert.deepEqual([aim().down, typeof aim().up], [null, 'function']);
+    aim().set(5); assert.deepEqual(took, [5]);
+    aim().set(aim().weights.at(-1)); assert.equal(aim().up, null);
+  });
 });
 
 test('Q: "50, and how many?" A jump aims for the low end of the plan, never for one rep, by tap as by voice', async () => {
