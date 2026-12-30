@@ -1,0 +1,4 @@
+pass  from the live version, mid-workout  25976 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":33474,"results":[{"name":"from the live version, mid-workout","device":"pixel6","ok":true,"ms":25976,"detail":{"live":"65cc0ff","sets":4}}]}
+(node:2430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
