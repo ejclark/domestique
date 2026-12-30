@@ -44,8 +44,9 @@ const HERE = 'words that sound like they are about your body or health (some may
 const NOT_YET = '<p><b>Not copied yet:</b> your lifting plan, weights, equipment and settings. Each device still has its own.</p>';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
   + '<p><b>Copied too:</b> your lifting plan, days, weights and equipment, and your FTP, heart rate limits and body weight.</p>'
+  + '<p><b>Passed on while it lasts:</b> a workout you have open, so your other screens can show it. It is taken off when it ends. What hurts, how you feel and what you said are not in it.</p>'
   + NOTES
-  + `<p><b>Stays here:</b> your coach and intervals.icu keys, ${HERE}, a ride or lift still open, and how your ride screens, sensors and dinner picks are set.</p>`
+  + `<p><b>Stays here:</b> your coach and intervals.icu keys, ${HERE}, a ride still open, and how your ride screens, sensors and dinner picks are set.</p>`
   + WHO;
 
 const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p>${NOTES}<p><b>Stays here:</b> ${HERE}, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
@@ -55,6 +56,10 @@ const LEFT = {
   out: ['You’re signed out', 'New rides, lifts and numbers stay on this phone until you sign in again.'],
   elsewhere: ['You’re signed out', 'You signed out or deleted your account on another device, or the invite ended. New rides and lifts stay on this phone.'],
 };
+
+/** Signed in or not, before anything else on the page: a shape, a title and a sentence, so nobody has to work it out from Google's button. */
+const MARKS = { in: '<path d="M5 12.5l4.500 4.500L19 7.500"/>', out: '<path d="M6 6l12 12M18 6L6 18"/>' };
+const standing = (how, head, line) => `<div class="dv-stand" data-in="${how}"><svg viewBox="0 0 24 24" aria-hidden="true">${MARKS[how]}</svg><div><h1 tabindex="-1">${head}</h1>${line}</div></div>`;
 
 /** Whatever becomes of a sign-in on the laptop. */
 const SAFE = 'Your workouts are safe on this laptop.';
@@ -114,11 +119,13 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   if (where.door) return laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, where, lifts, counts });
   if (!me && LEFT[at]) {
     const [head, line] = LEFT[at];
-    return `${title(head)}<p>${line}</p><p><b>Still on this phone:</b> ${has}.</p>${say()}<button data-do="again" type="button">Sign in again</button>`;
+    return `${standing('out', head, `<p>${line}</p>`)}<p><b>Still on this phone:</b> ${has}.</p>${say()}<button data-do="again" type="button">Sign in again</button>`;
   }
   if (!me) {
-    return `${title('Sign in to keep a copy online')}<p>${was || !(counts.ride + counts.lift) ? `This device has ${has}.` : `<b>${has} are only on this device.</b> Lose it, or clear the browser, and they are gone.`} Sign in and they are copied, now and after each one you save. Do the same on your other device to see them there.</p>
-      <p>Signing in is by invite for now. Without one, every app still works on this device.</p>
+    const some = counts.ride + counts.lift;
+    return `${standing('out', 'You’re not signed in', `<p><b>Nothing is being copied.</b> ${!some ? `This device has ${has}.` : was ? `This device has ${has}, and new ones stay only here.` : `${has} ${some === 1 ? 'is' : 'are'} only on this device: lose it, or clear the browser, and they are gone.`}</p>`)}
+      <h2>Sign in to copy them online</h2>
+      <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
       <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${GOES}</div>`;
   }
   if (at === 'sure') {
@@ -133,13 +140,13 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   // "Everything is copied" is said only where it is true now: a round that ended well knows nothing of a save after it
   const why = round?.did === 'all' ? '' : roundLine(round ?? { did: 'part' });
   const line = off ? 'Copying is off. New rides and lifts stay on this phone only. What is online already stays there.' : stuck && !only.length && why ? why : homeLine(mark, now, only.length);
-  return `${title('You’re signed in')}<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
+  return `${standing('in', 'You’re signed in', `<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>`)}${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
     ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}${sets ? setsHtml(sets) : ''}
     ${stuck && round?.did === 'later' ? '<button class="dv-go" data-do="copy" type="button">Try again</button>' : ''}
     <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save, your numbers and your lifting plan. A ride or lift you discard is taken off; what you said on it stays.</small></span></label>
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
-    <div class="dv-ends"><button data-do="out" type="button">Sign out on this phone</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
+    <div class="dv-ends"><button data-do="out" type="button">Sign out on this device</button><button class="dv-bad" data-do="sure" type="button">Delete my account…</button></div>`;
 }
 
 /**
@@ -167,7 +174,11 @@ export async function leave(how, { home, storage, get, tried = false }) {
   return '';
 }
 
-/** Google's button, drawn by Google's own script. */
+/**
+ * Google's button, drawn by Google's own script. Wide and large, it carries the name and address of an account that was here before, also when nobody
+ * is signed in: that read as signed in (the owner, Dec 26). Google leaves them out below 200 px (its guide "Sign in with Google button UX", read Oct 28, 2026).
+ */
+const PLAIN_PX = 190;
 async function googleButton(at, client, onCard) {
   if (!globalThis.google?.accounts?.id) {
     await new Promise((ok, no) => {
@@ -177,7 +188,7 @@ async function googleButton(at, client, onCard) {
   }
   const { id } = globalThis.google.accounts;
   id.initialize({ client_id: client, callback: ({ credential }) => onCard(credential), auto_select: false });
-  id.renderButton(at, { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+  id.renderButton(at, { theme: 'outline', size: 'large', text: 'signin_with', width: PLAIN_PX });
 }
 
 /** The small window that signs in Lifting on the owner's laptop, and nothing else: it keeps nothing here (laptop.js). */
@@ -228,9 +239,13 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   let html = '';
   let tried = false;
   let saved = false; // something was saved or discarded here since the last round began
+  /** The browser's store can keep a page waiting, right after its data was cleared for one: longer than this it isn't waited for. */
+  const SLOW_MS = 2500;
   const rowsOf = async (kind, unread) => {
-    const all = await records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
-    if (all?.unread) unread();
+    const asked = records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
+    const all = await Promise.race([asked, new Promise((ok) => { setTimeout(ok, SLOW_MS, 'slow'); })]);
+    if (all === 'slow') asked.then(() => draw()); // the page and its way to sign in are there without them
+    if (all === 'slow' || all?.unread) unread();
     return all?.rows ?? [];
   };
   const kept = (rows) => rows.filter((r) => !r.discarded);
@@ -238,8 +253,8 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     const mine = turn += 1;
     let unsure; // rows this device can't read: nothing is known of them, so no tick
     const unread = () => { unsure = 1; };
-    const lifts = await rowsOf('lift', unread);
-    const here = { ride: WHERE.door ? [] : kept(await rowsOf('ride', unread)), lift: kept(lifts) };
+    const [lifts, rides] = await Promise.all([rowsOf('lift', unread), WHERE.door ? [] : rowsOf('ride', unread)]);
+    const here = { ride: kept(rides), lift: kept(lifts) };
     const counts = { ride: here.ride.length, lift: here.lift.length };
     if (mine !== turn) return; // a later draw has newer news
     const me = signedIn(phone);

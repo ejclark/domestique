@@ -11,6 +11,12 @@
 .dv a.dv-go { display: block; box-sizing: border-box; min-height: 48px; margin: 0 0 14px; padding: 10px 18px; border-radius: 14px; background: var(--go); color: var(--on-go); font: 700 19px/1.4 var(--font-text); text-align: center; text-decoration: none; }
 .dv button.dv-bad { border-color: var(--bad); color: var(--strong); }
 .dv-google { min-height: 48px; margin: 16px 0; }
+/* Signed in or not: read before anything else, and never the same picture for both. */
+.dv-stand { display: grid; grid-template-columns: 40px 1fr; gap: 0 14px; margin: 12px 0 18px; padding: 16px 18px 6px; border: 2px dashed var(--warn); border-radius: 20px; }
+.dv-stand h1 { margin: 2px 0 6px; }
+.dv-stand svg { width: 40px; border-radius: 50%; background: var(--panel-solid); fill: none; stroke: var(--warn); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dv-stand[data-in="in"] { border: 2px solid var(--ok); background: var(--panel-solid); }
+.dv-stand[data-in="in"] svg { background: none; stroke: var(--ok); }
 .dv-differ h2 { margin-top: 6px; }
 .dv-differ p { margin-top: 6px; }
 .dv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }

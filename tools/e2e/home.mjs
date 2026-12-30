@@ -177,7 +177,7 @@ export const homeScenario = {
       await p.tap('[data-do="again"]');
       // the other device is told why, at the door and on the page, not asked in as a stranger
       await q.go(`${base}index.html`);
-      await q.waitFor(`/^Sign in Signed out/.test((${WAY})?.says)`, 'the other device to say it was signed out');
+      await q.waitFor(`/^Sign in Nothing is copied/.test((${WAY})?.says)`, 'the other device to say it was signed out');
       // meanwhile: signing in again is offered, and a round planned before the delete (4 s, follow.js) didn't take the button away
       await sleep(1500);
       check(await p.evaluate(`Boolean(document.getElementById('google'))`), 'Sign in again shows no way to sign in');
