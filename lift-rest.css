@@ -89,10 +89,10 @@
   #live#live[data-screen="rest"] > .st-can-say { position: static; }
   .st-lift #live#live[data-screen="rest"] > #rest-ctl:not([hidden]) { position: static; grid-area: act; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; }
   .st-lift #live#live[data-screen="rest"] > #rest-ctl button { min-height: 36px; }
-  #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 2 / 7 / -1; z-index: 1; justify-self: start; max-width: 433px; margin: 0; font-size: 19px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; text-align: left; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 2 / 7 / -1; z-index: 1; justify-self: start; max-width: 433px; margin: 0; font-size: 18px; line-height: 20px; white-space: normal; text-wrap: balance; align-self: center; translate: 0 -2px; text-align: left; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
   #live#live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 5; margin-left: var(--him); }
   #live#live[data-screen="rest"]:is([data-options="true"], :has(> .st-can-say:not([hidden]))) .st-foot { visibility: hidden; } /* the options, or the words that open them, have its place */
-  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]), #live#live[data-screen="rest"][data-buttons="true"] .st-foot { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* with the words, on the left: across the middle it ran over his feet; beside the buttons nearly every line takes two, and the page's end cut the lower one and the floor */
+  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]) { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* on the left, one line or two: across the middle it ran over his feet, and the page's end cut the lower one */
 
   /* What time it is, beside when it ends: how long is left is read off the two */
   body.st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
