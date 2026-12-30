@@ -1,0 +1,6 @@
+band-pull-apart film: 208 s
+face-pull film: 209 s
+rear-delt-fly film: 111 s
+3 lifts
+(node:2609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
