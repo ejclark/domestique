@@ -1,0 +1,16 @@
+laptop 1/14 3 s 
+laptop 2/14 3 s 
+laptop 3/14 5 s 
+laptop 4/14 5 s 
+laptop 5/14 5 s 
+laptop 6/14 5 s 
+laptop 7/14 6 s 
+laptop 8/14 6 s 
+laptop 9/14 6 s 
+laptop 10/14 7 s 
+laptop 11/14 7 s 
+laptop 12/14 7 s 
+laptop 13/14 7 s 
+laptop 14/14 15 s 
+(node:2441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

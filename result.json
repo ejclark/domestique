@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"set\": 4}, {\"say\": \"maybe one or two\", \"wait\": 3, \"pic\": \"early\"}, {\"run\": 18}, {\"say\": \"maybe one or two\", \"wait\": 4, \"pic\": \"asked-pair\"}, {\"set\": 2}, {\"run\": 22}, {\"say\": \"two and one\", \"wait\": 4}, {\"set\": 2}, {\"run\": 22}, {\"say\": \"one or two on both\", \"wait\": 4}, {\"say\": \"two\", \"wait\": 4}, {\"set\": 14}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 16
+}
