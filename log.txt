@@ -1,0 +1,7 @@
+calf-raise-bw film: 200 s
+rdl film: 214 s
+ez-rdl film: 181 s
+rdl-wrong film: 196 s
+3 lifts
+(node:2617) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
