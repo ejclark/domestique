@@ -1,0 +1,45 @@
+/**
+ * Chaos for the lifting coach, the part that runs on every change (tools/chaos/, docs/chaos.md): a small fixed set of
+ * workouts where things go wrong, on the real page. It goes red for a new way to break a rule, not for the ones on file
+ * (known.json). And first, that the rules can see at all: bugs we once had, put back as the page is read, have to be caught.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { chaos, known, onFile, words } from '../../tools/chaos/run.mjs';
+import { PLANTS } from '../../tools/chaos/plants.mjs';
+import { FAULTS, rollFaults, sayFault } from '../../tools/chaos/faults.mjs';
+import { RULES } from '../../tools/chaos/rules.mjs';
+import { dice } from '../../tools/chaos/dice.mjs';
+
+const FIXED = JSON.parse(readFileSync(new URL('../../tools/chaos/fixed.json', import.meta.url), 'utf8')).cases;
+const ids = (r) => r.causes.map((c) => c.id);
+const open = known();
+const root = (file) => new URL(`../../src/${file}`, import.meta.url);
+
+test('the bugs we once had are caught when they are put back, and not seen without them', { timeout: 120000 }, async () => {
+  const there = Object.values(PLANTS).filter((p) => p.edits.every((e) => readFileSync(root(e.file), 'utf8').includes(e.from)));
+  assert.ok(there.length >= 2, `the code these bugs lived in has moved on: write new ones in tools/chaos/plants.mjs (left: ${there.map((p) => p.name)})`);
+  await Promise.all(there.map(async (p) => {
+    const [sick, well] = await Promise.all([p.name, null].map((plant) => chaos({ cases: [{ ...p.case, until: p.breaks }], plant, jobs: 1, shrinkEach: 0 })));
+    assert.ok(ids(sick).includes(p.breaks), `${p.name} went unseen. ${p.was}`);
+    assert.ok(!ids(well).includes(p.breaks), `${p.breaks} fires without the bug too`);
+  }));
+});
+
+test('no new way to break a rule, in a fixed set of workouts where things go wrong and two where nothing does', { timeout: 240000 }, async () => {
+  const clean = ['easy', 'f3c'].map((day, i) => ({ seed: `clean${i}`, plan: { day, superset: i === 1, short: true, echo: i === 0, follows: i === 0, usual: 'set' }, faults: [] }));
+  const r = await chaos({ cases: [...clean, ...FIXED], jobs: 3, shrinkEach: 0 });
+  assert.equal(r.runs, clean.length + FIXED.length);
+  assert.ok(r.sets > r.runs * 5, 'they really lift');
+  const fresh = r.causes.filter((c) => !onFile(c.id, open));
+  assert.deepEqual(fresh.map((c) => c.id), [], `${words({ ...r, causes: fresh })}\n\nPlay one: node tools/chaos/run.mjs --case '${JSON.stringify(fresh[0]?.first[0] && { seed: fresh[0].first[0].seed, plan: fresh[0].first[0].plan, faults: fresh[0].first[0].faults })}'`);
+});
+
+test('a seed plays the same twice, and each fault can be told in words', { timeout: 60000 }, async () => {
+  const [a, b] = await Promise.all([1, 2].map(() => chaos({ cases: [{ seed: 7, plan: FIXED[0].plan, faults: [{ kind: 'wantsOut', at: 'rest4', after: 20, tap: true, line: '', then: '' }] }], jobs: 1, shrinkEach: 0 })));
+  assert.deepEqual([ids(a), a.sets, a.simMin], [ids(b), b.sets, b.simMin]);
+  for (let s = 0; s < 300; s++) for (const f of rollFaults(dice(s))) assert.doesNotMatch(sayFault(f), /undefined|NaN/);
+  for (const [k, f] of Object.entries(FAULTS)) assert.ok(f.says && f.do && f.on.length && f.likely >= 1 && f.likely <= 3, k);
+  for (const id of Object.keys(open)) assert.ok(id.startsWith('*:') || RULES[id.split(':')[0]], `known.json: no rule for ${id}`);
+});

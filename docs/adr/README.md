@@ -149,4 +149,5 @@ What gets easier, what gets harder, what to watch.
 | [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | accepted |
 | [0125](0125-a-lesson-is-a-file-of-its-own.md) | A new lesson is a file of its own, so that two pull requests never clash over the last line of LESSONS.md | accepted |
 | [0126](0126-the-same-files-are-tested-once.md) | A merge that leaves main with the very files its pull request passed `test` with ships at once; anything else is tested again on main | accepted |
+| [0127](0127-break-the-lifting-coach-on-purpose.md) | The lifting coach is broken on purpose: twelve rules that always hold, believable faults, whole workouts on the real page, no AI; a fixed set runs with every change | proposed, in draft |
 | [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
