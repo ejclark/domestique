@@ -65,7 +65,6 @@
   .st-lift #live#live[data-screen="rest"] :is(.st-bench-say, .st-hold) { grid-area: bench; display: block; justify-self: center; margin: 0; color: var(--text); font: 600 17px/22px var(--font-text); text-align: center; }
   .st-lift #live#live[data-screen="rest"] .st-bench-say::first-letter { text-transform: uppercase; }
   .st-lift #live#live[data-screen="rest"] .st-hold { grid-area: hold; }
-  .st-lift #live#live[data-screen="rest"]:has(.st-foot:not([hidden], :empty)) .st-hold { visibility: hidden; } /* the line of words says it just now */
 
   /* Along the foot: how long, and how many */
   .st-lift #live#live[data-screen="rest"] .st-clock, .st-lift #live#live#live[data-screen="rest"][data-soon="true"] .st-clock:not([data-big=""]) { grid-area: clock; align-self: end; margin: 0; color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
