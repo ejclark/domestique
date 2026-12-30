@@ -1,0 +1,72 @@
+/**
+ * Someone new opens the lifting page and most of its starting weights are wrong for them. They see how to change one, change it a little
+ * or a lot, and it stays. Eric, Dec 29: "The option to change weights is not apparent in the ui"; "A new user to the app is going to
+ * have to adjust weights". The whole page, on a phone with nothing saved; what is seen of it: tools/e2e/lift-weights.mjs. Made-up numbers.
+ */
+import { mock, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { KEY } from '../../src/strength/store.js';
+import { byId, nothingHurts, storage } from '../strength/page-dom.js';
+import { tileWeight } from '../../src/strength/tile-weight.js';
+import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
+
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-01-05T10:00:00') });
+await import('../../src/strength/main.js');
+const saved = () => JSON.parse(storage.get(KEY)).lifts;
+const cards = () => byId.plan.all().filter((e) => e.className === 'st-lift-card');
+const card = (name) => cards().find((c) => c.all().some((e) => e.className === 'st-tile-name' && e.textContent.includes(name)));
+/** What can be pressed on a lift, as it stands. */
+const on = (name) => {
+  const all = card(name).all(), b = (label) => all.find((e) => e.tagName === 'BUTTON' && e.attrs['aria-label']?.startsWith(label));
+  return { less: b('Lighter'), more: b('Heavier'), pick: all.find((e) => e.tagName === 'SELECT'), number: all.find((e) => e.className === 'st-lbs-n')?.children[0].textContent, note: all.find((e) => e.className.includes('st-note'))?.textContent ?? '', dose: all.find((e) => e.className === 'st-tile-dose')?.textContent };
+};
+
+test('Q: "Can I change that?" Every weight has its − and + standing there before anything is tapped, and sets and reps stay beside it', () => {
+  const weighted = cards().filter((c) => !/no weight|medium|light band|heavy/.test(c.textContent));
+  assert.ok(weighted.length >= 6);
+  for (const c of weighted) {
+    assert.deepEqual(c.all().filter((e) => e.tagName === 'BUTTON' && /^(Lighter|Heavier)/.test(e.attrs['aria-label'] ?? '')).map((e) => e.textContent), ['−', '+'], c.textContent);
+    assert.equal(c.all().filter((e) => e.tagName === 'SELECT').length, 1);
+    assert.match(c.all().find((e) => e.className === 'st-tile-dose').textContent, /^\d × \d+/);
+  }
+});
+
+test('Q: "25 felt too light." A little more is one tap, and what it was stands beside it; the way back is one tap too, and a guess is a guess again', () => {
+  assert.equal(on('Bench press').number, '20');
+  on('Bench press').more.click();
+  assert.deepEqual([on('Bench press').number, on('Bench press').note, on('Bench press').dose], ['22.5', 'was 20', '3 × 10']);
+  assert.deepEqual([saved()['db-bench'].weight, saved()['db-bench'].guess], [22.5, false], 'kept at once');
+  on('Bench press').less.click();
+  assert.deepEqual([on('Bench press').number, on('Bench press').note, saved()['db-bench'].guess], ['20', '', true], 'a tap by mistake costs nothing');
+});
+
+test('Q: "I press 50s." However far, it is one pick from what the kit can set, with no question for someone we know nothing about', () => {
+  const { pick } = on('Bench press');
+  assert.deepEqual([pick.children[0].textContent, pick.children.at(-1).textContent], ['5 lb', '52.5 lb']);
+  pick.value = '50'; pick.change();
+  assert.deepEqual([on('Bench press').number, on('Bench press').note, saved()['db-bench'].weight], ['50', 'was 20', 50]);
+  assert.equal(on('One-arm row').number, '20', 'the others stay');
+});
+
+test('Q: "Does it stick?" The workout begins at that weight', () => {
+  byId.start.click();
+  mock.timers.tick(1000);
+  const light = byId['ask-box'].all().find((e) => e.tagName === 'BUTTON' && /start|not now/i.test(e.textContent));
+  if (light) { light.click(); mock.timers.tick(1000); }
+  byId['usual-light']?.click?.(); mock.timers.tick(1000);
+  nothingHurts(mock); mock.timers.tick(1000);
+  const items = JSON.parse(storage.get(KEY)).lifts;
+  assert.equal(items['db-bench'].weight, 50, 'Start asks what they usually lift, and leaves what they set');
+});
+
+test('A big step for someone who has lifted it is named before it is taken: + again or the button takes it, and it is asked once, not at every step after', () => {
+  const it = { ex: 'row', weight: 20, sets: 3, low: 8, high: 12, reps: 10, last: 'hold' }, kept = [];
+  const w = tileWeight({ save: (ex, lb) => { it.weight = lb; kept.push(lb); }, draw: () => {} });
+  const of = () => w.of(it, { kit, history: () => ({ best: { row: 20 } }) });
+  of().set(50); assert.deepEqual([kept, of().ask?.line, of().ask?.yes], [[], '50 is a big step', 'Use 50'], 'the number stays until they say so');
+  of().ask.take(); assert.deepEqual([kept, of().ask, of().was], [[50], null, 'was 20']);
+  of().up(); assert.deepEqual([kept, of().ask], [[50, 52.5], null], 'the next step is a small one from there');
+  of().set(20); assert.equal(of().was, '');
+  of().set(50); of().set(20); assert.equal(of().ask, null, 'picked the old one: the question is gone');
+  w.forget(); assert.equal(of().was, '');
+});

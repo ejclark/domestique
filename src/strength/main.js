@@ -72,7 +72,7 @@ import { dayPlan, effortOf, goEasy, numbersOf } from './build-up.js';
 import { backupOf, swapAgain, swapDay, swapItem, swapSteps } from './swap.js';
 import { askSure, drawMarks, drawStill, drawWhere, dropWords, endWords, keptWord, sureAbout, sureOff, sureSpoken, way, wireStill } from './still-ui.js';
 import { drawSummary } from './summary-ui.js';
-import { weightWays } from './lift-tile.js';
+import { weightNews, weightWays } from './lift-tile.js';
 import { tileWeight } from './tile-weight.js';
 import { liftCard, openSheet, sheetOf, sheetOff, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.js';
 import { wireGear } from './gear-ui.js';
@@ -324,10 +324,10 @@ function drawDay(workout) {
   $('day-lifts').replaceChildren(...rows.map((l) => {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
-    const lb = el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of), aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
-    const ways = aim && weightWays({ name: l.name, weight: Number(l.weight.n), aim }, lb);
-    if (aim?.open) return el('li', { className: 'st-day-aim' }, aim.ask ? say('ask', aim.ask) : el('span', {}, el('b', { textContent: l.name })), ways); // the row is the weight's until it is set
-    return el('li', {}, el('span', {}, name, ways ?? lb), el('span', {}, say('area', l.area), say('sets', l.sets), say('of', l.weight.n ? l.weight.of : '')));
+    const aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
+    const lb = aim ? weightWays({ name: l.name, weight: Number(l.weight.n), aim, unit: 'lb' }) : el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of);
+    const of = weightNews(aim) ?? say('of', l.weight.n ? l.weight.of : '');
+    return el('li', {}, el('span', {}, name, lb), el('span', {}, say('area', l.area), say('sets', l.sets), of));
   }));
   const many = rows.length > 5;
   const left = workout === vm.workout ? null : workout;
@@ -560,9 +560,13 @@ function labeled(node, text) {
 
 /** @param {string} ex a lift of the day on the screen */
 const aimOf = (ex) => aims.of(vm.workout.items.find((it) => it.ex === ex), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) });
-/** The weight on a lift's own tile (tile-weight.js); a tap anywhere else puts the steps away. */
-const aims = tileWeight({ save: (ex, weight) => { store.setLifts({ [ex]: { weight, guess: false } }); drawPick(); }, draw: () => drawPick() });
-globalThis.addEventListener?.('click', (e) => { if (aims.open && !e.target?.closest?.('.st-tile-aim, .st-tile-set')) aims.close(); });
+/** The weight on a lift's own tile (tile-weight.js). Drawn anew after each step, so the button under the finger or the keys is found again. */
+const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess } }); drawAims(); }, draw: () => drawAims() });
+function drawAims() {
+  const at = document.activeElement?.dataset?.aim;
+  drawPick();
+  if (at) [...document.querySelectorAll(`[data-aim="${at}"]`)].find((n) => n.offsetParent)?.focus({ preventScroll: true });
+}
 
 function drawEdit() {
   const w = vm.workout;
@@ -871,6 +875,7 @@ function checkFor(session) {
  * rest: what is left of the last one (visits.js), whose lifts `picked` then has: another go at that day.
  */
 function begin(demo, picked = null, open = null, rest = null) {
+  if (!demo) aims.forget();
   if (run || (!demo && !open && loadOpen(phone))) { // never a second one: the one under way, or left open in another tab, is shown instead
     if (!run) drawPick();
     return go(run ? '#workout' : '', { replace: true });
