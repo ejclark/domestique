@@ -1,0 +1,12 @@
+dead-bug: 20 s
+db-bench: 28 s
+incline-press: 30 s
+close-press: 25 s
+floor-press: 16 s
+ez-floor-press: 15 s
+push-up: 15 s
+seated-ohp: 24 s
+ohp: 14 s
+9 lifts
+(node:2449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
