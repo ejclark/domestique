@@ -21,7 +21,8 @@ function mac() {
   writeFileSync(join(at, 'bin/caffeinate'), `#!/bin/sh\necho "$$ $*" >> "${at}/calls"\nwhile kill -0 "$3" 2>/dev/null; do sleep 0.1; done\n`);
   chmodSync(join(at, 'bin/caffeinate'), 0o755);
   writeFileSync(join(at, 'mac.mjs'), "Object.defineProperty(process, 'platform', { value: 'darwin' });\n");
-  const calls = () => (existsSync(join(at, 'calls')) ? readFileSync(join(at, 'calls'), 'utf8').trim().split('\n').map((l) => [Number(l.split(' ')[0]), l.split(' ').slice(1).join(' ')]) : []);
+  // Whole lines only: a shell makes the file a moment before it writes in it, and an empty file is not a call.
+  const calls = () => (existsSync(join(at, 'calls')) ? readFileSync(join(at, 'calls'), 'utf8').split('\n').slice(0, -1).map((l) => [Number(l.split(' ')[0]), l.split(' ').slice(1).join(' ')]) : []);
   const gym = async (cwd = REPO, ...more) => {
     const port = await freePort();
     const run = spawn(process.execPath, ['tools/local/serve.mjs', '--no-claude', '--practice', '--port', String(port), ...more], { cwd, detached: true, env: { ...process.env, HOME: at, PATH: `${join(at, 'bin')}:${process.env.PATH}`, NODE_OPTIONS: `--import=${join(at, 'mac.mjs')}` } });
