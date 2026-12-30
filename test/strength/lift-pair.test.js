@@ -13,7 +13,7 @@ const steep = ([x, y, ...rest]) => (Math.atan2(rest.at(-1) - y, rest.at(-2) - x)
 const bend = (l) => { const [x, y] = l, [u, v] = l.slice(-2), long = Math.hypot(u - x, v - y); let most = 0; for (let i = 2; i < l.length; i += 2) most = Math.max(most, Math.abs((u - x) * (l[i + 1] - y) - (v - y) * (l[i] - x)) / long); return most / long; };
 
 test('every lift that has a pair has its lines as he moves today (else film it again: node tools/lifter3d/how.mjs)', () => {
-  for (const [id, { start, box, ...lines }] of Object.entries(made)) if (HOW[id].pair) {
+  for (const [id, { start, check, box, ...lines }] of Object.entries(made)) if (HOW[id].pair) {
     assert.deepEqual(JSON.parse(readFileSync(new URL(`../../src/lifter3d/how/${id}-pair.json`, import.meta.url), 'utf8')), JSON.parse(JSON.stringify(lines)), id); assert.deepEqual(HOW[id].pair.box, box, id);
   }
 });
@@ -25,7 +25,14 @@ test('Q: when does it go wrong? The two start exactly alike; the wrong one folds
 });
 test('Q: how far may my elbows go out? The range stands there as a slice, from the sheet: he is in it when he does it right, out of it when wrong', () => {
   assert.deepEqual(Object.keys(made).filter((id) => made[id].slices), ['db-bench', 'leg-extension'], 'a back has no range: straight is straight');
-  for (const id of ['db-bench', 'leg-extension']) { const { right, wrong } = made[id].slices; for (const s of right[0]) assert.ok(s[8] > 70, `${id} right ${s[8]}`); for (const s of wrong[0]) assert.equal(s[8], 0, `${id} wrong`); }
+  for (const id of ['db-bench', 'leg-extension']) { const { right, wrong } = made[id].slices; for (const s of right[0]) assert.equal(s[8], 100, `${id} right`); for (const s of wrong[0]) assert.equal(s[8], 0, `${id} wrong`); }
+});
+test('Q: is the one with the check really right? Through the whole rep he keeps to what his line stands for, by the sheet it is drawn from; the other one leaves it', () => {
+  for (const [id, { check: { good: [least, most], at, way, right, wrong } }] of Object.entries(made)) {
+    const counts = way.map((k) => (Array.isArray(at) ? k >= at[0] && k <= at[1] : Math.abs(k - at) < 0.02)); assert.ok(counts[0], id);
+    right.forEach((now, i) => { if (counts[i]) for (const v of now) assert.ok(v >= least && v <= most, `${id}: ${v.toFixed(1)} degrees where ${least} to ${most} is good, ${Math.round(way[i] * 100)}% of the way out`); });
+    for (const v of wrong[0]) assert.ok(v < least - 4 || v > most + 4, `${id}: the wrong one is at ${v.toFixed(1)}, still inside ${least} to ${most}`);
+  }
 });
 test('Q: which way do I go wrong? The deadlift\'s back is a straight line, the thigh on the leg extension tips, the elbows on the bench go straight out', () => {
   const { rdl, 'db-bench': bench, 'leg-extension': leg } = made;

@@ -46,6 +46,7 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
   .st-tips { padding: 2px 4px 8px; }
   .st-show { grid-template: none / minmax(0, 1fr) clamp(150px, calc(26 * var(--vw, 1vw)), 230px); grid-template-rows: repeat(var(--n, 1), minmax(0, 1fr)); gap: 14px; }
   .st-show-big { grid-column: 1; grid-row: 1 / span var(--n, 1); }
+  .st-show:not(:has(> .st-show-small)) > [data-kind="pair"] { grid-column: 1 / -1; } /* nothing stands beside them: the whole width */
   .st-show-small, .st-show-small:last-of-type:nth-of-type(odd), .st-show-credits { grid-column: 2; }
   .st-lift .st-show-small { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
   .st-show-small > img { height: 100%; min-height: 0; }
