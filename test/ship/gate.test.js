@@ -17,7 +17,7 @@ test('the check is there by its name on every pull request: renamed or filtered,
 /** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
 const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
 /** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
-const named = ({ owed, unit = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed) }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside } });
+const named = ({ owed, unit = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '' }) => new Function('needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
 /** Does it pass? Its one step, with the results filled in. */
 const passes = (o) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
@@ -31,8 +31,15 @@ test('a held draft that only owes a reading passes under another name, so no mer
   const held = { owed: 'strength.html ride.html' };
   assert.equal(passes(held), true, 'no failure, so no mail');
   assert.notEqual(named(held), MERGE_ASKS_FOR);
-  assert.match(named(held), /held.*reading/, 'and the check says what it waits for');
+  assert.match(named(held), /held.*owed/, 'and the check says what it waits for');
   for (const word of ['', null]) assert.notEqual(named({ word }), MERGE_ASKS_FOR, 'the word got lost on the way (GitHub drops one that looks like a secret): held, never cleared');
+});
+
+test('a draft with another one inside it that nobody spoke for is held too, and so is a run by hand, which has no text to read (ADR 0124)', () => {
+  assert.notEqual(named({ unsaid: 'yes' }), MERGE_ASKS_FOR);
+  assert.equal(named({ unsaid: 'yes', e2e: 'failure' }), MERGE_ASKS_FOR, 'broken goes first');
+  const out = (event, unsaid) => new Function('steps', 'github', `return ${job('inside').match(/^      unsaid: \$\{\{ (.*) \}\}$/m)[1]}`)({ look: { outputs: { unsaid } } }, { event_name: event });
+  assert.deepEqual([out('pull_request', null), out('pull_request', 'yes'), out('workflow_dispatch', null)], ['', 'yes', 'yes']);
 });
 
 test('a draft that is really broken is red as ever, and by the name everybody looks at, whether or not it owes a reading', () => {
