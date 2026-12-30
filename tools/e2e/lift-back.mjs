@@ -25,7 +25,8 @@ export const liftBackScenario = {
     const bad = [], stood = {};
     for (const [width, height] of [[412, 785], [360, 640]]) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
-      await p.go(`${base}index.html`); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the lifting page'); await wait(300);
+      if (width === 412) await p.go(`${base}strength.html?day=u4a`); else { await p.evaluate(`document.documentElement.dataset.ready = ''; scrollTo(0, 0)`); await p.send('Page.reload'); } // a reload: this Chrome may not come back to an address once a film has played (run.mjs go)
+      await p.waitFor(READY, 'the lifting page'); await wait(300);
       /** In by a tap, out by `way`; how far what was tapped moved on the screen. */
       const trip = async (name, door, close, way) => {
         p.doing = `${name} at ${width}, ${way}`;

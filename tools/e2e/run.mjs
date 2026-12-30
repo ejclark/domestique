@@ -273,7 +273,7 @@ export class Cdp {
         this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
         return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
       },
-      /** Never about:blank and then a page of ours: once a clip was fetched this Chrome doesn't come back from there. A reload and a link do (Dec 30), so a person never meets it */
+      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
       go: (url) => this.send('Page.navigate', { url }, sessionId),
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
