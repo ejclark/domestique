@@ -1,0 +1,87 @@
+/**
+ * Right beside wrong on a lift's how-to page (src/lift-pair.js), in a real Chrome: two frames as big as each other fill the page, both are drawn from the first moment, they go round in step, the lines come, no
+ * words under them, nothing scrolls. What it shows is tested in test/strength/lift-pair.test.js and test/acceptance/clip-teaches.test.js.
+ *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--clip rdl]     the same, with pictures; --clip: a whole round of that lift, 15 a second
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { worldSource } from '../rehearse/world.js';
+import { fresh } from './lift-mic.mjs';
+
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+const LOOK = `(() => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, big = document.querySelector('.st-show-big'), halves = [...big.querySelectorAll('.lift-half')];
+  return { halves: halves.map(box), kinds: halves.map((h) => h.dataset.kind), inked: halves.map((h) => { const c = h.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 40) n += d[i] + d[i + 1] + d[i + 2] > 120; return n / (d.length / 40); }),
+    lines: Boolean(big.querySelector('lift-loop').pair.lines), words: big.querySelectorAll('.st-show-say').length, heard: big.getAttribute('aria-label'), high: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, state: big.querySelector('lift-loop').dataset.state, page: [innerWidth, innerHeight] }; })()`;
+const LIFTS = ['rdl', 'db-bench', 'leg-extension'];
+
+async function open(p, base, lift) {
+  await p.go(`${base}strength.html#how-${lift}`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
+  await p.waitFor(`document.querySelector('#tech lift-loop')?.dataset.state === 'plays' && document.querySelector('#tech lift-loop').film?.currentTime > 0 && document.querySelector('#tech lift-loop').pair?.lines`, `${lift}: the clip and its lines`);
+}
+const stand = (p, t, where = '#tech') => p.evaluate(`new Promise((ok) => { const l = document.querySelector('${where} lift-loop'), v = l.film; l.waitAt = null; v.pause(); const done = () => { l.say(v.currentTime); requestAnimationFrame(() => ok(v.currentTime)); }; if (Math.abs(v.currentTime - ${t}) < 0.01) done(); else { v.addEventListener('seeked', done, { once: true }); v.currentTime = ${t}; } })`);
+
+export const liftPairScenario = {
+  name: 'a how-to page shows right beside wrong, in step',
+  async run(p, base, device, snap = async () => {}) {
+    const told = {};
+    for (const lift of LIFTS) {
+      await open(p, base, lift); const at = await p.evaluate(LOOK), [a, b] = at.halves, size = ([l, t, r, u]) => [r - l, u - t];
+      must(at.kinds.join() === 'right,wrong', at.kinds.join()); must(Math.abs(size(a)[0] - size(b)[0]) <= 1 && a[1] === b[1] && a[3] === b[3] && b[0] >= a[2], `${lift}: ${a} beside ${b}`);
+      must(size(a)[1] > at.page[1] * 0.45, `${lift}: ${size(a)[1]} of ${at.page[1]} high`); must(at.high <= 0 && at.wide <= 0, `${lift}: the page scrolls by ${at.high}, ${at.wide}`);
+      must(at.inked.every((v) => v > 0.05), `${lift}: drawn ${at.inked}`); must(!at.words && /Right and wrong together/.test(at.heard), `${lift}: ${at.words} words, heard "${at.heard}"`);
+      for (const t of [0, 0.75, 2]) { await stand(p, t); await snap(`${lift}-${t}`); } told[lift] = size(a);
+    }
+    return told;
+  },
+};
+
+/** Page code: the rest of a workout: what stands where, and the two in the lifter's place. */
+const REST = `(() => { const box = (e) => { const b = e?.getBoundingClientRect(); return b?.width ? [b.left, b.top, b.right, b.bottom].map(Math.round) : null; }, q = (s) => document.querySelector(s), over = q('#pair-over'), halves = [...over.querySelectorAll('.lift-half')];
+  return { screen: q('#live').dataset.screen, shown: !over.hidden, loop: over.firstElementChild?.dataset.state ?? '', at: over.firstElementChild?.film?.currentTime ?? 0, halves: halves.map(box), inked: halves.map((h) => { const c = h.querySelector('canvas'), d = c.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : []; let n = 0; for (let i = 0; i < d.length; i += 40) n += d[i] + d[i + 1] + d[i + 2] > 60; return n / (d.length / 40 || 1); }),
+    lines: Boolean(over.firstElementChild?.pair?.lines), stands: Object.fromEntries(['#stage', '#clock', '.st-load-say', '.st-next-name', '.st-next-target', '#steps', '#skip', '#options'].map((k) => [k, box(q(k))])), page: document.documentElement.scrollHeight - innerHeight }; })()`;
+
+export const liftPairRestScenario = {
+  name: 'in a rest, what to avoid is right beside wrong in his place, and nothing else moves',
+  async run(p, base, device, snap = async () => {}) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) }); await fresh(p, base);
+    const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = async (t) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(2500); }, at = () => p.evaluate(REST), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+    const up = () => p.evaluate(`({ s: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden, four: document.querySelectorAll('#steps:not([hidden]) li[data-part]').length > 3, next: document.querySelector('#next .st-next-name')?.textContent ?? '' })`);
+    const tap = async (n) => { await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); await run(1500); };
+    await p.evaluate(`document.getElementById('start').click()`); await run(12000);
+    let v; for (let i = 0; i < 240; i += 1) { v = await up(); if (v.s === 'rest' && !v.ask && v.four && /bench/i.test(v.next)) break; if (v.s === 'set') { await run(20000); await say('done'); } else if (v.ask) await say(v.s === 'rest' ? 'yes' : 'no'); else if (v.s === 'ready') await say('ready'); else await run(3000); }
+    must(v.s === 'rest' && !v.ask && v.four && /bench/i.test(v.next), `no rest before the bench press with its four lines: ${JSON.stringify(v)}`);
+    await tap(1); await snap('rest-step'); const before = await at(); must(!before.shown && before.stands['#stage'], `a step shows him alone: ${JSON.stringify(before)}`);
+    await tap(3); await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, 'right beside wrong in the rest'); await wait(1600); await run(100); await snap('rest-avoid');
+    const pair = await at(), [a, b] = pair.halves, [l, t, r, u] = pair.stands['#stage'];
+    must(a && b && Math.abs(a[2] - a[0] - b[2] + b[0]) <= 1 && a[1] === b[1] && b[0] >= a[2] && a[0] >= l && b[2] <= r && a[1] >= t - 1 && a[3] <= u + 1, `${a} beside ${b} in ${pair.stands['#stage']}`);
+    const kept = await p.evaluate(`(() => { const e = document.getElementById('set-was'); if (e.hidden || !e.getClientRects().length) return null; const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); })()`); must(!kept || kept[3] <= a[1] + 2 || kept[1] >= a[3] || kept[2] <= a[0] || kept[0] >= b[2], `the last set's line, ${kept}, lies under them, ${a}`);
+    must(pair.inked.every((n) => n > 0.05), `drawn ${pair.inked}`); const off = Object.keys(before.stands).filter((k) => k !== '#steps' && String(before.stands[k]) !== String(pair.stands[k])); must(!off.length && pair.page <= Math.max(0, before.page), `moved: ${off.map((k) => `${k} ${before.stands[k]} to ${pair.stands[k]}`).join('; ')}, the page by ${pair.page}`);
+    if (pictures.on) for (const other of ['db-bench', 'rdl', 'leg-extension']) { // for the eye: each lift there, as he folds. The line is tapped again for each: the rest goes on by itself
+      await tap(3); await p.evaluate(`document.querySelector('#pair-over').innerHTML = '<lift-loop lift="${other}" view="pair" lead></lift-loop>'`);
+      await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await stand(p, 3.7, '#pair-over'); await snap(`rest-${other}`);
+      await tap(0);
+    }
+    await tap(0); must(!(await at()).shown, 'the next line brings him back'); await say('what should I avoid'); await p.waitFor(`!document.querySelector('#pair-over').hidden`, 'asked for by voice'); await snap('rest-asked');
+    return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t] };
+  },
+};
+
+/** By itself, with pictures. Not awaited at the top: run.mjs reads this file too. */
+async function pictures() {
+  pictures.on = true;
+  const { Cdp, findChrome, launch, serve } = await import('./run.mjs');
+  const { deviceOf } = await import('../look/shots.mjs');
+  const opt = (f, d) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : d);
+  const out = resolve(opt('--out', 'out')), clip = opt('--clip', null), only = opt('--only', null); mkdirSync(out, { recursive: true });
+  const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
+  for (const size of opt('--size', clip ? 'phone' : 'phone,360x640,side,laptop,tv').split(',')) {
+    const p = await cdp.page(deviceOf(size)), snap = async (name) => writeFileSync(join(out, `${size}-${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+    try {
+      if (clip) { await open(p, site.url, clip); for (let i = 0; i < 60; i += 1) { await stand(p, i / 15); await snap(`${clip}-${String(i).padStart(3, '0')}`); } } else for (const one of [liftPairScenario, liftPairRestScenario].filter((o) => !only || o.name.includes(only))) console.log(size, JSON.stringify(await one.run(p, site.url, null, snap)), p.errors.join(' '));
+    } catch (e) { process.exitCode = 1; console.error(size, e.message, p.errors.join(' ')); await snap('stopped-here'); }
+    await p.close();
+  }
+  await browser.stop(); site.close();
+}
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) pictures();

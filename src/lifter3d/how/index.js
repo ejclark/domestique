@@ -136,6 +136,15 @@ export const HOW = {
    "mistake": "leg-extension-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.26,
+    0.041,
+    0.731,
+    0.579
+   ],
+   "says": "Hips lifting"
+  },
   "box": [
    0.615,
    0.502,
@@ -207,6 +216,15 @@ export const HOW = {
    "mistake": "rdl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.299,
+    0.047,
+    0.716,
+    0.656
+   ],
+   "says": "Rounding your back"
+  },
   "box": [
    0.525,
    0.521,
@@ -357,6 +375,15 @@ export const HOW = {
    "mistake": "db-bench-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.448,
+    0.107,
+    0.793,
+    0.479
+   ],
+   "says": "Elbows too wide"
+  },
   "box": [
    0.5,
    0.552,

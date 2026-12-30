@@ -6,3 +6,11 @@ lift-loop > span { position: absolute; transform: translate(-50%, 60%); /* clear
 lift-loop > .view { right: 5%; top: 4%; transform: none; font-weight: 600; } /* in the corner: over the middle he has his head, on the left the row has its line */
 @container (max-width: 279px) { lift-loop > span { display: none; } }
 lift-loop[view="close"] { aspect-ratio: 768 / 1200; }
+/* Right and wrong at the same time (src/lift-pair.js): next to each other, also on a phone held upright (picked Dec 29). */
+lift-loop[view="pair"] { aspect-ratio: auto; display: grid; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); gap: 8px; border-radius: 0; background: none; container-type: normal; }
+lift-loop[view="pair"] > :is(img, video) { opacity: 0; }
+.lift-half { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 12px; background: #04070e; box-shadow: inset 0 0 0 2px var(--half); --half: var(--done); }
+.lift-half[data-kind="wrong"] { --half: var(--warn); }
+.lift-half > canvas { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); border-radius: 10px; }
+.lift-half > i { position: absolute; left: 10px; top: 10px; width: 34px; height: 34px; border-radius: 50%; background: #04070eeb; box-shadow: inset 0 0 0 3px var(--half); }
+.lift-half > i > svg { display: block; width: 100%; height: 100%; fill: none; stroke: #f2f7ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
