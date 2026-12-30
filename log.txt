@@ -1,0 +1,32 @@
+hammer-curl-angles: 301
+tools/lifter3d/loops.mjs --only hammer-curl-angles --out /tmp/f-bare/loops --outfit bare: 384 s, 0
+hammer-curl-angles: seam 0, a step at rest 0.0434028, a step on the move 1.38792
+tools/lifter3d/loops.mjs --from /tmp/f-bare/loops --outfit bare: 15 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3844) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
