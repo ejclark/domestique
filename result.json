@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--days",
+  "25",
+  "--steps",
+  "[{\"tap\":\"#start\",\"wait\":6},{\"say\":\"no\",\"wait\":6,\"pic\":\"first\"},{\"set\":2},{\"say\":\"how do I do this\",\"wait\":5},{\"say\":\"back\",\"wait\":4,\"pic\":\"back\"},{\"set\":2},{\"say\":\"maybe one or two\",\"wait\":4},{\"say\":\"make it twenty\",\"wait\":4,\"pic\":\"weight\"},{\"all\":true,\"pic\":\"end\"},{\"run\":10,\"pic\":\"finish\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 32
+}
