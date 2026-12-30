@@ -1,0 +1,9 @@
+pass  every lifting screen at its own address: Back, refresh, links, a second tab [pixel6]  38739 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new [pixel6]  58022 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know [pixel6]  59068 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab [mac]  38910 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new [mac]  58202 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know [mac]  58992 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":64401,"results":[{"name":"every lifting screen at its own address: Back, refresh, links, a second tab [pixel6]","device":"pixel6","ok":true,"ms":38739,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new [pixel6]","device":"pixel6","ok":true,"ms":58022,"detail":{"looked":42,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know [pixel6]","device":"pixel6","ok":true,"ms":59068,"detail":{"looked":42,"sizes":7,"most":13}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab [mac]","device":"mac","ok":true,"ms":38910,"detail":{"screens":10}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new [mac]","device":"mac","ok":true,"ms":58202,"detail":{"looked":44,"sizes":7,"most":13}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know [mac]","device":"mac","ok":true,"ms":58992,"detail":{"looked":42,"sizes":7,"most":13}}]}
+(node:2607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
