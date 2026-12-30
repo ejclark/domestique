@@ -1,0 +1,177 @@
+{
+ "at": "strength.html",
+ "part": "night-ride",
+ "runs": 5,
+ "middles": {
+  "phone with": {
+   "first": 680,
+   "largest": 4968,
+   "ready": 4878,
+   "loaded": 5093,
+   "busy": 238,
+   "shift": 0.0033,
+   "kb": 2092
+  },
+  "phone without": {
+   "first": 684,
+   "largest": 4980,
+   "ready": 4890,
+   "loaded": 5005,
+   "busy": 242,
+   "shift": 0.0033,
+   "kb": 2092
+  }
+ },
+ "loads": [
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 676,
+   "largest": 4960,
+   "ready": 4878,
+   "loaded": 4974,
+   "busy": 250,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4857: front-week",
+    "0.0011 at 4947: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 704,
+   "largest": 5008,
+   "ready": 4911,
+   "loaded": 5005,
+   "busy": 234,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4892: front-week",
+    "0.0011 at 4977: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 688,
+   "largest": 4972,
+   "ready": 4875,
+   "loaded": 4963,
+   "busy": 242,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4854: front-week",
+    "0.0011 at 4938: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 688,
+   "largest": 4980,
+   "ready": 4883,
+   "loaded": 5122,
+   "busy": 239,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4864: front-week",
+    "0.0011 at 4943: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 680,
+   "largest": 4948,
+   "ready": 4851,
+   "loaded": 4957,
+   "busy": 237,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4836: front-week",
+    "0.0011 at 4915: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 672,
+   "largest": 4980,
+   "ready": 4890,
+   "loaded": 5059,
+   "busy": 242,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4869: front-week",
+    "0.0011 at 4951: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 680,
+   "largest": 4964,
+   "ready": 4850,
+   "loaded": 4960,
+   "busy": 239,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4835: front-week",
+    "0.0011 at 4915: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 676,
+   "largest": 4968,
+   "ready": 4877,
+   "loaded": 5093,
+   "busy": 237,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4861: front-week",
+    "0.0011 at 4939: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "with",
+   "first": 684,
+   "largest": 4996,
+   "ready": 4903,
+   "loaded": 5120,
+   "busy": 238,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4881: front-week",
+    "0.0011 at 4965: #text"
+   ]
+  },
+  {
+   "size": "phone",
+   "side": "without",
+   "first": 684,
+   "largest": 4992,
+   "ready": 4901,
+   "loaded": 5008,
+   "busy": 244,
+   "shift": 0.0033,
+   "kb": 2092,
+   "moved": [
+    "0.0022 at 4882: front-week",
+    "0.0011 at 4962: #text"
+   ]
+  }
+ ]
+}
