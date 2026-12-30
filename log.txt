@@ -1,0 +1,4 @@
+pass  a rest is read at a glance  15372 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":25307,"results":[{"name":"a rest is read at a glance","device":"pixel6","ok":true,"ms":15372,"detail":{"rests":9}}]}
+(node:2628) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
