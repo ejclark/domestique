@@ -1,0 +1,44 @@
+calf-raise: 30 s
+calf-raise-wrong film: 257 s
+calf-raise-right film: 240 s
+1 lifts
+tools/lifter3d/how.mjs calf-raise --pairs --out /tmp/f-tank/how --outfit tank: 270 s, 0
+1 lifts
+tools/lifter3d/how.mjs calf-raise --from /tmp/f-tank/how --outfit tank: 10 s, 0
+calf-raise: 26 s
+calf-raise-wrong film: 244 s
+calf-raise-right film: 231 s
+1 lifts
+tools/lifter3d/how.mjs calf-raise --pairs --out /tmp/f-bare/how --outfit bare: 257 s, 0
+1 lifts
+tools/lifter3d/how.mjs calf-raise --from /tmp/f-bare/how --outfit bare: 10 s, 0
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3823) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5648) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
