@@ -58,8 +58,8 @@ test('turned to the side in the middle of a rep, the words of the front go: they
   const hand = makeHand('row', { at: placeOf('row') }), go = (k, front, n) => { let v; for (let i = 0; i < n; i++) v = hand.at({ k, back: false, by: 33, front }); return v; }; assert.equal(go(0.9, true, 20).say.text, 'elbow close to your ribs'); assert.ok(go(0.95, false, 3).say.show < 0.6, 'they fade'); assert.ok(!(go(0.95, false, 10).say?.show > 0)); assert.ok(go(0.95, true, 20).say.show > 0.9, 'and are there again');
 });
 test('resting before the row he is shown the whole rep slowly: the light is there, from the view the set has too', async () => {
-  const { mayDraw } = await import('../../src/lifter3d/live.js'), whole = { step: -1 };
-  assert.ok(mayDraw({ draws: true, round: whole, read: false })); assert.ok(!mayDraw({ draws: true, round: { step: 0 }, read: true }), 'a step has a line of its own');
+  const { mayDraw } = await import('../../src/lifter3d/live.js'), { roundsOf } = await import('../../src/lifter3d/rounds.js'), rounds = roundsOf('row'), whole = rounds.at(rounds.sec + 1);
+  assert.ok(mayDraw({ draws: true, round: whole, read: false })); assert.ok(!mayDraw({ draws: true, round: { step: 0 }, read: true }), 'a step has a line of its own'); assert.ok(!mayDraw({ draws: true, round: rounds.at(-9), read: false }), 'he waits');
   assert.ok(!mayDraw({ draws: true, round: whole, turned: true, read: false }), 'turned by hand to where it is not read'); assert.ok(!mayDraw({ draws: true, read: false })); assert.ok(mayDraw({ draws: true })); assert.ok(!mayDraw({ draws: false, round: whole }));
 });
 test('one hand everywhere: he is drawn beside in light in a set, a rest, the small replay and a lesson, and there is no chalk left to come back', async () => {
