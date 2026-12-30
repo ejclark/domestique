@@ -1,6 +1,6 @@
 /**
- * "Done" and "ready" count the first time they are said, one short count follows, and nothing said moves a count that runs (Dec 30, the first real workout by voice:
- * fifteen seconds after every "ready", a count begun again by "go", "done" said four times). Every sentence here is made up.
+ * "Done" and "ready" count the first time they are said, one short count follows, and nothing said moves a count that runs (Dec 30: fifteen
+ * seconds after every "ready", a count begun again by "go"). Every sentence here is made up.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -162,7 +162,7 @@ test('stop still stops, in the count and in the middle of a story', async () => 
   assert.ok(g.session.stillFrom !== null);
 });
 
-test('"maybe one or two" is the lower of them, and "zero" counts in the middle of a story after the last set', async () => {
+test('"maybe two or three" is the lower of them, and "zero" counts in the middle of a story after the last set', async () => {
   const one = { name: 'S', items: [{ ex: 'curl', sets: 2, low: 6, high: 10, reps: 6, weight: 10 }] };
   const g = countedGym({ key: null, workout: one });
   await g.wait(20);
@@ -171,10 +171,10 @@ test('"maybe one or two" is the lower of them, and "zero" counts in the middle o
   await g.say('done');
   for (let k = 0; k < 40 && !/How many more/.test(g.last()); k += 1) await g.wait(1);
   await g.wait(4);
-  await g.say('maybe one or two');
+  await g.say('maybe two or three');
   await g.wait(2);
-  assert.equal(g.session.log.at(-1).rir, 1);
-  assert.match(g.last(), /1 left/);
+  assert.equal(g.session.log.at(-1).rir, 2);
+  assert.match(g.last(), /2 left/);
   await until(g, 'checkin1');
   await g.wait(3);
   for (const t of ['and I would say', 'that there', 'zero']) await g.say(t, { settle: 0.1 });

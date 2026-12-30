@@ -55,7 +55,7 @@ export function getInRest(from, next, getIn, sec = from?.restSec ?? 0, done = fa
   return sec - lead >= REST_FIRST ? lead : 0;
 }
 
-/** From a spoken "ready" to the first rep, the 3, 2, 1 in it, seconds: whoever says it is in place (Dec 30: "I don't need fifteen"). Our own number; "wait" gives ten more. */
+/** From a spoken "ready" to the first rep, the 3, 2, 1 in it, seconds: whoever says it is in place, and fifteen was too long (Dec 30). Our own number; "wait" gives ten more. */
 export const READY_SEC = 5;
 /** This many reps short of the target by the page's count, and "done" gets the question. Someone faster than the count says yes twice, and is not asked again. */
 const SHORT = 2;
@@ -155,7 +155,7 @@ export class Session {
 
   /**
    * One clock before a set they only have to repeat: the last seconds of the rest are the ones to get in, so the rest it told them ends
-   * on the first rep, not on another countdown (Dec 30: "a countdown to a countdown"). A new weight or a lift not done yet keeps the whole rest: the dials and the bench
+   * on the first rep, not on another countdown (Dec 30). A new weight or a lift not done yet keeps the whole rest: the dials and the bench
    * come first, and where they can say so it waits for "ready".
    */
   get leadSec() {

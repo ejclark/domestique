@@ -1,5 +1,5 @@
 /**
- * The one word the coach waits for, said as people say it when it isn't taken the first time: "done done", "I said ready", "ready, what are you waiting for". And what the
+ * The one word the coach waits for, said as people say it when it isn't taken the first time: twice, or with a word about having said it. And what the
  * recogniser writes for it: "pretty" and "radio" for "ready", "John" for "done" (Dec 30: up to four times for one set). Only where that word is due and only a
  * whole line, so that the same words at any other moment, or in a song, do nothing. Where others may be heard, room.js weighs a line instead of this.
  */
@@ -22,7 +22,7 @@ const DUE = {
   done: {
     sounds: /^(?:(?:im|i am|all|yeah|yes|ok|okay) )*(?:john|jon|don|dawn|dun|dan|dumb|gone|donne|doug)$/,
     told: new RegExp(`${START}${TOLD} (?:done|finished)(?: already| now)*$|${START}(?:im|i am) already (?:done|finished)$`),
-    times: new RegExp(`\\b${TOLD} (?:done|finished)${TIMES}$`), // whatever came before it: "you ask if I'm through, I've said done ten times"
+    times: new RegExp(`\\b${TOLD} (?:done|finished)${TIMES}$`), // whatever came before it, with how often it was said at the end
   },
   ready: {
     sounds: /^(?:(?:im|i am|all|yeah|yes|ok|okay) )*(?:pretty|radio|reddy|eddie|freddy|betty|steady|red)$/,

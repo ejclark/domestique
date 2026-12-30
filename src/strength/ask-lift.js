@@ -21,7 +21,7 @@ const ABOUT = {
 };
 /** It is a question at all, and one that a note could answer. */
 const ASKS = /^((so|and|ok|okay|coach|hey|um|uh|wait|but|well|also|quick question|question|now) )*(what|whats|why|how|hows|where|wheres|which|should|shall|can|could|do|does|is|are|am|will|would|am i supposed|when)\b|\bright$|\b(or not|or should i|supposed to|is (that|this|it) (ok|okay|bad|normal|fine|right|wrong))\b/;
-/** Told, not asked, though it has "or not" or "if" in it: "it depends on whether you begin on time or not" got a lesson on the bench press (Dec 30). About the coach, the clock or the app is no question on a lift either. */
+/** Told, not asked, though it has "or not" or "if" in it: a remark on when the coach begins got a lesson on the bench press (Dec 30). About the coach, the clock or the app is no question on a lift either. */
 const REMARK = /^((so|and|ok|okay|but|well|also|because|cuz|like|yeah|no) )*(it|that|this|theres|there|its|thats|youre|you|i|im|ive|the|they|he|she|we|my)\b(?!.*\b(right|ok|okay|correct|normal|bad)$).*\b(you|your|youre|clock|timer|count(down|ing|er)?|app|screen|video|picture|start(ed|ing)?|reset|restart(ed|ing)?|cadence)\b/;
 /** "What if", "is it bad", "why": about doing it another way; the rest want to know the right way. */
 const OTHERWISE = /\b(what if|is it (bad|ok|okay|fine|wrong|better)|does it matter|why|what happens|can i|could i|too)\b/;

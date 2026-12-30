@@ -100,7 +100,7 @@ const LONG_REST = 60;
 /** Mid-set, this many words is talk, so they aren't lifting. */
 const TALK_WORDS = 8;
 
-/** For the report: how long the line was open and how long it stood still before it was passed on, seconds. Is a microphone that "takes a minute to catch up" ours, or the browser's? */
+/** For the report: how long the line was open and how long it stood still before it was passed on, seconds. Is a slow microphone ours, or the browser's? */
 const lateness = (when) => (when ? { open: Math.round(when.openMs / 100) / 10, still: Math.round((when.passed - when.grew) / 100) / 10 } : {});
 const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
 /** In place of anything about what hurts before the workout: the report can be shared, and that answer stays on the phone (hurt-ask.js). */
@@ -800,7 +800,7 @@ export class Buddy {
       tried(this.session, () => this.hadMore(left.n));
       return keep('left');
     }
-    if (left && left.n <= 4 && (left.named || !this.tank.quiet) && !parseHeard(mine) && this.command({ type: 'log', rir: left.n }, mine)) { // "maybe one or two", to "how many more?": the lower of them, said back
+    if (left && left.n <= 4 && (left.named || !this.tank.quiet) && !parseHeard(mine) && this.command({ type: 'log', rir: left.n }, mine)) { // two numbers to "how many more?": the lower of them, said back
       if (this.turn) this.turn.asked = true;
       this.wordsAt = -Infinity;
       return keep('left');

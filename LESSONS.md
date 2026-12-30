@@ -983,7 +983,7 @@ After a call for help the coach says "Say I'm fine first". Said right back, that
 Rule: a test of a wait says the words that end it as well, at once, exactly as the coach has just taught them.
 Then a new reader said it in other words: "that was me" held nothing, "yeah, I failed the last one" held everything. What an answer means comes from the question it answers, not from its first word.
 
-Again Dec 30, the first real workout by voice: "done done" was noise, "I said ready" was talk, and "Through?" took no yes. Rule: when the coach waits for one word,
+Again Dec 30: the word it waited for, said twice or with "I said" in front, was noise, and "Through?" took no yes. Rule: when the coach waits for one word,
 try it said twice, said crossly, said as "I already said it", as the recogniser misspells it, and as the plain yes to its own question; and then try every one of
 them at a moment when it isn't due, and in a song.
 

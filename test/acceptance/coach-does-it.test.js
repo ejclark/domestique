@@ -1,6 +1,6 @@
 /**
  * What the lifter says about the weight, the reps, "done" and "ready" happens the first time, and the coach never answers as if it had when it hadn't
- * (Dec 30, the first real workout by voice). Every sentence here is made up; only their shapes are from life.
+ * (Dec 30). Every sentence here is made up; only their shapes are from life.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -72,7 +72,7 @@ test('no number: it says how it stands and asks, and then a bare number is enoug
 test('said in a set with no number, it is asked once the weights are down', async () => {
   const g = quiet();
   await g.wait(15); await g.say('ready'); await g.wait(12);
-  await g.say('I really wish I could change my weights while I am lifting');
+  await g.say('it would be nice to change the weight as I go along');
   await g.wait(4);
   assert.doesNotMatch(g.all(), /pounds you want/);
   await g.wait(30); await g.say('done'); await g.wait(26);
