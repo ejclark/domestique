@@ -20,6 +20,8 @@ export const RETRY_MS = 60_000;
 /** Letters in one row, and rows at a time: what a closing page sends must stay under the browser's 64 KB (fetch keepalive). */
 const ROW = 4000;
 const ROWS = 4;
+/** Where nobody ever signed in, what was said waits for the first sign-in this long: a visitor's storage must not fill. Our own number. */
+const WAIT_MS = 30 * 86400_000;
 
 export const NO_DOOR = 'You’re not signed in here. What you say stays on this device until you are.';
 export const IN_ACCOUNT = 'What you said is saved in your account.';
@@ -74,7 +76,7 @@ export class WordsOut {
     this.going = new Set();
     log.wrote = (w, line) => { if (wordsOf(line) && this.on()) safe.keep({ ...w, of: w.of ?? this.whose() }, line); };
     log.wiped = (w) => safe.wipe(w);
-    log.holds = (w) => this.on() && Boolean(this.door() || this.wasIn()) && unsent(w).length > 0; // signed out for a week: none of it is pushed out. Never signed in: nothing waits
+    log.holds = (w) => this.on() && Boolean(this.at.home) && (Boolean(this.door() || this.wasIn()) || this.now() - w.at < WAIT_MS) && unsent(w).length > 0; // signed out for a week: none of it is pushed out
   }
 
   /** What the record lost when the browser was killed comes back into it, and then all of it may go. Once, as the page opens. @returns {Promise<number>} as tick() */
@@ -133,15 +135,15 @@ export class WordsOut {
 
   wasIn() { return Boolean(this.at.home && this.storage.getItem(K.homeWas)); }
 
-  /** Worth saying before a workout: they were signed in here before, or it is the laptop, where the sign-in is a step of its own. A stranger isn't told. */
-  shut() { return Boolean(this.at.home) && this.on() && !this.door() && Boolean(this.at.door || this.wasIn()); }
+  /** Said before a workout: what they say waits here for a sign-in. Also to somebody who never signed in, or a whole workout of remarks goes nowhere and no screen says it (Dec 30). */
+  shut() { return Boolean(this.at.home) && this.on() && !this.door(); }
 
   /**
    * Hand on what can go. Called every little while, so it does nothing in most calls. All at once and not one by one: a page that is closing has no time for the second.
    * @param {{all?: boolean}} [o] all: the page is going or new, or it is over: don't wait, also not after a failed try @returns {Promise<number>} how many rows the account has now
    */
   async tick({ all = false } = {}) {
-    if (this.at.home && !(this.on() && (this.door() || this.wasIn() || this.at.door))) this.keepHere(); // off is off, also for what was said while it was; and nobody who never signed in here was told that it goes
+    if (this.at.home && !this.on()) this.keepHere(); // off is off, also for what was said while it was
     const me = this.at.home ? this.whose() : null;
     if (me) {
       const fresh = this.log.all().filter((w) => !w.of && unsent(w).length);

@@ -113,10 +113,25 @@ both('somebody else signs in on the same device: they never get what was said be
   assert.deepEqual(p.rows().map((r) => r.person), [other.person], 'their own goes to them');
 });
 
-both('never signed in: what was said then stays when somebody signs in', async (make) => {
+both('never signed in on this device: the page says so, and what was said goes once somebody signs in, after a reload too', async (make) => {
   const p = await make({ signedIn: false });
+  assert.equal(p.words.shut(), true, 'said before the workout, to anybody the coach listens to');
   p.say('the rest is too long');
   await p.words.tick();
+  assert.equal(p.words.line(), NO_DOOR);
+  assert.equal(p.net.asked, 0);
+  p.signIn();
+  await p.page().tick({ all: true });
+  assert.deepEqual(p.said(), ['the rest is too long']);
+});
+
+both('never signed in, and switched off then: that stays, also after a sign-in', async (make) => {
+  const p = await make({ signedIn: false });
+  p.words.set(false);
+  p.say('the rest is too long');
+  await p.words.tick();
+  assert.equal(p.words.shut(), false, 'nothing waits, so nothing to say');
+  p.words.set(true);
   p.signIn();
   await p.words.tick({ all: true });
   assert.deepEqual(p.said(), []);
@@ -229,7 +244,6 @@ both('a card, a code or an address stays on the device', async (make) => {
 
 both('signed out: nothing is lost, the page says so, and it goes after they sign in', async (make) => {
   const p = await make({ signedIn: false });
-  assert.equal(p.words.shut(), false, 'a stranger isn’t told');
   p.storage.setItem(K.homeWas, p.card.who);
   assert.equal(p.words.shut(), true);
   p.say('the rest is too long');
@@ -242,10 +256,11 @@ both('signed out: nothing is lost, the page says so, and it goes after they sign
   assert.equal(p.said().length, 45);
 });
 
-both('never signed in: old talk falls off as before, and the storage doesn’t fill', async (make) => {
+both('never signed in: a month of talk waits, older talk falls off, and the storage doesn’t fill', async (make) => {
   const p = await make({ signedIn: false });
-  for (let i = 0; i < 20; i += 1) { p.on(86400); p.begin(i); p.say(`the clock is wrong ${i}`); }
-  assert.ok(p.log.all().length <= KEEP_WORKOUTS);
+  for (let i = 0; i < 90; i += 1) { p.on(86400); p.begin(i); p.say(`the clock is wrong ${i}`); }
+  const kept = p.log.all().length;
+  assert.ok(kept >= 29 && kept <= 30 + KEEP_WORKOUTS, `${kept} kept`);
 });
 
 test('on the laptop, never signed in, it says so before the workout', async () => assert.equal((await phone({ signedIn: false, door: 'x' })).words.shut(), true));

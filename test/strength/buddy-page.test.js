@@ -184,11 +184,11 @@ test('Q: I take two minutes to get ready for a new lift. Is how deep to go still
   $('finish').click(); $('finish').click();
 });
 
-test('signed out where they were signed in before: said beside the coach before the workout, and gone with the coach or the switch off (ADR 0116)', () => {
+test('signed out, here before or never: said beside the coach before the workout, and gone with the coach or the switch off (ADR 0116)', () => {
   const shows = () => { $('buddy-row').click(); $('buddy-row').click(); return !$('notes-out').hidden; }; // drawn anew, the coach as it was
   $('listen').checked = true;
   $('listen').change();
-  assert.equal(shows(), false, 'a stranger isn’t told');
+  assert.equal(shows(), true, 'never signed in here: 40 remarks of a workout stayed behind and no screen said so (Dec 30)');
   storage.set('domestique:home-was', 'x');
   assert.equal(shows(), true);
   $('buddy-row').click();

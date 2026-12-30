@@ -25,6 +25,6 @@ export async function takeNote(m, me, env, now, after) {
   const { meta } = await env.DB.prepare(`INSERT INTO notes (id, person, day, at, body) SELECT ?1, ?2, ?3, ?4, ?5
     WHERE EXISTS (SELECT 1 FROM people WHERE id = ?2) AND ((SELECT count(*) FROM notes WHERE day = ?3 AND person = ?2 AND body IS NOT NULL) < ${KEPT_A_DAY} OR EXISTS (SELECT 1 FROM notes WHERE id = ?1))
     ON CONFLICT (id) DO UPDATE SET at = excluded.at, body = excluded.body WHERE json_extract(excluded.body, '$.last') > json_extract(notes.body, '$.last')`).bind(id, me, dayOf(now), now, body).run();
-  if (meta.changes) after(callOut({ id, person: me, text, by, build }, env, now));
+  if (meta.changes) after(callOut({ id, person: me, text, by, build, said: m.said, workout: m.workout }, env, now));
   return meta.changes || (await env.DB.prepare('SELECT id FROM notes WHERE id = ?1').bind(id).first()) ? { ok: true } : { ok: false, why: 'full' };
 }

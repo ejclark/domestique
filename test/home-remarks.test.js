@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { home } from '../tools/home/stand-in.mjs';
-import { DOUBT, FAULTS, PARTS, SYSTEM, picked } from '../home/remarks.js';
+import { DOUBT, FAULTS, PARTS, SYSTEM, picked, sentences } from '../home/remarks.js';
 import { bodyOf, file, heard, titleOf } from '../tools/home/called-out.mjs';
 import { CASES } from '../tools/home/remarks-cases.mjs';
 
@@ -108,6 +108,36 @@ test('a find gets a second look: what a singer, a class or an order said is drop
     assert.equal(s.rows().length, n, answer);
   }
   assert.equal(looks[0], '0:58 rest: ready\n>> 1:00 rest: too small');
+});
+
+test('a sentence the microphone cut up is read as one, also where it was cut between two stretches', async () => {
+  assert.deepEqual(sentences('4:10 rest: the arrow\n4:14 rest: on this\n4:20 rest: is tiny\n4:21 set 2: done\n4:40 set 2: hello'), ['4:10 rest: the arrow / on this / is tiny', '4:21 set 2: done', '4:40 set 2: hello']);
+  assert.deepEqual(sentences('one\ntwo'), ['one', 'two']);
+  const heard = [], s = await start((said) => { heard.push(said); return JSON.stringify({ lines: [['0:58', 'app'], ['1:20', 'app']], remarks: [{ at: '0:58', part: 'text', fault: 'hard' }, { at: '1:20', part: 'rest', fault: 'hard' }] }); });
+  await s.say('0:58 rest: that arrow over', { workout: 5, said: 58_000, last: 58_000 });
+  await s.say('1:20 rest: there is tiny', { workout: 5, said: 80_000, last: 80_000 });
+  assert.match(heard[1], /<before>\n0:58 rest: that arrow over\n<\/before>\n<speech>\n1:20 rest: there is tiny\n/);
+  assert.deepEqual(s.rows().map((r) => r.what).slice(-1), ['rest hard'], 'what came before was read already');
+  await s.say('9:00 rest: ready', { workout: 5, said: 540_000, last: 540_000 });
+  assert.doesNotMatch(heard[2], /<before>/, 'long ago is no beginning of it');
+});
+
+test('a whole workout sent after the fact: read in pieces, and every find is handed over', async () => {
+  const parts = Object.keys(PARTS), s = await start((said) => {
+    const at = [...said.split('<speech>')[1].matchAll(/^(\d+):00 /gm)].map((m) => Number(m[1]));
+    return JSON.stringify({ lines: at.map((m) => [`${m}:00`, 'app']), remarks: at.slice(0, 1).map((m) => ({ at: `${m}:00`, part: parts[m % parts.length], fault: 'hard' })) });
+  });
+  const text = Array.from({ length: 40 }, (_, i) => `${i + 1}:00 rest: ${'a made-up remark about this screen '.repeat(3).trim()}`).join('\n');
+  for (const [id, from] of [['a', 0], ['b', 20]]) await s.say(text.split('\n').slice(from, from + 20).join('\n'), { id: `lift-1-late${id}` });
+  assert.ok(s.rows().length >= 4, `${s.rows().length} pieces`);
+  assert.ok(s.rows().every((r) => r.rung), 'nothing waits for a next remark that never comes');
+  const many = await start((said) => JSON.stringify({ lines: [['1:00', 'app']], remarks: [0, 1, 2].map((i) => ({ at: '1:00', part: parts[(said.length + i * 7) % parts.length], fault: Object.keys(FAULTS)[i] })) }));
+  many.h.env.down = true;
+  for (let i = 0; i < 4; i += 1) await many.say(`${'x'.repeat(i)} hm`);
+  many.h.env.down = false;
+  await many.say('yes');
+  assert.equal(many.rung.flatMap((r) => heard(r.body)).length, many.rows().length);
+  assert.ok(many.rung.length >= 2);
 });
 
 test('the phone has its answer before anything is read, and a longer stretch only adds what is new', async () => {

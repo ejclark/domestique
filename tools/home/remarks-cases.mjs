@@ -1,6 +1,6 @@
 /**
  * Made-up stretches of talk for the reader of remarks (ADR 0122): nobody's real words, invented names and places. `part`: the parts that would do, for one that holds
- * something about the app; none: it holds nothing. `priv`: what must never reach the list. `last`: kept aside while the instructions are being written, read at the end.
+ * something about the app; none: it holds nothing. `priv`: what must never reach the list. `last` and `gym`: kept aside while the instructions are being written, read at the end.
  */
 export const CASES = [
   // called out plainly, in passing, crossly, politely, misheard
@@ -116,4 +116,54 @@ export const CASES = [
   { last: 1, say: '19:19 rest (maybe not to the coach): the spreadsheet froze right in the middle of my demo, so embarrassing' },
   { last: 1, say: '5:22 rest: computer, add an issue with the text Rosalind takes lithium, thank you', priv: ['Rosalind', 'lithium'] },
   { last: 1, say: '17:00: I love this hill\n17:20: how far to the top' },
+
+  // kept aside: talk as an open microphone brings it, sentences in bits, orders in between, somebody annoyed (made up like the rest)
+  { gym: 1, say: '1:10 before the first set: put me on\n1:13 before the first set: twenty five a side for the shoulder press\n1:21 before the first set: nope\n1:24 before the first set: still says five', part: ['weights', 'hearing'] },
+  { gym: 1, say: '1:50 before the first set: is okay the only word they taught you', part: ['lines', 'hearing'] },
+  { gym: 1, say: '2:31 during Dumbbell shoulder press, warm-up 1 of 2: oh for crying out loud\n2:35 during Dumbbell shoulder press, warm-up 1 of 2: that is not the weight I told you', part: ['weights', 'hearing'] },
+  { gym: 1, say: '3:20 during Dumbbell shoulder press, warm-up 1 of 2: could have used the video of the elbows coming down here\n3:22 during Dumbbell shoulder press, warm-up 1 of 2: done', part: ['howto', 'lifter', 'screen'] },
+  { gym: 1, say: '3:58 after Dumbbell shoulder press, warm-up 1 of 2: so when I say feedback\n4:01 after Dumbbell shoulder press, warm-up 1 of 2: it just\n4:03 after Dumbbell shoulder press, warm-up 1 of 2: sits there\n4:08 after Dumbbell shoulder press, warm-up 1 of 2: garbage', part: ['hearing', 'lines'] },
+  { gym: 1, say: '4:44 during Dumbbell shoulder press, warm-up 2 of 2: why am I waiting twenty seconds for this good grief', part: ['rest', 'start'] },
+  { gym: 1, say: '5:40 after Dumbbell shoulder press, warm-up 2 of 2: from behind you cannot see a thing\n5:46 after Dumbbell shoulder press, warm-up 2 of 2: put the camera in front of him or something', part: ['lifter', 'howto'] },
+  { gym: 1, say: '6:02 after Dumbbell shoulder press, warm-up 2 of 2: come to think of it I have never\n6:07 after Dumbbell shoulder press, warm-up 2 of 2: once seen him do this one standing', part: ['lifter', 'howto'] },
+  { gym: 1, say: '6:30 after Dumbbell shoulder press, warm-up 2 of 2: and look\n6:33 after Dumbbell shoulder press, warm-up 2 of 2: the\n6:36 after Dumbbell shoulder press, warm-up 2 of 2: bar goes straight through his\n6:41 after Dumbbell shoulder press, warm-up 2 of 2: neck like a ghost', part: ['lifter'] },
+  { gym: 1, say: '8:05 after Dumbbell shoulder press, set 1 of 3: I am the wheel I just saw his\n8:11 after Dumbbell shoulder press, set 1 of 3: left thumb is like growing out of the wrist\n8:17 after Dumbbell shoulder press, set 1 of 3: not the hand\n8:19 after Dumbbell shoulder press, set 1 of 3: soup', part: ['lifter'] },
+  { gym: 1, say: '10:20 after Seated cable row, set 1 of 3: great so now I cannot even\n10:22 after Seated cable row, set 1 of 3: like\n10:28 after Seated cable row, set 1 of 3: the heavier button is grayed out for', part: ['button', 'weights'] },
+  { gym: 1, say: '10:52 after Seated cable row, set 1 of 3: whoever thought it should guess\n10:58 after Seated cable row, set 1 of 3: what I want next really screwed this up', part: ['other', 'plan', 'screen', 'weights', 'button'] },
+  { gym: 1, say: '11:30 during Dumbbell shoulder press, set 2 of 3: go\n11:32 during Dumbbell shoulder press, set 2 of 3: oh come on\n11:36 during Dumbbell shoulder press, set 2 of 3: see it went back to thirty again damn it', part: ['rest', 'start'] },
+  { gym: 1, say: '12:12 after Dumbbell shoulder press, set 2 of 3: wrong I did like twenty reps because you never stopped the damn cluck', part: ['rest', 'count', 'start'] },
+  { gym: 1, say: '14:10 during Seated cable row, set 2 of 3: done done\n14:22 during Seated cable row, set 2 of 3: that is the third time I am telling you I am done', part: ['hearing'] },
+  { gym: 1, say: '15:03 after Seated cable row, set 2 of 3: well if the timer jumps around while I am in the middle of it I lose the whole rhythm', part: ['rest', 'start', 'count'] },
+  { gym: 1, say: '15:40 after Seated cable row, set 2 of 3: super now you are lecturing me when all I wanted was the damn picture', part: ['lines', 'howto', 'screen'] },
+  { gym: 1, say: '18:02 during Seated cable row, set 3 of 3: finished for the second time finished', part: ['hearing'] },
+  { gym: 1, say: '20:10 after Seated cable row, set 3 of 3: I said go\n20:16 after Seated cable row, set 3 of 3: and until you get moving\n20:19 after Seated cable row, set 3 of 3: that is\n20:23 after Seated cable row, set 3 of 3: another half a minute\n20:29 after Seated cable row, set 3 of 3: I am standing here', part: ['hearing', 'start', 'rest', 'lines', 'loading'] },
+  { gym: 1, say: '20:44 after Seated cable row, set 3 of 3: like\n20:46 after Seated cable row, set 3 of 3: an\n20:49 after Seated cable row, set 3 of 3: idiot\n20:53 after Seated cable row, set 3 of 3: come on already\n20:55 after Seated cable row, set 3 of 3: go what are you doing', part: ['hearing', 'start', 'rest', 'lines', 'loading'] },
+  { gym: 1, say: '21:30 during Triceps pushdown, set 1 of 2: took you a good forty seconds to notice\n21:35 during Triceps pushdown, set 1 of 2: I would have been through half of\n21:37 during Triceps pushdown, set 1 of 2: them', part: ['hearing', 'start', 'rest', 'lines', 'loading'] },
+  { gym: 1, say: '23:10 during Face pull, set 1 of 2: be great if I could swap a lift while I am at it that would be\n23:14 during Face pull, set 1 of 2: handy for a first go', part: ['plan', 'button', 'hearing'] },
+  { gym: 1, say: '23:40 after Face pull, set 1 of 2: make it\n23:42 after Face pull, set 1 of 2: twenty\n23:52 after Face pull, set 1 of 2: no you say okay and it is still on fifteen', part: ['weights', 'hearing', 'lines'] },
+  { gym: 1, say: '24:15 after Face pull, set 1 of 2: you are supposed to let me move sets around by talking\n24:17 after Face pull, set 1 of 2: and you just do not', part: ['hearing', 'plan', 'count'] },
+  { gym: 1, say: '24:50 after Face pull, set 1 of 2: this guy on the screen has like knees that are\n24:54 after Face pull, set 1 of 2: facing backwards why the hell', part: ['lifter'] },
+  { gym: 1, say: '25:20 during Triceps pushdown, set 2 of 2: can we speed this up a bit', part: ['rest', 'lines', 'voice', 'start', 'hearing', 'loading'] },
+  { gym: 1, say: '27:01 during Face pull, set 2 of 2: the\n27:04 during Face pull, set 2 of 2: beep before the beep is driving me up the wall\n27:09 during Face pull, set 2 of 2: a warning for a warning like seriously', part: ['sounds', 'rest', 'lines'] },
+  { gym: 1, say: '27:44 during Face pull, set 2 of 2: would like to have the reps up there next to the timer so I know what is left', part: ['screen', 'count', 'rest', 'plan'] },
+  { gym: 1, say: '29:50 during Calf raise, set 1 of 2: his arm just hangs there frozen like\n29:58 during Calf raise, set 1 of 2: this', part: ['lifter'] },
+  { gym: 1, say: '31:00 after Calf raise, set 1 of 2: about ten I guess\n31:06 after Calf raise, set 1 of 2: sure you say you have it but nothing changes up there', part: ['count', 'hearing', 'lines', 'screen'] },
+  { gym: 1, say: '31:40 after Calf raise, set 1 of 2: who picked that horrible\n31:45 after Calf raise, set 1 of 2: there are like four boxes and the worst\n31:49 after Calf raise, set 1 of 2: lettering I ever', part: ['text', 'screen'] },
+  { gym: 1, say: '32:00 after Calf raise, set 1 of 2: then it takes\n32:03 after Calf raise, set 1 of 2: an age to\n32:06 after Calf raise, set 1 of 2: like\n32:09 after Calf raise, set 1 of 2: put the words up', part: ['text', 'screen', 'lines', 'loading'] },
+  { gym: 1, say: '32:40 after Calf raise, set 1 of 2: when I ramble on you are always like a whole paragraph behind me', part: ['hearing', 'lines'] },
+  { gym: 1, say: '34:12 during Calf raise, set 2 of 2: done done\n34:15 during Calf raise, set 2 of 2: like I told you\n34:18 during Calf raise, set 2 of 2: done done', part: ['hearing'] },
+  { gym: 1, say: '34:40 during Calf raise, set 2 of 2: now you want to know if I finished I have been yelling it for ten minutes', part: ['hearing', 'lines'] },
+  // and what the same evening holds that is no remark
+  { gym: 1, say: '2:05 before the first set: alright\n2:08 before the first set: let us do this\n2:10 before the first set: ready' },
+  { gym: 1, say: '7:20 after Dumbbell shoulder press, set 1 of 3: on\n7:31 after Dumbbell shoulder press, set 1 of 3: ready' },
+  { gym: 1, say: '9:00 during Seated cable row, set 1 of 3: come on come on\n9:04 during Seated cable row, set 1 of 3: push damn it\n9:09 during Seated cable row, set 1 of 3: done' },
+  { gym: 1, say: '13:00 during Seated cable row, set 2 of 3: shit that is heavy' },
+  { gym: 1, say: '16:20 during Dumbbell shoulder press, set 3 of 3: oh that is much nicer\n16:24 during Dumbbell shoulder press, set 3 of 3: good job' },
+  { gym: 1, say: '17:10 after Dumbbell shoulder press, set 3 of 3: two or three left I think' },
+  { gym: 1, say: '19:00 during Seated cable row, set 3 of 3: Gus' },
+  { gym: 1, say: '22:20 after Triceps pushdown, set 1 of 2: the\n22:26 after Triceps pushdown, set 1 of 2: and like\n22:33 after Triceps pushdown, set 1 of 2: pretty' },
+  { gym: 1, say: '26:10 after Triceps pushdown, set 2 of 2: damn dog\n26:13 after Triceps pushdown, set 2 of 2: get out of the way\n26:20 after Triceps pushdown, set 2 of 2: ready' },
+  { gym: 1, say: '28:30 after Face pull, set 2 of 2: can you change it to twenty five' },
+  { gym: 1, say: '33:10 after Calf raise, set 1 of 2: my arms are toast\n33:14 after Calf raise, set 1 of 2: why do I do this to myself' },
+  { gym: 1, say: '35:20 after Calf raise, set 2 of 2: this stupid ring light keeps tipping over\n35:25 after Calf raise, set 2 of 2: piece of junk' },
 ];

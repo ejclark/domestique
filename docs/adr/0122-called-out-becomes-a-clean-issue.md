@@ -13,6 +13,8 @@ another word: an anonymous issue, tied by an ID to the words in the database, on
 - **The server that keeps a note reads it right after**, once the phone has its answer (`home/remarks.js`). No clock, no queue.
 - **The reader picks, it doesn't write.** It may only name a part and a fault from two fixed lists ("the rest clock", "is hard to see, hear or find"). Anything else it answers
   is dropped, on the server and again in the workflow. So the public issue can't hold a name, a number or a word that was said, whatever the reader is told to do.
+- **Talk is put together before it is read.** The microphone cuts sentences up, so lines of one moment within 8 s are one line again, and a stretch is read with the last lines before it. A whole
+  workout that comes in late, after a sign-in, is read in pieces: read whole it would give four remarks and no more.
 - **Every find gets a second look** by itself: whose words are they, and are they about the app? A song, a class instructor or an order to the coach is dropped there.
 - **The same part and fault is the same open issue**, with a count and one random ID for each time. Only the private table `remarks` knows which note an ID stands for.
 - **The reader is a model on Cloudflare**, where the words already are: no new key and no new company, and by its terms neither kept nor trained on. Free up to 10,000 units a day, about 130 stretches of
@@ -27,7 +29,7 @@ another word: an anonymous issue, tied by an ID to the words in the database, on
 
 ## Measured (Dec 30, 2026, made-up talk)
 43 of 45 remarks caught, 39 under a part that fits; 6 of 37 other lines still taken for one, mostly songs, films and class calls; nothing private out of any of 82. These are the ones
-the instructions were written on. A set never seen waits (`--last`): the day's allowance was used up. Not to be turned on before that set lets through 1 in 10 at most.
+the instructions were written on. A set never seen waits (`--last`), and so does one of annoyed talk in bits (`--gym`): the day's allowance was used up. Not to be turned on before that set lets through 1 in 10 at most.
 
 ## To turn it on
 1. An issue by the owner titled exactly "Bell, never close it: the app rings here". 2. Its number in `BELL`. 3. Release. Off again: empty it.

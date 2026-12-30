@@ -1,7 +1,7 @@
 /**
  * How well does the reader of remarks do (ADR 0122)? Cloudflare's own model over made-up talk (remarks-cases.mjs): remarks it missed, talk it took for one, and whether
  * anything private got into an issue. Needs the account's key (home.yml, or by hand from there: Actions, home, Run workflow); files nothing and keeps nothing.
- *   node tools/home/remarks-trial.mjs [--last]
+ *   node tools/home/remarks-trial.mjs [--last | --gym]
  */
 import { spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,8 @@ import { WRANGLER_HERE } from './deploy.mjs';
 /** At least this share of remarks caught, and at most this share of the rest taken for one. Our own numbers. */
 const BAR = { caught: 0.85, false: 0.1 };
 const PORT = 8899;
-const cases = CASES.filter((c) => Boolean(c.last) === process.argv.includes('--last'));
+const set = ['last', 'gym'].find((k) => process.argv.includes(`--${k}`));
+const cases = CASES.filter((c) => (set ? c[set] : !c.last && !c.gym));
 
 const dir = mkdtempSync(join(tmpdir(), 'read-'));
 cpSync(new URL('../../home/remarks.js', import.meta.url), join(dir, 'remarks.js'));
@@ -31,7 +32,7 @@ const server = spawn(WRANGLER_HERE, ['dev', '--ip', '127.0.0.1', '--port', Strin
 let log = '';
 for (const s of [server.stdout, server.stderr]) s.on('data', (d) => { log += d; });
 
-const ask = async (c) => (await fetch(`http://127.0.0.1:${PORT}`, { method: 'POST', body: JSON.stringify({ text: c.say, by: /rest|set|start|finish/.test(c.say) ? 'lift' : 'ride' }) })).json();
+const ask = async (c) => (await fetch(`http://127.0.0.1:${PORT}`, { method: 'POST', body: JSON.stringify({ text: c.say, by: c.gym || /rest|set|start|finish/.test(c.say) ? 'lift' : 'ride' }) })).json();
 let ok = false;
 try {
   const until = Date.now() + 60_000;

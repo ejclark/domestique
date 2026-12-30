@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       read:
-        description: 'Try the reader on made-up talk first: all, or --last for the ones kept aside. Empty: just put it live'
+        description: 'Try the reader on made-up talk first: all, or --last or --gym for the ones kept aside. Empty: just put it live'
         default: ''
 permissions:
   contents: read

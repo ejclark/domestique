@@ -21,7 +21,9 @@ ways out, two readers, for one thing: somebody talking to the coach.
   what this is for.
 - **What stays on the device**: what sounds like it is about their body or how they feel (`stays.js`), codes, cards and addresses (`private.js`), the coach's own voice, and answers given by tap.
 - **One switch, "Keep what I say"**, on wherever somebody is signed in. Records from before this go nowhere: those words were said when they stayed.
-  So do words said while the switch was off, or before anybody signed in, and nobody who signs in later gets somebody else's.
+  So do words said while the switch was off. Nobody who signs in later gets somebody else's.
+- **Never signed in on this device (changed Dec 30): the words wait, up to a month, for the first sign-in there, and the page says so before the workout.** They used to stay for good, and nothing
+  said it: a whole workout of remarks on the laptop reached nobody. The price: on a device two people share, what was said before anybody signed in goes to whoever signs in first.
 - **A discarded ride's words stay in the account**, and the account page says so; deleting the account deletes them.
 - **"What went wrong?"** after a workout that isn't counted is still asked, and answered "Got it".
 

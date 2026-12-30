@@ -38,7 +38,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
 - Marks answer in words; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241, 245]
-- Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
+- Missing sensor: dash, no 0; empty says why, what next; sensors agree [17, 34, 98, 100, 247]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
 - One reload, say so; no tap waits on the network; pop-ups get room; double-tap swaps; deletes say all [20, 102, 116, 131, 149, 176, 229]
@@ -52,7 +52,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Trace new state to readers, hidden too; saved=read back; rehearse whole, cut, mid-ask, mute, next day, word saves set; keep the before; 2 devices 2 rows [5, 16, 73, 109, 113, 117, 122, 127, 130, 135, 147, 157, 166, 197, 201, 208, 212, 213, 234]
 - Ledger tools take paths by ??; spark: subject first [75, 77]
 ### Git, push
-- Gate pushes on npm’s exit code; see new workflows run; ADR, spark ids after a pull (clash: renumber) [50, 57, 59, 246]
+- Gate pushes on npm's exit code; see new workflows run; ADR, spark ids after a pull (clash: renumber) [50, 57, 59, 246]
 - ls before creating; git status after mutate; live = files today; scratch /tmp/<v>/; public: listed words; secrets: gate [48, 61, 77, 78, 110, 195, 242]
 ### Riders and evals
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
@@ -1049,3 +1049,7 @@ Rule: a test of a way back checks that what was tapped stands where it stood, fr
 ## 246. GitHub couldn't read a new workflow file (Dec 30, issues from what is called out)
 An `if:` with ": " inside its quotes broke the whole file: every push failed it and mailed the owner, while a test that only searched its text passed.
 Rule: after the first push of a new workflow, look at the list of runs; a hand-run measurement ends green and prints its score.
+
+## 247. A whole workout of remarks stayed on a laptop, and only the code knew (Dec 30, issues from what is called out)
+Words said before anybody signed in on a device were marked to stay there for good, and the page said nothing: a comment held that a stranger isn't told.
+Rule: where something doesn't happen that a signed-in person counts on, the screen says so to everybody, and what was said waits instead of being dropped.
