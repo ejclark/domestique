@@ -1,27 +1,49 @@
 {
-  "before": "54c4255358c857338a3dddd34fb1d085464fb537",
-  "after": "957784c25fccf14689a1454d4f35028451abd8db",
-  "paths": 14,
+  "before": "2f35d0f2f6628321da40c05ac8668e0840286857",
+  "after": "27795a547f8dec11a3ec21219bdee475c89858a6",
+  "paths": 667,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/strength.md",
+      ".gitignore",
+      "LESSONS.md",
+      "docs/adr/0121-one-man-in-films-and-app.md",
+      "docs/adr/README.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-139.json",
-      "metrics/critic/K-139.txt",
-      "metrics/findings.jsonl",
-      "test/acceptance/set-cues.test.js",
-      "tools/lifter3d/reps.mjs"
+      "metrics/critic/K-163.json",
+      "metrics/critic/K-163.txt",
+      "test/strength/lifter3d-gym.test.js",
+      "test/strength/lifter3d-knee.test.js",
+      "test/strength/lifter3d-man.test.js",
+      "tools/e2e/run.mjs",
+      "tools/lifter3d/around.html",
+      "tools/lifter3d/day-body.js",
+      "tools/lifter3d/day-body.py",
+      "tools/lifter3d/film-man/README.md",
+      "tools/lifter3d/film-man/every-lift.mjs",
+      "tools/lifter3d/film-man/in-app-clip.mjs",
+      "tools/lifter3d/how.html",
+      "tools/lifter3d/how.mjs",
+      "tools/lifter3d/in-app.mjs",
+      "tools/lifter3d/loops.mjs",
+      "tools/lifter3d/phone.mjs",
+      "tools/lifter3d/position-still.html",
+      "tools/lifter3d/position-stills.mjs",
+      "tools/lifter3d/stills.mjs",
+      "tools/lifter3d/swing.html",
+      "tools/lifter3d/way-in-rest.js",
+      "tools/lifter3d/way-in-scene.js",
+      "tools/rehearse/practice.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 82558,
-    "total": 84129
+    "screens": 112570,
+    "total": 114320
   },
   "skipped": [],
   "screens": [
@@ -29,10 +51,15 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 6529,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 81,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2273
+      }
     },
     {
       "screen": "start-strap",
@@ -83,19 +110,29 @@
       "screen": "settings",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 7635,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 69,
+        "x1": 972,
+        "y1": 4468
+      }
     },
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 33298,
+      "strong": 1770,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 145,
+        "y0": 2021,
+        "x1": 313,
+        "y1": 2400
+      }
     },
     {
       "screen": "demo-warmup",
@@ -137,10 +174,15 @@
       "screen": "lab",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 5641,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 32,
+        "y0": 48,
+        "x1": 961,
+        "y1": 2284
+      }
     },
     {
       "screen": "lab-list",
@@ -217,20 +259,30 @@
     {
       "screen": "lift-today",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 284065,
+      "strong": 11310,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 74,
+        "y0": 1819,
+        "x1": 316,
+        "y1": 4638
+      }
     },
     {
       "screen": "lift-body",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 160855,
+      "strong": 10205,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 162,
+        "y0": 1380,
+        "x1": 888,
+        "y1": 1712
+      }
     },
     {
       "screen": "lift-ready",
@@ -244,47 +296,72 @@
     {
       "screen": "lift-set",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 399856,
+      "strong": 26957,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 237,
+        "y0": 718,
+        "x1": 903,
+        "y1": 1454
+      }
     },
     {
       "screen": "lift-rest",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 74610,
+      "strong": 2142,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 471,
+        "y0": 850,
+        "x1": 601,
+        "y1": 1167
+      }
     },
     {
-      "screen": "lift-feedback",
+      "screen": "lift-remark",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 74610,
+      "strong": 2142,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 471,
+        "y0": 850,
+        "x1": 601,
+        "y1": 1167
+      }
     },
     {
       "screen": "lift-next",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 74610,
+      "strong": 2142,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 471,
+        "y0": 850,
+        "x1": 601,
+        "y1": 1167
+      }
     },
     {
       "screen": "lift-bar",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 285044,
+      "strong": 13278,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 454,
+        "y0": 752,
+        "x1": 700,
+        "y1": 1466
+      }
     },
     {
       "screen": "lift-last",
@@ -298,11 +375,16 @@
     {
       "screen": "lift-done",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 119173,
+      "strong": 4167,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 97,
+        "y0": 254,
+        "x1": 732,
+        "y1": 1023
+      }
     },
     {
       "screen": "lift-watch",
@@ -316,20 +398,30 @@
     {
       "screen": "lift-taps",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 232039,
+      "strong": 6730,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 418,
+        "y0": 935,
+        "x1": 647,
+        "y1": 1493
+      }
     },
     {
       "screen": "lift-taps-rest",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 100436,
+      "strong": 2872,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 460,
+        "y0": 877,
+        "x1": 611,
+        "y1": 1243
+      }
     },
     {
       "screen": "apps",
@@ -377,5 +469,17 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "strength-day:changed",
+    "lift-today-day:changed",
+    "lift-body-day:changed",
+    "lift-set-day:changed",
+    "lift-rest-day:changed",
+    "lift-remark-day:changed",
+    "lift-next-day:changed",
+    "lift-bar-day:changed",
+    "lift-done-day:changed",
+    "lift-taps-day:changed",
+    "lift-taps-rest-day:changed"
+  ]
 }

@@ -1,5 +1,11 @@
 [
   {
+    "sha": "27795a5",
+    "at": "2026-12-30T02:11:28.777Z",
+    "run": "52660242732",
+    "note": "Put the film man in the Lifting app (#212). Look at screens: strength, lift-today, lift-body, lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-done, lift-taps, lift-taps-rest."
+  },
+  {
     "sha": "2f35d0f",
     "at": "2026-12-30T01:41:28.986Z",
     "run": "52656218252",
@@ -112,11 +118,5 @@
     "at": "2026-12-28T21:02:30.294Z",
     "run": "52384440587",
     "note": "Keep a rest waiting when the microphone is turned off (#183); Let the coach finish before the screens check says it again (#186). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "957784c",
-    "at": "2026-12-28T14:10:19.383Z",
-    "run": "52311598652",
-    "note": "Teach a set's cue in the rest right before it (#93). Nothing to rate: no screen or spoken line differs."
   }
 ]
