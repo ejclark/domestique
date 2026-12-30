@@ -62,6 +62,8 @@ export const HOLD_SEC = 12;
 /** Words with no gap longer than this are one story, and one that has gone on this long is no remark: no set starts over it (ms, our own numbers). */
 const STORY_GAP_MS = 3000;
 const STORY_MS = 5000;
+/** A rest that has waited this long for them to stop talking, or for a radio, says so once and stands until "ready" (our own number). */
+const STORY_MAX_MS = 180000;
 /** A line only for its own moment, like "Rest 75." or a set's first words, isn't said once it has had to wait this long for them to stop talking (ms, our own number). */
 const FRESH_MS = 8000;
 /** Asked at the end of a story and answered at once: they change nothing. */
@@ -429,7 +431,7 @@ export class Buddy {
       this.loads[ev.next.ex] = ev.next.weight;
       const known = this.known(ev.next);
       if (!again) this.saidOpen ||= Boolean(ev.next.open);
-      if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: known, gate: this.rest?.gate, told: this.rest?.told === loadOf(ev.next) })), { ahead: true, calls: true });
+      if (!again || !this.rest?.gate) this.cue(() => (again ? `${ev.sec} seconds.` : W.headsUpLine({ from: this.session.step, next: known, gate: this.rest?.gate, told: this.rest?.told === loadOf(ev.next) })), { ahead: true, calls: true, through: this.rest?.through }); // through: said over whoever talks, once
     } else if (ev.type === 'ask-last') {
       this.over();
       this.cutShort = this.wasShort(ev.step);
@@ -711,7 +713,7 @@ export class Buddy {
     this.log.add('cut', { text: cut.own ? OWN : cut.text });
     if (cut.again) return;
     if (cut.short && this.session.phase === 'set' && !((this.session.reached?.(0) ?? 0) > 0)) this.queue.unshift({ ...cut, line: () => cut.short, again: true, since: null }); // how many: never lost under "okay, here goes"
-    if (cut.kind === 'cue' && !this.room && this.session.phase !== 'set') this.queue.unshift({ ...cut, again: true });
+    if (cut.kind === 'cue' && !this.room && this.session.phase !== 'set') this.queue.unshift({ ...cut, again: true, through: false });
     if (cut.open) this.queue.push({ ...cut, kind: 'ask', again: true, ok: () => cut.ok() && cut.open() });
     if (this.hurried) this.quickBy = Math.max(this.quickBy, this.now() + 2 * BREATH_MS);
   }
@@ -1247,7 +1249,7 @@ export class Buddy {
       this.reply(`Still going? ${this.sayDone()}`, { passing: true });
     }
     for (const q of this.queue) q.since ??= t;
-    if (!speaking && !this.talking(t)) {
+    if (!speaking && (!this.talking(t) || this.queue[0]?.through)) {
       this.queue = this.queue.filter((q) => q.ok() && !(q.fresh && t - Math.max(q.since, q.from?.() ?? 0) > q.fresh));
       const [q] = this.queue.splice(this.queue.findIndex((x) => !(x.from?.() > t) && !((this.owes(t) || (this.ending && t - this.ending < ANSWER_MS)) && x.kind === 'cue')) >>> 0, 1); // from: not before then
       if (q?.all) this.askedAll = true; // on the screen from when it is heard: the way the weights come down has it until then
@@ -1306,6 +1308,8 @@ export class Buddy {
       this.queue = this.queue.filter((q) => q.kind !== 'cue');
       Object.assign(r, { headed: null, due: false });
       this.session.hold(t, HOLD_SEC);
+      r.storyAt ??= t;
+      if (t - r.storyAt > STORY_MAX_MS) Object.assign(r, { gate: true, nudged: true, through: true });
     }
     if (busy && (r.held < HOLD_MAX_MS || this.turn?.tells)) this.session.hold(t, HOLD_SEC);
   }

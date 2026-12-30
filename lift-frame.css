@@ -61,7 +61,7 @@
   #live[data-screen="set"][data-options="true"] > #voice-note { display: none; } /* a touch woke it, and its place is the options' */
 
   /* a weight asked about in a set: under the count, on the words' side. It lay across the seconds and over him */
-  body.st-lift #live[data-screen="set"] > .st-ask-box:not([hidden]) { grid-area: say; align-self: end; justify-self: start; width: 416px; margin: 0; }
+  body.st-lift #live[data-screen="set"] > .st-ask-box:not([hidden]) { grid-area: say; align-self: end; justify-self: start; width: 416px; margin: 0 0 46px; }
   body.st-lift #live[data-screen="set"][data-options="true"] > .st-ask-box { display: none; } /* what he opened has its place, and "Close" gives it back */
   #live[data-screen="set"]:has(> .st-ask-box:not([hidden])) > :is(.st-set-cue, .st-steps-3) { visibility: hidden; }
 

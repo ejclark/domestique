@@ -66,6 +66,19 @@ test('Q: Still talking, I say "ready". Does it go? And a question at the end of 
   assert.equal(h.since(from).length, 1);
 });
 
+test('Q: The radio never stops. Is it ever told that it is my turn? Yes: after three minutes it says so over it, and waits for "ready"', async () => {
+  for (const gap of [0.3, 1]) {
+    const g = await resting(4), from = g.now();
+    await story(g, 420, gap);
+    assert.equal(g.session.phase, 'rest', `${gap}`);
+    const calls = g.since(from).join(' ').match(/Say ready\./g)?.length ?? 0;
+    assert.ok(calls >= 1 && calls <= 2, `said ${calls} times`); // twice when they talked over the first
+    await g.say('ready');
+    await g.wait(3);
+    assert.equal(g.session.phase, 'set');
+  }
+});
+
 test('Q: I talk as a set begins. Do its first words come in the middle of it, reps later? No', async () => {
   const g = await resting(4);
   while (g.session.phase !== 'set') await g.wait(0.25);
@@ -118,6 +131,38 @@ test('Q: It asks both: which number goes with which lift? The question says it, 
   await h.say('one');
   await h.wait(3);
   assert.deepEqual(lefts(h), { 'incline-press': 1, curl: 2 });
+});
+
+test('Q: I say how many I did and how many were left, in one breath. Is that my last set, and the other one left alone?', async () => {
+  for (const [line, reps, rir] of [['eight reps and one left', 8, 1], ['seven reps and nothing left', 7, 0]]) {
+    const g = await resting(4);
+    await g.wait(5);
+    await g.say(line);
+    await g.wait(4);
+    assert.deepEqual([g.session.log.at(-1).reps, ...Object.values(lefts(g))], [reps, null, rir], line);
+  }
+  for (const line of ['eight and seven', 'twelve and ten', 'ten each', 'ten on both', 'eight reps each']) assert.equal(eachLeft(line), null, `${line}: that is how many I did, never how many were left`);
+  assert.deepEqual(eachLeft('five more on both'), { both: 5 });
+});
+
+test('Q: I take a number back: "I mean three". Is it the one I just said that changes? And "six more" is for the lift it asks about', async () => {
+  for (const [line, n] of [['I mean three', 3], ['make that three', 3], ['no wait two', 2]]) {
+    const g = await resting(4);
+    await g.wait(5);
+    await g.say('one');
+    await g.wait(3);
+    await g.say(line);
+    await g.wait(3);
+    assert.deepEqual(lefts(g), { 'incline-press': null, curl: n }, line);
+  }
+  const g = await resting(4);
+  await g.wait(5);
+  await g.say('two');
+  await g.wait(3);
+  await g.say('six more');
+  await g.wait(3);
+  assert.deepEqual(lefts(g), { 'incline-press': 4, curl: 2 });
+  assert.deepEqual(ahead(g, 'curl'), [15], 'and the curl keeps its weight');
 });
 
 test('the words by themselves: the lower of a range, and what is no answer', () => {
@@ -209,7 +254,7 @@ test('Q: It asks about a big jump, and I say another weight instead. Does the qu
   await g.say('make it forty five');
   await g.wait(5);
   assert.ok(g.b.limits.open);
-  await g.say('I went back to fifteen');
+  await g.say('make it fifteen');
   await g.wait(5);
   assert.deepEqual(ahead(g, 'incline-press'), [15]);
   assert.equal(g.b.limits.open, null);
@@ -222,6 +267,15 @@ test('Q: "Ten was fine", and ten was never the weight. Is my weight changed? It 
   await g.wait(3);
   assert.deepEqual(ahead(g, 'incline-press'), [20]);
   assert.match(g.last(), /Pounds or reps\?/);
+});
+
+test('Q: "Back to ten", and it never had ten. Does my weight drop? No: it stays, and says how to change it', async () => {
+  const g = await resting(4), from = g.now();
+  await g.wait(8);
+  await g.say('back to ten');
+  await g.wait(5);
+  assert.deepEqual(ahead(g, 'incline-press'), [20]);
+  assert.match(g.since(from).join(' '), /Still 20 pounds each hand\. Say 10 on the/);
 });
 
 test('Q: Back up to a weight I just failed at: is that asked about? Yes', async () => {

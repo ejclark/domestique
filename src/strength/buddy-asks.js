@@ -38,6 +38,17 @@ export const asks = {
     return this.tank?.shown ? [] : this.tankOf();
   },
 
+  /** The set the question is about, of a pair the one just done first. @returns {number|undefined} its place in the log */
+  owedRow() {
+    return this.tankOf().at(-1) ?? this.leftRows().at(-1);
+  },
+
+  /** The set whose reps left were told last, while it is still one of the last two: "I mean three" is about that. @returns {number|null} */
+  toldNow() {
+    const k = this.toldRow ?? -1, { log } = this.session;
+    return k >= Math.max(0, log.length - 2) && log[k]?.rir != null ? k : null;
+  },
+
   /** How many more, in a line heard: a number that says of what ("five left") answers it as soon as it can be read. @param {string} text */
   leftIn(text) {
     const left = this.leftRows().length ? moreLeft(text) : null;
@@ -63,6 +74,7 @@ export const asks = {
       else followSet(this.session, log[k], this.kit); // one question at a time
     }
     this.lastSaid = 'rir';
+    this.toldRow = null; // both at once: a number put right after it is the last set's
     if (this.leftRows().length) this.tank = { at: this.now(), rows: this.leftRows(), quiet: true, pair: true };
     else this.tank = null;
     if (this.rest) this.rest.askAt = null;
@@ -133,6 +145,7 @@ export const asks = {
       if (this.tankOf().length < 2) this.tank = null;
       else this.tank.at = this.now(); // the other one has its time as well
       this.session.fix(k, { rir: n });
+      Object.assign(this, { toldRow: k, lastSaid: 'rir' });
       this.log.sets(this.session.log);
       this.limitSays(this.limits.follow(this.session.log[k]));
       return true;

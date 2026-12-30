@@ -109,7 +109,8 @@ function weightIn(t) {
   if (named) return { type: 'weight', weight: lb(named.slice(1)), lift: one(named[1]) };
   for (const r of USING) {
     const m = d.match(r);
-    if (m && (lb(m) >= 5 || !/\bback to\b/.test(d))) return { type: 'weight', weight: lb(m) }; // "back to two" is no dumbbell
+    if (m && !/\bback to\b/.test(d)) return { type: 'weight', weight: lb(m) };
+    if (m && lb(m) >= 5) return { type: 'weight', weight: lb(m), back: true }; // "back to two" is no dumbbell. Only to one the lift had (buddy-commands.js hadIt)
   }
   let m = d.match(WAS_FINE);
   if (m && lb(m) >= 5) return { type: 'weight', weight: lb(m), was: true };
@@ -350,14 +351,17 @@ const EACH_NAMED = new RegExp(`^(?:${FILL} )*${SOME} ${ON_IT}(?: (?:and then|and
 export function eachLeft(text) {
   const t = zeros(digits(normal(String(text ?? '')))), low = (a, b) => Math.min(Number(a), Number(b ?? a)), ok = (...ns) => ns.every((n) => n <= MOST_MORE);
   const one = (lift) => lift.replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
+  const says = (s) => /\b(left|more|in the tank)\b/.test(s), many = (s, n) => (n > 4 || /\breps?\b/.test(s)) && !says(s); // "eight and seven" is how many they did
   const both = ON_BOTH.map((r) => t.match(r)).find(Boolean);
-  if (both) return ok(low(both[1], both[2])) ? { both: low(both[1], both[2]) } : null;
+  if (both) return ok(low(both[1], both[2])) && !many(t, low(both[1], both[2])) ? { both: low(both[1], both[2]) } : null;
   const on = t.match(EACH_NAMED);
   if (on) {
     const named = [{ n: low(on[1], on[2]), lift: one(on[3]) }, ...(on[4] ? [{ n: low(on[4], on[5]), lift: one(on[6]) }] : [])];
-    return named.every(({ n }) => n <= 4) || /\b(left|more|in the tank)\b/.test(t) ? { named } : null; // "20 on the press" is a weight
+    return named.every(({ n }) => n <= 4) || says(t) ? { named } : null; // "20 on the press" is a weight
   }
   const two = t.match(TWO_OF_THEM);
+  const [first, then] = t.split(/ (?:and then|and|then) /);
+  if (two && (many(first, low(two[1], two[2])) || many(then, low(two[3], two[4])))) return null; // "eight reps and one left" is one set told whole
   return two && ok(low(two[1], two[2]), low(two[3], two[4])) ? { two: [low(two[1], two[2]), low(two[3], two[4])] } : null;
 }
 

@@ -78,14 +78,19 @@ export const commands = {
     else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
     if (['number', 'unclear'].includes(cmd.type) && cmd.n >= 5 && t - this.whichAt < WHICH_MS && this.whichWhat !== 'reps') cmd = { type: 'weight', weight: cmd.n }; // "say the pounds you want"
     if (t - this.whichAt < WHICH_MS && this.whichWhat === 'reps' && ['log', 'number'].includes(cmd.type) && cmd.rir == null) cmd = { type: 'aim', reps: cmd.reps ?? cmd.n };
-    if (cmd.was && !this.hadIt(this.atHand().ex, cmd.weight)) cmd = { type: 'unclear', n: cmd.weight }; // "ten was fine": reps, unless ten was the weight
+    if (cmd.was && (!this.hadIt(this.atHand().ex, cmd.weight) || this.lastWork()?.reps === cmd.weight)) cmd = { type: 'unclear', n: cmd.weight }; // "ten was fine": reps, unless ten was the weight
+    if (cmd.back && !this.hadIt(this.atHand().ex, cmd.weight)) { // "back to ten", and it never had ten: nothing changes, and it says how
+      const line = this.unchanged(text);
+      if (line) this.reply(line);
+      return Boolean(line);
+    }
     this.whichAt = ['weight', 'aim'].includes(cmd.type) ? -Infinity : this.whichAt;
     if (cmd.type === 'number' && this.twoWays(cmd.n)) {
       this.inAll = 'soon'; // 'asked' once it has been said (buddy.js, tick)
       this.reply(W.IN_ALL_LINE, { asks: true });
       return true;
     }
-    const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir };
+    const numbers = cmd.type === 'number' ? this.meant(cmd.n) : { reps: cmd.reps, rir: cmd.rir, fix: cmd.fix };
     if (this.ending && cmd.type === 'resume' && /\b(keep going|carry on|continue|resume)\b/.test(normal(text))) cmd = { type: 'no' }; // "keep going", as the button beside it says
     if (this.ending && cmd.type === 'more') cmd = { type: 'no' }; // "not yet", "hold on"
     if (this.confirm && this.ending && cmd.type === 'yes' && text && !this.saidEnding(t)) return true; // the same yes written twice, or one meant for the line before
@@ -350,7 +355,7 @@ export const commands = {
   putRight(cmd) {
     if (this.lastSaid === 'weight') return { ...cmd, type: 'weight', weight: cmd.n };
     if (this.lastSaid === 'used') return { ...cmd, type: 'used', weight: cmd.n };
-    if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n };
+    if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n, fix: true };
     return this.lastSaid ? { type: 'log', reps: cmd.n } : cmd;
   },
 
@@ -482,14 +487,15 @@ export const commands = {
   },
 
   /** Numbers for the last working set. With a key they start the conversation; without, a short yes. */
-  numbers({ reps = null, rir = null }, text) {
-    const asked = reps == null ? this.tankOf().at(-1) ?? this.leftRows().at(-1) : null; // of a pair: how hard it was is about the one the question names
+  numbers({ reps = null, rir = null, fix = false }, text) {
+    const asked = reps == null ? (fix ? this.toldNow() : null) ?? this.owedRow() ?? null : null; // of a pair: how hard it was is about the one the question names, and put right it is the one just told
     const i = asked ?? this.session.log.findLastIndex((r) => r.kind === 'work');
     if (i < 0) return false;
     if (reps == null && rir == null) return false;
     const owed = this.inAll === 'soon' && reps == null; // "one", "two left", and we haven't asked yet: that still comes
     if (reps == null && this.hurried && !this.fewer) this.askAll(); // "did you get them all?" "three left" is no answer to that: once more
     this.session.fix(i, { reps, rir });
+    if (rir != null) this.toldRow = i;
     const other = rir != null ? this.leftRows() : [];
     if (other.length) this.tank = { at: this.now(), rows: other, quiet: true, pair: true }; // of a pair: now the other one
     this.lastSaid = reps != null ? 'reps' : 'rir';
@@ -522,14 +528,15 @@ export const commands = {
 
   /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param {number} more over 4 */
   hadMore(more) {
-    const k = this.session.log.findLastIndex((r) => r.kind === 'work');
+    const k = this.owedRow() ?? this.session.log.findLastIndex((r) => r.kind === 'work'); // of a pair, the one the question names
     this.session.fix(k, { rir: 4 });
+    this.toldRow = k;
     const row = this.session.log[k];
     row.more = more;
     this.tank = this.leftRows().length ? { at: this.now(), rows: this.leftRows(), quiet: true, pair: true } : null;
     this.log.sets(this.session.log);
     const comes = this.session.steps.slice(this.session.i + 1).some((x) => x.ex === row.ex && x.kind === 'work');
-    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true })) || `${more} more. Heavier next time.`);
+    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true, row })) || `${more} more. Heavier next time.`);
   },
 
   /** Say a limit's question, if there is one. @returns {boolean} there was */
@@ -547,8 +554,7 @@ export const commands = {
    * @param {'lighter'|'heavier'} dir @param {string} [said] Claude's words, kept when the change went through
    * @returns {string|null} what to say; null: nothing to change
    */
-  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, sure = false, gear: withGear = true } = {}) {
-    const row = this.lastWork();
+  changeWeight(dir, said = '', { aim: withAim = true, theirs = false, sure = false, gear: withGear = true, row = this.lastWork() } = {}) {
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
     const may = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
@@ -631,9 +637,9 @@ export const commands = {
     return set(to);
   },
 
-  /** Has this lift stood at this weight today, by the plan, by their word or by a set? */
+  /** Has this lift stood at this weight, by the plan, by their word or by a set? A warm-up's doesn't count. */
   hadIt(ex, lb) {
-    return this.limits.planned[ex] === lb || Boolean(this.stood[ex]?.has(lb)) || this.session.log.some((r) => r.ex === ex && r.weight === lb) || this.session.steps.some((x) => x.ex === ex && x.weight === lb);
+    return this.limits.planned[ex] === lb || this.limits.history.best[ex] === lb || Boolean(this.stood[ex]?.has(lb)) || [...this.session.log, ...this.session.steps].some((x) => x.ex === ex && x.kind === 'work' && x.weight === lb);
   },
 
   /** Back up to a weight it stood at before is no jump, and isn't asked about: unless the last set there or above was all they had. */
