@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "split-squat,rfe-split-squat,rfe-1half,goblet-squat,db-squat,bodyweight-squat,reverse-lunge,leg-extension,leg-curl,calf-raise,calf-raise-bw,rdl,ez-rdl,sl-rdl,db-hip-thrust,ez-hip-thrust",
+  "--man",
+  "film",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 168
+}
