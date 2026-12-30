@@ -1,0 +1,31 @@
+live: {"version":"ca5bb4d 2026-12-30T11:42Z","carries":1}
+
+phone 1/27 4 s 
+phone 2/27 4 s 
+phone 3/27 20 s timed out waiting for the page after Back
+phone 4/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 5/27 20 s page: TypeError: Cannot read properties of null (reading 'click')
+phone 6/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 7/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 8/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 9/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 10/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 11/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 12/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 13/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 14/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 15/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 16/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 17/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 18/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 19/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 20/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 21/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 22/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 23/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 24/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 25/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+phone 26/27 20 s page: TypeError: Cannot set properties of null (setting 'scrollTop')
+phone 27/27 20 s page: TypeError: Cannot read properties of null (reading 'hidden')
+(node:2710) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,300 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "js": "window.scrollTo(0,500); scrollY",
+    "pic": "list"
+   },
+   "got": 500,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:26. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start | Your plan | Gym buddy can't chat. Add the Claude key: ride page, Preflight, Coach's voice. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest | Tap a lift to see how. | − | 20 | lb each | + | − | 5 | lb each | + | Overhead triceps | − | 8 | lb | + | 3 × 13 | Pull-apart | medium | 2 × 18 | Your progress › | 14 of 30 workouts · lifts, tape | This week › | 2 of 4 done · Incline and curls today | Plan settings › | 4 days · Build · supersets | Pick what to work › | Next to fill in: shoulders",
+    "bar": " | ",
+    "y": 500,
+    "at": "strength.html"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 3,
+   "pic": "phone-01-list.png"
+  },
+  {
+   "step": {
+    "js": "(()=>{const l=[...document.querySelectorAll('#plan-row button, #plan button, #day-lifts button, .st-lift-tile, #plan [role=button]')].filter(e=>e.checkVisibility()); const b=l[4]??l.at(-1); const t=b?.textContent; b?.click(); return [l.length,t,scrollY]})()",
+    "wait": 4,
+    "pic": "film"
+   },
+   "got": [
+    16,
+    "−",
+    500
+   ],
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Incline press, curls, back · 20 sets | About 38 min. Start now, done by 7:26. | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb), band. | Start | Your plan | Gym buddy can't chat. Add the Claude key: ride page, Preflight, Coach's voice. | Today | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Mon | Bench | Tue | Thighs | Wed | Rest | Tap a lift to see how. | − | 20 | lb each | + | − | 5 | lb each | + | Overhead triceps | − | 8 | lb | + | 3 × 13 | Pull-apart | medium | 2 × 18 | Your progress › | 14 of 30 workouts · lifts, tape | This week › | 2 of 4 done · Incline and curls today | Plan settings › | 4 days · Build · supersets | Pick what to work › | Next to fill in: shoulders",
+    "bar": " | ",
+    "y": 500,
+    "at": "strength.html"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{\"curl\":{\"weight\":10,\"guess\":false,\"own\":true}}"
+   },
+   "sec": 7,
+   "pic": "phone-02-film.png"
+  },
+  {
+   "step": {
+    "back": true,
+    "pic": "film-back"
+   },
+   "error": "timed out waiting for the page after Back"
+  },
+  {
+   "step": {
+    "js": "scrollY"
+   },
+   "got": 0,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 6
+   },
+   "there": false,
+   "error": "page: TypeError: Cannot read properties of null (reading 'click')"
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 6
+   },
+   "lost": 1,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "set": 2
+   },
+   "sets": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "run": 20
+   },
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "js": "[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')"
+   },
+   "got": "",
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "options",
+    "wait": 4,
+    "pic": "options-voice"
+   },
+   "lost": 1,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "js": "[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')"
+   },
+   "got": "",
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "how do I do this",
+    "wait": 6,
+    "pic": "how-voice"
+   },
+   "lost": 5,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "js": "[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')"
+   },
+   "got": "",
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "back",
+    "wait": 5,
+    "pic": "back-voice"
+   },
+   "lost": 1,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "js": "[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')"
+   },
+   "got": "",
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "options",
+    "wait": 4,
+    "pic": "options-with-question"
+   },
+   "lost": 1,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "js": "[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')"
+   },
+   "got": "",
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "set": 25
+   },
+   "sets": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "run": 12
+   },
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "I got 9",
+    "wait": 5,
+    "pic": "end-1"
+   },
+   "lost": 3,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "all of them",
+    "wait": 5
+   },
+   "lost": 3,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "I got eight",
+    "wait": 5
+   },
+   "lost": 3,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "skip",
+    "wait": 4
+   },
+   "lost": 1,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "say": "seven",
+    "wait": 5,
+    "pic": "end-2"
+   },
+   "lost": 1,
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  },
+  {
+   "step": {
+    "js": "(()=>{const s=document.getElementById('summary'); s.scrollTop=99999; window.scrollTo(0,99999); return [s.scrollTop,scrollY,s.scrollHeight,s.clientHeight]})()",
+    "pic": "end-bottom"
+   },
+   "error": "page: TypeError: Cannot set properties of null (setting 'scrollTop')"
+  },
+  {
+   "step": {
+    "js": "[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>(e.id||'-')+':'+e.textContent.trim().slice(0,24)).join(' | ')"
+   },
+   "got": "",
+   "coach": [],
+   "error": "page: TypeError: Cannot read properties of null (reading 'hidden')"
+  }
+ ],
+ "errors": []
+}
