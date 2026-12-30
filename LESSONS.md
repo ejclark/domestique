@@ -67,7 +67,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; short loads; limit hit: why? [83, 84, 137, 148, 239]
+- Bank before/after; short loads; limits: why? [83, 84, 137, 148, 239]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
