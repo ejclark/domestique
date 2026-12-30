@@ -1,0 +1,6 @@
+close-press film: 188 s
+close-press-wrong film: 189 s
+close-press-right film: 99 s
+1 lifts
+(node:2437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

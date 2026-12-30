@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/next.mjs",
+  "close-press",
+  "--films",
+  "--outfit",
+  "tank",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 287
+}
