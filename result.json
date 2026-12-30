@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "band-curl",
+  "--films",
+  "--side",
+  "1080",
+  "--man",
+  "film",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 139
+}
