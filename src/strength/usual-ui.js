@@ -25,8 +25,8 @@ const COUNTED = { each: 'lb in each hand', one: 'lb, one dumbbell' };
 /** Is this workout's start only guessed, with nobody asked yet? @param {{items: object[]}} workout @param {object|null} usual store.data.usual */
 export const asksUsual = (workout, usual) => !usual && workout.items.some((it) => it.guess && ['each', 'one', 'ez'].includes(EXERCISES[it.ex].load));
 
-/** "Not sure" is an answer for that start: until a workout has settled the weights, the coach asks again at the next one (Eric, Dec 29: 10 lb on a bench he presses 45 on, and nobody asked). */
-export const asksAgain = (workout, usual, sessions, now) => Boolean(usual) && !Object.keys(usual.weights ?? {}).length && now - usual.at > 10 * 60000 && !sessions.some((s) => s.at > usual.at) && asksUsual(workout, null);
+/** "Not sure" is an answer for that morning: until a workout has settled the weights, the coach asks again another day. */
+export const asksAgain = (workout, usual, sessions, now) => Boolean(usual) && !Object.keys(usual.weights ?? {}).length && now - usual.at > 12 * 3600000 && !sessions.some((s) => s.at > usual.at) && asksUsual(workout, null);
 
 /** The lines to fill in, the deadlift by the name the voice page has (ask-ui.js). @param {object} kit @param {Record<string, number>} told */
 export const usualRows = (kit, told = {}) => ASKED.map((ex) => EXERCISES[ex]).filter((ex) => hasKit(ex, kit))
