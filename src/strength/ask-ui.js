@@ -137,7 +137,9 @@ export function askBox(host, { onPick, onWipe }) {
     const box = make('div', 'st-ask-ways');
     box.dataset.n = String(q.buttons.length);
     box.append(...q.buttons.map(([id, label], k) => button(label, k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
-    return [make('p', 'st-ask-line', q.line), ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
+    const line = make('p', 'st-ask-line', q.choice ? q.line.slice(0, -q.choice.length) : q.line);
+    if (q.choice) line.append(make('span', 'st-ask-choice', q.choice)); // what the buttons say again: a phone's rest has no room for it
+    return [line, ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
   }
   return (q) => {
     host.hidden = !q;
