@@ -232,8 +232,9 @@ test('cost: a page judged by size is read whole again when much of it changed, n
   assert.equal(at(3), 'recheck');
   assert.equal(at(40), 'full');
   assert.equal(at(Infinity), 'full', 'no walk kept of any whole reading');
-  assert.equal(share('0:01  a\n0:02  b', '0:09  a\n0:12  b'), 0);
-  assert.equal(share('0:01  a\n0:02  b', '0:01  a\n0:02  c'), 50);
+  const seen = (...phrases) => phrases.map((x, i) => `0:0${i}  ON SCREEN NOW (new): ${x}`).join('\n');
+  assert.equal(share(seen('Warm-up', '128 W'), seen('131 W', 'Warm-up')), 0, 'the legs are no change');
+  assert.equal(share(seen('Warm-up', 'Pause'), seen('Warm-up', 'Stop')), 50);
 });
 
 test('cost: the reader of a change opens the pictures that changed and their neighbours', () => {

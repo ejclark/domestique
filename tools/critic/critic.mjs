@@ -28,7 +28,7 @@ import { codeHash, walk } from './walk.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const KINDS = ['missing', 'words', 'layout', 'timing', 'flow', 'teaching', 'idea'];
 const MOST_RECHECKS = 3;
-/** Percent of a page's lines that differ before the whole of it is read again. */
+/** Percent of a page's phrases that differ before the whole of it is read again. */
 const BIG = 20;
 const MOST_GLANCES = 11;
 const LIFT = 'strength.html';
@@ -150,10 +150,11 @@ export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2
 const UNSEEN = /lifter3d|\.glb$|\.(mp3|wav|ogg)$/;
 export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n'));
 
-/** How much of what a person meets differs between two walks, in percent of their lines. */
+/** How much of what stood on the screen differs between two walks, in percent of their phrases. Not by lines: the ride's clock and legs make 15% of those new in the same version. */
 export function share(was, is) {
-  const d = changed(was, is);
-  return Math.round((100 * (d.gone.length + d.come.length)) / Math.max(1, was.split('\n').length + is.split('\n').length));
+  const [a, b] = [phrases(was, 4, true), phrases(is, 4, true)];
+  const apart = a.stayed.filter((p) => !b.all.has(p)).length + b.stayed.filter((p) => !a.all.has(p)).length;
+  return Math.round((100 * apart) / Math.max(1, a.stayed.length + b.stayed.length));
 }
 
 /**
@@ -182,8 +183,8 @@ export function changed(was, is) {
 }
 
 /** The version this one came from: of those judged, the one whose walk differs least. Several builders judge side by side, so the last row may be somebody else's. */
-export function closest(judged, walkOf, now) {
-  const far = (r) => { const t = walkOf(r.id); if (!t) return Infinity; const d = changed(t, now); return d.gone.length + d.come.length; };
+export function closest(judged, walkOf, now, apart = (was, is) => { const d = changed(was, is); return d.gone.length + d.come.length; }) {
+  const far = (r) => { const t = walkOf(r.id); return t ? apart(t, now) : Infinity; };
   return judged.map((r) => ({ r, d: far(r) })).sort((x, y) => x.d - y.d)[0].r;
 }
 
@@ -260,7 +261,11 @@ async function run({ root, ledger, page, full, at, walked }) {
   const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
-  if (mode.kind === 'recheck') mode.of = closest(mode.of, kept, heard);
+  if (mode.kind === 'recheck') {
+    // the ride's clock and legs make noise of their own, so there phrases decide, and among equals the newest that said and showed the same
+    const like = (r) => (r.talk === sig.talk) + (r.looks === sig.looks);
+    mode.of = spoken === null ? closest(mode.of, kept, heard) : closest(mode.of.map((r, i) => ({ r, i })).sort((x, y) => like(y.r) - like(x.r) || y.i - x.i).map((x) => x.r), kept, text, (was, is) => share(was.split('\nROOM ON THE SCREEN')[0], is));
+  }
   const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, shots: shotsOf(seen), sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');

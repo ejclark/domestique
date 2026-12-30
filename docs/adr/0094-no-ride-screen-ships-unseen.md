@@ -20,7 +20,8 @@ single picture shows: a sensor that drops out, a pause, a line said at the wrong
 - **What the critics changed for good**: the coach says one thing at a time and nothing while all is well; a pause, a lost sensor and a target look the same on every view.
   When the coached sensor is lost, what to ride by stands where the target stood.
 
-- **Size, not a count, calls for a whole reading** (Dec 29). Of 24 paid readings none found a change that made the page worse, and the six whole ones kept naming
+- **Size, not a count, calls for a whole reading** (Dec 29). Counted by phrases on the screen, since two walks of
+  one version differ in 15% of their lines. By this rule two of the six whole readings so far would have run. Of 24 paid readings none found a change that made the page worse, and the six whole ones kept naming
   the same open points: heart rate near its limit, a ride without sensors, Discard beside Resume. The lifting page keeps its count: there the whole readings did
   find about a dozen new points, on getting off a heavy bench press.
 - **A reader of a change opens what changed**: nine releases in a row changed none or one of the lifting page's 37 pictures. Two planted faults, read this way by
