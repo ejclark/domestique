@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { troubleTold } from '../../src/strength/buddy-ui.js';
 import { loadSay } from '../../src/strength/live-ui.js';
 
 const s = (load, weight) => ({ ex: 'x', name: 'X', load, weight, reps: 10 });
@@ -34,6 +35,13 @@ test('The weight has one place and one size: nothing in the sheet moves it or re
 });
 test('Only a phone held upright: a laptop, a TV and a phone on its side never see this sheet', () => {
   assert.equal(sheet.replace(/@media \(orientation: portrait\) and \(max-width: 599px\) \{[\s\S]*\}\s*$/, '').trim(), '');
+});
+test('Why does it not hear me? Said for nine seconds once a workout, for each thing that is wrong, and no later rest opens with it again', () => {
+  const seen = new Map(), at = (what, sec, sight = true) => troubleTold(seen, what, sight, 1000 * sec);
+  assert.equal(at('blocked', 0, false), false); assert.equal(at('blocked', 60), false, 'the clock starts when a set or a rest is there to say it in');
+  assert.equal(at('blocked', 68), false); assert.equal(at('blocked', 69), true); assert.equal(at('blocked', 300), true, 'the next rest: the microphone itself says it');
+  assert.equal(at('listening', 301), false); assert.equal(at('offline', 302), false, 'something else is wrong: that is new'); assert.equal(at('offline', 311), true);
+  const strip = read('lift-strip.css'); assert.match(strip, /\[data-told="true"\] > \.st-buddy-text \{ visibility: hidden; \}/); assert.doesNotMatch(strip, /animation/, 'an animation began again in every rest');
 });
 test('Back and End workout stand behind one button that says so, and voice has both', () => {
   const html = read('strength.html');
