@@ -21,11 +21,11 @@ const NEAR = 4;
 export const liftBackScenario = {
   name: 'Back comes back to the spot, from every lifting screen',
   async run(p, base) {
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !localStorage.getItem('domestique:strength')) localStorage.setItem('domestique:strength', JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, sessions: [{ name: 'Day A', at: 5, minutes: 30 }] }))` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !localStorage.getItem('domestique:strength')) localStorage.setItem('domestique:strength', JSON.stringify({ startAt: Date.now() - 9 * 864e5, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, sessions: [{ name: 'Day A', at: Date.now() - 3 * 864e5, minutes: 30 }] }))` });
     const bad = [], stood = {};
     for (const [width, height] of [[412, 785], [360, 640]]) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
-      await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the lifting page'); await wait(300);
+      await p.go(`${base}index.html`); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the lifting page'); await wait(300);
       /** In by a tap, out by `way`; how far what was tapped moved on the screen. */
       const trip = async (name, door, close, way) => {
         p.doing = `${name} at ${width}, ${way}`;
