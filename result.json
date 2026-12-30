@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "calf-raise,calf-raise-bw,rdl,ez-rdl,sl-rdl,db-hip-thrust,ez-hip-thrust,glute-bridge,reverse-crunch",
+  "--stills",
+  "--man",
+  "bends",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 126
+}
