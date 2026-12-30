@@ -1,0 +1,4 @@
+FAIL  a tired lifter: every screen between two sets whole, and "back" keeps the set  6999 ms  laptop: never held, but set, at laptop: the workout still on; 3 did not load, first 404 http://127.0.0.1:42375/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":7917,"results":[{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":false,"ms":6999,"why":"laptop: never held, but set, at laptop: the workout still on; 3 did not load, first 404 http://127.0.0.1:42375/favicon.ico","errors":[]}]}
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
