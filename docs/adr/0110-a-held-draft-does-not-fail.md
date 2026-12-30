@@ -12,7 +12,7 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 - **A draft that only owes a reading passes, and its last check isn't called `test`** but "held, something is owed" (from ADR 0124 also a word about a draft that goes live inside it). The rule on main asks
   for `test`: a commit without it can't be merged. So the green of a held draft is no use to a merge, whoever marks it ready and however.
 - **One list decides both.** `gate.mjs --owed` names the pages, for a draft only. The tests let by the missing reading of those pages and
-  nothing else; the check is called `test` only when that list came back empty. A word lost on the way means held; a crash fails the job.
+  nothing else; a draft's check says "owed" unless that list came back empty. A word lost on the way means held; a crash fails the job.
 - **Marking it ready runs the whole gate again** (`ready_for_review`), with nothing let by: `test` comes back red while a reading is owed.
 - **Ready and really broken is red, as `test`**, reading or not (until Dec 30 a draft too, see below). A new page no critic knows, or a stop nobody answered on a page that was read: also red.
 - **A look that says "no" is an answer, not a broken run.** The job that asked gets the code and ask.mjs ends with 1 on it. The run is red
@@ -25,7 +25,7 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 - Mute the mails: the real ones go too; rejected.
 
 ## Consequences
-- Easier: a red mail on a draft is a test or a browser check that failed.
+- Easier: a red mail is a pull request that was marked ready, or main (since Dec 30).
 - Harder: a tool that waits for a check called `test` has to know a held draft has none.
 - A run started again from before the draft was marked ready still counts as the draft's: held, never `test`.
 - Known and older than this: a green `test` from before main moved stays on its commit, since the rule isn't "up to date". Marking ready
@@ -43,5 +43,8 @@ to see what fails. Each mailed the owner, who can do nothing with it: the job th
   worth nothing to a merge. Marking it ready runs the whole gate again, with nothing let off.
 - **That last check is red when a part failed.** GitHub calls a job that was let off a success in `needs` (seen on pull request 238), so the
   check asks for how each part really ended. Jobs merge their own work: nothing broken may look green to them.
+- **Opened again, a draft is strict.** Its commit may still carry a green `test` from a time it was ready, and only a new `test` replaces that.
+  Left open, and rare: a new pull request made from the very same commit.
+- The thumb press (`thumb-press.yml`) lets a draft off the same way, and runs again when it is marked ready.
 - Weighed: mute the mails (the real ones go too), a filter in the mailbox (hides a broken release with the rest); both rejected.
 - Harder: the run's own mark is green on a broken draft. Read the checks, or follow.mjs, which does.

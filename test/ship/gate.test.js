@@ -20,7 +20,7 @@ test('the check is there by its name on every pull request: renamed or filtered,
 /** What the tests' job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
 const cleared = (owed) => new Function('steps', `return ${job('unit').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ reading: { outputs: { owed: owed ?? '' } } });
 /** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
-const named = ({ owed, unit = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '', draft = false }) => new Function('github', 'needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ event: { pull_request: { draft } } }, { unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
+const named = ({ owed, unit = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '', draft = false, action = 'synchronize' }) => new Function('github', 'needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ event: { action, pull_request: { draft } } }, { unit: { result: unit, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
 /** Does it pass? Its one step, with the results filled in. */
 const passes = (o) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
@@ -58,14 +58,25 @@ test('a draft still being built mails nobody and can never be merged by what it 
   const lets = (name, github) => new Function('github', `return ${(job(name).match(/^    continue-on-error: \$\{\{ (.*) \}\}$/m)?.[1] ?? 'false').replace('pull_request.draft', 'pull_request?.draft')}`)(github);
   for (const name of [...NEEDED, 'test']) {
     assert.equal(lets(name, { event: { pull_request: { draft: true } } }), true, `${name}: a draft's failure stays on the pull request`);
-    for (const strict of [{ event: { pull_request: { draft: false } } }, { event: {} }]) assert.equal(lets(name, strict), false, `${name}: ready, on main or by hand, a failure fails the run`);
+    for (const strict of [{ event: { action: 'ready_for_review', pull_request: { draft: false } } }, { event: {} }, { event: { action: 'reopened', pull_request: { draft: true } } }]) assert.equal(lets(name, strict), false, `${name}: ready, on main, by hand or opened again, a failure fails the run`);
   }
   assert.equal(lets('ship', { event: {} }), false);
   assert.equal(yml.match(/^    continue-on-error/gm).length, NEEDED.length + 1, 'no other job');
 });
 
+test('a draft opened again is strict: its commit may still carry a green `test` from when it was ready, and only a new one replaces that', () => {
+  for (const which of NEEDED) assert.equal(named({ draft: true, action: 'reopened', [which]: 'failure' }), MERGE_ASKS_FOR, which);
+  assert.notEqual(named({ draft: true, action: 'reopened', owed: 'strength.html' }), MERGE_ASKS_FOR);
+});
+
+test('the thumb press lets a draft off too, and runs again when it is marked ready', () => {
+  const thumb = readFileSync(new URL('../../.github/workflows/thumb-press.yml', import.meta.url), 'utf8');
+  assert.match(thumb, /^  pull_request:\n    types: \[opened, synchronize, reopened, ready_for_review\]$/m);
+  assert.match(thumb, /^    continue-on-error: \$\{\{ github\.event\.pull_request\.draft == true \}\}$/m);
+});
+
 test('a draft with a broken part ends on a red check: GitHub calls a part that was let off a success, so the last check asks how each really ended', () => {
-  const step = job('test').match(/- name: How each part of a draft really ended\n        if: github\.event\.pull_request\.draft == true\n[^]*?        run: \|\n((?: {10}.*\n)+)/)[1].replace(/^ {10}/gm, '');
+  const step = job('test').match(/- name: How each part of a draft really ended\n        if: github\.event\.pull_request\.draft == true && github\.event\.action != 'reopened'\n[^]*?        run: \|\n((?: {10}.*\n)+)/)[1].replace(/^ {10}/gm, '');
   const dir = mkdtempSync(join(tmpdir(), 'gate-'));
   /** What the step ends with when GitHub lists these. gh is made up; its --jq is really run, so the shape asked for is the shape GitHub gives. */
   const ends = (jobs, answers = true) => {

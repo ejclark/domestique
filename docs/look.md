@@ -32,5 +32,5 @@ Pictures, words and numbers are kept for a week; `LEFT-OUT.txt` names what wasn'
 ## From a changed page to a released one
 1. Commit, `push.mjs --draft`, open the pull request as a draft. GitHub tests all of it and calls it held: no critic has read this version.
 2. `ask.mjs critic`. It ends with the critics' prompts, or with a receipt when nothing they judge changed.
-3. Let the critics read, record as `docs/critics.md` says, commit the receipt, `push.mjs`. The check is then called `test`, and is green.
-4. Release as in `docs/ship-safety.md`. While it is held nothing can be released: main asks for `test`, and a held run doesn't give it (ADR 0110).
+3. Let the critics read, record as `docs/critics.md` says, commit the receipt, `push.mjs`. The draft's last check is then "held, still a draft", and green.
+4. Release as in `docs/ship-safety.md`. Marking it ready runs everything again and gives `test`, which main asks for; a draft never has it (ADR 0110).
