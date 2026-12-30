@@ -13,7 +13,7 @@
 .st-rep[data-film="true"]:has(video) > img { display: none; } /* the still stands until his film is there */
 
 @media (orientation: portrait) and (max-width: 599.98px) {
-  .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --name: clamp(40px, calc(8.4 * var(--dvh, 1dvh)), 76px); --top: calc(46px + var(--name)); max-width: none; padding: 0 0 calc(var(--foot) + 20px); }
+  .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --name: clamp(40px, calc(8.4 * var(--dvh, 1dvh)), 76px); --top: calc(50px + var(--name)); max-width: none; padding: 0 0 calc(var(--foot) + 20px); }
   .st-lift #pick:not([hidden], [data-open="true"]) { display: flex; flex-direction: column;
     & > .st-now { display: contents; }
     & > *, & > .st-now > * { margin-inline: 16px; }
@@ -23,15 +23,15 @@
     & > .st-now > #day-more { display: none; }
 
     /* ---------- the top ---------- */
-    & > .st-front { display: grid; grid-template: "line plan" 46px "name date" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
+    & > .st-front { display: grid; grid-template: "line plan" 50px "name date" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
     & > .fr-bar { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
     & > .fr-bar .fr-name { gap: 0; padding: 0; font-size: 0; }
-    & > .fr-bar .fr-home { width: 44px; height: 44px; margin: 1px 0 0 10px; } /* a button to look at: it is the way home */
-    &:has(> .fr-bar) > .st-front > :is(#front-back, #front-line) { padding-left: 66px; }
+    & > .fr-bar .fr-home { width: 44px; height: 44px; margin: 2px 0 0 12px; } /* a button to look at: it is the way home */
+    &:has(> .fr-bar) > .st-front > :is(#front-back, #front-line) { padding-left: 68px; }
     & > .st-front > button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 600 15px/1.15 var(--font-text); text-align: left; }
     & > .st-front > :is(#front-back, #front-line) { grid-area: line; justify-self: start; }
     & > .st-front > #front-back { color: var(--strong); font-weight: 700; font-size: 17px; }
-    & > .st-front > #front-plan { grid-area: plan; color: var(--strong); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    & > .st-front > #front-plan { grid-area: plan; justify-self: end; color: var(--strong); font-weight: 700; font-size: 16px; white-space: nowrap; }
     & > .st-front .st-mk { width: 14px; height: 14px; margin: 0 6px 0 0; }
     & > .st-front > #front-plan .st-mk { margin: 0 0 0 6px; transform: rotate(90deg); }
     & > .st-front > #front-line[data-done="true"] { color: var(--done); }
