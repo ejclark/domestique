@@ -111,7 +111,7 @@ function plain(mobile) {
     const r = e.getBoundingClientRect();
     const words = e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!words || !r.width) continue;
-    if (r.right > W + 2 || r.left < -2) { if (!e.closest('#tech-cards, #gear-cards')) out.push(`"${words}" runs off the side`); }
+    if (r.right > W + 2 || r.left < -2) { if (!e.closest('#gear-cards')) out.push(`"${words}" runs off the side`); }
     if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).overflowX !== 'visible') out.push(`"${words}" is cut off`);
     if (mobile && e.tagName === 'BUTTON' && r.height < 44) out.push(`button "${words}" is ${Math.round(r.height)} px high`);
     if (!mobile && !e.children.length && parseFloat(getComputedStyle(e).fontSize) * k < 18 && r.top < innerHeight) out.push(`"${words}" is ${Math.round(parseFloat(getComputedStyle(e).fontSize) * k)} px`);
@@ -432,8 +432,6 @@ export const WALKS = [
     if (await h.up('how')) await h.tap('how');
     await h.run(2);
     await snap('goblet-how', 'You asked how to do the goblet squat.');
-    await p.evaluate(`[...document.querySelectorAll('#tech-cards [data-card="start"]')][0]?.scrollIntoView({ block: 'center', inline: 'center' })`); await h.run(1);
-    await snap('goblet-hold', 'You look at how to hold it.');
   } },
   { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
     const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };
