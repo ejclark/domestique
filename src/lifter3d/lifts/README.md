@@ -13,4 +13,4 @@ node tools/lifter3d/lifts/chaos.mjs --lift curl         # the lift on 200 slight
 - He is built facing −x. A lift done facing the head end of the bench builds the same way and is turned as a whole with `spin(pose, 180)` and `faces: 'head'`.
 - An arm that swings freely is written as two bone directions (`limb`), so joint angles are exact. An arm or foot that holds on to something is written as a point (`reachTo`, `flat`, `onBall`).
 - A number from the technique sheets is a source's; the rest is our judgment. Each file lists both.
-- How far a joint goes, with its source and our own allowance apart: `../limits.js`. `test/strength/lifter3d-lifts.test.js` holds every lift to all of it; known misses are named there.
+- How far a joint goes, with its source and our own allowance apart: `../limits.js`. `test/strength/lifter3d-lifts.test.js` holds every lift to all of it; known misses are named there. How fast a limb rolls, how far a joint opens sideways and whether toes and kneecap agree: `node tools/lifter3d/lifts/roll.mjs`, held by `test/strength/lifter3d-roll.test.js`. Near straight a joint keeps the way it had while bent (`../hinge.js`).
