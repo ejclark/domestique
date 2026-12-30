@@ -37,7 +37,7 @@ test('Q: "I told it what I usually lift, then its line dropped. Is it still ther
 test('Q: "I called ready early, then said done over its Go. Did it save that?" It asks first; done again, and it does', async () => {
   const g = gym({ room: true });
   g.b.counting = () => true;
-  await g.say('coach ready');
+  g.b.command({ type: 'ready' }, ''); // pressed, so there is time to get in
   await g.wait(12);
   await g.say('coach done');
   assert.equal(g.session.log.length, 0);

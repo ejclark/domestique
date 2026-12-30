@@ -59,10 +59,10 @@ test('Q: It asked "Over so soon? Tell me again." Do I have to say its name to te
   const words = async (ask) => {
     const g = await started({ room: true, workout: { name: 'S', items: [{ ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15 }] } });
     g.buddy.counting = () => true; // the figure counts, as on the page
-    await g.wait(11);
+    await g.wait(6);
     if (ask) await g.say("coach, I'm done");
     if (ask) assert.equal(g.session.phase, 'set', 'it asks before it ends a set that has hardly begun');
-    await g.wait(ask ? 11 : 1);
+    await g.wait(ask ? 11 : 5);
     await g.say('done');
     await g.wait(1);
     return g.session.phase;
@@ -124,26 +124,17 @@ test('Q: The weight changed. Does "Go" come while I am still turning the dials?'
   assert.equal(g.session.phase, 'set', 'the same weight again starts on the clock');
 });
 
-test('Q: I am set up, but not rested. Does "ready" throw my rest away?', async () => {
+test('Q: I said ready and there is rest left. Do I have to say it again? No, once is enough (Dec 30); "back" gives the rest back', async () => {
   const g = await started();
   await did(g);
   await g.say('too heavy');
   await g.wait(8);
   await g.say('ready');
   await g.wait(1);
+  assert.equal(g.session.phase, 'set');
+  await g.say('go back');
+  await g.wait(1);
   assert.equal(g.session.phase, 'rest');
-  assert.match(g.last(), /^\d+ seconds left\. Say ready again to go now\.$/);
-  await g.wait(70);
-  assert.doesNotMatch(g.b.view().answer, /seconds/, 'and a count of seconds does not stay up to be wrong');
-  await g.wait(20);
-  assert.equal(g.session.phase, 'set', 'and it starts by itself when the rest is over');
-  await did(g);
-  await g.say('too heavy');
-  await g.wait(3);
-  await g.say('ready');
-  await g.wait(3);
-  await g.say('ready');
-  assert.equal(g.session.phase, 'set', 'said twice, it goes now');
 });
 
 test('Q: I did 7 at 20, then 10 and 10 at 17.5. What does next time ask for?', () => {

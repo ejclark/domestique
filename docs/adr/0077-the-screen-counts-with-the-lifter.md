@@ -77,6 +77,12 @@ long to scroll and wordy, at the moment it is needed most.
 - `tools/e2e/lift-screens.mjs` opens every kind of moment at seven sizes and fails on a word too many, cut off or covered.
   One of its two lifters uses the buttons; the other touches nothing after Start and says every step.
 
+- **When a set starts (Dec 30).** One rule: with something to set up (a lift not done yet today, or a new weight on the dials) it waits for "ready";
+  everything else starts at 0 on the one clock of the rest, with the getting in on that clock. Said, "ready" means in place: five seconds to the first
+  rep. Pressed, it keeps the time to get in, because the button is at the screen. "Go" while they get in is now. Nothing said moves a count that runs, but
+  "wait", "stop", a rep number, "slower" and "start over"; a remark doesn't hold the rest either, unless Claude is in the talk. Every number is said, also
+  over their talk. Before, a spoken "ready" was followed by up to fifteen seconds, "go" began them again, and "ready" with rest left was asked for twice.
+
 ## Consequences
 - Each thing is on the screen once: `next-pics`, the arms-out line and the repeated cue are gone.
 - The workout screen never scrolls and owns its right edge: `overflow: hidden` on the page while a set is open, because a

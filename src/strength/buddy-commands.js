@@ -9,6 +9,7 @@ import { followSet, found, mostOf, putOn, repsAt, takeLoad } from './next-load.j
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
 import { wholeLine } from './plain-talk.js';
+import { READY_SEC } from './session.js';
 import { askedBack, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
 import { tried } from './step-back.js';
@@ -109,6 +110,7 @@ export const commands = {
       else this.reply('Okay.');
       return true;
     }
+    if (cmd.type === 'yes' && s.phase === 'set' && this.nudged && this.through === s.i) cmd = { type: 'done' }; // "Through?" "yes"
     if (cmd.type === 'yes' && !this.room && (s.phase === 'ready' || (s.phase === 'rest' && (this.rest?.gate || s.restEnd - t < SOON_MS))) && /\bgo ahead\b/.test(normal(text))) cmd = { type: 'ready' }; // nothing was asked
     if (cmd.type === 'nextset') cmd = { type: s.phase === 'set' ? 'done' : 'ready' };
     const unit = this.wantUnit; // "pounds or reps?" was asked about this number
@@ -147,9 +149,9 @@ export const commands = {
         if (s.phase === 'rest' && s.log.at(-1)?.kind === 'warmup' && (cmd.type === 'log' || cmd.n <= MOST_REPS)) return this.reply("That was a warm-up, so it isn't counted."), true; // never the set before it, and never a weight
         return numbers ? this.numbers(numbers, text) : false;
       case 'ready':
+        if (s.phase === 'set') return this.count('go'), true; // in place: now
+        if (/\bready\b/.test(normal(text ?? '')) || (this.rest?.waiting && /\bgo\b/.test(normal(text ?? '')))) s.nextLead = READY_SEC; // the word itself, or "go" where it has asked for it ("good to go" and "start" keep the time to get in): said, so they are where they lift: one short count, the first time they say it
         if (s.phase === 'ready') this.onStart();
-        else if (s.phase === 'set') this.count('again'); // in place: 3, 2, 1
-        else if (this.setUp()) return true;
         else if (s.phase === 'rest') this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'skip':
