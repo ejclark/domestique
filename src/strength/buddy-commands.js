@@ -5,8 +5,7 @@
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
 import { EXERCISES, atOrBelow, maxFor, nextWeight, prevWeight } from './library.js';
 import { numbersIn, MOST_REPS } from './heard.js';
-import { warmTo, warmWeight } from './planner.js';
-import { followSet, found, repsAt, takeLoad } from './next-load.js';
+import { followSet, found, putOn, repsAt, takeLoad } from './next-load.js';
 import { normal } from '../talk.js';
 import { teachingFor } from './teaching/index.js';
 import { wholeLine } from './plain-talk.js';
@@ -589,10 +588,7 @@ export const commands = {
     if (to > step.weight && step.asIs) return `Staying at ${load(step.weight)}: this one stays light today.`;
     const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     const set = (lb) => {
-      if (lb > step.weight) this.raised.add(ex);
-      s.setWeight(ex, lb, (n) => warmWeight(ex, this.kit, lb, n), { now });
-      s.steps = warmTo(s.steps, s.i, s.phase === 'ready', ex, lb, this.kit);
-      s.steps = s.steps.map((x) => (x.ex === ex ? { ...x, told: true } : x)); // their number from here on (limits.js cameFrom)
+      putOn(s, ex, lb, this.kit);
       const just = s.log.at(-1); // a set of it just done, and how hard it was: the reps move with the weight, as they do on the buttons
       const fits = !now && just?.ex === ex && just.kind === 'work' && just.rir != null && lb !== step.weight;
       if (fits && lb < just.weight) takeLoad(s, just, lb);

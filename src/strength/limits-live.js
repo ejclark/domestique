@@ -7,7 +7,7 @@
 import { EXERCISES, nextWeight } from './library.js';
 import { AREAS } from './areas.js';
 import { buildSteps } from './planner.js';
-import { followSet, takeLoad } from './next-load.js';
+import { followSet, putOn, takeLoad } from './next-load.js';
 import { mayGoUp } from './buddy-plan.js';
 import { numbersIn, parseHeard } from './heard.js';
 import { liftName, loadSay } from './buddy-words.js';
@@ -203,6 +203,19 @@ export class Limits {
     const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? { ...up, code: up.code ?? 'plan' } : null, apply: take }); // a light day has no code of its own: asked as by voice
     if (!line) take(weight);
     return line || null;
+  }
+
+  /** The weight on the screen was tapped, at any moment: of a lift with a set done it goes by that set, else it is put on as by voice (buddy-commands.js weightTo). @returns {string|null} the question it opens */
+  pickNext(ex, weight) {
+    const { session: s } = this, step = this.ahead(ex), row = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
+    if (!step) return null;
+    if (row && s.phase === 'rest') return this.pick(row, weight);
+    if (weight > step.weight && step.asIs) return null;
+    const put = (lb) => putOn(s, ex, lb, this.kit);
+    const no = weight > step.weight && !step.guess ? mayGoUp(s, row, this.kit, s.raised) : null;
+    const line = weight > step.weight ? this.ask({ ex, to: weight, row, no: no && no.to !== weight ? { code: no.code ?? 'plan', by: no.by } : null, apply: put }) : null;
+    if (!line) put(weight);
+    return line;
   }
 
   /**

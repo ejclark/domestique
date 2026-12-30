@@ -45,7 +45,7 @@ import { moveFor } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
-import { loadAim } from './next-load.js';
+import { comingAim, loadAim } from './next-load.js';
 import { againstLast, lastFor, lastLine, toBeat } from './last-time.js';
 import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
@@ -1365,6 +1365,8 @@ function draw() {
     $('note').textContent = run.watch ? START_NOTE : '';
     for (const id of ['tank', 'rest', 'ask', 'rest-ctl']) $(id).hidden = true;
     $('done').hidden = false;
+    const mine = weightNow(v, question);
+    drawLoads($('load-pick'), mine ? liftName({ ex: mine.aim.id }) : '', mine?.aim ?? null);
     wired(slow, false);
     figure(v.step.ex);
     return;
@@ -1374,7 +1376,7 @@ function draw() {
     drawTarget($('target'), $('plates'), null);
     drawTrack($('track'), run.session);
     drawName($('exercise'), run.demo ? 'Starting the made-up workout…' : 'Get ready…');
-    for (const id of ['tank', 'rest', 'ask', 'rest-ctl', 'done']) $(id).hidden = true;
+    for (const id of ['tank', 'rest', 'ask', 'rest-ctl', 'done', 'load-pick']) $(id).hidden = true;
     for (const id of ['progress', 'left']) $(id).textContent = '';
     return;
   }
@@ -1429,7 +1431,7 @@ function draw() {
     drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
     $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));
     $('why-rest').textContent = ask ? '' : vm.why;
-    drawNext($('next'), v.next, { from: v.step, over, bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
+    drawNext($('next'), v.next, { from: v.step, over, pick: run.demo || v.next.kind !== 'work' ? null : comingAim(run.session, run.kit, pickLoad), bench: benchChange(run.session.steps, run.session.i + 1), kit: run.kit, say: v.step.ex === v.next.ex ? sayFor(v.next) : null, last: lastLine(v.next, lastOf(v.next)), hold: beside ? setupLines(v.step, v.next, Boolean(turned(run.session.log, v.next, store.kit))) : [] });
     $('wait').textContent = b ? waitLine(b) : '';
     $('wait').hidden = !$('wait').textContent;
     const said = asker.short(b?.answer ?? '');
@@ -1450,8 +1452,8 @@ function draw() {
   }
   const guessed = !run.demo && Boolean(lastSet()?.byCount); // a number the coach put down itself: up until they lift again, with how to put it right
   drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
-  const loads = run.demo || v.phase !== 'rest' || ask || question || (v.asking && run.lessons?.on(run.film)) ? null : loadAim(run.session, lastSet(), run.kit, pickLoad); // there answered or not: only a question that is up, or a lesson, goes first
-  const chosen = loads && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
+  const mine = weightNow(v, question, ask), loads = mine?.aim ?? null;
+  const chosen = loads && !offer && v.phase === 'rest' ? lastSet() : null; // which weight next: beside what they just did with this one
   const still = !run.demo && v.phase === 'rest' && run.session.log.at(-1)?.unsure ? run.session.log.at(-1) : null; // nobody has said how many it was: it asks until they lift again
   const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen || still) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');
   drawKept($('set-was'), keeps ? v.asking ?? chosen ?? still : null, { hears: buddy.hears() && !asks && Boolean(canFix(v) || still), open: Boolean(canFix(v) || (still && run.buddy)), next: v.next?.ex });
@@ -1486,7 +1488,7 @@ function draw() {
       if (run.buddy) buddy.tell(offerSay(offer));
       else speaker.say(`About ${offer.behindMin} minutes behind. The ways to get it back are on the screen.`, PRIORITY.step);
     }
-  } else drawLoads($('load-pick'), loads ? liftName(lastSet()) : '', loads, Boolean(loads) && v.next?.ex !== lastSet().ex);
+  } else drawLoads($('load-pick'), loads ? liftName({ ex: loads.id }) : '', loads, Boolean(mine?.after));
   $('answered').textContent = loads || offer || question ? '' : vm.answered ?? '';
   wired(slow, Boolean(question || offer) || (($('live').dataset.buttons !== 'false' || opened) && [$('ask'), $('load-pick')].some((n) => !n.hidden))); // while the microphone works they are asked out loud, and stand at the foot
 }
@@ -1528,10 +1530,21 @@ const BACK_MS = 12000;
 /** The last working set, as logged. */
 const lastSet = () => run.session.log.findLast((r) => r.kind === 'work') ?? null;
 
-function pickLoad(weight) {
-  if (!run || run.session.phase !== 'rest') return;
+/**
+ * The weight that can be changed now (next-load.js): the lift on the screen's, at any moment; one with no weight leaves the place to the lift just done.
+ * Answered or not: only a question that is up, or a lesson, goes first. In a set it is one of the options.
+ */
+function weightNow(v, question, ask = null) {
+  const rest = v.phase === 'rest';
+  if (run.demo || question || ask || !(rest || v.phase === 'ready' || (v.phase === 'set' && optionsAt !== null)) || (rest && v.asking && run.lessons?.on(run.film))) return null;
+  const next = comingAim(run.session, run.kit, pickLoad), row = lastSet();
+  const aim = next ?? (rest ? loadAim(run.session, row, run.kit, (lb) => pickLoad(row.ex, lb)) : null);
+  return aim && { aim, after: !next };
+}
+function pickLoad(ex, weight) {
+  if (!run || !['ready', 'set', 'rest'].includes(run.session.phase)) return;
   buzz('tap');
-  sayLine(tried(run.session, () => run.limits.pick(lastSet(), weight)));
+  sayLine(tried(run.session, () => run.limits.pickNext(ex, weight)));
   keep();
   draw();
 }

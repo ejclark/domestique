@@ -11,6 +11,7 @@
 import { EXERCISES, RIR, atOrBelow, nextWeight, prevWeight, weightsFor } from './library.js';
 import { MOST as FAR } from './program.js';
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
+import { warmTo, warmWeight } from './planner.js';
 
 /** Nobody is sent past the top of the program's widened range (progression.js CEILING). */
 const MOST = 20;
@@ -61,18 +62,43 @@ export function nextLoads(session, row, kit) {
  * @param {(weight: number) => void} take @returns {object|null} null: nothing to choose
  */
 export function loadAim(session, row, kit, take) {
-  const ex = EXERCISES[row?.ex], plan = row?.kind === 'work' && !['body', 'band'].includes(row.load) ? later(session, row.ex) : null;
-  if (!plan) return null;
-  const at = plan.weight;
-  const most = plan.asIs ? Math.max(at, row.weight) : Infinity; // held for what hurts, or gone on with: never heavier than it was, by tap as by voice (buddy-commands.js weightTo)
+  const plan = row?.kind === 'work' && !['body', 'band'].includes(row.load) ? later(session, row.ex) : null;
+  return plan && aimOf(plan, kit, take, { most: Math.max(plan.weight, row.weight), reps: aimAt(row, plan, plan.weight, kit) });
+}
+
+/** @param {object} plan the coming set @param {{most: number, reps: number}} o most: where it stops when it is held for what hurts, or gone on with: never heavier than it was, by tap as by voice (buddy-commands.js weightTo) */
+function aimOf(plan, kit, take, { most: held, reps }) {
+  const ex = EXERCISES[plan.ex], at = plan.weight, most = plan.asIs ? held : Infinity;
   const [up, down] = [nextWeight(ex, kit, at), prevWeight(ex, kit, at)];
   const weights = [...new Set([...weightsFor(ex, kit), at])].filter((w) => w <= most).sort((a, b) => a - b);
   return weights.length < 2 ? null : {
-    id: row.ex, weight: at, reps: aimAt(row, plan, at, kit), unit: ex.load === 'each' ? 'lb each' : 'lb', weights,
+    id: plan.ex, weight: at, reps, unit: ex.load === 'each' ? 'lb each' : 'lb', weights,
     set: (lb) => { if (lb !== at && lb <= most) take(lb); },
     up: up == null || up > most ? null : () => take(up), // also on a light day, or a second time: then it asks, and says why (limits-live.js pick)
     down: down < at ? () => take(down) : null,
   };
+}
+
+/**
+ * The same for the lift on the screen, at any moment: the one that comes, before its first set too, or the one under way. In a real workout
+ * (Dec 30) the first weights were far off, and until a set of a lift was done nothing on the page could change it.
+ * @param {(ex: string, weight: number) => void} take @returns {object|null} null: it has no weight, or no set left. warm: what it is warmed up with next; fresh: not done yet today
+ */
+export function comingAim(session, kit, take) {
+  const now = ['ready', 'set'].includes(session.phase), next = now ? session.step : session.next;
+  const plan = next && session.steps.slice(session.i + (now ? 0 : 1)).find((s) => s.ex === next.ex && s.kind === 'work');
+  if (!plan || ['body', 'band'].includes(plan.load)) return null;
+  const row = session.log.findLast((r) => r.ex === plan.ex && r.kind === 'work') ?? null;
+  const aim = aimOf(plan, kit, (lb) => take(plan.ex, lb), { most: Math.max(plan.weight, row?.weight ?? 0), reps: row && !now ? aimAt(row, plan, plan.weight, kit) : plan.reps });
+  return aim && { ...aim, fresh: !row, warm: next.kind === 'warmup' ? next.weight : null };
+}
+
+/** Another weight for a lift's sets still to come, the one being set up or under way included, and for its warm-ups: theirs from here on. By voice and by tap. */
+export function putOn(session, ex, lb, kit) {
+  const now = ['ready', 'set'].includes(session.phase), step = session.steps.slice(session.i + (now ? 0 : 1)).find((s) => s.ex === ex && s.kind === 'work');
+  if (step && lb > step.weight) session.raised.add(ex);
+  session.setWeight(ex, lb, (n) => warmWeight(ex, kit, lb, n), { now });
+  session.steps = warmTo(session.steps, session.i, session.phase === 'ready', ex, lb, kit).map((x) => (x.ex === ex ? { ...x, told: true } : x)); // limits.js cameFrom
 }
 
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. More than a step up the set says little: the low end of the plan then, as by voice, and the next set tells. */
