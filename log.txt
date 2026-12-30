@@ -1,0 +1,4 @@
+FAIL  someone new sets their weights: seen at once, a little or a lot, and kept  3127 ms  the workout doesn't begin at 15; 1 did not load, first 404 http://127.0.0.1:39623/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":3984,"results":[{"name":"someone new sets their weights: seen at once, a little or a lot, and kept","device":"pixel6","ok":false,"ms":3127,"why":"the workout doesn't begin at 15; 1 did not load, first 404 http://127.0.0.1:39623/favicon.ico","errors":[]}]}
+(node:2437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
