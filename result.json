@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"say\": \"maybe one or two\", \"wait\": 4, \"pic\": \"vague-2s\"}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"run\": 4}, {\"say\": \"one or two\", \"wait\": 4}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"run\": 25}, {\"say\": \"maybe one or two\", \"wait\": 4, \"pic\": \"vague-asked\"}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"say\": \"I had maybe one or two left\", \"wait\": 4}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"run\": 6}, {\"say\": \"not sure\", \"wait\": 4}, {\"say\": \"make it sixty\", \"wait\": 5, \"pic\": \"big-jump\"}, {\"say\": \"yes\", \"wait\": 4}, {\"say\": \"go back to twenty\", \"wait\": 5}, {\"say\": \"same as last time\", \"wait\": 5}, {\"say\": \"five pounds heavier five pounds heavier\", \"wait\": 5, \"pic\": \"said-twice\"}, {\"say\": \"how long is left\", \"wait\": 5}, {\"say\": \"how long until I am done\", \"wait\": 5}, {\"say\": \"go back\", \"wait\": 5, \"pic\": \"go-back\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 28
+}
