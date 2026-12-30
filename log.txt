@@ -1,0 +1,9 @@
+{
+ "pictures": 18,
+ "trouble": [
+  "first-touch at sideways: Cannot read properties of undefined (reading 'metrics')"
+ ],
+ "seconds": 23
+}
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

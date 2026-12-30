@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/states.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop,sideways",
+  "--walk",
+  "first-touch"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 24
+}
