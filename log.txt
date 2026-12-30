@@ -1,0 +1,4 @@
+pass  a tired lifter: every screen between two sets whole, and "back" keeps the set  21286 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":30302,"results":[{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":true,"ms":21286,"detail":{"looked":26}}]}
+(node:2446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
