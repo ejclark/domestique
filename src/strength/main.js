@@ -1283,7 +1283,8 @@ function draw() {
   if (!run) return void peek.off();
   const v = run.session.view(Date.now());
   peek.keep(`${v.phase}${run.session.i}`);
-  const asked = questionOf(run, { view: run.buddy ? buddy.view() : null, hears: buddy.hears() });
+  const seen = run.buddy ? buddy.view() : null, early = seen?.ask?.early && !framed() && !upright(); // a phone on its side has room for him or for the question: he goes first there, till it is asked
+  const asked = questionOf(run, { view: early ? { ...seen, ask: null } : seen, hears: buddy.hears() });
   const question = asked?.kind === 'coach' && (run.open === run.session.i || (v.toGoSec <= SOON_SEC && !buddy.view().gate)) ? null : asked; // the stepper has its place, or the set is about to begin
   drawHands(v, question);
   drawAsk(question);

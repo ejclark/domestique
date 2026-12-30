@@ -95,7 +95,7 @@
   #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]), #live#live[data-screen="rest"][data-buttons="true"] .st-foot { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* with the words, on the left: across the middle it ran over his feet; beside the buttons nearly every line takes two, and the page's end cut the lower one and the floor */
 
   /* What time it is, beside when it ends: how long is left is read off the two */
-  body.st-lift #live#live > .st-bar > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
+  body.st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
   .st-now:not(:empty) { display: block; color: var(--muted); font: 700 24px/1.1 var(--font-num); letter-spacing: -0.01em; }
   .st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) ~ .st-track { left: 336px; }
 
