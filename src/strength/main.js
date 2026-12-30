@@ -868,7 +868,7 @@ function checkFor(session) {
   };
   return {
     asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
-    onUsual: (weights) => { store.setUsual({ ...store.data.usual?.weights, ...run?.picks, ...weights }); again(); },
+    onUsual: (weights) => { const said = { ...run?.picks, ...weights }; store.setUsual({ ...store.data.usual?.weights, ...said }, Date.now(), said); again(); },
     picking: () => Object.keys(run?.picks ?? {}).length > 0,
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {

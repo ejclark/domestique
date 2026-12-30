@@ -136,9 +136,10 @@ All of the day's lifts, each with its picture, name, sets and weight; pairs stan
 switch stay under the thumb. One line on top at most (`frontLine`); the week, its note, the gear, settings and progress stand below, where Plan goes. A picture is framed by the whole rep
 (`rep-box.js`; `LOW` is measured in the films: a film drawn anew is measured anew). Checked by `tools/e2e/lift-front.mjs`.
 
-### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`, ADR 0122)
+### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`)
 - The name, the lifter, one row for whatever is said or asked, the weight ("Get two 15s", "Same two 15s": `live-ui.js loadSay`), the time and the reps. Each keeps its place and its size
   from rest to rest. A new part goes into the row for words (`said`, 98 px high, the page's width), where the weights to choose from are, or says why not.
+- Eric's pick of three, Dec 29. A sideways phone, a laptop and a TV can't match the sheet. Look again when he can't find the way out, or walks up to the phone to read the weight.
 - Back and End workout are behind the corner button (`rest-ways.js`). `tools/e2e/lift-phone-rest.mjs` draws every lift and 240 rests of workouts that went wrong into the real page and measures them.
 
 ### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)

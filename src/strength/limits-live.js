@@ -191,9 +191,10 @@ export class Limits {
 
   /** One of the weights offered after a set was tapped. @returns {string|null} the question it opens */
   pick(row, weight) {
-    const take = (lb) => { takeLoad(this.session, row, lb); this.session.chosen = row.ex; };
+    if (weight > row.weight && this.ahead(row.ex)?.asIs) return null; // held light for what hurts: no tap gets round it (next-load.js loadAim offers none)
+    const take = (lb) => { takeLoad(this.session, row, lb, this.kit); this.session.chosen = row.ex; };
     const up = weight > row.weight ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
-    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? up : null, apply: take });
+    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? { ...up, code: up.code ?? 'plan' } : null, apply: take }); // a light day has no code of its own: asked as by voice
     if (!line) take(weight);
     return line || null;
   }
