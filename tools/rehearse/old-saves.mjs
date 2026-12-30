@@ -5,7 +5,7 @@
  * same address, gets this version. Every saved lift must read word for word as it did, and the half-done one must go on to
  * its end. The hand-written shapes in tools/e2e/saved.mjs stay in the gate; this one is for a release that joins much work.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mjs [--from <sha>] [--only <words>] [--plant]     # --from: also from this one, such as the version now on the laptop; --plant drops a saved lift: must come out red
+ *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mjs [--past <sha>] [--only <words>] [--plant]     # --past: also from this one, such as the version live now (not --from: tools/look/ask.mjs has its own); --plant drops a saved lift: must come out red
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -39,7 +39,7 @@ const PAST = [
   ['1c5d355c9f26c7b79defa2e631d51975d52faa18', 'the laptop version with the fixed frame (Dec 27)'],
   ['a8bd928e1e07c1b0bff4bc9ac1e92ff9cd837bb2', 'the public version (Dec 27)'],
 ];
-if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
+if (opt('--past')) PAST.push([opt('--past'), `the one asked for (${opt('--past')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
 function versionOf(sha) {
   const dir = folder();

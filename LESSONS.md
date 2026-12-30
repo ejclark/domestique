@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239]
+- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -1018,3 +1018,7 @@ Rule: a mark is drawn only from where it is read, and its words fade with that v
 ## 240. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
 The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
 Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
+
+## 241. Everything passed, and in the browser the pictures were cut, then gone (Dec 29, the lifts first)
+A page of 1,200 green tests had its first look in a real browser only after it was whole. An older sheet's square shape won over the new frame, a phone turned on its side kept the upright tiles, the large film never played because less than half of it fits its frame, and the way out of "can't chat" had gone with a row nobody listed.
+Rule: a new layout is looked at in a real browser before its second part is built, at each size and turned from one to another; and what the old page said and offered is listed by hand, each line with where it went.
