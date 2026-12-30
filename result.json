@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/lifter3d/position.mjs",
+  "--lift",
+  "db-hip-thrust",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 66
+}

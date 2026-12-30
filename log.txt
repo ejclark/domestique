@@ -1,0 +1,5 @@
+the picture: {"state":"on","seen":"false","at":"0.sit.moving"}
+closed: back at the how-to, 0 microphones on
+(node:2424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
