@@ -11,6 +11,7 @@
   .st-lift #live#live[data-screen="rest"] > .st-track { display: none; }
   .st-lift #live#live[data-screen="rest"] > .st-bar { display: flex; align-items: center; gap: 6px; min-height: 48px; }
   .st-lift #live#live[data-screen="rest"] #ways { display: grid; place-items: center; flex: none; width: 48px; min-width: 48px; min-height: 48px; padding: 0; margin-left: -8px; border-color: transparent; background: none; color: var(--strong); font: 700 26px/1 var(--font-text); }
+  #ways::before { content: "\22EE"; }
   .st-lift #live#live[data-screen="rest"]:not([data-ways="true"]) > .st-bar > :is(#leave, #finish) { display: none; }
   .st-lift #live#live[data-screen="rest"][data-ways="true"] > .st-bar > :is(#leave, #finish) { display: flex; align-items: center; width: auto; min-width: 0; min-height: 48px; margin: 0; padding: 0 16px; border-color: var(--rule); opacity: 1; visibility: visible; pointer-events: auto; font: 600 17px/1 var(--font-text); }
   .st-lift #live#live[data-screen="rest"][data-ways="true"] > .st-bar > .st-time, .st-lift #live#live[data-screen="rest"][data-ways="true"] .st-next-set { visibility: hidden; position: absolute; }
@@ -39,6 +40,7 @@
 
   /* The weight: one line, one place, one size. New or not is its first word and its color */
   .st-lift #live#live[data-screen="rest"] .st-load-say { grid-area: load; display: block; align-self: center; justify-self: center; margin: 0; white-space: nowrap; font: 700 min(50px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/58px var(--font-num); letter-spacing: -0.02em; }
+  .st-lift #live .st-load-say::after { content: attr(data-say); }
   .st-lift #live#live[data-screen="rest"] .st-load-say[data-fresh="true"] { color: var(--mark-cyan); }
   .st-lift #live#live[data-screen="rest"] .st-next-target > :is(.st-load-mark, .st-by, .st-cell:not(:first-child)) { display: none; }
   .st-lift #live#live[data-screen="rest"] :is(.st-bench, .st-over, .st-why-rest) { display: none; }

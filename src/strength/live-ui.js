@@ -361,8 +361,8 @@ export function loadSay(from, next) {
 /** That line, for the eye: a screen reader has the whole of it already (drawNext). */
 function sayKid(from, next) {
   const { say, fresh } = loadSay(from, next);
-  const line = Object.assign(el('span', 'st-load-say', say), { ariaHidden: 'true' });
-  line.dataset.fresh = String(fresh);
+  const line = Object.assign(el('span', 'st-load-say'), { ariaHidden: 'true' });
+  Object.assign(line.dataset, { say, fresh: String(fresh) }); // painted by the sheet, as the word over the weight's picture is
   line.setAttribute('style', `--n: ${say.length}`);
   return line;
 }
