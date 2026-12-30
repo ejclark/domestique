@@ -155,12 +155,12 @@ test('"Does it open with no signal?" Also after the host answered with an error:
   const kept = new Map();
   const on = {};
   let net;
-  const caches = { open: async () => ({ put: async (r, res) => void kept.set(r.url, res) }), match: async (r) => kept.get(r.url)?.clone() };
-  vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), { self: { addEventListener: (n, f) => { on[n] = f; } }, caches, URL, location: { origin: 'https://site.test' }, fetch: () => net() });
+  const caches = { open: async (name) => ({ put: async (r, res) => void (name === 'domestique-v5' && kept.set(r.url, res)), match: async () => undefined }), match: async (r) => kept.get(r.url)?.clone() };
+  vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), { self: { addEventListener: (n, f) => { on[n] = f; }, registration: { scope: 'https://site.test/' }, clients: { matchAll: async () => [] } }, caches, URL, Response, fetch: () => net() });
   const open = async (path) => {
     const after = [];
     let answer;
-    on.fetch({ request: { url: `https://site.test/${path}`, method: 'GET' }, respondWith: (a) => { answer = a; }, waitUntil: (w) => after.push(w) });
+    on.fetch({ request: { url: `https://site.test/${path}`, method: 'GET', headers: new Headers() }, respondWith: (a) => { answer = a; }, waitUntil: (w) => after.push(w) });
     const res = await answer;
     await Promise.all(after);
     return res && `${res.status} ${await res.text()}`;
