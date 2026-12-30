@@ -387,7 +387,7 @@ export class Buddy {
       const changed = this.loads[next.ex] !== next.weight;
       this.loads[next.ex] = next.weight;
       this.rest = { at: t, sec, gate, dial, ex: next.ex, told: '', headed: null, due: true, changed: gate || changed, move: next.ex !== step.ex, land: landMs(step), held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: step.kind === 'work' && !step.quiet && sec >= LONG_REST / 2 ? t + Math.max(BREATH_MS, landMs(step)) : null }; // silence means it went to plan (ADR 0077)
-      if (this.rest.askAt !== null && !finds(step) && !step.open) this.tank = { at: t, rows: this.tankRows(), quiet: true }; // on the screen from the first second: 20 seconds later it read as slow (Dec 30); out loud once they have their breath
+      if (this.rest.askAt !== null && !finds(step) && !step.open) this.tank = { at: t, rows: this.tankRows(), quiet: true, shown: true }; // on the screen from the first second: 20 seconds later it read as slow (Dec 30); out loud once they have their breath
       this.queue = [];
       const down = this.handsUp(step) ? DOWN_SAY : '';
       if (down) this.rest.up = t + DOWN_MS;
@@ -796,7 +796,7 @@ export class Buddy {
       this.turn.tells = true;
       return;
     }
-    const left = this.tankOf().length === 1 ? moreLeft(mine) : null; // 0 to 4 are commands by themselves
+    const left = this.listensFor().length === 1 ? moreLeft(mine) : null; // 0 to 4 are commands by themselves
     if (left && left.n > 4 && (left.named || !this.tank.quiet)) {
       this.wordsAt = -Infinity;
       tried(this.session, () => this.hadMore(left.n));
@@ -864,7 +864,7 @@ export class Buddy {
 
   /** Is how many they had left still to be answered, asked aloud or on the screen after the last set? */
   owesLeft() {
-    return this.session.pending !== null && (this.tankOf().length === 1 || this.session.phase === 'checkin');
+    return this.session.pending !== null && (this.listensFor().length === 1 || this.session.phase === 'checkin');
   }
 
   /** Is this line for the coach, going by what has come in of it? Always, where nobody else is heard. */
@@ -876,7 +876,7 @@ export class Buddy {
   answering(text, t) {
     if (this.check?.asks && this.session.phase === 'ready' && !this.hurt?.open && usualIn(text)) return true; // nobody says a lift and its pounds by accident; one more may follow after a breath
     if (this.checking && !this.hurt?.open && (liftOnly(text) || askedBack(text))) return true;
-    if (this.tankOf().length === 1) { const left = moreLeft(text); if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true; }
+    if (this.listensFor().length === 1) { const left = moreLeft(text); if (left && (left.named || (left.n > 4 && !this.tank.quiet))) return true; }
     if (this.checking && !this.hurt?.open && (startsLight(text) || (this.usual && thatsAll(text)) || usualNumber(text) || parseHeard(text)?.type === 'same')) return true; // the question names no lift, and people leave it out
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
     if (normal(text).split(' ').length > 4) return false;

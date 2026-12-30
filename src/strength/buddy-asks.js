@@ -25,6 +25,11 @@ export const asks = {
     return this.tank.rows.filter((k) => log[k]?.rir == null && (this.tank.rows.length > 1 || k === pending));
   },
 
+  /** The same, for a number heard: while the question only stands on the screen a number said in the room is no answer to it. */
+  listensFor() {
+    return this.tank?.shown ? [] : this.tankOf();
+  },
+
   /** The set, or both of a pair, whose reps left are still to be told. @returns {number[]} places in the log */
   tankRows() {
     const { log, step } = this.session, last = log.length - 1, [a, b] = [log[last - 1], log[last]];
