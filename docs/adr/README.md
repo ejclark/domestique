@@ -146,3 +146,4 @@ What gets easier, what gets harder, what to watch.
 | [0119](0119-a-hearing-test-for-the-phone.md) | A three-minute hearing test: can a phone turn lifting words into commands by itself, with music on? A trial page that goes once answered | accepted |
 | [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
 | [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
+| [0122](0122-a-phones-rest-has-one-frame-too.md) | A phone's rest has one frame too, the lifter first: name, lifter, one row for words, weight, time and reps, each with one place and size | accepted |

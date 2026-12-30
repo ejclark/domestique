@@ -58,7 +58,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Full method (key, riders, heuristics) every few features; re-test changed screens + drift sample; held-out stays unread, full [23, 24, 86, 145, 193, 194]
 - Score whole transcripts per mode (--suite arc), not moments [32, 80]
 - Blind riders read all: opaque names, hidden keys; walk a first run with no sensors on iPhone [29, 38]
-- Judge pictures: new reader, plain ask, likeness first; text draws what pages do [88, 107, 144, 151, 211, 214, 224, 225, 228, 231]
+- Judge pictures: new reader, plain ask, likeness; draw today as it is [88, 107, 144, 151, 211, 214, 224, 225, 228, 231, 239]
 - A task sets its state explicitly, neighbours checked; a rider-model fix is its own re-key push, keys first [55, 62]
 - Sim riders stay in real limits (heart vs threshold HR at that power), act on every line [6, 41, 63]
 - Several personas an agent, one solo a round; stuck designs: sketch first (real chrome), rank signals by deprivation; pass = named right in a blurred 2 s look; judge it beside its sketch, an app beside kin; ship the sketch, tested by it [85, 90, 91, 92, 93, 94, 133]
@@ -1010,3 +1010,7 @@ Rule: a replacement in someone else's text is checked for having happened; looki
 ## 238. A weight could be tapped for two days and nothing showed it (Dec 29, weights on the day's list)
 Tests, critics and the browser walk all pressed the weight by its class name, so none of them had to find it. The owner did, and couldn't: a dotted line in the color of the row lines was all there was.
 Rule: a control stands there as a control before anything is tapped, and someone told nothing is asked what they would do. Plain code holds the look he named: test/lessons/a-faint-line-is-no-button.js.
+
+## 239. The picture he picked from showed our screen worse than it is (Dec 29, the phone's rest)
+The sketch of "today" beside the three new ones was drawn from one state, a question up, where the lifter is small. In a plain rest he is large. The pick stands, but part of its reason was ours.
+Rule: "today" in a comparison is the real page's own picture, in the same state as each new one beside it, never a sketch of it.
