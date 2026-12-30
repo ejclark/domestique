@@ -1,15 +1,14 @@
 # Lessons
 
+**New lessons don't go in here** (ADR 0125): each is a file of its own, `docs/lessons/<name>.md`,
+so that two pull requests never clash. `node tools/kit/lessons.mjs --rules` prints these rules and the new ones.
+
 Read the Rules below at the start of every session: short rules grouped by
 theme, each ending in the ids of the entries it comes from ([4, 10]). Open
 an entry when its rule bears on your work. Each round: write the rider's
 question and its answer key as a failing test in
 `test/acceptance/<stream>.test.js` first, build until it passes, then check
-it on the live page. Add every miss as one numbered entry (what happened,
-then the rule that would have caught it; `node tools/kit/lessons.mjs --check`
-prints the next id), then put its rule under the matching theme: append the
-id to a line that already says the same thing, else add a short line ending
-in its id. The check fails if an entry goes uncited, a cite names no entry,
+it on the live page. The check fails if an entry goes uncited, a cite names no entry,
 or the index passes 5,000 bytes (merge lines, don't grow it). `--archive`
 moves entries older than a week to docs/lessons-archive.md, ids kept, so the
 rules still cite them. Merge an entry into an older one when they teach the
@@ -33,11 +32,11 @@ and the page audit (`npm run audit`) are our fast loop.
 - Test outcome or every writer of a field; find lines by content; hit? [21, 52, 190, 191, 192, 237]
 - Test what CI tests (clean, one deep, own history); never load app.js; fail fast [60, 76, 82, 134, 136, 155, 174, 177, 181]
 - Flaky = a bug: force it; slow: profile; teardown [35, 111, 123, 140, 153, 158, 171, 186]
-- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235, 244]
+- A new check fails first; edges hold that; phone bugs by phone; scrollers; wake by event; dialogs; a check refuses; measure what he'd see [8, 15, 71, 72, 106, 112, 114, 119, 124, 126, 129, 141, 150, 169, 182, 183, 196, 215, 216, 217, 218, 221, 226, 233, 235]
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
-- Logic (screen lines too): pure functions, both modes; load()/main() read [28, 79]
+- Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241]
+- Marks answer in words; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241, 245]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -67,7 +66,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Before redrawing, grep every way it's drawn and fixed CSS sizes [58, 67, 178, 209]
 - Fit-test strings, cards, largest type; limbs reach marks; frames obey the body, read as lifts; shoot states; measure words, wrongs; film motion; readers for picture, words [49, 64, 69, 70, 105, 154, 156, 163, 165, 167, 173, 175, 179]
 ### Performance
-- Bank before/after; keep role loads short [83, 84, 137, 148]
+- Bank before, after, slow; short loads [83, 84, 137, 148, 244]
 - Script a step done twice; derived renders after paint [66, 74]
 
 ## Numbers and sources
@@ -566,6 +565,7 @@ Leaving a ride that a finger has touched, Chrome asks "leave this page?", and he
 
 ## 142. Every check passed and he still couldn't find it (Dec 22, screen logic)
 The Lab went live with a plain preference filed as an experiment, and sign-in with a door that never said "sign in". No check asked whether a thing belongs where it is or can be found. Ten candidate rules, tried blind on screens as they were when the owner found a problem, caught 5 of his 11; a fresh reader with no rules caught 4, and both missed the preference. "Could two people both be right with opposite choices?" then caught it blind, and a goal told without the place caught the sign-in. Rule: a screen that gains an item walks the lens `information-architecture`; a new page gets a fresh reader and a goal in `tools/loop/doors.mjs`. Our browser check had missed the sign-in too, because it opened `devices.html` by its address: a check of a feature starts at the front door and taps its way there. Still missed by all: what belongs together sitting far apart, and a part that moves when another appears.
+Again, Dec 30: a new way to change a weight between sets passed its tests, a browser walk and a reading, and on the live page it wasn't there: it came only after a question that wasn't put. Every test had answered it first. Walk to a new control with only the presses the page asks for.
 
 ## 143. A mark that came and went pushed the name it stood over (Dec 23, Lab in Settings)
 The beaker got its own line above the view's name, so the name sat lower than it had without one; every check passed, because each looked at one state. Eric saw it in the first picture. Rule: a mark that comes and goes takes no room of its own, and its check measures what is beside it with the mark on and off, on every view, the longest name first. (An absolutely placed mark keeps the spot it would have had in the line only as inline-block; as a block it jumps to the edge.)
@@ -879,6 +879,10 @@ The coach said "Stop with 2 or 3 left." His "stop", said over it, was dropped as
 ## 206. The microphone heard him and the app never said what it did with it (Dec 27, his first whole workout)
 Lines it took for talk in the room were left alone in silence: "I was completely blind to that". Rule: anything that listens shows three states, each its own look: nothing heard, heard and left alone, heard and done.
 
+Again Dec 30: with no key every line nothing understood got "Got it.", 72 times in one workout, four of them to a weight that never changed. Rule: a word
+that says "done" is said only by the code that did it; a line nobody understood gets the number it asked about, what does work, or silence. And a command said
+in two breaths, or in the middle of a sentence, is still a command: test it in pieces.
+
 ## 207. Every way led forward (Dec 27, his first whole workout)
 A tap by mistake had its own small undo in one state and none in the others. Rule: anything the user does in a run can be taken back by one control in one place, and what was logged is put aside, never lost.
 
@@ -1035,9 +1039,12 @@ Rule: whether work is live is read from today's files, line by line, and a fix t
 ## 243. "Pause" was lost while the coach was answering (Dec 30, breaking Lifting on purpose)
 Every spoken order had a test, each said into silence. Two seconds after "two left", as the answer came in, the same words were taken for more talk: pause, back, the reps, the pounds. The fix for each order alone had been right.
 Rule: a spoken order is tested in the moments around other talk too: just after an answer, while it thinks, while it speaks, and as the screen changes.
+The same workouts: a set the count had under half done, its question unanswered, was written down as the count's number, so ten real reps became two. An estimate never replaces a number nobody has denied; it stays a question until somebody says.
 
-## 244. I looked at both ends of 48 lifts at 400 dots, and the legs were wrong up close (Dec 29, the film man sits)
-**What happened:** on the leg extension's clip the owner saw at once that the legs were bad: his shorts gaped like a pipe and tore, his bent knee had flat corners, his calf lay inside the seat. I had
-looked at every lift, small, and called them right. **Why:** a loose cloth keeps the gap it has on a standing man; a slimmed skin keeps few points where a straight leg is flat, and those are the ones that
-bend; the seat had been wrong for days under a dark, tight pair of shorts. **Do instead:** pose him, don't only stand him: `test/strength/lifter3d-bend.test.js` measures hem, knee and seat in every lift.
-Look at a joint so close that it fills the picture, bent as far as any lift bends it, before calling a body or a garment done.
+## 244. The smaller file made the stand-in slower (Dec 30, the film man's file)
+Half the size, the film man's shape reached a very slow phone just in time to be worked out beside the drawn man, who then stood there a second later. On a normal line it was three seconds sooner. Rule: time a lighter
+file on the line it was made for and on the slowest one, and see who does the work it brings, and when.
+
+## 245. Back worked, and landed at the top of the page (Dec 30, Eric mid workout)
+Every way back had a test, and each asked which screen was up, none where on it. Only the week and the settings kept the spot, each in code of their own; the lifts' own how-to, the one opened most, had none.
+Rule: a test of a way back checks that what was tapped stands where it stood, from far down the page; and what one screen needs on the way back lives with the addresses, not with the screen.

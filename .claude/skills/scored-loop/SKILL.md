@@ -67,4 +67,4 @@ Verdict: keep, keep with fixes (list), or revert. Record it in the round's
 ## Close the round
 Keep only changes whose tasks hold or rise against the previous score.
 Update `/mnt/project-files/domestique/task-split.md` if you own W1, a
-`LESSONS.md` entry per miss.
+lesson per miss (`docs/lessons/<name>.md`).

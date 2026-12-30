@@ -945,7 +945,7 @@ function begin(demo, picked = null, open = null, rest = null) {
   $('demo-tag').hidden = !demo;
   if (open && run.session.phase === 'set') countFor([{ type: 'back', step: run.session.step }]); // its count starts over, with time to get in
   const from = placeOf(here()).name;
-  go(demo ? '#demo' : '#workout', { replace: !['start', 'plan', 'lift'].includes(from), state: { readyAt: !demo && !open && !picked ? now : null } });
+  go(demo ? '#demo' : '#workout', { replace: !['start', 'plan', 'lift'].includes(from), fresh: true, state: { readyAt: !demo && !open && !picked ? now : null } });
   globalThis.scrollTo?.(0, 0); // Start was tapped from further down the page
   holdWakeLock(() => Boolean(run), () => {});
   run.timer = setInterval(loop, 250);
@@ -1450,7 +1450,7 @@ function draw() {
   }
   const guessed = !run.demo && Boolean(lastSet()?.byCount); // a number the coach put down itself: up until they lift again, with how to put it right
   drawWorks($('works'), v.phase === 'rest' && !question && !(guessed && b?.waiting) && v.step.ex !== v.next.ex ? v.next.ex : null);
-  const loads = run.demo || v.phase !== 'rest' || v.asking || question ? null : loadAim(run.session, lastSet(), run.kit, pickLoad);
+  const loads = run.demo || v.phase !== 'rest' || ask || question || (v.asking && run.lessons?.on(run.film)) ? null : loadAim(run.session, lastSet(), run.kit, pickLoad); // there answered or not: only a question that is up, or a lesson, goes first
   const chosen = loads && !offer ? lastSet() : null; // which weight next: beside what they just did with this one
   const still = !run.demo && v.phase === 'rest' && run.session.log.at(-1)?.unsure ? run.session.log.at(-1) : null; // nobody has said how many it was: it asks until they lift again
   const keeps = !run.demo && !question && (guessed || !b?.waiting) && (canFix(v) || chosen || still) && (!ask || (run.free && $('live').dataset.buttons === 'false')) && !opened && (single || $('live').dataset.soon !== 'true');

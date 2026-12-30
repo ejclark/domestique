@@ -92,7 +92,6 @@ export class Session {
     this.got = null; // the reps the count had reached when they said done, while `quick`
     this.sures = 0; // "yes, all of them", said this often in a row on one lift: quick at squats says nothing about the bench
     this.sureOn = null;
-    this.paces = new Map(); // lift -> seconds a rep, get-in included, of the last set of it they said yes to: how fast they really are
     this.calledBack = 0;
     this.calledAt = 0;
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
@@ -117,8 +116,8 @@ export class Session {
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, setSec, setReps, restSec, restEnd } = this;
-    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got, setSec, setReps } }), ...(phase === 'rest' && { restSec, restEnd }) };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, restSec, restEnd } = this;
+    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got } }), ...(phase === 'rest' && { restSec, restEnd }) };
   }
 
   /**
@@ -298,8 +297,6 @@ export class Session {
     this.alive(now);
     const s = this.step;
     this.got = counted ? null : this.shortBy(s, now);
-    this.setSec = (now - this.setAt) / 1000;
-    this.setReps = s.reps * (s.side ? 2 : 1);
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.chosen === s.ex) this.chosen = null;
@@ -353,7 +350,6 @@ export class Session {
       const { ex } = this.log.at(-1);
       this.sures = this.sureOn === ex ? this.sures + 1 : 1;
       this.sureOn = ex;
-      this.paces.set(ex, this.setSec / this.setReps);
     }
     this.quick = false;
   }
@@ -363,18 +359,11 @@ export class Session {
     delete this.log.at(-1)?.unsure;
   }
 
-  /** Long enough for all its reps at the speed they have said yes to today, on this lift or else the slowest one: a low count is the count being slow. */
-  couldBeAll() {
-    const pace = this.paces.get(this.log.at(-1)?.ex) ?? Math.max(...this.paces.values());
-    return this.paces.size > 0 && this.setSec >= 0.8 * pace * this.setReps;
-  }
-
-  /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). */
+  /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). How many it was is another question: a "10?" stays one (Dec 30). */
   rir(n, now) {
     if (this.pending == null) return [];
     this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
-    delete this.log[this.pending].unsure; // answered beside the reps it is kept as
     this.pending = null;
     if (this.phase === 'checkin') return this.finish(now);
     return [{ type: 'rir-logged', n }];
@@ -497,6 +486,15 @@ export class Session {
       if (k <= this.i || s.ex !== ex || s.kind !== 'work') return s;
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
       return { ...s, weight, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
+    });
+  }
+
+  /** So many reps in the working sets of a lift still to come, at the weight each has. @param {string} ex @param {number} reps @param {{now?: boolean}} [o] now: the set on screen hasn't begun, so it counts too */
+  aimReps(ex, reps, { now = false } = {}) {
+    this.steps = this.steps.map((s, k) => {
+      if (k < this.i + (now ? 0 : 1) || s.ex !== ex || s.kind !== 'work') return s;
+      const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high };
+      return { ...s, reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
   }
 

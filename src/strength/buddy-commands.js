@@ -17,6 +17,8 @@ import { tried } from './step-back.js';
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
 
+/** After "say the pounds you want" a bare number is that, for this long (ms, our own number). */
+const WHICH_MS = 20000;
 const ENDING_LINE = 'End the workout here?';
 /** A yes to it counts from this long after it began, or after it was asked where nothing is heard (ms, our own numbers). */
 const ENDING_HEARD_MS = 700;
@@ -32,6 +34,8 @@ const TWICE_MS = 2000;
 const AGAIN_MS = 3000;
 /** "Go ahead" begins a set only this near its time; earlier it may be said to someone else. */
 const SOON_MS = 15000;
+/** "Add a rep" that began in a rest can end this far into the set after it, ms. Nobody has lifted by then. */
+const SAID_IN_REST_MS = 6000;
 
 export const commands = {
   /** What they said or tapped, done, with a way back from it (step-back.js). @returns {boolean} false: it isn't a command at this moment, so it is talk */
@@ -58,7 +62,7 @@ export const commands = {
     let evs = s.back(t);
     for (let k = 0; type === 'undo' && k < 6 && !s.dropped && s.phase !== 'set' && !evs.some((e) => e.type === 'lift-back') && s.log.length; k += 1) evs = s.back(t);
     if (!evs.length) return type === 'back' && (this.leave() || (this.reply('Nothing to undo yet.', { passing: true }), true));
-    Object.assign(this, { fewer: false, inAll: false, hurried: false, wantReps: false, wantUnit: null });
+    Object.assign(this, { fewer: false, denied: false, inAll: false, hurried: false, wantReps: false, wantUnit: null });
     this.play(evs);
     this.log.add('back', { to: evs[0].type, sets: s.log.length });
     this.log.sets(s.log);
@@ -71,6 +75,9 @@ export const commands = {
     if (this.hurried && !s.quick) this.settled(); // they answered on the screen
     if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
     else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
+    if (['number', 'unclear'].includes(cmd.type) && cmd.n >= 5 && t - this.whichAt < WHICH_MS && this.whichWhat !== 'reps') cmd = { type: 'weight', weight: cmd.n }; // "say the pounds you want"
+    if (t - this.whichAt < WHICH_MS && this.whichWhat === 'reps' && ['log', 'number'].includes(cmd.type) && cmd.rir == null) cmd = { type: 'aim', reps: cmd.reps ?? cmd.n };
+    this.whichAt = ['weight', 'aim'].includes(cmd.type) ? -Infinity : this.whichAt;
     if (cmd.type === 'number' && this.twoWays(cmd.n)) {
       this.inAll = 'soon'; // 'asked' once it has been said (buddy.js, tick)
       this.reply(W.IN_ALL_LINE, { asks: true });
@@ -96,6 +103,7 @@ export const commands = {
       }
       else if (this.wantReps || this.openRow()) {
         this.fewer = this.wantReps = true;
+        this.denied = !this.hurried;
         this.quickBy = Math.max(this.quickBy, this.now() + NUMBER_MS);
         this.reply(W.FIND_LINE, { asks: true });
       }
@@ -109,8 +117,7 @@ export const commands = {
     if (unit != null && cmd.type === 'pounds') cmd = { type: 'weight', weight: unit };
     if (unit != null && cmd.type === 'reps') {
       if (s.pending != null) return this.numbers({ reps: unit }, text);
-      this.reply('Reps. The weight stays.');
-      return true;
+      return this.does({ type: 'aim', reps: unit }, text); // "let's do 10": it was about the sets to come
     }
     if (cmd.type === 'number' && !numbers && cmd.n > 4 && s.phase !== 'set') cmd = { type: 'unclear', n: cmd.n };
     switch (cmd.type) {
@@ -253,13 +260,26 @@ export const commands = {
         this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each));
         return true;
       }
+      case 'timeleft': {
+        const left = Math.ceil(s.view(t).toGoSec);
+        if (s.phase !== 'rest' || !(left > 0)) return false;
+        this.reply(this.rest?.gate && left <= 10 ? `It waits for you. ${W.READY}` : `${left} seconds left.`, { passing: true });
+        return true;
+      }
+      case 'aim': {
+        const line = this.aimAt(cmd.reps);
+        if (line) this.reply(line);
+        return Boolean(line);
+      }
       case 'poundsby': { // the plus and the minus on the screen, said (by-steps.js)
         if (s.phase === 'checkin' || s.phase === 'set') return false; // in a set "another ten pounds" is a mutter
         this.lastSaid = 'weight';
         return this.stepTo(Math.sign(cmd.by), Math.abs(cmd.by));
       }
       case 'repsby': {
-        const row = s.phase === 'set' || s.phase === 'ready' ? null : this.lastWork();
+        const late = s.phase === 'set' && t - s.setAt < SAID_IN_REST_MS; // the rest ran out as they said it: it still puts the last set right
+        const row = (s.phase === 'set' && !late) || s.phase === 'ready' ? null : this.lastWork();
+        if (late && row && row === s.log.at(-1)) return this.lateReps(row, cmd.by);
         return Boolean(row && row === s.log.at(-1)) && this.numbers({ reps: Math.max(1, row.reps + cmd.by) }, text);
       }
       case 'used': {
@@ -306,6 +326,15 @@ export const commands = {
       default:
         return false; // yes, no with nothing to answer
     }
+  },
+
+  /** The last set put right as the next one comes up: said in a few words, so they can get in. */
+  lateReps(row, by) {
+    const reps = Math.max(1, row.reps + by);
+    this.session.fix(this.session.log.indexOf(row), { reps });
+    this.log.sets(this.session.log);
+    this.reply(`${reps} for the last set.`, { passing: true });
+    return true;
   },
 
   /** Between a warm-up and the lift it is for. @returns {object|null} the step ahead */
@@ -607,6 +636,25 @@ export const commands = {
     return { now, ahead, ex, step: ahead.find((x) => x.ex === ex) ?? null };
   },
 
+  /** "Make it 8 reps", "I want to do 12 reps": the sets to come of the lift at hand, whatever they are at. @param {number} n @returns {string|null} what to say; null: no set to come */
+  aimAt(n) {
+    const { ex, step } = this.atHand();
+    if (!step || n < 1 || n > 50) return null;
+    const { phase } = this.session, now = phase === 'ready';
+    this.session.aimReps(ex, n, { now });
+    this.log.add('aim', { lift: step.name, from: step.reps, to: n });
+    const left = this.session.steps.slice(this.session.i + (now ? 0 : 1)).some((x) => x.ex === ex && x.kind === 'work');
+    return left ? `${W.liftName(step)}, ${n} reps${step.side ? ' each side' : ''}${phase === 'set' ? ' from the next set' : ''}.` : "That's its last set. Say how many you got when you're done.";
+  },
+
+  /** How the lift at hand stands, and what to say to change it. @param {'weight'|'reps'} what @returns {string|null} */
+  whichLine(what) {
+    const { ex, step } = this.atHand();
+    if (!step || (what === 'weight' && ['body', 'band'].includes(EXERCISES[ex].load))) return null;
+    this.whichWhat = what;
+    return W.whichLine(what, step, this.kit);
+  },
+
   /** Does the lift just done have a set to come? */
   sameAhead() {
     const { ahead } = this.atHand();
@@ -667,7 +715,7 @@ export const commands = {
     const s = this.session;
     const [n, ...rest] = numbersIn(said).filter((x) => x >= 5);
     const step = s.phase === 'rest' ? s.next : null;
-    if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said))) return null;
+    if (n == null || rest.length || !step?.weight || EXERCISES[step.ex].load === 'body' || normal(said).split(' ').length > 9 || /\b(reps?|seconds?|minutes?|mins?|years?|times?|sets?)\b/.test(normal(said)) || !/\b(pounds?|lbs?|weights?|each|hands?|add|up|down|to|at|more|plus|another|extra|make|change|go|bump|take|try|use|about|\d+s)\b/.test(normal(said))) return null; // "like five", in the middle of something else
     const by = /\b(add|up|more|plus|another|extra)\b/.test(normal(said)) && n < step.weight; // "bump it up 10"
     const name = EXERCISES[step.ex].name.toLowerCase();
     const word = ['bench', 'close-grip', 'row', 'curl', 'raise', 'press', 'squat', 'lunge', 'deadlift'].find((w) => name.includes(w));

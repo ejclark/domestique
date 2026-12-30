@@ -102,7 +102,6 @@ test('Q: I was quick before and said yes. Does silence now count as yes?', async
   for (let k = 0; k < 20 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
   await g.wait(5);
   await g.say('done');
-  assert.equal(g.session.couldBeAll(), true, 'as fast as the one they said yes to');
   await g.wait(45);
   assert.equal(last(g).unsure, true);
 });

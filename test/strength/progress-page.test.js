@@ -30,8 +30,9 @@ const type = (day, arm, chest) => { $('tape-day').value = day; $('tape-arm').val
 test('the start screen has the row with the count, and it opens the screen alone', async () => {
   assert.equal(text('progress-sub'), '11 of 30 workouts · lifts, tape');
   $('progress-row').click();
+  assert.deepEqual([$('progress-sheet').hidden, $('progress-sheet').dataset.reading], [false, 'true'], 'open at once, and it says that the saved workouts are being read: never half a page that jumps');
   await settle();
-  assert.equal($('progress-sheet').hidden, false);
+  assert.deepEqual([$('progress-sheet').hidden, $('progress-sheet').dataset.reading], [false, undefined], 'all of it at once');
   assert.equal($('pick').hidden, true);
   assert.match(text('progress-body'), /^On track1 workout missed/);
   assert.match(text('progress-work'), /^Workouts, week 3 of 911 of 30 to reach1234567891 missed\. You can miss 5 more and still reach 30\./);
