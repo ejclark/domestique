@@ -7,7 +7,7 @@ import { rowArm, glide, early, braced, FLAT } from './family-pulls.js';
 const MID = -0.17; // the middle of his body along z: the working shoulder hangs well clear of the pad's edge
 const LEAN = -81, HIPS = [-0.06, 0.921, MID], TURN = [2.4, -1.4];
 /** The mistake: he heaves the weight up about the shoulder he leans on. That one stays where it is, so the chest swings up as far as it opens: HEAVE degrees round its own line, and `rise` of that line. */
-const HEAVE = 36, rise = (open) => deg(Math.asin((0.25 * Math.sin(rad(open))) / 0.545));
+const HEAVE = 29, rise = (open) => deg(Math.asin((0.28 * Math.sin(rad(open))) / 0.545));
 export default {
   id: 'row', starts: 'bottom', faces: 'head', near: 'R', still: ['feet', 'hips'],
   beat: { down: 2.1, turn: 0.25, up: 1.2, top: 0.3 },
@@ -18,9 +18,9 @@ export default {
   work: (s) => { const j = s.joints.R; return clamp(0.35 + 0.65 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.25); },
   pose(k, { push, breath, wrong = 0 }) {
     // the working shoulder sinks with the weight and is drawn up with it: the ribs turn, the hips a third as much, the head hardly
-    const turn = mix(TURN[0], TURN[1], mix(k, early(k), 0.4)) - HEAVE * wrong * k, up = rise(HEAVE * wrong * k), lean = LEAN + braced(k, { push, breath }) + up, chest = facing(lean, { twist: turn });
+    const base = mix(TURN[0], TURN[1], mix(k, early(k), 0.4)), open = HEAVE * wrong * k, turn = base - open, up = rise(open), lean = LEAN + braced(k, { push, breath }) + up, chest = facing(lean, { twist: turn });
     return spin({
-      hips: HIPS, pelvis: facing(LEAN - 2 + up * 0.6, { twist: turn * 0.3 }), chest, head: facing(lean + 5, { twist: turn * 0.4 }),
+      hips: HIPS, pelvis: facing(LEAN - 2 + up * 0.6, { twist: base * 0.3 }), chest, head: facing(lean + 5, { twist: turn * 0.4 }),
       blades: { back: 0, up: 0 },
       arms: {
         R: { ...rowArm('R', k, { back: 86, out: [4, 17 + 13 * wrong] }), blade: glide(k, { from: -14, to: 17 }) },
