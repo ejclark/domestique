@@ -1,0 +1,4 @@
+FAIL  numbers and lifting setup on two devices  21464 ms  timed out waiting for Google’s button; 1 did not load, first 404 http://127.0.0.1:38415/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":29721,"results":[{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":false,"ms":21464,"why":"timed out waiting for Google’s button; 1 did not load, first 404 http://127.0.0.1:38415/favicon.ico","errors":[]}]}
+(node:2655) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
