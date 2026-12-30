@@ -73,7 +73,7 @@ function seatSlice(s, [least, most]) {
 }
 
 /** Is a line inside its slice as the picture shows them, 0..1? It goes by the picture and not by the angle in the room: seen flat the two part, and the slice would light up under a line that is still outside. dots: [x, y] of the slice's tip, edge, middle, edge; line: its two ends, one of them at the tip. */
-export function litBy([tip, a, m, b], line) {
+function litIn([tip, a, m, b], line) {
   const far = (p) => Math.hypot(p[0] - tip[0], p[1] - tip[1]), end = far(line[0]) > far(line.at(-1)) ? line[0] : line.at(-1), way = (p) => Math.atan2(p[1] - tip[1], p[0] - tip[0]);
   const off = (p) => { const d = ((way(p) - way(m)) * 180) / Math.PI; return ((d + 540) % 360) - 180; }, [lo, hi] = [off(a), off(b)].sort((x, y) => x - y), at = off(end); return smooth(0, EDGE, Math.min(at - lo, hi - at));
 }
@@ -92,7 +92,7 @@ export const PAIRS = {
   'close-press': { seat: { round: 90, up: 78 }, measure: 'armToTorso', is: armsOut, says: 'Elbows flaring out', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist'], room: 0.12, slice: elbowSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
   'hammer-curl': { seat: { round: -12, up: 4 }, measure: 'armSway', is: armMoved, says: 'Elbows drifting', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12, slice: stillSlice((s) => s.joints[NEAR].shoulder, (s) => s.joints[NEAR].elbow, 1.5), lines: (s) => [[s.joints[NEAR].shoulder, s.joints[NEAR].elbow]] },
   'lateral-raise': { measure: 'armToTorso', is: armsOut, says: 'Lifting too high', keeps: [...HEAD, 'shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.19, slice: raiseSlice, lines: (s) => SIDES.map((d) => [s.joints[d].shoulder, s.joints[d].elbow]) },
-  row: { seat: { round: 8, up: 8 }, measure: 'torsoSway', is: trunkMoved, says: 'Chest swinging up', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.17, slice: stillSlice((s) => s.joints.hips, (s) => s.joints.neck, 1.3), lines: (s) => [[s.joints.hips, s.joints.neck]] },
+  row: { seat: { round: 8, up: 8 }, measure: 'torsoSway', is: trunkMoved, says: 'Chest swinging up', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.17, slice: stillSlice((s) => s.joints.hips, (s) => s.joints.neck, 1.08), lines: (s) => [[s.joints.hips, s.joints.neck]] },
   'leg-extension': { measure: 'thighOverLevel', is: thighUp, says: 'Hips lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'knee'], room: 0.1, slice: seatSlice, lines: (s) => [[s.joints.R.hip, s.joints.R.knee]] },
 };
 
@@ -115,7 +115,7 @@ export async function pairOf(id, body) {
     const at = start + (i / SAMPLES) * sec, fold = name === 'wrong' ? foldAt(move, at) : null, s = rep.solved(warp(at, app, mine), fold ?? 0);
     const drawn = lines(s, fold, own); out[name].push(drawn.map(on1000));
     const now = is(s, own, body, first); check[name].push(now); if (name === 'right') check.way.push(repPhase(move.tempo, at, move.starts));
-    if (slice) slices[name].push(slice(s, good, first).map((of, a) => [...on1000(of), Math.round(100 * (1 - (fold ?? 0)) * litBy(of.map(on), drawn[a].map(on)))])); // last: is he in it, 0..100; on his way into the mistake he may pass through it, and that is not right yet
+    if (slice) slices[name].push(slice(s, good, first).map((of, a) => [...on1000(of), Math.round(100 * (1 - (fold ?? 0)) * litIn(of.map(on), drawn[a].map(on)))])); // last: is he in it, 0..100; on his way into the mistake he may pass through it, and that is not right yet
     for (const p of keeps.flatMap((n) => (n[1] === '.' ? [s.joints[n[0]][n.slice(2)]] : Array.isArray(s.joints[n]) ? [s.joints[n]] : SIDES.map((d) => s.joints[d][n])))) { const [x, y] = on(p), r = wide(p); box[0] = Math.min(box[0], x - r); box[1] = Math.min(box[1], y - r); box[2] = Math.max(box[2], x + r); box[3] = Math.max(box[3], y + r); }
   }
   return { sec, start, check, box: box.map(two), fold: Array.from({ length: SAMPLES }, (_, i) => Math.round(100 * foldAt(move, start + (i / SAMPLES) * sec))), ...out, ...(slices && { slices }) };
