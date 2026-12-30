@@ -1,0 +1,8 @@
+(node:2458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Warning: Detected unsettled top-level await at file:///home/runner/work/domestique/domestique/job/tools/e2e/from-live.mjs:177
+  const { e2e, serve } = await import('./run.mjs'), { results, ok } = await e2e({ scenarios: [fromLiveLiftScenario(serve, { goBack: true })] });
+                         ^
+
+
+
