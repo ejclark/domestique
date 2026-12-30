@@ -1,0 +1,6 @@
+rfe-1half film: 282 s
+rfe-split-squat film: 285 s
+goblet-squat film: 122 s
+3 lifts
+(node:2925) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
