@@ -1,0 +1,51 @@
+ok   overview (power)
+look pwr (power)
+     moves (low): on another view, button "Change this step's target" moved 267 px right, y 76
+ok   heart (power)
+look data (power)
+     moves (low): on another view, button "Change this step's target" moved 70 px up, y 146
+ok   back on overview
+ok   paused
+ok   overview (hr)
+look pwr (hr)
+     moves (low): on another view, button "Change this step's target" moved 253 px right, y 76
+ok   heart (hr)
+look data (hr)
+     moves (low): on another view, button "Change this step's target" moved 70 px up, y 146
+ok   back on overview (hr)
+ok   paused (hr)
+ok   coach on
+ok   coach heard a question
+ok   an experiment on
+ok   experiments open
+ok   dial
+ok   loop
+ok   start page
+look sensors found quiet
+     moves (high): button "Zero the pedals" moved 35 px down, and 5 more moved, y 305
+     moves (high): heading or label "Unclip, hold the cranks still, tap" moved 35 px down, and 1 more moved, y 310
+look change workout
+     moves (low): on another view, button "5 × 3 min VO2 47 min · load 48 top Z5, …" moved 743 px down, and 1 more moved, y 513
+ok   menu
+ok   settings
+ok   settings, experiments
+ok   one experiment
+ok   first visit
+ok   front door
+NEW  lifting page
+     covers (high): "− 10 lb each 5 lb 7.5 lb 8 lb 10 lb 12.5" lies over "1A Split squat: 3 × 8-12 each side (aim…", "1B One-arm dumbbell row: 3 × 8-12 each …", "2A Dumbbell bench press: 3 × 8-12 (aim …", "2B Dumbbell Romanian deadlift: 3 × 8-12…", y 120
+ok   lifting, body map
+look lifting, an area
+     moves (high): heading or label "Back muscles" moved 7 px down, and 2 more moved, y 172
+ok   lifting, anything hurting
+ok   lifting, what you usually lift
+ok   lifting, get ready
+look lifting, first set
+     moves (low): on another view, button "I'm ready" moved 76 px down, y 622
+look lifting, set done
+     moves (high): heading or label "Options" moved 5 px right, y 725
+ok   today
+ok   dinner
+37 screens in 41 s
+(node:2636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
