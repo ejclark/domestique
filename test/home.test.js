@@ -511,6 +511,8 @@ test('"Is all my data in there?" It says synced where all he sets goes; the lapt
   const page = (where) => pageHtml({ where, me, mark, counts: { ride: 1, lift: 1 }, said: '', at: '', now });
   assert.match(homeWay({ home: HOME }, me, mark, null, now).note, /^Synced/);
   assert.match(page({ home: HOME }), /Copied too:<\/b> your lifting plan, days, weights and equipment/);
+  assert.match(page({ home: HOME }), /Passed on while it lasts:<\/b> a workout you have open/);
+  assert.doesNotMatch(page({ home: HOME }), /lift still open/, 'since the second screen (ADR 0128) an open workout leaves the phone');
   assert.match(page({ home: HOME }), /Stays here:.*body or health.*still open.*ride screens, sensors and dinner picks/, 'and what stays is named');
   const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
   assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');

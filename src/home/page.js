@@ -44,8 +44,9 @@ const HERE = 'words that sound like they are about your body or health (some may
 const NOT_YET = '<p><b>Not copied yet:</b> your lifting plan, weights, equipment and settings. Each device still has its own.</p>';
 const GOES = '<p><b>Copied:</b> finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you.</p>'
   + '<p><b>Copied too:</b> your lifting plan, days, weights and equipment, and your FTP, heart rate limits and body weight.</p>'
+  + '<p><b>Passed on while it lasts:</b> a workout you have open, so your other screens can show it. It is taken off when it ends. What hurts, how you feel and what you said are not in it.</p>'
   + NOTES
-  + `<p><b>Stays here:</b> your coach and intervals.icu keys, ${HERE}, a ride or lift still open, and how your ride screens, sensors and dinner picks are set.</p>`
+  + `<p><b>Stays here:</b> your coach and intervals.icu keys, ${HERE}, a ride still open, and how your ride screens, sensors and dinner picks are set.</p>`
   + WHO;
 
 const LAPTOP_GOES = `<p><b>Copied:</b> finished lifts, with your email so it knows you.</p>${NOTES}<p><b>Stays here:</b> ${HERE}, a lift still open, and the files of your lifts on this laptop.</p>${WHO}`;
