@@ -1,0 +1,16 @@
+slow | today (built in 4110 ms) | strength.html | first: ready 3415 ms his shape in 14896 ms, 3363 KB in 133 files | same version: ready 669 ms his shape in 1356 ms, 145 KB in 63 files | after a small release: ready 2033 ms his shape in 2960 ms, 65 KB in 9 files
+slow | today (built in 4110 ms) | ride.html | first: ready 2102 ms, 326 KB in 59 files | same version: ready 476 ms, 325 KB in 127 files | after a small release: ready 855 ms, 52 KB in 9 files
+slow | today (built in 4110 ms) | today.html | first: ready 1634 ms, 182 KB in 53 files | same version: ready 454 ms, 343 KB in 132 files | after a small release: ready 828 ms, 35 KB in 6 files
+slow | by hand (224) (built in 1588 ms) | strength.html | first: ready 3239 ms his shape in 14741 ms, 3363 KB in 133 files | same version: ready 662 ms his shape in 1532 ms, 157 KB in 67 files | after a small release: ready 2028 ms his shape in 2961 ms, 65 KB in 9 files
+slow | by hand (224) (built in 1588 ms) | ride.html | first: ready 2107 ms, 326 KB in 59 files | same version: ready 446 ms, 325 KB in 127 files | after a small release: ready 839 ms, 52 KB in 9 files
+slow | by hand (224) (built in 1588 ms) | today.html | first: ready 1698 ms, 182 KB in 53 files | same version: ready 452 ms, 343 KB in 132 files | after a small release: ready 839 ms, 35 KB in 6 files
+(node:3205) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
