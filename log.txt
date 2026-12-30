@@ -1,0 +1,13 @@
+ok   a note in the code: free
+ok   a rule for a part that is not there: free
+ok   gray words a shade lighter: a reader (pictures)
+ok   buttons four pixels lower: a reader (pictures)
+ok   body letters one pixel smaller: a reader (pictures)
+ok   the rest clock hidden: a reader (words, pictures)
+ok   a unit gone from the weight: a reader (words, pictures)
+ok   a question in other words: a reader (words, speech, pictures)
+MISS putting the weights down told for two seconds, not six: free
+ok   a line gone while the clock waits: a reader (how long a line stands, pictures)
+ok   the 3D lifter: a reader (files no picture shows)
+(node:2855) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

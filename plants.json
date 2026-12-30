@@ -1,0 +1,100 @@
+[
+ {
+  "what": "a note in the code",
+  "change": false,
+  "free": true,
+  "differs": [],
+  "ok": true
+ },
+ {
+  "what": "a rule for a part that is not there",
+  "change": false,
+  "free": true,
+  "differs": [],
+  "ok": true
+ },
+ {
+  "what": "gray words a shade lighter",
+  "change": true,
+  "free": false,
+  "differs": [
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "buttons four pixels lower",
+  "change": true,
+  "free": false,
+  "differs": [
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "body letters one pixel smaller",
+  "change": true,
+  "free": false,
+  "differs": [
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "the rest clock hidden",
+  "change": true,
+  "free": false,
+  "differs": [
+   "words",
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "a unit gone from the weight",
+  "change": true,
+  "free": false,
+  "differs": [
+   "words",
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "a question in other words",
+  "change": true,
+  "free": false,
+  "differs": [
+   "words",
+   "speech",
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "putting the weights down told for two seconds, not six",
+  "change": true,
+  "free": true,
+  "differs": [],
+  "ok": false
+ },
+ {
+  "what": "a line gone while the clock waits",
+  "change": true,
+  "free": false,
+  "differs": [
+   "how long a line stands",
+   "pictures"
+  ],
+  "ok": true
+ },
+ {
+  "what": "the 3D lifter",
+  "change": true,
+  "free": false,
+  "differs": [
+   "files no picture shows"
+  ],
+  "ok": true
+ }
+]
